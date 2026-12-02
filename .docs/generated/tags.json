@@ -156,12 +156,19 @@
   "hpc": {
     "label": "Hpc",
     "objects": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "bash-reference",
+      "bash-scripting-basics",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "build-process-cmake",
+      "cmake-cheat-sheet",
+      "directory-services-quick",
       "draining-a-gpu-node",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
@@ -174,6 +181,13 @@
       "gpu-pred-what-fails",
       "isolating-gpu-workloads",
       "job-execution-journey",
+      "ldap-openldap-first-server",
+      "linux-permissions-basics",
+      "linux-permissions-quick",
+      "linux-permissions-special-acl",
+      "linux-under-the-hood",
+      "networking-ip-masks-vlans",
+      "networking-ip-masks-vlans-quick",
       "nhc-architecture-and-case-study-quick",
       "nhc-architecture-driven",
       "nhc-auto-remediation",
@@ -241,7 +255,9 @@
       "slurm-spool-dir-full",
       "slurm-topology-placement",
       "slurm-upgrade-order",
-      "slurm-version-changes"
+      "slurm-version-changes",
+      "vagrant-libvirt-quick",
+      "vagrant-libvirt-throwaway-vms"
     ]
   },
   "kubernetes": {
@@ -312,6 +328,13 @@
       "parallel-execution-and-affinity"
     ]
   },
+  "networking": {
+    "label": "Networking",
+    "objects": [
+      "networking-ip-masks-vlans",
+      "networking-ip-masks-vlans-quick"
+    ]
+  },
   "neural-networks": {
     "label": "Neural Networks",
     "objects": [
@@ -379,6 +402,9 @@
   "programming": {
     "label": "Programming",
     "objects": [
+      "build-process-cmake",
+      "cmake-cheat-sheet",
+      "memory-bugs-and-tools",
       "old-data-and-background-work",
       "reviewing-the-design",
       "sessions-and-two-walls",
@@ -406,10 +432,14 @@
     "label": "Quick guide",
     "objects": [
       "dip-quick-guide",
+      "directory-services-quick",
+      "linux-permissions-quick",
+      "networking-ip-masks-vlans-quick",
       "slurm-cluster-operations-quick",
       "slurm-pending-jobs-quick",
       "slurm-preemption-quick",
-      "slurm-smoke-tests-quick"
+      "slurm-smoke-tests-quick",
+      "vagrant-libvirt-quick"
     ]
   },
   "rnn": {
@@ -545,6 +575,8 @@
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "linux-under-the-hood",
+      "networking-ip-masks-vlans",
       "vm-retention-backups"
     ]
   },

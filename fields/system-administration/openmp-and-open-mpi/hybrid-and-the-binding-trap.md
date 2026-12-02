@@ -120,6 +120,30 @@ You can also see the pinning without writing code, through `--report-bindings` o
 
 Each rank bound to one core (`core:L0`, `core:L1`).
 
+### One rank per NUMA domain
+
+On a big node the same flag checks a spread-out layout. This one asks for 4 ranks, one per NUMA domain (`ppr:1:numa`: one process per NUMA domain), each bound to a core:
+
+```bash
+mpirun \
+  --report-bindings \
+  -np 4 \
+  --bind-to core \
+  --map-by ppr:1:numa \
+  hostname
+```
+
+What to look for, written in short form (real lines carry the host, PID and the `package[...][core:...]` notation shown above):
+
+```bash
+Rank 0 bound to core 0
+Rank 1 bound to core 24
+Rank 2 bound to core 48
+Rank 3 bound to core 72
+```
+
+Cores 0, 24, 48 and 72 are the first core of each NUMA domain on a node whose four domains hold 24 cores each. On your node the numbers follow its own topology (`lscpu` shows the NUMA layout). This layout was not run for this page; the same command appears in the [HPL checklist](/fields/benchmarks/hpl.md).
+
 Four threads, two ranks, and "rank may use 1 cpus". So how do you get the second CPU?
 
 ---

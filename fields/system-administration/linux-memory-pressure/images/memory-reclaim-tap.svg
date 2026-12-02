@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="500" viewBox="0 0 480 500" role="img" aria-label="memory.reclaim as a polite note to a hotel block. Step 1: the block holds busy guests and a few idle ones. Step 2: the manager writes echo 512M &gt; memory.reclaim. Step 3: the idle visitors, which are cold file cache, go home because their file is on disk, and the idle resident, a cold anonymous page, moves to the annex, which is swap. The busy guests stay. Step 4: the memory.high and memory.max lines are unchanged. If nothing idle can leave, the write returned EAGAIN at once on Linux 7.0.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.idle{opacity:.5}@media (prefers-color-scheme:dark){.idle{opacity:.72}}@keyframes c0{0%,0%{opacity:0}0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes same{0%,74%{opacity:0}75%,100%{opacity:1}}.same{animation:same 16s infinite}@keyframes note{0%,24%{opacity:0}25%,100%{opacity:1}}.note{animation:note 16s infinite}@keyframes m6{0%,50%{opacity:1;transform:translate(0,0)}59%{opacity:1;transform:translate(319px,-141px)}62%,100%{opacity:0;transform:translate(354px,-157px)}}.m6{animation:m6 16s ease-in-out infinite}@keyframes m7{0%,54%{opacity:1;transform:translate(0,0)}63%{opacity:1;transform:translate(263px,-141px)}66%,100%{opacity:0;transform:translate(292px,-157px)}}.m7{animation:m7 16s ease-in-out infinite}@keyframes m5{0%,58%{opacity:1;transform:translate(0,0)}67%{opacity:1;transform:translate(171px,-1px)}70%,100%{opacity:1;transform:translate(190px,-1px)}}.m5{animation:m5 16s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2{animation:none;opacity:0}.c3,.note,.same{animation:none;opacity:1}.m6{animation:none;opacity:0;transform:translate(354px,-157px)}.m7{animation:none;opacity:0;transform:translate(292px,-157px)}.m5{animation:none;opacity:1;transform:translate(190px,-1px)}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="500" fill="var(--bg)"/>
+<text x="24" y="38" class="title">A polite note to the group</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Busy guests, and a few idle ones</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. The manager asks for rooms back</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Idle guests leave, busy ones stay</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. Every line stays where it was</text>
+<circle cx="384" cy="32" r="6" fill="var(--edge)"/><circle cx="384" cy="32" r="6" fill="var(--needle)" class="c0"/>
+<circle cx="406" cy="32" r="6" fill="var(--edge)"/><circle cx="406" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<circle cx="428" cy="32" r="6" fill="var(--edge)"/><circle cx="428" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<circle cx="450" cy="32" r="6" fill="var(--edge)"/><circle cx="450" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<g filter="url(#sh)"><rect x="28" y="132" width="196" height="268" rx="8" fill="var(--card)"/></g>
+<rect x="38" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<rect x="100" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<rect x="162" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<line x1="18" y1="192" x2="236" y2="192" stroke="var(--thrd)" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="240" y="197" class="mono" style="fill:var(--thrd)">memory.high</text>
+<line x1="18" y1="132" x2="236" y2="132" stroke="var(--walld)" stroke-width="3"/>
+<text x="240" y="137" class="mono" style="fill:var(--walld)">memory.max</text>
+<g class="same"><text x="240" y="217" class="txt" style="fill:var(--ok);font-weight:700">&#10003; unchanged</text><text x="240" y="157" class="txt" style="fill:var(--ok);font-weight:700">&#10003; unchanged</text></g>
+<line x1="8" y1="404" x2="472" y2="404" stroke="var(--edge)" stroke-width="2"/>
+<path d="M398 118 L420 98 L442 118 V140 H398 z" fill="none" stroke="var(--cached)" stroke-width="2.5" stroke-linejoin="round"/><text x="420" y="160" class="hint" text-anchor="middle">home: file on disk</text>
+<rect x="300" y="288" width="160" height="64" rx="8" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/><text x="310" y="308" class="mono" style="font-size:13px;fill:var(--ok)">annex (swap): open</text>
+<g class="note"><rect x="246" y="234" width="228" height="38" rx="8" fill="var(--chip)" stroke="var(--edge)"/><text x="360" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">echo 512M &gt; memory.reclaim</text></g>
+<circle cx="66.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M58.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/>
+<circle cx="128.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M120.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/>
+<circle cx="190.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M182.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/>
+<circle cx="66.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M58.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/>
+<circle cx="128.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M120.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/>
+<circle cx="190.0" cy="268.0" r="5" fill="var(--cache)"/><path d="M182.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/>
+<g class="m6"><g class="idle"><circle cx="66.0" cy="268.0" r="5" fill="var(--cache)"/><path d="M58.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/><text x="75.0" y="263.0" class="hint" style="font-style:normal;font-weight:700">z</text></g></g>
+<g class="m7"><g class="idle"><circle cx="128.0" cy="268.0" r="5" fill="var(--cache)"/><path d="M120.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/><text x="137.0" y="263.0" class="hint" style="font-style:normal;font-weight:700">z</text></g></g>
+<g class="m5"><g class="idle"><circle cx="190.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M182.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/><text x="199.0" y="315.0" class="hint" style="font-style:normal;font-weight:700">z</text></g></g>
+<text x="24" y="436" class="hint">Nothing idle to give (all residents, annex closed)?</text>
+<text x="24" y="458" class="hint">The write returned <tspan class="mono" style="font-style:normal;fill:var(--walld)">EAGAIN</tspan> at once (Linux 7.0).</text>
+</svg>

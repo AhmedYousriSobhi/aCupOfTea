@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-label="Freeze and kill on one hotel block that holds a child block. Step 1: guests are busy. Step 2: writing 1 to cgroup.freeze stops every process, like a paused video, but their rooms stay taken, so no memory is freed. Step 3: writing 0 thaws them and nothing is lost. Step 4: writing 1 to cgroup.kill removes every guest in the block and in its child block at once; the memory is freed and it cannot be undone.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.ice{fill:#bfe3ff}@media (prefers-color-scheme:dark){.ice{fill:#3d6c95}}@keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes ice{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.ice{animation:ice 16s infinite}@keyframes live{0%,24%{opacity:1}25%,74%{opacity:1}75%,77%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(.3)}}@keyframes wig{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes bobA{0%{transform:translateY(-3px)}2%{transform:translateY(0px)}4%{transform:translateY(-3px)}6%{transform:translateY(0px)}8%{transform:translateY(-3px)}10%{transform:translateY(0px)}12%{transform:translateY(-3px)}14%{transform:translateY(0px)}16%{transform:translateY(-3px)}18%{transform:translateY(0px)}20%{transform:translateY(-3px)}22%{transform:translateY(0px)}24%{transform:translateY(-3px)}26%{transform:translateY(0px)}28%{transform:translateY(0px)}30%{transform:translateY(0px)}32%{transform:translateY(0px)}34%{transform:translateY(0px)}36%{transform:translateY(0px)}38%{transform:translateY(0px)}40%{transform:translateY(0px)}42%{transform:translateY(0px)}44%{transform:translateY(0px)}46%{transform:translateY(0px)}48%{transform:translateY(0px)}50%{transform:translateY(0px)}52%{transform:translateY(-3px)}54%{transform:translateY(0px)}56%{transform:translateY(-3px)}58%{transform:translateY(0px)}60%{transform:translateY(-3px)}62%{transform:translateY(0px)}64%{transform:translateY(-3px)}66%{transform:translateY(0px)}68%{transform:translateY(-3px)}70%{transform:translateY(0px)}72%{transform:translateY(-3px)}74%{transform:translateY(0px)}76%{transform:translateY(0px)}78%{transform:translateY(0px)}80%{transform:translateY(0px)}82%{transform:translateY(0px)}84%{transform:translateY(0px)}86%{transform:translateY(0px)}88%{transform:translateY(0px)}90%{transform:translateY(0px)}92%{transform:translateY(0px)}94%{transform:translateY(0px)}96%{transform:translateY(0px)}98%{transform:translateY(0px)}100%{transform:translateY(0px)}}@keyframes bobB{0%{transform:translateY(0px)}2%{transform:translateY(-3px)}4%{transform:translateY(0px)}6%{transform:translateY(-3px)}8%{transform:translateY(0px)}10%{transform:translateY(-3px)}12%{transform:translateY(0px)}14%{transform:translateY(-3px)}16%{transform:translateY(0px)}18%{transform:translateY(-3px)}20%{transform:translateY(0px)}22%{transform:translateY(-3px)}24%{transform:translateY(0px)}26%{transform:translateY(0px)}28%{transform:translateY(0px)}30%{transform:translateY(0px)}32%{transform:translateY(0px)}34%{transform:translateY(0px)}36%{transform:translateY(0px)}38%{transform:translateY(0px)}40%{transform:translateY(0px)}42%{transform:translateY(0px)}44%{transform:translateY(0px)}46%{transform:translateY(0px)}48%{transform:translateY(0px)}50%{transform:translateY(-3px)}52%{transform:translateY(0px)}54%{transform:translateY(-3px)}56%{transform:translateY(0px)}58%{transform:translateY(-3px)}60%{transform:translateY(0px)}62%{transform:translateY(-3px)}64%{transform:translateY(0px)}66%{transform:translateY(-3px)}68%{transform:translateY(0px)}70%{transform:translateY(-3px)}72%{transform:translateY(0px)}74%{transform:translateY(-3px)}76%{transform:translateY(0px)}78%{transform:translateY(0px)}80%{transform:translateY(0px)}82%{transform:translateY(0px)}84%{transform:translateY(0px)}86%{transform:translateY(0px)}88%{transform:translateY(0px)}90%{transform:translateY(0px)}92%{transform:translateY(0px)}94%{transform:translateY(0px)}96%{transform:translateY(0px)}98%{transform:translateY(0px)}100%{transform:translateY(0px)}}.bA{animation:bobA 16s linear infinite}.bB{animation:bobB 16s linear infinite}.lv{transform-box:fill-box;transform-origin:center;animation:live 16s infinite}@keyframes s0{0%,0%{opacity:0}0%,24%{opacity:1}25%,100%{opacity:0}}.s0{animation:s0 16s infinite}@keyframes s1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.s1{animation:s1 16s infinite}@keyframes s2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.s2{animation:s2 16s infinite}@keyframes s3{0%,74%{opacity:0}75%,100%{opacity:1}}.s3{animation:s3 16s infinite}@keyframes k0{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.k0{animation:k0 16s infinite}@keyframes k1{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.k1{animation:k1 16s infinite}@keyframes k2{0%,74%{opacity:0}75%,100%{opacity:1}}.k2{animation:k2 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.s0,.s1,.s2,.k0,.k1,.ice{animation:none;opacity:0}.c3,.s3,.k2{animation:none;opacity:1}.bA,.bB{animation:none}.lv{animation:none;opacity:0}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Pause, or clear the block</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. A busy block, with a child block inside</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. cgroup.freeze = 1: everyone stops</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. cgroup.freeze = 0: thawed, nothing lost</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. cgroup.kill = 1: block and child cleared</text>
+<circle cx="390" cy="32" r="6" fill="var(--edge)"/><circle cx="390" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c2"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<g filter="url(#sh)"><rect x="24" y="88" width="226" height="190" rx="10" fill="var(--card)"/></g>
+<rect x="36" y="100" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="106" y="100" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="176" y="100" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="36" y="158" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="106" y="158" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="176" y="158" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="36" y="216" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="106" y="216" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="176" y="216" width="62" height="50" rx="7" fill="var(--free)"/>
+<rect x="101" y="211" width="142" height="60" rx="9" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="247" y="291" class="hint" text-anchor="end">child block</text>
+<rect class="ice" x="36" y="100" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bB"><circle cx="67.0" cy="126.0" r="5" fill="var(--anon)"/><path d="M59.0 139.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="106" y="100" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bA"><circle cx="137.0" cy="126.0" r="5" fill="var(--anon)"/><path d="M129.0 139.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="176" y="100" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bB"><circle cx="207.0" cy="126.0" r="5" fill="var(--cache)"/><path d="M199.0 139.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g></g>
+<rect class="ice" x="36" y="158" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bA"><circle cx="67.0" cy="184.0" r="5" fill="var(--anon)"/><path d="M59.0 197.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="106" y="158" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bB"><circle cx="137.0" cy="184.0" r="5" fill="var(--cache)"/><path d="M129.0 197.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g></g>
+<rect class="ice" x="176" y="158" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bA"><circle cx="207.0" cy="184.0" r="5" fill="var(--anon)"/><path d="M199.0 197.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="36" y="216" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bB"><circle cx="67.0" cy="242.0" r="5" fill="var(--anon)"/><path d="M59.0 255.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="106" y="216" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bA"><circle cx="137.0" cy="242.0" r="5" fill="var(--anon)"/><path d="M129.0 255.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<rect class="ice" x="176" y="216" width="62" height="50" rx="7"/>
+<g class="lv"><g class="bB"><circle cx="207.0" cy="242.0" r="5" fill="var(--anon)"/><path d="M199.0 255.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g></g>
+<g class="s0"><text x="274" y="124" class="big">Running</text><text x="274" y="154" class="txt">every guest at work,</text><text x="274" y="176" class="txt">the block can grow</text></g>
+<g class="s1"><g transform="translate(286,118)" stroke="var(--cached)" stroke-width="2.2" stroke-linecap="round"><path d="M0 -9 V9" transform="rotate(0)"/><path d="M0 -9 V9" transform="rotate(60)"/><path d="M0 -9 V9" transform="rotate(120)"/></g><text x="306" y="124" class="big">Frozen</text><text x="274" y="154" class="txt">not scheduled</text><text x="274" y="176" class="txt">rooms still taken:</text><text x="274" y="198" class="txt" style="font-weight:700">no memory freed</text><text x="274" y="228" class="hint">how docker pause works</text></g>
+<g class="s2"><text x="274" y="124" class="big" style="fill:var(--ok)">Thawed</text><text x="274" y="154" class="txt">back to work</text><text x="274" y="176" class="txt" style="font-weight:700">nothing lost</text><text x="274" y="206" class="hint">frozen ones can still be killed</text></g>
+<g class="s3"><g transform="translate(274,106)"><circle cx="11" cy="10" r="10" fill="var(--walld)"/><rect x="5" y="15" width="12" height="8" rx="2" fill="var(--walld)"/><circle cx="7" cy="10" r="2.8" fill="var(--bg)"/><circle cx="15" cy="10" r="2.8" fill="var(--bg)"/><path d="M8 23 v-4 M11 23 v-4 M14 23 v-4" stroke="var(--bg)" stroke-width="1.4"/></g><text x="306" y="124" class="big" style="fill:var(--walld)">Cleared</text><text x="274" y="154" class="txt">block and child block</text><text x="274" y="176" class="txt" style="font-weight:700">memory freed</text><text x="274" y="198" class="txt" style="fill:var(--walld);font-weight:700">not reversible</text></g>
+<g class="k0"><rect x="24" y="320" width="432" height="40" rx="8" fill="var(--chip)"/><text x="40" y="346" class="mono">$ echo 1 &gt; cgroup.freeze</text></g>
+<g class="k1"><rect x="24" y="320" width="432" height="40" rx="8" fill="var(--chip)"/><text x="40" y="346" class="mono">$ echo 0 &gt; cgroup.freeze</text></g>
+<g class="k2"><rect x="24" y="320" width="432" height="40" rx="8" fill="var(--chip)"/><text x="40" y="346" class="mono">$ echo 1 &gt; cgroup.kill</text></g>
+<text x="24" y="400" class="big">Freeze</text><text x="24" y="424" class="txt">stops growth, frees nothing,</text><text x="24" y="446" class="txt">undo with 0. Linux 5.2+</text>
+<text x="256" y="400" class="big" style="fill:var(--walld)">Kill</text><text x="256" y="424" class="txt">whole subtree, frees all,</text><text x="256" y="446" class="txt">no undo. Linux 5.14+</text>
+<line x1="240" y1="384" x2="240" y2="456" stroke="var(--edge)" stroke-width="1.5"/>
+<rect x="24" y="474" width="432" height="44" rx="8" fill="none" stroke="var(--walld)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="40" y="501" class="txt">Dry-run the kill: log the group first.</text>
+</svg>

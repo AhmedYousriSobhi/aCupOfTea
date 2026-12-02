@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="500" viewBox="0 0 480 500" role="img" aria-label="A directory drawn as a hallway of doors with name plates. With r but no x you can read the names but every door is locked: ls works, cat of a file inside is denied. With x but no r the name plates are blank, so ls is denied, but the door whose name you know opens: cat folder/room/a works. With write and execute you can add and remove doors: rm deletes a file whose own permissions were 444, because deleting is a change to the folder.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes nm{0%,32%{opacity:1}34%,65%{opacity:.08}67%,100%{opacity:1}}.nm{animation:nm 15s infinite}@keyframes lk{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.lk{animation:lk 15s infinite}@keyframes op{0%,33%{opacity:0}34%,65%{opacity:1}66%,100%{opacity:0}}.op{animation:op 15s infinite}@keyframes gone{0%,74%{opacity:1}84%,100%{opacity:0}}.gone{animation:gone 15s infinite}@keyframes d3{0%,66%{opacity:0}67%,100%{opacity:1}}.d3{animation:d3 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.lk,.op{animation:none;opacity:0}.c2,.d3{animation:none;opacity:1}.nm{animation:none;opacity:1}.gone{animation:none;opacity:0}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">A folder is a hallway</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. r-- : read the names, open nothing</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. --x : no list, but open a door by name</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. -wx : add and remove doors</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<g filter="url(#sh)"><rect x="20" y="96" width="440" height="200" rx="12" fill="var(--card)"/></g>
+<rect x="20" y="276" width="440" height="20" rx="4" fill="var(--free)"/>
+<rect x="52" y="150" width="96" height="126" rx="6" fill="#c99b6d"/><circle cx="132" cy="216" r="5" fill="#7a5532"/>
+<g class="nm"><rect x="66" y="122" width="68" height="22" rx="5" fill="var(--chip)" stroke="var(--edge)"/><text x="100" y="138" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px">room</text></g>
+<rect x="192" y="150" width="96" height="126" rx="6" fill="#c99b6d"/><circle cx="272" cy="216" r="5" fill="#7a5532"/>
+<g class="nm"><rect x="206" y="122" width="68" height="22" rx="5" fill="var(--chip)" stroke="var(--edge)"/><text x="240" y="138" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px">notes</text></g>
+<g class="gone"><rect x="332" y="150" width="96" height="126" rx="6" fill="#c99b6d"/><circle cx="412" cy="216" r="5" fill="#7a5532"/>
+<g class="nm"><rect x="346" y="122" width="68" height="22" rx="5" fill="var(--chip)" stroke="var(--edge)"/><text x="380" y="138" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px">ckpt</text></g></g>
+<g class="lk"><g transform="translate(90,196)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--walld)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--walld)"/></g><g transform="translate(230,196)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--walld)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--walld)"/></g><g transform="translate(370,196)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--walld)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--walld)"/></g></g>
+<g class="op"><rect x="52" y="150" width="96" height="126" rx="6" fill="var(--bg)" stroke="#c99b6d" stroke-width="3"/><text x="100" y="218" text-anchor="middle" class="hint" style="font-style:normal">open</text></g>
+<g class="d3"><rect x="332" y="150" width="96" height="126" rx="6" fill="none" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="380" y="214" text-anchor="middle" class="txt" style="fill:var(--walld);font-weight:700">rm</text><text x="380" y="236" text-anchor="middle" class="hint">file was 444</text></g>
+<g class="c0"><rect x="16" y="318" width="448" height="96" rx="10" fill="var(--chip)"/><text x="32" y="352" class="mono">ls folder  ✓</text><text x="32" y="384" class="mono">cat folder/room/a  ✗  Permission denied</text></g>
+<g class="c1"><rect x="16" y="318" width="448" height="96" rx="10" fill="var(--chip)"/><text x="32" y="352" class="mono">ls folder  ✗  Permission denied</text><text x="32" y="384" class="mono">cat folder/room/a  ✓  (knew the name)</text></g>
+<g class="c2"><rect x="16" y="318" width="448" height="96" rx="10" fill="var(--chip)"/><text x="32" y="352" class="mono">rm folder/ckpt  ✓</text><text x="32" y="384" class="mono">delete = write on the folder</text></g>
+<text x="24" y="448" class="txt"><tspan style="font-weight:700">r</tspan> reads the list   <tspan style="font-weight:700">x</tspan> lets you in   <tspan style="font-weight:700">w</tspan> adds and removes doors</text>
+<text x="24" y="476" class="hint">tested on a folder I owned, Ubuntu 26.04</text>
+</svg>

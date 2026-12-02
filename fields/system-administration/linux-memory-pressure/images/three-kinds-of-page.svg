@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560" role="img" aria-label="Three kinds of page as items on library desks. A clean file page is a library book: it is simply dropped back to the stacks, free now and a disk read later. A dirty file page is a book with notes in it: the changes are written back to the file first, then it is dropped, one disk write. An anonymous page is handwritten notes with no original: it can only go to swap, a disk write now and a read later. With no swap, the notes stay pinned on the desk and cannot be reclaimed.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes noswap{0%,74%{opacity:0}75%,100%{opacity:1}}.noswap{animation:noswap 16s infinite}@keyframes mv1{0%,6%{transform:translate(0,0);opacity:1}17%{transform:translate(20px,240px);opacity:1}20%,100%{transform:translate(20px,240px);opacity:0}}.mv1{animation:mv1 16s ease-in-out infinite}@keyframes mv2{0%,38%{transform:translate(0,0);opacity:1}45%{transform:translate(-60px,240px);opacity:1}48%,100%{transform:translate(-60px,240px);opacity:0}}.mv2{animation:mv2 16s ease-in-out infinite}@keyframes wb{0%,26%{opacity:0}27%,36%{opacity:1}37%,100%{opacity:0}}.wb{animation:wb 16s infinite}@keyframes mv3{0%,54%{transform:translate(0,0);opacity:1}65%{transform:translate(36px,256px);opacity:1}68%,74%{transform:translate(36px,256px);opacity:.0}75%,100%{transform:translate(0,0);opacity:1}}.mv3{animation:mv3 16s ease-in-out infinite}@keyframes pin{0%,74%{opacity:0}75%,100%{opacity:1}}.pin{animation:pin 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.wb{animation:none;opacity:0}.c3,.noswap,.pin{animation:none;opacity:1}.mv1,.mv2{animation:none;opacity:0}.mv3{animation:none;opacity:1;transform:none}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Three kinds of page</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. A library book: just drop it</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. A book with notes: write back, then drop</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Handwritten notes: only to swap</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. No swap: the notes stay pinned</text>
+<circle cx="390" cy="32" r="6" fill="var(--edge)"/><circle cx="390" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c2"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<text x="24" y="104" class="hint" style="font-style:normal">reading room (RAM)</text>
+<g filter="url(#sh)"><rect x="28" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
+<rect x="36" y="194" width="8" height="40" fill="#9c7146"/><rect x="136" y="194" width="8" height="40" fill="#9c7146"/>
+<text x="90" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">clean file page</text>
+<g filter="url(#sh)"><rect x="178" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
+<rect x="186" y="194" width="8" height="40" fill="#9c7146"/><rect x="286" y="194" width="8" height="40" fill="#9c7146"/>
+<text x="240" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">dirty file page</text>
+<g filter="url(#sh)"><rect x="328" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
+<rect x="336" y="194" width="8" height="40" fill="#9c7146"/><rect x="436" y="194" width="8" height="40" fill="#9c7146"/>
+<text x="390" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">anonymous page</text>
+<g filter="url(#sh)"><rect x="24" y="330" width="250" height="98" rx="10" fill="var(--card)"/></g>
+<text x="40" y="354" class="big" style="font-size:16px">basement stacks</text><text x="40" y="374" class="hint">files on disk</text>
+<rect x="40" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<rect x="76" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<rect x="112" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<rect x="148" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<rect x="184" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<rect x="220" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
+<g filter="url(#sh)"><rect x="290" y="330" width="166" height="98" rx="10" fill="var(--card)"/></g>
+<text x="306" y="354" class="big" style="font-size:16px">swap</text><text x="306" y="374" class="hint">notes only</text>
+<g class="noswap"><path d="M296 336 L450 422 M450 336 L296 422" stroke="var(--walld)" stroke-width="4" stroke-linecap="round"/><text x="373" y="446" class="txt" text-anchor="middle" style="fill:var(--walld);font-weight:700">no swap</text></g>
+<g class="mv1"><rect x="73" y="150" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="76" y="153" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/></g>
+<g class="mv2"><rect x="223" y="150" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="226" y="153" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/><path d="M234 159 q4 -4 8 0 t8 0 M234 166 q4 -4 8 0 t8 0" fill="none" stroke="var(--anon)" stroke-width="2"/></g>
+<g class="wb"><path d="M240 210 C 240 290, 200 300, 180 328" fill="none" stroke="var(--anon)" stroke-width="3" stroke-dasharray="6 4"/><text x="250" y="300" class="txt" style="fill:var(--anon);font-weight:700">write notes back</text></g>
+<g class="mv3"><rect x="376" y="140" width="28" height="34" rx="3" fill="var(--card)" stroke="var(--anon)" stroke-width="2"/><path d="M381 149 h18 M381 156 h14 M381 163 h17" stroke="var(--anon)" stroke-width="2"/></g>
+<g class="pin"><g transform="translate(408,128)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--walld)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--walld)"/></g></g>
+<g class="c0"><rect x="16" y="462" width="448" height="78" rx="10" fill="var(--chip)"/><text x="32" y="494" class="big" style="fill:var(--fg)">free now</text><text x="32" y="520" class="hint">a disk read later if needed again</text></g>
+<g class="c1"><rect x="16" y="462" width="448" height="78" rx="10" fill="var(--chip)"/><text x="32" y="494" class="big" style="fill:var(--fg)">one disk write</text><text x="32" y="520" class="hint">then it is a clean book</text></g>
+<g class="c2"><rect x="16" y="462" width="448" height="78" rx="10" fill="var(--chip)"/><text x="32" y="494" class="big" style="fill:var(--fg)">a disk write now</text><text x="32" y="520" class="hint">and a read when it is needed again</text></g>
+<g class="c3"><rect x="16" y="462" width="448" height="78" rx="10" fill="var(--chip)"/><text x="32" y="494" class="big" style="fill:var(--walld)">cannot be reclaimed</text><text x="32" y="520" class="hint">only the file cache is left to squeeze</text></g>
+</svg>

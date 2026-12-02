@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="580" viewBox="0 0 480 580" role="img" aria-label="A hotel tower stands for one cgroup. Floors light up from the bottom as the group uses memory. The two lowest floors, below memory.min, are guaranteed rooms that are never reclaimed. The next two, up to memory.low, are preferred rooms reclaimed last. The next two are ordinary rooms reclaimed as usual. The top two, up to memory.high and memory.max, are slow check-in: the group is slowed but never killed there. Above memory.max there are no more rooms and a process is OOM-killed. The memory.current marker climbs and stops in the slow zone.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.edge{stroke:var(--edge)}.ln{stroke:var(--fg);stroke-width:1.6;stroke-dasharray:5 4;opacity:.7}.needle{animation:up 16s cubic-bezier(.45,0,.3,1) infinite}.slow{animation:slow 16s infinite}.L0_0{animation:L5 16s infinite}.L0_1{animation:L5 16s infinite}.L0_2{animation:L5 16s infinite}.L0_3{animation:L5 16s infinite}.L1_0{animation:L11 16s infinite}.L1_1{animation:L11 16s infinite}.L1_2{animation:L11 16s infinite}.L1_3{animation:L11 16s infinite}.L2_0{animation:L17 16s infinite}.L2_1{animation:L17 16s infinite}.L2_2{animation:L17 16s infinite}.L2_3{animation:L17 16s infinite}.L3_0{animation:L23 16s infinite}.L3_1{animation:L23 16s infinite}.L3_2{animation:L23 16s infinite}.L3_3{animation:L23 16s infinite}.L4_0{animation:L29 16s infinite}.L4_1{animation:L29 16s infinite}.L4_2{animation:L29 16s infinite}.L4_3{animation:L29 16s infinite}.L5_0{animation:L35 16s infinite}.L5_1{animation:L35 16s infinite}.L5_2{animation:L35 16s infinite}.L5_3{animation:L35 16s infinite}.L6_0{animation:L50 16s infinite}.L6_1{animation:L50 16s infinite}.L6_2{animation:L50 16s infinite}.L6_3{animation:L50 16s infinite}.L7_0{animation:L70 16s infinite}.L7_1{animation:L88 16s infinite}@keyframes L5{0%,3%{opacity:0}5%,100%{opacity:1}}@keyframes L11{0%,9%{opacity:0}11%,100%{opacity:1}}@keyframes L17{0%,15%{opacity:0}17%,100%{opacity:1}}@keyframes L23{0%,21%{opacity:0}23%,100%{opacity:1}}@keyframes L29{0%,27%{opacity:0}29%,100%{opacity:1}}@keyframes L35{0%,33%{opacity:0}35%,100%{opacity:1}}@keyframes L50{0%,48%{opacity:0}50%,100%{opacity:1}}@keyframes L70{0%,68%{opacity:0}70%,100%{opacity:1}}@keyframes L88{0%,86%{opacity:0}88%,100%{opacity:1}}@keyframes up{0%{transform:translateY(0)}5%{transform:translateY(-46px)}11%{transform:translateY(-92px)}17%{transform:translateY(-138px)}23%{transform:translateY(-184px)}29%{transform:translateY(-230px)}35%{transform:translateY(-276px)}50%{transform:translateY(-322px)}70%{transform:translateY(-334px)}88%,100%{transform:translateY(-345px)}}@keyframes slow{0%,48%{opacity:0}52%,100%{opacity:1}}@media (prefers-reduced-motion:reduce){.needle{animation:none;transform:translateY(-345px)}.slow{animation:none;opacity:1}.L0_0{animation:none;opacity:1}.L0_1{animation:none;opacity:1}.L0_2{animation:none;opacity:1}.L0_3{animation:none;opacity:1}.L1_0{animation:none;opacity:1}.L1_1{animation:none;opacity:1}.L1_2{animation:none;opacity:1}.L1_3{animation:none;opacity:1}.L2_0{animation:none;opacity:1}.L2_1{animation:none;opacity:1}.L2_2{animation:none;opacity:1}.L2_3{animation:none;opacity:1}.L3_0{animation:none;opacity:1}.L3_1{animation:none;opacity:1}.L3_2{animation:none;opacity:1}.L3_3{animation:none;opacity:1}.L4_0{animation:none;opacity:1}.L4_1{animation:none;opacity:1}.L4_2{animation:none;opacity:1}.L4_3{animation:none;opacity:1}.L5_0{animation:none;opacity:1}.L5_1{animation:none;opacity:1}.L5_2{animation:none;opacity:1}.L5_3{animation:none;opacity:1}.L6_0{animation:none;opacity:1}.L6_1{animation:none;opacity:1}.L6_2{animation:none;opacity:1}.L6_3{animation:none;opacity:1}.L7_0{animation:none;opacity:1}.L7_1{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="580" fill="var(--bg)"/>
+<text x="24" y="38" class="title">One group, four lines</text>
+<text x="24" y="62" class="sub">A hotel block booked for one group</text>
+<rect x="64" y="104" width="176" height="54" rx="8" fill="var(--wall)" stroke="var(--walld)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g transform="translate(141.0,116)"><circle cx="11" cy="10" r="10" fill="var(--walld)"/><rect x="5" y="15" width="12" height="8" rx="2" fill="var(--walld)"/><circle cx="7" cy="10" r="2.8" fill="var(--bg)"/><circle cx="15" cy="10" r="2.8" fill="var(--bg)"/><path d="M8 23 v-4 M11 23 v-4 M14 23 v-4" stroke="var(--bg)" stroke-width="1.4"/></g>
+<g filter="url(#sh)"><rect x="64" y="168" width="176" height="368" rx="6" fill="var(--card)"/></g>
+<rect x="64" y="490" width="176" height="46" fill="var(--prot)"/>
+<rect x="76" y="502" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L0_0" x="76" y="502" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="502" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L0_1" x="117" y="502" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="502" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L0_2" x="158" y="502" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="502" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L0_3" x="199" y="502" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="444" width="176" height="46" fill="var(--prot)"/>
+<rect x="76" y="456" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L1_0" x="76" y="456" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="456" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L1_1" x="117" y="456" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="456" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L1_2" x="158" y="456" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="456" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L1_3" x="199" y="456" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="398" width="176" height="46" fill="var(--prot2)"/>
+<rect x="76" y="410" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L2_0" x="76" y="410" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="410" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L2_1" x="117" y="410" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="410" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L2_2" x="158" y="410" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="410" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L2_3" x="199" y="410" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="352" width="176" height="46" fill="var(--prot2)"/>
+<rect x="76" y="364" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L3_0" x="76" y="364" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="364" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L3_1" x="117" y="364" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="364" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L3_2" x="158" y="364" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="364" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L3_3" x="199" y="364" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="306" width="176" height="46" fill="var(--free)"/>
+<rect x="76" y="318" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L4_0" x="76" y="318" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="318" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L4_1" x="117" y="318" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="318" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L4_2" x="158" y="318" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="318" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L4_3" x="199" y="318" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="260" width="176" height="46" fill="var(--free)"/>
+<rect x="76" y="272" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L5_0" x="76" y="272" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="272" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L5_1" x="117" y="272" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="272" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L5_2" x="158" y="272" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="272" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L5_3" x="199" y="272" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="214" width="176" height="46" fill="var(--thr)"/>
+<rect x="76" y="226" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L6_0" x="76" y="226" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="226" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L6_1" x="117" y="226" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="226" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L6_2" x="158" y="226" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="199" y="226" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L6_3" x="199" y="226" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="64" y="168" width="176" height="46" fill="var(--thr)"/>
+<rect x="76" y="180" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L7_0" x="76" y="180" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="117" y="180" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect class="L7_1" x="117" y="180" width="29" height="22" rx="4" fill="var(--lit)"/>
+<rect x="158" y="180" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect x="199" y="180" width="29" height="22" rx="4" fill="var(--win)"/>
+<rect x="64" y="168" width="176" height="368" rx="6" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+<line x1="28" y1="536" x2="468" y2="536" stroke="var(--edge)" stroke-width="2"/>
+<line x1="50" y1="444" x2="468" y2="444" class="ln"/>
+<text x="468" y="436" class="mono" text-anchor="end" style="fill:var(--protd)">memory.min</text>
+<line x1="50" y1="352" x2="468" y2="352" class="ln"/>
+<text x="468" y="344" class="mono" text-anchor="end" style="fill:var(--protd)">memory.low</text>
+<line x1="50" y1="260" x2="468" y2="260" class="ln"/>
+<text x="468" y="252" class="mono" text-anchor="end" style="fill:var(--thrd)">memory.high</text>
+<line x1="50" y1="168" x2="468" y2="168" stroke="var(--walld)" stroke-width="3.5"/>
+<text x="468" y="160" class="mono" text-anchor="end" style="fill:var(--walld)">memory.max</text>
+<text x="294" y="484" class="big">Never reclaimed</text><text x="294" y="504" class="hint">guaranteed rooms</text>
+<g transform="translate(0,470)"><g transform="translate(262,0)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--protd)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--protd)"/></g></g>
+<text x="294" y="392" class="big">Reclaimed last</text><text x="294" y="412" class="hint">preferred rooms</text>
+<text x="294" y="300" class="big">Reclaimed as usual</text><text x="294" y="320" class="hint">ordinary rooms</text>
+<text x="294" y="208" class="big">Slowed, never killed</text><text x="294" y="228" class="hint">slow check-in</text>
+<g transform="translate(0,192)"><g transform="translate(258,0)" class=""><ellipse cx="13" cy="12" rx="11" ry="8" fill="var(--thrd)"/><circle cx="26" cy="13" r="4" fill="var(--thrd)"/><rect x="4" y="17" width="5" height="5" rx="2" fill="var(--thrd)"/><rect x="17" y="17" width="5" height="5" rx="2" fill="var(--thrd)"/><path d="M6 11 h14" stroke="var(--bg)" stroke-width="1.6"/></g></g>
+<rect class="slow" x="61" y="165" width="182" height="98" rx="8" fill="none" stroke="var(--thrd)" stroke-width="3"/>
+<text x="294" y="126" class="big" style="fill:var(--walld)">OOM kill</text><text x="294" y="146" class="hint">no more rooms</text>
+<g class="needle"><path d="M34 527 L54 536 L34 545 z" fill="var(--needle)"/></g>
+<text x="24" y="566" class="mono" style="fill:var(--needle)">&#9654; memory.current</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" role="img" aria-label="The three special bits. SUID shows as s in the owner's execute place, as on /usr/bin/passwd, mode 4755 owned by root: whoever runs it runs as root; scripts and nosuid mounts ignore it. SGID on a folder shows as s in the group's place, as on /proj/vision, 2775: a new file by sami takes the folder's group vision, and new subfolders inherit the bit. The sticky bit shows as t in the others' place, as on /tmp, 1777: anyone may create files, but deleting someone else's file is refused.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes drop{0%,36%{transform:translateY(-26px);opacity:0}42%{opacity:1}52%,100%{transform:translateY(0);opacity:1}}.drop{animation:drop 15s infinite}@keyframes deny{0%,70%{opacity:0}74%,100%{opacity:1}}.deny{animation:deny 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1{animation:none;opacity:0}.c2,.deny{animation:none;opacity:1}.drop{animation:none;opacity:1;transform:none}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Three special bits</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. SUID: run as the program's owner</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. SGID on a folder: inherit its group</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Sticky: only the owner may delete</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<g filter="url(#sh)"><rect x="16" y="96" width="448" height="146" rx="12" fill="var(--card)"/></g>
+<rect class="c0" x="14" y="94" width="452" height="150" rx="13" fill="none" stroke="var(--needle)" stroke-width="3.5"/>
+<text x="32" y="126" class="big">SUID</text><text x="120" y="126" class="mono" style="fill:var(--muted)">/usr/bin/passwd</text>
+<text x="32" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">-</text>
+<text x="47" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="62" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="77" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--walld)">s</text>
+<text x="92" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="107" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">-</text>
+<text x="122" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="137" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="152" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">-</text>
+<text x="167" y="156" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="196" y="156" class="mono" style="fill:var(--muted)">root 4755</text>
+<g filter="url(#sh)"><rect x="16" y="256" width="448" height="146" rx="12" fill="var(--card)"/></g>
+<rect class="c1" x="14" y="254" width="452" height="150" rx="13" fill="none" stroke="var(--needle)" stroke-width="3.5"/>
+<text x="32" y="286" class="big">SGID</text><text x="120" y="286" class="mono" style="fill:var(--muted)">/proj/vision</text>
+<text x="32" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">d</text>
+<text x="47" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="62" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="77" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="92" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="107" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="122" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--walld)">s</text>
+<text x="137" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="152" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">-</text>
+<text x="167" y="316" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="196" y="316" class="mono" style="fill:var(--muted)">vision 2775</text>
+<g filter="url(#sh)"><rect x="16" y="416" width="448" height="146" rx="12" fill="var(--card)"/></g>
+<rect class="c2" x="14" y="414" width="452" height="150" rx="13" fill="none" stroke="var(--needle)" stroke-width="3.5"/>
+<text x="32" y="446" class="big">sticky</text><text x="120" y="446" class="mono" style="fill:var(--muted)">/tmp</text>
+<text x="32" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">d</text>
+<text x="47" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="62" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="77" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="92" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="107" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="122" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">x</text>
+<text x="137" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">r</text>
+<text x="152" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--fg)">w</text>
+<text x="167" y="476" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:17px;fill:var(--walld)">t</text>
+<text x="196" y="476" class="mono" style="fill:var(--muted)">root 1777</text>
+<g transform="translate(48,186) scale(1.6) translate(-48,-186)"><circle cx="48" cy="179" r="5" fill="var(--anon)"/><path d="M40 192 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g><text x="68" y="194" class="txt">you run passwd</text>
+<path d="M190 188 H250" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><g transform="translate(276,186) scale(1.6) translate(-276,-186)"><circle cx="276" cy="179" r="5" fill="var(--walld)"/><path d="M268 192 a8 8 0 0 1 16 0 z" fill="var(--walld)"/></g><text x="296" y="194" class="txt">it runs as root</text>
+<text x="32" y="228" class="hint">scripts and nosuid mounts ignore it</text>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<g class="drop"><rect x="32" y="332" width="26" height="32" rx="3" fill="var(--card)" stroke="var(--cache)" stroke-width="2"/></g>
+<text x="70" y="346" class="txt">new file by sami</text><text x="70" y="370" class="txt">group: <tspan style="font-weight:700">vision</tspan>, not sami</text>
+<text x="70" y="392" class="hint">new subfolders inherit the s too</text>
+<g transform="translate(48,506) scale(1.6) translate(-48,-506)"><circle cx="48" cy="499" r="5" fill="var(--anon)"/><path d="M40 512 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g><text x="68" y="502" class="txt">anyone may create here</text>
+<g class="deny"><g transform="translate(48,540) scale(1.6) translate(-48,-540)"><circle cx="48" cy="533" r="5" fill="var(--cache)"/><path d="M40 546 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g><text x="68" y="546" class="txt">rm someone else's file: </text><text x="276" y="546" class="txt" style="fill:var(--walld);font-weight:700">refused</text></g>
+</svg>

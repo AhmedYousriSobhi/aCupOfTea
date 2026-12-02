@@ -621,6 +621,19 @@
     "pos": 2,
     "total": 2
   },
+  "fields/system-administration/directory-services/active-directory": {
+    "next": {
+      "path": "fields/system-administration/directory-services/join-linux-to-ad",
+      "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "fields/system-administration/directory-services/join-linux-to-ad": {
+    "next": null,
+    "pos": 2,
+    "total": 2
+  },
   "fields/system-administration/gpu-failure-prediction/collecting-the-signals": {
     "next": {
       "path": "fields/system-administration/gpu-failure-prediction/rules-that-predict",
@@ -665,6 +678,19 @@
     },
     "pos": 1,
     "total": 6
+  },
+  "fields/system-administration/linux-basics/permissions/file-permissions": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls",
+      "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "fields/system-administration/linux-basics/permissions/special-permissions-and-acls": {
+    "next": null,
+    "pos": 2,
+    "total": 2
   },
   "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control": {
     "next": {

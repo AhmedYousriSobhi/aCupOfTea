@@ -37,6 +37,10 @@ The fix is not a faster tow truck. The fix is a **reserved parking spot** that t
 
 The rest of this page is that table, one row at a time.
 
+![The rescuer as a tow truck in a parking lot that is RAM, with a far yard that is swap. Idle all day, the truck is the least recently used car; under pressure the oldest cars are towed to the far yard, the truck too, and its driver waits. With mlockall(MCL_CURRENT | MCL_FUTURE) the truck has a reserved, locked spot that reclaim skips.](images/tow-truck-towed.svg)
+
+*The idle rescuer is first in line to be evicted. `mlockall` gives it a spot the towing rule may not touch.*
+
 ---
 
 ## Step 1: what swapping really is
@@ -148,6 +152,10 @@ When the crisis comes, the rescuer's work is a single `write` to a handle it alr
 | Allocates a buffer under pressure | Buffer was allocated and touched at startup |
 | May stall in reclaim | Nothing left to wait for |
 
+![A rescuer that asks at the crisis opens the control file and allocates a buffer, and may wait in direct reclaim before it can write. A rescuer that asked at startup opened the file, allocated and touched its buffer, then called mlockall, so at the crisis it does one os.pwrite on a handle it already holds.](images/keys-in-hand.svg)
+
+*Do the asking at startup; at the crisis, only write.*
+
 Two honest limits. If the rescue involves **starting a new process** (for example running a `docker stop` command), the kernel has to allocate for that process, and no pre-allocation inside your program can prevent it. Only plain writes to already-open handles avoid new allocations in your own code.
 
 And the examples on this page are Python, which allocates small objects on almost every call, even `os.pwrite`. A Python rescuer can shrink that (build the bytes to write once at startup and reuse them) but can't get to zero. If the rescuer has to be strict about it, write it in C, Go or Rust, and treat the Python here as the readable version of the idea.
@@ -166,6 +174,10 @@ Linux rations it with a per-process limit, `RLIMIT_MEMLOCK`:
 - An ordinary user can raise the soft limit up to the hard limit, but **cannot raise the hard limit**.
 
 Now the catch. `mlockall(MCL_CURRENT | MCL_FUTURE)` locks *everything mapped*, not just the program's own few kilobytes. A Python interpreter with its libraries is easily tens of MiB. So against an 8 MiB limit, the call fails with `ENOMEM`, even though the program is tiny by any other measure.
+
+![mlockall locks everything mapped: a Python rescuer with its libraries is about 17 MiB, past an RLIMIT_MEMLOCK of 8 MiB. As an ordinary user on Ubuntu 26.04 (ulimit -l 8192) the call fails with Errno 12, Cannot allocate memory; as root or with LimitMEMLOCK=infinity it succeeds and VmLck jumps to the process size. Measured: 26.04 gave ENOMEM; 22.04 had a 251360 KiB limit and locked 17564 kB.](images/memlock-ration.svg)
+
+*The program is small; everything it maps is not. The full lock is rationed to privileged code.*
 
 ---
 

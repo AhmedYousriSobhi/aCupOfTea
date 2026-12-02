@@ -7,6 +7,30 @@
       "bias-variance-trade-off"
     ]
   },
+  "active-directory-inside": {
+    "prerequisite_of": [
+      "ad-join-linux-hpc"
+    ],
+    "prerequisites": [],
+    "related": [
+      "ad-join-linux-hpc",
+      "ldap-openldap-first-server"
+    ],
+    "related_by": []
+  },
+  "ad-join-linux-hpc": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "active-directory-inside"
+    ],
+    "related": [
+      "ldap-openldap-first-server"
+    ],
+    "related_by": [
+      "active-directory-inside",
+      "directory-services-quick"
+    ]
+  },
   "ai-infrastructure-core-concepts": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -25,7 +49,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "linux-under-the-hood"
+    ]
   },
   "ai-storage-rdma-gpudirect": {
     "prerequisite_of": [],
@@ -139,6 +165,26 @@
       "probability-statistics-series"
     ]
   },
+  "bash-reference": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bash-scripting-basics"
+    ],
+    "related_by": [
+      "bash-scripting-basics"
+    ]
+  },
+  "bash-scripting-basics": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bash-reference"
+    ],
+    "related_by": [
+      "bash-reference"
+    ]
+  },
   "bias-variance-trade-off": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -176,6 +222,26 @@
     "related_by": [
       "k3s-vs-kubeadm",
       "your-kubeconfig-is-a-house-key"
+    ]
+  },
+  "build-process-cmake": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cmake-cheat-sheet"
+    ],
+    "related_by": [
+      "cmake-cheat-sheet"
+    ]
+  },
+  "cmake-cheat-sheet": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "build-process-cmake"
+    ],
+    "related_by": [
+      "build-process-cmake"
     ]
   },
   "containers-101": {
@@ -403,6 +469,15 @@
     "related_by": [
       "dip-quick-guide"
     ]
+  },
+  "directory-services-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ad-join-linux-hpc",
+      "ldap-openldap-first-server"
+    ],
+    "related_by": []
   },
   "draining-a-gpu-node": {
     "prerequisite_of": [],
@@ -700,6 +775,16 @@
       "openmp-mpi-on-kubernetes"
     ]
   },
+  "ldap-openldap-first-server": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
+      "directory-services-quick"
+    ]
+  },
   "linux-mem-cgroup-v2": {
     "prerequisite_of": [
       "linux-mem-rescuer-checklist"
@@ -742,7 +827,8 @@
     "related_by": [
       "linux-mem-cgroup-v2",
       "linux-mem-psi",
-      "linux-mem-rescuer-checklist"
+      "linux-mem-rescuer-checklist",
+      "memory-bugs-and-tools"
     ]
   },
   "linux-mem-psi": {
@@ -808,6 +894,47 @@
     "related": [],
     "related_by": []
   },
+  "linux-permissions-basics": {
+    "prerequisite_of": [
+      "linux-permissions-special-acl"
+    ],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-special-acl"
+    ],
+    "related_by": [
+      "linux-permissions-quick"
+    ]
+  },
+  "linux-permissions-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-basics",
+      "linux-permissions-special-acl"
+    ],
+    "related_by": []
+  },
+  "linux-permissions-special-acl": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-permissions-basics"
+    ],
+    "related": [],
+    "related_by": [
+      "linux-permissions-basics",
+      "linux-permissions-quick",
+      "vagrant-libvirt-throwaway-vms"
+    ]
+  },
+  "linux-under-the-hood": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-parallel-filesystems"
+    ],
+    "related_by": []
+  },
   "llm-inference-performance-overview": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -870,11 +997,35 @@
     "related": [],
     "related_by": []
   },
+  "memory-bugs-and-tools": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-mem-oom-killer"
+    ],
+    "related_by": []
+  },
   "nccl-collective-communication": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [
       "pytorch-ddp"
+    ],
+    "related_by": []
+  },
+  "networking-ip-masks-vlans": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "networking-ip-masks-vlans-quick"
+    ]
+  },
+  "networking-ip-masks-vlans-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "networking-ip-masks-vlans"
     ],
     "related_by": []
   },
@@ -2182,6 +2333,24 @@
     "prerequisites": [],
     "related": [],
     "related_by": []
+  },
+  "vagrant-libvirt-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "vagrant-libvirt-throwaway-vms"
+    ],
+    "related_by": []
+  },
+  "vagrant-libvirt-throwaway-vms": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-special-acl"
+    ],
+    "related_by": [
+      "vagrant-libvirt-quick"
+    ]
   },
   "vm-cheatsheet": {
     "prerequisite_of": [],

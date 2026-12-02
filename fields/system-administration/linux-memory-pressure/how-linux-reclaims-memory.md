@@ -49,6 +49,10 @@ Not every page is equally cheap to take back. This is the fact that everything e
 
 *Anonymous* means "not backed by a file": a program's heap, its stack, memory from `malloc`. That's the memory programs own.
 
+![Three kinds of page as items on library desks. A clean file page is a library book: dropped back to the stacks, free now and a disk read later. A dirty file page is a book with notes: the notes are written back first, one disk write, then it is dropped. An anonymous page is handwritten notes with no original: it can only go to swap. With no swap the notes stay pinned on the desk and cannot be reclaimed.](images/three-kinds-of-page.svg)
+
+*Cheap, then less cheap, then only to swap. Take swap away and the notes are stuck on the desk.*
+
 The kernel sorts pages onto four lists in `/proc/meminfo`: `Active(file)`, `Inactive(file)`, `Active(anon)` and `Inactive(anon)`. A page moves from active to inactive when it hasn't been touched for a while, and the inactive ends are where reclaim eats first. (Kernels with **multi-gen LRU**, on by default on Ubuntu 26.04, age pages through several generations instead. The four `/proc/meminfo` counters are still there, so the picture here still reads correctly. Check `/sys/kernel/mm/lru_gen/enabled`.) This is the "least recently used" rule from the [memory-locking page](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md), made concrete.
 
 One consequence is worth saying out loud. **A machine with no swap isn't safer, it just has fewer pages it is allowed to reclaim.** All the anonymous memory is pinned by the lack of a place to put it, and only the file cache is left to squeeze.
@@ -113,6 +117,10 @@ flowchart LR
     C --> D["Your program<br/>stalls inside malloc"]
 ```
 
+![Free memory as a level in a gauge with three lines painted on the wall, high, low and min. Above the lines nobody clears and nobody waits. Below low, kswapd clears pages in the background while the program keeps working. Below min, the program has to clear a desk itself before it gets one: direct reclaim, a stall inside malloc. On the author's machine pgscan_kswapd was 5.39 million and pgscan_direct 122 thousand, about 2 pages in 100.](images/reclaim-watermarks.svg)
+
+*Above `low`, the librarian works quietly. Below `min`, the student waiting for a desk has to clear one first.*
+
 While `kswapd` keeps up, memory pressure is invisible. When programs allocate faster than it can clear, free memory sinks to *min*, and now **the program that wanted one page is made to do the clearing before it gets it**. That wait is a stall: no CPU used, nothing wrong with the code, just a thread queued behind disk writes.
 
 This is exactly the trap behind the mlock page: allocating under pressure can block, which is why a rescuer must do its allocating before the trouble starts.
@@ -154,6 +162,10 @@ None of these remove the stall. They make each swapped-in page cheaper, so the s
 One more word, because it names the worst case.
 
 If the pages programs are *actively using* (their **working set**) don't fit in RAM, reclaim evicts a page, the program touches it a moment later, and it has to be read straight back in. The kernel counts these in `workingset_refault_*`. The machine spends its time swapping the same pages in and out while no program makes progress. This is **thrashing**, and it feels like the machine froze, though nothing has crashed.
+
+![Thrashing: every desk is full, a book is evicted to the basement, needed again a moment later and brought straight back up, over and over, while the student waits; workingset_refault climbs and nothing progresses.](images/thrashing-loop.svg)
+
+*Evicted, needed again, back up: the same page on a loop. Nothing crashed, and nothing moves.*
 
 Thrashing is also why the kernel's OOM killer, which only fires when it truly cannot find a page, can take **minutes** to act on a machine that is unusable long before. That gap is the subject of the [OOM-killer page](/fields/system-administration/linux-memory-pressure/the-oom-killer.md), and it is why something has to notice trouble earlier.
 
