@@ -1791,7 +1791,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
