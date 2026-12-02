@@ -853,7 +853,8 @@
     "related": [],
     "related_by": [
       "linux-permissions-basics",
-      "linux-permissions-quick"
+      "linux-permissions-quick",
+      "vagrant-libvirt-throwaway-vms"
     ]
   },
   "llm-inference-performance-overview": {
@@ -2246,6 +2247,24 @@
     "prerequisites": [],
     "related": [],
     "related_by": []
+  },
+  "vagrant-libvirt-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "vagrant-libvirt-throwaway-vms"
+    ],
+    "related_by": []
+  },
+  "vagrant-libvirt-throwaway-vms": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-special-acl"
+    ],
+    "related_by": [
+      "vagrant-libvirt-quick"
+    ]
   },
   "vm-cheatsheet": {
     "prerequisite_of": [],

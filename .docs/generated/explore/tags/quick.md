@@ -12,6 +12,8 @@
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Pick and Check an Image-Processing Step](/fields/digital-image-processing/quick-guide.md) — A cheat sheet for parts 3, 4, 7, 8 and 9 - which transform or filter to pick, the number to check by hand, and five labs to try. *(intermediate · 6 min)*  
   [`filtering`](/.docs/generated/explore/tags/filtering.md) [`quick`](/.docs/generated/explore/tags/quick.md)
+- [Run Checks in a Throwaway Vagrant VM and Leave the Host Clean](/fields/system-administration/virtualization/quick-guide.md) — Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network. *(beginner · 3 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) — Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access, each with the expected output. *(intermediate · 8 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 5 min)*  

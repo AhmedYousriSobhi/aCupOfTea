@@ -5277,6 +5277,61 @@
       "note"
     ]
   },
+  "vagrant-libvirt-quick": {
+    "domains": [
+      "devops",
+      "system-administration"
+    ],
+    "id": "vagrant-libvirt-quick",
+    "level": "beginner",
+    "path": "fields/system-administration/virtualization/quick-guide.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "vagrant-libvirt-throwaway-vms"
+      ]
+    },
+    "status": "stable",
+    "summary": "Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network.",
+    "tags": [
+      "hpc",
+      "quick"
+    ],
+    "title": "Run Checks in a Throwaway Vagrant VM and Leave the Host Clean",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
+  "vagrant-libvirt-throwaway-vms": {
+    "domains": [
+      "devops",
+      "system-administration"
+    ],
+    "id": "vagrant-libvirt-throwaway-vms",
+    "level": "beginner",
+    "path": "fields/system-administration/virtualization/virtual-machines.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-special-acl"
+      ]
+    },
+    "status": "stable",
+    "summary": "Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests",
+    "type": "guide",
+    "types": [
+      "guide",
+      "concept"
+    ]
+  },
   "vm-cheatsheet": {
     "domains": [
       "devops"

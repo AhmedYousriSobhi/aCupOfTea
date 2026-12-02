@@ -7,7 +7,7 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 - [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (7): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
 - [Business](/.docs/generated/explore/domains/business.md) (4): Business context, KPIs and domain knowledge around the technical work.
 - [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (9): Neural networks and deep architectures.
-- [Devops](/.docs/generated/explore/domains/devops.md) (29): Field
+- [Devops](/.docs/generated/explore/domains/devops.md) (31): Field
 - [Generative AI](/.docs/generated/explore/domains/generative-ai.md) (9): Generative models, LLMs and their tooling.
 - [Image Processing](/.docs/generated/explore/domains/image-processing.md) (12): Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
 - [Kubernetes](/.docs/generated/explore/domains/kubernetes.md) (5): Container orchestration
@@ -18,6 +18,6 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 - [Security](/.docs/generated/explore/domains/security.md) (6): Access control, authentication and hardening.
 - [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (17): Engineering practice, patterns and tooling.
 - [Statistics](/.docs/generated/explore/domains/statistics.md) (26): Statistical methods and probability.
-- [System Administration](/.docs/generated/explore/domains/system-administration.md) (50): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
+- [System Administration](/.docs/generated/explore/domains/system-administration.md) (52): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
 - [System Design](/.docs/generated/explore/domains/system-design.md) (6): Software System Design
 - [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (133): Benchmarks, schedulers, system administration, high-performance computing.

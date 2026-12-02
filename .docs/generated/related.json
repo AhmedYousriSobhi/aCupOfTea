@@ -3840,6 +3840,11 @@
         "id": "linux-permissions-quick",
         "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
         "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
+      },
+      {
+        "id": "vagrant-libvirt-throwaway-vms",
+        "path": "fields/system-administration/virtualization/virtual-machines.md",
+        "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests"
       }
     ],
     "required_by": []
@@ -4687,6 +4692,33 @@
         "title": "Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires"
       }
     ]
+  },
+  "fields/system-administration/virtualization/quick-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "vagrant-libvirt-throwaway-vms",
+        "path": "fields/system-administration/virtualization/virtual-machines.md",
+        "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/virtualization/virtual-machines.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-special-acl",
+        "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+        "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+      },
+      {
+        "id": "vagrant-libvirt-quick",
+        "path": "fields/system-administration/virtualization/quick-guide.md",
+        "title": "Run Checks in a Throwaway Vagrant VM and Leave the Host Clean"
+      }
+    ],
+    "required_by": []
   },
   "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md": {
     "prerequisites": [],

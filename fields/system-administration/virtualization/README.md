@@ -8,4 +8,5 @@ A throwaway VM is the cheapest place to find out that a config change locks ever
 
 | File | Description |
 |------|-------------|
-| [virtual-machines](/fields/system-administration/virtualization/virtual-machines.md) | Virtual machine management |
+| [virtual-machines](/fields/system-administration/virtualization/virtual-machines.md) | KVM, libvirt and Vagrant, rsync folders, and a throwaway test VM that leaves the host clean |
+| [quick-guide](/fields/system-administration/virtualization/quick-guide.md) | Just the steps: install the stack, run checks in a throwaway VM, restore the network |

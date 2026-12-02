@@ -63,6 +63,8 @@
       "openmp-mpi-on-kubernetes",
       "polite-api-server-monitoring",
       "rbac-and-the-limited-viewer",
+      "vagrant-libvirt-quick",
+      "vagrant-libvirt-throwaway-vms",
       "vm-cheatsheet",
       "vm-metricsql-vmalert",
       "vm-retention-backups",
@@ -298,7 +300,9 @@
       "openmp-mpi-under-slurm",
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
-      "openmp-open-mpi-name-mixup"
+      "openmp-open-mpi-name-mixup",
+      "vagrant-libvirt-quick",
+      "vagrant-libvirt-throwaway-vms"
     ]
   },
   "system-design": {

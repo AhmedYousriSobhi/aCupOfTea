@@ -248,7 +248,9 @@
       "slurm-spool-dir-full",
       "slurm-topology-placement",
       "slurm-upgrade-order",
-      "slurm-version-changes"
+      "slurm-version-changes",
+      "vagrant-libvirt-quick",
+      "vagrant-libvirt-throwaway-vms"
     ]
   },
   "kubernetes": {
@@ -426,7 +428,8 @@
       "slurm-cluster-operations-quick",
       "slurm-pending-jobs-quick",
       "slurm-preemption-quick",
-      "slurm-smoke-tests-quick"
+      "slurm-smoke-tests-quick",
+      "vagrant-libvirt-quick"
     ]
   },
   "rnn": {
