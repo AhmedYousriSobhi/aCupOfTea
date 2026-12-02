@@ -10,5 +10,7 @@
   [`monitoring`](/.docs/generated/explore/tags/monitoring.md) [`storage`](/.docs/generated/explore/tags/storage.md) [`victoriametrics`](/.docs/generated/explore/tags/victoriametrics.md)
 - [Storage and Fabric for AI Clusters - Overview](/fields/system-administration/ai-storage-and-fabric/README.md) — A two-part series on keeping thousands of GPUs fed - parallel filesystems, small files and checkpoint storms, then RDMA, InfiniBand, RoCE and GPUDirect. *(intermediate · 2 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`storage`](/.docs/generated/explore/tags/storage.md)
+- [The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs](/fields/system-administration/networking/network.md) — Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask. *(beginner · 8 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`networking`](/.docs/generated/explore/tags/networking.md) [`storage`](/.docs/generated/explore/tags/storage.md)
 
 [All tags](/.docs/generated/explore/tags.md)

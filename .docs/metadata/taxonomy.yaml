@@ -140,6 +140,8 @@ tags:
     label: Fourier Transform
   noise:
     label: Noise
+  networking:
+    label: Networking
   sampling:
     label: Sampling
   design:

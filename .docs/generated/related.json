@@ -3977,6 +3977,28 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/networking/network.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "networking-ip-masks-vlans-quick",
+        "path": "fields/system-administration/networking/quick-guide.md",
+        "title": "Check a Node's Address, Mask and Route"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/networking/quick-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "networking-ip-masks-vlans",
+        "path": "fields/system-administration/networking/network.md",
+        "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/node-health-check/architecture-and-case-study/architecture-driven-nhc.md": {
     "prerequisites": [
       {

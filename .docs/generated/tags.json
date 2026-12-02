@@ -174,6 +174,8 @@
       "gpu-pred-what-fails",
       "isolating-gpu-workloads",
       "job-execution-journey",
+      "networking-ip-masks-vlans",
+      "networking-ip-masks-vlans-quick",
       "nhc-architecture-and-case-study-quick",
       "nhc-architecture-driven",
       "nhc-auto-remediation",
@@ -312,6 +314,13 @@
       "parallel-execution-and-affinity"
     ]
   },
+  "networking": {
+    "label": "Networking",
+    "objects": [
+      "networking-ip-masks-vlans",
+      "networking-ip-masks-vlans-quick"
+    ]
+  },
   "neural-networks": {
     "label": "Neural Networks",
     "objects": [
@@ -406,6 +415,7 @@
     "label": "Quick guide",
     "objects": [
       "dip-quick-guide",
+      "networking-ip-masks-vlans-quick",
       "slurm-cluster-operations-quick",
       "slurm-pending-jobs-quick",
       "slurm-preemption-quick",
@@ -545,6 +555,7 @@
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "networking-ip-masks-vlans",
       "vm-retention-backups"
     ]
   },

@@ -878,6 +878,22 @@
     ],
     "related_by": []
   },
+  "networking-ip-masks-vlans": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "networking-ip-masks-vlans-quick"
+    ]
+  },
+  "networking-ip-masks-vlans-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "networking-ip-masks-vlans"
+    ],
+    "related_by": []
+  },
   "nhc-architecture-and-case-study-quick": {
     "prerequisite_of": [],
     "prerequisites": [],

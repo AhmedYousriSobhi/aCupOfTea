@@ -8,4 +8,5 @@ The compute fabric gets its own series ([Storage and Fabric for AI Clusters](/fi
 
 | File | Description |
 |------|-------------|
-| [network](/fields/system-administration/networking/network.md) | Networking fundamentals |
+| [network](/fields/system-administration/networking/network.md) | IP addresses, masks, switches, routers and VLANs, through a GPU node with one wrong netmask |
+| [quick-guide](/fields/system-administration/networking/quick-guide.md) | Just the steps: check a node's address, mask and route, and fix a wrong prefix |
