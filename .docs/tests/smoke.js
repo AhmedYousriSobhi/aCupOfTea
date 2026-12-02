@@ -215,7 +215,7 @@ async function run(browser, base, label, size, phone) {
 
   await go('fields/benchmarks/hpl');
   c('formulas render', (await page.locator('.math-block .katex').count()) >= 8);
-  await go('fields/system-administration/network', 4000);
+  await go('fields/system-administration/networking/network', 4000);
   c('diagrams render', (await page.locator('.mermaid svg').count()) >= 3);
   await go('fields/benchmarks/stream');
   c('alerts render', (await page.locator('.markdown-section .callout').count()) >= 1);
@@ -450,7 +450,7 @@ async function run(browser, base, label, size, phone) {
       return { url: b.getAttribute('data-url'), note: b.getAttribute('data-note') };
     });
     c('copy-a-link button copies the section address', /#\/fields\/benchmarks\/hpl\?id=/.test(link.url || '') && link.note === 'Copied', JSON.stringify(link));
-    await go('fields/system-administration/q-and-a');
+    await go('fields/system-administration/linux-basics/q-and-a');
     const code = await page.evaluate(async () => {
       const pre = document.querySelector('.markdown-section pre[data-lang="bash"]');
       const b = pre && pre.querySelector('.code-copy');

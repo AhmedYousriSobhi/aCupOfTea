@@ -28,6 +28,10 @@ A city gives its ambulance a reserved garage so it is never towed (that's [memor
 | **Being killed** | The OOM killer picks it as the heaviest crate | Someone impounds it for taking up space |
 | **Hanging** | It's alive but stuck, and nobody notices | The driver fell asleep at the wheel; no dispatcher is checking |
 
+![The rescuer as an ambulance already locked in its garage with keys in the ignition, and three more gaps: stuck in traffic, fixed by real-time scheduling (CPUSchedulingPolicy=fifo, priority 50); impounded, fixed by OOMScoreAdjust=-900 and MemoryLow=64M, a victim of last resort but not exempt; driver asleep, fixed by Restart=always and WatchdogSec=30. Most of these need privilege.](images/ambulance-gaps.svg)
+
+*Locked in RAM is one gap closed. CPU, the OOM shield and a watchdog close the other three.*
+
 ---
 
 ## Gap 1: CPU time
@@ -50,6 +54,10 @@ The cost: this is a power that can freeze a machine. A real-time program that lo
 
 - A normal user needs `CAP_SYS_NICE` or an `RLIMIT_RTPRIO` allowance to ask for it, so it is **privileged**, just like the memory lock.
 - Real-time tasks get at most **95% of each second** by default (`sched_rt_runtime_us` is 950000 of 1000000 µs on my machine), leaving 5% for everyone else. That reserve is the safety net against a runaway.
+
+![One second of one CPU under real-time scheduling. A good rescuer runs short bursts and blocks; a runaway loop that never blocks takes up to 950 ms of every second (sched_rt_runtime_us 950000 of sched_rt_period_us 1000000), leaving everything else, even the SSH session you would use to stop it, the 5% reserve.](images/realtime-budget.svg)
+
+*Real-time priority is for latency. A loop that never blocks leaves the rest of the machine 50 ms a second.*
 
 Rule of thumb: a rescuer should do a small amount of work and then **block** (wait on a PSI trigger or a timer). It uses real-time priority for *latency*, not for throughput.
 
@@ -132,6 +140,10 @@ wdtest.service: Watchdog timeout (limit 6s)!
 wdtest.service: Failed with result 'watchdog'.
 wdtest.service: Scheduled restart job, restart counter is at 1.
 ```
+
+![The watchdog test on a timeline: WATCHDOG=1 pings every 2 seconds with the same PID, then kill -STOP stops them, and after 6 seconds of silence systemd logs Watchdog timeout (limit 6s), Failed with result watchdog, and Scheduled restart job, and the service comes back with a new PID.](images/watchdog-proof.svg)
+
+*Pings, silence, timeout, a new PID: the restart you want to see before you trust the rescuer.*
 
 ---
 

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="490" viewBox="0 0 480 490" role="img" aria-label="OOM inside a cgroup as a smaller boat beside the host ship. The boat has its own memory.max line. When a process in the group goes over it and reclaim inside the group fails, the kernel kills one process inside that group only, logged as Memory cgroup out of memory and CONSTRAINT_MEMCG, while the host ship is untouched; memory.events in the group counts max, oom and oom_kill. With memory.oom.group set to 1, the whole group goes together.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,49%{opacity:1}50%,100%{opacity:0}}.c0{animation:c0 14s infinite}@keyframes c1{0%,49%{opacity:0}50%,100%{opacity:1}}.c1{animation:c1 14s infinite}@keyframes bc1{0%,12%{transform:translate(0,0);opacity:1}24%,49%{transform:translate(20px,90px);opacity:0}50%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc1{animation:bc1 14s ease-in infinite}@keyframes bc0{0%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc0{animation:bc0 14s ease-in infinite}@keyframes bc2{0%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc2{animation:bc2 14s ease-in infinite}@media (prefers-reduced-motion:reduce){.c0{animation:none;opacity:0}.c1{animation:none;opacity:1}.bc0,.bc1,.bc2{animation:none;opacity:0}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">A smaller ship sinks alone</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. One process over memory.max: killed inside the cgroup</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. memory.oom.group = 1: the whole group goes</text>
+<circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<g transform="translate(0,-50)">
+<path d="M20 230 H300 L280 280 H40 z" fill="#8a5a36"/>
+<rect x="40" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<rect x="102" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<rect x="164" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<rect x="226" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<text x="160" y="304" class="hint" text-anchor="middle" style="font-style:normal">the host: untouched</text>
+<g><path d="M310 250 H460 L448 280 H322 z" fill="#8a5a36"/><line x1="314" y1="200" x2="456" y2="200" stroke="var(--walld)" stroke-width="2.5"/><text x="456" y="194" class="mono" text-anchor="end" style="font-size:12.5px;fill:var(--walld)">memory.max</text></g>
+<rect class="bc0" x="322" y="206" width="38" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<rect class="bc1" x="368" y="176" width="38" height="74" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<rect class="bc2" x="414" y="206" width="38" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
+<path class="" d="M-30 272 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 q15 -8 30 0 V332 H-30 z" fill="#7fb3e6" opacity=".45"/>
+<text x="390" y="304" class="hint" text-anchor="middle" style="font-style:normal">one cgroup</text>
+<text x="390" y="166" class="hint" text-anchor="middle" style="font-style:normal;fill:var(--walld)">over the line</text>
+</g>
+<rect x="16" y="280" width="448" height="188" rx="10" fill="var(--chip)"/>
+<text x="32" y="310" class="mono" style="font-size:13.5px">Memory cgroup out of memory</text><text x="32" y="334" class="mono" style="font-size:13.5px">CONSTRAINT_MEMCG</text>
+<text x="32" y="366" class="txt" style="font-weight:650">memory.events in the group:</text><text x="32" y="390" class="mono" style="font-size:13.5px">max, oom, oom_kill counters</text>
+<g class="c0"><text x="32" y="426" class="big" style="fill:var(--walld)">memory.oom.group = 0</text><text x="32" y="452" class="hint">one process killed, the rest keep running</text></g>
+<g class="c1"><text x="32" y="426" class="big" style="fill:var(--walld)">memory.oom.group = 1</text><text x="32" y="452" class="hint">the whole group goes together</text></g>
+</svg>

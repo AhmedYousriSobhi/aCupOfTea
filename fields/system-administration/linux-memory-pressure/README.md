@@ -83,5 +83,5 @@ Anyone running Linux machines under load: sysadmins and HPC engineers who have b
 
 ## Related reading in this repo
 
-- [System administration: memory](/fields/system-administration/memory.md): memory bugs in applications (segfaults, leaks, buffer overflows).
+- [Memory bugs](/programming/operating-system/memory-bugs.md): memory bugs in applications (segfaults, leaks, buffer overflows).
 - [Node health check](/fields/system-administration/node-health-check/README.md): detecting and draining unhealthy cluster nodes.

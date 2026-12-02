@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="470" viewBox="0 0 480 470" role="img" aria-label="Swap used is a stock, not a flow. Step 1: 1.2 GiB of the 2.0 GiB swap warehouse holds pages that nobody has touched for a long time; they sit still, vmstat shows si and so at zero, and that costs nothing. Step 2: pages move between RAM and swap right now; vmstat si and so stay above zero and the memory pressure rises: that is the trouble to alert on.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.box{fill:var(--anon)}@keyframes c0{0%,49%{opacity:1}50%,100%{opacity:0}}.c0{animation:c0 12s infinite}@keyframes c1{0%,49%{opacity:0}50%,100%{opacity:1}}.c1{animation:c1 12s infinite}@keyframes p1{0%,0%{opacity:0}0%,49%{opacity:1}50%,100%{opacity:0}}.p1{animation:p1 12s infinite}@keyframes p2{0%,49%{opacity:0}50%,100%{opacity:1}}.p2{animation:p2 12s infinite}@keyframes outw{0%{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(96px,0);opacity:0}}@keyframes inw{0%{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(-96px,0);opacity:0}}.so{animation:outw 1.2s linear infinite}.si{animation:inw 1.2s linear infinite}@media (prefers-reduced-motion:reduce){.c0,.p1{animation:none;opacity:0}.c1,.p2{animation:none;opacity:1}.so,.si{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Swap: a stock, not a flow</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Parked: 1.2Gi of 2.0Gi, nobody moving</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Moving: pages in and out right now</text>
+<circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<g filter="url(#sh)"><rect x="24" y="96" width="170" height="200" rx="10" fill="var(--card)"/></g>
+<text x="109" y="122" class="big" text-anchor="middle">RAM</text><text x="109" y="142" class="hint" text-anchor="middle">the hotel</text>
+<rect x="40" y="158" width="40" height="24" rx="5" fill="var(--cache)"/>
+<rect x="88" y="158" width="40" height="24" rx="5" fill="var(--cache)"/>
+<rect x="136" y="158" width="40" height="24" rx="5" fill="var(--free)"/>
+<rect x="40" y="190" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="88" y="190" width="40" height="24" rx="5" fill="var(--cache)"/>
+<rect x="136" y="190" width="40" height="24" rx="5" fill="var(--free)"/>
+<rect x="40" y="222" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="88" y="222" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="136" y="222" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="40" y="254" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="88" y="254" width="40" height="24" rx="5" fill="var(--anon)"/>
+<rect x="136" y="254" width="40" height="24" rx="5" fill="var(--anon)"/>
+<g filter="url(#sh)"><rect x="286" y="96" width="170" height="200" rx="10" fill="var(--card)"/></g>
+<text x="371" y="122" class="big" text-anchor="middle">swap</text><text x="371" y="142" class="hint" text-anchor="middle">the warehouse, 2.0Gi</text>
+<rect x="302" y="158" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="302" y="158" width="30" height="19" rx="4"/>
+<rect x="338" y="158" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="338" y="158" width="30" height="19" rx="4"/>
+<rect x="374" y="158" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="374" y="158" width="30" height="19" rx="4"/>
+<rect x="410" y="158" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="410" y="158" width="30" height="19" rx="4"/>
+<rect x="302" y="183" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="302" y="183" width="30" height="19" rx="4"/>
+<rect x="338" y="183" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="338" y="183" width="30" height="19" rx="4"/>
+<rect x="374" y="183" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="374" y="183" width="30" height="19" rx="4"/>
+<rect x="410" y="183" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="410" y="183" width="30" height="19" rx="4"/>
+<rect x="302" y="208" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="302" y="208" width="30" height="19" rx="4"/>
+<rect x="338" y="208" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="338" y="208" width="30" height="19" rx="4"/>
+<rect x="374" y="208" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="374" y="208" width="30" height="19" rx="4"/>
+<rect x="410" y="208" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect class="box" x="410" y="208" width="30" height="19" rx="4"/>
+<rect x="302" y="233" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="338" y="233" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="374" y="233" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="410" y="233" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="302" y="258" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="338" y="258" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="374" y="258" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<rect x="410" y="258" width="30" height="19" rx="4" fill="none" stroke="var(--edge)" stroke-width="1.4"/>
+<text x="371" y="288" class="hint" text-anchor="middle" style="font-style:normal">1.2Gi used</text>
+<g class="p1"><text x="240" y="196" class="big" text-anchor="middle" style="fill:var(--ok)">still</text><text x="240" y="218" class="hint" text-anchor="middle">costs nothing</text></g>
+<g class="p2"><rect class="so" style="animation-delay:-0s" x="196" y="176" width="24" height="15" rx="3" fill="var(--anon)"/><rect class="si" style="animation-delay:-0.2s" x="262" y="214" width="24" height="15" rx="3" fill="var(--anon)"/><rect class="so" style="animation-delay:-0.4s" x="196" y="176" width="24" height="15" rx="3" fill="var(--anon)"/><rect class="si" style="animation-delay:-0.6s" x="262" y="214" width="24" height="15" rx="3" fill="var(--anon)"/><rect class="so" style="animation-delay:-0.8s" x="196" y="176" width="24" height="15" rx="3" fill="var(--anon)"/><rect class="si" style="animation-delay:-1.0s" x="262" y="214" width="24" height="15" rx="3" fill="var(--anon)"/><text x="240" y="168" class="mono" text-anchor="middle" style="font-size:13px;fill:var(--walld)">so</text><text x="240" y="248" class="mono" text-anchor="middle" style="font-size:13px;fill:var(--walld)">si</text></g>
+<rect x="16" y="318" width="448" height="128" rx="10" fill="var(--chip)"/>
+<text x="32" y="346" class="mono">$ vmstat 1 5</text>
+<g class="p1"><text x="32" y="376" class="mono" style="fill:var(--ok)">si 0   so 0</text><text x="32" y="404" class="txt">a stock: read it, then move on</text><text x="32" y="428" class="hint">pages nobody touched, parked to make room</text></g>
+<g class="p2"><text x="32" y="376" class="mono" style="fill:var(--walld)">si &gt; 0   so &gt; 0, sustained</text><text x="32" y="404" class="txt" style="font-weight:700">a flow: alert on this</text><text x="32" y="428" class="hint">and check: cat /proc/pressure/memory</text></g>
+</svg>
