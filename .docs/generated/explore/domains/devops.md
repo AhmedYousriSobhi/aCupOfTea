@@ -50,7 +50,7 @@ Field
   [`ansible`](/.docs/generated/explore/tags/ansible.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [The Munge Key in Git: Secrets, Vault and Rotation](/fields/devops/ansible/secrets-and-vault.md) — Keep secrets in an Ansible repo with vault, rotate a leaked munge key on every host at once, what 2.22's secret masking hides and misses, no_log, and a commit guard. *(intermediate · 9 min)*  
   [`ansible`](/.docs/generated/explore/tags/ansible.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
-- [The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests](/fields/system-administration/virtualization/virtual-machines.md) — Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way. *(beginner · 6 min)*  
+- [The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests](/fields/system-administration/virtualization/virtual-machines.md) — Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
 - [The Playbook That Restarted slurmd Every Night: Idempotence and Handlers](/fields/devops/ansible/idempotence-and-handlers.md) — Why a playbook should report changed only when it changed something, templates instead of shell, handlers that restart only when needed, --check --diff, and the handler that never ran. *(intermediate · 8 min)*  
   [`ansible`](/.docs/generated/explore/tags/ansible.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
