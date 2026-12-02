@@ -6,10 +6,6 @@ The training run died at 3 AM. Was it the node, the network, the memory or the f
 
 ## Contents
 
-| File | Description |
-|------|-------------|
-| [mpi](/fields/system-administration/mpi.md) | Running and binding MPI ranks on Linux |
-
 | Directory | Description |
 |-----------|-------------|
 | [ai-storage-and-fabric](/fields/system-administration/ai-storage-and-fabric/README.md) | Series: parallel filesystems, RDMA, InfiniBand and GPUDirect for GPU clusters |
