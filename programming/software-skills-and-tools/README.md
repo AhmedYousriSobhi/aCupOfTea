@@ -11,6 +11,7 @@ The best model in the world is no use if you can't run it somewhere. This sectio
 | Folder | The question it answers |
 |---|---|
 | [aws](/programming/software-skills-and-tools/aws/README.md) | Which Amazon Web Services matter for ML and HPC work? |
+| [build-process](/programming/software-skills-and-tools/build-process.md) | How do I configure and build a Linux package, and why does CMake not find my library? |
 
 ---
 
@@ -21,6 +22,10 @@ Developers and ML practitioners who need to get code off their laptop.
 ---
 
 ## Contents
+
+| File | Description |
+|------|-------------|
+| [build-process](/programming/software-skills-and-tools/build-process.md) | Software build and CI/CD processes |
 
 | Directory | Description |
 |-----------|-------------|
