@@ -68,6 +68,10 @@ Got your answer? Scroll on.
 
 Answer: **B**. A has a full cache and is losing no time at all. B has plenty of free memory and tasks are stalled a third of the time: perhaps one job is thrashing inside a small cgroup limit, or a burst of allocations just drained the free pool. The pantry looked fine; the queue was long.
 
+![The two quiz machines as restaurants. Machine A has almost nothing left in the pantry, MemFree 200 MB of 32 GB, but every table has its food: PSI some avg60 is 0.00. Machine B has plenty left, MemFree 8 GB of 32 GB, but every customer waits with an empty plate: some avg60 is 35.00, tasks stalled a third of the time.](images/pantry-vs-queue.svg)
+
+*Bytes are the pantry. PSI is the share of the evening someone sat waiting with no food.*
+
 ---
 
 ## Some versus full
@@ -85,6 +89,10 @@ flowchart LR
     B --> C["more tasks join"]
     C --> D["full rises:<br/>the whole machine<br/>is waiting on memory"]
 ```
+
+![PSI some and full as a restaurant: first every table has its food and both read 0.00; then one customer waits and some rises, the early warning; then every customer waits and the kitchen stops, and full rises too.](images/psi-some-full.svg)
+
+*One customer waiting moves `some`. Everyone waiting moves `full`. The bars show the idea, not measured values.*
 
 `some` is the early warning, `full` is the "the machine is effectively down" signal. A single-threaded program that stalls shows up as `some` *and* `full` together, because its one thread is every non-idle task it has.
 
@@ -129,6 +137,10 @@ The string means: *stall time (150000 µs) within a window (1000000 µs)*. If ta
 Two notes, both tested in clean VMs on Ubuntu 22.04 (Linux 5.15) and Ubuntu 26.04 (Linux 7.0).
 
 **A trigger keeps firing while the stall lasts.** The kernel docs say notifications are rate-limited to one per tracking window. In a test, a 150 ms-in-1 s trigger on a cgroup under sustained pressure woke the program 14 times in 15 seconds on 5.15 and 15 times on 7.0, about once per window. Don't assume a single wake-up, and re-read the file after you act to decide from the numbers.
+
+![A PSI trigger, some 150000 1000000, on a timeline of one-second windows: the rescuer sleeps while each window stays under the 150 ms line, is woken when one crosses it, and is woken again about once per window while the stall lasts; tested 14 wake-ups in 15 s on Linux 5.15 and 15 on Linux 7.0.](images/psi-trigger.svg)
+
+*Asleep at zero cost, then woken once per window for as long as it hurts.*
 
 **Who may register a trigger depends on the kernel.** The kernel docs say unprivileged users can create triggers if the window is a multiple of 2 seconds. On 7.0 that is what happened: an ordinary user registered a 2 s window on `/proc/pressure/memory`, and the 1 s window above was refused with `EINVAL`. On 5.15 the same user got `EPERM` for both. On both kernels a user's own `user@1000.service` cgroup file was owned by root and refused the write (`EACCES`), so a rescuer that watches a group needs a file it can write. If you must support older kernels, run the rescuer as root.
 

@@ -4,7 +4,21 @@
 
 Access control, authentication and hardening.
 
+- [A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md) — SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server. *(intermediate · 10 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md)
+- [Fix a File's Permissions and Set Up a Shared Team Folder](/fields/system-administration/linux-basics/permissions/quick-guide.md) — Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable. *(beginner · 4 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
+- [Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In](/fields/system-administration/directory-services/active-directory.md) — Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces. *(intermediate · 14 min · long read)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md)
 - [pam_slurm_adopt: Closing the Slurm SSH Backdoor](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) — Why users can SSH into a node and escape their job's limits, and how pam_slurm_adopt closes the backdoor by admitting only users with a job there and adopting the session into its cgroup. *(intermediate · 7 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
+- [Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory](/fields/system-administration/directory-services/quick-guide.md) — Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node. *(beginner · 5 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
+- [The Checkpoint Nobody Else Could Overwrite: Linux File Permissions](/fields/system-administration/linux-basics/permissions/file-permissions.md) — Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite. *(beginner · 10 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md)
+- [The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree](/fields/system-administration/directory-services/ldap.md) — Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes. *(beginner · 5 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md)
+- [Whose File Is This? Joining Linux and HPC Nodes to Active Directory](/fields/system-administration/directory-services/join-linux-to-ad.md) — Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook. *(intermediate · 14 min · long read)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md)
 
 [All domains](/.docs/generated/explore/domains.md)

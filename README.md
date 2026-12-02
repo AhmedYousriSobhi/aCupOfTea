@@ -48,12 +48,12 @@ Not sure where to begin? Each of these takes one cup, roughly the reading time s
 
 ## 🆕 Recently added
 
-- 2026-11-25 · [Pick and Check an Image-Processing Step](/fields/digital-image-processing/quick-guide.md)
-- 2026-11-24 · [Pictures and the Middle: Histogram, Polygon, Ogive, and What "Typical" Means](/fields/data-science/probability-statistics/describing-data/pictures-and-the-middle.md)
-- 2026-11-24 · [Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It](/fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md)
-- 2026-11-24 · [Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot](/fields/data-science/probability-statistics/describing-data/spread-and-position.md)
-- 2026-11-24 · [Averages and Intervals: Why Averages Behave and How Sure You Can Be](/fields/data-science/probability-statistics/inference/averages-and-intervals.md)
-- 2026-11-24 · [Counting and Conditioning: Why a 99% Accurate Test Is Usually Wrong](/fields/data-science/probability-statistics/probability/counting-and-conditioning.md)
+- 2026-12-03 · [Whose File Is This? Joining Linux and HPC Nodes to Active Directory](/fields/system-administration/directory-services/join-linux-to-ad.md)
+- 2026-12-03 · [Bash Reference: Why Bash, Naming, Test Operators and cron Syntax](/fields/system-administration/linux-basics/bash-reference.md)
+- 2026-12-02 · [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md)
+- 2026-12-02 · [Run Checks in a Throwaway Vagrant VM and Leave the Host Clean](/fields/system-administration/virtualization/quick-guide.md)
+- 2026-12-02 · [Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory](/fields/system-administration/directory-services/quick-guide.md)
+- 2026-12-02 · [The Checkpoint Nobody Else Could Overwrite: Linux File Permissions](/fields/system-administration/linux-basics/permissions/file-permissions.md)
 
 <!-- recent:end -->
 

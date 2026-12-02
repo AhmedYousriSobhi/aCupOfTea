@@ -11,6 +11,7 @@ You write `x = np.zeros(1000)` and move on. Underneath, the operating system fin
 | Page | The question it answers |
 |---|---|
 | [computer-architectures-technologies](/programming/operating-system/computer-architectures-technologies.md) | What are instruction sets and processors, and how do they compare? |
+| [memory-bugs](/programming/operating-system/memory-bugs.md) | Why does my program segfault or leak, and which tools find it? |
 | [memory-coalescing](/programming/operating-system/memory-coalescing.md) | Why does it matter how GPU threads read memory? |
 | [memory-empty-zero-filling](/programming/operating-system/memory-empty-zero-filling.md) | Why is fresh memory filled with zeros? |
 | [process-cpu-affinity](/programming/operating-system/process-cpu-affinity.md) | How do you control which CPU a process runs on? |
@@ -28,6 +29,7 @@ Developers and data scientists who are curious about the machine under their cod
 | File | Description |
 |------|-------------|
 | [computer-architectures-technologies](/programming/operating-system/computer-architectures-technologies.md) | Computer architectures and technologies |
+| [memory-bugs](/programming/operating-system/memory-bugs.md) | Segfaults, leaks, overflows and use after free, run for real, and which tools catch each |
 | [memory-coalescing](/programming/operating-system/memory-coalescing.md) | Memory coalescing techniques |
 | [memory-empty-zero-filling](/programming/operating-system/memory-empty-zero-filling.md) | Memory zero-filling concepts |
 | [process-cpu-affinity](/programming/operating-system/process-cpu-affinity.md) | CPU affinity for process scheduling |

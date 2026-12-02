@@ -88,6 +88,10 @@ Got your answer? Scroll on.
 
 Answer: the **browser (D)**. The scores are roughly A: 500, B: -897, C: 312, D: about 690 (3 GiB is 188 on its own, plus 500). Even though it is the smallest of the big three, its label of +500 pushes it to the top. The rescue daemon, at -900, is nearly untouchable. Labels, not just size, decide.
 
+![The quiz as crates on a ship. Each crate's weight is the memory it holds as a share of 16 GiB: database A 500 points, rescue daemon B 3, build job C 312, browser D 188. The oom_score_adj labels are then added, B -900 and D +500, giving A 500, B -897, C 312 and D about 690, so the browser goes overboard.](images/oom-captains-choice.svg)
+
+*Weight first, then the label. The +500 label throws the browser over before the much heavier database.*
+
 ---
 
 ## Shielding and sacrificing: oom_score_adj
@@ -126,6 +130,10 @@ Two files in the group show what happened:
 | `memory.events` | Counters: how often `max` was hit, how many times `oom` fired, how many processes were killed (`oom_kill`) |
 | `memory.oom.group` | If set to `1`, an OOM kill takes down **the whole group** together, instead of one process. Right for a container that is useless once any part dies |
 
+![A cgroup as a small boat beside the host ship. One process goes over the boat's memory.max line and is killed inside that group only, logged as Memory cgroup out of memory and CONSTRAINT_MEMCG, while the host is untouched. With memory.oom.group set to 1, the whole group goes together.](images/oom-smaller-ship.svg)
+
+*The small boat sinks alone. `memory.oom.group` decides whether one crate goes or the whole boat.*
+
 This is why a container is "OOM-killed" with the host looking healthy: its ship was small, and it sank on its own. The files are covered in [part 4](/fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md).
 
 ---
@@ -133,6 +141,10 @@ This is why a container is "OOM-killed" with the host looking healthy: its ship 
 ## Why the kernel is late, and who acts earlier
 
 The kernel OOM killer only runs when reclaim *fails outright*. But recall thrashing from part 1: a machine can spend minutes swapping the same pages in and out, where every allocation technically **succeeds**, slowly. The OOM killer never fires, and the machine is unusable. People then power-cycle it, which is worse than a kill.
+
+![A timeline of how responsive the machine is. Pressure rises and it slows, where a userspace killer watching PSI can act. Then thrashing: the machine is unusable for what can be minutes, yet every allocation still succeeds. Only when an allocation finally fails does the kernel OOM killer act.](images/oom-why-late.svg)
+
+*The kernel waits for a failure; a userspace killer acts on time lost. The curve shows the idea, not measured values.*
 
 That gap, from "unusable" to "kernel notices", is why userspace killers exist. They watch pressure ([part 2](/fields/system-administration/linux-memory-pressure/memory-pressure-psi.md)) and act early, on purpose, and on a chosen victim:
 
