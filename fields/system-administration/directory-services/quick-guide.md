@@ -1,6 +1,7 @@
 ---
 id: directory-services-quick
 title: "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory"
+order: 4
 sidebar_label: "Quick guide: directory services"
 summary: "Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node."
 level: beginner
@@ -136,7 +137,9 @@ You will end with an Ubuntu node joined to AD, users with the same UID as on eve
 4. Make UIDs the same everywhere: in `/etc/sssd/sssd.conf`, set `ldap_id_mapping = False` (RFC 2307 users) and `use_fully_qualified_names = False` if your scripts use short names. Then:
 
    ```bash
-   systemctl restart sssd && sss_cache -E
+   systemctl stop sssd
+   rm -f /var/lib/sss/db/*.ldb      # SSSD keeps old IDs in its cache; only with the DC reachable
+   systemctl start sssd
    id ahmed
    ```
 
@@ -171,6 +174,6 @@ You will end with an Ubuntu node joined to AD, users with the same UID as on eve
 
 ### Roll back
 
-`realm leave hpc.internal` removes the node's setup (add `-U <admin> --remove` to delete the computer account too). **Don't:** copy one node's `/etc/krb5.keytab` to another: each node has its own.
+`realm leave hpc.internal` removes the node's setup (add `-U <admin> --remove` to delete the computer account too; not run in the test). **Don't:** copy one node's `/etc/krb5.keytab` to another: each node has its own.
 
 **Why it works:** [Whose File Is This?](/fields/system-administration/directory-services/join-linux-to-ad.md), and [Four Protocols in a Trench Coat](/fields/system-administration/directory-services/active-directory.md) for the Kerberos side.

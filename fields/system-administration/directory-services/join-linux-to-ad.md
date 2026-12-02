@@ -2,6 +2,7 @@
 id: ad-join-linux-hpc
 sidebar_label: "Joining Linux and HPC nodes to AD"
 title: "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
+order: 3
 summary: Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.
 level: intermediate
 type: [guide, problem]
@@ -31,7 +32,7 @@ $ ls -ln /scratch/ahmed
 -rw-r--r-- 1     10001     10000  out-b.h5
 ```
 
-Same user, same shared file system, two owners. The old nodes say `ahmed` is UID **10001**; the new ones say **704401104**. Nothing is broken on either node. They just disagree about who `ahmed` is, and a file system only stores the number.
+Same user, same shared file system, two owners. (Batch jobs mostly failed outright on the new nodes, since Slurm hands them UID 10001 and nobody there has it; these files came from interactive sessions.) The old nodes say `ahmed` is UID **10001**; the new ones say **704401104**. Nothing is broken on either node. They just disagree about who `ahmed` is, and a file system only stores the number.
 
 The rest of this page is how a node gets its answer, and how to make every node give the same one.
 
@@ -431,7 +432,7 @@ Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Para
 
 ## Never again: the cluster checklist
 
-Lena's fix took ten minutes: one line in the new image's `sssd.conf`, `sss_cache -E`, and a `chown` sweep for the weekend's files. The lesson took longer:
+Lena's fix took ten minutes: one line in the new image's `sssd.conf`, SSSD stopped, its cache database removed (`/var/lib/sss/db/*.ldb`, with the DC reachable, since cached passwords live there too) and SSSD started again, then a `chown` sweep for the weekend's files. The lesson took longer:
 
 - Decide `ldap_id_mapping` (and the ID range) **once**, write it into the image, and check it on every node: `id ahmed` must print the same numbers everywhere.
 - Set `use_fully_qualified_names` the way your scripts expect, before users arrive.

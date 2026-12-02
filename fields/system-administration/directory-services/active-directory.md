@@ -2,6 +2,7 @@
 id: active-directory-inside
 sidebar_label: "Active Directory, inside"
 title: "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
+order: 2
 summary: Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces.
 level: intermediate
 type: [concept, reference]
@@ -114,7 +115,7 @@ Priority, weight, port, host: "the LDAP service for this domain is on port 389 o
 ### The database itself
 
 - Backing store: `NTDS.dit`, an ESE ("Jet Blue") database, the same engine family as Exchange. (Samba keeps its own: `sam.ldb`.)
-- Every object gets a **GUID** (never changes) and a **DN** (changes if the object is moved or renamed).
+- Every object gets a **GUID** (never changes) and a **DN**, Distinguished Name (changes if the object is moved or renamed).
 - The schema is itself stored as objects in the `CN=Schema,CN=Configuration,...` partition. That is why extending it (for example with RFC 2307 `uidNumber`/`gidNumber`) is a *replicated, forest-wide, irreversible* operation.
 - Three naming contexts (partitions) on every DC: **Schema**, **Configuration** (forest-wide topology) and **Domain** (the actual objects), plus optional **application partitions**, used by DNS.
 
@@ -182,9 +183,7 @@ Auth: [Kerberos KDC,ENC-TS Pre-authentication] user [(null)]\[ahmed@HPC.INTERNAL
 ```
 
 > [!NOTE]
-> Earlier notes said that with the wrong password, decrypting the TGT "produces garbage and you silently fail". With pre-authentication (the default in AD) the failure comes earlier and is not silent: the KDC can't open the encrypted timestamp, refuses, and logs it. Nothing secret is sent either way, which was the point.
-
-A wrong key doesn't "silently fail": the DC records it. During the node's join, the DC logged `status [NT_STATUS_WRONG_PASSWORD]` for `CN01$` twice (the join tool trying salts), then `NT_STATUS_OK`.
+> Earlier notes said that with the wrong password, decrypting the TGT "produces garbage and you silently fail". With pre-authentication (the default in AD) the failure comes earlier and is not silent: the KDC can't open the encrypted timestamp, refuses, and logs it. During a node's join ([part 2](/fields/system-administration/directory-services/join-linux-to-ad.md)), the DC logged `NT_STATUS_WRONG_PASSWORD` for the new machine account twice before `NT_STATUS_OK`. Nothing secret is sent either way, which was the point.
 
 ![The Kerberos login from the trace. The client sends an AS-REQ with no proof and the KDC replies that pre-authentication is required, with the salt and cipher. The client derives an AES key from the password and salt, encrypts the current time, and sends it. The KDC decrypts it, checks the time is fresh, and returns a TGT. The password itself never leaves the client.](images/kerberos-as-exchange.svg)
 
@@ -194,7 +193,7 @@ A wrong key doesn't "silently fail": the DC records it. During the node's join, 
 
 > ⚠️ **Everything here is time-stamped, and encrypted with symmetric keys derived from passwords.** The KDC rejects an encrypted timestamp that is too far from its own clock; the usual limit is **5 minutes** (to make replaying a stolen request harder). Skew causes more AD outages than any other single thing.
 
-The test turned up a detail most guides miss. With the client's clock pushed **10 minutes ahead**, `kinit` still worked. The trace shows why: the client's clock read `1796249143`, but it sent its timestamp "for `1796248543`", exactly 600 seconds earlier. Ubuntu's `/etc/krb5.conf` ships `kdc_timesync = 1`, so the MIT client learned the KDC's time from the first reply and corrected itself.
+The test turned up a detail most guides miss. With the client's clock pushed **10 minutes ahead**, `kinit` still worked. The trace shows why: the client's clock read `1796249143`, but it sent its timestamp "for `1796248543`", about 600 seconds earlier. `kdc_timesync = 1` is MIT's default (Ubuntu's `/etc/krb5.conf` also sets it), so the MIT client learned the KDC's time from the first reply and corrected itself.
 
 Turn that off, same clock:
 

@@ -1,6 +1,7 @@
 ---
 id: ldap-openldap-first-server
 title: "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+order: 1
 sidebar_label: "LDAP: first server"
 summary: Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes.
 level: beginner
@@ -135,7 +136,7 @@ The next `ldapsearch` from a compute node returned `alice`'s entry, and the queu
 - **One directory server is one login for the whole cluster.** Plan a replica, and client-side caching on the nodes (SSSD, see [Active Directory](/fields/system-administration/directory-services/active-directory.md)) before forty nodes depend on it.
 - **On RHEL 8 and later, start from IdM or 389 Directory Server**, not from a package that is no longer there.
 
-**Next:** the same ideas at enterprise scale, with Kerberos, PAM, NSS and SSSD on the nodes: [Active Directory for Linux and HPC](/fields/system-administration/directory-services/active-directory.md).
+**Next:** the same ideas at enterprise scale, with Kerberos, PAM, NSS and SSSD on the nodes: [Four Protocols in a Trench Coat](/fields/system-administration/directory-services/active-directory.md).
 
 **Just the steps:** [quick guide](/fields/system-administration/directory-services/quick-guide.md).
 

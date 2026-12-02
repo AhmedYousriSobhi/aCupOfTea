@@ -30,6 +30,7 @@
     ],
     "id": "active-directory-inside",
     "level": "intermediate",
+    "order": 2,
     "path": "fields/system-administration/directory-services/active-directory.md",
     "reading_time_min": 14,
     "relations": {
@@ -58,6 +59,7 @@
     ],
     "id": "ad-join-linux-hpc",
     "level": "intermediate",
+    "order": 3,
     "path": "fields/system-administration/directory-services/join-linux-to-ad.md",
     "reading_time_min": 14,
     "relations": {
@@ -1180,6 +1182,7 @@
     ],
     "id": "directory-services-quick",
     "level": "beginner",
+    "order": 4,
     "path": "fields/system-administration/directory-services/quick-guide.md",
     "reading_time_min": 5,
     "relations": {
@@ -1896,6 +1899,7 @@
     ],
     "id": "ldap-openldap-first-server",
     "level": "beginner",
+    "order": 1,
     "path": "fields/system-administration/directory-services/ldap.md",
     "reading_time_min": 5,
     "relations": {
