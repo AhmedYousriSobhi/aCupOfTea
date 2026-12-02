@@ -102,6 +102,10 @@ A hotel is a good picture:
 | Guests who cannot leave without being moved to a warehouse (swap) | Anonymous memory, `shared`/tmpfs |
 | "Rooms I could realistically give a new arrival tonight" | `available` |
 
+![The host ps331 as a hotel of 149 rooms, one room for about 0.1 GiB of 14.9 GiB: about 82 rooms hold process and kernel memory, 13 hold tmpfs and shared memory, 2 are a kernel safety margin, 44 hold cache that would check out, and 8 are empty. In steps: free is the 8 empty rooms (789Mi); available is the empty rooms plus the cache that can leave (5.2Gi); buff/cache is the cache plus shared memory plus the margin (5.9Gi); used is total minus available (9.7Gi); and the shared memory and margin are counted in both used and buff/cache, so used plus free plus buff/cache is 16.4, more than 14.9.](images/free-hotel-ps331.svg)
+
+*Each column of `free -h` is a different set of rooms. Only `available` answers "how much could I give a new arrival tonight". Room counts come from the derived figures above, so the small ones are approximate.*
+
 A hotel manager who panics because few rooms are *empty* is reading the wrong board. The one that matters is how many rooms could be freed without a fight. The kernel's own author of the `MemAvailable` field made the same point: programs that used `MemFree` as the measure of free memory, or simply added `MemFree` and cache, kept getting it wrong, so he added an estimate calculated from `MemFree`, the reclaimable slab, the size of the file LRU lists and the low watermarks in each zone.
 
 * * *
@@ -164,6 +168,10 @@ Not by itself. Swap **used** is a stock, not a flow. The kernel may have pushed 
 vmstat 1 5          # columns si (swapped in) and so (swapped out): sustained non-zero = trouble
 cat /proc/pressure/memory    # PSI: 'some' and 'full' stall percentages (needs a kernel with PSI enabled)
 ```
+
+![Swap used is a stock, not a flow. First, 1.2GiB of the 2.0GiB swap warehouse holds pages nobody has touched, they sit still and vmstat shows si and so at zero. Then pages move between RAM and swap right now, vmstat si and so stay above zero: that flow is what to alert on.](images/swap-stock-flow.svg)
+
+*Parked pages cost nothing. Pages shuttling in and out, right now and for a while, are the warning.*
 
 A swap number that **grows over time** while `available` shrinks is the real warning sign. One snapshot cannot tell you which of those you are looking at, and that is worth remembering for the verdict below.
 

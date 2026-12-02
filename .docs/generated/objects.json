@@ -1871,7 +1871,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
