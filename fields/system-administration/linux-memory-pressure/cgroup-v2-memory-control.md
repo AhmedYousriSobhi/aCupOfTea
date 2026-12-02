@@ -64,9 +64,9 @@ All values are in bytes (or the word `max` for "no limit"). Think of them as fou
 | `memory.high` | Throttle | Above this, the group is put under heavy reclaim pressure and its tasks are **slowed down** | **Yes: it never kills** |
 | `memory.max` | Hard limit | Above this, the group runs OOM handling and a process in it is **killed** | No, this is the kill |
 
-![One group's memory as a bar split by four lines: never reclaimed below memory.min, reclaimed last up to memory.low, normal life up to memory.high, slowed but never killed up to memory.max, and an OOM kill past it. A needle for memory.current moves into the throttle zone.](images/cgroup-limits-ruler.svg)
+![A hotel tower for one cgroup whose floors light up as it uses memory: guaranteed rooms below memory.min are never reclaimed, preferred rooms up to memory.low are reclaimed last, ordinary rooms are reclaimed as usual, slow check-in up to memory.high and memory.max slows the group but never kills it, and past memory.max a process is OOM-killed. The memory.current marker stalls in the slow zone.](images/cgroup-limits-ruler.svg)
 
-*Four lines on one ruler: protection on the left, penalty on the right. Only crossing `memory.max` kills.*
+*Four lines on one tower: protection at the bottom, the penalty at the top. Only crossing `memory.max` kills.*
 
 Two pieces of fine print on that table, both learned the hard way by somebody:
 
@@ -88,9 +88,9 @@ This is my favourite trap in the whole controller, because it follows straight f
 
 Now remember what reclaim can actually take. Cache can be dropped, because the file is still on disk. Anonymous pages are the handwritten notes: with no swap there is nowhere to put them. So if **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier.
 
-![A group's memory fills to the memory.high line. Reclaim drops its file cache, then only anonymous pages are left with swap off: memory stays flat at the line, a new page waits, and the group's pressure climbs to some avg10=43.67 while memory.events high reaches 997.](images/memory-high-trap.svg)
+![The memory.high trap as a hotel in four steps: residents (anonymous pages) and visitors (file cache) check in; the block reaches memory.high and check-in slows; visitors go home because their file is on disk and residents take their rooms; with the annex (swap) closed, the next resident waits at the desk while memory.pressure climbs to some avg10=43.67 and memory.events high reaches 997.](images/memory-high-trap.svg)
 
-*The cache goes first because the file is still on disk. The anonymous pages have nowhere to go, so the group stops at the line and waits.*
+*Visitors leave first because they have a home: the file on disk. Residents can only go to the annex, and the annex is closed, so the group stops at the line and waits.*
 
 The job doesn't crash. It doesn't get killed. It just stops moving, which is the worst kind of failure to debug at 2 AM.
 
@@ -151,9 +151,9 @@ The limit files are *standing rules*. Three more files are **actions** a rescuer
 - **Why it's first on the ladder.** Since it is proactive, it is the gentlest way to free memory from a specific group. Nobody slows down, nobody dies.
 - **Check your kernel.** It needs **Linux 5.19 or newer**. On Ubuntu 22.04 (5.15) the file does not exist in a new cgroup, while `cgroup.kill`, `cgroup.freeze`, `memory.high`, `memory.low` and `memory.min` do.
 
-![After writing 512M to memory.reclaim, the group's cold file cache is dropped and its cold anonymous page moves to swap; the hot pages stay, and the memory.high and memory.max lines do not move.](images/memory-reclaim-tap.svg)
+![memory.reclaim as a polite note in four steps: the block holds busy and idle guests; the manager writes echo 512M > memory.reclaim; idle visitors (cold cache) go home and the idle resident (a cold anonymous page) moves to the open annex (swap) while busy guests stay; memory.high and memory.max are unchanged. With nothing idle to give, the write returned EAGAIN at once on Linux 7.0.](images/memory-reclaim-tap.svg)
 
-*`memory.reclaim` takes cold pages and leaves every limit where it was.*
+*`memory.reclaim` sends the idle guests out and leaves every line where it was.*
 
 The question a rescuer's author should ask next: does the write wait for the reclaim? The docs don't say, so I measured what I could:
 
