@@ -1734,7 +1734,7 @@
     "level": "intermediate",
     "order": 6,
     "path": "fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md",
-    "reading_time_min": 11,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
