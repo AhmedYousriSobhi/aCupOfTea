@@ -162,6 +162,7 @@
       "ai-storage-rdma-gpudirect",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "directory-services-quick",
       "draining-a-gpu-node",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
@@ -174,6 +175,7 @@
       "gpu-pred-what-fails",
       "isolating-gpu-workloads",
       "job-execution-journey",
+      "ldap-openldap-first-server",
       "linux-permissions-basics",
       "linux-permissions-quick",
       "linux-permissions-special-acl",
@@ -418,6 +420,7 @@
     "label": "Quick guide",
     "objects": [
       "dip-quick-guide",
+      "directory-services-quick",
       "linux-permissions-quick",
       "networking-ip-masks-vlans-quick",
       "slurm-cluster-operations-quick",

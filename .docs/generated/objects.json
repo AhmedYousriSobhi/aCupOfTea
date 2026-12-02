@@ -1010,6 +1010,34 @@
       "concept"
     ]
   },
+  "directory-services-quick": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "directory-services-quick",
+    "level": "beginner",
+    "path": "fields/system-administration/directory-services/quick-guide.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ldap-openldap-first-server"
+      ]
+    },
+    "status": "stable",
+    "summary": "Quick guide: install and start OpenLDAP's slapd, open port 389 so it survives and takes effect, and test it from a client, not the server.",
+    "tags": [
+      "hpc",
+      "quick"
+    ],
+    "title": "Stand Up an OpenLDAP Server and Reach It From a Client",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
   "draining-a-gpu-node": {
     "domains": [
       "devops",
@@ -1691,6 +1719,31 @@
       "kubernetes"
     ],
     "title": "Kubernetes in Five Nouns, Explained Like You Just Inherited the Cluster",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "ldap-openldap-first-server": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "ldap-openldap-first-server",
+    "level": "beginner",
+    "path": "fields/system-administration/directory-services/ldap.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree",
     "type": "concept",
     "types": [
       "concept",

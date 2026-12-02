@@ -404,6 +404,14 @@
       "dip-quick-guide"
     ]
   },
+  "directory-services-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ldap-openldap-first-server"
+    ],
+    "related_by": []
+  },
   "draining-a-gpu-node": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -698,6 +706,14 @@
     "related": [],
     "related_by": [
       "openmp-mpi-on-kubernetes"
+    ]
+  },
+  "ldap-openldap-first-server": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "directory-services-quick"
     ]
   },
   "linux-mem-cgroup-v2": {

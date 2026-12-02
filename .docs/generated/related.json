@@ -3628,6 +3628,28 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/directory-services/ldap.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "directory-services-quick",
+        "path": "fields/system-administration/directory-services/quick-guide.md",
+        "title": "Stand Up an OpenLDAP Server and Reach It From a Client"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/directory-services/quick-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "ldap-openldap-first-server",
+        "path": "fields/system-administration/directory-services/ldap.md",
+        "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/gpu-failure-prediction/README.md": {
     "prerequisites": [],
     "related": [
