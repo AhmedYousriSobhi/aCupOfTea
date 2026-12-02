@@ -51,6 +51,10 @@ On modern systems with cgroup v2 there's a single tree under `/sys/fs/cgroup`. E
 
 You change a limit by writing a number to a file. There is no special API. If you can `echo`, you can manage memory.
 
+![The cgroup v2 tree under /sys/fs/cgroup: system.slice holds sshd.service and a docker container scope, user.slice holds user-1000.slice. Opening the container's directory shows files to read, memory.current and memory.pressure, and files to write, memory.high and memory.max; echo 300M > memory.max sets the limit, which reads back as 314572800 bytes.](images/cgroup-tree.svg)
+
+*One tree, one folder per service, session and container. Read some files, write others.*
+
 ---
 
 ## The four limit files
@@ -166,6 +170,10 @@ One newer trick I like: on Linux 7.0 it also accepts a `swappiness=` argument th
 
 **`cgroup.kill`.** Writing `1` kills **every process in the group and its child groups**. No sequence of signals, no waiting for children. It is the clean "remove this entire container" action, and it frees the memory. It needs Linux 5.14 or newer (`cgroup.freeze` needs 5.2).
 
+![One hotel block with a child block inside. Writing 1 to cgroup.freeze stops every guest, but their rooms stay taken, so no memory is freed; writing 0 thaws them with nothing lost. Writing 1 to cgroup.kill removes every guest in the block and its child block at once: the memory is freed and it cannot be undone.](images/freeze-and-kill.svg)
+
+*Freeze is a pause button that frees nothing. Kill frees everything, including the child groups, and has no undo.*
+
 > [!CAUTION]
 > `cgroup.kill` is not reversible and takes down the whole subtree. Never point it at a group you picked by a name pattern without a dry run: log which group the rescuer *would* kill for a few days before you let it write `1`.
 
@@ -200,6 +208,10 @@ Two design points make this practical:
 ## Who may pull the levers
 
 Writing these files requires **ownership of the cgroup**. A normal user typically owns only a *delegated* subtree, such as their own user session's slice, and only the controllers that systemd has enabled for it (`cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.controllers` shows them; on my machine it lists `cpu memory pids`).
+
+![Who may write a cgroup's files, as hotel keys. An ordinary user's key opens only user.slice/user-1000.slice/user@1000.service with the controllers enabled for it, such as cpu memory pids. A docker group member can pause or stop containers through the Docker API, which is effectively root. Root's key opens every group.](images/cgroup-keys.svg)
+
+*Your key opens your own floor. The `docker` group key is as good as the master key. Root holds the whole ladder.*
 
 | | Ordinary user | Root |
 |-|---------------|------|
