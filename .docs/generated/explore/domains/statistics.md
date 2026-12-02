@@ -50,7 +50,7 @@ Statistical methods and probability.
 - [Time Series Analysis](/fields/tabular-data/concept-in-time-series/timeseriesfield.md) — A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects. *(7 min)*
 - [Two Things Moving Together: Correlation and the Line](/fields/data-science/probability-statistics/inference/two-things-moving-together.md) — Correlation is the average product of paired z-scores, a number about straight-line togetherness only. The regression line is least squared walking applied to a line. Graph first, always. *(intermediate · 12 min · long read)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
-- [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(22 min · long read)*  
+- [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(21 min · long read)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 
 [All domains](/.docs/generated/explore/domains.md)
