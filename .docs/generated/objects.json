@@ -467,6 +467,61 @@
       "guide"
     ]
   },
+  "build-process-cmake": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "build-process-cmake",
+    "level": "intermediate",
+    "path": "programming/software-skills-and-tools/build-process.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cmake-cheat-sheet"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why and how to configure the build of a Linux package, how CMake works in phases, why find_package fails and how to read its search log, and how to clean a build safely.",
+    "tags": [
+      "hpc",
+      "programming"
+    ],
+    "title": "The Library That Was Right There: Configuring a Build, and Why find_package Fails",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "cmake-cheat-sheet": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "cmake-cheat-sheet",
+    "level": "intermediate",
+    "path": "programming/software-skills-and-tools/cmake-cheat-sheet.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "build-process-cmake"
+      ]
+    },
+    "status": "stable",
+    "summary": "CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes.",
+    "tags": [
+      "hpc",
+      "programming"
+    ],
+    "title": "CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes",
+    "type": "reference",
+    "types": [
+      "reference"
+    ]
+  },
   "containers-101": {
     "domains": [
       "software-engineering",

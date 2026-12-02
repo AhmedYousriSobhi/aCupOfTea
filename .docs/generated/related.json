@@ -4846,5 +4846,27 @@
       }
     ],
     "required_by": []
+  },
+  "programming/software-skills-and-tools/build-process.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "cmake-cheat-sheet",
+        "path": "programming/software-skills-and-tools/cmake-cheat-sheet.md",
+        "title": "CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/software-skills-and-tools/cmake-cheat-sheet.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "build-process-cmake",
+        "path": "programming/software-skills-and-tools/build-process.md",
+        "title": "The Library That Was Right There: Configuring a Build, and Why find_package Fails"
+      }
+    ],
+    "required_by": []
   }
 }

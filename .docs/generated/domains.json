@@ -196,6 +196,8 @@
     "description": "Engineering practice, patterns and tooling.",
     "label": "Software Engineering",
     "objects": [
+      "build-process-cmake",
+      "cmake-cheat-sheet",
       "containers-101",
       "cpu-affinity",
       "memory-bugs-and-tools",
@@ -335,6 +337,8 @@
       "ansible-vault",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "build-process-cmake",
+      "cmake-cheat-sheet",
       "containers-101",
       "cpu-affinity",
       "cuda-101",

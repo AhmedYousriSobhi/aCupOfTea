@@ -180,6 +180,26 @@
       "your-kubeconfig-is-a-house-key"
     ]
   },
+  "build-process-cmake": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cmake-cheat-sheet"
+    ],
+    "related_by": [
+      "cmake-cheat-sheet"
+    ]
+  },
+  "cmake-cheat-sheet": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "build-process-cmake"
+    ],
+    "related_by": [
+      "build-process-cmake"
+    ]
+  },
   "containers-101": {
     "prerequisite_of": [
       "kubernetes-in-five-nouns",
