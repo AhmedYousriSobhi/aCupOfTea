@@ -601,7 +601,7 @@
     "id": "deep-learning-basics",
     "level": "beginner",
     "path": "fields/deep-learning/concepts/basics.md",
-    "reading_time_min": 29,
+    "reading_time_min": 26,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -3421,7 +3421,7 @@
     "id": "sequence-models",
     "level": "intermediate",
     "path": "fields/deep-learning/concepts/sequence-models.md",
-    "reading_time_min": 6,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [
         "deep-learning-basics"
@@ -5044,7 +5044,7 @@
     "id": "unsupervised-learning",
     "level": "",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-    "reading_time_min": 22,
+    "reading_time_min": 21,
     "relations": {
       "prerequisites": [],
       "related": []

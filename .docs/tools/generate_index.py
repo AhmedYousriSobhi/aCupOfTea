@@ -19,10 +19,10 @@ import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate  # noqa: E402
+from reading import reading_minutes  # noqa: E402
 from common import (DupKeyLoader, list_pages, load_taxonomy_full, read_text,  # noqa: E402
                     split_front_matter, submodule_paths)
 
-WORDS_PER_MIN = 200
 QUICK_MIN = 10          # "quick read" threshold, in minutes
 LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.DOTALL | re.MULTILINE)
@@ -47,9 +47,8 @@ def esc(text):
 
 
 def reading_time_min(body):
-    """Whole minutes at 200 wpm over the page body, fenced code excluded, minimum 1."""
-    words = len(FENCE_RE.sub(" ", body).split())
-    return max(1, math.ceil(words / WORDS_PER_MIN))
+    """Whole minutes at 200 wpm over the words a reader reads (see reading.py), minimum 1."""
+    return reading_minutes(body)
 
 
 def first_h1(body):

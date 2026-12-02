@@ -11,6 +11,8 @@ import re
 import subprocess
 import sys
 
+from reading import body_words, reading_minutes  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -39,7 +41,6 @@ FM_ORDER = ("id", "title", "sidebar_label", "sidebar_group", "order", "summary",
             "domains", "tags", "relations")
 
 
-WORDS_PER_MIN = 200     # same as generate_index.py
 
 
 QUICK_MIN = 10          # "quick read" in Start here
@@ -340,8 +341,8 @@ def unrelated_pairs(domains, fresh=()):
 
 
 def reading_time(body):
-    """Minutes at 200 words a minute, fenced code excluded, at least 1 (as on the site)."""
-    return max(1, math.ceil(len(FENCE_BLOCK.sub(" ", body).split()) / WORDS_PER_MIN))
+    """Minutes at 200 words a minute, at least 1, counted as on the site (reading.py)."""
+    return reading_minutes(body)
 
 
 def check_page(rel):
@@ -355,7 +356,7 @@ def check_page(rel):
     body = text[m.end():] if m else text
     fm = front_matter(rel)
     minutes = reading_time(body)
-    words_n = len(FENCE_BLOCK.sub(" ", body).split())
+    words_n = body_words(body)
     print("%s\n  Reading time: %d min (%d words; the site shows this under the title)%s"
           % (rel, minutes, words_n, ", a quick read in Start here" if minutes <= QUICK_MIN else ""))
     todo = []
