@@ -1843,7 +1843,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/system-administration/linux-memory-pressure/rescuer-checklist.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "linux-mem-cgroup-v2",
