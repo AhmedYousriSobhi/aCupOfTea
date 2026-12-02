@@ -3800,6 +3800,28 @@
       }
     ]
   },
+  "fields/system-administration/linux-basics/bash-reference.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "bash-scripting-basics",
+        "path": "fields/system-administration/linux-basics/bash-scripting.md",
+        "title": "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/bash-scripting.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "bash-reference",
+        "path": "fields/system-administration/linux-basics/bash-reference.md",
+        "title": "Bash Reference: Why Bash, Naming, Test Operators and cron Syntax"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions.md": {
     "prerequisites": [],
     "related": [

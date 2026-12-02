@@ -160,6 +160,8 @@
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "bash-reference",
+      "bash-scripting-basics",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
       "build-process-cmake",

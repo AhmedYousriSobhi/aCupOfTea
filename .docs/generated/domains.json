@@ -257,6 +257,8 @@
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "bash-reference",
+      "bash-scripting-basics",
       "directory-services-quick",
       "gpu-failure-prediction-overview",
       "gpu-pred-alert-to-drain",

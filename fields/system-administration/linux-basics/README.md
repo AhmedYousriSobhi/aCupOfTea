@@ -8,7 +8,8 @@ Every GPU node, login node and storage server in an AI cluster is a Linux box fi
 
 | File | Description |
 |------|-------------|
-| [bash-scripting](/fields/system-administration/linux-basics/bash-scripting.md) | Bash scripting for automation |
+| [bash-reference](/fields/system-administration/linux-basics/bash-reference.md) | Bash at a glance: why bash, naming, test operators, cron syntax, tips |
+| [bash-scripting](/fields/system-administration/linux-basics/bash-scripting.md) | Bash from the first script to cron, every example run, and why a script that works by hand fails under cron |
 | [linux-administration-i](/fields/system-administration/linux-basics/linux-administration-i.md) | Linux administration fundamentals |
 | [q-and-a](/fields/system-administration/linux-basics/q-and-a.md) | Common sysadmin Q&A |
 | [under-the-hood](/fields/system-administration/linux-basics/under-the-hood.md) | What scp runs on the other side (SFTP since OpenSSH 9.0), what a directory holds, what Unix-like means |

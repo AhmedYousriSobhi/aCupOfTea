@@ -373,6 +373,57 @@
       "concept"
     ]
   },
+  "bash-reference": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "bash-reference",
+    "level": "beginner",
+    "path": "fields/system-administration/linux-basics/bash-reference.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bash-scripting-basics"
+      ]
+    },
+    "status": "stable",
+    "summary": "Bash at a glance: what it is good and bad at, variable naming rules, every file test operator, combining conditions, and cron's five time fields.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "Bash Reference: Why Bash, Naming, Test Operators and cron Syntax",
+    "type": "reference",
+    "types": [
+      "reference"
+    ]
+  },
+  "bash-scripting-basics": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "bash-scripting-basics",
+    "level": "beginner",
+    "path": "fields/system-administration/linux-basics/bash-scripting.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bash-reference"
+      ]
+    },
+    "status": "stable",
+    "summary": "Bash scripting from the first script to cron, covering the shebang, running a script, variables, input and output, conditions, loops and functions, with every example run and every trap shown.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "bias-variance-trade-off": {
     "domains": [
       "machine-learning",

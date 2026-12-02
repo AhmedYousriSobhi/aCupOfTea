@@ -1,82 +1,134 @@
 ---
-summary: Bash scripting from the first script to the basics, covering naming, shebang, variables, input and output, and running a script.
+id: bash-scripting-basics
+title: "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron"
+sidebar_label: "Bash scripting"
+summary: Bash scripting from the first script to cron, covering the shebang, running a script, variables, input and output, conditions, loops and functions, with every example run and every trap shown.
+level: beginner
+type: [concept, guide]
+domains: [system-administration]
+tags: [hpc]
+relations:
+  related: [bash-reference]
 ---
-# System Administration - Bash Scripting
-# Table of Content
-# Introduction
-## Bash Scripting Definition
-Working in UNIX operating system, we will face this type of a file which contain a sequence of commands that are executed by the bash program line by line to perfrom a series of actions. These actions performed by commands can be repeated multiple times and execute them by running the script.
+# It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron
 
-## Advantages
+> For three weeks a cleanup script on a cluster's login node ran every night at 04:00, did nothing, and told nobody. Then `/scratch` filled up on a Friday afternoon.
+>
+> Yusuf and the cluster are a composite. Every script and output on this page was run: bash 5.3 on Ubuntu 26.04, and the cron logs in a throwaway Ubuntu 26.04 VM with a real crontab, where Yusuf's account is the test user `alice`.
 
-Adv|Description|
-|-|-|
-Automation| Bash scripting allows you to automate repetitive tasks, making it incredibly useful for tasks like file manipulation, system maintenance, backups, and more. This automation can significantly save time and reduce human error.
-Accessibility| Bash is the default shell for most Unix-like operating systems, ensuring its widespread availability. It's pre-installed on macOS and most Linux distributions, making it easily accessible without the need for additional installations.
-Customization| Users can customize and tailor scripts according to their needs, making it a flexible tool for various tasks. With conditional statements, loops, and functions, it's possible to create complex and specific workflows.
-Integration| Bash scripts can integrate with other command-line utilities and programs seamlessly. This integration allows for powerful scripting by combining the functionality of multiple tools into a single script.
-System Administration| Bash scripting is extensively used in system administration tasks. It helps in automating system configurations, user management, log analysis, and other administrative tasks.
-Portability| Bash scripts are often portable across different Unix-like systems. However, it's essential to consider the differences in commands and functionalities across different versions of Bash and other shells.
-Rapid Development| Writing scripts in Bash is relatively quick and straightforward due to its simple syntax. For quick solutions or prototyping, it provides a fast development environment.
-Learning Curve| Compared to more complex programming languages, Bash scripting has a relatively lower learning curve, making it accessible for beginners. It's a good starting point for those new to scripting or programming concepts.
-Debugging Tools| Bash provides debugging options like tracing execution, setting breakpoints, and displaying error messages, aiding in identifying and fixing issues in scripts.
-Community Support| There's a large community of Bash scripters and developers, resulting in an abundance of online resources, forums, and tutorials to seek help from and learn.
+---
 
-Note: It is important to note that, bash scripting might not always be the most suitable tool for every task, for complex projects or tasks requiring extensive data manupulation or advanced data structures.
+## Fine by hand, silent at 04:00
 
-# Creating a bash script
-Let's start creating our own script!! 
+Yusuf's script checked a scratch folder, ran the site's `gpu-report` tool and stamped the time. Run by hand, perfect:
 
-## Script naming conventions
-Bash scripts ends with **.sh**, However, they can run fine without the **sh** extention.
-
-An Important Observation! In Unix system, a file extention is useless for Unix system, and has no any importants except for the user, to know what is the file type working on. So how does the system knows it is a bash script?
-
-## Shebang
-A shebang, also known as a hashbang (hash **#** + bang **!**) or a pound-bang, refers to the first line in a script file in Unix-like operating systems. It begins with the characters "#!" followed by the path to the interpreter that should execute the script. For example:
-```bash
-#!/bin/bashc
+```text
+$ /home/alice/cleanup.sh
+scratch exists
+gpu report: 8 GPUs healthy
+done at 21:39
 ```
 
-Shebang is simply an absoulte path to the bash interpreter
+He added it to his crontab the way he often ran scripts, with `sh` in front, and went home. Cron's own log said it ran, every night:
 
-To find the bash shell path:
-```bash
-which bash
+```text
+CRON[2925]: (alice) CMD (sh /home/alice/cleanup.sh)
+CRON[2915]: (CRON) info (No MTA installed, discarding output)
 ```
 
-## Executing the Bash Script
-In Unix system, any created file by default is not executable, which means user can not execute it.
+"Ran" is all that line promises. The second line is where three weeks of error messages went: cron mails a job's output to its owner, and this machine had no mail system, so the output was **thrown away**. Here is what it would have said:
 
-### Make Script Executable
-- To make a file executable:
-  ```bash
-  chmod u+x my_script.sh
-  ```
+```text
+/home/alice/cleanup.sh: 2: [[: not found
+/home/alice/cleanup.sh: 3: gpu-report: not found
+done at 21:40
+```
 
-|Command|Description|
-|-|-|
-chmod|Modifies the ownership of a file
-u|Modify this ownership for the current user
-x| adds the execution rights
-u+x|This means that the user who is the owner can now run the script
-my_script.sh| The file which the user want to run
+Two failures, and an exit status of **0**, because the last command (`echo`) succeeded. To see why, start from what a script is.
 
-### Execute
-- there are several methods to execute the scirpt
-  ```bash
-  sh my_script.sh
-  bash my_script.sh
-  ./my_script.sh
-  ```
+---
 
-# Basics
-There are some basics in the bash scripting any user should know
+## What a script is
 
-## 1- Comments
-A neat bash script is the one that you could understand what is happening inside. To make a script readable, we should add comments.
+Working on Unix, you meet files that contain a sequence of commands, executed by the bash program line by line to perform a series of actions. Write them once, run them as often as you like: that is a **bash script**. (Why bash, and where it is not the right tool: see the [reference](/fields/system-administration/linux-basics/bash-reference.md).)
 
-Comments starts with **#**, so any line begins with **#** is a comment and will be ignored by the interpreter. There is exception in the **shebang**!!
+### Names and the shebang
+
+Bash scripts usually end in `.sh`, but they run fine without it. On Unix the extension means nothing to the system; it only tells **you** what the file is. So how does the system know which program should run it?
+
+The **shebang** (hash `#` + bang `!`, also "hashbang"): the first line of the script, `#!` followed by the absolute path of the interpreter.
+
+```bash
+#!/bin/bash
+```
+
+Find bash's path with `which bash`. One character off and nothing runs:
+
+```text
+$ ./typo.sh          # first line: #!/bin/bashc
+/bin/bash: ./typo.sh: /bin/bashc: bad interpreter: No such file or directory
+```
+
+> [!NOTE]
+> Earlier notes printed the shebang as `#!/bin/bashc`, a typo for `#!/bin/bash`.
+
+### Making it executable
+
+A new file is not executable by default:
+
+```text
+$ ./nox.sh
+/bin/bash: line 6: ./nox.sh: Permission denied
+```
+
+```bash
+chmod u+x my_script.sh
+```
+
+| Part | Meaning |
+|---|---|
+| `chmod` | Changes a file's **permissions** (ownership is `chown`) |
+| `u` | For the user who owns the file |
+| `x` | Execute permission |
+| `u+x` | The owner may now run the script |
+| `my_script.sh` | The file |
+
+(Permissions in depth: [the permissions series](/fields/system-administration/linux-basics/permissions/file-permissions.md).)
+
+### Three ways to run it, and why they differ
+
+```bash
+sh my_script.sh
+bash my_script.sh
+./my_script.sh
+```
+
+They look the same. They are not:
+
+![Three ways to run a script. ./my_script.sh reads the shebang and starts bash. bash my_script.sh starts bash directly and ignores the shebang. sh my_script.sh starts /bin/sh, which on Ubuntu is dash, a smaller shell without bash features, and also ignores the shebang, so [[ ]] and arrays fail.](images/three-ways-to-run.svg)
+
+*`./` obeys the shebang; `bash` and `sh` pick the interpreter themselves. On Ubuntu `sh` is dash.*
+
+`./my_script.sh` reads the shebang. `bash my_script.sh` runs bash and ignores it. `sh my_script.sh` runs `/bin/sh`, and on Ubuntu `/bin/sh` is **dash** (`readlink -f /bin/sh` prints `/usr/bin/dash`), a small POSIX shell without bash's extras. A script with `[[ ]]` and an array, run three ways:
+
+```text
+$ ./feat.sh
+bash test ok
+array: b
+$ sh feat.sh
+feat.sh: 2: [[: not found
+feat.sh: 3: Syntax error: "(" unexpected
+```
+
+That is the first of Yusuf's two errors.
+
+---
+
+## The basics, each one run
+
+### Comments
+
+A line starting with `#` is a comment, ignored by the interpreter; the shebang is the one exception. Comments are how a script stays readable:
 
 ```bash
 #!/bin/bash
@@ -85,10 +137,10 @@ Comments starts with **#**, so any line begins with **#** is a comment and will 
 # So try to say something usefull to illustrate the mess you are doing.
 ```
 
-## 2- Variables & Data Types
-To easily store, read, and access the data, variables knows how to get this job done.There are no data types in Bash, so variables can easily store any type of data.
+### Variables
 
-### Define a Varialbe
+Bash variables hold strings; there are no declared types the way other languages have them (bash can still do integer arithmetic with `$(( ))`, and has arrays).
+
 ```bash
 #!/bin/bash
 
@@ -97,35 +149,19 @@ firstname=ahmed
 lastname="yousri"
 ```
 
-- You can enclose the string with quots or just leave it without them, but in case of not using the quotes, make sure the string does not have any spaces
+Quotes are optional for a value without spaces, and required with them. No spaces around `=`. Read a variable with `$`:
 
-### Access a Varialbe
-To access the value in a variable, use **$**
 ```bash
 #!/bin/bash
 
 echo $firstname
 ```
 
-### Naming Convention
-In Bash scripting, variable names should follow certain conventions for readability and consistency. Here are the commonly recommended naming conventions for variables:
-- Should start with a letter or an underscore
-- Can contains letters, numbers, and underscores
-- Case-senstive
-- Should not contain spaces or special characters
+Naming rules (start with a letter or underscore, letters, digits and underscores, case-sensitive) and the usual conventions are in the [reference](/fields/system-administration/linux-basics/bash-reference.md).
 
-#### Tips
-- Avoid using reserved keywords, such as if, then, else, fi, and so on.
-- Avoid using system or Bash reserved variables names like PATH, HOME, PWD, ...
-- Use descriptive names that reflect the purpose of the variables.
-- Uppercase for Environment Variables
-- Lowercase or CamelCase for Local Variables
-- Underscores for Multi-word Variable Names
-- Constants in Uppercase
+### Input: the user, a file, the command line
 
-## 3- Inputs
-### Read User Input
-You can read user input using the **read** command
+Read what the user types with `read`:
 
 ```bash
 #!/bin/bash
@@ -140,7 +176,7 @@ read username
 echo "Hello, $username! Welcome"
 ```
 
-### Reading from File
+Read a file line by line with a `while` loop and a redirect:
 
 ```bash
 #!/bin/bash
@@ -152,76 +188,55 @@ do
 done < input.txt
 ```
 
-|Command|Details|
-|-|-|
-while read line| This line starts a while loop. The read command reads a line from the input and stores it in the variable line. This loop continues until there are no more lines to read.
-do| Marks the beginning of the loop body. Commands placed after do and before done will be executed repeatedly as long as the read command successfully reads a line from the file.
-echo $line| This command prints the content of the variable line to the terminal.
-done| Marks the end of the loop body.
-< input.txt| Redirects the contents of the file input.txt as input to the while loop. So, the read command reads each line of input.txt sequentially, assigns it to the variable line, and then echo $line prints each line to the terminal.
+| Part | What it does |
+|---|---|
+| `while read line` | `read` takes one line from the input into `line`; the loop runs until there are no lines left |
+| `do` | Starts the loop body, run once per line read |
+| `echo $line` | Prints the line |
+| `done` | Ends the loop body |
+| `< input.txt` | Feeds `input.txt` into the loop as its input |
 
-### Command Line Arguments
-In many cases, we add arugments along side with the bash script during the execution, like:
+Run on a file with a leading indent and a backslash, that loop quietly changes the data. The safe form is `IFS= read -r`:
 
-```bash
-./my_script.sh ahmed
+```text
+plain `read line`:      [indentedtline]     [backslash]
+`IFS= read -r line`:    [  indented\tline]  [back\slash]
 ```
-So in the bash script, we can access this using the **$** operator.
+
+`IFS=` keeps leading spaces; `-r` keeps backslashes. Quote `"$line"` when you use it, too.
+
+Arguments come in as `$1`, `$2` and so on, in the order given (`./my_script.sh ahmed` passes `ahmed` as `$1`); `$0` is the script's own name:
+
 ```bash
 #!/bin/bash
 
 echo "Hello, $1!"
 ```
-so the expected output will be: "Hello, Ahmed!"
 
-The number notation, indecate the argument position, so in our case, **ahmed** was the first arguments in the command line, so we can read it using **$1**. So in case there are other arguments, we can access them using their index number in the command line.
+```text
+$ bash args.sh ahmed
+Hello, ahmed!
+script: args.sh
+```
 
-What about **$0** you may ask?
-- This holds the bash script name itself!!.
-
-## 4- Outputs
-### Printing to the Terminal
-Using Command **echo**
+### Output: the screen and files
 
 ```bash
 #!/bin/bash
 
-echo "Hello Bash!"
+echo "Hello Bash!"                           # print to the terminal
+echo "This is bash text." > my_output.txt    # write a file (replaces it)
+echo "More bash text" >> my_output.txt       # append to a file
 ```
 
-### Writing to a File
-Using redirect operator **>**
+Any command's output can be redirected the same way: `ls > my_file.txt`.
+
+### Conditions
 
 ```bash
 #!/bin/bash
 
-echo "This is bash text." > my_output.txt
-```
-
-### Appending to a File
-Using the appending operator **>>** :
-```bash
-#!/bin/bash
-
-echo "More bash text" >> my_output.txt
-```
-
-### Redirecting Output
-You can redirect the output of a command to a file using the redirect operator
-
-```bash
-ls > my_file.txt
-```
-
-## 5- Conditional Statements (if/else)
-TO have a boolean results, with a true or false. this is what is called conditions. To do so using if, if-else, if-elif-else, and nested conitionals.
-
-### If
-
-```bash
-#!/bin/bash
-
-if [[ condition ]]; then 
+if [[ condition ]]; then
   statement
 elif [[ condition ]]; then
   statement
@@ -230,17 +245,23 @@ else
 fi
 ```
 
-### Multiple Conditions
+Combining conditions is where old examples break. This one is missing a space before `]`:
 
-You can combine multiple conditions using AND **-a** and OR **-o** to make comparisons that have more significance:
-```bash
-#!/bin/bash
-
-if [ $a -gt 60 -a $b -lt 100]
-# To check if varialbe a is greater than 60 AND variable b is less than 100
+```text
+$ a=70; b=50; if [ $a -gt 60 -a $b -lt 100]; then echo yes; fi
+[: missing `]'
+$ echo $?
+0
 ```
 
-### Case Statements
+An error message, then **exit status 0**, and the script carries on as if the test were false. In bash, write combined tests with `[[ ]]` and `&&` / `||`, which is clearer than `-a` / `-o` inside `[ ]`:
+
+```text
+$ if [[ $a -gt 60 && $b -lt 100 ]]; then echo "both true"; fi
+both true
+```
+
+For many fixed patterns, `case` reads better than a chain of `elif`:
 
 ```bash
 case expression in
@@ -250,86 +271,64 @@ case expression in
     pattern2)
         # code to execute if expression matches pattern2
         ;;
-    pattern3)
-        # code to execute if expression matches pattern3
-        ;;
     *)
         # code to execute if none of the above patterns match expression
         ;;
 esac
-
 ```
-### If Flags
-Refer to **man if** manual page to get more about the supported flags used in the conitions.
-```bash
- -a    file exists  This is identical in effect to -e. It has been "deprecated," [1] and its use is discouraged.
- -b    file is a block device
- -c    file is a character device  [ -b "/dev/sda2" ]
- -d    file is a directory
- -e    file exists
- -f    file is a regular file (not a directory or device file)
- -G    group-id of file same as yours
- -g    set-group-id (sgid) flag set on file or directory
-          If a directory has the sgid flag set, then a file created within that directory belongs to the group
-          that owns the directory, not necessarily to the group of the user who created the file.
- -h    file is a symbolic link
- -k    sticky bit1 set
- -L    file is a symbolic link
- -N    file modified since it was last read
- -O    you are owner of file
- -p    file is a pipe  [ -p /dev/fd/0 ]
- -r    file has read permission (for the user running the test)
- -S    file is a socket
- -s    file is not zero size
- -t    file (descriptor) is associated with a terminal device.
- -u    set-user-id2 (suid) flag set on file
- -w    file has write permission (for the user running the test)
- -x    file has execute permission (for the user running the test)
 
- -nt   file f1 is newer than f2   f1 -nt f2
- -ot   file f1 is older than f2   f1 -ot f2
- -ef   files f1 and f2 are hard links to the same file   f1 -ef f2
-    
- !     "not" -- reverses the sense of the tests above (returns true if condition absent).
-```
-## 6- Looping
-To repeatily doing same instructions commands as long as a condition is valid (true), you can easily use looping, until a condition become invalid (false) and break the loop.
+The test operators (`-d` directory, `-f` regular file, `-x` executable, and the rest) are listed by `help test`; there is no `man if`, because `if` is part of the shell. The full list is in the [reference](/fields/system-administration/linux-basics/bash-reference.md).
 
-### While Loop
-It is used in case you want to repeat some commands as long a condition is valid
+### Loops
+
+`while` repeats as long as a condition holds:
+
 ```bash
 #!/bin/bash
 
 i=1
-while [[ $i -ls 10]]; do
+while [[ $i -le 10 ]]; do
   echo $i
-  (( i +=1 ))
+  (( i += 1 ))
 done
 ```
-### For Loop
-It is more used in case if you know how many times you need to iterate and repeatly do the same commands, so this even used in case of reading a file line by line.
+
+`for` walks a list, here a range written with braces:
+
 ```bash
 #!/bin/bash
 
-for i in [1..5]
+for i in {1..5}
 do
   echo $i
 done
 ```
-## 7- Functions
-In Bash scripting, functions are blocks of code that can be defined once and executed multiple times within a script. They offer modularity, reusability, and help organize code. Here's an overview of using functions in Bash:
+
+Both were broken in the original notes, and both fail in instructive ways:
+
+```text
+while [[ $i -ls 10]]   ->  unexpected token `-ls', conditional binary operator expected   (exit 2)
+for i in [1..5]        ->  prints the text  [1..5]  once
+```
+
+`-ls` is not an operator (`-lt` less than, `-le` less or equal), and `]]` needs a space before it. `[1..5]` is not a range at all, just a word; brace expansion needs `{1..5}`.
+
+### Functions
+
+Blocks defined once and called many times:
+
 ```bash
 function function_name {
     # Commands or code block
     # Within the function
 }
 ```
-Example for a cslculator:
+
+A calculator, run with two numbers:
 
 ```bash
 #!/bin/bash
 
-# Define functions to perform calculations
 function add {
 echo $(($1 + $2))
 }
@@ -350,64 +349,26 @@ echo $(($1 / $2))
 num1=$1
 num2=$2
 
-# Call the functions with input numbers
 echo "Addition: $(add $num1 $num2)"
 echo "Subtraction: $(subtract $num1 $num2)"
 echo "Multiplication: $(multiply $num1 $num2)"
 echo "Division: $(divide $num1 $num2)"
 ```
 
-## 8- Schedule Scripts using cron
-Not all scripts are meant to be immediatly run to do their task, some time we need to set a schedule to automate their work on a specific time. We will use cron to do this schedule feature.
-
-### Cron
-Cron is a time-based job scheduler in Unix-like operating systems, including Linux and macOS. It allows users to schedule tasks, commands, or shell scripts to run automatically at predefined intervals or specific times without manual intervention.
-
-### Steps to Shcedule a Bash Script
-#### 1. Understand Cron Syntax
-Cron uses a specific syntax to define the schedule. It comprises five fields followed by the command/script to be executed. The fields represent minute, hour, day of the month, month, and day of the week. Here's the syntax:
-```plaintext
-* * * * * command_to_execute
-- - - - -
-| | | | |
-| | | | +----- Day of the week (0 - 7) (Sunday is 0 or 7)
-| | | +------- Month (1 - 12)
-| | +--------- Day of the month (1 - 31)
-| +----------- Hour (0 - 23)
-+------------- Minute (0 - 59)
-```
-#### 2. Edit the User's Cron Jobs
-Use the **crontab -e** command to open the cron job editor for the current user. This command opens the user's crontabe file for editting in the default text editor.
-```bash
-crontab -e
+```text
+$ bash calc.sh 7 2              $ bash calc.sh 7 0
+Addition: 9                     Addition: 7
+Division: 3                     calc.sh: line 3: 7 / 0: division by 0 (error token is "0")
+                                Division:
 ```
 
-#### 3.Schedule the Bash Script
-Add an entry to schedule your bash script by specifying the schedule and the command to execute:
-```bash
-# Schdule a script to run every 0 mins, 4 hours, for every day, month, day of week
-0 4 * * * /path/to/your/script.sh
-```
-#### 4. Save and exit
-After adding the entry, save the changes and exit the editor
+Two lessons: bash arithmetic is integer-only (7 / 2 is 3), and the division by zero printed an error and still **exited 0**.
 
-#### 5. Check Shceduled Scripts
-```bash
-crontab -l
-```
+### Watching a script think: debugging
 
-#### Additional Tips:
-- Ensure that the script has executable permissions (chmod +x script.sh).
-- Specify absolute paths for files, as cron might not use the same environment variables as your interactive shell.
-- Redirect output (if necessary) to a specific file within the script itself to capture any output or errors that might occur during execution.
+"If it works, don't touch it" is fine until it doesn't work. Eight tools, from the one you'll use most:
 
-# Debug & Troubleshoot
-"Do it work just fine? then do not touch it!!", we need to be able to debug our script, and can catch the error, so we need to be able to deubg our script.
-
-Debugging Bash scripts involves identifying and resolving issues or errors that occur during script execution. There are several techniques and tools available to debug Bash scripts effectively:
-
-## 1. Using 'set -x'
-Add '**set -x**' at the beginning of your script to enable debugging mode. This mode displays each command before executing it, allowing you to see the sequence of commands executed.
+**1. `bash -x script.sh`**, or **`set -x`** at the top of the script: bash prints every command, after expansion, before running it.
 
 ```bash
 #!/bin/bash
@@ -415,8 +376,22 @@ Add '**set -x**' at the beginning of your script to enable debugging mode. This 
 set -x
 # Your script commands here
 ```
-## 2. echo Statements:
-Use '**echo**' statements within the script to print variables, messages, or checkpoints to the terminal. This helps track the flow of the script and identify where issues might occur.
+
+Run on the calculator:
+
+```text
+$ bash -x calc.sh 7 2
++ num1=7
++ num2=2
+++ add 7 2
+++ echo 9
++ echo 'Addition: 9'
+Addition: 9
+```
+
+`+` is a command of the script, `++` one level deeper (inside a `$( )`). That trace is the log of your script.
+
+**2. `echo` checkpoints** print where the script got to:
 
 ```bash
 #!/bin/bash
@@ -425,8 +400,9 @@ echo "Starting script..."
 # Your script commands here
 echo "Script completed."
 ```
-## 3. Redirecting Output and Errors
-Redirect standard output and errors to separate files to capture any issues or messages that might not be displayed in the terminal.
+
+**3. Redirect output and errors** to files, from inside the script, so nothing is lost when nobody is watching:
+
 ```bash
 #!/bin/bash
 
@@ -439,8 +415,17 @@ exec 2> error.log
 # Your script commands here
 ```
 
-## 4. set -e
-Use '**set -e**' to exit immediately if any command returns a non-zero exit status. This helps in catching errors early in the script execution.
+Tested with an `echo` and a failing `ls`: `output.log` held `to-stdout`, `error.log` held `ls: cannot access '/no/such/dir': No such file or directory`.
+
+**4. `set -e`** exits at the first command that fails. Useful, but know its exceptions. On this page's own bugs:
+
+```text
+set -e + division by zero inside $( )  ->  error printed, "after the division" still ran, exit 0
+set -e + [ ... 100] inside an if       ->  error printed, "after the bad test" still ran, exit 0
+```
+
+A command in an `if` condition is allowed to fail (that is what `if` is for), and a failure inside `$( )` used as an argument to `echo` doesn't fail the `echo`. `set -e` catches neither.
+
 ```bash
 #!/bin/bash
 
@@ -448,8 +433,7 @@ set -e
 # Your script commands here
 ```
 
-## 5. trap Command
-Use trap to catch and handle signals or errors that occur during script execution. This helps perform specific actions when an error occurs.
+**5. `trap ... ERR`** runs your handler when a command fails:
 
 ```bash
 #!/bin/bash
@@ -458,72 +442,129 @@ trap 'echo "Error occurred"; exit 1' ERR
 
 # Your script commands here
 ```
-## 6. Shellcheck
-Use external tools like Shellcheck to statically analyze your Bash script for common issues, syntax errors, and pitfalls
 
-## 7. Debugging with bash -x
-Run your script with bash -x script.sh to debug it directly from the command line, enabling debugging mode only for that execution.
-
-## 8. Logging
-Implement logging mechanisms within your script to track the execution flow, variable values, and errors encountered during script execution.
-
-# Tips & Tricks
-## Braces Expansion
-You can use brace expansion feature to allow user to generate list of words or commands.
-
-To use it, enclose a comma-seperated list of workds or command in curly braces.
-```bash
-touch file.{txt,doc,pdf}
-
-mkdir /var/tmp/{one,two,three}
-```
-## Braces for Variables
-Using braces around a variable name can help to avoid ambiguity and improve readability.
-```bash
-output_dir=/path/to/directory
-
-echo "The output file is: ${output_dir}"
-```
-## Command Substitution
-It is a good programming tip to use variables for commands substitution instead of 
-```bash
-current_time=$(date +%Y-%m-%d_%H:%M:%S)
-echo "The current time is: $current_time"
-```
-## Aliases
-You can use aliases as shortcuts for commands or command sequences. This could save time and typing by allowing user to use a shorter or more intuitive command.
-
-To create an alias, use the alias command followed by the name of the alias and the command or command sequence you want to alias.
-
-```bash
-alias ll="ls -la"
-```
-## The Watch Command
-Use watch command to allows you to execute a command periodically and display the output in real-time.
-
-Useful for monitoring system resources or processess.
-
-To use watch command:
-```bash
-# display the output of ps aux command every second.
-watch -n 1 ps aux
+```text
+ls: cannot access '/no/such/dir': No such file or directory
+Error occurred                         # exit status 1
 ```
 
-## History Expansion
-History expansion allows user to reuse commands from your command history.
+**6. ShellCheck** reads the script without running it and flags common mistakes (`shellcheck script.sh`; not installed on the test machine, so not run here).
 
-To use it:
+**7. Logging**: write what the script did, with times and values, to a file you keep, which is exactly what the cron fix below does.
+
+---
+
+## Scheduling it: what changes under cron
+
+**Cron** runs commands on a schedule: a time-based job scheduler on Unix-like systems. Each user edits their own table:
+
 ```bash
-# return the last command
-!!
-
-# return the command two commands ago
-!-2
+crontab -e      # edit your jobs
+crontab -l      # list them
 ```
 
-# References
-- freeCodeCamp - Bash Scripting Tutorial – Linux Shell Script and Command Line for Beginners: [link](https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/)
-- 10 must-known Bash shell scripting tips and tricks for beginners - [Foos Linux](https://www.fosslinux.com/105140/10-must-know-bash-shell-scripting-tips-and-tricks-for-beginners.htm)
-- 10 Bash Tricks Every Developer Should Know - [tecadmin](https://tecadmin.net/bash-tricks-every-developer-should-know/#google_vignette)
-- Chatgpt - openAI: [link](https://chat.openai.com)
-  
+A line is five time fields and a command (field meanings in the [reference](/fields/system-administration/linux-basics/bash-reference.md)):
+
+```bash
+0 4 * * * /path/to/your/script.sh      # every day at 04:00
+```
+
+> [!NOTE]
+> Earlier notes described `0 4 * * *` as "every 0 mins, 4 hours". It means minute 0 of hour 4: once a day at 04:00.
+
+Cron does **not** run your job the way your terminal does. In the test VM, a job that dumped its environment wrote this:
+
+```text
+HOME=/home/alice
+LOGNAME=alice
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+SHELL=/bin/sh
+```
+
+![Your login shell versus cron. In your terminal, bash has read your .profile, so PATH includes /opt/tools/bin, and errors appear on screen. Under cron the command line runs with /bin/sh, PATH is the system default without your additions, a percent sign in the command line becomes a newline, and output is mailed, or with no mail system, discarded.](images/cron-vs-login.svg)
+
+*Same user, same script, a different world: no `.profile`, `sh` for the command line, `%` means newline, and nobody sees the output.*
+
+Four differences bit Yusuf, and the VM showed each:
+
+| Your terminal | Under cron | Seen in the VM |
+|---|---|---|
+| Your `.profile` sets `PATH` | Not read: `/opt/tools/bin` missing | `gpu-report: not found` |
+| You run `./script` (the shebang) | The crontab line runs with `SHELL=/bin/sh` | `sh cleanup.sh` → dash → `[[: not found` |
+| `%` is just a character | `%` ends the command; the rest becomes input | `CMD (echo "stamp $(date +)` |
+| Errors on your screen | Mailed to you, or discarded | `No MTA installed, discarding output` |
+
+### The fixed crontab
+
+```bash
+PATH=/opt/tools/bin:/usr/bin:/bin
+* * * * * /home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1
+* * * * * echo "stamp $(date +\%F)" >> /home/alice/stamp.log
+```
+
+The `PATH` line sets the environment for every job below it; the script runs through its own shebang; `>> log 2>&1` keeps both output and errors; `\%` escapes the percent. The next minute, the journal and the files:
+
+```text
+CRON[2959]: (alice) CMD (/home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1)
+$ cat cleanup.log
+scratch exists
+gpu report: 8 GPUs healthy
+done at 21:41
+$ cat stamp.log
+stamp 2026-12-02
+```
+
+Read cron's own log with `journalctl -u cron` (or `grep CRON /var/log/syslog`). Make sure the script is executable (`chmod +x script.sh`).
+
+### A trap from this page's own test script
+
+The VM runner for this page had to wait for the next minute. Its first version did that with `sleep $((62 - $(date +%S) + 5))`, and at 21:39:09 bash stopped it:
+
+```text
+62 - 09: value too great for base (error token is "09")
+```
+
+Inside `$(( ))` a number with a leading zero is **octal**, and `09` is not a valid octal number. The fix is `10#$(date +%S)`, which forces base 10. Any other second works (and `01` to `07` are valid octal, so they work by luck); only `08` and `09` fail. That is the kind of bug a bash script keeps until the one minute it matters.
+
+---
+
+## Back to the silent cleanup
+
+Yusuf's job failed three ways at once: `sh` ran it in dash, cron's `PATH` had no `gpu-report`, and the output went nowhere. Each fix is one line: run the script directly so its shebang decides, set `PATH` in the crontab, and send output to a log you actually read.
+
+---
+
+## Never again...
+
+- **Let the shebang choose the shell:** run `./script.sh`, not `sh script.sh`.
+- **Set `PATH` in the crontab** (or use full paths); cron does not read your `.profile`.
+- **Log every cron job:** `>> file.log 2>&1`, and look at it.
+- **Escape `%` in crontab lines** as `\%`.
+- **Exit status 0 means only that the last command succeeded.** `set -e` helps but missed both of this page's bugs; add `trap ... ERR`, check `$?` where it matters, and test with `bash -x`.
+- **Use absolute paths in cron jobs** and redirect their output to a file inside the script or the crontab line.
+- **Prefer `[[ ... && ... ]]`, `IFS= read -r`, `{1..5}` and `10#` for numbers with leading zeros.**
+
+**Next:** the lookup side, with the reasons to use bash, naming rules, every test operator and cron's field syntax: [Bash reference](/fields/system-administration/linux-basics/bash-reference.md).
+
+---
+
+## 📜 The Scroll (keep this)
+
+```text
+#!/bin/bash   first line; ./script obeys it, bash/sh script ignore it; sh = dash on Ubuntu
+chmod u+x script.sh                 (chmod = permissions, chown = owner)
+$1 $2 ... arguments, $0 script name, $? last exit status
+while IFS= read -r line; do echo "$line"; done < file
+[[ $a -gt 60 && $b -lt 100 ]]        not [ ... -a ... ] ; spaces inside [[ ]] and [ ]
+for i in {1..5}                      while [[ $i -le 10 ]]
+$(( )) is integer-only; leading zero = octal -> 10#$var
+bash -x script.sh                    the trace: + command, ++ nested
+cron: m h dom mon dow cmd ; SHELL=/bin/sh ; no .profile ; % = newline (\%) ; output mailed or discarded
+crontab: PATH=... line, full paths, >> log 2>&1 ; logs: journalctl -u cron
+```
+
+## References
+
+- [GNU Bash manual](https://www.gnu.org/software/bash/manual/bash.html): conditional expressions, brace expansion, arithmetic (leading-zero octal), `set -x`
+- [crontab(5): environment, SHELL, PATH, the `%` character](https://man7.org/linux/man-pages/man5/crontab.5.html)
+- [dash(1)](https://manpages.ubuntu.com/manpages/noble/man1/dash.1.html)

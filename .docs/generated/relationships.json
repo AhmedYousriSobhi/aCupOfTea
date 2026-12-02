@@ -141,6 +141,26 @@
       "probability-statistics-series"
     ]
   },
+  "bash-reference": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bash-scripting-basics"
+    ],
+    "related_by": [
+      "bash-scripting-basics"
+    ]
+  },
+  "bash-scripting-basics": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bash-reference"
+    ],
+    "related_by": [
+      "bash-reference"
+    ]
+  },
   "bias-variance-trade-off": {
     "prerequisite_of": [],
     "prerequisites": [],
