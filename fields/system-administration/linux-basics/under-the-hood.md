@@ -12,7 +12,7 @@ relations:
 ---
 # Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like
 
-> Three questions that come up while you work, each worth five minutes of digging: why `scp` is safe, what a directory actually is, and what "Unix-like" means. One story frames the first; the scenario is a composite, and the facts are from the OpenSSH man pages on Ubuntu 26.04 (OpenSSH 10.2).
+> Three questions that come up while you work, each worth five minutes of digging: why `scp` is safe, what a directory actually is, and what "Unix-like" means. One story frames the first; the scenario is a composite. The `scp` logs are real: captured from both sides (`scp -v` and a debug `sshd -d`) in a throwaway Ubuntu 26.04 VM with OpenSSH 10.2.
 
 ---
 
@@ -48,6 +48,32 @@ scp file.txt user@remote:/tmp
 
 At that point you have a secure channel, the same one an interactive `ssh` login gets. Everything `scp` sends travels inside it.
 
+### Watch the handshake
+
+Add `-v` and `scp` shows you every step. These are the lines that matter from a real upload (`scp -v local.txt alice@127.0.0.1:/tmp/`), in order:
+
+```text
+Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp      # scp starts ssh for you
+debug1: Connecting to 127.0.0.1 [127.0.0.1] port 2222.
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: mlkem768x25519-sha256                                 # the shared secret
+debug1: kex: host key algorithm: ssh-ed25519                                  # how the server proves itself
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: Server host key: ssh-ed25519 SHA256:06UlInlLVwvyzOjnTWS+SwKSgkhX33gSUOf8Ki1+HTw
+debug1: SSH2_MSG_NEWKEYS received                                             # encryption is on from here
+debug1: Offering public key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+debug1: Server accepts key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+Authenticated to 127.0.0.1 ([127.0.0.1]:2222) using "publickey".
+```
+
+The first line is the whole architecture in one sentence: `scp` **runs `ssh`** and hands it a command. Then the key exchange picks a hybrid post-quantum algorithm, the server signs with its Ed25519 host key, the session switches to ChaCha20-Poly1305, and only then does Alice's key prove who she is. The server's side of the same moment:
+
+```text
+Connection from 127.0.0.1 port 47108 on 127.0.0.1 port 2222 rdomain ""
+debug1: kex: algorithm: mlkem768x25519-sha256 [preauth]
+Accepted publickey for alice from 127.0.0.1 port 47108 ssh2: ED25519 SHA256:bCz9...
+```
+
 > [!NOTE]
 > Earlier notes said the key exchange "uses RSA, ECDSA or Ed25519". Those are signature keys for authentication; the shared secret comes from the (EC)DH or hybrid key exchange.
 
@@ -76,20 +102,74 @@ Then the actual transfer is a **simple, custom protocol** inside the SSH pipe:
 
 So the SSH connection acts as a secure pipe for these structured commands and raw bytes.
 
+Here it is happening. An upload with `-O`, client side, after the handshake above:
+
+```text
+Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command scp -v -t /tmp/
+debug1: Sending command: scp -v -t /tmp/          # "run scp in target mode over there"
+Sending file modes: C0644 6 local.txt              # the control line: mode 0644, 6 bytes, the name
+Sink: C0644 6 local.txt                            # the remote scp -t received it
+debug1: Exit status 0
+```
+
+and the server, which simply runs the command it was asked to:
+
+```text
+debug1: server_input_channel_req: channel 0 request exec reply 1
+Starting session: command for alice from 127.0.0.1 port 47118 id 0
+```
+
+A download with `-O` is the mirror image: `Sending command: scp -v -f /tmp/file.txt`, and the `C0644 7 file.txt` line now comes from the remote side.
+
 > [!NOTE]
 > Earlier notes wrote the control line with a lowercase `c0644`. The protocol's file line starts with a capital `C`.
 
 **The SFTP protocol** (the default since OpenSSH 9.0). Instead of starting a remote `scp`, the client asks the server for its `sftp` **subsystem** (served by `sftp-server`) and speaks the SFTP protocol: open, read, write and close requests rather than a byte stream. The command line you type is the same ([scp(1)](https://man.openbsd.org/scp), HISTORY: "Since OpenSSH 9.0, scp has used the SFTP protocol for transfers by default").
 
+The same upload without `-O`. The client asks for a subsystem, not a command:
+
+```text
+Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp
+debug1: Sending subsystem: sftp
+Transferred: sent 3932, received 4624 bytes, in 0.1 seconds
+debug1: Exit status 0
+```
+
+and the server starts its SFTP server for it:
+
+```text
+debug1: server_input_channel_req: channel 0 request subsystem reply 1
+debug1: subsystem: exec() /usr/lib/openssh/sftp-server
+Starting session: subsystem 'sftp' for alice from 127.0.0.1 port 47108 id 0
+```
+
+`request exec` versus `request subsystem`: that one line in the server log tells you which protocol a copy used.
+
 ### Back to the gap in the archive
 
 The appliance's SSH server had no SFTP subsystem, so the new default had nothing to talk to. The man page names the escape hatch: `-O` uses the legacy SCP protocol, which "may be necessary for servers that do not implement SFTP", and for some filename wildcard patterns and `~` paths on older SFTP servers.
+
+Reproduced in the VM with a second `sshd` whose configuration had no `Subsystem sftp` line. The client:
+
+```text
+debug1: Sending subsystem: sftp
+subsystem request failed on channel 0
+scp: Connection closed                 # exit status 255: all the nightly job ever logged
+```
+
+The server says exactly why:
+
+```text
+subsystem request for sftp by user alice failed, subsystem not found
+```
+
+The same copy with `-O` went through (`Sending command: scp -v -t /tmp/`, `Exit status 0`).
 
 ```bash
 scp -O results.tar backup01:/archive/      # the one-line fix
 ```
 
-The better fix is on the server: enable its SFTP subsystem, then drop the `-O`. The exact error text was not reproduced for this page.
+The better fix is on the server: enable its SFTP subsystem (`Subsystem sftp /usr/lib/openssh/sftp-server` in `sshd_config` on Ubuntu), then drop the `-O`. And the habit worth keeping: when a copy fails, read **both** logs, `scp -v` on your side and the server's `sshd` log on the other.
 
 ---
 
@@ -158,6 +238,8 @@ scp = cp + SSH. You always open the connection, whatever the direction.
 Key exchange: (EC)DH / hybrid (ssh -Q kex). RSA/ECDSA/Ed25519 = signatures for authentication.
 Legacy (scp -O): remote runs scp -t (receive) or scp -f (send); lines like C0644 SIZE NAME, \0 acks.
 Default since OpenSSH 9.0: SFTP subsystem. Server without SFTP -> use scp -O, or enable sftp on it.
+Debug both ends: scp -v here; sshd log there. "request exec" = legacy, "request subsystem" = SFTP.
+"subsystem request failed on channel 0" + "scp: Connection closed" = no SFTP on the server.
 Directory = names -> inode numbers. Inode -> data blocks. On Lustre: names on the MDS, data on OSTs.
 Unix-like = UNIX's design and POSIX, not its code.
 ```
