@@ -8,6 +8,8 @@
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Find Out Why a Slurm Job Is Pending](/fields/schedulers/slurm-pending-jobs/quick-guide.md) — Read the reason column, tell waiting from never-starting, see the priority breakdown and roll out a QOS limit safely. *(beginner · 4 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
+- [Fix a File's Permissions and Set Up a Shared Team Folder](/fields/system-administration/linux-basics/permissions/quick-guide.md) — Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable. *(beginner · 4 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Pick and Check an Image-Processing Step](/fields/digital-image-processing/quick-guide.md) — A cheat sheet for parts 3, 4, 7, 8 and 9 - which transform or filter to pick, the number to check by hand, and five labs to try. *(intermediate · 6 min)*  
   [`filtering`](/.docs/generated/explore/tags/filtering.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) — Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access, each with the expected output. *(intermediate · 8 min)*  

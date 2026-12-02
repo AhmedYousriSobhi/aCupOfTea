@@ -12,3 +12,7 @@ Every GPU node, login node and storage server in an AI cluster is a Linux box fi
 | [linux-administration-i](/fields/system-administration/linux-basics/linux-administration-i.md) | Linux administration fundamentals |
 | [q-and-a](/fields/system-administration/linux-basics/q-and-a.md) | Common sysadmin Q&A |
 | [under-the-hood](/fields/system-administration/linux-basics/under-the-hood.md) | Deep dive into Linux internals |
+
+| Directory | Description |
+|-----------|-------------|
+| [permissions](/fields/system-administration/linux-basics/permissions/README.md) | Series: file permissions, umask, SUID/SGID/sticky and ACLs for shared folders |

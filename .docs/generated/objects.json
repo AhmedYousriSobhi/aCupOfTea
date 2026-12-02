@@ -1911,6 +1911,92 @@
       "concept"
     ]
   },
+  "linux-permissions-basics": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "linux-permissions-basics",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+    "reading_time_min": 11,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-special-acl"
+      ]
+    },
+    "status": "stable",
+    "summary": "Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "linux-permissions-quick": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "linux-permissions-quick",
+    "level": "beginner",
+    "order": 3,
+    "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-basics",
+        "linux-permissions-special-acl"
+      ]
+    },
+    "status": "stable",
+    "summary": "Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable.",
+    "tags": [
+      "hpc",
+      "quick"
+    ],
+    "title": "Fix a File's Permissions and Set Up a Shared Team Folder",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
+  "linux-permissions-special-acl": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "linux-permissions-special-acl",
+    "level": "intermediate",
+    "order": 2,
+    "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [
+        "linux-permissions-basics"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "llm-inference-performance-overview": {
     "domains": [
       "benchmarks-and-performance",

@@ -182,6 +182,9 @@
     "description": "Access control, authentication and hardening.",
     "label": "Security",
     "objects": [
+      "linux-permissions-basics",
+      "linux-permissions-quick",
+      "linux-permissions-special-acl",
       "slurm-pam-adopt-ssh-access"
     ]
   },
@@ -261,6 +264,9 @@
       "linux-mem-reclaim",
       "linux-mem-rescuer-checklist",
       "linux-memory-pressure-overview",
+      "linux-permissions-basics",
+      "linux-permissions-quick",
+      "linux-permissions-special-acl",
       "networking-ip-masks-vlans",
       "networking-ip-masks-vlans-quick",
       "nhc-architecture-and-case-study-quick",

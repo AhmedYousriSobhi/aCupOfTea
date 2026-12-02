@@ -3772,6 +3772,56 @@
       }
     ]
   },
+  "fields/system-administration/linux-basics/permissions/file-permissions.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-quick",
+        "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
+        "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "linux-permissions-special-acl",
+        "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+        "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+      }
+    ]
+  },
+  "fields/system-administration/linux-basics/permissions/quick-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-special-acl",
+        "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+        "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md": {
+    "prerequisites": [
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      }
+    ],
+    "related": [
+      {
+        "id": "linux-permissions-quick",
+        "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
+        "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md": {
     "prerequisites": [
       {

@@ -808,6 +808,38 @@
     "related": [],
     "related_by": []
   },
+  "linux-permissions-basics": {
+    "prerequisite_of": [
+      "linux-permissions-special-acl"
+    ],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-special-acl"
+    ],
+    "related_by": [
+      "linux-permissions-quick"
+    ]
+  },
+  "linux-permissions-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-basics",
+      "linux-permissions-special-acl"
+    ],
+    "related_by": []
+  },
+  "linux-permissions-special-acl": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-permissions-basics"
+    ],
+    "related": [],
+    "related_by": [
+      "linux-permissions-basics",
+      "linux-permissions-quick"
+    ]
+  },
   "llm-inference-performance-overview": {
     "prerequisite_of": [],
     "prerequisites": [],
