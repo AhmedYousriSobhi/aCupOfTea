@@ -18,7 +18,7 @@
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
-- [Stand Up an OpenLDAP Server and Reach It From a Client](/fields/system-administration/directory-services/quick-guide.md) — Quick guide: install and start OpenLDAP's slapd, open port 389 so it survives and takes effect, and test it from a client, not the server. *(beginner · 3 min)*  
+- [Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory](/fields/system-administration/directory-services/quick-guide.md) — Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 
 [All tags](/.docs/generated/explore/tags.md)

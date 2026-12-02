@@ -7,6 +7,30 @@
       "bias-variance-trade-off"
     ]
   },
+  "active-directory-inside": {
+    "prerequisite_of": [
+      "ad-join-linux-hpc"
+    ],
+    "prerequisites": [],
+    "related": [
+      "ad-join-linux-hpc",
+      "ldap-openldap-first-server"
+    ],
+    "related_by": []
+  },
+  "ad-join-linux-hpc": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "active-directory-inside"
+    ],
+    "related": [
+      "ldap-openldap-first-server"
+    ],
+    "related_by": [
+      "active-directory-inside",
+      "directory-services-quick"
+    ]
+  },
   "ai-infrastructure-core-concepts": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -450,6 +474,7 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [
+      "ad-join-linux-hpc",
       "ldap-openldap-first-server"
     ],
     "related_by": []
@@ -755,6 +780,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
       "directory-services-quick"
     ]
   },

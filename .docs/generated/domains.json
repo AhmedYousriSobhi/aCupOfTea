@@ -184,6 +184,8 @@
     "description": "Access control, authentication and hardening.",
     "label": "Security",
     "objects": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
       "directory-services-quick",
       "ldap-openldap-first-server",
       "linux-permissions-basics",
@@ -254,6 +256,8 @@
     "description": "Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.",
     "label": "System Administration",
     "objects": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",

@@ -1,19 +1,21 @@
 ---
 id: directory-services-quick
-title: "Stand Up an OpenLDAP Server and Reach It From a Client"
+title: "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory"
 sidebar_label: "Quick guide: directory services"
-summary: "Quick guide: install and start OpenLDAP's slapd, open port 389 so it survives and takes effect, and test it from a client, not the server."
+summary: "Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node."
 level: beginner
 type: [guide, reference]
 domains: [system-administration, security]
 tags: [hpc, quick]
 relations:
-  related: [ldap-openldap-first-server]
+  related: [ldap-openldap-first-server, ad-join-linux-hpc]
 ---
-# Stand Up an OpenLDAP Server and Reach It From a Client
+# Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory
 
 > **Quick guide for** [The Directory Nobody Could Reach](/fields/system-administration/directory-services/ldap.md).
 > Use it for a first OpenLDAP server on Fedora. You will end with `slapd` running and port 389 open now and after a reboot.
+>
+> **Part 2, [join a node to AD](/fields/system-administration/directory-services/quick-guide.md?id=join-a-linux-node-to-active-directory):** quick guide for [Whose File Is This?](/fields/system-administration/directory-services/join-linux-to-ad.md).
 
 ## Before you start
 
@@ -92,4 +94,83 @@ relations:
 
 `firewall-cmd --permanent --remove-port=389/tcp` then `firewall-cmd --reload`; `systemctl disable --now slapd`. **Don't:** edit the `cn=config` files by hand.
 
-**Why it works:** [The Directory Nobody Could Reach](/fields/system-administration/directory-services/ldap.md). Next: [Active Directory](/fields/system-administration/directory-services/active-directory.md).
+**Why it works:** [The Directory Nobody Could Reach](/fields/system-administration/directory-services/ldap.md).
+
+---
+
+## Join a Linux node to Active Directory
+
+You will end with an Ubuntu node joined to AD, users with the same UID as on every other node, and logins limited to one group. Tested on Ubuntu 26.04 against a Samba 4.23 AD DC.
+
+### Before you start
+
+- The node's `/etc/resolv.conf` points at an AD DNS server, and its clock is synced.
+- An AD account allowed to join computers.
+- Users in AD carry `uidNumber`/`gidNumber` (RFC 2307), or you accept computed UIDs on **every** node.
+
+### Steps
+
+1. Install the tools.
+
+   ```bash
+   apt install -y realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin krb5-user
+   ```
+
+2. Find the domain.
+
+   ```bash
+   dig SRV _kerberos._tcp.hpc.internal +short
+   realm discover hpc.internal
+   ```
+
+   **Expect:** `0 100 88 dc01.hpc.internal.`, then `server-software: active-directory`. **If not:** DNS is wrong; stop here.
+
+3. Join, and watch it.
+
+   ```bash
+   realm join -v -U Administrator hpc.internal
+   ```
+
+   **Expect:** `Successfully enrolled machine in realm`, and `klist -k /etc/krb5.keytab` lists `host/<node>@HPC.INTERNAL`.
+
+4. Make UIDs the same everywhere: in `/etc/sssd/sssd.conf`, set `ldap_id_mapping = False` (RFC 2307 users) and `use_fully_qualified_names = False` if your scripts use short names. Then:
+
+   ```bash
+   systemctl restart sssd && sss_cache -E
+   id ahmed
+   ```
+
+   **Expect:** `uid=10001(ahmed) gid=10000(hpc-users)`, the AD numbers. **If you see** `uid=704401104(...)`: mapping is still on.
+
+5. Allow one group to log in, and test it without a password.
+
+   ```bash
+   realm permit -g hpc-users
+   sssctl user-checks ahmed -a acct
+   ```
+
+   **Expect:** `pam_acct_mgmt: Success`.
+
+6. Get a ticket.
+
+   ```bash
+   kinit ahmed@HPC.INTERNAL && klist
+   ```
+
+   **Expect:** a `krbtgt/HPC.INTERNAL@HPC.INTERNAL` ticket, valid 10 hours.
+
+### If it fails
+
+| What you see | Likely cause | Fix |
+|---|---|---|
+| `realm discover` finds nothing | DNS not pointing at a DC | Fix `/etc/resolv.conf` |
+| `id ahmed`: no such user, `id ahmed@hpc.internal` works | Fully qualified names on | `use_fully_qualified_names = False` |
+| Different UID on two nodes | Different `ldap_id_mapping` | Same `sssd.conf` everywhere |
+| `id` works, login refused | PAM account phase | `sssctl user-checks <u> -a acct`, then `realm permit -g` |
+| `Clock skew too great` | Clock drift | Sync time with the DC |
+
+### Roll back
+
+`realm leave hpc.internal` removes the node's setup (add `-U <admin> --remove` to delete the computer account too). **Don't:** copy one node's `/etc/krb5.keytab` to another: each node has its own.
+
+**Why it works:** [Whose File Is This?](/fields/system-administration/directory-services/join-linux-to-ad.md), and [Four Protocols in a Trench Coat](/fields/system-administration/directory-services/active-directory.md) for the Kerberos side.

@@ -17,7 +17,7 @@ Pages grouped by topic tag.
 - [Filtering](/.docs/generated/explore/tags/filtering.md) (6)
 - [Fourier Transform](/.docs/generated/explore/tags/fourier-transform.md) (5)
 - [GPU](/.docs/generated/explore/tags/gpu.md) (42)
-- [Hpc](/.docs/generated/explore/tags/hpc.md) (100)
+- [Hpc](/.docs/generated/explore/tags/hpc.md) (102)
 - [Kubernetes](/.docs/generated/explore/tags/kubernetes.md) (18)
 - [Large Language Models](/.docs/generated/explore/tags/llm.md) (7)
 - [Model Evaluation](/.docs/generated/explore/tags/model-evaluation.md) (2)

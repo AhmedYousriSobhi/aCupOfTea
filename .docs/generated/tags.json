@@ -156,6 +156,8 @@
   "hpc": {
     "label": "Hpc",
     "objects": [
+      "active-directory-inside",
+      "ad-join-linux-hpc",
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",

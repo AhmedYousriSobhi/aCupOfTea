@@ -621,6 +621,19 @@
     "pos": 2,
     "total": 2
   },
+  "fields/system-administration/directory-services/active-directory": {
+    "next": {
+      "path": "fields/system-administration/directory-services/join-linux-to-ad",
+      "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "fields/system-administration/directory-services/join-linux-to-ad": {
+    "next": null,
+    "pos": 2,
+    "total": 2
+  },
   "fields/system-administration/gpu-failure-prediction/collecting-the-signals": {
     "next": {
       "path": "fields/system-administration/gpu-failure-prediction/rules-that-predict",

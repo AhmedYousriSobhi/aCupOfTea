@@ -23,6 +23,63 @@
       "concept"
     ]
   },
+  "active-directory-inside": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "active-directory-inside",
+    "level": "intermediate",
+    "path": "fields/system-administration/directory-services/active-directory.md",
+    "reading_time_min": 14,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ad-join-linux-hpc",
+        "ldap-openldap-first-server"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In",
+    "type": "concept",
+    "types": [
+      "concept",
+      "reference"
+    ]
+  },
+  "ad-join-linux-hpc": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "ad-join-linux-hpc",
+    "level": "intermediate",
+    "path": "fields/system-administration/directory-services/join-linux-to-ad.md",
+    "reading_time_min": 14,
+    "relations": {
+      "prerequisites": [
+        "active-directory-inside"
+      ],
+      "related": [
+        "ldap-openldap-first-server"
+      ]
+    },
+    "status": "stable",
+    "summary": "Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.",
+    "tags": [
+      "hpc"
+    ],
+    "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory",
+    "type": "guide",
+    "types": [
+      "guide",
+      "problem"
+    ]
+  },
   "ai-infrastructure-core-concepts": {
     "domains": [
       "systems-and-hpc"
@@ -1124,20 +1181,21 @@
     "id": "directory-services-quick",
     "level": "beginner",
     "path": "fields/system-administration/directory-services/quick-guide.md",
-    "reading_time_min": 3,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
+        "ad-join-linux-hpc",
         "ldap-openldap-first-server"
       ]
     },
     "status": "stable",
-    "summary": "Quick guide: install and start OpenLDAP's slapd, open port 389 so it survives and takes effect, and test it from a client, not the server.",
+    "summary": "Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node.",
     "tags": [
       "hpc",
       "quick"
     ],
-    "title": "Stand Up an OpenLDAP Server and Reach It From a Client",
+    "title": "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory",
     "type": "guide",
     "types": [
       "guide",

@@ -3634,13 +3634,62 @@
     ],
     "required_by": []
   },
-  "fields/system-administration/directory-services/ldap.md": {
+  "fields/system-administration/directory-services/active-directory.md": {
     "prerequisites": [],
+    "related": [
+      {
+        "id": "ldap-openldap-first-server",
+        "path": "fields/system-administration/directory-services/ldap.md",
+        "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "ad-join-linux-hpc",
+        "path": "fields/system-administration/directory-services/join-linux-to-ad.md",
+        "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
+      }
+    ]
+  },
+  "fields/system-administration/directory-services/join-linux-to-ad.md": {
+    "prerequisites": [
+      {
+        "id": "active-directory-inside",
+        "path": "fields/system-administration/directory-services/active-directory.md",
+        "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
+      }
+    ],
     "related": [
       {
         "id": "directory-services-quick",
         "path": "fields/system-administration/directory-services/quick-guide.md",
-        "title": "Stand Up an OpenLDAP Server and Reach It From a Client"
+        "title": "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory"
+      },
+      {
+        "id": "ldap-openldap-first-server",
+        "path": "fields/system-administration/directory-services/ldap.md",
+        "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/directory-services/ldap.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "active-directory-inside",
+        "path": "fields/system-administration/directory-services/active-directory.md",
+        "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
+      },
+      {
+        "id": "directory-services-quick",
+        "path": "fields/system-administration/directory-services/quick-guide.md",
+        "title": "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory"
+      },
+      {
+        "id": "ad-join-linux-hpc",
+        "path": "fields/system-administration/directory-services/join-linux-to-ad.md",
+        "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
       }
     ],
     "required_by": []
@@ -3652,6 +3701,11 @@
         "id": "ldap-openldap-first-server",
         "path": "fields/system-administration/directory-services/ldap.md",
         "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      },
+      {
+        "id": "ad-join-linux-hpc",
+        "path": "fields/system-administration/directory-services/join-linux-to-ad.md",
+        "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
       }
     ],
     "required_by": []
