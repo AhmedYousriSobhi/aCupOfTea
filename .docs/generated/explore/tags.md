@@ -28,7 +28,7 @@ Pages grouped by topic tag.
 - [Noise](/.docs/generated/explore/tags/noise.md) (3)
 - [Nvidia](/.docs/generated/explore/tags/nvidia.md) (32)
 - [OpenMP](/.docs/generated/explore/tags/openmp.md) (8)
-- [Programming](/.docs/generated/explore/tags/programming.md) (5)
+- [Programming](/.docs/generated/explore/tags/programming.md) (6)
 - [Prometheus](/.docs/generated/explore/tags/prometheus.md) (3)
 - [PyTorch](/.docs/generated/explore/tags/pytorch.md) (3)
 - [Quick guide](/.docs/generated/explore/tags/quick.md) (9)

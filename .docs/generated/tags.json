@@ -396,6 +396,7 @@
   "programming": {
     "label": "Programming",
     "objects": [
+      "memory-bugs-and-tools",
       "old-data-and-background-work",
       "reviewing-the-design",
       "sessions-and-two-walls",

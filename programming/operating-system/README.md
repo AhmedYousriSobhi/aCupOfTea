@@ -29,7 +29,7 @@ Developers and data scientists who are curious about the machine under their cod
 | File | Description |
 |------|-------------|
 | [computer-architectures-technologies](/programming/operating-system/computer-architectures-technologies.md) | Computer architectures and technologies |
-| [memory-bugs](/programming/operating-system/memory-bugs.md) | Memory bugs in Linux programs and the tools that find them |
+| [memory-bugs](/programming/operating-system/memory-bugs.md) | Segfaults, leaks, overflows and use after free, run for real, and which tools catch each |
 | [memory-coalescing](/programming/operating-system/memory-coalescing.md) | Memory coalescing techniques |
 | [memory-empty-zero-filling](/programming/operating-system/memory-empty-zero-filling.md) | Memory zero-filling concepts |
 | [process-cpu-affinity](/programming/operating-system/process-cpu-affinity.md) | CPU affinity for process scheduling |

@@ -198,6 +198,7 @@
     "objects": [
       "containers-101",
       "cpu-affinity",
+      "memory-bugs-and-tools",
       "old-data-and-background-work",
       "openmp-and-open-mpi-overview",
       "openmp-mpi-hybrid-binding-trap",
@@ -371,6 +372,7 @@
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
+      "memory-bugs-and-tools",
       "nccl-collective-communication",
       "networking-ip-masks-vlans",
       "networking-ip-masks-vlans-quick",

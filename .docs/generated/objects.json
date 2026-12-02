@@ -2285,6 +2285,33 @@
       "concept"
     ]
   },
+  "memory-bugs-and-tools": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "memory-bugs-and-tools",
+    "level": "intermediate",
+    "path": "programming/operating-system/memory-bugs.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-mem-oom-killer"
+      ]
+    },
+    "status": "stable",
+    "summary": "Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output.",
+    "tags": [
+      "programming"
+    ],
+    "title": "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "nccl-collective-communication": {
     "domains": [
       "deep-learning",

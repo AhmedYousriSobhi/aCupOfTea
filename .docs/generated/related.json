@@ -4067,6 +4067,11 @@
         "id": "linux-mem-psi",
         "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
         "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
+      },
+      {
+        "id": "memory-bugs-and-tools",
+        "path": "programming/operating-system/memory-bugs.md",
+        "title": "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them"
       }
     ],
     "required_by": []
@@ -4819,6 +4824,17 @@
         "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
       }
     ]
+  },
+  "programming/operating-system/memory-bugs.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-mem-oom-killer",
+        "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
+        "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
+      }
+    ],
+    "required_by": []
   },
   "programming/operating-system/process-cpu-affinity.md": {
     "prerequisites": [],

@@ -283,7 +283,7 @@
   * [**Object Oriented Programming**](programming/oop/README.md)
   * [**Operating System**](programming/operating-system/README.md)
     * [Technologies](programming/operating-system/computer-architectures-technologies.md)
-    * [Memory](programming/operating-system/memory-bugs.md)
+    * [Memory bugs and their tools](programming/operating-system/memory-bugs.md)
     * [Memory Coalescing](programming/operating-system/memory-coalescing.md)
     * [Empty Memory Fill with Zeros ?!](programming/operating-system/memory-empty-zero-filling.md)
     * [CPU Affinity](programming/operating-system/process-cpu-affinity.md)
