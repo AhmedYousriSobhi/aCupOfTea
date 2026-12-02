@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="500" viewBox="0 0 480 500" role="img" aria-label="NFS root squash. On the login node, an NFS client, sami runs chmod on her own file and the file server sees her as sami, so it is allowed. When root runs chmod on the same file, the server maps user ID 0 to the anonymous user nobody, so the request is refused. root_squash is the default in exports(5): fix ownership on the server, or as the user. From the documentation, untested here.">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="500" viewBox="0 0 480 500" role="img" aria-label="NFS root squash. On the login node, an NFS client, sami runs chmod on her own file and the file server sees her as sami, so it is allowed. When root runs chmod on the same file, the server maps user ID 0 to the anonymous user nobody, so the request is refused. root_squash is the default in exports(5): fix ownership on the server, or as the user. Tested in an Ubuntu 26.04 VM with a loopback NFSv4.2 export.">
 <style>
 :root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
 --prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
@@ -30,5 +30,5 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <rect x="16" y="394" width="448" height="88" rx="10" fill="var(--chip)"/>
 <text x="32" y="424" class="txt">root_squash is the default in exports(5)</text>
 <text x="32" y="450" class="txt">fix ownership on the server, or as the user</text>
-<text x="32" y="472" class="hint">from the docs; untested here</text>
+<text x="32" y="472" class="hint">tested: Ubuntu 26.04 VM, loopback NFSv4.2</text>
 </svg>

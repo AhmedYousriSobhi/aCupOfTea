@@ -169,6 +169,8 @@ My rule of thumb: symbolic when you change one thing (`g+w`), numeric when you s
 
 For example, to give read and write to the owner: `chmod u+rw filename`. That is why Sami's `chmod` failed and Lena's would have worked: she owns the file, and she is in the `vision` group.
 
+Checked with three users in a throwaway Ubuntu 26.04 VM (details in [part 2](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md)): another user's `chmod` gave `Operation not permitted`; the owner's `chown` to someone else was refused; the owner's `chgrp` to a group she was in worked, and to one she wasn't was refused. On that release `chown` and `chgrp` end the message with `(os error 1)`.
+
 Two habits: use whichever notation fits the change, and think twice before changing ownership. A `chown` to the wrong user, or a `chgrp` to a group with hundreds of members, is a permission change too.
 
 ---

@@ -102,7 +102,7 @@ relations:
 - `chmod g-w` on a file with an ACL lowers the mask, not the group entry: check `#effective` in `getfacl`.
 - `chmod +s` sets SUID **and** SGID; use `u+s` or `g+s`.
 - On NFS, root is usually squashed to `nobody`: fix ownership on the server.
-- The second-user and root-squash behaviour on the story pages is untested.
+- On a sticky folder such as `/tmp`, even root cannot write into another user's file while `fs.protected_regular` is on.
 
 ## If it fails
 

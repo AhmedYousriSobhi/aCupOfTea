@@ -1920,7 +1920,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
-    "reading_time_min": 11,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1978,7 +1978,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
-    "reading_time_min": 9,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "linux-permissions-basics"

@@ -15,7 +15,7 @@ relations:
 
 > **Part 2 of the permissions series.** [Part 1](/fields/system-administration/linux-basics/permissions/file-permissions.md) fixed one checkpoint by hand. This page fixes the folder, so the next thousand files are born right, and covers the three special bits every admin meets: SUID, SGID and the sticky bit.
 >
-> Rafael and the cluster are invented, a composite of a common request. Commands and outputs were run on Ubuntu 26.04 (Linux 7.0) as an ordinary user; what needs root or a second account is marked untested. The PwnKit story is public and cited.
+> Rafael and the cluster are invented, a composite of a common request. Commands and outputs were run on Ubuntu 26.04 (Linux 7.0), first as an ordinary user and then, for everything that needs root or a second account, in a throwaway VM with three users (results at the end). The PwnKit story is public and cited.
 
 ---
 
@@ -88,7 +88,7 @@ When any other user runs `myprogram`, it runs with the effective user ID of the 
 - **With no `u`, `g` or `o`, `+s` sets both SUID and SGID.** Tested: a `755` file became `6755 -rwsr-sr-x`. Use `u+s` when you mean SUID only.
 - **Linux ignores SUID on scripts** ([execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html)), and on any filesystem mounted `nosuid` ([mount(8)](https://man7.org/linux/man-pages/man8/mount.8.html)). Many clusters mount home and project filesystems `nosuid` on purpose.
 
-Running it as a second user, to watch the effective ID change, is **untested** here (it needs a second account).
+In the test VM, with the program owned by root and run by `bob` (UID 1003), it printed `Effective User ID: 1003` without the bit and `Effective User ID: 0` with it. The same file copied to a `nosuid` mount printed `1003` again, and a SUID shell script printed `1003`: both ignored, as documented.
 
 ### Why every SUID-root file is a liability
 
@@ -132,9 +132,15 @@ $ stat -c '%a %A %n' /tmp
 1777 drwxrwxrwt /tmp
 ```
 
-The `t` in the last place is sticky; `1777` is "everyone may write, nobody may delete someone else's file". A second user deleting your file there is **untested** here.
+The `t` in the last place is sticky; `1777` is "everyone may write, nobody may delete someone else's file". In the test VM, `bob` tried to delete `alice`'s file (mode `666`, so the file itself was wide open):
 
-Newer kernels harden these folders further. Since Linux 4.19, `fs.protected_regular` stops a program from opening (with `O_CREAT`) a file it doesn't own in a world-writable sticky folder, a classic `/tmp` attack; at `2` it also covers group-writable sticky folders ([kernel docs](https://docs.kernel.org/admin-guide/sysctl/fs.html)). On this machine: `protected_regular=2`, `protected_symlinks=1`, `protected_hardlinks=1`, `protected_fifos=1`.
+```text
+rm: cannot remove '/tmp/alice.txt': Operation not permitted
+```
+
+The same `rm` in a `777` folder without the sticky bit deleted it.
+
+Newer kernels harden these folders further. Since Linux 4.19, `fs.protected_regular` stops a program from opening (with `O_CREAT`) a file it doesn't own in a world-writable sticky folder, a classic `/tmp` attack; at `2` it also covers group-writable sticky folders ([kernel docs](https://docs.kernel.org/admin-guide/sysctl/fs.html)). On this machine: `protected_regular=2`, `protected_symlinks=1`, `protected_hardlinks=1`, `protected_fifos=1`. It stops root too: in the test VM, root's `echo root > /tmp/alice.txt` failed with `Permission denied`, and worked once `fs.protected_regular` was set to `0`.
 
 ---
 
@@ -177,6 +183,15 @@ Two things trip people here:
 - **The mask caps the ACL.** The `mask::` entry is the most any group or named entry may effectively get; `#effective` shows the result. A file asks for `0666`, so the mask became `rw-` and nobody gets `x` on a data file. Good.
 - **`chmod g-...` on a file with an ACL changes the mask, not the group entry.** Tested: after `chmod g-w`, `getfacl` showed `group:adm:rw-  #effective:r--` and `mask::r--`. The group line still says `rw-`; the mask quietly took it away.
 
+With real teammates in the test VM (`alice` and `bob` in `vision`, `carol` outside), `alice` saved a checkpoint with umask `022` into two folders, then `bob` tried to overwrite it:
+
+| Folder | New file | `bob` overwrites | `carol` reads |
+|---|---|---|---|
+| SGID only (`2770`) | `-rw-r--r-- alice vision` | `Permission denied` | `Permission denied` |
+| SGID + default ACL | `-rw-rw----+ alice vision` | Works | `Permission denied` |
+
+And the mask trap, live: after `alice` ran `chmod g-w` on the ACL file, `bob`'s next write was refused, though `getfacl` still listed `group:vision:rwx`.
+
 Check the filesystem first. `setfacl` writes POSIX ACLs; an NFSv4 mount uses its own ACL model and tools (`nfs4_setfacl`), and some cluster filesystems need ACLs enabled at mount time. Test on the real mount, not your laptop.
 
 ---
@@ -196,7 +211,15 @@ Root, refused. NFS servers **squash** root by default: requests from UID 0 on a 
 
 *Root on the client is a stranger on the server. Fix ownership on the server itself, or as the owning user.*
 
-It is a feature: a compromised client should not own every home directory on the cluster. Do ownership fixes on the server, or as the user. (The exact message depends on the operation and the server; this case is from the docs and **untested** here.)
+It is a feature: a compromised client should not own every home directory on the cluster. Do ownership fixes on the server, or as the user.
+
+Tested with a loopback NFSv4.2 export in the VM (`nfs-kernel-server` 2.8.5), a `600` file owned by `bob`:
+
+- `exportfs -v` listed `root_squash` though the export line didn't ask for it.
+- Root's `chmod 640` gave exactly the message above; root's `cat` gave `Permission denied`.
+- `bob` did both through the same mount without trouble.
+- A file root created in a `1777` folder of the export landed on the server owned by `65534:65534`, the anonymous user (`touch` still reported `Permission denied`).
+- With `no_root_squash` on the export, root's `chmod` worked.
 
 ---
 
@@ -212,6 +235,21 @@ getfacl -p /proj/vision                                         # 3. check befor
 ```
 
 For files that already exist, the default ACL changes nothing; fix them once (`chgrp -R vision`, `chmod -R g+rwX`, where `X` adds execute only to folders and to files that already have it), then let the folder do the work. To undo the setup, `setfacl -b /proj/vision` removes the ACL and `chmod g-s /proj/vision` removes SGID.
+
+---
+
+## What a throwaway VM showed
+
+The cases above that need root or a second account were run in a throwaway VM, destroyed afterwards: Vagrant with libvirt, box `cloud-image/ubuntu-26.04`.
+
+| | |
+|---|---|
+| System | Ubuntu 26.04.1 LTS, Linux 7.0.0-34 |
+| Packages | `acl` 2.3.2, `nfs-kernel-server` 2.8.5 (NFSv4.2 over loopback) |
+| Users | `alice` and `bob` in group `vision`, `carol` outside it |
+| Checked | SUID (with and without the bit, `nosuid`, a script), sticky `/tmp` (with a control folder), `fs.protected_regular`, SGID versus SGID plus default ACL, the ACL mask, undoing with `setfacl -b` and `chmod g-s`, NFS `root_squash` and `no_root_squash` |
+
+Every result matched the man pages. Two details they don't mention: on Ubuntu 26.04, `chown` and `chgrp` end their refusal with `(os error 1)` while `chmod` doesn't, and on the squashed export `touch` reported `Permission denied` for a file it had in fact created (owned by `65534`). Not tested: other distributions, NFSv4 ACLs, and ACLs on cluster filesystems such as Lustre.
 
 ---
 
