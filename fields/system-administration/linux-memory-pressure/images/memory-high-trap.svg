@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="A group's memory column fills with anonymous pages and file cache until it reaches the memory.high line. Reclaim drops the cache, because the file is still on disk. Then only anonymous pages are left and swap is off, so nothing more can be reclaimed: memory stays flat at the line, a new page waits, and the group's pressure gauge climbs to some avg10=43.67 while memory.events high reaches 997. The group is stalled, not killed.">
+<style>
+:root{--bg:#fff;--fg:#1f2430;--muted:#5b6475;--edge:#cfd5e2;--anon:#f08a24;--cache:#4a8fe7;--thr:#c98a00;--bad:#c93b3b;--ok:#2e9e6a;--track:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#171a21;--fg:#e6e9ef;--muted:#9aa3b5;--edge:#3a4152;--anon:#ff9d45;--cache:#6aa8ff;--thr:#ffc94d;--bad:#ff6b6b;--ok:#4cc48a;--track:#232835}}
+text{font-family:system-ui,sans-serif;fill:var(--fg)}
+.t{font-size:15px;font-weight:700}
+.s{font-size:12.5px}
+.m{font-size:12.5px;fill:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600}
+.anon{fill:var(--anon)}
+.cache{fill:var(--cache)}
+.want{fill:none;stroke:var(--anon);stroke-width:2;stroke-dasharray:5 4}
+.psi{fill:var(--thr)}
+@keyframes f0{0%,23.0%{opacity:1}25.0%,100%{opacity:0}}.f0{animation:f0 12s infinite}@keyframes f1{0%,23.0%{opacity:0}25.0%,48.0%{opacity:1}50.0%,100%{opacity:0}}.f1{animation:f1 12s infinite}@keyframes f2{0%,48.0%{opacity:0}50.0%,73.0%{opacity:1}75.0%,100%{opacity:0}}.f2{animation:f2 12s infinite}@keyframes f3{0%,73.0%{opacity:0}75.0%,100%{opacity:1}}.f3{animation:f3 12s infinite}
+@media (prefers-reduced-motion:reduce){.f0{animation:none;opacity:0}.f1{animation:none;opacity:0}.f2{animation:none;opacity:0}.f3{animation:none;opacity:1}}
+</style>
+<rect width="720" height="300" fill="var(--bg)"/>
+<rect x="70" y="62" width="170" height="228" rx="10" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+<text x="155.0" y="294" class="m" text-anchor="middle">one cgroup</text>
+<line x1="58" y1="124" x2="252" y2="124" stroke="var(--thr)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="260" y="129" class="mono" style="fill:var(--thr)">memory.high</text>
+<!-- legend: what reclaim may take -->
+<text x="380" y="80" class="t" style="font-size:14px">What reclaim may take</text>
+<rect x="380" y="96" width="22" height="16" rx="4" class="cache"/>
+<text x="412" y="109" class="s">file cache: drop it, the file is on disk</text>
+<text x="704" y="109" class="s" text-anchor="end" style="fill:var(--ok);font-weight:700">yes</text>
+<rect x="380" y="126" width="22" height="16" rx="4" class="anon"/>
+<text x="412" y="139" class="s">anonymous: only to swap</text>
+<rect x="575" y="122" width="95" height="24" rx="5" fill="none" stroke="var(--bad)" stroke-width="2"/>
+<text x="622" y="139" class="mono" text-anchor="middle" style="fill:var(--bad)">swap: off</text>
+<text x="704" y="139" class="s" text-anchor="end" style="fill:var(--bad);font-weight:700">no</text>
+<text x="300" y="226" class="s">memory.pressure of this group</text>
+<rect x="300" y="236" width="360" height="16" rx="4" fill="var(--track)"/>
+<g class="f0">
+<text x="40" y="30" class="t">1. Growing: its own pages plus some file cache</text>
+<rect x="80" y="256" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="230" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="204" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="178" width="150" height="22" rx="5" class="cache"/>
+<rect x="80" y="152" width="150" height="22" rx="5" class="cache"/>
+
+<rect x="300" y="236" width="0.0" height="16" rx="4" class="psi"/>
+<text x="300" y="276" class="mono">memory.events high: 0</text>
+
+</g><g class="f1">
+<text x="40" y="30" class="t">2. Touches the line: reclaim starts on every allocation</text>
+<rect x="80" y="256" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="230" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="204" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="178" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="152" width="150" height="22" rx="5" class="cache"/>
+<rect x="80" y="126" width="150" height="22" rx="5" class="cache"/>
+
+<rect x="300" y="236" width="43.2" height="16" rx="4" class="psi"/>
+<text x="300" y="276" class="mono">memory.events high: counting up</text>
+
+</g><g class="f2">
+<text x="40" y="30" class="t">3. Cache is dropped: the file is still on disk</text>
+<rect x="80" y="256" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="230" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="204" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="178" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="152" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="126" width="150" height="22" rx="5" class="cache"/>
+
+<rect x="300" y="236" width="90.0" height="16" rx="4" class="psi"/>
+<text x="300" y="276" class="mono">memory.events high: counting up</text>
+
+</g><g class="f3">
+<text x="40" y="30" class="t">4. Only anonymous pages left, no swap: it stalls</text>
+<rect x="80" y="256" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="230" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="204" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="178" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="152" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="126" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="90" width="150" height="22" rx="5" class="want"/><text x="155.0" y="107" class="s" text-anchor="middle">new page: waiting</text>
+<rect x="300" y="236" width="157.2" height="16" rx="4" class="psi"/>
+<text x="300" y="276" class="mono">memory.events high: 997  ·  about 106 MiB after 8 s</text>
+<text x="668" y="249" class="mono" text-anchor="end">some avg10=43.67</text>
+</g>
+</svg>

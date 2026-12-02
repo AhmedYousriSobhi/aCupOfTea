@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="A group holds hot anonymous pages, one cold anonymous page and two cold file-cache pages, under its memory.high and memory.max lines. After writing 512M to memory.reclaim, the cold cache is dropped because the file is still on disk, and the cold anonymous page moves to swap. The hot pages stay, and both limit lines stay where they were. If nothing could be reclaimed, the write returns EAGAIN.">
+<style>
+:root{--bg:#fff;--fg:#1f2430;--muted:#5b6475;--edge:#cfd5e2;--anon:#f08a24;--cache:#4a8fe7;--thr:#c98a00;--bad:#c93b3b;--ok:#2e9e6a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#171a21;--fg:#e6e9ef;--muted:#9aa3b5;--edge:#3a4152;--anon:#ff9d45;--cache:#6aa8ff;--thr:#ffc94d;--bad:#ff6b6b;--ok:#4cc48a;--chip:#232835}}
+text{font-family:system-ui,sans-serif;fill:var(--fg)}
+.t{font-size:15px;font-weight:700}
+.s{font-size:12.5px}
+.m{font-size:12.5px;fill:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600}
+.anon{fill:var(--anon)}
+.cold{opacity:.45}
+.cache{fill:var(--cache)}
+.chip{animation:chip 10s infinite}
+.gone{animation:gone 10s infinite}
+.toswap{animation:toswap 10s ease-in-out infinite}
+.after{animation:after 10s infinite}
+@keyframes chip{0%,18%{opacity:.35}26%,100%{opacity:1}}
+@keyframes gone{0%,30%{opacity:1}48%,100%{opacity:0}}
+@keyframes toswap{0%,30%{transform:translate(0,0)}55%,100%{transform:translate(400px,56px)}}
+@keyframes after{0%,55%{opacity:0}63%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.chip,.after{animation:none;opacity:1}.gone{animation:none;opacity:0}.toswap{animation:none;transform:translate(400px,56px)}}
+</style>
+<rect width="720" height="300" fill="var(--bg)"/>
+<text x="40" y="30" class="t">A polite tap: give some back, change nothing else</text>
+<!-- the command -->
+<g class="chip">
+<rect x="430" y="52" width="250" height="30" rx="6" fill="var(--chip)" stroke="var(--edge)"/>
+<text x="555" y="72" class="mono" text-anchor="middle">echo 512M &gt; memory.reclaim</text>
+</g>
+<!-- the group -->
+<rect x="70" y="50" width="170" height="220" rx="10" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+<text x="155" y="288" class="m" text-anchor="middle">one cgroup</text>
+<line x1="58" y1="62" x2="252" y2="62" stroke="var(--bad)" stroke-width="2.5"/>
+<text x="260" y="67" class="mono" style="fill:var(--bad)">memory.max</text>
+<line x1="58" y1="90" x2="252" y2="90" stroke="var(--thr)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="260" y="95" class="mono" style="fill:var(--thr)">memory.high</text>
+<g class="after">
+<text x="350" y="67" class="s" style="fill:var(--ok);font-weight:700">unchanged</text>
+<text x="355" y="95" class="s" style="fill:var(--ok);font-weight:700">unchanged</text>
+</g>
+<!-- hot pages stay -->
+<rect x="80" y="236" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="210" width="150" height="22" rx="5" class="anon"/>
+<rect x="80" y="184" width="150" height="22" rx="5" class="anon"/>
+<text x="155" y="200" class="s" text-anchor="middle" style="fill:#fff;font-weight:700">hot: stays</text>
+<!-- cold cache is dropped -->
+<g class="gone">
+<rect x="80" y="132" width="150" height="22" rx="5" class="cache cold"/>
+<rect x="80" y="106" width="150" height="22" rx="5" class="cache cold"/>
+<text x="155" y="148" class="s" text-anchor="middle">cold cache</text>
+</g>
+<g class="after">
+<text x="260" y="128" class="s">cache dropped:</text>
+<text x="260" y="145" class="m">the file is still on disk</text>
+</g>
+<!-- swap -->
+<rect x="470" y="200" width="170" height="50" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="555" y="266" class="m" text-anchor="middle">swap</text>
+<!-- cold anonymous page goes to swap -->
+<g class="toswap">
+<rect x="80" y="158" width="150" height="22" rx="5" class="anon cold"/>
+<text x="155" y="174" class="s" text-anchor="middle">cold anonymous</text>
+</g>
+<text x="430" y="128" class="m">Nothing reclaimable (all anonymous, no swap)?</text>
+<text x="430" y="145" class="m">The write returned <tspan class="mono" style="fill:var(--bad)">EAGAIN</tspan> at once (Linux 7.0).</text>
+</svg>

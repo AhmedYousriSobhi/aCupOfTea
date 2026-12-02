@@ -64,6 +64,10 @@ All values are in bytes (or the word `max` for "no limit"). Think of them as fou
 | `memory.high` | Throttle | Above this, the group is put under heavy reclaim pressure and its tasks are **slowed down** | **Yes: it never kills** |
 | `memory.max` | Hard limit | Above this, the group runs OOM handling and a process in it is **killed** | No, this is the kill |
 
+![One group's memory as a bar split by four lines: never reclaimed below memory.min, reclaimed last up to memory.low, normal life up to memory.high, slowed but never killed up to memory.max, and an OOM kill past it. A needle for memory.current moves into the throttle zone.](images/cgroup-limits-ruler.svg)
+
+*Four lines on one ruler: protection on the left, penalty on the right. Only crossing `memory.max` kills.*
+
 Two pieces of fine print on that table, both learned the hard way by somebody:
 
 - **`memory.min` is not absolute.** The kernel docs say that if there is no unprotected reclaimable memory left, the OOM killer is invoked anyway. "Guaranteed" means "last to go", not "untouchable".
@@ -83,6 +87,10 @@ This is my favourite trap in the whole controller, because it follows straight f
 `memory.high` doesn't free anything. All it does is make the group **reclaim** its own pages before it may grab new ones. Past the line, the group pays for that reclaim itself and is made to sleep on top: a close cousin of the [direct reclaim stall](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md) from part 1, applied to one group on purpose.
 
 Now remember what reclaim can actually take. Cache can be dropped, because the file is still on disk. Anonymous pages are the handwritten notes: with no swap there is nowhere to put them. So if **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier.
+
+![A group's memory fills to the memory.high line. Reclaim drops its file cache, then only anonymous pages are left with swap off: memory stays flat at the line, a new page waits, and the group's pressure climbs to some avg10=43.67 while memory.events high reaches 997.](images/memory-high-trap.svg)
+
+*The cache goes first because the file is still on disk. The anonymous pages have nowhere to go, so the group stops at the line and waits.*
 
 The job doesn't crash. It doesn't get killed. It just stops moving, which is the worst kind of failure to debug at 2 AM.
 
@@ -142,6 +150,10 @@ The limit files are *standing rules*. Three more files are **actions** a rescuer
 - **What it doesn't do.** It does **not** change any limit. Nothing stays throttled afterwards. It is a polite request that returns an error (`EAGAIN`) if the group couldn't give back the full amount.
 - **Why it's first on the ladder.** Since it is proactive, it is the gentlest way to free memory from a specific group. Nobody slows down, nobody dies.
 - **Check your kernel.** It needs **Linux 5.19 or newer**. On Ubuntu 22.04 (5.15) the file does not exist in a new cgroup, while `cgroup.kill`, `cgroup.freeze`, `memory.high`, `memory.low` and `memory.min` do.
+
+![After writing 512M to memory.reclaim, the group's cold file cache is dropped and its cold anonymous page moves to swap; the hot pages stay, and the memory.high and memory.max lines do not move.](images/memory-reclaim-tap.svg)
+
+*`memory.reclaim` takes cold pages and leaves every limit where it was.*
 
 The question a rescuer's author should ask next: does the write wait for the reclaim? The docs don't say, so I measured what I could:
 

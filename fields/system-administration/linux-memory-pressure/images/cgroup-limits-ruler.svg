@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="A horizontal bar of one group's memory, split by four lines. Below memory.min nothing is reclaimed; between min and low memory is reclaimed last; between low and high is normal life; between high and max the group is slowed but never killed; past max a process in the group is OOM-killed. A needle for memory.current moves right and stops in the throttle zone.">
+<style>
+:root{--bg:#fff;--fg:#1f2430;--muted:#5b6475;--edge:#cfd5e2;--prot:#bfe6d2;--protd:#2e9e6a;--prot2:#dcf2e6;--free:#eef1f6;--thr:#fde9b8;--thrd:#c98a00;--wall:#f7c4c4;--walld:#c93b3b;--needle:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#171a21;--fg:#e6e9ef;--muted:#9aa3b5;--edge:#3a4152;--prot:#1f4a36;--protd:#4cc48a;--prot2:#1a3a2b;--free:#232835;--thr:#4d3d14;--thrd:#ffc94d;--wall:#4d2222;--walld:#ff6b6b;--needle:#7d97ff}}
+text{font-family:system-ui,sans-serif;fill:var(--fg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:600}
+.t{font-size:15px;font-weight:700}
+.d{font-size:12.5px}
+.h{font-size:11.5px;fill:var(--muted);font-style:italic}
+.tick{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:3 3}
+.needle{animation:move 9s ease-in-out infinite}
+.thz{animation:glow 9s infinite}
+@keyframes move{0%,8%{transform:translateX(0)}70%,100%{transform:translateX(470px)}}
+@keyframes glow{0%,62%{opacity:0}70%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.needle{animation:none;transform:translateX(470px)}.thz{animation:none;opacity:1}}
+</style>
+<rect width="720" height="240" fill="var(--bg)"/>
+<text x="40" y="28" class="t">One group, four lines</text>
+<text x="680" y="28" class="d" text-anchor="end" style="fill:var(--muted)">the needle is memory.current</text>
+<!-- zones -->
+<rect x="40" y="88" width="120" height="40" rx="8" fill="var(--prot)"/>
+<rect x="152" y="88" width="138" height="40" fill="var(--prot2)"/>
+<rect x="290" y="88" width="180" height="40" fill="var(--free)"/>
+<rect x="470" y="88" width="120" height="40" fill="var(--thr)"/>
+<rect x="582" y="88" width="98" height="40" rx="8" fill="var(--wall)"/>
+<rect x="590" y="88" width="10" height="40" fill="var(--wall)"/>
+<rect class="thz" x="470" y="88" width="120" height="40" fill="none" stroke="var(--thrd)" stroke-width="3"/>
+<rect x="40" y="88" width="640" height="40" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+<!-- ticks and file names -->
+<line class="tick" x1="160" y1="70" x2="160" y2="140"/>
+<line class="tick" x1="290" y1="70" x2="290" y2="140"/>
+<line class="tick" x1="470" y1="70" x2="470" y2="140"/>
+<line x1="590" y1="66" x2="590" y2="142" stroke="var(--walld)" stroke-width="3"/>
+<text x="160" y="62" class="mono" text-anchor="middle" style="fill:var(--protd)">memory.min</text>
+<text x="290" y="62" class="mono" text-anchor="middle" style="fill:var(--protd)">memory.low</text>
+<text x="470" y="62" class="mono" text-anchor="middle" style="fill:var(--thrd)">memory.high</text>
+<text x="590" y="62" class="mono" text-anchor="middle" style="fill:var(--walld)">memory.max</text>
+<!-- what happens in each zone -->
+<text x="100" y="160" class="d" text-anchor="middle">never reclaimed</text>
+<text x="100" y="177" class="h" text-anchor="middle">guaranteed rooms</text>
+<text x="225" y="160" class="d" text-anchor="middle">reclaimed last</text>
+<text x="225" y="177" class="h" text-anchor="middle">preferred rooms</text>
+<text x="380" y="160" class="d" text-anchor="middle">normal life</text>
+<text x="380" y="177" class="h" text-anchor="middle">reclaimed like anyone</text>
+<text x="530" y="160" class="d" text-anchor="middle">slowed,</text>
+<text x="530" y="176" class="d" text-anchor="middle">never killed</text>
+<text x="530" y="193" class="h" text-anchor="middle">slow check-in</text>
+<text x="635" y="160" class="d" text-anchor="middle" style="fill:var(--walld);font-weight:700">OOM kill</text>
+<text x="635" y="177" class="h" text-anchor="middle">no more rooms</text>
+<text x="40" y="226" class="h" style="font-style:normal">protection</text>
+<text x="380" y="226" class="h" text-anchor="middle" style="font-style:normal">reclaim as usual</text>
+<text x="680" y="226" class="h" text-anchor="end" style="font-style:normal">penalty</text>
+<!-- the needle -->
+<g class="needle">
+<line x1="60" y1="80" x2="60" y2="136" stroke="var(--needle)" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="60" cy="80" r="6" fill="var(--needle)"/>
+</g>
+</svg>
