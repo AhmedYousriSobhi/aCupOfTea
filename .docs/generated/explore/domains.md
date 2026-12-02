@@ -18,6 +18,6 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 - [Security](/.docs/generated/explore/domains/security.md) (6): Access control, authentication and hardening.
 - [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (17): Engineering practice, patterns and tooling.
 - [Statistics](/.docs/generated/explore/domains/statistics.md) (26): Statistical methods and probability.
-- [System Administration](/.docs/generated/explore/domains/system-administration.md) (52): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
+- [System Administration](/.docs/generated/explore/domains/system-administration.md) (53): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
 - [System Design](/.docs/generated/explore/domains/system-design.md) (6): Software System Design
 - [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (133): Benchmarks, schedulers, system administration, high-performance computing.

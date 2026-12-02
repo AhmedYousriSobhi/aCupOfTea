@@ -11,7 +11,7 @@ Every GPU node, login node and storage server in an AI cluster is a Linux box fi
 | [bash-scripting](/fields/system-administration/linux-basics/bash-scripting.md) | Bash scripting for automation |
 | [linux-administration-i](/fields/system-administration/linux-basics/linux-administration-i.md) | Linux administration fundamentals |
 | [q-and-a](/fields/system-administration/linux-basics/q-and-a.md) | Common sysadmin Q&A |
-| [under-the-hood](/fields/system-administration/linux-basics/under-the-hood.md) | Deep dive into Linux internals |
+| [under-the-hood](/fields/system-administration/linux-basics/under-the-hood.md) | What scp runs on the other side (SFTP since OpenSSH 9.0), what a directory holds, what Unix-like means |
 
 | Directory | Description |
 |-----------|-------------|

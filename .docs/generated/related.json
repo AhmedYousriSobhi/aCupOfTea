@@ -3602,7 +3602,13 @@
   },
   "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
     "required_by": [
       {
         "id": "ai-storage-rdma-gpudirect",
@@ -3845,6 +3851,17 @@
         "id": "vagrant-libvirt-throwaway-vms",
         "path": "fields/system-administration/virtualization/virtual-machines.md",
         "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/under-the-hood.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "ai-storage-parallel-filesystems",
+        "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
+        "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
       }
     ],
     "required_by": []

@@ -179,6 +179,7 @@
       "linux-permissions-basics",
       "linux-permissions-quick",
       "linux-permissions-special-acl",
+      "linux-under-the-hood",
       "networking-ip-masks-vlans",
       "networking-ip-masks-vlans-quick",
       "nhc-architecture-and-case-study-quick",
@@ -565,6 +566,7 @@
       "ai-storage-and-fabric-overview",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "linux-under-the-hood",
       "networking-ip-masks-vlans",
       "vm-retention-backups"
     ]

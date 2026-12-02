@@ -1,136 +1,171 @@
 ---
-summary: Deeper answers to three questions, why scp is secure, what it means that a directory is a logical container, and what makes a system Unix-like.
+id: linux-under-the-hood
+title: "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+sidebar_label: "Under the hood"
+summary: Deeper answers to three questions, why scp is secure and what it runs on the other side, what it means that a directory is a logical container, and what makes a system Unix-like.
+level: intermediate
+type: concept
+domains: [system-administration]
+tags: [hpc, storage]
+relations:
+  related: [ai-storage-parallel-filesystems]
 ---
-# System Administration - Under the Hood
+# Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like
 
-The target of this page is to learn more deeper things that come to our minds.
+> Three questions that come up while you work, each worth five minutes of digging: why `scp` is safe, what a directory actually is, and what "Unix-like" means. One story frames the first; the scenario is a composite, and the facts are from the OpenSSH man pages on Ubuntu 26.04 (OpenSSH 10.2).
 
-## 1. SCP - Why it's secured?
-- The `cp` in scp comes from the Unix command cp (copy).
-- But unlike cp, which copies files locally, scp allows copying across networked systems.
-- The “secure” part comes from the fact that it uses SSH (Secure Shell) to handle both:
-    1. **Authentication** (verifying who you are), and
-    2. **Encryption** (protecting the data in transit).
+---
 
-So, it’s essentially: `cp + SSH = scp (a “secure” networked copy)`.
+## The copy that broke after an upgrade
 
-### How it Works Under The Hood?
-1. **SSH As The Transport Layer**: `scp` doesn't reinvent network security; it delegates it to SSH. When you run:
-    ```bash
-    scp file.txt user@remote:/tmp
-    ```
-    1. It starts an SSH session to `remote`.
-    2. SSH performs **Key exchange** (usually using RSA, ECDSA, or Ed25519) to establish a shared secret.
-    3. The session is **encrypted** (commonly via AES or ChaCha20) and authenticated (via your private key or password)
-    - At this point, you have got a **secure channel**; similar to what happens when you log in using `ssh`.
+For years a nightly job on a cluster's login node copied results to an old storage appliance with one line: `scp results.tar backup01:/archive/`. The login node was upgraded on a Tuesday. On Wednesday morning the archive had a gap, and the job log said the connection had closed.
 
-2. **The SCP Protocol**: Once the SSH tunnel is established, the actual file transfer happens using a **simple, custom protocol**.
-    1. The **client** sends control messages like `c0644 12345 filename\n` (meaning "create a file with mode 0644 and size 12345 bytes").
-    2. The **server** replies with acknowledgments (`\0` or error codes).
-    3. The *file data* is streamed directly afterward, byte-for-byte.
-    4. When complete, both sides send a final null byte (`\0`) to mark success.
-    - So, the SSH connection acts as a secure "pipe" for these structured commands and raw bytes.
+Nothing on the appliance had changed. The `scp` on the login node had: since **OpenSSH 9.0, `scp` uses the SFTP protocol by default**, and that appliance had never offered SFTP. To see why one flag fixes it, it helps to know what `scp` actually does.
 
-### Direction Matters
-Running:
+---
+
+## Question 1: why is scp secure?
+
+The `cp` in `scp` is the Unix copy command. Unlike `cp`, which copies files locally, `scp` copies across the network, and the "secure" part comes from **SSH**, which handles both:
+
+1. **Authentication**: verifying who you are, and which server you reached.
+2. **Encryption**: protecting the data in transit.
+
+So it's essentially: `cp + SSH = scp (a "secure" networked copy)`. `scp` doesn't reinvent network security; it delegates all of it to SSH.
+
+### SSH is the transport
+
+When you run:
+
 ```bash
-scp local.txt user@remote:/tmp/
+scp file.txt user@remote:/tmp
 ```
 
-Your local Machine:
-1. Starts an SSH connection to `remote`.
-2. On the remote system, SSH launches a command: `scp -t /tmp/`, where `-t` means "I'm the target"; expects to receive files.
+1. It starts an SSH session to `remote`, exactly as `ssh` would.
+2. The two sides run a **key exchange**, a Diffie-Hellman variant such as `curve25519-sha256` or the post-quantum hybrid `mlkem768x25519-sha256` (`ssh -Q kex` lists what your client supports), to agree on a shared secret.
+3. The server proves its identity with its **host key**, and you prove yours with your key or password. RSA, ECDSA and Ed25519 are the key types used for these signatures.
+4. From then on the session is **encrypted** (commonly AES or ChaCha20) and integrity-checked.
 
-Your local scp process then sends the file data to that remote process, So:
-- local = sender
-- Remote = receiver
+At that point you have a secure channel, the same one an interactive `ssh` login gets. Everything `scp` sends travels inside it.
 
-Now, flipping it:
+> [!NOTE]
+> Earlier notes said the key exchange "uses RSA, ECDSA or Ed25519". Those are signature keys for authentication; the shared secret comes from the (EC)DH or hybrid key exchange.
+
+### What runs on the other side: two protocols
+
+Who opens the connection? **You do.** The machine where you type `scp` always initiates the SSH connection, whatever the direction of the copy. The remote side only accepts the session and runs what the session asks for. What it asks for depends on the protocol:
+
+![scp, step by step. You always open the SSH connection. With the legacy protocol (scp -O), an upload asks the remote side to run scp -t, the target that receives, and a download asks it to run scp -f, the source that sends; control lines such as C0644 12345 filename travel before the file bytes. Since OpenSSH 9.0 the default is different: scp asks for the SFTP subsystem, served by sftp-server, and a server without SFTP refuses.](images/scp-two-protocols.svg)
+
+*You always dial. What answers is `scp -t`, `scp -f`, or, by default since OpenSSH 9.0, the SFTP server.*
+
+**The legacy SCP protocol** (`scp -O` today). After SSH connects, the local `scp` asks the remote SSH daemon to run `scp` in send or receive mode:
+
+| | Upload: `scp local.txt user@remote:/tmp/` | Download: `scp user@remote:/tmp/file.txt .` |
+|---|---|---|
+| Connection opened by | local | local (still you) |
+| Remote runs | `scp -t /tmp/` (`-t`: "I'm the target", receive) | `scp -f /tmp/file.txt` (`-f`: "I'm the source", send) |
+| Local does | send | receive |
+
+Then the actual transfer is a **simple, custom protocol** inside the SSH pipe:
+
+1. The sender announces each file with a control line, like `C0644 12345 filename\n`: create a file with mode 0644 and size 12345 bytes.
+2. The receiver replies with an acknowledgement (`\0`) or an error code.
+3. The file data is streamed directly afterwards, byte for byte.
+4. When complete, both sides send a final null byte (`\0`) to mark success.
+
+So the SSH connection acts as a secure pipe for these structured commands and raw bytes.
+
+> [!NOTE]
+> Earlier notes wrote the control line with a lowercase `c0644`. The protocol's file line starts with a capital `C`.
+
+**The SFTP protocol** (the default since OpenSSH 9.0). Instead of starting a remote `scp`, the client asks the server for its `sftp` **subsystem** (served by `sftp-server`) and speaks the SFTP protocol: open, read, write and close requests rather than a byte stream. The command line you type is the same ([scp(1)](https://man.openbsd.org/scp), HISTORY: "Since OpenSSH 9.0, scp has used the SFTP protocol for transfers by default").
+
+### Back to the gap in the archive
+
+The appliance's SSH server had no SFTP subsystem, so the new default had nothing to talk to. The man page names the escape hatch: `-O` uses the legacy SCP protocol, which "may be necessary for servers that do not implement SFTP", and for some filename wildcard patterns and `~` paths on older SFTP servers.
+
 ```bash
-scp user@remote:/tmp/file.txt .
+scp -O results.tar backup01:/archive/      # the one-line fix
 ```
-- Here, your local command wants to `fetch` a file from the remote. So the logic inverts:
-1. Your local scp again open a SSH session.
-2. But this time  it tells the remote host to run: `scp -f /tmp/file.txt`, where `-f` means "I'm the source"; provide files.
 
-Now:
-- Remote = Sender
-- Local = Receiver
+The better fix is on the server: enable its SFTP subsystem, then drop the `-O`. The exact error text was not reproduced for this page.
 
-### Who opens the SSH Connection?
-**YOU!!** - The machine where you run the `scp` command - always initiate the SSH connection.
+---
 
-Where you type:
-```bash
-scp local.txt user@remote:/tmp/
-```
-- It's said: Hey SSH, connect to `user@remote`, and once you're in, run a remote scp process for me.
-- Local: starts SSH → connects to remote.
-- Remote: does not initiate anything; it just receives that SSH session and executes whatever command the SSH request tells it to.
+## Question 2: a directory is a logical container
 
-### What happens after SSH connects
-Here’s the subtle part — once SSH is established, the local scp tells the remote SSH daemon to run scp in either send or receive mode depending on direction.
+What a catch phrase! It is from Chapter 3 of the HPC book *High Performance Computing: Modern Systems and Practices*.
 
-Let’s check both cases:
+### What the phrase says
 
-**1- Upload (local → remote)**
-```bash
-scp local.txt user@remote:/tmp/
-```
-1. Local opens SSH connection to remote.
-2. Remote SSH daemon spawns scp -t /tmp/ (-t = “target mode”, i.e. receive mode).
-3. Local scp sends file data to that process.
+1. A directory isn't a physical box; it does not "contain" files on disk the way a folder contains papers.
+2. It's **logical**: a data structure that organises references, essentially **metadata** pointing to where files are actually stored.
+3. It's independent of the physical layout. The same directory tree can map to files spread across many disks or nodes, as in Lustre, BeeGFS or GPFS.
 
-So:
-- Connection initiated by: local
-- Remote mode: -t (receive)
-- Local mode: send
+![A directory is a table of names. Each name points to an inode number, the inode holds the file's metadata and points to its data blocks, and those blocks can live anywhere: on one disk, or, on a parallel filesystem like Lustre, the names sit on a metadata server while the data is striped across many object storage targets.](images/directory-logical-container.svg)
 
-**2- Download (remote → local)**
-```bash
-scp user@remote:/tmp/file.txt .
-```
-1. Local opens SSH connection to remote (still you initiating!).
-2. Remote SSH daemon spawns scp -f /tmp/file.txt (-f = “from mode”, i.e. send mode).
-3. Local scp receives the file from that process.
+*The directory holds names and inode numbers. The bytes live wherever the filesystem put them.*
 
-So again:
-- Connection initiated by: local
-- Remote mode: -f (send)
-- Local mode: receive
+### What's true, and what's easy to misread
 
-## 2. Directory is a Logical Container
-What a catch phrase! It was from Chapter-3 in HPC book: "High Performance Computing - Modern Systems and Practices".
+The definition is accurate in that a directory holds references to file **inodes** (or equivalent structures), not the file data itself. It's incomplete if "logical" is read too loosely:
 
-### 1. What the Phrase Assumes?
-1. A directory isn't physical entity; it does not "contain" files on disk the way a folder contains papers.
-2. It's logical, meaning it's a data structure that organize references -- essentially, **metadata** pointing to where files are actually stored.
-3. It's independent of the physical layout on storage device. The same directory structure could map to files distributed across many disks or nodes (as in Lustre, BeeGFS, or GPFS).
-
-### 2. What's True and what's easy to misunderstand?
-The definition is accurate in that directories hold references to file inodes (or equivalent structures), not the file data itself. But it’s incomplete if we take “logical” too loosely:
-- Directories are implemented physically on disk — usually as tables or trees of entries mapping filenames to inode numbers.
-- So they’re not purely abstract; they’re a logical abstraction backed by a physical data structure.
+- Directories are implemented physically on disk, usually as tables or trees of entries mapping file names to inode numbers.
+- So they're not purely abstract: a logical abstraction backed by a physical data structure.
 
 You could reframe it as:
+
+```text
+A directory is a logical mapping from human-readable names to file metadata (inodes), physically implemented through data structures managed by the filesystem's metadata service.
 ```
-A directory is a logical mapping from human-readable names to file metadata (inodes), physically implemented through data structures managed by the filesystem’s metadata service.
+
+On a cluster this is not trivia. On Lustre the names live on the **metadata server** (MDS) and the bytes on the object storage servers, so listing the names in a huge directory is work for the MDS even when no file data is read ([Parallel filesystems for AI](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md)).
+
+---
+
+## Question 3: what is a Unix-like system?
+
+A Unix-like system is any operating system that behaves like the original UNIX, follows its design philosophy and often implements its standards, without necessarily being derived from the original UNIX source code.
+
+### Where it comes from
+
+- UNIX was developed in the late 1960s at Bell Labs by Ken Thompson, Dennis Ritchie and others.
+- Over time it became both a **technical model** (its architecture, tools and philosophy) and a **cultural one** (simplicity, modularity, text-based tools).
+
+> When newer systems adopted its design ideas, but not its code, they became known as "Unix-like."
+
+Linux is the example you are using right now: written from scratch, Unix-like by design.
+
+### The traits they share
+
+- **Everything is a file**: devices, sockets and text all reached through file-like interfaces, in one directory hierarchy.
+- **Multiuser, multitasking**: designed from the start for many users and concurrent processes.
+- **A command-line shell**: interaction through text commands (bash, zsh, tcsh).
+- **Small, composable utilities**: tools that "do one thing well", combined with pipes (`|`) and redirection.
+- **POSIX**: the Portable Operating System Interface standard, which defines Unix-like APIs and behaviour.
+
+That last one is why the `scp`, `cp` and pipes in this page behave the same on Linux, the BSDs and macOS.
+
+---
+
+**Takeaway:** `scp` is SSH plus a copy protocol, and since OpenSSH 9.0 that protocol is SFTP (`-O` brings back the old one); a directory is a table of names pointing at inodes, wherever the bytes live; and Unix-like means the design and the standards, not the code.
+
+## 📜 The Scroll (keep this)
+
+```text
+scp = cp + SSH. You always open the connection, whatever the direction.
+Key exchange: (EC)DH / hybrid (ssh -Q kex). RSA/ECDSA/Ed25519 = signatures for authentication.
+Legacy (scp -O): remote runs scp -t (receive) or scp -f (send); lines like C0644 SIZE NAME, \0 acks.
+Default since OpenSSH 9.0: SFTP subsystem. Server without SFTP -> use scp -O, or enable sftp on it.
+Directory = names -> inode numbers. Inode -> data blocks. On Lustre: names on the MDS, data on OSTs.
+Unix-like = UNIX's design and POSIX, not its code.
 ```
 
-## 3. Unix Like System ?!
-A Unix-like system refers to any os that behaves similarly to the original UNIX, follows its design philosophy, and often implements its standards, but isn't necessarily derived directly from the original UNIX source code.
+## References
 
-### 1. Historical Context
-- UNIX was developed in the late 1960s at Bell Labs by Ken Thompson, Dennis Ritchie, and others.
-- Over time, UNIX became both a technical model (its architecture, tools, and philosophy) and a cultural model (its simplicity, modularity, and text-based approach).
-
-> When newer systems adopted its design ideas — but not its code, they became known as “Unix-like.”
-
-### 2. Core Traits of Unix-like Systems
-They generally share these key features:
-- **File system hierarchy**: Everything is a file — devices, sockets, text, all accessed through file-like interfaces.
-- **Multiuser, multitasking model**: Designed from the start for multiple users and concurrent processes.
-- **Command-line shell**: Interaction primarily through text commands (e.g., bash, zsh, tcsh).
-- **Small, composable utilities**: Tools that “do one thing well” and can be combined via pipes (|) and redirection.
-- POSIX compliance: They follow the Portable Operating System Interface standard, which defines UNIX-like APIs and behavior.
-
+- [scp(1): `-O` and HISTORY (SFTP by default since OpenSSH 9.0)](https://man.openbsd.org/scp)
+- [OpenSSH 9.0 release notes](https://www.openssh.com/txt/release-9.0)
+- [ssh(1)](https://man.openbsd.org/ssh) and [sshd_config(5): `Subsystem sftp`](https://man.openbsd.org/sshd_config)
+- [inode(7)](https://man7.org/linux/man-pages/man7/inode.7.html) and [path_resolution(7)](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
+- *High Performance Computing: Modern Systems and Practices*, Chapter 3

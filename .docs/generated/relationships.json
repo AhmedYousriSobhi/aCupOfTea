@@ -25,7 +25,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "linux-under-the-hood"
+    ]
   },
   "ai-storage-rdma-gpudirect": {
     "prerequisite_of": [],
@@ -856,6 +858,14 @@
       "linux-permissions-quick",
       "vagrant-libvirt-throwaway-vms"
     ]
+  },
+  "linux-under-the-hood": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-parallel-filesystems"
+    ],
+    "related_by": []
   },
   "llm-inference-performance-overview": {
     "prerequisite_of": [],

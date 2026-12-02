@@ -189,7 +189,7 @@
       * [Bash Scripting](fields/system-administration/linux-basics/bash-scripting.md)
       * [Linux Administration](fields/system-administration/linux-basics/linux-administration-i.md)
       * [Questions & Answers](fields/system-administration/linux-basics/q-and-a.md)
-      * [Under the Hood](fields/system-administration/linux-basics/under-the-hood.md)
+      * [Under the hood](fields/system-administration/linux-basics/under-the-hood.md)
       * [**Linux Permissions**](fields/system-administration/linux-basics/permissions/README.md)
         * [1. File permissions](fields/system-administration/linux-basics/permissions/file-permissions.md)
         * [2. Special bits and ACLs](fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md)

@@ -2050,6 +2050,32 @@
       "guide"
     ]
   },
+  "linux-under-the-hood": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-under-the-hood",
+    "level": "intermediate",
+    "path": "fields/system-administration/linux-basics/under-the-hood.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems"
+      ]
+    },
+    "status": "stable",
+    "summary": "Deeper answers to three questions, why scp is secure and what it runs on the other side, what it means that a directory is a logical container, and what makes a system Unix-like.",
+    "tags": [
+      "hpc",
+      "storage"
+    ],
+    "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "llm-inference-performance-overview": {
     "domains": [
       "benchmarks-and-performance",
