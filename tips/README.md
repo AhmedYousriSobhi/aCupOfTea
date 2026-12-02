@@ -15,7 +15,7 @@ Some knowledge doesn't need a long essay. It needs to be there at 6 PM when you 
 | [value-interview](/tips/value-interview.md) | Company values and culture fit interviews |
 | [linux-daily-tricks](/tips/linux-daily-tricks.md) | Daily Linux productivity tricks |
 | [linux-create-app-launcher](/tips/linux-create-app-launcher.md) | Creating Linux app launchers |
-| [ubuntu-nvidia-hdmi-audio](/tips/ubuntu-nvidia-hdmi-audio.md) | Fixing missing HDMI audio on Ubuntu with an NVIDIA GPU |
+| [ubuntu-nvidia-hdmi-audio](/tips/ubuntu-nvidia-hdmi-audio.md) | Missing HDMI audio with an NVIDIA GPU: the udev rule and a safe override |
 | [ubuntu-deb-file-install](/tips/ubuntu-deb-file-install.md) | Installing .deb packages on Ubuntu |
 | [version-control-git](/tips/version-control-git.md) | Git tips and workflows |
 | [markdown](/tips/markdown.md) | Markdown syntax and best practices |
