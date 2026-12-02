@@ -78,24 +78,30 @@ Setting `memory.high` a bit below `memory.max` gives a working group a warning z
 
 ### When the speed limit turns into a parking lot
 
-Here's the catch I'd explain to anyone new on the team before they touch `memory.high`. The limit doesn't free memory by itself. It makes the group **reclaim** memory.
+This is my favourite trap in the whole controller, because it follows straight from one fact you already know.
 
-So ask: what can this group give back? If **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier. The job doesn't crash. It just stops moving.
+`memory.high` doesn't free anything. All it does is make the group **reclaim** its own pages before it may grab new ones. Past the line, the group pays for that reclaim itself and is made to sleep on top: a close cousin of the [direct reclaim stall](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md) from part 1, applied to one group on purpose.
 
-I tried it. A small program in a scope with a 100 MiB `memory.high`, swap disabled for it, allocating 130 MiB. After 40 seconds it had not finished (Ubuntu 26.04, Linux 7.0).
+Now remember what reclaim can actually take. Cache can be dropped, because the file is still on disk. Anonymous pages are the handwritten notes: with no swap there is nowhere to put them. So if **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier.
 
-Then I repeated it in clean VMs with a 60-second cap, on an old and a new release:
+The job doesn't crash. It doesn't get killed. It just stops moving, which is the worst kind of failure to debug at 2 AM.
+
+I wanted to see how bad it gets. A small program in a scope with a 100 MiB `memory.high`, swap disabled for it, allocating 130 MiB. After 40 seconds it had not finished (Ubuntu 26.04, Linux 7.0).
+
+Then the obvious follow-up: is that the kernel being harsh, or the physics? I repeated it in clean VMs with a 60-second cap, on an old and a new release:
 
 | Release | Touch 105 MiB (5 MiB over the line) | Touch 130 MiB |
 |---|---|---|
 | Ubuntu 22.04 (Linux 5.15, systemd 249) | Did not finish | Did not finish |
 | Ubuntu 26.04 (Linux 7.0) | Finished in 9 seconds | Did not finish |
 
-In plain words: a small overshoot is throttled hard on the old kernel and survivable on the new one. A big overshoot is stuck on both.
+Read it like this: a small overshoot is throttled hard on the old kernel and survivable on the new one. A big overshoot is stuck on both, because no kernel can reclaim pages that have nowhere to go.
 
-What does stuck look like from the outside? After 8 seconds the group sat at about 106 MiB, `memory.events` showed `high` at 997, and its `memory.pressure` read `some avg10=43.67`. The throttle is real, and from a terminal it looks exactly like a hang.
+And here's what "stuck" looks like when you go looking. After 8 seconds the group sat at about 106 MiB, `memory.events` showed `high` at 997, and its `memory.pressure` read `some avg10=43.67`. Some task in the group stalled for over 40% of the last ten seconds, a counter climbing, and memory perfectly flat. From a terminal it looks exactly like a hang.
 
-Want to see it yourself? Use the throwaway-scope command at the end of this page with `MemoryHigh=100M` and `MemorySwapMax=0`, and allocate and touch more than 100 MiB inside it.
+Try it once on a test box; you'll recognise it forever after. Use the throwaway-scope command at the end of this page with `MemoryHigh=100M` and `MemorySwapMax=0`, and allocate and touch more than 100 MiB inside it.
+
+My rule of thumb: never set `memory.high` on a group until you can say what it would give back.
 
 > [!WARNING]
 > A group throttled by `memory.high` that has nothing to reclaim looks hung, not dead, and it never gets OOM-killed for it. Watch `memory.events` (`high` counting up) and the group's `memory.pressure`, or you'll wait on a job that can't finish.
@@ -130,19 +136,19 @@ The trick answer: if it throttles so hard it can't grow, it may never reach 6 Gi
 
 The limit files are *standing rules*. Three more files are **actions** a rescuer can take on demand.
 
-**`memory.reclaim`.** Think of it as tapping the group on the shoulder: "give me some memory back, please."
+**`memory.reclaim`.** If `memory.high` is a speed limit, this is a polite tap on the shoulder: "give me some memory back, please." It's the lever I reach for first, and here's why.
 
-- **What it does.** Writing an amount, such as `echo 512M > memory.reclaim`, asks the kernel to reclaim that much from the group *now*, pushing its cold pages to swap or dropping its cache.
-- **What it doesn't do.** It does **not** change any limit. It is a polite request that returns an error (`EAGAIN`) if the group couldn't give back the full amount.
-- **Why reach for it first.** Since it is proactive, it is the gentlest way to free memory from a specific group.
+- **What it does.** Writing an amount, such as `echo 512M > memory.reclaim`, asks the kernel to reclaim that much from the group *now*, pushing its cold pages to swap or dropping its cache. Same reclaim the kernel does under pressure, just on your schedule.
+- **What it doesn't do.** It does **not** change any limit. Nothing stays throttled afterwards. It is a polite request that returns an error (`EAGAIN`) if the group couldn't give back the full amount.
+- **Why it's first on the ladder.** Since it is proactive, it is the gentlest way to free memory from a specific group. Nobody slows down, nobody dies.
 - **Check your kernel.** It needs **Linux 5.19 or newer**. On Ubuntu 22.04 (5.15) the file does not exist in a new cgroup, while `cgroup.kill`, `cgroup.freeze`, `memory.high`, `memory.low` and `memory.min` do.
 
-Does the write wait for the reclaim? The docs don't say, so I measured what I could:
+The question a rescuer's author should ask next: does the write wait for the reclaim? The docs don't say, so I measured what I could:
 
-- On Linux 7.0, a request against a group holding 200 MiB of anonymous memory with no swap returned `EAGAIN` immediately (under a millisecond). So it did not block when nothing could be reclaimed.
+- On Linux 7.0, a request against a group holding 200 MiB of anonymous memory with no swap returned `EAGAIN` immediately (under a millisecond). It did not block when nothing could be reclaimed, which fits what we know: there was nothing in that group it was allowed to take.
 - I did not time one where pages could be reclaimed. Time it on your kernel before you put it in a rescuer's hot path.
 
-One newer trick: on Linux 7.0 it also accepts a `swappiness=` argument that overrides `vm.swappiness` for that one request. 0, 60 and `max` were accepted and 201 was refused. It is not available on 5.15, where the whole file is missing.
+One newer trick I like: on Linux 7.0 it also accepts a `swappiness=` argument that overrides `vm.swappiness` for that one request. 0, 60 and `max` were accepted and 201 was refused. So you can steer one request between cache and swap without touching the system-wide setting. It is not available on 5.15, where the whole file is missing.
 
 **`cgroup.freeze`.** Writing `1` freezes every process in the group: they stop being scheduled, like a paused video. It does **not** release their memory; it only stops it growing. Writing `0` thaws them. This is how `docker pause` works. It is a good emergency brake: it buys time without destroying anyone's work. Frozen processes can still be killed.
 
