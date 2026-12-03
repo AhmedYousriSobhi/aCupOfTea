@@ -20,12 +20,16 @@ relations:
 
 ## The hotel with a group booking
 
+![Comic panel. At the hotel front desk, Ari, the manager, points at a wall panel of four dials labelled min, low, high and max, the controls for one conference booking, and says: four dials, one group.](images/hotel-booking.svg ':class=story-sketch')
+
 A conference books a block of rooms in a busy hotel. The manager has a set of controls for that one group, and they escalate:
 
 1. **Guaranteed rooms**: "these 20 are theirs; nobody else may be given them."
 2. **Preferred rooms**: "we'll try to keep these 30 free for them, but in an emergency we may need them back."
 3. **Slow check-in**: past 50 rooms, each extra guest is made to wait at the desk.
 4. **No more rooms**: past 60, the desk turns people away, and if the group insists, someone is asked to leave.
+
+![Comic panel. Three big buttons in a row: reclaim in green, freeze in blue, and kill in red under a glass guard. Ari points at the reclaim button and says: gentlest button first. Always.](images/hotel-levers.svg ':class=story-sketch')
 
 Beyond the booking, the manager can also act directly: ask the group to give some rooms back, send everyone to their rooms and shut the doors (nobody leaves or arrives), or clear the whole block.
 
@@ -41,6 +45,8 @@ That list is the memory controller of cgroup v2, almost one for one.
 | Shut the doors | `cgroup.freeze` |
 | Clear the block | `cgroup.kill` |
 
+**Carry forward:** four standing rules (min, low, high, max) and three on-demand actions (reclaim, freeze, kill).
+
 ---
 
 ## What a cgroup is, in one paragraph
@@ -50,6 +56,13 @@ A **control group** is a set of processes that the kernel accounts for and limit
 On modern systems with cgroup v2 there's a single tree under `/sys/fs/cgroup`. Each systemd service, user session and container is a directory in it. The files in that directory are both the measurements (`memory.current`, `memory.pressure`) and the controls.
 
 You change a limit by writing a number to a file. There is no special API. If you can `echo`, you can manage memory.
+
+<details class="callout note hint">
+<summary>Quick hint: Slice, service, scope?</summary>
+
+systemd names the folders by what they hold. A **service** is one daemon it started, such as `sshd.service`. A **scope** is a group of processes started some other way, such as a container or a `systemd-run --scope` command. A **slice** is a folder that holds others, such as `user.slice` for every login session.
+
+</details>
 
 ![The cgroup v2 tree under /sys/fs/cgroup: system.slice holds sshd.service and a docker container scope, user.slice holds user-1000.slice. Opening the container's directory shows files to read, memory.current and memory.pressure, and files to write, memory.high and memory.max; echo 300M > memory.max sets the limit, which reads back as 314572800 bytes.](images/cgroup-tree.svg)
 
@@ -84,13 +97,15 @@ The distinction people trip on is **`high` versus `max`**:
 
 Setting `memory.high` a bit below `memory.max` gives a working group a warning zone: it slows down *before* it dies, and the cgroup's `memory.pressure` ([part 2](/fields/system-administration/linux-memory-pressure/memory-pressure-psi.md)) rises as a signal that you could see.
 
+**Carry forward:** `min` and `low` protect, `high` slows and never kills, `max` kills.
+
 ### When the speed limit turns into a parking lot
 
 This is my favourite trap in the whole controller, because it follows straight from one fact you already know.
 
 `memory.high` doesn't free anything. All it does is make the group **reclaim** its own pages before it may grab new ones. Past the line, the group pays for that reclaim itself and is made to sleep on top: a close cousin of the [direct reclaim stall](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md) from part 1, applied to one group on purpose.
 
-Now remember what reclaim can actually take. Cache can be dropped, because the file is still on disk. Anonymous pages are the handwritten notes: with no swap there is nowhere to put them. So if **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier.
+One fact from part 1 decides it: what reclaim can actually take. Cache can be dropped, because the file is still on disk. Anonymous pages are the handwritten notes: with no swap there is nowhere to put them. So if **nothing in the group can be reclaimed** (all anonymous pages and no swap), it can't get under the line, and the throttling just gets heavier.
 
 ![The memory.high trap as a hotel in four steps: residents (anonymous pages) and visitors (file cache) check in; the block reaches memory.high and check-in slows; visitors go home because their file is on disk and residents take their rooms; with the annex (swap) closed, the next resident waits at the desk while memory.pressure climbs to some avg10=43.67 and memory.events high reaches 997.](images/memory-high-trap.svg)
 
@@ -109,11 +124,18 @@ Then the obvious follow-up: is that the kernel being harsh, or the physics? I re
 
 Read it like this: a small overshoot is throttled hard on the old kernel and survivable on the new one. A big overshoot is stuck on both, because no kernel can reclaim pages that have nowhere to go.
 
-And here's what "stuck" looks like when you go looking. After 8 seconds the group sat at about 106 MiB, `memory.events` showed `high` at 997, and its `memory.pressure` read `some avg10=43.67`. Some task in the group stalled for over 40% of the last ten seconds, a counter climbing, and memory perfectly flat. From a terminal it looks exactly like a hang.
+And here's what "stuck" looks like when you go looking. After 8 seconds the group sat at about 106 MiB, `memory.events` showed `high` at 997, and its `memory.pressure` read `some avg10=43.67`.
+
+Some task in the group stalled for over 40% of the last ten seconds, a counter climbing, and memory perfectly flat. From a terminal it looks exactly like a hang.
 
 Try it once on a test box; you'll recognise it forever after. Use the throwaway-scope command at the end of this page with `MemoryHigh=100M` and `MemorySwapMax=0`, and allocate and touch more than 100 MiB inside it.
 
-My rule of thumb: never set `memory.high` on a group until you can say what it would give back.
+<details class="callout tip hint ari">
+<summary>Ari's rule: never set memory.high until you can say what it would give back</summary>
+
+`memory.high` frees nothing on its own; it only makes the group reclaim before it grows. If everything in the group is anonymous memory and there is no swap, nothing can be reclaimed, and the group stalls at the line instead of dying.
+
+</details>
 
 > [!WARNING]
 > A group throttled by `memory.high` that has nothing to reclaim looks hung, not dead, and it never gets OOM-killed for it. Watch `memory.events` (`high` counting up) and the group's `memory.pressure`, or you'll wait on a job that can't finish.
@@ -121,6 +143,8 @@ My rule of thumb: never set `memory.high` on a group until you can say what it w
 Writing `memory.high` is itself an action with a cost: the kernel docs say a normal write triggers synchronous reclaim, and that **opening the file with `O_NONBLOCK` bypasses it**. A rescuer that lowers `memory.high` under pressure should open the file that way.
 
 Two companions: `memory.swap.max` caps how much of the group can go to swap (0 means none), and `memory.events` counts what has happened: times `high` and `max` were reached, `oom` and `oom_kill` events.
+
+**Carry forward:** a group over `memory.high` with nothing to reclaim doesn't die, it stalls; `memory.events` and `memory.pressure` give it away.
 
 ---
 
@@ -164,7 +188,7 @@ The question a rescuer's author should ask next: does the write wait for the rec
 - On Linux 7.0, a request against a group holding 200 MiB of anonymous memory with no swap returned `EAGAIN` immediately (under a millisecond). It did not block when nothing could be reclaimed, which fits what we know: there was nothing in that group it was allowed to take.
 - I did not time one where pages could be reclaimed. Time it on your kernel before you put it in a rescuer's hot path.
 
-One newer trick I like: on Linux 7.0 it also accepts a `swappiness=` argument that overrides `vm.swappiness` for that one request. 0, 60 and `max` were accepted and 201 was refused. So you can steer one request between cache and swap without touching the system-wide setting. It is not available on 5.15, where the whole file is missing.
+Newer kernels add a per-request knob to it: see [For the curious](/fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md?id=for-the-curious).
 
 **`cgroup.freeze`.** Writing `1` freezes every process in the group: they stop being scheduled, like a paused video. It does **not** release their memory; it only stops it growing. Writing `0` thaws them. This is how `docker pause` works. It is a good emergency brake: it buys time without destroying anyone's work. Frozen processes can still be killed.
 
@@ -184,6 +208,8 @@ One newer trick I like: on Linux 7.0 it also accepts a `swappiness=` argument th
 | `cgroup.freeze` | **No**: stops growth | No | Yes |
 | `cgroup.kill` | **Yes**, all of it | **Yes** | No |
 
+**Carry forward:** reclaim frees without harm, freeze stops growth without freeing, kill frees everything and has no undo.
+
 ---
 
 ## The escalation ladder
@@ -201,13 +227,20 @@ flowchart LR
 Two design points make this practical:
 
 - **Choose the victim by priority.** Because every service and container is a cgroup, a rescuer can act on the *lowest-priority* group first and leave the important ones alone, which the kernel's blunt per-process OOM killer cannot do.
-- **Each rung is a single `write`.** That is what makes it fit with the memory-locking page: open the files for the groups you might act on **ahead of time**, keep the handles, and the action under pressure becomes one `pwrite` on a handle you already hold, with nothing to open or allocate in your own program. The kernel may still do work inside that write: a normal `memory.high` write reclaims synchronously (open it with `O_NONBLOCK` to skip that), and `memory.reclaim` may take time. See [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md).
+- **Each rung is a single `write`.** That is what makes it fit with the memory-locking page, whose rule is that a rescuer must not open or allocate anything once pressure hits: open the files for the groups you might act on **ahead of time**, keep the handles, and the action under pressure becomes one `pwrite` on a handle you already hold, with nothing to open or allocate in your own program. The kernel may still do work inside that write: a normal `memory.high` write reclaims synchronously (open it with `O_NONBLOCK` to skip that), and `memory.reclaim` may take time. See [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md).
 
 ---
 
 ## Who may pull the levers
 
 Writing these files requires **ownership of the cgroup**. A normal user typically owns only a *delegated* subtree, such as their own user session's slice, and only the controllers that systemd has enabled for it (`cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.controllers` shows them; on my machine it lists `cpu memory pids`).
+
+<details class="callout note hint">
+<summary>Quick hint: What does delegated mean?</summary>
+
+The cgroup tree belongs to root, and systemd manages it. **Delegating** a subtree means systemd hands one folder, and everything under it, to a user: they own those files and may create groups inside. They still can't touch anything outside it, which is why an ordinary user's levers stop at their own session.
+
+</details>
 
 ![Who may write a cgroup's files, as hotel keys. An ordinary user's key opens only user.slice/user-1000.slice/user@1000.service with the controllers enabled for it, such as cpu memory pids. A docker group member can pause or stop containers through the Docker API, which is effectively root. Root's key opens every group.](images/cgroup-keys.svg)
 
@@ -222,7 +255,9 @@ Writing these files requires **ownership of the cgroup**. A normal user typicall
 > [!WARNING]
 > Membership of the `docker` group is effectively root on that host: anyone in it can start a privileged container. Treat "an unprivileged rescuer that talks to Docker" as a root-equivalent service when you decide who may run it.
 
-This is the same split as in the [memory-locking page](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md): a rescuer without root is **best effort** and uses the few tools it can reach, while a root service has the whole ladder and the lock.
+This is the same split as in the [memory-locking page](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md), where an ordinary user may lock only a small amount of memory and root may lock all of it: a rescuer without root is **best effort** and uses the few tools it can reach, while a root service has the whole ladder and the lock.
+
+**Carry forward:** you can pull the levers only on groups you own; root owns them all.
 
 ---
 
@@ -251,6 +286,12 @@ Do not point experiments at your login session's group. Create a new scope as ab
 **Takeaway:** cgroup v2 gives a rescuer a graduated ladder (`memory.high` to slow a group, `memory.reclaim` to ask for pages back, `cgroup.freeze` to stop it growing, `cgroup.kill` to remove it), so it can take the gentlest step that works and choose the victim by priority; most of the ladder needs ownership of the group, which in practice means root.
 
 You now have pressure to *see* and levers to *pull*. What keeps the program that holds the levers alive and fast when the machine is at its worst? That's the memory-locking page, next, and [part 6](/fields/system-administration/linux-memory-pressure/rescuer-checklist.md) ties everything into one checklist.
+
+---
+
+## For the curious
+
+- **A per-request swappiness.** On Linux 7.0 `memory.reclaim` also accepts a `swappiness=` argument that overrides `vm.swappiness` for that one request. 0, 60 and `max` were accepted and 201 was refused. So you can steer one request between cache and swap without touching the system-wide setting. It is not available on 5.15, where the whole file is missing.
 
 ## References
 - [Linux kernel docs: Control Group v2, Memory](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html#memory)

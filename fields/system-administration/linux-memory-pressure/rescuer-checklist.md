@@ -20,6 +20,8 @@ relations:
 
 ## The ambulance that is stuck in traffic
 
+![Comic panel. An ambulance sits safe in a garage marked locked, but the street outside is a honking traffic jam. Ari shrugs and says: locked is one gap. Three to go.](images/ambulance-jam.svg ':class=story-sketch')
+
 A city gives its ambulance a reserved garage so it is never towed (that's [memory locking](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md)), and keys always in the ignition (pre-allocation). On the day of the big traffic jam it is parked, intact, in its garage, and cannot get out. Three more things were needed:
 
 | Gap | What goes wrong | The ambulance equivalent |
@@ -37,6 +39,13 @@ A city gives its ambulance a reserved garage so it is never towed (that's [memor
 ## Gap 1: CPU time
 
 Under memory pressure the machine is busy: reclaim threads, a thrashing workload, a disk queue. A rescuer in RAM still has to be *given the CPU*.
+
+<details class="callout note hint">
+<summary>Quick hint: What is the scheduler?</summary>
+
+A CPU core runs one task at a time, and there are usually far more tasks than cores. The kernel's **scheduler** decides who runs next. Ordinary tasks share the CPU fairly, so a busy machine makes everyone wait a little. Real-time classes skip that sharing: a ready real-time task is always picked first.
+
+</details>
 
 Linux has **real-time scheduling classes**, `SCHED_FIFO` and `SCHED_RR`, which always beat ordinary processes. A real-time task runs the moment it is ready, and keeps the CPU until it blocks.
 
@@ -59,9 +68,16 @@ The cost: this is a power that can freeze a machine. A real-time program that lo
 
 *Real-time priority is for latency. A loop that never blocks leaves the rest of the machine 50 ms a second.*
 
-Rule of thumb: a rescuer should do a small amount of work and then **block** (wait on a PSI trigger or a timer). It uses real-time priority for *latency*, not for throughput.
+<details class="callout tip hint ari">
+<summary>Ari's rule: work in short bursts, then block</summary>
 
-A softer version: a negative nice value (`Nice=-10`) and a higher IO class (`IOSchedulingClass=realtime`, which usually needs privilege too).
+A real-time task keeps the CPU until it blocks, so a loop that never waits starves everything else, up to 95% of each second by default. Do a little work, then wait on a PSI trigger or a timer (`block`): real-time priority is for *latency*, not for throughput.
+
+</details>
+
+A softer version: a negative nice value (`Nice=-10`, a bigger share of ordinary CPU time) and a higher IO class (`IOSchedulingClass=realtime`, which usually needs privilege too).
+
+**Gap closed:** real-time priority gets the CPU at once; the rescuer must block between bursts, and the 5% reserve guards against a runaway.
 
 ---
 
@@ -71,7 +87,11 @@ Even locked and prioritized, the rescuer is a process. When the kernel is out of
 
 Why `-900` and not `-1000`? Because `-1000` makes the process **exempt from the OOM killer entirely**. If the rescuer itself ever leaks, the kernel has no way to remove it, and the machine can wedge. `-900` makes it a victim of last resort: almost any other process dies first, but a real bug in the rescuer is still correctable.
 
-One more shield sits in the cgroup. Giving the rescuer's service a **`MemoryLow=`** (or `memory.low`) tells reclaim to take memory from other groups first when the machine is short. It's a cousin of the lock for pages that are *not* worth pinning individually. The kernel docs say the effective protection is limited by the `memory.low` of the **ancestor** groups, so also protect the parent slice, or the line may do little.
+One more shield sits in the cgroup. Giving the rescuer's service a **`MemoryLow=`** (or `memory.low`) tells reclaim to take memory from other groups first when the machine is short. It's a cousin of the lock for pages that are *not* worth pinning individually.
+
+The kernel docs say the effective protection is limited by the `memory.low` of the **ancestor** groups, so also protect the parent slice, or the line may do little.
+
+**Gap closed:** `-900` makes the rescuer a victim of last resort without making it unkillable; `MemoryLow=` keeps its group's pages longest.
 
 ---
 
@@ -84,7 +104,16 @@ Two systemd settings handle this:
 - `Restart=always` brings it back after a crash or a kill.
 - `WatchdogSec=30` makes the service send an "I'm alive" message (via `sd_notify`) at least that often. If it goes quiet, systemd treats it as hung and restarts it.
 
-This turns the rescuer's own failure into a short gap instead of a silent one. The `sd_notify` call must itself be allocation-free, so the same rule from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) applies: open the notification socket at startup.
+This turns the rescuer's own failure into a short gap instead of a silent one. The `sd_notify` call must itself be allocation-free, so the same rule from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) applies (nothing opened or allocated during the crisis): open the notification socket at startup.
+
+<details class="callout note hint">
+<summary>Quick hint: What is <code>sd_notify</code>?</summary>
+
+systemd listens on a socket for messages from the services it started; the socket's path is in the `NOTIFY_SOCKET` variable it gives the service. `sd_notify` sends a short text line there, such as `READY=1` or `WATCHDOG=1`. It is the "I'm alive" ping the watchdog counts.
+
+</details>
+
+**Gap closed:** `Restart=always` brings a crashed rescuer back; `WatchdogSec=` notices one that is alive but stuck.
 
 ---
 
@@ -94,7 +123,11 @@ This turns the rescuer's own failure into a short gap instead of a silent one. T
 
 Got yours? Scroll on.
 
-Answers: (1) It isn't getting **CPU** quickly. It is a normal-priority process competing with a busy machine. (2) Its **action** allocates. If acting means starting a subprocess like `docker stop`, the child process needs new memory and can stall in direct reclaim, even though the parent is locked. A third: its **trigger** is slow. Polling once every few seconds is itself a three-second delay, which a PSI trigger would remove.
+Answers:
+
+- (1) It isn't getting **CPU** quickly. It is a normal-priority process competing with a busy machine.
+- (2) Its **action** allocates. If acting means starting a subprocess like `docker stop`, the child process needs new memory and can stall in direct reclaim, even though the parent is locked.
+- A third: its **trigger** is slow. Polling once every few seconds is itself a three-second delay, which a PSI trigger would remove.
 
 ---
 
@@ -125,7 +158,9 @@ CPUSchedulingPriority=50
 MemoryLow=64M
 ```
 
-Most lines here need privilege (everything except `Restart=` and `WatchdogSec=`), which is the reason an unprivileged rescuer is "best effort" and a root service is "the real thing". `WatchdogSec=` works without `Type=notify`: systemd sets `NotifyAccess=main` for you when `WatchdogSec=` is set and `NotifyAccess=` isn't. Tested on Ubuntu 22.04 (systemd 249): `systemctl show -p NotifyAccess` printed `main` for a plain `Type=simple` unit that never set it.
+Most lines here need privilege (everything except `Restart=` and `WatchdogSec=`), which is the reason an unprivileged rescuer is "best effort" and a root service is "the real thing".
+
+`WatchdogSec=` works without `Type=notify`: systemd sets `NotifyAccess=main` for you when `WatchdogSec=` is set and `NotifyAccess=` isn't. Tested on Ubuntu 22.04 (systemd 249): `systemctl show -p NotifyAccess` printed `main` for a plain `Type=simple` unit that never set it.
 
 **Roll it out safely.** Install it on one canary node first, as a drop-in, so you can undo it:
 
@@ -133,7 +168,12 @@ Most lines here need privilege (everything except `Restart=` and `WatchdogSec=`)
 2. Turn on the real action on the canary node only, and keep a second root shell open.
 3. Roll back with `systemctl stop rescuer`, delete the unit or drop-in, and `systemctl daemon-reload`.
 
-**Prove the watchdog works.** Freeze the process with `kill -STOP $(pidof rescuer)`. Within about `WatchdogSec` (30 seconds here) the journal should show a watchdog timeout and systemd restarting the service. If nothing happens, the service isn't sending its keep-alive pings. I ran this on Ubuntu 22.04 with `WatchdogSec=6` and a small Python process sending `WATCHDOG=1` every 2 seconds. Healthy for 14 seconds, it kept the same PID. After `kill -STOP` and 12 seconds it had a new PID, and the journal showed:
+**Prove the watchdog works.** Freeze the process with `kill -STOP $(pidof rescuer)`. Within about `WatchdogSec` (30 seconds here) the journal should show a watchdog timeout and systemd restarting the service. If nothing happens, the service isn't sending its keep-alive pings.
+
+I ran this on Ubuntu 22.04 with `WatchdogSec=6` and a small Python process sending `WATCHDOG=1` every 2 seconds:
+
+- Healthy for 14 seconds, it kept the same PID.
+- After `kill -STOP` and 12 seconds it had a new PID, and the journal showed:
 
 ```text
 wdtest.service: Watchdog timeout (limit 6s)!

@@ -13,7 +13,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 .sub{font-size:15px;fill:var(--muted)}
 .big{font-size:17px;font-weight:650}
 .txt{font-size:16px}
-.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
 @keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes noswap{0%,74%{opacity:0}75%,100%{opacity:1}}.noswap{animation:noswap 16s infinite}@keyframes mv1{0%,6%{transform:translate(0,0);opacity:1}17%{transform:translate(20px,240px);opacity:1}20%,100%{transform:translate(20px,240px);opacity:0}}.mv1{animation:mv1 16s ease-in-out infinite}@keyframes mv2{0%,38%{transform:translate(0,0);opacity:1}45%{transform:translate(-60px,240px);opacity:1}48%,100%{transform:translate(-60px,240px);opacity:0}}.mv2{animation:mv2 16s ease-in-out infinite}@keyframes wb{0%,26%{opacity:0}27%,36%{opacity:1}37%,100%{opacity:0}}.wb{animation:wb 16s infinite}@keyframes mv3{0%,54%{transform:translate(0,0);opacity:1}65%{transform:translate(36px,256px);opacity:1}68%,74%{transform:translate(36px,256px);opacity:.0}75%,100%{transform:translate(0,0);opacity:1}}.mv3{animation:mv3 16s ease-in-out infinite}@keyframes pin{0%,74%{opacity:0}75%,100%{opacity:1}}.pin{animation:pin 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.wb{animation:none;opacity:0}.c3,.noswap,.pin{animation:none;opacity:1}.mv1,.mv2{animation:none;opacity:0}.mv3{animation:none;opacity:1;transform:none}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
 <rect width="480" height="100%" fill="var(--bg)"/>
@@ -26,13 +26,13 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <text x="24" y="104" class="hint" style="font-style:normal">reading room (RAM)</text>
 <g filter="url(#sh)"><rect x="28" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
 <rect x="36" y="194" width="8" height="40" fill="#9c7146"/><rect x="136" y="194" width="8" height="40" fill="#9c7146"/>
-<text x="90" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">clean file page</text>
+<text x="90" y="258" class="mono" text-anchor="middle" style="font-size:15px">clean file page</text>
 <g filter="url(#sh)"><rect x="178" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
 <rect x="186" y="194" width="8" height="40" fill="#9c7146"/><rect x="286" y="194" width="8" height="40" fill="#9c7146"/>
-<text x="240" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">dirty file page</text>
+<text x="240" y="258" class="mono" text-anchor="middle" style="font-size:15px">dirty file page</text>
 <g filter="url(#sh)"><rect x="328" y="176" width="124" height="18" rx="5" fill="#b98a5a"/></g>
 <rect x="336" y="194" width="8" height="40" fill="#9c7146"/><rect x="436" y="194" width="8" height="40" fill="#9c7146"/>
-<text x="390" y="258" class="mono" text-anchor="middle" style="font-size:13.5px">anonymous page</text>
+<text x="390" y="258" class="mono" text-anchor="middle" style="font-size:15px">anonymous page</text>
 <g filter="url(#sh)"><rect x="24" y="330" width="250" height="98" rx="10" fill="var(--card)"/></g>
 <text x="40" y="354" class="big" style="font-size:16px">basement stacks</text><text x="40" y="374" class="hint">files on disk</text>
 <rect x="40" y="388" width="10" height="30" rx="2" fill="var(--cached)" opacity=".35"/>
