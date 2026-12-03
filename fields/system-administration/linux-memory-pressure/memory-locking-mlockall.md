@@ -20,9 +20,17 @@ relations:
 
 ## The tow truck that got towed
 
+![Comic panel. A full parking lot. A sign reads: LRU towing, oldest first. A yellow tow truck hauls away a dusty, snoring car that has not moved all day.](images/tow-lot.svg ':class=story-sketch')
+
 A city's parking lot is full. The council employs a tow truck whose whole job is to clear the lot when it gets too crowded. To make room, the rule is simple: the least recently used cars get towed to a faraway yard, and fetched back when their owner shows up.
 
-One busy afternoon the lot overflows. The tow truck driver walks out to start the clearing, and finds that **her own car has been towed**. It was parked there all day doing nothing, so it was the least recently used car in the lot. Now she has to wait for it to come back from the far yard, and the yard is busy hauling everyone else's cars. The lot stays jammed. The one person who could fix the jam is stuck waiting for transport.
+![Comic panel. The tow-truck driver, in a yellow jacket, stares in panic at her empty parking spot. On the right, another tow truck is hauling her own yellow tow truck away. Uh-oh. She cries: my truck?!](images/tow-towed.svg ':class=story-sketch')
+
+One busy afternoon the lot overflows. The tow truck driver walks out to start the clearing, and finds that **her own car has been towed**. It was parked there all day doing nothing, so it was the least recently used car in the lot.
+
+Now she has to wait for it to come back from the far yard, and the yard is busy hauling everyone else's cars. The lot stays jammed. The one person who could fix the jam is stuck waiting for transport.
+
+![Comic panel. A reserved parking spot, with mlockall painted on it, holds the tow truck, with a padlock. The driver now holds her keys. Ari points a finger up and says: locked spot, keys in hand.](images/tow-reserved.svg ':class=story-sketch')
 
 The fix is not a faster tow truck. The fix is a **reserved parking spot** that the towing rule is forbidden to touch, plus keys that are **already in her hand**.
 
@@ -58,6 +66,8 @@ How much longer? A RAM access is around a hundred nanoseconds. Reading a page ba
 
 This is a fine trade for a text editor you left open overnight. It is a terrible one for the program whose job is to act *right now*.
 
+**Bottom line:** an evicted page costs nothing until it's touched, and then it costs a disk read, about a thousand times a RAM access.
+
 ---
 
 ## Step 2: the trap
@@ -67,17 +77,13 @@ Put the two facts together:
 1. Memory pressure is exactly when the kernel evicts pages.
 2. A rescuer is exactly the program that sits idle until memory pressure arrives.
 
-An idle program is a perfect eviction candidate: its pages haven't been touched in hours. So by the time pressure hits, the rescuer's code and data have probably been pushed out to swap. The moment it wakes up to act, it page-faults on its **own instructions**, and each fault waits on a disk that is busy with the crisis it was supposed to stop.
+An idle program is a perfect eviction candidate: its pages haven't been touched in hours. So by the time pressure hits, the rescuer's code and data have probably been pushed out to swap.
 
-```mermaid
-flowchart LR
-    A["Memory pressure<br/>RAM almost full"] --> B["Kernel evicts<br/>least recently used pages"]
-    B --> C["Idle rescuer's pages<br/>are the oldest: evicted"]
-    C --> D["Rescuer wakes up,<br/>page-faults on its own code"]
-    D --> E["Waits on a busy disk<br/>while the machine stalls"]
-```
+The moment it wakes up to act, it page-faults on its **own instructions**, and each fault waits on a disk that is busy with the crisis it was supposed to stop.
 
 Nothing is broken here. The kernel is doing exactly what it should. The design is what's wrong: the program that handles emergencies is treated as just another idle program.
+
+**Bottom line:** the rescuer is idle until the crisis, so it is the first thing the crisis evicts.
 
 ---
 
@@ -98,6 +104,13 @@ Answer: **2**. The editor can afford a slow page fault. The 200 GiB pool is far 
 ## Step 3: the fix, mlockall
 
 Linux lets a program say "never evict these pages". The call is `mlockall`:
+
+<details class="callout note hint">
+<summary>Quick hint: Calling C from Python?</summary>
+
+`mlockall` is a system call that Python's standard library doesn't wrap. Every Linux program is linked against the C library, **libc**, which does wrap it. `ctypes` lets Python load libc and call its functions directly, and `use_errno=True` keeps the error code (`errno`) so a failure can say why.
+
+</details>
 
 ```python
 import ctypes, os
@@ -121,13 +134,24 @@ After the call, the process is the tow truck with the reserved spot. The kernel'
 
 A sibling call, `mlock(addr, len)`, pins just one range. `mlockall` is the blunt tool: "everything I have, and everything I'll get". For a small daemon that's what you want.
 
+**Bottom line:** `MCL_CURRENT` pins what the program has, `MCL_FUTURE` pins what it gets later.
+
 ---
 
 ## Step 4: the second half of the fix, pre-allocation
 
 A locked car is no use if the driver has to hunt for her keys. The same holds here, and it is the subtler half.
 
-When the rescuer finally acts, it has to *do* something: open a file, write to a control file, start a helper. Each of those can need **new memory**: a fresh buffer, a new file handle, a new kernel structure. And asking for new memory under pressure means asking the kernel for a free page when there are none. The kernel has to reclaim one first (this is *direct reclaim*), and the caller waits while it happens.
+When the rescuer finally acts, it has to *do* something: open a file, write to a control file, start a helper. Each of those can need **new memory**: a fresh buffer, a new file handle, a new kernel structure.
+
+And asking for new memory under pressure means asking the kernel for a free page when there are none. The kernel has to reclaim one first (this is *direct reclaim*), and the caller waits while it happens.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a file handle?</summary>
+
+When a program opens a file, the kernel does the work once (find the file, check permissions, build a record of it) and gives back a small number, the **file descriptor** (`fd`), as a ticket. Every later read or write just shows the ticket. Opening early means the expensive part, and its memory, is already done.
+
+</details>
 
 Locking doesn't help with that. It protects pages you already have, not pages you're about to ask for.
 
@@ -158,7 +182,11 @@ When the crisis comes, the rescuer's work is a single `write` to a handle it alr
 
 Two honest limits. If the rescue involves **starting a new process** (for example running a `docker stop` command), the kernel has to allocate for that process, and no pre-allocation inside your program can prevent it. Only plain writes to already-open handles avoid new allocations in your own code.
 
-And the examples on this page are Python, which allocates small objects on almost every call, even `os.pwrite`. A Python rescuer can shrink that (build the bytes to write once at startup and reuse them) but can't get to zero. If the rescuer has to be strict about it, write it in C, Go or Rust, and treat the Python here as the readable version of the idea.
+And the examples on this page are Python, which allocates small objects on almost every call, even `os.pwrite`. A Python rescuer can shrink that (build the bytes to write once at startup and reuse them) but can't get to zero.
+
+If the rescuer has to be strict about it, write it in C, Go or Rust, and treat the Python here as the readable version of the idea.
+
+**Bottom line:** locking protects what you have; open and allocate everything at startup, so the crisis needs only a write.
 
 ---
 
@@ -173,11 +201,15 @@ Linux rations it with a per-process limit, `RLIMIT_MEMLOCK`:
 - It has a **soft** limit (the one enforced) and a **hard** limit (the ceiling the soft one can be raised to).
 - An ordinary user can raise the soft limit up to the hard limit, but **cannot raise the hard limit**.
 
-Now the catch. `mlockall(MCL_CURRENT | MCL_FUTURE)` locks *everything mapped*, not just the program's own few kilobytes. A Python interpreter with its libraries is easily tens of MiB. So against an 8 MiB limit, the call fails with `ENOMEM`, even though the program is tiny by any other measure.
+Now the catch. `mlockall(MCL_CURRENT | MCL_FUTURE)` locks *everything mapped*, not just the program's own few kilobytes. A Python interpreter with its libraries is easily tens of MiB.
+
+So against an 8 MiB limit, the call fails with `ENOMEM`, even though the program is tiny by any other measure.
 
 ![mlockall locks everything mapped: a Python rescuer with its libraries is about 17 MiB, past an RLIMIT_MEMLOCK of 8 MiB. As an ordinary user on Ubuntu 26.04 (ulimit -l 8192) the call fails with Errno 12, Cannot allocate memory; as root or with LimitMEMLOCK=infinity it succeeds and VmLck jumps to the process size. Measured: 26.04 gave ENOMEM; 22.04 had a 251360 KiB limit and locked 17564 kB.](images/memlock-ration.svg)
 
 *The program is small; everything it maps is not. The full lock is rationed to privileged code.*
+
+**Bottom line:** an ordinary user may lock 8 MiB by default, and `mlockall` needs far more, so it fails with `ENOMEM`.
 
 ---
 
@@ -192,9 +224,20 @@ This is why a rescuer often comes in two modes.
 | Result | **Best effort**: it still runs, but its pages may be swapped out | The **real guarantee** |
 | Other powers | Only what the user can do, e.g. talking to Docker | Can also write cgroup control files: throttle a group, force reclaim |
 
-So the lock isn't just a flag you switch on. It is tied to privilege: the same program gives a weaker guarantee when started as a normal user. That's a design tradeoff, not a bug. The unprivileged mode is easy to start and useful, and the privileged service is the upgrade you install when you need the full promise.
+So the lock isn't just a flag you switch on. It is tied to privilege: the same program gives a weaker guarantee when started as a normal user.
+
+That's a design tradeoff, not a bug. The unprivileged mode is easy to start and useful, and the privileged service is the upgrade you install when you need the full promise.
 
 A good program in the unprivileged mode **tries the lock, logs that it failed, and carries on**, rather than refusing to start. It also pairs well with `OOMScoreAdjust=-900` in a systemd unit, which tells the kernel's OOM killer to prefer almost any other victim first (more on that below).
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: try the lock, log a failure, keep running</summary>
+
+An ordinary user's lock limit is often too small for `mlockall`, so the call can fail with `ENOMEM`. A rescuer that refuses to start leaves no rescuer at all; one that runs unlocked is still best effort.
+
+</details>
+
+**Bottom line:** as root the lock is a guarantee; as a user it is best effort, so try it, log a failure, and keep running.
 
 ---
 
@@ -215,7 +258,16 @@ LimitMEMLOCK=infinity
 OOMScoreAdjust=-900
 ```
 
-To see the failure for yourself, run the Python snippet from Step 3 as a normal user with an 8 MiB limit (`ulimit -l 8192` first). Expect `OSError: [Errno 12] Cannot allocate memory`. I confirmed that on Ubuntu 22.04 (Linux 5.15). The limit varies by distribution and systemd version: on that same VM `ulimit -l` was 251360 KiB out of the box, and the call **succeeded** for an ordinary user (`VmLck: 17564 kB`). On a clean Ubuntu 26.04 VM (Linux 7.0) `ulimit -l` was `8192` and the same call failed for an ordinary user with `ENOMEM`, so that is the default to expect on newer systems. Check `ulimit -l` before you assume you're limited to 8 MiB. Run it as root and it returns normally, and `VmLck` in `/proc/self/status` jumps from `0 kB` to the size of the process.
+To see the failure for yourself, run the Python snippet from Step 3 as a normal user with an 8 MiB limit (`ulimit -l 8192` first). Expect `OSError: [Errno 12] Cannot allocate memory`. I confirmed that on Ubuntu 22.04 (Linux 5.15).
+
+The limit varies by distribution and systemd version. What the same call did for an ordinary user out of the box:
+
+| VM | `ulimit -l` | `mlockall` as an ordinary user |
+|----|-------------|--------------------------------|
+| Ubuntu 22.04 (Linux 5.15) | 251360 KiB | **Succeeded** (`VmLck: 17564 kB`) |
+| Ubuntu 26.04 (Linux 7.0) | `8192` | Failed with `ENOMEM` |
+
+So 8 MiB is the default to expect on newer systems; check `ulimit -l` before you assume you're limited to it. Run it as root and it returns normally, and `VmLck` in `/proc/self/status` jumps from `0 kB` to the size of the process.
 
 ---
 

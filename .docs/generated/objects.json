@@ -1927,7 +1927,7 @@
     "level": "intermediate",
     "order": 5,
     "path": "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md",
-    "reading_time_min": 14,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
@@ -1955,7 +1955,7 @@
     "level": "intermediate",
     "order": 6,
     "path": "fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md",
-    "reading_time_min": 12,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
@@ -1984,7 +1984,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
-    "reading_time_min": 9,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
@@ -2012,7 +2012,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
-    "reading_time_min": 8,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "linux-mem-reclaim"
@@ -2039,7 +2039,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md",
-    "reading_time_min": 9,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2064,7 +2064,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/system-administration/linux-memory-pressure/rescuer-checklist.md",
-    "reading_time_min": 8,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "linux-mem-cgroup-v2",
@@ -2092,7 +2092,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
-    "reading_time_min": 10,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [],
       "related": [

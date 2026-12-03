@@ -13,7 +13,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 .sub{font-size:15px;fill:var(--muted)}
 .big{font-size:17px;font-weight:650}
 .txt{font-size:16px}
-.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
 @keyframes c0{0%,49%{opacity:1}50%,100%{opacity:0}}.c0{animation:c0 14s infinite}@keyframes c1{0%,49%{opacity:0}50%,100%{opacity:1}}.c1{animation:c1 14s infinite}@keyframes bc1{0%,12%{transform:translate(0,0);opacity:1}24%,49%{transform:translate(20px,90px);opacity:0}50%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc1{animation:bc1 14s ease-in infinite}@keyframes bc0{0%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc0{animation:bc0 14s ease-in infinite}@keyframes bc2{0%,62%{transform:translate(0,0);opacity:1}74%,100%{transform:translate(20px,90px);opacity:0}}.bc2{animation:bc2 14s ease-in infinite}@media (prefers-reduced-motion:reduce){.c0{animation:none;opacity:0}.c1{animation:none;opacity:1}.bc0,.bc1,.bc2{animation:none;opacity:0}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
 <rect width="480" height="100%" fill="var(--bg)"/>
@@ -28,7 +28,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <rect x="164" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
 <rect x="226" y="186" width="52" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
 <text x="160" y="304" class="hint" text-anchor="middle" style="font-style:normal">the host: untouched</text>
-<g><path d="M310 250 H460 L448 280 H322 z" fill="#8a5a36"/><line x1="314" y1="200" x2="456" y2="200" stroke="var(--walld)" stroke-width="2.5"/><text x="456" y="194" class="mono" text-anchor="end" style="font-size:12.5px;fill:var(--walld)">memory.max</text></g>
+<g><path d="M310 250 H460 L448 280 H322 z" fill="#8a5a36"/><line x1="314" y1="200" x2="456" y2="200" stroke="var(--walld)" stroke-width="2.5"/><text x="456" y="194" class="mono" text-anchor="end" style="font-size:15px;fill:var(--walld)">memory.max</text></g>
 <rect class="bc0" x="322" y="206" width="38" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
 <rect class="bc1" x="368" y="176" width="38" height="74" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
 <rect class="bc2" x="414" y="206" width="38" height="44" rx="4" fill="#c99b6d" stroke="#7a5532" stroke-width="2"/>
@@ -37,8 +37,8 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <text x="390" y="166" class="hint" text-anchor="middle" style="font-style:normal;fill:var(--walld)">over the line</text>
 </g>
 <rect x="16" y="280" width="448" height="188" rx="10" fill="var(--chip)"/>
-<text x="32" y="310" class="mono" style="font-size:13.5px">Memory cgroup out of memory</text><text x="32" y="334" class="mono" style="font-size:13.5px">CONSTRAINT_MEMCG</text>
-<text x="32" y="366" class="txt" style="font-weight:650">memory.events in the group:</text><text x="32" y="390" class="mono" style="font-size:13.5px">max, oom, oom_kill counters</text>
+<text x="32" y="310" class="mono" style="font-size:15px">Memory cgroup out of memory</text><text x="32" y="334" class="mono" style="font-size:15px">CONSTRAINT_MEMCG</text>
+<text x="32" y="366" class="txt" style="font-weight:650">memory.events in the group:</text><text x="32" y="390" class="mono" style="font-size:15px">max, oom, oom_kill counters</text>
 <g class="c0"><text x="32" y="426" class="big" style="fill:var(--walld)">memory.oom.group = 0</text><text x="32" y="452" class="hint">one process killed, the rest keep running</text></g>
 <g class="c1"><text x="32" y="426" class="big" style="fill:var(--walld)">memory.oom.group = 1</text><text x="32" y="452" class="hint">the whole group goes together</text></g>
 </svg>

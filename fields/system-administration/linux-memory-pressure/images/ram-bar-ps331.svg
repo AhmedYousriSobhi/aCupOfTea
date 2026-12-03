@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="384" viewBox="0 0 480 384" role="img" aria-label="All of ps331's RAM, about 14.9 GiB, as one bar. From left: 8.2 GiB that is not cache at all (processes and kernel), about 1.5 GiB of cache that cannot be handed back (1.3 GiB tmpfs and shared memory plus a small kernel margin), 4.4 GiB of cache that can be handed back, and 0.77 GiB free. Above the bar, used (9.7 GiB) covers the first two parts and available (5.2 GiB) covers the last two. Below it, buff/cache (5.9 GiB) covers the middle two parts. The 1.5 GiB part sits under both used and buff/cache, so it is counted twice, which is why used plus free plus buff/cache comes to 16.4, more than the 14.9 total.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;--chip:#eef1f6;
+--anon:#ee8a2e;--shm:#9b6bd6;--mar:#5d6577;--cache:#4f8fe0;--twice:#c03636;--onfill:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;--chip:#262b38;
+--anon:#ff9f4a;--shm:#b995ef;--mar:#a3acbe;--cache:#6eaaff;--twice:#ff7676;--onfill:#161920}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.lab{font-size:16px;font-weight:650}
+.in{font-size:15px;font-weight:650;fill:var(--onfill)}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;font-weight:650}
+.br{fill:none;stroke:var(--fg);stroke-width:1.6}
+.tw{fill:var(--twice)}
+</style>
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">One bar for all the RAM</text>
+<text x="24" y="64" class="sub">ps331, about 14.9 Gi, drawn to scale</text>
+
+<!-- top brackets: used | available -->
+<path class="br" d="M24 112 V102 H303 V112"/>
+<text x="163" y="94" class="lab" text-anchor="middle">used 9.7</text>
+<path class="br" d="M307 112 V102 H456 V112"/>
+<text x="381" y="94" class="lab" text-anchor="middle">available 5.2</text>
+
+<!-- the bar -->
+<g filter="url(#sh)">
+<rect x="24" y="120" width="432" height="48" rx="8" fill="var(--card)"/>
+</g>
+<rect x="24" y="120" width="239" height="48" rx="8" fill="var(--anon)"/>
+<rect x="255" y="120" width="8" height="48" fill="var(--anon)"/>
+<rect x="263" y="120" width="37" height="48" fill="var(--shm)"/>
+<rect x="300" y="120" width="5" height="48" fill="var(--mar)"/>
+<rect x="305" y="120" width="129" height="48" fill="var(--cache)"/>
+<rect x="434" y="121" width="21" height="46" rx="6" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="143" y="150" class="in" text-anchor="middle">8.2 not cache</text>
+<text x="284" y="150" class="in" text-anchor="middle">1.5</text>
+<text x="369" y="150" class="in" text-anchor="middle">4.4 cache</text>
+<rect x="261" y="117" width="46" height="54" rx="6" fill="none" stroke="var(--twice)" stroke-width="2.4"/>
+
+<!-- bottom bracket: buff/cache -->
+<path class="br" d="M263 178 V188 H434 V178"/>
+<text x="362" y="210" class="lab" text-anchor="middle">buff/cache 5.9</text>
+
+<!-- legend for the middle parts -->
+<text x="24" y="196" class="hint" style="font-style:normal">orange: processes, kernel</text>
+<text x="24" y="216" class="hint" style="font-style:normal">blue: cache that can leave</text>
+<text x="24" y="236" class="hint" style="font-style:normal">dashed: free 0.77</text>
+
+<!-- counted twice callout -->
+<path d="M284 252 V174" stroke="var(--twice)" stroke-width="2" fill="none"/>
+<path d="M278 182 L284 172 L290 182 Z" class="tw"/>
+<text x="296" y="250" class="lab" style="fill:var(--twice)">≈ 1.5 counted twice</text>
+<text x="24" y="282" class="hint">purple tmpfs and shared memory (1.3) + grey margin,</text>
+<text x="24" y="302" class="hint">inside used and inside buff/cache</text>
+
+<g><rect x="16" y="320" width="448" height="52" rx="10" fill="var(--chip)"/>
+<text x="32" y="352" class="mono">9.7 + 0.77 + 5.9 = 16.4 &gt; 14.9</text></g>
+</svg>

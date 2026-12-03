@@ -13,7 +13,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 .sub{font-size:15px;fill:var(--muted)}
 .big{font-size:17px;font-weight:650}
 .txt{font-size:16px}
-.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
 @keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes sweep{0%{transform:translateX(0)}95%,100%{transform:translateX(396px)}}.sweep{animation:sweep 15s linear infinite}@keyframes bell4{0%,47%{opacity:0}48%,100%{opacity:1}}.bell4{animation:bell4 15s infinite}@keyframes bell5{0%,56%{opacity:0}57%,100%{opacity:1}}.bell5{animation:bell5 15s infinite}@keyframes bell6{0%,65%{opacity:0}66%,100%{opacity:1}}.bell6{animation:bell6 15s infinite}@keyframes bell7{0%,75%{opacity:0}76%,100%{opacity:1}}.bell7{animation:bell7 15s infinite}@keyframes bell8{0%,85%{opacity:0}86%,100%{opacity:1}}.bell8{animation:bell8 15s infinite}@keyframes bell9{0%,94%{opacity:0}95%,100%{opacity:1}}.bell9{animation:bell9 15s infinite}@keyframes zz{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.zz{animation:zz 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.zz{animation:none;opacity:0}.c2{animation:none;opacity:1}.sweep{animation:none;transform:translateX(396px)}.bell4{animation:none;opacity:1}.bell5{animation:none;opacity:1}.bell6{animation:none;opacity:1}.bell7{animation:none;opacity:1}.bell8{animation:none;opacity:1}.bell9{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
 <rect width="480" height="100%" fill="var(--bg)"/>
@@ -43,7 +43,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <rect x="360" y="193.6" width="36" height="136.4" rx="4" fill="var(--thrd)" opacity=".8"/>
 <rect x="400" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
 <rect x="400" y="202.39999999999998" width="36" height="127.60000000000001" rx="4" fill="var(--thrd)" opacity=".8"/>
-<line x1="32" y1="264.0" x2="440" y2="264.0" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="7 4"/><text x="42" y="256.0" class="mono" style="font-size:13px;fill:var(--walld)">150 ms</text>
+<line x1="32" y1="264.0" x2="440" y2="264.0" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="7 4"/><text x="42" y="256.0" class="mono" style="font-size:15px;fill:var(--walld)">150 ms</text>
 <text x="40" y="354" class="hint" style="font-style:normal">one bar = one 1-second window</text>
 <g class="sweep"><line x1="38" y1="176" x2="38" y2="334" stroke="var(--needle)" stroke-width="3"/></g>
 <g class="bell4"><path d="M210.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="218.0" cy="172" r="2.5" fill="var(--walld)"/></g>
@@ -55,6 +55,6 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <g class="zz"><text x="412" y="116" class="big" style="fill:var(--muted)">zzz</text></g>
 <rect x="16" y="380" width="448" height="120" rx="10" fill="var(--chip)"/>
 <text x="32" y="410" class="txt" style="font-weight:650">Tested on a cgroup under steady pressure:</text>
-<text x="32" y="438" class="mono" style="font-size:14px">14 wake-ups in 15 s on Linux 5.15</text><text x="32" y="462" class="mono" style="font-size:14px">15 wake-ups in 15 s on Linux 7.0</text>
+<text x="32" y="438" class="mono" style="font-size:15px">14 wake-ups in 15 s on Linux 5.15</text><text x="32" y="462" class="mono" style="font-size:15px">15 wake-ups in 15 s on Linux 7.0</text>
 <text x="32" y="488" class="hint">about once per window: re-read the file after you act</text>
 </svg>

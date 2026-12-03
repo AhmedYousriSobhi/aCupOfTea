@@ -21,7 +21,9 @@ relations:
 
 * * *
 
-## The snapshot
+## The server that looked full
+
+![Comic panel. Caption: Thursday 17:13. A monitor on a desk shows watch free -h, with free at 789Mi in red and available at 5.2Gi in blue. An engineer with spiky hair stares at it.](images/snapshot-terminal.svg ':class=story-sketch')
 
 An engineer, invented for this story, has a terminal open on a host called `ps331`, running `free -h` every two seconds. At 17:13 on a Thursday it shows this:
 
@@ -33,63 +35,49 @@ Mem:            14Gi       9.7Gi       789Mi       1.3Gi       5.9Gi       5.2Gi
 Swap:          2.0Gi       1.2Gi       780Mi
 ```
 
+![Comic panel. The engineer panics, arms up, in front of a monitor showing free 789Mi and swap 1.2Gi, and shouts: 789Mi free?! We are swapping!](images/snapshot-panic.svg ':class=story-sketch')
+
 The engineer's first reaction is the one most of us have: **789Mi free out of 14Gi. This machine is nearly out of memory, and it is already swapping.**
+
+<details class="callout note hint">
+<summary>Quick hint: Gi or GB?</summary>
+
+Memory is addressed in binary: n address bits reach 2ⁿ bytes, so memory sizes come in powers of two and are counted in 1024s. 1 Gi (gibibyte) is 1024 × 1024 × 1024 = 1,073,741,824 bytes; 1 GB is 1,000,000,000. `free -h` uses the 1024 kind (Ki, Mi, Gi), so 14Gi is about 15 GB. `free --si` switches to powers of 1000.
+
+</details>
+
+![Comic panel. Ari, with glasses and a tea mug, smirks next to a monitor that marks free 789Mi with a cross and available 5.2Gi with a tick, and says: six numbers. You read the scary one.](images/snapshot-ari.svg ':class=story-sketch')
 
 Is it? The answer depends on which of six numbers you read, and the one that jumps out, `free`, is the least useful of them.
 
-* * *
+We'll walk the snapshot left to right, one column at a time. Each section repeats just the columns it talks about, so you never have to scroll back up. `free` just parses `/proc/meminfo`, so each column also gets the `/proc/meminfo` field it comes from.
 
-## The cast of columns
+<details class="callout note hint">
+<summary>Quick hint: What is <code>/proc/meminfo</code>?</summary>
 
-`free` just parses `/proc/meminfo`. The man page defines each column:
+Not a file on any disk. `/proc` is a window into the kernel's own bookkeeping: when you read `/proc/meminfo`, the kernel writes out its memory counters at that moment. `free` reads them and does the arithmetic for you.
 
-| Column | Meaning | `/proc/meminfo` field |
-|---|---|---|
-| `total` | Usable RAM (and swap on the Swap line) | `MemTotal`, `SwapTotal` |
-| `used` | **Used or unavailable memory, calculated as total − available** (newer versions) | derived |
-| `free` | Memory not used for anything at all | `MemFree`, `SwapFree` |
-| `shared` | Memory used mostly by tmpfs | `Shmem` |
-| `buff/cache` | Buffers plus page cache plus reclaimable slab | `Buffers` + `Cached` + `SReclaimable` |
-| `available` | An estimate of how much memory can be allocated to start new applications **without swapping** | `MemAvailable` |
-
-A version note that matters for this story: older `free` man pages (2016 and 2018 copies) define `used` as total − free − buffers − cache. The newer man page (the copy I read is dated 2023-05) defines it as total − **available**. If your `used` seems to disagree with a mental sum, check which procps-ng you have with `free -V`.
+</details>
 
 * * *
 
-## The puzzle: the columns do not add up
+## A hotel that is never empty
 
-Add the three obvious ones from the snapshot:
+First the picture, then the numbers. And the picture starts with two small facts.
 
-```
-used + free + buff/cache = 9.7 + 0.77 + 5.9 = 16.4 Gi        (789Mi is about 0.77Gi)
-total                    = 14 Gi
-```
+<details class="callout note hint">
+<summary>Quick hint: What is a page?</summary>
 
-The three columns that look like a partition of memory add up to **more than the total**. That is not a bug, and it is the first clue about how `free` works now.
+The kernel can't track RAM byte by byte, so it cuts it into fixed blocks called pages: 4 KiB each on most PCs and servers (`getconf PAGESIZE` prints yours). Everything in this series (cache, swap, reclaim) moves whole pages.
 
-With the older definition, `used + free + buff/cache` equals `total` by construction. With the newer one, `used` is `total − available`, and `available` excludes part of the cache, so some memory is counted in `used` **and** in `buff/cache`. The overlap is exactly `free + buff/cache − available`:
+</details>
 
-```
-0.77 + 5.9 − 5.2 = 1.47 Gi of memory counted twice
-```
+<details class="callout note hint">
+<summary>Quick hint: What is a cache?</summary>
 
-One loose end: `used + available = 9.7 + 5.2 = 14.9`, so the real total is close to 14.9Gi, while the header says 14Gi. I believe `free -h` truncates rather than rounds, which would explain it, and the figures below use 14.9. Check on your own machine with `free -m`, which has no rounding games.
+A copy of something, kept close because fetching the original is slow. Disk is far slower than RAM, so the kernel keeps copies of file pages in RAM: the **page cache**. The original is still on disk, so a copy that hasn't been changed can be thrown away at any moment.
 
-Here is the whole machine on one picture (numbers in Gi, derived from the snapshot, so treat the small ones as approximate):
-
-```
-RAM ≈ 14.9 Gi
-|----------------------- used 9.7 -----------------------|--------- available 5.2 ---------|
-| 8.2 not cache at all   | ~1.5 "cache" that cannot be   |  free 0.77  | ~4.4 cache that    |
-| (processes, kernel)    | handed back (shared + margin) |             | can be handed back |
-                         |<--------------- buff/cache 5.9 ----------------------------------->|
-```
-
-So there are two different questions with two different answers: how much is **not cache** (8.2Gi), and how much is **not available** (9.7Gi). The difference between them is the part of "cache" that cannot actually be given back.
-
-* * *
-
-## Free memory is a feature, not a symptom
+</details>
 
 Why is `free` so small? Because the kernel is doing its job. RAM that holds nothing is wasted, so Linux fills spare memory with cached copies of files it has read recently. Next time a program asks for that file, the answer comes from RAM instead of disk.
 
@@ -102,29 +90,174 @@ A hotel is a good picture:
 | Guests who cannot leave without being moved to a warehouse (swap) | Anonymous memory, `shared`/tmpfs |
 | "Rooms I could realistically give a new arrival tonight" | `available` |
 
-![The host ps331 as a hotel of 149 rooms, one room for about 0.1 GiB of 14.9 GiB: about 82 rooms hold process and kernel memory, 13 hold tmpfs and shared memory, 2 are a kernel safety margin, 44 hold cache that would check out, and 8 are empty. In steps: free is the 8 empty rooms (789Mi); available is the empty rooms plus the cache that can leave (5.2Gi); buff/cache is the cache plus shared memory plus the margin (5.9Gi); used is total minus available (9.7Gi); and the shared memory and margin are counted in both used and buff/cache, so used plus free plus buff/cache is 16.4, more than 14.9.](images/free-hotel-ps331.svg)
+<details class="callout note hint">
+<summary>Quick hint: What is swap?</summary>
 
-*Each column of `free -h` is a different set of rooms. Only `available` answers "how much could I give a new arrival tonight". Room counts come from the derived figures above, so the small ones are approximate.*
+Some pages have no file behind them: a program's heap and stack, which the kernel calls **anonymous memory**. They can't be thrown away like cache, because there is no original to read back. Swap is disk space (a partition or a file) where the kernel can park such pages to free RAM, and fetch them back, slowly, when they're touched.
 
-A hotel manager who panics because few rooms are *empty* is reading the wrong board. The one that matters is how many rooms could be freed without a fight. The kernel's own author of the `MemAvailable` field made the same point: programs that used `MemFree` as the measure of free memory, or simply added `MemFree` and cache, kept getting it wrong, so he added an estimate calculated from `MemFree`, the reclaimable slab, the size of the file LRU lists and the low watermarks in each zone.
+</details>
+
+![The host ps331 drawn as a hotel of 149 rooms, one room for about 0.1 GiB of 14.9 GiB: about 82 rooms hold process and kernel memory, 13 hold tmpfs and shared memory, 2 are a margin the kernel keeps, 44 hold cache that would check out, and 8 are empty.](images/hotel-ps331-overview.svg)
+
+*Each column of `free -h` is a different set of rooms. Only `available` answers "how much could I give a new arrival tonight". Room counts come from the derived figures below, so the small ones are approximate.*
+
+A hotel manager who panics because few rooms are *empty* is reading the wrong board. The one that matters is how many rooms could be freed without a fight.
+
+Keep this hotel in mind. Every column below is one set of its rooms.
 
 * * *
 
-## What cache really is
+## `total` and `free`: the size of the hotel, and the empty rooms
 
-`buff/cache` is three different things stirred together:
+```
+       total     free
+Mem:    14Gi    789Mi
+```
+
+| Column | Meaning | `/proc/meminfo` field |
+|---|---|---|
+| `total` | Usable RAM (and swap on the Swap line) | `MemTotal`, `SwapTotal` |
+| `free` | Memory not used for anything at all | `MemFree`, `SwapFree` |
+
+`free` is the empty rooms: 789Mi, about 0.77Gi, about 8 rooms out of 149. Low, and perfectly normal. Free memory is a feature, not a symptom: the rest of the hotel is busy being useful.
+
+One flag before the arithmetic starts: the header says 14Gi, but the figures on this page use **14.9Gi** as the real total. Why is in [For the curious](/fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md?id=for-the-curious) at the end.
+
+![The ps331 hotel with only the 8 empty rooms lit: free is 789Mi, about 0.77 GiB of 14.9 GiB.](images/hotel-ps331-free.svg)
+
+*Only the 8 empty rooms are lit. Low, and nothing to worry about.*
+
+**So far:** `total` is the size of the hotel, `free` is the empty rooms, and low `free` is normal.
+
+* * *
+
+## `buff/cache` and `shared`: the guests in the wrong room
+
+```
+       shared   buff/cache
+Mem:    1.3Gi       5.9Gi
+```
+
+| Column | Meaning | `/proc/meminfo` field |
+|---|---|---|
+| `buff/cache` | Buffers plus page cache plus reclaimable slab | `Buffers` + `Cached` + `SReclaimable` |
+| `shared` | Memory used mostly by tmpfs | `Shmem` |
+
+`buff/cache` is 5.9Gi, and it is three different things stirred together:
 
 | Part | What it holds | Can it be dropped? |
 |---|---|---|
-| **Page cache** | Contents of files read or written recently | Clean pages: yes, instantly. Dirty pages must be written out first (watch `Dirty` and `Writeback` in `/proc/meminfo`) |
+| **Page cache** | Contents of files read or written recently | Clean pages: yes, instantly. Dirty pages (changed in RAM, not yet on disk) must be written out first (watch `Dirty` and `Writeback` in `/proc/meminfo`) |
 | **Buffers** | Block-device metadata | Mostly yes |
-| **Reclaimable slab** | Kernel caches such as directory entries and inodes | Yes, but the man page notes not all of it will be, because some items are in use |
+| **Reclaimable slab** | Kernel caches such as directory entries and inodes (slab is the kernel's allocator for its own small objects) | Yes, but the man page notes not all of it will be, because some items are in use |
 
-And then there is the guest in the wrong room: **tmpfs and shared memory are counted inside `Cached`**, the same pool as page cache. The `Shmem` field is the total memory used by shared memory and tmpfs, and it appears in `buff/cache`. But tmpfs pages are not a cache of anything on disk. If you delete them, the data is gone, and the kernel can only move them to swap. So they are not reclaimable the way ordinary cache is.
+<details class="callout note hint">
+<summary>Quick hint: What is tmpfs?</summary>
 
-That is exactly why `available` does not count them. A forum experiment makes it concrete: creating several 1GB files in a tmpfs reduced `MemAvailable` by 1GB each time, because the "file LRU lists" the kernel adds up do not include shared memory.
+A filesystem that keeps its files in memory instead of on disk: fast, and gone at reboot. `/dev/shm` and `/run` are usually tmpfs (`df -hT` shows each mount's type). Its files are pages with no copy anywhere on disk.
 
-Now the snapshot makes sense. Of the 5.9Gi in `buff/cache`, roughly 1.5Gi is not counted as available. The `shared` column says 1.3Gi of that is tmpfs or shared memory. The remaining ~0.2Gi is, as I read the kernel code, the safety margin: the estimate leaves the low watermarks untouched and keeps at least some page cache in place, because the system needs some page cache to function well. That ~0.2 figure is my arithmetic, not a measured value.
+</details>
+
+And then there is the guest in the wrong room: **tmpfs and shared memory are counted inside `Cached`**, the same pool as page cache. The `Shmem` field is the total memory used by shared memory and tmpfs, and it appears in `buff/cache`. Here that is the 1.3Gi in `shared`.
+
+But tmpfs pages are not a cache of anything on disk. If you delete them, the data is gone, and the kernel can only move them to swap. So they are not reclaimable the way ordinary cache is.
+
+![The ps331 hotel with the buff/cache rooms lit: 44 rooms of cache that would check out, 13 rooms of tmpfs and shared memory, and 2 rooms of kernel margin, 5.9 GiB in all.](images/hotel-ps331-buff-cache.svg)
+
+*Blue would check out; purple and grey would not. All three are counted in `buff/cache`.*
+
+**So far:** `buff/cache` is 5.9Gi of mostly droppable cache, but 1.3Gi of it is tmpfs and shared memory that cannot just check out.
+
+* * *
+
+## `available`: the rooms you could give away tonight
+
+```
+       buff/cache   available
+Mem:        5.9Gi       5.2Gi
+```
+
+| Column | Meaning | `/proc/meminfo` field |
+|---|---|---|
+| `available` | An estimate of how much memory can be allocated to start new applications **without swapping** | `MemAvailable` |
+
+This is the board the hotel manager should read. The kernel's own author of the `MemAvailable` field made the same point: programs that used `MemFree` as the measure of free memory, or simply added `MemFree` and cache, kept getting it wrong.
+
+So he added an estimate calculated from `MemFree`, the reclaimable slab, the size of the file LRU lists (the kernel's lists of file pages, ordered by how recently they were used) and the low watermarks in each zone (free-memory lines the kernel defends; part 1 explains them).
+
+Shared memory is not on those file LRU lists, which is exactly why `available` does not count it. A forum experiment makes it concrete: creating several 1GB files in a tmpfs reduced `MemAvailable` by 1GB each time.
+
+Now compare the two marked columns. Of the 5.9Gi in `buff/cache`, roughly 1.5Gi is not counted as available:
+
+- **1.3Gi** is the `shared` column: tmpfs and shared memory.
+- **~0.2Gi** is a kernel safety margin. The estimate leaves the low watermarks untouched and keeps at least some page cache in place, because the system needs some page cache to function well. (How that figure is worked out: [For the curious](/fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md?id=for-the-curious).)
+
+![The ps331 hotel with the available rooms lit: the 8 empty rooms plus the 44 rooms of cache that would check out, 5.2 GiB. The tmpfs, shared memory and margin rooms are not lit.](images/hotel-ps331-available.svg)
+
+*The empty rooms plus the blue guests who would leave. Purple and grey stay dark: they cannot be handed over.*
+
+**So far:** `available` (5.2Gi) is the empty rooms plus the cache that can really leave. The 1.5Gi of "cache" that cannot leave is left out.
+
+* * *
+
+## `used`: same word, two meanings
+
+```
+        used
+Mem:   9.7Gi
+```
+
+`used` changed its definition at some point, and `free` never announced it.
+
+| Your `free` | `used` means | Do used + free + buff/cache add up to total? |
+|---|---|---|
+| Older (man pages from 2016 and 2018) | total − free − buffers − cache | Yes, exactly |
+| Newer (man page dated 2023-05) | total − **available** | No, they can go past it |
+
+Does your `used` refuse to match the sum in your head? Check this first: `free -V` shows which procps-ng (the package that ships `free`, `ps` and `vmstat`) you have. The newer man page calls the column **used or unavailable memory, calculated as total − available**, and it's derived, not read from one `/proc/meminfo` field.
+
+![The ps331 hotel with the used rooms lit: about 82 rooms of process and kernel memory plus the 15 rooms of tmpfs, shared memory and margin, about 9.7 GiB. The cache that would leave and the empty rooms are dim.](images/hotel-ps331-used.svg)
+
+*Everything that is not available: the orange rooms plus the purple and grey ones.*
+
+**So far:** on a newer `free`, `used` is simply everything that is not `available`: 14.9 − 5.2 = 9.7Gi.
+
+* * *
+
+## The puzzle: the columns do not add up
+
+```
+         used     free   buff/cache
+Mem:    9.7Gi    789Mi        5.9Gi
+```
+
+Add the three marked columns, the ones that look like a partition of memory:
+
+```
+used + free + buff/cache
+  = 9.7 + 0.77 + 5.9
+  = 16.4 Gi
+total = 14 Gi
+
+(789Mi is about 0.77Gi)
+```
+
+More than the whole hotel. That is not a bug, and you already know why. With the older definition the sum equals `total` by construction.
+
+With the newer one, `used` is everything not `available`, and `available` leaves out the guests in the wrong room. So those rooms are counted in `used` **and** in `buff/cache`. The overlap is exactly `free + buff/cache − available`:
+
+```
+0.77 + 5.9 − 5.2 = 1.47 Gi
+of memory counted twice
+```
+
+That is the ~1.5Gi from the last section: the 1.3Gi of shared memory plus the ~0.2Gi margin. Here is the whole machine on one picture (numbers in Gi, derived from the snapshot, so treat the small ones as approximate):
+
+![All of ps331's RAM, about 14.9 GiB, as one bar. From left: 8.2 GiB that is not cache at all (processes and kernel), about 1.5 GiB of cache that cannot be handed back (1.3 GiB tmpfs and shared memory plus a small kernel margin), 4.4 GiB of cache that can be handed back, and 0.77 GiB free. Above the bar, used (9.7 GiB) covers the first two parts and available (5.2 GiB) covers the last two. Below it, buff/cache (5.9 GiB) covers the middle two parts. The 1.5 GiB part sits under both used and buff/cache, so it is counted twice, which is why used plus free plus buff/cache comes to 16.4, more than the 14.9 total.](images/ram-bar-ps331.svg)
+
+*Two brackets on top, one below. The purple-and-grey slice sits under both `used` and `buff/cache`: that is the double count.*
+
+So there are two different questions with two different answers: how much is **not cache** (8.2Gi), and how much is **not available** (9.7Gi). The difference between them is the part of "cache" that cannot actually be given back.
 
 * * *
 
@@ -133,9 +266,16 @@ Now the snapshot makes sense. Of the 5.9Gi in `buff/cache`, roughly 1.5Gi is not
 "Used" is the hardest column to name, so break it into what is really in it. In the snapshot (using the 14.9Gi assumption):
 
 ```
-total − free − buff/cache = 14.9 − 0.77 − 5.9 ≈ 8.2 Gi    memory that is not cache at all
-+ cache that cannot be given back                ≈ 1.5 Gi    (shared/tmpfs ≈ 1.3 + kernel margin)
-= used (as free -h reports it now)               ≈ 9.7 Gi
+total − free − buff/cache
+  = 14.9 − 0.77 − 5.9
+  ≈ 8.2 Gi    memory that is not
+              cache at all
++ ≈ 1.5 Gi    cache that cannot be
+              given back (shared/
+              tmpfs ≈ 1.3 + kernel
+              margin)
+= ≈ 9.7 Gi    used (as free -h
+              reports it now)
 ```
 
 The 8.2Gi is where the actual consumers live:
@@ -158,11 +298,18 @@ If `AnonPages` plus `Shmem` explains most of "used", you have a process problem,
 
 * * *
 
-## The swap clue
+## The swap line: a stock, not a flow
 
-The snapshot also shows 1.2Gi of the 2.0Gi swap in use. Does that mean the machine is thrashing?
+```
+        total     used     free
+Swap:   2.0Gi    1.2Gi    780Mi
+```
 
-Not by itself. Swap **used** is a stock, not a flow. The kernel may have pushed pages that no one has touched in a long time out to swap to make room for something more useful, such as cache. Those pages can sit there for days at no cost. What hurts is swap **traffic**, pages moving in and out right now. Measure the flow:
+1.2Gi of the 2.0Gi swap is in use. Does that mean the machine is thrashing?
+
+Not by itself. Swap **used** is a stock, not a flow. The kernel may have pushed pages that no one has touched in a long time out to swap to make room for something more useful, such as cache. Those pages can sit there for days at no cost.
+
+What hurts is swap **traffic**, pages moving in and out right now. Measure the flow:
 
 ```bash
 vmstat 1 5          # columns si (swapped in) and so (swapped out): sustained non-zero = trouble
@@ -175,26 +322,23 @@ cat /proc/pressure/memory    # PSI: 'some' and 'full' stall percentages (needs a
 
 A swap number that **grows over time** while `available` shrinks is the real warning sign. One snapshot cannot tell you which of those you are looking at, and that is worth remembering for the verdict below.
 
+**So far:** swap used is parked pages. Swap moving (`si`/`so` above zero) is the problem.
+
 * * *
 
-## The detective kit
+## Try it before you scroll
 
-```bash
-free -m                                  # exact numbers, no rounding surprises
-free -V                                  # which definition of 'used' you have
-grep -E 'MemAvailable|Shmem|SwapCached' /proc/meminfo
-df -h /dev/shm /run /tmp                 # tmpfs mounts: who is filling Shmem?
-ps -eo pid,user,rss,comm --sort=-rss | head     # biggest resident processes
-slabtop -o | head -15                    # kernel slab consumers (usually needs root)
-vmstat 1 5                               # swap traffic and memory flow
-cat /proc/pressure/memory                # are tasks actually stalling for memory?
-dmesg -T | grep -i 'out of memory\|oom'  # has the OOM killer already acted?
+☕ Here is the whole snapshot one last time:
+
+```
+               total        used        free      shared  buff/cache   available
+Mem:            14Gi       9.7Gi       789Mi       1.3Gi       5.9Gi       5.2Gi
+Swap:          2.0Gi       1.2Gi       780Mi
 ```
 
-Two traps:
+For each of `free`, `available`, `shared`, swap used and `used`: ignore it, worry about it, or look again?
 
-- **`RSS` double counts shared pages.** Summing `ps` RSS across processes overstates usage when processes share libraries or memory. Tools that report proportional set size (PSS), such as `smem`, split shared pages fairly.
-- **Dropping caches is a demonstration, not a fix.** Writing to `/proc/sys/vm/drop_caches` empties the cache and makes `free` look healthy. It also makes every file read slow again until the cache warms up. Use it to prove a point on a test box, not to "solve" memory on a production one.
+Got your answers? Scroll on.
 
 * * *
 
@@ -214,6 +358,27 @@ The engineer's panic was premature. The question to ask is not "why is free so l
 
 * * *
 
+## The detective kit
+
+```bash
+free -m                                  # exact numbers, no rounding surprises
+free -V                                  # which definition of 'used' you have
+grep -E 'MemAvailable|Shmem|SwapCached' /proc/meminfo
+df -h /dev/shm /run /tmp                 # tmpfs mounts: who is filling Shmem?
+ps -eo pid,user,rss,comm --sort=-rss | head     # biggest resident processes
+slabtop -o | head -15                    # kernel slab consumers (usually needs root)
+vmstat 1 5                               # swap traffic and memory flow
+cat /proc/pressure/memory                # are tasks actually stalling for memory?
+dmesg -T | grep -i 'out of memory\|oom'  # has the OOM killer already acted?
+```
+
+Two traps:
+
+- **`RSS` (resident set size: the RAM a process holds right now) double counts shared pages.** Summing `ps` RSS across processes overstates usage when processes share libraries or memory. Tools that report proportional set size (PSS), such as `smem`, split shared pages fairly.
+- **Dropping caches is a demonstration, not a fix.** Writing to `/proc/sys/vm/drop_caches` empties the cache and makes `free` look healthy. It also makes every file read slow again until the cache warms up. Use it to prove a point on a test box, not to "solve" memory on a production one.
+
+* * *
+
 ## Which number to alert on
 
 | Signal | Alert on it? |
@@ -225,7 +390,16 @@ The engineer's panic was premature. The question to ask is not "why is free so l
 | Memory pressure (PSI `some`/`full`) rising | Yes. It measures stalls, not usage |
 | OOM-kill messages in the kernel log | Yes, and by then you are late |
 
-A footnote for cluster people: on a Slurm node, jobs live inside cgroups, and in cgroup v2 a job's `memory.current` includes its page cache. That is reclaimable under the job's limit, so a high number is not automatically a job about to be killed. The [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) explains what actually gets enforced, and `memory.stat` splits a cgroup's usage into anonymous, file and shared parts the same way this page splits the host's.
+<details class="callout tip hint ari">
+<summary>Ari's rule: alert on available falling and swap moving, never on free</summary>
+
+Free memory is low on every healthy machine, because the kernel fills spare RAM with cache. What hurts is memory it cannot hand back: `available` falling over time, and pages moving in and out of swap (`vmstat` `si`/`so` above zero).
+
+</details>
+
+A footnote for cluster people: on a Slurm node, jobs live inside cgroups, and in cgroup v2 a job's `memory.current` includes its page cache. That is reclaimable under the job's limit, so a high number is not automatically a job about to be killed.
+
+The [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) explains what actually gets enforced, and `memory.stat` splits a cgroup's usage into anonymous, file and shared parts the same way this page splits the host's.
 
 * * *
 
@@ -251,6 +425,15 @@ Next: [How Linux reclaims memory](/fields/system-administration/linux-memory-pre
 
 * * *
 
+## For the curious
+
+Two side notes on the numbers, kept out of the main path:
+
+- **Why 14.9Gi, not 14Gi.** `used + available = 9.7 + 5.2 = 14.9`, so the real total is close to 14.9Gi, while the header says 14Gi. I believe `free -h` truncates rather than rounds, which would explain it, and the figures on this page use 14.9. Check on your own machine with `free -m`, which has no rounding games.
+- **Where the ~0.2Gi margin comes from.** About 1.5Gi of `buff/cache` is not counted as available, and `shared` explains 1.3Gi of it. The remaining ~0.2Gi is, as I read the kernel code, the safety margin around the low watermarks. That ~0.2 figure is my arithmetic, not a measured value.
+
+* * *
+
 ## References
 
 - [free(1) man page, 2023 procps-ng (`used` = total − available)](https://mankier.com/1/free)
@@ -260,4 +443,6 @@ Next: [How Linux reclaims memory](/fields/system-administration/linux-memory-pre
 - [Rik van Riel's RFC patch: provide estimated available memory](https://lkml.iu.edu/hypermail/linux/kernel/1311.0/03096.html)
 - [Unix StackExchange: is cached memory de facto free (tmpfs and MemAvailable experiment)](https://backiee.wasmer.app/https_unix_stackexchange_com/questions/499649/is-cached-memory-de-facto-free)
 - [Unix StackExchange: MemAvailable higher than expected (the estimate in practice)](https://wiki.neonvagabond.xyz/content/unix.stackexchange.com_en_all_2024-05/questions/500400/memavailable-higher-than-expected)
+- [proc(5) man page: `/proc` as an interface to kernel data structures](https://man7.org/linux/man-pages/man5/proc.5.html)
+- [Linux kernel docs: tmpfs, a filesystem that keeps all its files in virtual memory](https://docs.kernel.org/filesystems/tmpfs.html)
 - [Detailed explanation of /proc/meminfo fields (Shmem and Cached)](https://git.ipr.univ-rennes.fr/cellinfo/linuxram/src/branch/main/linuxram.md)
