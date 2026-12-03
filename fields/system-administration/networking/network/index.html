@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/">
+<meta name="description" content="Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs">
+<meta property="og:description" content="Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/networking/network"></script>
+<main>
+<h1>The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs</h1>
+<p><em>Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.</em></p>
+<blockquote><p>09:02, a new GPU node joins the cluster. 09:15, it accepts its first training job. 09:16, the job dies reading its dataset, and so does every job after it.</p>
+<p>The cluster, the hosts and Tariq are invented (a composite of a common provisioning mistake); every address, mask and command behaviour below is real.</p></blockquote>
+<hr>
+<h2>A node that passes every check but one</h2>
+<p>Tariq racked <code>gpu-117</code> on a Monday morning. He copied the network config from an older node, set the address to <code>10.20.0.57</code>, and watched it register with the Slurm controller. Health check green. Node <code>idle</code>. Done before coffee.</p>
+<p>Fifteen minutes later the first job on it failed. The dataset lives on the storage server <code>stor01</code> at <code>10.20.1.10</code>, and from <code>gpu-117</code> that server simply was not there:</p>
+<pre><code class="language-text">$ ping -c 2 10.20.1.10
+PING 10.20.1.10 (10.20.1.10) 56(84) bytes of data.
+From 10.20.0.57 icmp_seq=1 Destination Host Unreachable
+From 10.20.0.57 icmp_seq=2 Destination Host Unreachable</code></pre>
+<p>The node could reach the Slurm controller, the login node and its neighbour <code>gpu-116</code>. It could not reach anything the jobs actually needed.</p>
+<hr>
+<h2>Blaming the cable</h2>
+<p>The obvious suspect was the storage server. Tariq pinged <code>stor01</code> from <code>gpu-116</code>, one rack unit up: it answered at once. So the server was fine, and the problem was this node.</p>
+<p>Next suspect: the physical link. He moved <code>gpu-117</code> to another switch port and tried a new cable. Same output, same polite refusal. The link light was green the whole time, which, he would learn, was the most honest thing in the rack.</p>
+<p>Look again at the error. It says <code>From 10.20.0.57</code>: the node&#x27;s <strong>own</strong> address. No router and no storage server sent that message. The node gave up before a single packet left the building.</p>
+<pre><code class="language-text">$ ip route get 10.20.1.10
+10.20.1.10 dev eth0 src 10.20.0.57 uid 0
+    cache</code></pre>
+<p>No <code>via</code>. The node thinks <code>stor01</code> is plugged into the same switch as itself.</p>
+<hr>
+<h2>Four numbers and a mask</h2>
+<h3>IP addresses and octets</h3>
+<ul><li>Each NIC gets an <code>IP</code> address (a NIC can carry more than one). Addresses are either <strong>private</strong> (used inside a site) or <strong>public</strong> (routable on the internet).</li><li>An IPv4 address is 4 <code>octet</code>s: [<code>octet.octet.octet.octet</code>].</li><li>An octet is 8 bits, so each one holds a value from 0 to 255. It is not a digit: a digit is a single symbol from 0 to 9.</li><li>The private ranges are set by <a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a>:</li></ul>
+<table><thead><tr><th>Range</th><th>Prefix</th><th>First address</th><th>Last address</th></tr></thead><tbody><tr><td>10.x.x.x</td><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code></td><td><code>10.255.255.255</code></td></tr><tr><td>172.16-31.x.x</td><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code></td><td><code>172.31.255.255</code></td></tr><tr><td>192.168.x.x</td><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code></td><td><code>192.168.255.255</code></td></tr></tbody></table>
+<blockquote><p>[!NOTE] An earlier version of this page gave the middle range as <code>172.16.0.0 : 172.32.0.0</code>. RFC 1918 ends it at <code>172.31.255.255</code>; <code>172.32.0.0</code> is public address space.</p></blockquote>
+<h3>The mask decides who is a neighbour</h3>
+<ul><li>A <strong>mask</strong> (/8, /16, /24 or /32) says how many leading bits of the address are fixed. Those fixed bits are the network; the rest pick a host inside it.</li><li><code>/8</code> means 8 bits = (255.0.0.0) decimal = (11111111.00000000.00000000.00000000) binary.</li><li><code>/16</code> means 16 bits = (255.255.0.0) decimal = (11111111.11111111.00000000.00000000).</li><li><code>/24</code> fixes three octets (255.255.255.0). <code>/32</code> fixes all 4 octets, so the range holds exactly one IP.</li><li>A <strong>subnet</strong> is a range of IP addresses written as network address + mask, for example <code>192.168.1.0/24</code>.</li></ul>
+<p>Some ranges, octet by octet:</p>
+<ul><li>Each IP <code>10.x.x.x (/8)</code> has 1 fixed octet: every address starts with 10, from <code>10.0.0.0</code> till <code>10.255.255.255</code>.</li><li>Each IP <code>192.168.x.x (/16)</code> has 2 fixed octets: every address starts with 192.168, from <code>192.168.0.0</code> till <code>192.168.255.255</code>.</li></ul>
+<h3>How to calculate the network address</h3>
+<p>The host takes its address and the mask and combines them with a bitwise <strong>AND</strong> (not an addition):</p>
+<pre><code class="language-text">IP: 192.168.1.130
+Mask: 255.255.255.0   (/24)
+
+IP:    11000000.10101000.00000001.10000010
+Mask:  11111111.11111111.11111111.00000000
+-----------------------------------------
+AND:   11000000.10101000.00000001.00000000
+
+Result: 192.168.1.0   ← network address</code></pre>
+<p>AND works by logical necessity, not by convention: a mask bit of <code>1</code> keeps the IP bit, a <code>0</code> zeroes it out. So every host in the same subnet produces the same network address, and hosts in different subnets do not.</p>
+<p>That one rule is how a host decides where to send a packet:</p>
+<ul><li><strong>Destination in my network</strong> (same result after the AND): deliver it directly on the local link.</li><li><strong>Destination outside it:</strong> hand it to the default gateway, a router.</li></ul>
+<hr>
+<h2>Who answers on the wire</h2>
+<h3>Switch</h3>
+<pre><code class="language-mermaid">graph TD
+    SW[Switch]
+
+    SW --&gt; D1[&quot;NIC eth0&quot;]
+    SW --&gt; D2[&quot;NIC eth1&quot;]
+    SW --&gt; D3[&quot;NIC eth2&quot;]</code></pre>
+<p>Each device connects to a <code>switch</code> through a <code>port</code>, and can reach its neighbours on the same switch directly: they share the same subnet.</p>
+<p>Recall the layers: Physical Layer -&gt; Data Link Layer -&gt; Network Layer -&gt; Transport Layer, and so on. A switch works at the Data Link Layer, which deals in MAC addresses only: each frame carries a source MAC and a destination MAC.</p>
+<h3>ARP: from an IP to a MAC</h3>
+<p>How does a host learn the destination MAC? With <strong>ARP</strong>, the Address Resolution Protocol (<a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826</a>):</p>
+<ol><li>The host checks its ARP cache for the target IP. If it is there, it uses the stored MAC.</li><li>If not, it broadcasts an ARP request: &quot;who has this IP?&quot;. The switch floods a broadcast out of every port in the same Layer 2 domain.</li><li>The host that owns the IP replies with its MAC, and the asker caches the pair.</li><li>Nobody answers? On Linux the entry goes <code>INCOMPLETE</code>, then <code>FAILED</code>, and the sender reports <code>Destination Host Unreachable</code> from its own address (states listed in <a href="https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"><code>ip-neighbour(8)</code></a>).</li></ol>
+<h3>Router</h3>
+<pre><code class="language-mermaid">graph TD
+    R[Router]
+
+    R --&gt; SW1[Switch 1]
+    R --&gt; SW2[Switch 2]
+
+    SW1 --&gt; D1[&quot;NIC eth0&quot;]
+    SW1 --&gt; D2[&quot;NIC eth1&quot;]
+
+    SW2 --&gt; D3[&quot;NIC eth0&quot;]
+    SW2 --&gt; D4[&quot;NIC eth1&quot;]</code></pre>
+<p>To reach a device that is not on the same <code>switch</code>, a host sends to the <code>router</code>, which connects to the other switch. The host still uses ARP, but only to find the router&#x27;s MAC. <code>ip route get</code> shows this as <code>via &lt;gateway&gt;</code>.</p>
+<h3>VLAN</h3>
+<pre><code class="language-mermaid">graph TD
+    SW[Switch]
+
+    subgraph VLAN_A
+        A1[NIC eth0]
+        A2[NIC eth1]
+    end
+
+    subgraph VLAN_B
+        B1[NIC eth0]
+    end
+
+    SW --&gt; A1
+    SW --&gt; A2
+    SW --&gt; B1</code></pre>
+<p>A <strong>VLAN</strong> splits one physical switch into separate Layer 2 networks (tagged with IEEE 802.1Q), so devices in different VLANs can&#x27;t reach each other directly. A broadcast, including an ARP request, stays inside its own VLAN. Traffic between VLANs has to go through a router.</p>
+<hr>
+<h2>The mask that was right three years ago</h2>
+<p>Here is the cluster Tariq was actually on:</p>
+<pre><code class="language-mermaid">graph TD
+    R[&quot;Router 10.20.0.1 / 10.20.1.1&quot;]
+    subgraph VLAN_10_compute [&quot;VLAN 10: 10.20.0.0/24&quot;]
+        G116[&quot;gpu-116 .0.56/24&quot;]
+        G117[&quot;gpu-117 .0.57/16&quot;]
+        CTL[&quot;slurmctld .0.5&quot;]
+    end
+    subgraph VLAN_20_storage [&quot;VLAN 20: 10.20.1.0/24&quot;]
+        ST[&quot;stor01 .1.10&quot;]
+    end
+    R --- VLAN_10_compute
+    R --- VLAN_20_storage</code></pre>
+<p><em>Compute and storage are separate VLANs joined by a router. Only gpu-117 has the old /16 mask.</em></p>
+<p>The template he copied came from the days when the cluster was one flat <code>10.20.0.0/16</code> network. The storage VLAN was split off later. Run the AND both ways for <code>stor01</code>:</p>
+<table><thead><tr><th>Mask on gpu-117</th><th>Its network</th><th>Is <code>10.20.1.10</code> inside?</th><th>What the node does</th></tr></thead><tbody><tr><td><code>/16</code> (the copied config)</td><td><code>10.20.0.0/16</code>, up to <code>10.20.255.255</code></td><td>Yes</td><td>ARPs for <code>10.20.1.10</code> directly in VLAN 10</td></tr><tr><td><code>/24</code> (correct)</td><td><code>10.20.0.0/24</code>, up to <code>10.20.0.255</code></td><td>No</td><td>Sends to the gateway <code>10.20.0.1</code></td></tr></tbody></table>
+<p>With <code>/16</code> the node broadcast &quot;who has 10.20.1.10?&quot; into the compute VLAN. <code>stor01</code> lives in VLAN 20, so the broadcast never reached it, nobody answered, and ARP failed. The controller, the login node and <code>gpu-116</code> share VLAN 10 and the same <code>/24</code> network, so they worked, which is exactly why every check passed.</p>
+<p>The fix was one character in the prefix, then a fresh neighbour table:</p>
+<pre><code class="language-bash">ip addr del 10.20.0.57/16 dev eth0
+ip addr add 10.20.0.57/24 dev eth0
+ip route replace default via 10.20.0.1
+ip neigh flush dev eth0
+ip route get 10.20.1.10</code></pre>
+<pre><code class="language-text">10.20.1.10 via 10.20.0.1 dev eth0 src 10.20.0.57 uid 0
+    cache</code></pre>
+<p><code>via 10.20.0.1</code>: the node now asks the router, and the router knows the way to VLAN 20. The <code>ip</code> commands change the live address only; the same prefix has to go into the node&#x27;s persistent network config, or the next reboot brings <code>/16</code> back.</p>
+<blockquote><p>[!WARNING] Changing the address or prefix of the interface you are logged in through can cut your own session. Do it from the console (BMC or serial), not over ssh on that interface.</p></blockquote>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Template per subnet, not per cluster.</strong> A network config copied from another node carries its mask, gateway and VLAN with it. Generate it from the subnet the node lives in.</li><li><strong>Check reachability of what jobs need, not of the controller.</strong> A node that reaches <code>slurmctld</code> has only proved it can reach its own subnet. Test the storage server and the gateway from every new node before it takes work.</li><li><strong>Read `ip route get &lt;target&gt;` before blaming hardware.</strong> No <code>via</code> for an address in another VLAN means the mask is too wide.</li><li><strong>`Destination Host Unreachable` from your own address</strong> means ARP failed on the local link; it is not the remote host refusing you.</li><li><strong>It happens at the top, too.</strong> Meta&#x27;s published account of its 4 October 2021 outage describes a routine command that disconnected its whole backbone, after which its DNS servers withdrew their BGP route advertisements by design and became unreachable while still running (<a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">Meta engineering, 5 Oct 2021</a>). Different scale, same lesson: a host you have no route to does not exist.</li></ul>
+<p><strong>Next:</strong> the node can reach storage now; how do you keep it from being the next one to fail silently? <a href="../../../../fields/system-administration/node-health-check/">Node Health Check</a> runs exactly these checks before a node takes a job.</p>
+<p><strong>Just the steps:</strong> <a href="../../../../fields/system-administration/networking/quick-guide/">quick guide</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">IPv4 = 4 octets, 8 bits each, 0-255.
+Private: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 (RFC 1918).
+/N = first N bits fixed. /8 255.0.0.0, /16 255.255.0.0, /24 255.255.255.0, /32 one host.
+Network address = IP AND mask. Same result = same subnet = talk directly.
+Different result = send to the gateway (router).
+Switch: same L2 domain, MAC addresses, ARP finds the MAC.
+VLAN: separate L2 domains on one switch; broadcasts stay inside.
+&quot;From &lt;my own IP&gt; ... Destination Host Unreachable&quot; = ARP failed locally.
+ip route get &lt;ip&gt;: no &quot;via&quot; = on-link; &quot;via &lt;gw&gt;&quot; = through the router.</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918: Address Allocation for Private Internets</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826: An Ethernet Address Resolution Protocol</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632: Classless Inter-domain Routing (CIDR)</a></li><li><a href="https://man7.org/linux/man-pages/man8/ip-route.8.html"><code>ip-route(8)</code></a> and <a href="https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"><code>ip-neighbour(8)</code></a> man pages</li><li><a href="https://standards.ieee.org/ieee/802.1Q/10323/">IEEE 802.1Q: Bridges and Bridged Networks (VLAN tagging)</a></li><li><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">More details about the October 4 outage, Meta engineering (5 Oct 2021)</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/networking/network">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" role="img" aria-label="Free memory drawn as a level in a gauge with three lines painted on the wall: high, low and min. Above high, nothing happens and nobody waits. Below low, the background thread kswapd reclaims pages beside the programs, so nobody waits. Below min, the program that asked for memory has to reclaim pages itself before its allocation finishes: direct reclaim, a stall inside malloc. On the author's machine pgscan_kswapd was 5.39 million and pgscan_direct 122 thousand: about two scanned pages in a hundred were done by a program made to wait.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes lvl{0%{transform:translateY(20px)}25%,33%{transform:translateY(40px)}50%,66%{transform:translateY(175px)}85%,100%{transform:translateY(255px)}}.lvl{animation:lvl 15s ease-in-out infinite}@keyframes carry{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(70px);opacity:0}}.carry{animation:carry 1.6s linear infinite}@media (prefers-reduced-motion:reduce){.c0,.c1{animation:none;opacity:0}.c2{animation:none;opacity:1}.lvl{animation:none;transform:translateY(255px)}.carry{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Three lines on the wall</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Above the lines: nobody clears, nobody waits</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Below low: kswapd clears in the background</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Below min: your program clears, and stalls</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<defs><clipPath id="gauge"><rect x="40" y="100" width="80" height="320" rx="10"/></clipPath></defs>
+<g filter="url(#sh)"><rect x="40" y="100" width="80" height="320" rx="10" fill="var(--card)"/></g>
+<g clip-path="url(#gauge)"><rect class="lvl" x="40" y="100" width="80" height="320" fill="var(--ok)" opacity=".55"/></g>
+<rect x="40" y="100" width="80" height="320" rx="10" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+<text x="80.0" y="444" class="hint" text-anchor="middle">free memory</text>
+<line x1="30" y1="170" x2="132" y2="170" stroke="var(--ok)" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="138" y="175" class="mono" style="fill:var(--ok)">high</text>
+<line x1="30" y1="250" x2="132" y2="250" stroke="var(--thrd)" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="138" y="255" class="mono" style="fill:var(--thrd)">low</text>
+<line x1="30" y1="340" x2="132" y2="340" stroke="var(--walld)" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="138" y="345" class="mono" style="fill:var(--walld)">min</text>
+<g class="c0"><text x="232" y="150" class="big">Calm</text><text x="232" y="176" class="txt">nobody clears,</text><text x="232" y="198" class="txt">nobody waits</text><g transform="translate(248,262) scale(1.6) translate(-248,-262)"><circle cx="248" cy="255" r="5" fill="var(--anon)"/><path d="M240 268 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g><text x="276" y="268" class="hint">reading</text></g>
+<g class="c1"><text x="232" y="150" class="big" style="fill:var(--thrd)">kswapd</text><text x="232" y="176" class="txt">clears beside the programs</text><text x="232" y="198" class="txt" style="font-weight:700">nobody waits</text><g transform="translate(248,262) scale(1.6) translate(-248,-262)"><circle cx="248" cy="255" r="5" fill="var(--anon)"/><path d="M240 268 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g><text x="276" y="268" class="hint">still reading</text><g transform="translate(382,262) scale(1.6) translate(-382,-262)"><circle cx="382" cy="255" r="5" fill="var(--thrd)"/><path d="M374 268 a8 8 0 0 1 16 0 z" fill="var(--thrd)"/></g><text x="406" y="268" class="hint">kswapd</text><g class="carry"><rect x="365" y="280" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="368" y="283" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/></g></g>
+<g class="c2"><text x="232" y="150" class="big" style="fill:var(--walld)">Direct reclaim</text><text x="232" y="176" class="txt">the program clears a desk</text><text x="232" y="198" class="txt" style="font-weight:700">before it gets one</text><g transform="translate(248,262) scale(1.6) translate(-248,-262)"><circle cx="248" cy="255" r="5" fill="var(--walld)"/><path d="M240 268 a8 8 0 0 1 16 0 z" fill="var(--walld)"/></g><text x="276" y="268" class="hint">stalls inside malloc</text><g class="carry"><rect x="235" y="280" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="238" y="283" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/></g><text x="232" y="372" class="mono" style="font-size:15px">pgscan_direct ↑</text><text x="232" y="394" class="mono" style="font-size:15px">allocstall ↑</text></g>
+<rect x="16" y="458" width="448" height="122" rx="10" fill="var(--chip)"/>
+<text x="32" y="486" class="txt" style="font-weight:650">On the author's machine, /proc/vmstat:</text>
+<rect x="32" y="500" width="416" height="20" rx="5" fill="var(--thrd)" opacity=".8"/><rect x="440" y="500" width="8" height="20" rx="2" fill="var(--walld)"/>
+<text x="32" y="542" class="mono" style="font-size:15px">pgscan_kswapd  5.39 million</text>
+<text x="448" y="542" class="mono" text-anchor="end" style="font-size:15px;fill:var(--walld)">direct 122 k</text>
+<text x="32" y="566" class="hint">about 2 pages in 100 scanned by a program made to wait</text>
+</svg>

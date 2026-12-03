@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CMake Cheat Sheet: Parameters, Tips, Presets and findpackage Fixes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/cmake-cheat-sheet/">
+<meta name="description" content="CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual findpackage problems with their fixes.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="CMake Cheat Sheet: Parameters, Tips, Presets and findpackage Fixes">
+<meta property="og:description" content="CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual findpackage problems with their fixes.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/cmake-cheat-sheet/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/cmake-cheat-sheet/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/software-skills-and-tools/cmake-cheat-sheet"></script>
+<main>
+<h1>CMake Cheat Sheet: Parameters, Tips, Presets and findpackage Fixes</h1>
+<p><em>CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual findpackage problems with their fixes.</em></p>
+<blockquote><p>The lookup companion of <a href="../../../programming/software-skills-and-tools/build-process/">The Library That Was Right There</a>, which explains how CMake works and how to read its logs.</p></blockquote>
+<h2>Common parameters</h2>
+<p>Pass them at configure time: <code>cmake -S . -B build -D&lt;NAME&gt;=&lt;value&gt;</code>.</p>
+<p><strong>Installation and output directories</strong></p>
+<pre><code class="language-sh">-DCMAKE_INSTALL_PREFIX=/path/to/install/directory
+# Specifies the installation directory
+
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/path/to/bin
+# Specifies the directory where runtime files (executables) will be placed.
+
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/path/to/lib
+# Specifies the directory where library files will be placed.
+
+-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY=/path/to/lib
+# Specifies the directory where archive files (static libraries) will be placed.</code></pre>
+<p><strong>Compilers and flags</strong></p>
+<pre><code class="language-sh">-DCMAKE_BUILD_TYPE=Release
+# Specifies the build type (e.g, Debug, Release, RelWithDebInfo, MinSizeRel).
+
+-DCMAKE_C_COMPILER=gcc
+-DCMAKE_CXX_COMPILER=g++
+-DCMAKE_Fortran_COMPILER=gfortran
+# Specifies the C, C++, Fortran compilers.
+
+-DCMAKE_C_FLAGS=&quot;-Wall -O2&quot;
+-DCMAKE_CXX_FLAGS=&quot;-Wall -O2&quot;
+-DCMAKE_Fortran_FLAGS=&quot;-Wall -O2&quot;
+# Specifies the Additional compiler flags for C, C++, Fortran files.</code></pre>
+<blockquote><p>[!NOTE] Earlier notes wrote these flags as <code>-02</code> (zero two). GCC rejects that: <code>gcc: error: unrecognized command-line option &#x27;-02&#x27;</code>. The optimisation flag is the letter O: <code>-O2</code>.</p></blockquote>
+<p><strong>Dependencies</strong></p>
+<pre><code class="language-sh">-DCMAKE_PREFIX_PATH=/path/to/dependencies
+# Lists of directories specifying where to search for dependencies.
+
+-DCMAKE_FIND_ROOT_PATH=/path/to/root
+# Specifies one or more directories to be prepended to all other search directories.
+
+-DCMAKE_TOOLCHAIN_FILE=/path/to/toolchain.cmake
+# Specifies the path to a toolchain file to use for cross-compilation.</code></pre>
+<p><strong>Other useful switches</strong></p>
+<pre><code class="language-sh">-DBUILD_SHARED_LIBS=ON
+# Controls whether shared libraries are build [ON, OFF].
+
+-DCMAKE_INSTALL_MESSAGE=ALWAYS
+# Specifies the install message level [ALWAYS, LAZY, NEVER]
+
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+# Generates a compile_commands.json file. [ON, OFF]</code></pre>
+<h2>Command-line tips</h2>
+<table><thead><tr><th>Tip</th><th>Why</th><th>Command</th></tr></thead><tbody><tr><td>Out-of-source builds</td><td>Keep the source directory clean</td><td><code>cmake -S . -B build</code></td></tr><tr><td>Parallel builds</td><td>Use every CPU core</td><td><code>cmake --build build --parallel $(nproc)</code></td></tr><tr><td>Reconfigure fresh</td><td>Fresh cache values (CMake 3.24+)</td><td><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release --fresh</code></td></tr><tr><td>Ninja</td><td>A small build system focused on speed</td><td><code>cmake -S . -B build -G Ninja</code> then <code>cmake --build build</code></td></tr><tr><td>Build and install in one step</td><td>The <code>install</code> target</td><td><code>cmake --build build --target install</code></td></tr><tr><td>Environment variables</td><td>Pick compilers without <code>-D</code></td><td><code>CXX=g++ CC=gcc cmake -S . -B build</code></td></tr><tr><td>Clear the cache only</td><td>Keep the build folder, drop cached answers</td><td><code>rm build/CMakeCache.txt</code> then <code>cmake -S . -B build</code></td></tr><tr><td>Custom targets</td><td>Run one target by name</td><td><code>cmake --build build --target my_custom_target</code></td></tr><tr><td>Install one component</td><td>Projects with several install components</td><td><code>cmake --install build --component MyComponent</code></td></tr><tr><td>Test and package</td><td>CTest and CPack</td><td><code>cmake --build build --target test</code> and <code>cmake --build build --target package</code></td></tr><tr><td>See the real commands</td><td>Every compiler and link line</td><td><code>cmake --build build -v</code></td></tr><tr><td>See where find_package looked</td><td>The search log</td><td><code>cmake -S . -B build --debug-find-pkg=&lt;Name&gt;</code></td></tr></tbody></table>
+<h2>Presets</h2>
+<p>Define build configurations once in <code>CMakePresets.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 3,
+  &quot;cmakeMinimumRequired&quot;: {
+    &quot;major&quot;: 3,
+    &quot;minor&quot;: 19,
+    &quot;patch&quot;: 0
+  },
+  &quot;configurePresets&quot;: [
+    {
+      &quot;name&quot;: &quot;default&quot;,
+      &quot;hidden&quot;: true,
+      &quot;generator&quot;: &quot;Ninja&quot;,
+      &quot;binaryDir&quot;: &quot;${sourceDir}/build&quot;,
+      &quot;cacheVariables&quot;: {
+        &quot;CMAKE_EXPORT_COMPILE_COMMANDS&quot;: &quot;YES&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;release&quot;,
+      &quot;inherits&quot;: &quot;default&quot;,
+      &quot;description&quot;: &quot;Release build&quot;,
+      &quot;cacheVariables&quot;: {
+        &quot;CMAKE_BUILD_TYPE&quot;: &quot;Release&quot;
+      }
+    }
+  ]
+}</code></pre>
+<p>Then:</p>
+<pre><code class="language-sh">cmake --preset release</code></pre>
+<h2>find_package problems and fixes</h2>
+<p>Prefer the package config file a library installs (<code>&lt;Package&gt;Config.cmake</code> or <code>&lt;package&gt;-config.cmake</code>) over writing your own find module. When <code>find_package</code> fails:</p>
+<table><thead><tr><th>#</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>1</td><td><strong>Package not found</strong>: CMake cannot locate it</td><td>Make sure it is installed, then point CMake at it: <code>cmake -DCMAKE_PREFIX_PATH=/path/to/package ..</code> (or <code>CMAKE_MODULE_PATH</code> for a find module)</td></tr><tr><td>2</td><td><strong>Version mismatch</strong>: the requested version isn&#x27;t found</td><td>Check the installed version and request that: <code>find_package(PackageName 1.2 REQUIRED)</code></td></tr><tr><td>3</td><td><strong>Wrong or outdated `Find&lt;Package&gt;.cmake`</strong></td><td>Use the library&#x27;s own config file, or ship your own module: <code>set(CMAKE_MODULE_PATH &quot;${CMAKE_CURRENT_SOURCE_DIR}/cmake&quot;)</code> then <code>find_package(PackageName REQUIRED)</code></td></tr><tr><td>4</td><td><strong>Missing dependencies</strong> of the package</td><td>Install them and list their prefixes: <code>cmake -DCMAKE_PREFIX_PATH=&quot;/path/to/dependency1;/path/to/dependency2&quot; ..</code></td></tr><tr><td>5</td><td><strong>Config file in an unexpected place</strong></td><td><code>cmake -DCMAKE_PREFIX_PATH=&quot;/path/to/package&quot; ..</code></td></tr><tr><td>6</td><td><strong>Case sensitivity</strong> on Linux file systems</td><td>Match the name exactly as the package spells it: <code>find_package(PackageName REQUIRED)</code></td></tr><tr><td>7</td><td><strong>Options misused</strong> (<code>REQUIRED</code>, <code>QUIET</code>, <code>COMPONENTS</code>)</td><td><code>find_package(PackageName REQUIRED COMPONENTS component1 component2)</code></td></tr><tr><td>8</td><td><strong>Custom install locations</strong></td><td>Use the environment: <code>export CMAKE_PREFIX_PATH=/custom/path/to/package</code> then <code>cmake ..</code></td></tr></tbody></table>
+<p>What the two most common ones look like, from a real run (CMake 4.2.3):</p>
+<pre><code class="language-text">Could not find a package configuration file provided by &quot;Foo&quot; (requested
+version 1.2) with any of the following names:
+    FooConfig.cmake
+    foo-config.cmake</code></pre>
+<pre><code class="language-text">Could not find a configuration file for package &quot;Foo&quot; that is compatible
+with requested version &quot;1.3&quot;.
+  The following configuration files were considered but not accepted:
+    /opt/foo-1.2/lib/cmake/Foo/FooConfig.cmake, version: 1.2</code></pre>
+<p>The first means &quot;not on my search list&quot; (fix 1, 5 or 8); the second means &quot;found, wrong version&quot; (fix 2).</p>
+<p><strong>Why it works:</strong> <a href="../../../programming/software-skills-and-tools/build-process/">The Library That Was Right There</a>.</p>
+<p><a href="../../../#/programming/software-skills-and-tools/cmake-cheat-sheet">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

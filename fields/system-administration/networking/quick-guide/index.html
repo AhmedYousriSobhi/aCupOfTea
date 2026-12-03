@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Check a Node&#x27;s Address, Mask and Route</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/">
+<meta name="description" content="Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Check a Node&#x27;s Address, Mask and Route">
+<meta property="og:description" content="Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/networking/quick-guide"></script>
+<main>
+<h1>Check a Node&#x27;s Address, Mask and Route</h1>
+<p><em>Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>. Use it when a node reaches some hosts but not others. You will end with the right prefix on the node and traffic to other subnets going through the gateway.</p></blockquote>
+<h2>Before you start</h2>
+<ul><li>Console access to the node (BMC or serial), not only ssh over the interface you will change.</li><li>The node&#x27;s subnet, prefix and gateway from your network plan (for example <code>10.20.0.0/24</code>, gateway <code>10.20.0.1</code>).</li><li>One target in the subnet that fails (for example the storage server <code>10.20.1.10</code>).</li></ul>
+<h2>Steps</h2>
+<ol><li>Ping the failing target.</li></ol>
+<pre><code class="language-bash">   ping -c 2 10.20.1.10</code></pre>
+<p><strong>Expect:</strong> replies. <strong>If not:</strong> a reply <code>From &lt;the node&#x27;s own IP&gt; ... Destination Host Unreachable</code> means ARP failed on the local link; go to step 2.</p>
+<ol><li>Ask the kernel which way it would send the packet.</li></ol>
+<pre><code class="language-bash">   ip route get 10.20.1.10</code></pre>
+<p><strong>Expect:</strong> <code>via &lt;gateway&gt;</code> for an address in another subnet. <strong>If not:</strong> no <code>via</code> means the node thinks the target is on-link: the mask is too wide. Go to step 3.</p>
+<ol><li>Compare the node&#x27;s network address with the target&#x27;s: IP AND mask.</li></ol>
+<p><strong>Expect:</strong> different results for addresses in different subnets (<code>10.20.0.0</code> and <code>10.20.1.0</code> with <code>/24</code>). <strong>If not:</strong> with <code>/16</code>, <code>10.20.0.57</code> and <code>10.20.1.10</code> both give <code>10.20.0.0</code>, so the node ARPs inside its own VLAN and nobody answers.</p>
+<ol><li>Set the correct prefix and gateway, and clear the neighbour table.</li></ol>
+<pre><code class="language-bash">   ip addr del 10.20.0.57/16 dev eth0
+   ip addr add 10.20.0.57/24 dev eth0
+   ip route replace default via 10.20.0.1
+   ip neigh flush dev eth0</code></pre>
+<p><strong>Expect:</strong> no errors. <strong>If not:</strong> check the interface name and the address you are deleting with <code>ip addr</code>.</p>
+<ol><li>Check the route again.</li></ol>
+<pre><code class="language-bash">   ip route get 10.20.1.10</code></pre>
+<p><strong>Expect:</strong> <code>10.20.1.10 via 10.20.0.1 dev eth0 src 10.20.0.57</code>. <strong>If not:</strong> the gateway is wrong or the router has no route to the target subnet.</p>
+<ol><li>Put the same prefix into the node&#x27;s persistent network config.</li></ol>
+<p><strong>Expect:</strong> after a reboot, step 5 still shows <code>via 10.20.0.1</code>. <strong>If not:</strong> the old <code>/16</code> came back from the saved config.</p>
+<h2>Tips and tricks</h2>
+<ul><li><code>Destination Host Unreachable</code> from your own address is local ARP failure, not the remote host refusing you.</li><li>A node that reaches <code>slurmctld</code> has only proved it can reach its own subnet.</li><li>Generate network config per subnet; a copied config brings its mask, gateway and VLAN with it.</li><li>The private ranges are <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>.</li></ul>
+<h2>Warnings</h2>
+<blockquote><p>[!WARNING] Changing the address or prefix of the interface you are logged in through can cut your own session. Use the console.</p></blockquote>
+<ul><li><code>ip addr</code> and <code>ip route</code> changes are live only; they are lost at reboot unless saved in the node&#x27;s config.</li></ul>
+<h2>If it fails</h2>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>Destination Host Unreachable</code> from the node&#x27;s own IP</td><td>ARP got no answer on the local link</td><td>Check the mask (step 2-3)</td></tr><tr><td><code>ip route get</code> shows no <code>via</code> for another subnet</td><td>Mask too wide</td><td>Set the correct prefix (step 4)</td></tr><tr><td>Neighbours work, other subnets fail</td><td>Target is in another VLAN; broadcasts stay inside a VLAN</td><td>Route through the gateway</td></tr><tr><td>Fixed, then broken after reboot</td><td>Old prefix in the persistent config</td><td>Step 6</td></tr></tbody></table>
+<h2>Roll back</h2>
+<p>Re-add the previous address and prefix from the console (<code>ip addr add &lt;old address&gt;/&lt;old prefix&gt; dev eth0</code>). <strong>Don&#x27;t:</strong> change the prefix over ssh on the same interface.</p>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>. Next: <a href="../../../../fields/system-administration/node-health-check/">Node Health Check</a>.</p>
+<p><a href="../../../../#/fields/system-administration/networking/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

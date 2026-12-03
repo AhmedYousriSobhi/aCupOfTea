@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560" role="img" aria-label="Four memory bugs as a hotel guest. A segfault is walking into a room that does not exist: SIGSEGV, Segmentation fault (core dumped), exit 139, the loud one. A leak is never checking out of rooms: exit 0, memory only goes up, and in a daemon it ends in an OOM kill. A buffer overflow is pushing furniture into the neighbour's room: the program printed Buffer[5]: 15 and exited 0. A use after free is using the key after checking out: it printed -274608844 and exited 0. One crash, three quiet exits, run with GCC 15.2 on Ubuntu 26.04.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes s0{0%,0%{opacity:0}0%,24%{opacity:1}25%,100%{opacity:0}}.s0{animation:s0 16s infinite}@keyframes grow{0%,25%{opacity:0}30%{opacity:1}49%{opacity:1}50%,100%{opacity:0}}.grow{animation:grow 16s infinite}@keyframes push{0%,50%{transform:translateX(0);opacity:0}54%{opacity:1}66%,74%{transform:translateX(70px);opacity:1}75%,100%{opacity:0}}.push{animation:push 16s ease-in-out infinite}@keyframes s3{0%,74%{opacity:0}75%,100%{opacity:1}}.s3{animation:s3 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.s0,.grow,.push{animation:none;opacity:0}.c3,.s3{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Four ways to break the trust</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Segfault: a room that does not exist</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Leak: never checking out</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Overflow: into the neighbour's room</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. Use after free: the key after checkout</text>
+<circle cx="390" cy="32" r="6" fill="var(--edge)"/><circle cx="390" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c2"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<g filter="url(#sh)"><rect x="24" y="110" width="82" height="110" rx="8" fill="var(--card)"/></g><rect x="44" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".35"/><text x="65.0" y="242" class="hint" text-anchor="middle" style="font-style:normal">yours</text>
+<g filter="url(#sh)"><rect x="112" y="110" width="82" height="110" rx="8" fill="var(--card)"/></g><rect x="132" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".35"/><text x="153.0" y="242" class="hint" text-anchor="middle" style="font-style:normal">yours</text>
+<g filter="url(#sh)"><rect x="200" y="110" width="82" height="110" rx="8" fill="var(--card)"/></g><rect x="220" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".35"/><text x="241.0" y="242" class="hint" text-anchor="middle" style="font-style:normal">yours</text>
+<g filter="url(#sh)"><rect x="288" y="110" width="82" height="110" rx="8" fill="var(--card)"/></g><rect x="308" y="130" width="42" height="76" rx="4" fill="var(--cache)" opacity=".35"/><text x="329.0" y="242" class="hint" text-anchor="middle" style="font-style:normal">neighbour</text>
+<g class="s0"><rect x="376" y="110" width="82" height="110" rx="8" fill="none" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="417.0" y="242" class="hint" text-anchor="middle" style="font-style:normal;fill:var(--walld)">no such room</text><g transform="translate(417.0,180) scale(1.6) translate(-417.0,-180)"><circle cx="417.0" cy="173" r="5" fill="var(--walld)"/><path d="M409.0 186 a8 8 0 0 1 16 0 z" fill="var(--walld)"/></g></g>
+<g class="grow"><rect x="44" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".85"/><text x="65.0" y="174" class="mono" text-anchor="middle" style="font-size:12px;fill:#fff">kept</text><rect x="132" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".85"/><text x="153.0" y="174" class="mono" text-anchor="middle" style="font-size:12px;fill:#fff">kept</text><rect x="220" y="130" width="42" height="76" rx="4" fill="var(--anon)" opacity=".85"/><text x="241.0" y="174" class="mono" text-anchor="middle" style="font-size:12px;fill:#fff">kept</text></g>
+<g class="push"><rect x="230" y="160" width="30" height="30" rx="4" fill="#9c7146"/></g>
+<g class="s3"><g transform="translate(153.0,180) scale(1.6) translate(-153.0,-180)"><circle cx="153.0" cy="173" r="5" fill="var(--cache)"/><path d="M145.0 186 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g><g transform="translate(169.0,104)"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--walld)" stroke-width="3"/><path d="M13 7 H28 M23 7 v6" stroke="var(--walld)" stroke-width="3"/></g></g>
+<g class="c0"><rect x="16" y="268" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="302" class="mono" style="font-size:15px;fill:var(--walld)">Segmentation fault (core dumped)</text><text x="32" y="332" class="hint">SIGSEGV, exit 139: the loud one</text></g>
+<g class="c1"><rect x="16" y="268" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="302" class="mono" style="font-size:15px;fill:var(--thrd)">exit 0</text><text x="32" y="332" class="hint">memory only goes up; in a daemon it ends in an OOM kill</text></g>
+<g class="c2"><rect x="16" y="268" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="302" class="mono" style="font-size:15px;fill:var(--thrd)">Buffer[5]: 15  · exit 0</text><text x="32" y="332" class="hint">wrote 4 bytes past the array; undefined behaviour</text></g>
+<g class="c3"><rect x="16" y="268" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="302" class="mono" style="font-size:15px;fill:var(--thrd)">-274608844  · exit 0</text><text x="32" y="332" class="hint">read bytes that were no longer its own</text></g>
+<text x="24" y="398" class="txt" style="font-weight:650">What the plain build printed, run for this page:</text>
+<text x="24" y="426" class="txt">one crash, three quiet exits with status 0.</text>
+<text x="24" y="462" class="txt">malloc = check in · free = check out</text>
+<text x="24" y="488" class="txt">stay inside the rooms you were given</text>
+<text x="24" y="526" class="hint">GCC 15.2, Ubuntu 26.04</text>
+</svg>

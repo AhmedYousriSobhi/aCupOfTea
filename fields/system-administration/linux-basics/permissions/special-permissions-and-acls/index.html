@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">
+<meta name="description" content="SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs">
+<meta property="og:description" content="SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/special-permissions-and-acls/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/permissions/special-permissions-and-acls"></script>
+<main>
+<h1>A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs</h1>
+<p><em>SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server.</em></p>
+<blockquote><p><strong>Part 2 of the permissions series.</strong> <a href="../../../../../fields/system-administration/linux-basics/permissions/file-permissions/">Part 1</a> fixed one checkpoint by hand. This page fixes the folder, so the next thousand files are born right, and covers the three special bits every admin meets: SUID, SGID and the sticky bit.</p>
+<p>Rafael and the cluster are invented, a composite of a common request. Commands and outputs were run on Ubuntu 26.04 (Linux 7.0), first as an ordinary user and then, for everything that needs root or a second account, in a throwaway VM with three users (results at the end). The PwnKit story is public and cited.</p></blockquote>
+<hr>
+<h2>&quot;Just make the folder work&quot;</h2>
+<p>The ticket after part 1&#x27;s lost weekend was short: <em>make /proj/vision work for the whole team, permanently.</em> Rafael, the cluster admin, had three requirements on a sticky note:</p>
+<ol><li>Every new file in the folder belongs to group <code>vision</code>.</li><li>Every new file is writable by the group, whatever umask its creator has.</li><li>Nobody outside <code>vision</code> can read anything.</li></ol>
+<p>He knew one special bit that does the first, set it, and tested with a scratch file. Here is what he got, with a team group and the common umask <code>022</code>:</p>
+<pre><code class="language-text">$ ls -ld /proj/vision
+drwxrwsr-x  root vision  /proj/vision
+$ touch /proj/vision/a.pt &amp;&amp; ls -l /proj/vision/a.pt
+-rw-r--r--  rafael vision  a.pt</code></pre>
+<p>Group: right. Mode: still <code>rw-r--r--</code>. Requirement one met, requirement two not at all. The <code>s</code> in that folder&#x27;s mode is half the answer; the other half isn&#x27;t a mode bit at all.</p>
+<hr>
+<h2>The three special bits</h2>
+<p>Besides read, write and execute, every file has three more bits. They live in the fourth (leftmost) octal digit: SUID 4, SGID 2, sticky 1. <code>ls -l</code> shows them by replacing an <code>x</code>.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/special-bits.svg" alt="The three special bits. SUID on a program shows as s in the owner&#x27;s execute place, as on /usr/bin/passwd, mode 4755: whoever runs it runs with the owner&#x27;s identity. SGID on a directory shows as s in the group&#x27;s execute place: new files inherit the directory&#x27;s group. The sticky bit shows as t in the others&#x27; execute place, as on /tmp, mode 1777: anyone may create files, but only the file&#x27;s owner may delete them." loading="lazy"></p>
+<p><em>SUID: run as the program&#x27;s owner. SGID: run as its group, or, on a folder, inherit its group. Sticky: only the owner may delete in a shared folder.</em></p>
+<h3>SUID: run as the program&#x27;s owner</h3>
+<p>The set-user-ID bit lets a user who runs the file temporarily gain the privileges of its owner for the duration of the program. The classic case is <code>passwd</code>, which lets users change their own password in files only root may write:</p>
+<pre><code class="language-text">$ ls -l /usr/bin/passwd
+-rwsr-xr-x 1 root root 93640 Feb  2  2026 /usr/bin/passwd</code></pre>
+<p>The <code>s</code> where the owner&#x27;s <code>x</code> would be is SUID; the mode is <code>4755</code>. To see it on your own program:</p>
+<pre><code class="language-c">/* myprogram.c: print the effective user ID */
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int main() {
+    uid_t uid = geteuid();
+    printf(&quot;Effective User ID: %d\n&quot;, uid);
+    return 0;
+}</code></pre>
+<pre><code class="language-bash"># Compile the program
+gcc myprogram.c -o myprogram
+
+# Set the SUID bit on the executable
+# + sign indicates that you are adding a permission.
+chmod +s myprogram
+
+# Check the permissions
+ls -l myprogram</code></pre>
+<p>When any other user runs <code>myprogram</code>, it runs with the effective user ID of the program&#x27;s owner, not of the user who runs it. Two things the bare <code>chmod +s</code> hides:</p>
+<ul><li><strong>With no `u`, `g` or `o`, `+s` sets both SUID and SGID.</strong> Tested: a <code>755</code> file became <code>6755 -rwsr-sr-x</code>. Use <code>u+s</code> when you mean SUID only.</li><li><strong>Linux ignores SUID on scripts</strong> (<a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>), and on any filesystem mounted <code>nosuid</code> (<a href="https://man7.org/linux/man-pages/man8/mount.8.html">mount(8)</a>). Many clusters mount home and project filesystems <code>nosuid</code> on purpose.</li></ul>
+<p>In the test VM, with the program owned by root and run by <code>bob</code> (UID 1003), it printed <code>Effective User ID: 1003</code> without the bit and <code>Effective User ID: 0</code> with it. The same file copied to a <code>nosuid</code> mount printed <code>1003</code> again, and a SUID shell script printed <code>1003</code>: both ignored, as documented.</p>
+<h3>Why every SUID-root file is a liability</h3>
+<p>A SUID-root program is root code that any user can start with any input. One bug in it is a root exploit for everyone. That is not hypothetical: in January 2022 Qualys published <strong>PwnKit</strong> (CVE-2021-4034), a memory-corruption bug in polkit&#x27;s <code>pkexec</code>, a SUID-root program installed by default on every major Linux distribution, present in every version since May 2009. Their stopgap until patches landed was to remove the bit: <code>chmod 0755 /usr/bin/pkexec</code> (<a href="https://blog.qualys.com/vulnerabilities-threat-research/2022/01/25/pwnkit-local-privilege-escalation-vulnerability-discovered-in-polkits-pkexec-cve-2021-4034">Qualys</a>). On this Ubuntu 26.04 machine <code>pkexec</code> is still <code>4755 root</code>: the fix was a patch, and the bit stayed.</p>
+<p>Know your list, so a new entry stands out:</p>
+<pre><code class="language-bash">find /usr/bin -xdev -perm -4000 -type f      # 13 SUID files on this machine</code></pre>
+<h3>SGID: the group&#x27;s version</h3>
+<p>On a <strong>file</strong>, set-group-ID does for the group what SUID does for the owner: the program runs with the file&#x27;s group. On a <strong>directory</strong> it does something more useful: files created inside inherit the directory&#x27;s group instead of the creator&#x27;s primary group, and new subdirectories inherit the SGID bit too, so the rule follows the tree.</p>
+<pre><code class="language-bash"># Create a directory
+mkdir sgid_example
+
+# Set the SGID bit on the directory
+chmod g+s sgid_example
+
+# Check the permissions of the directory
+ls -ld sgid_example
+
+# Create a file within the directory
+touch sgid_example/myfile
+
+# Check the group ownership of the created file
+ls -l sgid_example/myfile</code></pre>
+<p>Tested with a team group: the folder showed <code>drwxrwsr-x</code>, a new subfolder <code>drwxr-sr-x</code> with the <code>s</code> inherited, and a new file took the folder&#x27;s group. This is how collaborative project folders keep shared files in one group.</p>
+<h3>Sticky: the shared hallway rule</h3>
+<p>On a directory, the sticky bit (the <strong>restricted deletion flag</strong> in <a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod(1)</a>) means: anyone with write on the folder may create files, but only a file&#x27;s owner, the folder&#x27;s owner or root may delete or rename it. Without it, write on a shared folder would let any user delete anyone&#x27;s files (that is a hallway job, remember).</p>
+<pre><code class="language-text">$ stat -c &#x27;%a %A %n&#x27; /tmp
+1777 drwxrwxrwt /tmp</code></pre>
+<p>The <code>t</code> in the last place is sticky; <code>1777</code> is &quot;everyone may write, nobody may delete someone else&#x27;s file&quot;. In the test VM, <code>bob</code> tried to delete <code>alice</code>&#x27;s file (mode <code>666</code>, so the file itself was wide open):</p>
+<pre><code class="language-text">rm: cannot remove &#x27;/tmp/alice.txt&#x27;: Operation not permitted</code></pre>
+<p>The same <code>rm</code> in a <code>777</code> folder without the sticky bit deleted it.</p>
+<p>Newer kernels harden these folders further. Since Linux 4.19, <code>fs.protected_regular</code> stops a program from opening (with <code>O_CREAT</code>) a file it doesn&#x27;t own in a world-writable sticky folder, a classic <code>/tmp</code> attack; at <code>2</code> it also covers group-writable sticky folders (<a href="https://docs.kernel.org/admin-guide/sysctl/fs.html">kernel docs</a>). On this machine: <code>protected_regular=2</code>, <code>protected_symlinks=1</code>, <code>protected_hardlinks=1</code>, <code>protected_fifos=1</code>. It stops root too: in the test VM, root&#x27;s <code>echo root &gt; /tmp/alice.txt</code> failed with <code>Permission denied</code>, and worked once <code>fs.protected_regular</code> was set to <code>0</code>.</p>
+<hr>
+<h2>The other half: a default ACL</h2>
+<p>Back to Rafael&#x27;s folder. SGID fixed the group. The mode came from each creator&#x27;s umask, and you cannot make a whole team change their umask and keep it changed.</p>
+<p>POSIX <strong>ACLs</strong> (access control lists) add entries beyond owner, group and others, and a directory can carry a <strong>default ACL</strong> that every new file and subfolder inherits. Here is the key fact (<a href="https://man7.org/linux/man-pages/man5/acl.5.html">acl(5)</a>): when the parent folder has a default ACL, <strong>the umask is not used</strong> for the new file. The default ACL decides.</p>
+<p>Tested, folder with SGID and a default ACL, creator&#x27;s umask <code>022</code>:</p>
+<pre><code class="language-bash">chgrp vision /proj/vision
+chmod 2770   /proj/vision
+setfacl -m d:u::rwx,d:g::rwx,d:g:vision:rwx,d:m::rwx,d:o::--- /proj/vision</code></pre>
+<pre><code class="language-text">drwxrws---+  vision  /proj/vision
+drwxrws---+  vision  /proj/vision/sub
+-rw-rw----+  vision  /proj/vision/b.pt</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/shared-folder-fix.svg" alt="Before and after for a shared project folder. With SGID only, a new file joins the team group but is born rw-r--r-- from its creator&#x27;s umask, so teammates cannot write it. With SGID and a default ACL, the same file is born rw-rw---- in the team group, whatever the creator&#x27;s umask, and new subfolders inherit both rules." loading="lazy"></p>
+<p><em>SGID decides the group. The default ACL decides the bits, and overrides the umask.</em></p>
+<p>The <code>+</code> at the end of the mode means &quot;this has an ACL; <code>ls</code> can&#x27;t show it all&quot;. Read it with <code>getfacl</code>:</p>
+<pre><code class="language-text">$ getfacl -p /proj/vision/b.pt
+group::rwx          #effective:rw-
+group:vision:rwx    #effective:rw-
+mask::rw-
+other::---</code></pre>
+<p>Two things trip people here:</p>
+<ul><li><strong>The mask caps the ACL.</strong> The <code>mask::</code> entry is the most any group or named entry may effectively get; <code>#effective</code> shows the result. A file asks for <code>0666</code>, so the mask became <code>rw-</code> and nobody gets <code>x</code> on a data file. Good.</li><li><strong>`chmod g-...` on a file with an ACL changes the mask, not the group entry.</strong> Tested: after <code>chmod g-w</code>, <code>getfacl</code> showed <code>group:adm:rw-  #effective:r--</code> and <code>mask::r--</code>. The group line still says <code>rw-</code>; the mask quietly took it away.</li></ul>
+<p>With real teammates in the test VM (<code>alice</code> and <code>bob</code> in <code>vision</code>, <code>carol</code> outside), <code>alice</code> saved a checkpoint with umask <code>022</code> into two folders, then <code>bob</code> tried to overwrite it:</p>
+<table><thead><tr><th>Folder</th><th>New file</th><th><code>bob</code> overwrites</th><th><code>carol</code> reads</th></tr></thead><tbody><tr><td>SGID only (<code>2770</code>)</td><td><code>-rw-r--r-- alice vision</code></td><td><code>Permission denied</code></td><td><code>Permission denied</code></td></tr><tr><td>SGID + default ACL</td><td><code>-rw-rw----+ alice vision</code></td><td>Works</td><td><code>Permission denied</code></td></tr></tbody></table>
+<p>And the mask trap, live: after <code>alice</code> ran <code>chmod g-w</code> on the ACL file, <code>bob</code>&#x27;s next write was refused, though <code>getfacl</code> still listed <code>group:vision:rwx</code>.</p>
+<p>Check the filesystem first. <code>setfacl</code> writes POSIX ACLs; an NFSv4 mount uses its own ACL model and tools (<code>nfs4_setfacl</code>), and some cluster filesystems need ACLs enabled at mount time. Test on the real mount, not your laptop.</p>
+<hr>
+<h2>When root is nobody</h2>
+<p>One more surprise waits on clusters. Rafael tried to fix a user&#x27;s file in their NFS home, as root, from a login node:</p>
+<pre><code class="language-text"># chmod 640 /home/sami/notes.txt
+chmod: changing permissions of &#x27;/home/sami/notes.txt&#x27;: Operation not permitted</code></pre>
+<p>Root, refused. NFS servers <strong>squash</strong> root by default: requests from UID 0 on a client are mapped to the anonymous user (usually <code>nobody</code>) unless the export says <code>no_root_squash</code> (<a href="https://man7.org/linux/man-pages/man5/exports.5.html">exports(5)</a>, <code>root_squash</code> is the default).</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/nfs-root-squash.svg" alt="NFS root squash. On the client, root runs chmod on a file in an NFS-mounted home. The request travels to the NFS server, which maps user ID 0 to the anonymous user nobody, so the server treats the request as coming from nobody and refuses it. Ordinary users keep their own user IDs across the mount." loading="lazy"></p>
+<p><em>Root on the client is a stranger on the server. Fix ownership on the server itself, or as the owning user.</em></p>
+<p>It is a feature: a compromised client should not own every home directory on the cluster. Do ownership fixes on the server, or as the user.</p>
+<p>Tested with a loopback NFSv4.2 export in the VM (<code>nfs-kernel-server</code> 2.8.5), a <code>600</code> file owned by <code>bob</code>:</p>
+<ul><li><code>exportfs -v</code> listed <code>root_squash</code> though the export line didn&#x27;t ask for it.</li><li>Root&#x27;s <code>chmod 640</code> gave exactly the message above; root&#x27;s <code>cat</code> gave <code>Permission denied</code>.</li><li><code>bob</code> did both through the same mount without trouble.</li><li>A file root created in a <code>1777</code> folder of the export landed on the server owned by <code>65534:65534</code>, the anonymous user (<code>touch</code> still reported <code>Permission denied</code>).</li><li>With <code>no_root_squash</code> on the export, root&#x27;s <code>chmod</code> worked.</li></ul>
+<hr>
+<h2>The folder, finished</h2>
+<p>Rafael&#x27;s three requirements, as the commands that met them:</p>
+<pre><code class="language-bash">chgrp vision /proj/vision                                       # 1. the team&#x27;s group
+chmod 2770   /proj/vision                                       # SGID: new files inherit it; no access for others
+setfacl -m d:u::rwx,d:g::rwx,d:g:vision:rwx,d:m::rwx,d:o::--- /proj/vision   # 2. born group-writable
+getfacl -p /proj/vision                                         # 3. check before anyone relies on it</code></pre>
+<p>For files that already exist, the default ACL changes nothing; fix them once (<code>chgrp -R vision</code>, <code>chmod -R g+rwX</code>, where <code>X</code> adds execute only to folders and to files that already have it), then let the folder do the work. To undo the setup, <code>setfacl -b /proj/vision</code> removes the ACL and <code>chmod g-s /proj/vision</code> removes SGID.</p>
+<hr>
+<h2>What a throwaway VM showed</h2>
+<p>The cases above that need root or a second account were run in a throwaway VM, destroyed afterwards: Vagrant with libvirt, box <code>cloud-image/ubuntu-26.04</code>.</p>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>System</td><td>Ubuntu 26.04.1 LTS, Linux 7.0.0-34</td></tr><tr><td>Packages</td><td><code>acl</code> 2.3.2, <code>nfs-kernel-server</code> 2.8.5 (NFSv4.2 over loopback)</td></tr><tr><td>Users</td><td><code>alice</code> and <code>bob</code> in group <code>vision</code>, <code>carol</code> outside it</td></tr><tr><td>Checked</td><td>SUID (with and without the bit, <code>nosuid</code>, a script), sticky <code>/tmp</code> (with a control folder), <code>fs.protected_regular</code>, SGID versus SGID plus default ACL, the ACL mask, undoing with <code>setfacl -b</code> and <code>chmod g-s</code>, NFS <code>root_squash</code> and <code>no_root_squash</code></td></tr></tbody></table>
+<p>Every result matched the man pages. Two details they don&#x27;t mention: on Ubuntu 26.04, <code>chown</code> and <code>chgrp</code> end their refusal with <code>(os error 1)</code> while <code>chmod</code> doesn&#x27;t, and on the squashed export <code>touch</code> reported <code>Permission denied</code> for a file it had in fact created (owned by <code>65534</code>). Not tested: other distributions, NFSv4 ACLs, and ACLs on cluster filesystems such as Lustre.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>A shared folder is SGID plus a default ACL.</strong> SGID alone gets the group right and the bits wrong.</li><li><strong>Read `+` as &quot;run getfacl&quot;.</strong> The visible mode is not the whole story when an ACL exists.</li><li><strong>Audit SUID-root files.</strong> Keep the <code>find -perm -4000</code> list, and mount user-writable filesystems <code>nosuid</code>.</li><li><strong>Leave `/tmp` at `1777`</strong> and the <code>fs.protected_*</code> sysctls on.</li><li><strong>Expect root squash on NFS.</strong> Fix ownership on the server.</li></ul>
+<p><strong>Next:</strong> the steps, without the story: <a href="../../../../../fields/system-administration/linux-basics/permissions/quick-guide/">the quick guide</a>.</p>
+<hr>
+<h2>Check yourself</h2>
+<p>What are SUID, SGID and the sticky bit for? <strong>SUID runs a program with its owner&#x27;s identity; SGID runs a program with its group&#x27;s identity, and on a directory makes new files inherit the directory&#x27;s group; the sticky bit on a directory lets only a file&#x27;s owner (or the directory&#x27;s owner, or root) delete or rename it.</strong></p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">special digit: SUID 4  SGID 2  sticky 1      chmod 4755 / 2775 / 1777
+ls -l: s in owner x = SUID, s in group x = SGID, t in others x = sticky
+chmod +s = SUID and SGID; use u+s for SUID only. Scripts and nosuid mounts ignore SUID
+find / -xdev -perm -4000 -type f   -&gt; know your SUID list (PwnKit: CVE-2021-4034)
+shared folder: chgrp team; chmod 2770; setfacl -m d:g:team:rwx,d:m::rwx,d:o::--- DIR
+default ACL replaces the umask for new files; mask caps every ACL entry
+chmod g-x on an ACL file changes the MASK       + after the mode = getfacl it
+NFS: root on a client is nobody on the server (root_squash, the default)</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod(1): special mode bits and the restricted deletion flag</a></li><li><a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2): set-user-ID and set-group-ID programs, ignored on scripts</a></li><li><a href="https://man7.org/linux/man-pages/man8/mount.8.html">mount(8): <code>nosuid</code></a></li><li><a href="https://man7.org/linux/man-pages/man5/acl.5.html">acl(5): default ACLs, the mask entry and the umask</a>, <a href="https://man7.org/linux/man-pages/man1/setfacl.1.html">setfacl(1)</a>, <a href="https://man7.org/linux/man-pages/man1/getfacl.1.html">getfacl(1)</a></li><li><a href="https://man7.org/linux/man-pages/man5/exports.5.html">exports(5): <code>root_squash</code> and <code>no_root_squash</code></a></li><li><a href="https://docs.kernel.org/admin-guide/sysctl/fs.html">Linux kernel docs: /proc/sys/fs, <code>protected_regular</code> and friends</a></li><li><a href="https://blog.qualys.com/vulnerabilities-threat-research/2022/01/25/pwnkit-local-privilege-escalation-vulnerability-discovered-in-polkits-pkexec-cve-2021-4034">Qualys: PwnKit, CVE-2021-4034 in polkit&#x27;s pkexec (25 Jan 2022)</a></li></ul>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/permissions/special-permissions-and-acls">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

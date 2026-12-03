@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560" role="img" aria-label="The memory.high trap as a hotel. A cgroup is a hotel block holding residents, which are anonymous pages, and day visitors, which are file cache. Step 1: guests check in. Step 2: the block reaches the memory.high line and check-in slows. Step 3: the day visitors go home, because their file is still on disk, and residents take their rooms. Step 4: only residents are left and the annex, which is swap, is closed, so the next resident waits at the desk while the group's memory.pressure climbs to some avg10=43.67 and memory.events high reaches 997. Memory stays flat at the line: stalled, not killed.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.res{fill:var(--anon)}.vis{fill:var(--cache)}.gauge{transform-origin:28px 0;animation:gauge 16s infinite}@keyframes gauge{0%,26%{transform:scaleX(0)}30%,50%{transform:scaleX(.12)}54%,75%{transform:scaleX(.22)}86%,100%{transform:scaleX(.4367)}}@keyframes c0{0%,0%{opacity:0}0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes v7{0%,50%{opacity:1;transform:translate(0,0)}60%{opacity:1;transform:translate(248px,-133px)}63%,100%{opacity:0;transform:translate(292px,-157px)}}.v7{animation:v7 16s ease-in-out infinite}@keyframes v8{0%,53%{opacity:1;transform:translate(0,0)}63%{opacity:1;transform:translate(196px,-133px)}66%,100%{opacity:0;transform:translate(230px,-157px)}}.v8{animation:v8 16s ease-in-out infinite}@keyframes v9{0%,56%{opacity:1;transform:translate(0,0)}66%{opacity:1;transform:translate(301px,-89px)}69%,100%{opacity:0;transform:translate(354px,-105px)}}.v9{animation:v9 16s ease-in-out infinite}@keyframes w10{0%,7%{opacity:0;transform:translate(134px,163px)}8%,12%{opacity:1;transform:translate(134px,163px)}20%,100%{opacity:1;transform:translate(0,0)}}.w10{animation:w10 16s ease-in-out infinite}@keyframes w11{0%,19%{opacity:0;transform:translate(72px,163px)}20%,26%{opacity:1;transform:translate(72px,163px)}34%,100%{opacity:1;transform:translate(0,0)}}.w11{animation:w11 16s ease-in-out infinite}@keyframes w7{0%,39%{opacity:0;transform:translate(134px,111px)}40%,62%{opacity:1;transform:translate(134px,111px)}70%,100%{opacity:1;transform:translate(0,0)}}.w7{animation:w7 16s ease-in-out infinite}@keyframes w8{0%,63%{opacity:0;transform:translate(72px,111px)}64%,66%{opacity:1;transform:translate(72px,111px)}74%,100%{opacity:1;transform:translate(0,0)}}.w8{animation:w8 16s ease-in-out infinite}@keyframes w9{0%,67%{opacity:0;transform:translate(196px,163px)}68%,70%{opacity:1;transform:translate(196px,163px)}78%,100%{opacity:1;transform:translate(0,0)}}.w9{animation:w9 16s ease-in-out infinite}@keyframes wait{0%,77%{opacity:0}78%,100%{opacity:1}}.wait{animation:wait 16s infinite}@keyframes slowsign{0%,25%{opacity:0}26%,100%{opacity:1}}.slowsign{animation:slowsign 16s infinite}@keyframes k0{0%,0%{opacity:0}0%,24%{opacity:1}25%,100%{opacity:0}}.k0{animation:k0 16s infinite}@keyframes k1{0%,24%{opacity:0}25%,74%{opacity:1}75%,100%{opacity:0}}.k1{animation:k1 16s infinite}@keyframes k3{0%,74%{opacity:0}75%,100%{opacity:1}}.k3{animation:k3 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.k0,.k1,.v7,.v8,.v9{animation:none;opacity:0}.c3,.k3,.wait,.slowsign{animation:none;opacity:1}.w7,.w8,.w9,.w10,.w11{animation:none;opacity:1;transform:none}.gauge{animation:none;transform:scaleX(.4367)}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="560" fill="var(--bg)"/>
+<text x="24" y="38" class="title">The parking-lot trap</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Guests check in: residents and visitors</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. The block reaches memory.high: slow check-in</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Visitors go home: their file is on disk</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. Annex closed: the next resident waits</text>
+<circle cx="384" cy="32" r="6" fill="var(--edge)"/>
+<circle cx="384" cy="32" r="6" fill="var(--needle)" class="c0"/>
+<circle cx="406" cy="32" r="6" fill="var(--edge)"/>
+<circle cx="406" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<circle cx="428" cy="32" r="6" fill="var(--edge)"/>
+<circle cx="428" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<circle cx="450" cy="32" r="6" fill="var(--edge)"/>
+<circle cx="450" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<g filter="url(#sh)"><rect x="28" y="132" width="196" height="268" rx="8" fill="var(--card)"/></g>
+<rect x="38" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="352" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="300" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="248" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="100" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="162" y="196" width="56" height="46" rx="6" fill="var(--free)"/>
+<rect x="38" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<rect x="100" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<rect x="162" y="144" width="56" height="46" rx="6" fill="var(--thr)"/>
+<line x1="18" y1="192" x2="236" y2="192" stroke="var(--thrd)" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="240" y="197" class="mono" style="fill:var(--thrd)">memory.high</text>
+<line x1="18" y1="132" x2="236" y2="132" stroke="var(--walld)" stroke-width="3"/>
+<text x="240" y="137" class="mono" style="fill:var(--walld)">memory.max</text>
+<line x1="8" y1="404" x2="472" y2="404" stroke="var(--edge)" stroke-width="2"/>
+<circle cx="268" cy="231" r="5" fill="var(--cache)"/><path d="M260 244 a8 8 0 0 1 16 0 z" fill="var(--cache)"/><text x="290" y="236" class="big">Visitor</text><text x="290" y="255" class="hint">file cache: can go home</text>
+<circle cx="268" cy="279" r="5" fill="var(--anon)"/><path d="M260 292 a8 8 0 0 1 16 0 z" fill="var(--anon)"/><text x="290" y="284" class="big">Resident</text><text x="290" y="303" class="hint">anonymous: annex only</text>
+<rect x="258" y="316" width="200" height="36" rx="8" fill="none" stroke="var(--walld)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="270" y="339" class="mono" style="fill:var(--walld)">annex (swap): closed</text>
+<path d="M398 118 L420 98 L442 118 V140 H398 z" fill="none" stroke="var(--cached)" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="420" y="160" class="hint" text-anchor="middle">home: file on disk</text>
+<rect x="240" y="398" width="56" height="10" rx="3" fill="var(--edge)"/><text x="268" y="424" class="hint" text-anchor="middle">desk</text>
+<g class="slowsign"><g transform="translate(184,158)" class=""><ellipse cx="13" cy="12" rx="11" ry="8" fill="var(--thrd)"/><circle cx="26" cy="13" r="4" fill="var(--thrd)"/><rect x="4" y="17" width="5" height="5" rx="2" fill="var(--thrd)"/><rect x="17" y="17" width="5" height="5" rx="2" fill="var(--thrd)"/><path d="M6 11 h14" stroke="var(--bg)" stroke-width="1.6"/></g></g>
+<g><circle cx="66.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M58.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="128.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M120.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="190.0" cy="372.0" r="5" fill="var(--anon)"/><path d="M182.0 385.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="66.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M58.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="128.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M120.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="190.0" cy="320.0" r="5" fill="var(--anon)"/><path d="M182.0 333.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g><circle cx="66.0" cy="268.0" r="5" fill="var(--anon)"/><path d="M58.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="v7"><circle cx="128.0" cy="268.0" r="5" fill="var(--cache)"/><path d="M120.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g>
+<g class="v8"><circle cx="190.0" cy="268.0" r="5" fill="var(--cache)"/><path d="M182.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g>
+<g class="v9"><circle cx="66.0" cy="216.0" r="5" fill="var(--cache)"/><path d="M58.0 229.0 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g>
+<g class="w10"><circle cx="128.0" cy="216.0" r="5" fill="var(--anon)"/><path d="M120.0 229.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="w11"><circle cx="190.0" cy="216.0" r="5" fill="var(--anon)"/><path d="M182.0 229.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="w7"><circle cx="128.0" cy="268.0" r="5" fill="var(--anon)"/><path d="M120.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="w8"><circle cx="190.0" cy="268.0" r="5" fill="var(--anon)"/><path d="M182.0 281.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="w9"><circle cx="66.0" cy="216.0" r="5" fill="var(--anon)"/><path d="M58.0 229.0 a8 8 0 0 1 16 0 z" fill="var(--anon)"/></g>
+<g class="wait"><circle cx="262" cy="379" r="5" fill="var(--anon)"/><path d="M254 392 a8 8 0 0 1 16 0 z" fill="var(--anon)"/><text x="278" y="368" class="txt" style="font-weight:650;fill:var(--thrd)">waiting…</text></g>
+<text x="28" y="460" class="txt">memory.pressure of this group</text>
+<rect x="28" y="472" width="424" height="18" rx="5" fill="var(--free)"/>
+<rect class="gauge" x="28" y="472" width="424" height="18" rx="5" fill="var(--thrd)"/>
+<text x="28" y="520" class="mono k0">memory.events high: 0</text>
+<text x="28" y="520" class="mono k1">memory.events high: counting up</text>
+<text x="28" y="520" class="mono k3">memory.events high: 997</text>
+<text x="452" y="520" class="mono k3" text-anchor="end">some avg10=43.67</text>
+<text x="28" y="546" class="hint k3">about 106 MiB after 8 s: flat at the line, not killed</text>
+</svg>

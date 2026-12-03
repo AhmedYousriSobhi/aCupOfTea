@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bash Reference: Why Bash, Naming, Test Operators and cron Syntax</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-reference/">
+<meta name="description" content="Bash at a glance: what it is good and bad at, variable naming rules, every file test operator, combining conditions, and cron&#x27;s five time fields.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Bash Reference: Why Bash, Naming, Test Operators and cron Syntax">
+<meta property="og:description" content="Bash at a glance: what it is good and bad at, variable naming rules, every file test operator, combining conditions, and cron&#x27;s five time fields.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-reference/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-reference/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/linux-basics/bash-reference"></script>
+<main>
+<h1>Bash Reference: Why Bash, Naming, Test Operators and cron Syntax</h1>
+<p><em>Bash at a glance: what it is good and bad at, variable naming rules, every file test operator, combining conditions, and cron&#x27;s five time fields.</em></p>
+<blockquote><p>The lookup companion of <a href="../../../../fields/system-administration/linux-basics/bash-scripting/">It Worked Every Time I Ran It</a>, which runs every example and shows the traps.</p></blockquote>
+<h2>Why bash</h2>
+<table><thead><tr><th>Advantage</th><th>Description</th></tr></thead><tbody><tr><td>Automation</td><td>Automate repetitive tasks such as file manipulation, system maintenance and backups; saves time and reduces human error</td></tr><tr><td>Accessibility</td><td>The default shell on most Linux distributions and available on macOS, so nothing to install</td></tr><tr><td>Customization</td><td>Conditions, loops and functions let you build specific workflows</td></tr><tr><td>Integration</td><td>Combines other command-line tools into one script</td></tr><tr><td>System administration</td><td>Automates configuration, user management, log analysis and other admin tasks</td></tr><tr><td>Portability</td><td>Often portable across Unix-like systems, but mind differences between Bash versions and other shells (on Ubuntu, <code>sh</code> is dash)</td></tr><tr><td>Rapid development</td><td>Simple syntax, quick for small solutions and prototypes</td></tr><tr><td>Learning curve</td><td>Lower than most programming languages; a good first step into scripting</td></tr><tr><td>Debugging tools</td><td>Tracing (<code>bash -x</code>), error messages, and a debugger in some setups</td></tr><tr><td>Community support</td><td>A large community with plenty of resources, forums and tutorials</td></tr></tbody></table>
+<p>It is not always the right tool: for complex projects, heavy data manipulation or advanced data structures, a full programming language serves better.</p>
+<h2>Variable naming</h2>
+<p>Rules:</p>
+<ul><li>Start with a letter or an underscore.</li><li>Contain letters, numbers and underscores.</li><li>Case-sensitive.</li><li>No spaces or special characters.</li></ul>
+<p>Conventions:</p>
+<ul><li>Avoid reserved keywords such as <code>if</code>, <code>then</code>, <code>else</code>, <code>fi</code>.</li><li>Avoid the names of system or Bash variables, like <code>PATH</code>, <code>HOME</code>, <code>PWD</code>.</li><li>Use descriptive names that reflect the purpose.</li><li>Uppercase for environment variables and constants.</li><li>Lowercase or CamelCase for local variables.</li><li>Underscores for multi-word names.</li></ul>
+<h2>Combining conditions</h2>
+<table><thead><tr><th>Inside</th><th>AND</th><th>OR</th><th>Example</th></tr></thead><tbody><tr><td><code>[[ ]]</code> (bash)</td><td><code>&amp;&amp;</code></td><td><code>||</code></td><td><code>[[ $a -gt 60 &amp;&amp; $b -lt 100 ]]</code></td></tr><tr><td><code>[ ]</code> (POSIX <code>test</code>)</td><td><code>-a</code></td><td><code>-o</code></td><td><code>[ $a -gt 60 -a $b -lt 100 ]</code></td></tr></tbody></table>
+<p>In bash prefer <code>[[ ]]</code>. Inside <code>[ ]</code>, the <code>-a</code> and <code>-o</code> forms are marked obsolescent by POSIX, and every bracket needs a space on both sides (<code>100]</code> is an error).</p>
+<h2>File test operators</h2>
+<p><code>help test</code> lists them (there is no <code>man if</code>: <code>if</code> is part of the shell). With <code>f1</code> and <code>f2</code> as file names:</p>
+<pre><code class="language-text"> -a    file exists (same as -e; deprecated, avoid it)
+ -b    file is a block device                 [ -b &quot;/dev/sda2&quot; ]
+ -c    file is a character device
+ -d    file is a directory
+ -e    file exists
+ -f    file is a regular file (not a directory or device file)
+ -G    group-id of file same as yours
+ -g    set-group-id (sgid) flag set on file or directory
+          If a directory has the sgid flag set, then a file created within that directory belongs to the group
+          that owns the directory, not necessarily to the group of the user who created the file.
+ -h    file is a symbolic link
+ -k    sticky bit set
+ -L    file is a symbolic link
+ -N    file modified since it was last read
+ -O    you are owner of file
+ -p    file is a pipe                         [ -p /dev/fd/0 ]
+ -r    file has read permission (for the user running the test)
+ -S    file is a socket
+ -s    file is not zero size
+ -t    file (descriptor) is associated with a terminal device
+ -u    set-user-id (suid) flag set on file
+ -w    file has write permission (for the user running the test)
+ -x    file has execute permission (for the user running the test)
+
+ -nt   file f1 is newer than f2               f1 -nt f2
+ -ot   file f1 is older than f2               f1 -ot f2
+ -ef   files f1 and f2 are hard links to the same file   f1 -ef f2
+
+ !     &quot;not&quot;: reverses the sense of the tests above (true if the condition is absent)</code></pre>
+<p>(SGID and sticky bits in depth: <a href="../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">special permissions</a>.)</p>
+<h2>cron syntax</h2>
+<p>Five time fields, then the command:</p>
+<pre><code class="language-plaintext">* * * * * command_to_execute
+- - - - -
+| | | | |
+| | | | +----- Day of the week (0 - 7) (Sunday is 0 or 7)
+| | | +------- Month (1 - 12)
+| | +--------- Day of the month (1 - 31)
+| +----------- Hour (0 - 23)
++------------- Minute (0 - 59)</code></pre>
+<p>To schedule a script:</p>
+<ol><li><code>crontab -e</code> opens your crontab in the default editor.</li><li>Add a line, for example <code>0 4 * * * /path/to/your/script.sh</code> (every day at 04:00).</li><li>Save and exit.</li><li><code>crontab -l</code> lists what is scheduled.</li><li>Make sure the script is executable (<code>chmod +x script.sh</code>), set <code>PATH</code> at the top of the crontab, send output to a log (<code>&gt;&gt; file.log 2&gt;&amp;1</code>), and escape <code>%</code> as <code>\%</code>.</li></ol>
+<p>Cron might not use the same environment variables as your interactive shell, so give files absolute paths, and redirect output to a file (in the crontab line or inside the script) to capture what happened.</p>
+<h2>Tips and tricks</h2>
+<p><strong>Brace expansion</strong> generates a list of words: a comma-separated list inside braces.</p>
+<pre><code class="language-bash">touch file.{txt,doc,pdf}
+
+mkdir /var/tmp/{one,two,three}</code></pre>
+<p>(<code>echo file.{txt,doc,pdf}</code> prints <code>file.txt file.doc file.pdf</code>.) Ranges work too: <code>{1..5}</code>.</p>
+<p><strong>Braces around a variable name</strong> avoid ambiguity and read better:</p>
+<pre><code class="language-bash">output_dir=/path/to/directory
+
+echo &quot;The output file is: ${output_dir}&quot;</code></pre>
+<p><strong>Command substitution</strong> stores a command&#x27;s output in a variable:</p>
+<pre><code class="language-bash">current_time=$(date +%Y-%m-%d_%H:%M:%S)
+echo &quot;The current time is: $current_time&quot;</code></pre>
+<p><strong>Aliases</strong> are shortcuts for commands or sequences:</p>
+<pre><code class="language-bash">alias ll=&quot;ls -la&quot;</code></pre>
+<p><strong>`watch`</strong> runs a command periodically and shows the output live, handy for watching resources or processes:</p>
+<pre><code class="language-bash"># display the output of ps aux command every second.
+watch -n 1 ps aux</code></pre>
+<p><strong>History expansion</strong> reuses commands from your history (interactive shells):</p>
+<pre><code class="language-bash"># return the last command
+!!
+
+# return the command two commands ago
+!-2</code></pre>
+<h2>Further reading</h2>
+<ul><li><a href="https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/">freeCodeCamp: Bash Scripting Tutorial, Linux Shell Script and Command Line for Beginners</a></li><li><a href="https://www.fosslinux.com/105140/10-must-know-bash-shell-scripting-tips-and-tricks-for-beginners.htm">FOSS Linux: 10 must-know Bash shell scripting tips and tricks for beginners</a></li><li><a href="https://tecadmin.net/bash-tricks-every-developer-should-know/">tecadmin: 10 Bash Tricks Every Developer Should Know</a></li><li><a href="https://chat.openai.com">ChatGPT (OpenAI)</a>, listed as a source in the original notes</li><li><a href="https://www.gnu.org/software/bash/manual/bash.html">GNU Bash manual</a></li></ul>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/linux-basics/bash-scripting/">It Worked Every Time I Ran It</a>.</p>
+<p><a href="../../../../#/fields/system-administration/linux-basics/bash-reference">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

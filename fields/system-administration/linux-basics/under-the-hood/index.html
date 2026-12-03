@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/under-the-hood/">
+<meta name="description" content="Deeper answers to three questions, why scp is secure and what it runs on the other side, what it means that a directory is a logical container, and what makes a system Unix-like.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like">
+<meta property="og:description" content="Deeper answers to three questions, why scp is secure and what it runs on the other side, what it means that a directory is a logical container, and what makes a system Unix-like.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/under-the-hood/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/under-the-hood/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/linux-basics/under-the-hood"></script>
+<main>
+<h1>Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like</h1>
+<p><em>Deeper answers to three questions, why scp is secure and what it runs on the other side, what it means that a directory is a logical container, and what makes a system Unix-like.</em></p>
+<blockquote><p>Three questions that come up while you work, each worth five minutes of digging: why <code>scp</code> is safe, what a directory actually is, and what &quot;Unix-like&quot; means. One story frames the first; the scenario is a composite. The <code>scp</code> logs are real: captured from both sides (<code>scp -v</code> and a debug <code>sshd -d</code>) in a throwaway Ubuntu 26.04 VM with OpenSSH 10.2.</p></blockquote>
+<hr>
+<h2>The copy that broke after an upgrade</h2>
+<p>For years a nightly job on a cluster&#x27;s login node copied results to an old storage appliance with one line: <code>scp results.tar backup01:/archive/</code>. The login node was upgraded on a Tuesday. On Wednesday morning the archive had a gap, and the job log said the connection had closed.</p>
+<p>Nothing on the appliance had changed. The <code>scp</code> on the login node had: since <strong>OpenSSH 9.0, `scp` uses the SFTP protocol by default</strong>, and that appliance had never offered SFTP. To see why one flag fixes it, it helps to know what <code>scp</code> actually does.</p>
+<hr>
+<h2>Question 1: why is scp secure?</h2>
+<p>The <code>cp</code> in <code>scp</code> is the Unix copy command. Unlike <code>cp</code>, which copies files locally, <code>scp</code> copies across the network, and the &quot;secure&quot; part comes from <strong>SSH</strong>, which handles both:</p>
+<ol><li><strong>Authentication</strong>: verifying who you are, and which server you reached.</li><li><strong>Encryption</strong>: protecting the data in transit.</li></ol>
+<p>So it&#x27;s essentially: <code>cp + SSH = scp (a &quot;secure&quot; networked copy)</code>. <code>scp</code> doesn&#x27;t reinvent network security; it delegates all of it to SSH.</p>
+<h3>SSH is the transport</h3>
+<p>When you run:</p>
+<pre><code class="language-bash">scp file.txt user@remote:/tmp</code></pre>
+<ol><li>It starts an SSH session to <code>remote</code>, exactly as <code>ssh</code> would.</li><li>The two sides run a <strong>key exchange</strong>, a Diffie-Hellman variant such as <code>curve25519-sha256</code> or the post-quantum hybrid <code>mlkem768x25519-sha256</code> (<code>ssh -Q kex</code> lists what your client supports), to agree on a shared secret.</li><li>The server proves its identity with its <strong>host key</strong>, and you prove yours with your key or password. RSA, ECDSA and Ed25519 are the key types used for these signatures.</li><li>From then on the session is <strong>encrypted</strong> (commonly AES or ChaCha20) and integrity-checked.</li></ol>
+<p>At that point you have a secure channel, the same one an interactive <code>ssh</code> login gets. Everything <code>scp</code> sends travels inside it.</p>
+<h3>Watch the handshake</h3>
+<p>Add <code>-v</code> and <code>scp</code> shows you every step. These are the lines that matter from a real upload (<code>scp -v local.txt alice@127.0.0.1:/tmp/</code>), in order:</p>
+<pre><code class="language-text">Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp      # scp starts ssh for you
+debug1: Connecting to 127.0.0.1 [127.0.0.1] port 2222.
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: mlkem768x25519-sha256                                 # the shared secret
+debug1: kex: host key algorithm: ssh-ed25519                                  # how the server proves itself
+debug1: kex: client-&gt;server cipher: chacha20-poly1305@openssh.com MAC: &lt;implicit&gt; compression: none
+debug1: Server host key: ssh-ed25519 SHA256:06UlInlLVwvyzOjnTWS+SwKSgkhX33gSUOf8Ki1+HTw
+debug1: SSH2_MSG_NEWKEYS received                                             # encryption is on from here
+debug1: Offering public key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+debug1: Server accepts key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+Authenticated to 127.0.0.1 ([127.0.0.1]:2222) using &quot;publickey&quot;.</code></pre>
+<p>The first line is the whole architecture in one sentence: <code>scp</code> <strong>runs `ssh`</strong> and hands it a command. Then the key exchange picks a hybrid post-quantum algorithm, the server signs with its Ed25519 host key, the session switches to ChaCha20-Poly1305, and only then does Alice&#x27;s key prove who she is. The server&#x27;s side of the same moment:</p>
+<pre><code class="language-text">Connection from 127.0.0.1 port 47108 on 127.0.0.1 port 2222 rdomain &quot;&quot;
+debug1: kex: algorithm: mlkem768x25519-sha256 [preauth]
+Accepted publickey for alice from 127.0.0.1 port 47108 ssh2: ED25519 SHA256:bCz9...</code></pre>
+<blockquote><p>[!NOTE] Earlier notes said the key exchange &quot;uses RSA, ECDSA or Ed25519&quot;. Those are signature keys for authentication; the shared secret comes from the (EC)DH or hybrid key exchange.</p></blockquote>
+<h3>What runs on the other side: two protocols</h3>
+<p>Who opens the connection? <strong>You do.</strong> The machine where you type <code>scp</code> always initiates the SSH connection, whatever the direction of the copy. The remote side only accepts the session and runs what the session asks for. What it asks for depends on the protocol:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/scp-two-protocols.svg" alt="scp, step by step. You always open the SSH connection. With the legacy protocol (scp -O), an upload asks the remote side to run scp -t, the target that receives, and a download asks it to run scp -f, the source that sends; control lines such as C0644 12345 filename travel before the file bytes. Since OpenSSH 9.0 the default is different: scp asks for the SFTP subsystem, served by sftp-server, and a server without SFTP refuses." loading="lazy"></p>
+<p><em>You always dial. What answers is `scp -t`, `scp -f`, or, by default since OpenSSH 9.0, the SFTP server.</em></p>
+<p><strong>The legacy SCP protocol</strong> (<code>scp -O</code> today). After SSH connects, the local <code>scp</code> asks the remote SSH daemon to run <code>scp</code> in send or receive mode:</p>
+<table><thead><tr><th></th><th>Upload: <code>scp local.txt user@remote:/tmp/</code></th><th>Download: <code>scp user@remote:/tmp/file.txt .</code></th></tr></thead><tbody><tr><td>Connection opened by</td><td>local</td><td>local (still you)</td></tr><tr><td>Remote runs</td><td><code>scp -t /tmp/</code> (<code>-t</code>: &quot;I&#x27;m the target&quot;, receive)</td><td><code>scp -f /tmp/file.txt</code> (<code>-f</code>: &quot;I&#x27;m the source&quot;, send)</td></tr><tr><td>Local does</td><td>send</td><td>receive</td></tr></tbody></table>
+<p>Then the actual transfer is a <strong>simple, custom protocol</strong> inside the SSH pipe:</p>
+<ol><li>The sender announces each file with a control line, like <code>C0644 12345 filename\n</code>: create a file with mode 0644 and size 12345 bytes.</li><li>The receiver replies with an acknowledgement (<code>\0</code>) or an error code.</li><li>The file data is streamed directly afterwards, byte for byte.</li><li>When complete, both sides send a final null byte (<code>\0</code>) to mark success.</li></ol>
+<p>So the SSH connection acts as a secure pipe for these structured commands and raw bytes.</p>
+<p>Here it is happening. An upload with <code>-O</code>, client side, after the handshake above:</p>
+<pre><code class="language-text">Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command scp -v -t /tmp/
+debug1: Sending command: scp -v -t /tmp/          # &quot;run scp in target mode over there&quot;
+Sending file modes: C0644 6 local.txt              # the control line: mode 0644, 6 bytes, the name
+Sink: C0644 6 local.txt                            # the remote scp -t received it
+debug1: Exit status 0</code></pre>
+<p>and the server, which simply runs the command it was asked to:</p>
+<pre><code class="language-text">debug1: server_input_channel_req: channel 0 request exec reply 1
+Starting session: command for alice from 127.0.0.1 port 47118 id 0</code></pre>
+<p>A download with <code>-O</code> is the mirror image: <code>Sending command: scp -v -f /tmp/file.txt</code>, and the <code>C0644 7 file.txt</code> line now comes from the remote side.</p>
+<blockquote><p>[!NOTE] Earlier notes wrote the control line with a lowercase <code>c0644</code>. The protocol&#x27;s file line starts with a capital <code>C</code>.</p></blockquote>
+<p><strong>The SFTP protocol</strong> (the default since OpenSSH 9.0). Instead of starting a remote <code>scp</code>, the client asks the server for its <code>sftp</code> <strong>subsystem</strong> (served by <code>sftp-server</code>) and speaks the SFTP protocol: open, read, write and close requests rather than a byte stream. The command line you type is the same (<a href="https://man.openbsd.org/scp">scp(1)</a>, HISTORY: &quot;Since OpenSSH 9.0, scp has used the SFTP protocol for transfers by default&quot;).</p>
+<p>The same upload without <code>-O</code>. The client asks for a subsystem, not a command:</p>
+<pre><code class="language-text">Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp
+debug1: Sending subsystem: sftp
+Transferred: sent 3932, received 4624 bytes, in 0.1 seconds
+debug1: Exit status 0</code></pre>
+<p>and the server starts its SFTP server for it:</p>
+<pre><code class="language-text">debug1: server_input_channel_req: channel 0 request subsystem reply 1
+debug1: subsystem: exec() /usr/lib/openssh/sftp-server
+Starting session: subsystem &#x27;sftp&#x27; for alice from 127.0.0.1 port 47108 id 0</code></pre>
+<p><code>request exec</code> versus <code>request subsystem</code>: that one line in the server log tells you which protocol a copy used.</p>
+<h3>Back to the gap in the archive</h3>
+<p>The appliance&#x27;s SSH server had no SFTP subsystem, so the new default had nothing to talk to. The man page names the escape hatch: <code>-O</code> uses the legacy SCP protocol, which &quot;may be necessary for servers that do not implement SFTP&quot;, and for some filename wildcard patterns and <code>~</code> paths on older SFTP servers.</p>
+<p>Reproduced in the VM with a second <code>sshd</code> whose configuration had no <code>Subsystem sftp</code> line. The client:</p>
+<pre><code class="language-text">debug1: Sending subsystem: sftp
+subsystem request failed on channel 0
+scp: Connection closed                 # exit status 255: all the nightly job ever logged</code></pre>
+<p>The server says exactly why:</p>
+<pre><code class="language-text">subsystem request for sftp by user alice failed, subsystem not found</code></pre>
+<p>The same copy with <code>-O</code> went through (<code>Sending command: scp -v -t /tmp/</code>, <code>Exit status 0</code>).</p>
+<pre><code class="language-bash">scp -O results.tar backup01:/archive/      # the one-line fix</code></pre>
+<p>The better fix is on the server: enable its SFTP subsystem (<code>Subsystem sftp /usr/lib/openssh/sftp-server</code> in <code>sshd_config</code> on Ubuntu), then drop the <code>-O</code>. And the habit worth keeping: when a copy fails, read <strong>both</strong> logs, <code>scp -v</code> on your side and the server&#x27;s <code>sshd</code> log on the other.</p>
+<hr>
+<h2>Question 2: a directory is a logical container</h2>
+<p>What a catch phrase! It is from Chapter 3 of the HPC book <em>High Performance Computing: Modern Systems and Practices</em>.</p>
+<h3>What the phrase says</h3>
+<ol><li>A directory isn&#x27;t a physical box; it does not &quot;contain&quot; files on disk the way a folder contains papers.</li><li>It&#x27;s <strong>logical</strong>: a data structure that organises references, essentially <strong>metadata</strong> pointing to where files are actually stored.</li><li>It&#x27;s independent of the physical layout. The same directory tree can map to files spread across many disks or nodes, as in Lustre, BeeGFS or GPFS.</li></ol>
+<p><img src="../../../../fields/system-administration/linux-basics/images/directory-logical-container.svg" alt="A directory is a table of names. Each name points to an inode number, the inode holds the file&#x27;s metadata and points to its data blocks, and those blocks can live anywhere: on one disk, or, on a parallel filesystem like Lustre, the names sit on a metadata server while the data is striped across many object storage targets." loading="lazy"></p>
+<p><em>The directory holds names and inode numbers. The bytes live wherever the filesystem put them.</em></p>
+<h3>What&#x27;s true, and what&#x27;s easy to misread</h3>
+<p>The definition is accurate in that a directory holds references to file <strong>inodes</strong> (or equivalent structures), not the file data itself. It&#x27;s incomplete if &quot;logical&quot; is read too loosely:</p>
+<ul><li>Directories are implemented physically on disk, usually as tables or trees of entries mapping file names to inode numbers.</li><li>So they&#x27;re not purely abstract: a logical abstraction backed by a physical data structure.</li></ul>
+<p>You could reframe it as:</p>
+<pre><code class="language-text">A directory is a logical mapping from human-readable names to file metadata (inodes), physically implemented through data structures managed by the filesystem&#x27;s metadata service.</code></pre>
+<p>On a cluster this is not trivia. On Lustre the names live on the <strong>metadata server</strong> (MDS) and the bytes on the object storage servers, so listing the names in a huge directory is work for the MDS even when no file data is read (<a href="../../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Parallel filesystems for AI</a>).</p>
+<hr>
+<h2>Question 3: what is a Unix-like system?</h2>
+<p>A Unix-like system is any operating system that behaves like the original UNIX, follows its design philosophy and often implements its standards, without necessarily being derived from the original UNIX source code.</p>
+<h3>Where it comes from</h3>
+<ul><li>UNIX was developed in the late 1960s at Bell Labs by Ken Thompson, Dennis Ritchie and others.</li><li>Over time it became both a <strong>technical model</strong> (its architecture, tools and philosophy) and a <strong>cultural one</strong> (simplicity, modularity, text-based tools).</li></ul>
+<blockquote><p>When newer systems adopted its design ideas, but not its code, they became known as &quot;Unix-like.&quot;</p></blockquote>
+<p>Linux is the example you are using right now: written from scratch, Unix-like by design.</p>
+<h3>The traits they share</h3>
+<ul><li><strong>Everything is a file</strong>: devices, sockets and text all reached through file-like interfaces, in one directory hierarchy.</li><li><strong>Multiuser, multitasking</strong>: designed from the start for many users and concurrent processes.</li><li><strong>A command-line shell</strong>: interaction through text commands (bash, zsh, tcsh).</li><li><strong>Small, composable utilities</strong>: tools that &quot;do one thing well&quot;, combined with pipes (<code>|</code>) and redirection.</li><li><strong>POSIX</strong>: the Portable Operating System Interface standard, which defines Unix-like APIs and behaviour.</li></ul>
+<p>That last one is why the <code>scp</code>, <code>cp</code> and pipes in this page behave the same on Linux, the BSDs and macOS.</p>
+<hr>
+<p><strong>Takeaway:</strong> <code>scp</code> is SSH plus a copy protocol, and since OpenSSH 9.0 that protocol is SFTP (<code>-O</code> brings back the old one); a directory is a table of names pointing at inodes, wherever the bytes live; and Unix-like means the design and the standards, not the code.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">scp = cp + SSH. You always open the connection, whatever the direction.
+Key exchange: (EC)DH / hybrid (ssh -Q kex). RSA/ECDSA/Ed25519 = signatures for authentication.
+Legacy (scp -O): remote runs scp -t (receive) or scp -f (send); lines like C0644 SIZE NAME, \0 acks.
+Default since OpenSSH 9.0: SFTP subsystem. Server without SFTP -&gt; use scp -O, or enable sftp on it.
+Debug both ends: scp -v here; sshd log there. &quot;request exec&quot; = legacy, &quot;request subsystem&quot; = SFTP.
+&quot;subsystem request failed on channel 0&quot; + &quot;scp: Connection closed&quot; = no SFTP on the server.
+Directory = names -&gt; inode numbers. Inode -&gt; data blocks. On Lustre: names on the MDS, data on OSTs.
+Unix-like = UNIX&#x27;s design and POSIX, not its code.</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://man.openbsd.org/scp">scp(1): <code>-O</code> and HISTORY (SFTP by default since OpenSSH 9.0)</a></li><li><a href="https://www.openssh.com/txt/release-9.0">OpenSSH 9.0 release notes</a></li><li><a href="https://man.openbsd.org/ssh">ssh(1)</a> and <a href="https://man.openbsd.org/sshd_config">sshd_config(5): <code>Subsystem sftp</code></a></li><li><a href="https://man7.org/linux/man-pages/man7/inode.7.html">inode(7)</a> and <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">path_resolution(7)</a></li><li><em>High Performance Computing: Modern Systems and Practices</em>, Chapter 3</li></ul>
+<p><a href="../../../../#/fields/system-administration/linux-basics/under-the-hood">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>
