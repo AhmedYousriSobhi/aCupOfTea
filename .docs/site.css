@@ -60,6 +60,25 @@
   }
   @media (max-width: 400px) { nav.app-nav > ul > li:nth-child(2) { display: none; } } /* narrow phones: Home only, Categories are in the menu */
   .markdown-section .math-block { overflow-x: auto; padding: 0.2em 0; }
+  /* Ari's rule: <details class="callout tip hint ari">, the tip box with Ari's avatar instead of the bulb */
+  .markdown-section details.ari::before { background: url(icons/ari.svg) center / cover no-repeat; border-radius: 50%; width: 30px; height: 30px; top: 9px; }
+  .markdown-section details.ari > summary { padding-left: 2px; }
+  /* Story sketches: ![alt](images/x.svg ':class=story-sketch') before a story paragraph. Wide screens: beside the text; phones: above it */
+  .markdown-section img.story-sketch { display: block; width: 100%; max-width: 340px; margin: 0.4em auto 0.8em; border-radius: 12px; }
+  @media (min-width: 900px) {
+    .markdown-section img.story-sketch { float: right; width: 40%; max-width: 300px; margin: 0.2em 0 1em 1.5em; }
+    .markdown-section p:has(> img.story-sketch) { clear: right; margin: 0; } /* each story beat starts level with its own sketch */
+    .markdown-section h2, .markdown-section h3, .markdown-section table, .markdown-section hr { clear: both; }
+  }
+  /* Quick hints: <details class="callout note hint">, Docsify's own info callout (icon, colours, themes) folded to one line */
+  .markdown-section details.hint { padding-block: 12px; }
+  .markdown-section details.hint::before { top: 12px; }
+  .markdown-section details.hint > summary { display: flex; align-items: center; gap: 8px; min-height: 26px; cursor: pointer; list-style: none; font-weight: 600; }
+  .markdown-section details.hint > summary::-webkit-details-marker { display: none; }
+  .markdown-section details.hint > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s; opacity: 0.7; }
+  .markdown-section details.hint[open] > summary::after { transform: rotate(45deg); }
+  .markdown-section details.hint[open] > summary { margin-bottom: 0.5em; }
+  @media (prefers-reduced-motion: reduce) { .markdown-section details.hint > summary::after { transition: none; } }
   /* Links to related pages, one line under the page title (added when the site is built) */
   /* Readers who ask for less motion: no sliding menu, fades or smooth scrolling */
   @media (prefers-reduced-motion: reduce) {

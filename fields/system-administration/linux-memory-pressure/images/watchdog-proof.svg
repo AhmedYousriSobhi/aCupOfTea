@@ -13,7 +13,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 .sub{font-size:15px;fill:var(--muted)}
 .big{font-size:17px;font-weight:650}
 .txt{font-size:16px}
-.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
 @keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 16s infinite}@keyframes p0{0%,0%{opacity:0}0%,100%{opacity:1}}.p0{animation:p0 16s infinite}@keyframes p2{0%,5%{opacity:0}6%,100%{opacity:1}}.p2{animation:p2 16s infinite}@keyframes p4{0%,11%{opacity:0}12%,100%{opacity:1}}.p4{animation:p4 16s infinite}@keyframes p6{0%,17%{opacity:0}18%,100%{opacity:1}}.p6{animation:p6 16s infinite}@keyframes p8{0%,24%{opacity:0}25%,100%{opacity:1}}.p8{animation:p8 16s infinite}@keyframes p10{0%,30%{opacity:0}31%,100%{opacity:1}}.p10{animation:p10 16s infinite}@keyframes p12{0%,36%{opacity:0}37%,100%{opacity:1}}.p12{animation:p12 16s infinite}@keyframes p14{0%,42%{opacity:0}43%,100%{opacity:1}}.p14{animation:p14 16s infinite}@keyframes stop{0%,42%{opacity:0}43%,100%{opacity:1}}.stop{animation:stop 16s infinite}@keyframes win{0%,42%{opacity:0}43%,100%{opacity:1}}.win{animation:win 16s infinite}@keyframes to{0%,60%{opacity:0}61%,100%{opacity:1}}.to{animation:to 16s infinite}@keyframes rs{0%,70%{opacity:0}71%,100%{opacity:1}}.rs{animation:rs 16s infinite}@keyframes jl{0%,65%{opacity:0}66%,100%{opacity:1}}.jl{animation:jl 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1{animation:none;opacity:0}.c2,.stop,.win,.to,.rs,.jl,.p0,.p2,.p4,.p6,.p8,.p10,.p12,.p14{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
 <rect width="480" height="100%" fill="var(--bg)"/>
@@ -38,16 +38,16 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <g class="p10"><circle cx="170" cy="132" r="5" fill="var(--ok)"/></g>
 <g class="p12"><circle cx="198" cy="132" r="5" fill="var(--ok)"/></g>
 <g class="p14"><circle cx="226" cy="132" r="5" fill="var(--ok)"/></g>
-<g class="stop"><line x1="226" y1="110" x2="226" y2="154" stroke="var(--thrd)" stroke-width="3"/><text x="226" y="104" class="mono" text-anchor="middle" style="font-size:12.5px;fill:var(--thrd)">kill -STOP</text></g>
+<g class="stop"><line x1="226" y1="110" x2="226" y2="154" stroke="var(--thrd)" stroke-width="3"/><text x="226" y="104" class="mono" text-anchor="middle" style="font-size:15px;fill:var(--thrd)">kill -STOP</text></g>
 <g class="win"><rect x="226" y="120" width="84" height="24" rx="4" fill="var(--walld)" opacity=".15"/><text x="268" y="137" class="hint" text-anchor="middle" style="font-style:normal;fill:var(--walld)">6 s</text></g>
 <g class="to"><line x1="310" y1="110" x2="310" y2="154" stroke="var(--walld)" stroke-width="3"/><g transform="translate(299,84)"><circle cx="11" cy="10" r="10" fill="var(--walld)"/><rect x="5" y="15" width="12" height="8" rx="2" fill="var(--walld)"/><circle cx="7" cy="10" r="2.8" fill="var(--bg)"/><circle cx="15" cy="10" r="2.8" fill="var(--bg)"/><path d="M8 23 v-4 M11 23 v-4 M14 23 v-4" stroke="var(--bg)" stroke-width="1.4"/></g></g>
 <g class="rs"><circle cx="366" cy="132" r="5" fill="var(--needle)"/><circle cx="394" cy="132" r="5" fill="var(--needle)"/><circle cx="422" cy="132" r="5" fill="var(--needle)"/><circle cx="450" cy="132" r="5" fill="var(--needle)"/><text x="408" y="116" class="hint" text-anchor="middle" style="font-style:normal">new PID</text></g>
 <text x="30" y="200" class="hint">green: old process pings · blue: the restarted one</text>
 <rect x="16" y="220" width="448" height="150" rx="10" fill="var(--chip)"/><text x="32" y="246" class="txt" style="font-weight:650">The journal, as tested on Ubuntu 22.04:</text>
-<g class="jl"><text x="32" y="274" class="mono" style="font-size:12px">wdtest.service: Watchdog timeout (limit 6s)!</text></g>
-<g class="jl"><text x="32" y="298" class="mono" style="font-size:12px">wdtest.service: Failed with result 'watchdog'.</text></g>
-<g class="jl"><text x="32" y="322" class="mono" style="font-size:12px">wdtest.service: Scheduled restart job, restart</text></g>
-<g class="jl"><text x="32" y="346" class="mono" style="font-size:12px">  counter is at 1.</text></g>
+<g class="jl"><text x="32" y="274" class="mono" style="font-size:15px">wdtest.service: Watchdog timeout (limit 6s)!</text></g>
+<g class="jl"><text x="32" y="298" class="mono" style="font-size:15px">wdtest.service: Failed with result 'watchdog'.</text></g>
+<g class="jl"><text x="32" y="322" class="mono" style="font-size:15px">wdtest.service: Scheduled restart job, restart</text></g>
+<g class="jl"><text x="32" y="346" class="mono" style="font-size:15px">  counter is at 1.</text></g>
 <text x="24" y="404" class="txt">WatchdogSec=6, a ping every 2 s: healthy for</text><text x="24" y="428" class="txt">14 s with the same PID; after kill -STOP and</text><text x="24" y="452" class="txt">12 s, a new PID.</text>
 <text x="24" y="488" class="hint">open the notify socket at startup: the ping must not allocate</text>
 <text x="24" y="512" class="hint">timeline drawn to scale; exact restart moment illustrative</text>

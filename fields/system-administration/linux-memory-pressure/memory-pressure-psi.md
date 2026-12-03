@@ -20,7 +20,11 @@ relations:
 
 ## The restaurant that watches the queue, not the pantry
 
+![Comic panel. Caption: the pantry. The restaurant manager, in an apron with a clipboard, looks at a pantry with four eggs on a shelf and wonders: four eggs left. Is that bad?](images/restaurant-pantry.svg ':class=story-sketch')
+
 A restaurant manager wants to know when the kitchen is in trouble. She could watch the pantry: "how many eggs are left?" But a full pantry says nothing about whether customers are waiting, and an almost-empty one might be fine if a delivery is due. Pantry counts are a guess about trouble.
+
+![Comic panel. Caption: the queue. Customers sit at two tables with empty plates, tapping their fingers. Ari points a finger up and says: watch the queue, not the eggs.](images/restaurant-queue.svg ':class=story-sketch')
 
 What she really cares about is the **queue**: "what share of the evening are customers sitting at a table with no food, waiting?" That number is trouble itself. It does not need interpreting.
 
@@ -30,7 +34,16 @@ What she really cares about is the **queue**: "what share of the evening are cus
 | Customers waiting with no food | Tasks stalled on memory |
 | "Share of the evening someone was waiting" | **PSI**, Pressure Stall Information |
 
-PSI (kernel 4.20 and up) is that queue measurement. It turns the stalls from [part 1](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md) (direct reclaim, swap-ins, refaults) into a percentage of wall-clock time.
+PSI (kernel 4.20 and up) is that queue measurement. It turns the stalls from [part 1](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md) (direct reclaim, swap-ins, refaults) into a percentage of wall-clock time. In one line each: a program clearing memory itself before it gets a page, a page read back from swap, and a page read back right after it was evicted.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a task?</summary>
+
+The scheduler doesn't see "programs", it sees things that can run on a CPU. The kernel calls each of those a **task**: one per thread, so a program with eight threads is eight tasks. A task is *stalled on memory* when it is ready to run but has to wait for a page first.
+
+</details>
+
+**The short of it:** PSI measures the queue, the share of time tasks sit waiting for memory, not the bytes in the pantry.
 
 ---
 
@@ -52,6 +65,8 @@ Two lines, each with the same four numbers.
 The three averages tell you the *trend*: if `avg10` is much higher than `avg300`, the pressure just started. If they're all high, it has been going on a while.
 
 The zeros above are a calm machine. The thing to remember: **0.00 here means no task lost any time to memory in that window, whatever `MemFree` says.**
+
+**The short of it:** three averages for the trend, one raw counter for your own maths, and 0.00 means nobody waited.
 
 ---
 
@@ -83,18 +98,13 @@ There are two lines because "someone is waiting" and "everyone is waiting" are d
 | `some` | **At least one** runnable task was stalled on memory | A customer is waiting. Annoying |
 | `full` | **All** non-idle tasks were stalled on memory at the same moment | Every customer is waiting and nobody is being served. The kitchen has stopped |
 
-```mermaid
-flowchart LR
-    A["Memory runs short"] --> B["some rises:<br/>a task is stalled"]
-    B --> C["more tasks join"]
-    C --> D["full rises:<br/>the whole machine<br/>is waiting on memory"]
-```
-
 ![PSI some and full as a restaurant: first every table has its food and both read 0.00; then one customer waits and some rises, the early warning; then every customer waits and the kitchen stops, and full rises too.](images/psi-some-full.svg)
 
 *One customer waiting moves `some`. Everyone waiting moves `full`. The bars show the idea, not measured values.*
 
 `some` is the early warning, `full` is the "the machine is effectively down" signal. A single-threaded program that stalls shows up as `some` *and* `full` together, because its one thread is every non-idle task it has.
+
+**The short of it:** `some` is one customer waiting, `full` is the whole kitchen stopped.
 
 ---
 
@@ -106,9 +116,27 @@ Why is time a better alarm than bytes?
 
 **Plenty free, high pressure.** A container is limited to 2 GiB with `memory.max` while the host has 20 GiB free. The container's working set is 2.5 GiB. The host looks relaxed. The container is thrashing and its PSI is high. An alert on host `MemFree` never fires.
 
-In both cases the stall time was the thing that mattered, and bytes pointed the wrong way. PSI also measures the **cost**: how bad a given level of use feels to the programs running on it. That is why it is the right input for a rescuer. A threshold on bytes has to be tuned per machine, and a threshold on stalled time means the same thing everywhere.
+<details class="callout note hint">
+<summary>Quick hint: What is a cgroup?</summary>
+
+The kernel can put processes into named groups and apply limits and counters to the whole group at once: a **control group**, or cgroup. Every container and every systemd service is one. Each group is a folder under `/sys/fs/cgroup`, and files in it such as `memory.max` (the hard limit) set its rules. [Part 4](/fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md) covers them in depth.
+
+</details>
+
+In both cases the stall time was the thing that mattered, and bytes pointed the wrong way. PSI also measures the **cost**: how bad a given level of use feels to the programs running on it.
+
+That is why it is the right input for a rescuer. A threshold on bytes has to be tuned per machine, and a threshold on stalled time means the same thing everywhere.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: alarm on stall time, not on bytes free</summary>
+
+Bytes can be low on a healthy machine and plentiful while a container thrashes. Time lost waiting is the trouble itself: `some` warns early, `full` says the machine has stopped.
+
+</details>
 
 PSI also exists for `cpu` and `io` (`/proc/pressure/cpu`, `/proc/pressure/io`), with the same format.
+
+**The short of it:** bytes can be low with no trouble, or plenty while a container thrashes. Stall time is the trouble itself.
 
 ---
 
@@ -117,6 +145,13 @@ PSI also exists for `cpu` and `io` (`/proc/pressure/cpu`, `/proc/pressure/io`), 
 Polling a file every second is fine. The kernel also lets a program say "wake me when pressure crosses this line", with no polling at all.
 
 You write a threshold to the file, then wait on it with `poll`/`epoll`:
+
+<details class="callout note hint">
+<summary>Quick hint: What are <code>poll</code> and <code>epoll</code>?</summary>
+
+A program that checks a file in a loop burns CPU even when nothing happens. `poll` and `epoll` let it hand the kernel a list of files and go to sleep; the kernel wakes it only when one of them has news. For a PSI trigger, the news is the stall line being crossed, reported as the `POLLPRI` event.
+
+</details>
 
 ```python
 import os, select
@@ -142,9 +177,21 @@ Two notes, both tested in clean VMs on Ubuntu 22.04 (Linux 5.15) and Ubuntu 26.0
 
 *Asleep at zero cost, then woken once per window for as long as it hurts.*
 
-**Who may register a trigger depends on the kernel.** The kernel docs say unprivileged users can create triggers if the window is a multiple of 2 seconds. On 7.0 that is what happened: an ordinary user registered a 2 s window on `/proc/pressure/memory`, and the 1 s window above was refused with `EINVAL`. On 5.15 the same user got `EPERM` for both. On both kernels a user's own `user@1000.service` cgroup file was owned by root and refused the write (`EACCES`), so a rescuer that watches a group needs a file it can write. If you must support older kernels, run the rescuer as root.
+**Who may register a trigger depends on the kernel.** The kernel docs say unprivileged users can create triggers if the window is a multiple of 2 seconds. What an ordinary user got:
 
-This is how a lightweight rescuer can sleep at zero cost until it is needed. And because it sleeps in the kernel until it is woken, it fits the memory-locking idea: the program is **idle until the worst moment**, the exact profile that [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) protects.
+| Trigger | Linux 5.15 | Linux 7.0 |
+|---------|------------|-----------|
+| 2 s window on `/proc/pressure/memory` | `EPERM` | Registered |
+| The 1 s window above | `EPERM` | Refused with `EINVAL` |
+| The user's own `user@1000.service` cgroup file | `EACCES` (owned by root) | `EACCES` (owned by root) |
+
+So a rescuer that watches a group needs a file it can write. If you must support older kernels, run the rescuer as root.
+
+This is how a lightweight rescuer can sleep at zero cost until it is needed.
+
+And because it sleeps in the kernel until it is woken, it fits the memory-locking idea: the program is **idle until the worst moment**, the exact profile that [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) protects. Idle pages are the least recently used ones, the first that reclaim pushes out; part 5 shows how to lock them in RAM.
+
+**The short of it:** write a threshold, sleep in `poll`, and expect to be woken about once per window while the stall lasts.
 
 ---
 
@@ -159,6 +206,8 @@ Every cgroup v2 group has its own `memory.pressure` (and `cpu.pressure`, `io.pre
 | A custom rescuer | Anything you choose | PSI triggers plus the per-group files give the finest control |
 
 On the machine this page was written on (Ubuntu 26.04, Linux 7.0), `systemd-oomd` is running and `earlyoom` is not.
+
+**The short of it:** every cgroup has its own pressure file, so you can tell which group is in trouble, not just that something is.
 
 ---
 

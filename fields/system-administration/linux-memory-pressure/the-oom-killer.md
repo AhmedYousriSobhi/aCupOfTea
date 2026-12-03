@@ -20,7 +20,11 @@ relations:
 
 ## The overloaded ship
 
+![Comic panel. Rain over a cargo ship riding low in rough waves, loaded with crates, the biggest labelled DB. The captain, in a dark cap, says: heavy? Yes. Throw? Not yet.](images/ship-storm.svg ':class=story-sketch')
+
 A cargo ship is caught in a storm, riding too low. The captain will not throw cargo overboard while the ship is merely heavy. She waits until water is coming over the deck and nothing else can be done. Then she picks the crate that frees the most weight and sends it into the sea.
+
+![Comic panel. Water washes over the ship. The biggest crate, labelled 8 GiB, flies overboard towards a splash, while a small crate labelled -900 stays safe on deck. In a lifeboat in front, Ari points a finger up and says: biggest goes, not guiltiest.](images/ship-overboard.svg ':class=story-sketch')
 
 Two things about this are true of the Linux OOM killer too:
 
@@ -33,6 +37,10 @@ Two things about this are true of the Linux OOM killer too:
 | The captain | The kernel's OOM killer |
 | A crate | A process |
 | Weight of the crate | Memory the process holds (RSS plus swap and page tables) |
+
+RSS is the RAM a process holds right now; page tables are the kernel's map from the process's addresses to real pages.
+
+**In one line:** the captain throws only when water is over the deck, and picks the heaviest crate unless a label says otherwise.
 | The label on the crate | `oom_score_adj` |
 
 ---
@@ -42,10 +50,21 @@ Two things about this are true of the Linux OOM killer too:
 It does not trigger on "memory is low". It triggers on a **failure**:
 
 1. A program asks for a page.
-2. There isn't one, so the kernel tries direct reclaim ([part 1](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md)), and compaction, repeating several times.
+2. There isn't one, so the kernel tries direct reclaim ([part 1](/fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md): the program clears pages itself), and compaction (moving pages around to make a free block), repeating several times.
 3. Still nothing. Only now it calls the OOM killer.
 
-Because of memory **overcommit** (`vm.overcommit_memory`, default 0), a program's `malloc` almost always *succeeds*: the kernel promises memory without handing over real pages until each page is first touched. The bill arrives at touch time, which is why a program can crash with an OOM kill in the middle of an ordinary loop, long after the allocation call that "worked".
+<details class="callout note hint">
+<summary>Quick hint: Why promise memory you don't have?</summary>
+
+Programs often ask for more memory than they ever touch: a big buffer just in case, a forked child that never writes. Handing over real pages for all of it would waste RAM, so the kernel hands out promises and supplies a page only when it is first used. That bet is **overcommit**, and it usually pays.
+
+</details>
+
+Because of memory **overcommit** (`vm.overcommit_memory`, default 0), a program's `malloc` almost always *succeeds*: the kernel promises memory without handing over real pages until each page is first touched.
+
+The bill arrives at touch time, which is why a program can crash with an OOM kill in the middle of an ordinary loop, long after the allocation call that "worked".
+
+**In one line:** the OOM killer runs on a failed page request after reclaim gave up, not on "memory is low".
 
 ---
 
@@ -68,6 +87,8 @@ Notes that explain real surprises:
 - It's the **biggest**, not the **guilty**. A small leaky service filled the machine, but a large database holding more RAM scores higher and gets killed instead.
 - Memory is counted *per process*. Ten workers at 1 GiB each score lower than one process at 8 GiB, even though together they use more.
 - You can read any process's current score in `/proc/<pid>/oom_score`.
+
+**In one line:** score = share of allowed memory held (0 to 1000) + `oom_score_adj`; the highest score goes overboard.
 
 ---
 
@@ -105,7 +126,26 @@ Answer: the **browser (D)**. The scores are roughly A: 500, B: -897, C: 312, D: 
 | `0` | Default: judged on size alone |
 | `+500` to `+1000` | Prefer to kill this first. Good for disposable batch work |
 
-The rule that matters for permissions: **an ordinary user can raise the value of their own processes**. Lowering it below the value the process started with, which is what shields it, needs `CAP_SYS_RESOURCE`, which in practice means root. (This rule is from the kernel source, `fs/proc/base.c`, not from the man pages, which don't spell it out. Tested as an ordinary user on Linux 5.15: raising to 100, then lowering to 50 and back to the starting 0, worked; lowering to -100 failed with `Permission denied`.) This is the same shape as `RLIMIT_MEMLOCK` from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md): protection from the machine's limits is rationed to privileged code.
+<details class="callout tip hint ari">
+<summary>Ari's rule: shield with -900, never -1000</summary>
+
+`-1000` exempts a process entirely, so if it leaks the kernel has nothing left to sacrifice. `-900` makes it a victim of last resort: almost anything else dies first, but a real bug can still be stopped.
+
+</details>
+
+The rule that matters for permissions: **an ordinary user can raise the value of their own processes**. Lowering it below the value the process started with, which is what shields it, needs `CAP_SYS_RESOURCE`, which in practice means root.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a capability?</summary>
+
+Root used to be all or nothing. Linux splits root's powers into named pieces, **capabilities**, so a program can be given one power without the rest. `CAP_SYS_RESOURCE` is the one for going past resource limits. Root holds them all, which is why "needs a capability" usually means "needs root".
+
+</details>
+
+- **Source:** this rule is from the kernel source, `fs/proc/base.c`, not from the man pages, which don't spell it out.
+- **Tested** as an ordinary user on Linux 5.15: raising to 100, then lowering to 50 and back to the starting 0, worked; lowering to -100 failed with `Permission denied`.
+
+This is the same shape as `RLIMIT_MEMLOCK` from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md), the limit on how much memory a program may lock in RAM: protection from the machine's limits is rationed to privileged code.
 
 In systemd you don't write the file yourself:
 
@@ -116,6 +156,8 @@ OOMScoreAdjust=-900          # shield this service
 ```
 
 Locking a program in RAM (part 5) keeps it from being *slow* under pressure. A low `oom_score_adj` keeps it from being *killed*. A rescuer needs both, and they are separate settings.
+
+**In one line:** anyone can volunteer their own process to go first; only root can shield one.
 
 ---
 
@@ -136,11 +178,15 @@ Two files in the group show what happened:
 
 This is why a container is "OOM-killed" with the host looking healthy: its ship was small, and it sank on its own. The files are covered in [part 4](/fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md).
 
+**In one line:** a cgroup at its `memory.max` gets its own OOM kill, and `memory.events` counts it.
+
 ---
 
 ## Why the kernel is late, and who acts earlier
 
-The kernel OOM killer only runs when reclaim *fails outright*. But recall thrashing from part 1: a machine can spend minutes swapping the same pages in and out, where every allocation technically **succeeds**, slowly. The OOM killer never fires, and the machine is unusable. People then power-cycle it, which is worse than a kill.
+The kernel OOM killer only runs when reclaim *fails outright*. But think of thrashing, from part 1: when the pages programs use don't fit in RAM, a page is evicted, needed straight back, and evicted again.
+
+A machine can spend minutes swapping the same pages in and out, where every allocation technically **succeeds**, slowly. The OOM killer never fires, and the machine is unusable. People then power-cycle it, which is worse than a kill.
 
 ![A timeline of how responsive the machine is. Pressure rises and it slows, where a userspace killer watching PSI can act. Then thrashing: the machine is unusable for what can be minutes, yet every allocation still succeeds. Only when an allocation finally fails does the kernel OOM killer act.](images/oom-why-late.svg)
 
@@ -156,15 +202,25 @@ That gap, from "unusable" to "kernel notices", is why userspace killers exist. T
 | Gentler options | None, it kills | Can throttle, freeze or pause first |
 | Needs memory to act? | It's the kernel | **Yes**, which is the reason for memory locking |
 
-Note the last row. The userspace killer is the program whose pages could have been swapped out. It is the tow truck from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md).
+Note the last row. The userspace killer is the program whose pages could have been swapped out.
 
+It is the tow truck from [part 5](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md): a rescuer that sat idle, got its pages swapped out, and has to wait for them in the very jam it was meant to clear.
 systemd adds a policy setting: `OOMPolicy=` decides what happens to a *service* when one of its processes is OOM-killed (`stop` the whole service, `kill` it, or `continue`), and `ManagedOOMMemoryPressure=kill` opts a cgroup into `systemd-oomd`.
+
+**In one line:** the kernel acts on failure, often minutes late; a userspace killer acts on pressure, early, and must keep itself in RAM to do it.
 
 ---
 
 ## Read the crime scene
 
 When something was killed, the kernel writes a report. Read it with:
+
+<details class="callout note hint">
+<summary>Quick hint: Where does the kernel write?</summary>
+
+The kernel has no terminal of its own, so it writes its messages into a buffer in memory, the **kernel log**. `dmesg` reads that buffer directly; `journalctl -k` reads the copy systemd's journal keeps, which survives the buffer filling up. Both show the same OOM report.
+
+</details>
 
 ```bash
 journalctl -k | grep -i -E "out of memory|oom-kill|killed process"
