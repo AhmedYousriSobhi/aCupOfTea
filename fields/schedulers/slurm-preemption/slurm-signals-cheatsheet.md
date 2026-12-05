@@ -27,20 +27,31 @@ relations:
 
 ## The message that went to the wrong address
 
+![Terminal panel. Ana's batch script traps SIGTERM, runs the trainer in the background and waits. The admin set a two-minute GraceTime. The log says nothing.](images/pe4-ana.svg ':class=story-sketch')
+
 Ana has done everything the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) asked. Her batch script traps `SIGTERM`, runs the trainer in the background, and waits. Her admin has set a two-minute `GraceTime` on the cluster. On Saturday night her job is preempted, and she reads the log on Sunday expecting a calm "caught signal, checkpoint saved".
+
+![Terminal panel. The log is silent until the last second, when everything dies at once, and the checkpoint is a day old. Ari's comment: the signal went to the wrong address, it was not lost.](images/pe4-address.svg ':class=story-sketch')
 
 The log says nothing at all until the very last second, when everything dies at once. The checkpoint is a day old.
 
 The signal was sent. It simply went to a different address. A Slurm job has two kinds of listeners, and the early warning was addressed to the one Ana was not.
 
+<details class="callout note hint">
+<summary>Quick hint: What is a signal?</summary>
+
+When a process is stopped from outside, the system sends it a signal, a small numbered message. `SIGTERM` means "please stop" and the process may clean up first; `SIGKILL` cannot be caught and ends it at once; `SIGCONT` resumes a paused process.
+
+</details>
+
 ---
 
 ## Two kinds of listeners
 
-| Listener | What it is | Example |
-|---|---|---|
-| **The batch shell** | The `bash` process running your `sbatch` script | The wrapper with the `trap` |
-| **The steps** | Anything launched with `srun` inside the job | `srun python train.py` |
+![Terminal strip. A command in the batch script that is not behind srun is a child of the batch shell, not a step. A command started with srun is a job step. A job has two listeners: the batch shell, which runs the script, and the srun steps.](images/pe4-listeners.svg)
+
+- **The batch shell**: the `bash` process running your `sbatch` script. Example: the wrapper with the `trap`
+- **The steps**: anything launched with `srun` inside the job. Example: `srun python train.py`
 
 The difference is easy to miss, because a command in your script that is *not* behind `srun` is not a step at all. It is a child of the batch shell:
 
@@ -51,26 +62,35 @@ srun python train.py     # a job step: a different listener
 
 Almost every signal in this page is addressed to one listener or the other. That is the whole mystery.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: ask which listener the handler is written for</summary>
+
+The batch shell and an `srun` step are different listeners, and almost every signal goes to only one of them. A handler on the wrong one never fires.
+
+</details>
+
 ---
 
 ## Who sends what, and to whom
 
-| Event | Signal | Batch shell | srun steps |
-|---|---|---|---|
-| Preemption begins, `GraceTime` > 0 | `SIGCONT` + `SIGTERM` | **No** (measured) | Yes, about 1 s later |
-| Preemption begins, `GraceTime` = 0 | `SIGCONT` + `SIGTERM` | Yes | Yes |
-| End of grace, time limit, or `scancel` of the job | `SIGCONT` + `SIGTERM`, then after `KillWait`, `SIGKILL` | Yes | Yes |
-| `--signal=B:USR1@N` near the time limit | `USR1` | Yes | No |
-| `--signal=USR1@N` (no `B:`) near the time limit | `USR1` | No | Yes |
-| Preemption begins with `PreemptParameters=send_user_signal` and a `--signal` | The `--signal` signal, at once | Yes if `B:` | Yes if no `B:` |
-| `scancel -s USR1 <job>` | `USR1` | No | Yes |
-| `scancel -s USR1 --batch <job>` | `USR1` | Yes | No |
+![Terminal table of who hears what. Preemption with GraceTime above 0: the batch shell no, the steps yes. End of grace, time limit or scancel: both yes. Signal with B: heard by the shell only. Signal without B: steps only. scancel with signal USR1: steps only. With the batch option: shell only.](images/pe4-who.svg)
+
+- Preemption begins, `GraceTime` > 0: `SIGCONT` + `SIGTERM`. Batch shell: **No** (measured). srun steps: Yes, about 1 s later.
+- Preemption begins, `GraceTime` = 0: `SIGCONT` + `SIGTERM`. Batch shell: Yes. srun steps: Yes.
+- End of grace, time limit, or `scancel` of the job: `SIGCONT` + `SIGTERM`, then after `KillWait`, `SIGKILL`. Batch shell: Yes. srun steps: Yes.
+- `--signal=B:USR1@N` near the time limit: `USR1`. Batch shell: Yes. srun steps: No.
+- `--signal=USR1@N` (no `B:`) near the time limit: `USR1`. Batch shell: No. srun steps: Yes.
+- Preemption begins with `PreemptParameters=send_user_signal` and a `--signal`: The `--signal` signal, at once. Batch shell: Yes if `B:`. srun steps: Yes if no `B:`.
+- `scancel -s USR1 <job>`: `USR1`. Batch shell: No. srun steps: Yes.
+- `scancel -s USR1 --batch <job>`: `USR1`. Batch shell: Yes. srun steps: No.
 
 Measured on the test cluster: the preemption rows, the kill sequence, `--signal=B:` (both near the time limit and with `send_user_signal`) and the two `scancel` rows. Not measured: the `--signal` row without `B:` and the step half of the `send_user_signal` row, which follow the `sbatch` documentation, where a signal without `B:` goes to the job steps rather than the batch script. `scancel --full` is described in its man page as signalling the batch script and its children. In one test, a `SIGCONT` sent with it was reported only by the batch shell, so test it before relying on it.
 
 ---
 
 ## The timelines
+
+![Terminal timeline measured on the test cluster, GraceTime 30 with the trainer under srun. At 0.9 seconds the srun step gets SIGTERM and SIGCONT, the early warning. At 54.9 seconds the batch shell gets SIGCONT and SIGTERM and the step gets SIGTERM twice more. At 87.5 seconds the preemptor starts, after the ignored SIGTERM and KillWait of 30 seconds.](images/pe4-timeline.svg)
 
 Each timeline starts when the preempting job is submitted (`t = 0`). The victim's probe logged the signals, and ignored `SIGTERM`, so it had to be killed.
 
@@ -114,15 +134,15 @@ Without `send_user_signal`, the `USR1` never fired at preemption, even though th
 
 ## Everything arrives late (and sometimes early)
 
+![Terminal table of measured timings. A 30 second grace was noticed at 41 and 55 seconds. A 60 second grace at 64 and 83 seconds. USR1 at 90 on a 120 second job arrived at 68 seconds, 52 seconds before the end. The 120 second limit sent TERM at 146 seconds and sacct showed TIMEOUT with Elapsed 2:26. Slurm works on a tick, not a stopwatch.](images/pe4-late.svg)
+
 Slurm checks time limits and grace windows on a periodic tick in the controller, not on a stopwatch:
 
-| What | Asked for | Observed |
-|---|---|---|
-| End of a 30 s grace window | 30 s | noticed at 41 s and at 55 s (two runs); at about 33 s in an earlier run |
-| End of a 60 s grace window | 60 s | noticed at 64 s and at 83 s (two runs) |
-| `--signal=B:USR1@90` on a 120 s job | 90 s before the end | arrived at 68 s: **52 s** before the end |
-| The 120 s time limit itself | 120 s | `TERM` at 146 s; `sacct` showed `TIMEOUT` and `Elapsed 00:02:26` |
-| `SIGKILL` after `SIGTERM` | `KillWait` = 30 s | the preemptor started 30 s after the second `SIGTERM` |
+- End of a 30 s grace window: asked for 30 s; observed: noticed at 41 s and at 55 s (two runs); at about 33 s in an earlier run.
+- End of a 60 s grace window: asked for 60 s; observed: noticed at 64 s and at 83 s (two runs).
+- `--signal=B:USR1@90` on a 120 s job: asked for 90 s before the end; observed: arrived at 68 s: **52 s** before the end.
+- The 120 s time limit itself: asked for 120 s; observed: `TERM` at 146 s; `sacct` showed `TIMEOUT` and `Elapsed 00:02:26`.
+- `SIGKILL` after `SIGTERM`: asked for `KillWait` = 30 s; observed: the preemptor started 30 s after the second `SIGTERM`.
 
 Two lessons. The lead time in `--signal` is a target, not a promise: the `sbatch` documentation says the signal can come up to 60 seconds early, and in this test it came about 38 seconds late. And the grace window is `GraceTime` plus a few to 25 extra seconds on this cluster, so size your checkpoint with room on both sides.
 
@@ -132,11 +152,11 @@ A job that exits quickly on the first `SIGTERM` makes all of this moot: the pree
 
 ## Which design to choose
 
-| Where does the trainer run? | Early warning you get | What to do |
-|---|---|---|
-| `srun python train.py` (a step) | `SIGTERM` + `SIGCONT` about 1 s after preemption begins, if `GraceTime` > 0 | Let the trainer handle `SIGTERM`: set a flag, checkpoint at a safe boundary, exit |
-| `python train.py &` in the batch script | None from `GraceTime` | Set `PreemptParameters=send_user_signal` and `#SBATCH --signal=B:USR1@N`, and trap `USR1` in the script. Otherwise you hear only at the end of the window |
-| Anywhere | Always the final `SIGTERM` | Trap `TERM` too. It arrives more than once for steps, so make the handler idempotent |
+![Terminal strip. If the trainer runs under srun, it gets an early SIGTERM at once: set a flag, save and exit. If it runs in the background of the batch script, GraceTime sends it nothing: set send_user_signal, use signal B:USR1@N and trap USR1. Always trap TERM too, set a flag in the handler and save in the training loop.](images/pe4-design.svg)
+
+- **`srun python train.py` (a step)**: early warning: `SIGTERM` + `SIGCONT` about 1 s after preemption begins, if `GraceTime` > 0. What to do: Let the trainer handle `SIGTERM`: set a flag, checkpoint at a safe boundary, exit
+- **`python train.py &` in the batch script**: early warning: None from `GraceTime`. What to do: Set `PreemptParameters=send_user_signal` and `#SBATCH --signal=B:USR1@N`, and trap `USR1` in the script. Otherwise you hear only at the end of the window
+- **Anywhere**: early warning: Always the final `SIGTERM`. What to do: Trap `TERM` too. It arrives more than once for steps, so make the handler idempotent
 
 Whichever you pick, do not write the checkpoint inside the signal handler. Set a flag, return, and let the training loop save at a step boundary.
 
@@ -167,6 +187,8 @@ Every timing above is from 23.11.4. The changelogs add: a default `UnkillableSte
 ---
 
 ## Back to Ana's Saturday night
+
+![Terminal strip. With the trainer under srun and signal B:USR1@120, the next preemption logs a caught signal, a checkpoint two minutes old and a requeue. The message had been addressed to a step, not lost.](images/pe4-back.svg)
 
 With this page in hand, Ana changes one line: the wrapper starts the trainer with `srun`, so the trainer is a step and receives the early `SIGTERM` itself. Her admin also sets `PreemptParameters=send_user_signal`, and she adds `--signal=B:USR1@120`, so the batch shell is warned too. Both handlers do the same thing: set a flag, checkpoint at the next step boundary, exit.
 

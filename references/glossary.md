@@ -67,6 +67,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Out Of Memory.** The moment a machine or container has no memory left; Linux then kills a process, the OOM killer. Read more: [The OOM killer](/fields/system-administration/linux-memory-pressure/the-oom-killer.md).
 
+## QOS
+
+**Quality of Service.** Slurm's spelling of QoS: a named set of limits and priorities attached to jobs. Read more: [Limits that wait forever](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md).
+
 ## QoS
 
 **Quality of Service.** In Slurm, a named set of limits and priorities attached to jobs ([Limits that wait forever](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md)). In Kubernetes, a pod's class (Guaranteed, Burstable or BestEffort), which decides who is killed first when memory runs out ([OOMKilled with memory to spare](/fields/devops/kubernetes/oomkilled-with-memory-to-spare.md)).

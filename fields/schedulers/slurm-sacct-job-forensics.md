@@ -11,6 +11,8 @@ domains:
 tags:
   - slurm
   - hpc
+labs:
+  - sacct-verdicts
 relations:
   related:
     - slurm-pending-reasons
@@ -22,55 +24,114 @@ relations:
 
 # Autopsy of a Job: Reading sacct Like a Coroner
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The outputs below were produced on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), with jobs created to die in each way. Job numbers and users are invented. `sacct` needs the accounting database, so on a cluster without `slurmdbd` it has nothing to read.
+> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** Every output below is real, from a test cluster with jobs created to die in each way (setup in [For the curious](/fields/schedulers/slurm-sacct-job-forensics.md?id=for-the-curious)). Job numbers and users are invented.
+
+![Terminal map of the page. The command sacct reads the record, and State and ExitCode name one of four suspects, drawn as four rack slots: a person (CANCELLED by a user), the clock (TIMEOUT), the code (FAILED, with 0:9 or 3:0), the cluster (PREEMPTED).](images/case-map.svg)
+
+*The whole page in one picture: a missing job, one command, and four suspects.*
 
 ---
 
 ## The job that vanished
 
+![Terminal panel. Dana reads the student's mail, my job disappeared, then runs squeue. Only the header line comes back: no jobs.](images/vanished-email.svg ':class=story-sketch')
+
 A student writes to the admin: "my job disappeared". It is not in `squeue`. The output file is half written. There is no error message anywhere. The student is not sure it ever finished, never mind how it ended.
 
-The admin could grep logs on three machines. Or run one command, because Slurm keeps a record of every job's life and death, and the coroner's tool for reading it is `sacct`. It answers four questions: did the job finish, was it killed, who did it, and was it even the job's fault?
+![Terminal panel. Ari runs sacct on a job id and the job is on record. Ari's comment: every job's life and death is kept.](images/vanished-record.svg ':class=story-sketch')
+
+Dana, the admin, could grep logs on three machines. Or run one command, because Slurm keeps a record of every job's life and death, and the coroner's tool for reading it is `sacct`. It answers four questions: did the job finish, was it killed, who did it, and was it even the job's fault?
+
+<details class="callout note hint">
+<summary>Quick hint: Where does <code>sacct</code> read from?</summary>
+
+From Slurm's accounting database, which the `slurmdbd` daemon fills in as jobs start and end. `squeue` only knows jobs Slurm still holds in memory; the database remembers all of them. On a cluster without `slurmdbd`, `sacct` has nothing to read.
+
+</details>
+
+Dana has been here before, so she keeps a small test cluster where she lets jobs die in every way she can think of, just to learn what each death looks like in the record. The student's job could be any of them.
+
+---
+
+## Four suspects
+
+![Terminal strip. The command ls suspects/ lists four directories: person, clock, code and cluster. A comment says one of these four ended the job.](images/hdr-suspects.svg)
+
+Every missing job comes down to four suspects. Dana's whole investigation is telling them apart in the record:
+
+- **A person** cancelled it.
+- **The clock:** it ran into its time limit.
+- **The code:** the script failed, or something killed it.
+- **The cluster:** Slurm pushed it out of the way.
+
+The record shows each one differently. So she starts where every coroner starts: finding the body.
 
 ---
 
 ## First, find the body
 
+![Terminal strip. sacct on job 44 prints two lines: 44 COMPLETED, marked as the verdict, and 44.batch COMPLETED, marked as the evidence.](images/hdr-body.svg)
+
+Dana opens with her control case: a job made on purpose to end well (job 44 ran `sleep 2`):
+
+`-j` picks the job and `-o` picks the columns:
+
 ```bash
-sacct -j 44,45,46,47
+sacct -j 44 -o JobID,State,ExitCode
 ```
 
 ```text
-JobID           JobName  Partition    Account  AllocCPUS      State ExitCode
------------- ---------- ---------- ---------- ---------- ---------- --------
-44                 wrap        gpu    physics          1  COMPLETED      0:0
-44.batch          batch               physics          1  COMPLETED      0:0
-45                 wrap        gpu    physics          1     FAILED      3:0
-45.batch          batch               physics          1     FAILED      3:0
-46                 wrap        gpu    physics          1     FAILED      0:9
-46.batch          batch               physics          1  CANCELLED      0:9
-47                 wrap        gpu    physics          1 CANCELLED+      0:0
-47.batch          batch               physics          1  CANCELLED     0:15
+JobID             State ExitCode
+------------ ---------- --------
+44            COMPLETED      0:0
+44.batch      COMPLETED      0:0
 ```
 
-Each job has a main line, and below it a line per **step**: `.batch` is your script, `.0`, `.1` are the `srun` steps. The main line is the verdict. The step lines are the evidence.
+Two lines for one job. The first is the job's main line: **the verdict**. The second is a step line: **the evidence**.
 
-Four options do most of the work:
+<details class="callout note hint">
+<summary>Quick hint: What is a job step?</summary>
 
-| Option | What it does |
-|---|---|
-| `-j <ids>` | Pick the jobs |
-| `-X` | Show only the main line per job, with no step lines |
-| `-o JobID,State,ExitCode,...` | Choose the columns |
-| `-P` | Plain pipe-separated output, with nothing truncated, which is what you want for pasting |
+Slurm splits a job into steps. `.batch` is your script itself, and `.0`, `.1` are each `srun` command the script runs. Every step gets its own line in the record.
 
-By default `sacct` looks at jobs from today. For an older job, give a start date with `-S 2026-11-01`. Without it, an older job simply does not appear, which is a good way to convince yourself a job never existed.
+</details>
+
+Too much to read? Add `-X` and only the main line is left:
+
+```bash
+sacct -X -j 44 -o JobID,State,ExitCode
+```
+
+```text
+JobID             State ExitCode
+------------ ---------- --------
+44            COMPLETED      0:0
+```
+
+**So far:** `-j` picks the job, `-o` the columns, and `-X` drops the step lines. (Plain `sacct` prints a much wider table: it is in [For the curious](/fields/schedulers/slurm-sacct-job-forensics.md?id=for-the-curious).)
+
+One trap before moving on. By default `sacct` looks at jobs from today. For an older job, give a start date with `-S 2026-11-01`. Without it, an older job simply does not appear, which is a good way to convince yourself a job never existed.
+
+Dana can read a happy verdict now. But her other test jobs ended badly, and `ExitCode` shows two numbers where she expected one. What is the second one for?
 
 ---
 
 ## Reading the verdict
 
-The `State` says how the job ended. `ExitCode` is two numbers, **exit code : signal**. The first is what the script returned. The second is the signal that stopped it, if any.
+![Terminal sketch. The ExitCode column is two numbers: the exit code, what the script returned, and the signal, what stopped it. The pair 0:9 has exit code 0 and signal 9. Below: 3:0 means the script itself failed, 0:9 means SIGKILL stopped it outright, 0:15 means SIGTERM asked it to stop.](images/exit-code-signal.svg)
+
+Two columns decide the case. `State` says how the job ended. `ExitCode` is two numbers joined by a colon: **exit code : signal**.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a signal?</summary>
+
+When a process is stopped from outside, the system sends it a signal, a small numbered message. Signal 15 (`SIGTERM`) means "please stop", and the process may clean up first. Signal 9 (`SIGKILL`) means "stop now" and cannot be ignored. `sacct` records both what the script returned and the signal that ended it.
+
+</details>
+
+The first number is what the script returned. The second is the signal that stopped it, if any.
+
+Here are four of Dana's test jobs, each created to die in a different way. The `-P` option prints plain pipe-separated lines with nothing truncated, which is what you want for pasting:
 
 ```bash
 sacct -X -j 44,45,46,47 -o JobID,State,ExitCode,Elapsed -P
@@ -84,33 +145,93 @@ JobID|State|ExitCode|Elapsed
 47|CANCELLED by 30033|0:0|00:00:11
 ```
 
-| Job | What the test did | Verdict | How to read it |
-|---|---|---|---|
-| 44 | `sleep 2` | `COMPLETED 0:0` | The ordinary, happy ending |
-| 45 | `exit 3` | `FAILED 3:0` | The script itself returned 3. The bug is in the script |
-| 46 | `kill -9 $$` | `FAILED 0:9` | Exit code 0, **signal 9**: something killed it with `SIGKILL`. The out-of-memory killer and an admin's `kill -9` look the same here |
-| 47 | `scancel` by a user | `CANCELLED by 30033` | A person, and `30033` is their user ID. Not the job's fault |
+**So far:** `State` is the verdict, `ExitCode` is script : signal, and `-P` gives lines you can paste.
 
-The signal half is the coroner's best friend. `0:9` is `SIGKILL` and `0:15` is `SIGTERM`. Notice job 47's step line in the earlier table: `.batch` shows `0:15`, because `scancel` sends `SIGTERM` first, and the job line shows `0:0` because nothing failed. Different lines of the same record tell different parts of the story.
+Four lines, four endings. Dana covers the verdicts and tries to name each cause before she checks.
 
-(In the narrow default table the state is cut to `CANCELLED+`. The `+` means "there is more": widen it with `-o State%20`, or use `-P`, and the "by 30033" appears.)
+---
+
+## Four jobs, four verdicts
+
+![Terminal strip. sacct on jobs 44, 45, 46 and 47 prints a State column that still reads question marks: the cause of each death is not known yet.](images/hdr-four-tests.svg)
+
+☕ Do what Dana does: look at the four lines above and guess which job was ended by a person, and which one is the script's own bug. Got your answers? Here is what each test did:
+
+- **Job 44** (`sleep 2`): `COMPLETED 0:0`. The ordinary, happy ending.
+- **Job 45** (`exit 3`): `FAILED 3:0`. The script itself returned 3. The bug is in the script.
+- **Job 46** (`kill -9 $$`): `FAILED 0:9`. Exit code 0, **signal 9**: something killed it with `SIGKILL`. The out-of-memory killer and an admin's `kill -9` look the same here.
+- **Job 47** (`scancel` by a user): `CANCELLED by 30033`. A person, and `30033` is their user ID. Not the job's fault.
+
+The signal half is the coroner's best friend: `0:9` is `SIGKILL` and `0:15` is `SIGTERM`.
+
+Job 47 shows why the step lines are evidence. Its two lines tell different parts of the story:
+
+```text
+47|CANCELLED by 30033|0:0     <- the job line
+47.batch|CANCELLED|0:15       <- its .batch step
+```
+
+The step says `0:15` because `scancel` sends `SIGTERM` first. The job line says `0:0` because nothing failed.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: read both halves of ExitCode, then State</summary>
+
+The first number is what your script returned and the second is what stopped it. A `0:9` says something killed the job, but only `State` (`FAILED`, `TIMEOUT`, `CANCELLED`) tells you which kind of ending it was.
+
+</details>
+
+### Try it: Who ended the job?
+
+> **What it shows:** pick a job, guess the cause (a person, the clock, the code or the cluster), then read the real `sacct` lines; a small decoder turns any `exit:signal` pair into words, and job 23 and job 55 from the next two sections are in it.
+> **Start with:** Experiment 1 (job 47), and switch the step lines on and off.
+
+[Who ended the job? lab](/fields/schedulers/labs/sacct-verdicts.html#embed ':ignore')
+
+<details>
+<summary>No lab here? One round, written out</summary>
+
+**Job 47**, the test ran `scancel` on a sleeping job. Guess: a person. The record:
+
+```text
+47|CANCELLED by 30033|0:0
+47.batch|CANCELLED|0:15
+```
+
+Right: `CANCELLED by 30033` is a person. The job line says `0:0` because nothing failed; the `.batch` step says `0:15` because `scancel` sends `SIGTERM` first.
+
+</details>
 
 ---
 
 ## Dying of old age
 
-A job that runs into its time limit is killed by Slurm, and the record says so:
+![Terminal strip. sacct shows TIMEOUT with a time limit of 00:02:00 and an elapsed time of 00:02:26. A bar runs to the limit line, then 26 seconds more in red.](images/hdr-timeout.svg)
+
+Dana's next case also ends in `0:9`, the same signal as job 46, and yet nobody killed it by hand. A job that runs into its time limit is killed by Slurm, and the record says so:
 
 ```text
 JobID|State|Timelimit|Elapsed|ExitCode
 23|TIMEOUT|00:02:00|00:02:26|0:9
 ```
 
-`TIMEOUT` is unambiguous. The `Elapsed` is longer than the `Timelimit` here, by 26 seconds, because Slurm checks limits on a periodic tick and then waits `KillWait` for the job to exit after `SIGTERM`. The [signals cheat sheet](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md#everything-arrives-late-and-sometimes-early) has the timings. In that test the job ignored `SIGTERM` on purpose, which is why the signal in `ExitCode` is `9`.
+`TIMEOUT` is unambiguous. `Elapsed` runs 26 seconds past the `Timelimit` because Slurm does not kill on the exact second. The job also ignored `SIGTERM` on purpose in this test, which is why the signal in `ExitCode` is `9`. Same `0:9` as job 46, a different `State`.
+
+**So far:** the signal says how it died; `State` says why.
+
+A person, and the clock. Dana's last test job is the strangest: it was pushed aside by somebody more important.
 
 ---
 
 ## The job that was evicted
+
+![Terminal sketch. sacct with the D option lists job 55 twice: run 1 PREEMPTED and run 2 RUNNING, with job 56 COMPLETED between them. A comment says a plain sacct shows only the latest run of 55 and the D option shows both.](images/job-two-lives.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What are QOS preemption and requeue?</summary>
+
+A QOS (quality of service) is a priority class a job runs under. When a high-priority job needs the resources, Slurm can push a lower-priority one out: that is preemption. A victim that may be **requeued** goes back to the queue and starts again from the beginning.
+
+</details>
 
 Under [QOS preemption](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md), the verdict is `PREEMPTED`. What happens next depends on whether the job could be requeued, and `sacct` shows both endings.
 
@@ -135,47 +256,23 @@ JobID|QOS|State
 55|low|RUNNING
 ```
 
-Job 55 appears twice: first run `PREEMPTED`, second run `RUNNING`. Without `-D`, a requeued job showed only its latest run in the test (checked on a similar job, where the plain line read `CANCELLED` and `-D` revealed the earlier `PREEMPTED`). While the job is still alive, `scontrol show job 55 | grep Restarts` gives the count (`Restarts=1`).
+Job 55 appears twice: first run `PREEMPTED`, second run `RUNNING`. Without `-D`, a requeued job shows only its latest run.
 
-So "my job restarted from the beginning and I lost a day" is answered by `-D`: yes, it was evicted at that time by that QOS. That is a question for the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md), not for the filesystem.
+While the job is still alive, `scontrol show job 55 | grep Restarts` gives the count (`Restarts=1`).
 
----
+Now picture a second email in Dana's inbox: "my job restarted from the beginning and I lost a day". It is answered by `-D`: yes, it was evicted at that time by that QOS. That is a question for the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md), not for the filesystem.
 
-## The fields worth knowing
+**So far:** `PREEMPTED` means the policy ended it, and `-D` shows the lives behind the latest one.
 
-`sacct --helpformat` lists the columns. A few that earn their place:
-
-| Column | Tells you |
-|---|---|
-| `Submit`, `Eligible`, `Start`, `End`, `Elapsed` | The timeline: how long it waited, how long it ran |
-| `Timelimit` and `Elapsed` | Whether it died of old age, and how close it came |
-| `QOS`, `Partition`, `Account` | Under which policy and charge it ran |
-| `NodeList` | Where it ran, which matters when a node turns out to be sick |
-| `Reason` | Why a job that was not running was waiting |
-| `Reservation` | Which reservation it used, if any |
-| `SubmitLine`, `WorkDir`, `Comment` | What was typed, and from where |
-| `ReqTRES`, `AllocTRES` | What was asked for, and what was given |
-| `MaxRSS` | Peak memory of the steps. **Empty unless the cluster gathers it** (`JobAcctGatherType`); the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) explains why those numbers are samples |
-
-(`Restart` is not a column. The test cluster refused it. Use `-D` and `scontrol show job`.)
-
----
-
-## The neighbors on the shelf
-
-| Tool | For | Remember |
-|---|---|---|
-| `scontrol show job <id>` | Details of a job that is queued, running, or finished only moments ago | Slurm forgets finished jobs from memory after a while. After that, only `sacct` remembers |
-| `sacct` | The record of any job, after the fact | Needs `slurmdbd`; defaults to today |
-| `sstat -j <id>` | A **running** job's live usage | Needs a usage-gathering plugin |
-| `sreport` | Totals per account or user over time | A summary, not one job |
-| `seff <id>` | A one-line efficiency summary | A contributed script, not part of every install: it was not on the test cluster |
+Four kinds of ending, and one admin who will not remember them all next month. Dana puts them on a sticky note.
 
 ---
 
 ## Four questions for the coroner
 
-When a job is missing, ask in this order:
+![Terminal note. Dana's sticky note as a checklist: 1 a person, 2 the clock, 3 the code, 4 the cluster.](images/hdr-sticky.svg)
+
+Back to the four suspects from the start. Her sticky note says: when a job is missing, ask in this order:
 
 1. **Was it a person?** `CANCELLED by <uid>`. Not a bug, maybe a misunderstanding.
 2. **Was it the clock?** `TIMEOUT`, and `Elapsed` at the `Timelimit`. Ask for more time or save checkpoints.
@@ -184,21 +281,79 @@ When a job is missing, ask in this order:
 
 ---
 
-## Version notes
-
-Outputs are from 23.11.4. Later versions add the job's output, error and input paths to accounting (24.05), `ReqReservation` and step `TimeLimit` columns (25.05), and in 26.05 `sluid` and step `submit_line` in `--json` and `--yaml`, with a 26.05.4 fix for corrupted earlier requeue records. The notes for the development 26.11 say the name, not the UID, of whoever cancelled a job is recorded, so the `CANCELLED by 30033` form above may change. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#accounting-sacct-and-sacctmgr) has the list.
-
----
-
 ## Back to the vanished job
 
-Replay the student's email. The admin runs `sacct -X -D -j <id> -o JobID,State,ExitCode,Elapsed,Timelimit,NodeList -P`, and reads one line: `TIMEOUT`, `Elapsed` equal to the `Timelimit`, on the third node of the rack. Nothing disappeared. The job was allowed twelve hours, used twelve hours, and was ended on time.
+![Terminal strip. The student's mail, my job disappeared, is answered by sacct: TIMEOUT, with Elapsed equal to Timelimit. A comment says nothing disappeared; the job was ended on time.](images/hdr-callback.svg)
+
+Now the student's email, the one that started it all. Dana runs `sacct -X -D -j <id> -o JobID,State,ExitCode,Elapsed,Timelimit,NodeList -P`, and reads one line: `TIMEOUT`, `Elapsed` equal to the `Timelimit`, on the third node of the rack. Nothing disappeared. The job was allowed twelve hours, used twelve hours, and was ended on time.
 
 The reply takes one minute: "your job hit its time limit; it needed longer, or it needed to save progress". No logs on three machines, no theory about the filesystem. The record had been in the database all along.
 
-**Takeaway:** `sacct` keeps the cause of death for every job, so read `State` and the two-part `ExitCode` (exit code : signal), add `-D` to see every life of a requeued job, and ask four questions: a person, the clock, the code, or the cluster.
+---
+
+## The shelf: columns and neighbors
+
+![Terminal strip. The command ls tools/ lists four tools next to sacct: scontrol for job details, sstat for live usage, sreport for totals and seff for efficiency.](images/hdr-shelf.svg)
+
+One warning if you use `MaxRSS`: it is the peak memory of the steps, and it is **empty unless the cluster gathers it** (`JobAcctGatherType`). The [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) explains why those numbers are samples.
+
+<details>
+<summary>Before Dana closes the drawer: more columns and neighbouring tools</summary>
+
+`sacct --helpformat` lists the columns. A few that earn their place:
+
+- **The timeline:** `Submit`, `Eligible`, `Start`, `End`, `Elapsed` show how long it waited and how long it ran.
+- **Old age:** `Timelimit` with `Elapsed` shows whether it died of it, and how close it came.
+- **Policy:** `QOS`, `Partition`, `Account` show under which policy and charge it ran.
+- **Where:** `NodeList` matters when a node turns out to be sick.
+- **Waiting:** `Reason` says why a job that was not running was waiting. `Reservation` names the reservation it used, if any.
+- **What was typed:** `SubmitLine`, `WorkDir`, `Comment`.
+- **Asked vs given:** `ReqTRES` and `AllocTRES`.
+- **Memory:** `MaxRSS`, see the warning above.
+
+`sacct` has neighbors, each for a different moment:
+
+- **`scontrol show job <id>`:** a job that is queued, running, or finished only moments ago. Slurm forgets finished jobs from memory after a while; after that, only `sacct` remembers.
+- **`sstat -j <id>`:** a **running** job's live usage. Needs a usage-gathering plugin.
+- **`sreport`:** totals per account or user over time. A summary, not one job.
+- **`seff <id>`:** a one-line efficiency summary. A contributed script, not part of every install: it was not on the test cluster.
+
+</details>
+
+---
+
+**Takeaway:** read `State` and both halves of `ExitCode`, add `-D` for requeued jobs, and ask: a person, the clock, the code, or the cluster.
 
 **Next:** the opposite problem, a job that has not started yet, is covered by [Why Is My Job Still Pending?](/fields/schedulers/slurm-pending-jobs/README.md).
+
+---
+
+## For the curious
+
+Side notes, kept out of the main path:
+
+- **What plain `sacct` prints.** The default table is wide (it shows the job name, partition, account and CPUs too), which is why the page narrows it with `-o`. Run as `sacct -j 44,45,46,47`:
+
+  ```text
+  JobID           JobName  Partition    Account  AllocCPUS      State ExitCode
+  ------------ ---------- ---------- ---------- ---------- ---------- --------
+  44                 wrap        gpu    physics          1  COMPLETED      0:0
+  44.batch          batch               physics          1  COMPLETED      0:0
+  45                 wrap        gpu    physics          1     FAILED      3:0
+  45.batch          batch               physics          1     FAILED      3:0
+  46                 wrap        gpu    physics          1     FAILED      0:9
+  46.batch          batch               physics          1  CANCELLED      0:9
+  47                 wrap        gpu    physics          1 CANCELLED+      0:0
+  47.batch          batch               physics          1  CANCELLED     0:15
+  ```
+
+- **The test setup.** A two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), with jobs created to die in each way.
+- **`CANCELLED+`.** In the narrow default table the state is cut to `CANCELLED+`. The `+` means "there is more": widen it with `-o State%20`, or use `-P`, and the "by 30033" appears.
+- **Why `Elapsed` passes the limit.** Slurm checks limits on a periodic tick and then waits `KillWait` for the job to exit after `SIGTERM`. The [signals cheat sheet](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md#everything-arrives-late-and-sometimes-early) has the timings.
+- **Requeued runs without `-D`.** A requeued job showed only its latest run in the test (checked on a similar job, where the plain line read `CANCELLED` and `-D` revealed the earlier `PREEMPTED`).
+- **No `Restart` column.** The test cluster refused it. Use `-D` and `scontrol show job`.
+- **Versions.** Outputs are from 23.11.4. Later versions add the job's output, error and input paths to accounting (24.05), `ReqReservation` and step `TimeLimit` columns (25.05), and in 26.05 `sluid` and step `submit_line` in `--json` and `--yaml`, with a 26.05.4 fix for corrupted earlier requeue records.
+- **The next version may rename who cancelled.** The notes for the development 26.11 say the name, not the UID, of whoever cancelled a job is recorded, so the `CANCELLED by 30033` form above may change. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#accounting-sacct-and-sacctmgr) has the list.
 
 ---
 
@@ -208,3 +363,4 @@ The reply takes one minute: "your job hit its time limit; it needed longer, or i
 - [Slurm: sstat](https://slurm.schedmd.com/sstat.html)
 - [Slurm: sreport](https://slurm.schedmd.com/sreport.html)
 - [Slurm: scontrol](https://slurm.schedmd.com/scontrol.html) (`show job`)
+- [signal(7) man page](https://man7.org/linux/man-pages/man7/signal.7.html) (`SIGTERM` is 15, `SIGKILL` is 9 and cannot be caught or ignored)
