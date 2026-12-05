@@ -24,6 +24,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | Lab | What you can do |
 |---|---|
+| [Where does the job land? lab](/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md?id=try-it-where-does-the-job-land) | Pick the topology plugin and busy nodes and see whether a two-node job straddles the leaf switches |
 | [Can backfill see the big job? lab](/fields/schedulers/slurm-backfill-tuning.md?id=try-it-can-backfill-see-the-big-job) | Set the backfill window, resolution and depth and see whether a 6-day job can be planned |
 | [How fast does the boat go? lab](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous training run is worth, with and without rebalancing |
 | [What does each fence stop? lab](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md?id=try-it-what-does-each-fence-stop) | Flip `ConstrainDevices`, `ConstrainCores` and `ConstrainRAMSpace` and see which of the page's probes leak |

@@ -4076,7 +4076,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-ai-clusters/containers-with-pyxis.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-distributed-training"
@@ -4110,7 +4110,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [
         "slurm-topology-placement"
@@ -4173,7 +4173,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-ai-clusters/gpu-health-checks.md",
-    "reading_time_min": 7,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4476,7 +4476,7 @@
     "level": "intermediate",
     "order": 5,
     "path": "fields/schedulers/slurm-ai-clusters/metrics-openmetrics.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [
         "vm-metricsql-vmalert",
@@ -5171,7 +5171,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-ai-clusters/topology-aware-placement.md",
-    "reading_time_min": 6,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
       "related": [

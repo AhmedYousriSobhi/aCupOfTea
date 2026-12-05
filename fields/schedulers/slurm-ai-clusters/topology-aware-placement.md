@@ -8,6 +8,8 @@ level: intermediate
 type: [concept, guide]
 domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc, distributed-training]
+labs:
+  - topology-placement
 relations:
   related: [slurm-distributed-training, slurm-backfill-tuning]
 ---
@@ -20,9 +22,20 @@ relations:
 
 ## The Tuesday slowdown
 
-A team runs the same 2-node fine-tuning job every night. Most nights it takes four hours. Some nights it takes five and a half, with the same code, the same data and the same GPU model. Nobody can find a pattern, until someone lists the node pairs: the slow nights are the ones where the two nodes sit under different leaf switches, and every gradient all-reduce crosses the spine.
+![Terminal panel. Dana's team runs the same nightly job. One night takes 4 hours, another 5 hours 30. Same code, same data, same GPUs. Nobody finds a pattern.](images/tp1-nights.svg ':class=story-sketch')
+
+Dana's team runs the same 2-node fine-tuning job every night. Most nights it takes four hours. Some nights it takes five and a half, with the same code, the same data and the same GPU model. Nobody can find a pattern, until someone lists the node pairs: the slow nights are the ones where the two nodes sit under different leaf switches, and every gradient all-reduce crosses the spine.
+
+![Terminal panel. The fast nights ran on cn001 and cn002 under one leaf switch. The slow nights ran on cn002 and cn003 under two different leaf switches. Slurm picked them and never knew the switches existed.](images/tp1-pairs.svg ':class=story-sketch')
 
 Slurm picked those nodes. It had no idea the switches existed, because nobody told it.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a leaf switch?</summary>
+
+A network switch that nodes plug into directly. A spine switch connects the leaf switches to each other, so traffic between two leaves has to cross it. Two nodes under one leaf talk without crossing.
+
+</details>
 
 > [!NOTE]
 > Lab: Slurm **23.11.4**, four CPU nodes `cn001`–`cn004` with 2 CPUs each, plus `gpu001`. The "network" is invented: we declare `cn[001-002]` under one leaf and `cn[003-004]` under another. Containers share one real network, so these tests show **placement**, not speed. Slurm **26.05.6** on `s26a`–`s26c` for `topology.yaml`.
@@ -30,6 +43,15 @@ Slurm picked those nodes. It had no idea the switches existed, because nobody to
 ---
 
 ## Where Slurm puts a job by default
+
+![Terminal strip. With the default topology plugin and cn001 busy, a two-node job lands on cn002 and cn003, the first two free nodes in the list, one under each leaf switch.](images/tp-default.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a topology plugin?</summary>
+
+A Slurm plugin that tells the scheduler how the nodes are wired together, so it can place a job on nodes that are close on the network.
+
+</details>
 
 With no topology plugin, the scheduler treats nodes as a flat list. We filled `cn001` with a 2-CPU job, then asked for two nodes:
 
@@ -48,6 +70,8 @@ TopologyPlugin=topology/default  job two -> cn[002-003] RUNNING None
 ---
 
 ## topology/tree: prefer one switch
+
+![Terminal config. topology.conf defines leaf1 with cn001 and cn002, leaf2 with cn003 and cn004, and a spine over the leaves. The same job now lands on cn003 and cn004, both under one leaf. It prefers one switch and does not insist.](images/tp-tree.svg)
 
 **`topology/tree`** reads a switch hierarchy from `topology.conf` and tries to fit each job under the lowest common switch. In `slurm.conf`:
 
@@ -91,6 +115,8 @@ When no single leaf has room, `tree` still starts the job, spread across leaves.
 
 ## --switches: wait for one switch
 
+![Terminal strip. With switches equal to 1 at one minute and one node busy under each leaf, the job pends with Resources, then runs on cn002 and cn004, which straddle the leaves, after waiting. It waited, then gave up and straddled.](images/tp-switches.svg)
+
 A user who'd rather wait than straddle can say so:
 
 ```bash
@@ -114,6 +140,15 @@ Without a time, the wait is capped by the cluster-wide `max_switch_wait` in `Sch
 ---
 
 ## topology/block: never straddle
+
+![Terminal config. Two blocks of two nodes. With one busy node per block, a two-node job waits and two free nodes sit idle for 90 seconds. Perfect placement, paid for in queue time.](images/tp-block.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is NVLink?</summary>
+
+A fast direct link between GPUs, inside one machine or across a rack. A group of nodes joined this way works as one block.
+
+</details>
 
 **`topology/block`** is the stricter model, built for systems like NVLink racks where a job either fits inside a block of nodes or performs badly. `topology.conf`:
 
@@ -163,6 +198,8 @@ The docs list more limits of `block`: `-w/--nodelist` can conflict with block pl
 
 ## Two topologies in one cluster (25.05+)
 
+![Terminal strip. topology.yaml defines a tree called fabric, the cluster default, and a block topology called nvl with rack1. Partition all uses the default and partition nvl uses Topology equals nvl. The same nodes get two placement policies, chosen by partition.](images/tp-two.svg)
+
 One cluster often has both: a switch tree for most nodes, and NVLink blocks for a few racks. Before 25.05 you had to pick one plugin. Since 25.05, **`topology.yaml`** defines several topologies and each partition chooses one with `Topology=`. On the 26.05 lab:
 
 ```yaml
@@ -198,16 +235,36 @@ BlockName=rack1 BlockIndex=0 Nodes=s26a,s26b BlockSize=2
 
 A `-p nvl -N2` job ran on `s26a,s26b`. Same nodes, two placement policies, chosen by partition. Our 26.05 `slurm.conf` had no `TopologyPlugin` line at all. The file sits next to `slurm.conf`, and the docs say that when `topology.yaml` exists, `topology.conf` is ignored.
 
+### Try it: Where does the job land?
+
+> **What it shows:** pick the topology plugin and which nodes are busy, and see whether a two-node job lands under one leaf switch, straddles two, or waits.
+> **Start with:** Experiment 1 (the Tuesday slowdown).
+
+[Where does the job land? lab](/fields/schedulers/labs/topology-placement.html#embed ':ignore')
+
+<details>
+<summary>No lab here? The results, written out</summary>
+
+**Default plugin, `cn001` busy:** the job lands on `cn[002-003]`, one node under each leaf.
+
+**`topology/tree`, `cn001` busy:** `cn[003-004]`, both under leaf 2.
+
+**`topology/tree`, one busy node under each leaf, `--switches=1@00:01:00`:** it waits, then takes `cn[002,004]` (98 seconds after submission in the run).
+
+**`topology/block`, one busy node per block:** the job stays pending while two free nodes sit idle.
+
+</details>
+
 ---
 
 ## Which one to use
 
-| Your network | Use | Users get |
-| --- | --- | --- |
-| Fat tree, small oversubscription | `tree` | Best effort, no extra waiting |
-| Tree with heavy oversubscription at the spine | `tree`, and teach `--switches=1@<time>` for big jobs | A choice: wait, or run slower |
-| NVLink domains, or racks where crossing hurts a lot | `block` | Fast placement or no placement |
-| Both (25.05+) | `topology.yaml`, one topology per partition | The right policy per partition |
+![Terminal list. A fat tree with a light load: tree. An oversubscribed spine: tree plus switches. NVLink or costly crossing: block. Both, from 25.05: topology.yaml. Generate switch lists from the fabric.](images/tp-which.svg)
+
+- Fat tree, small oversubscription: use `tree`. Users get: best effort, no extra waiting.
+- Tree with heavy oversubscription at the spine: use `tree`, and teach `--switches=1@<time>` for big jobs. Users get: a choice: wait, or run slower.
+- NVLink domains, or racks where crossing hurts a lot: use `block`. Users get: fast placement or no placement.
+- Both (25.05+): use `topology.yaml`, one topology per partition. Users get: the right policy per partition.
 
 Generate the switch list from the fabric rather than by hand. The Slurm docs point at community tools such as `slurmibtopology` for InfiniBand.
 
@@ -222,6 +279,13 @@ The slow nights didn't come from the GPUs. Slurm didn't know where the cables we
 **Takeaway:** without a topology plugin Slurm picks nodes in list order; `topology/tree` prefers one switch, `--switches` makes a job wait for one, `topology/block` refuses to straddle at all, and since 25.05 each partition can pick its own.
 
 **Next:** [Part 2, Launching Distributed Training](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md), gets every rank started on the nodes this page picked.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: tell Slurm where the cables go</summary>
+
+Slurm only avoids slow nights it knows about. Describe the real switches in `topology.conf`, then check `scontrol show topology` shows what you meant.
+
+</details>
 
 ---
 
