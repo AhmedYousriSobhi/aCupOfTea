@@ -10,6 +10,8 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, gpu, hpc, nvidia]
 relations:
   prerequisites: [slurm-mixed-gpus-four-ways]
+labs:
+  - mixed-boat
 ---
 
 # Why Mixed-GPU Training Disappoints
@@ -20,9 +22,13 @@ relations:
 
 ## Doing it properly this time
 
-After the accidental mix in part 1, our researcher reads the docs. She learns about heterogeneous jobs and does it properly: component 0 is two nodes of 4 H100s, component 1 is two nodes of 4 A100s. One `srun` across both groups, one distributed training run over 16 GPUs.
+![Terminal panel. Dana does it properly with a heterogeneous job: two nodes of 4 H100s and two nodes of 4 A100s, one training run over 16 GPUs.](images/wy1-proper.svg ':class=story-sketch')
+
+After the accidental mix in part 1, Dana reads the docs. She learns about heterogeneous jobs and does it properly: component 0 is two nodes of 4 H100s, component 1 is two nodes of 4 A100s. One `srun` across both groups, one distributed training run over 16 GPUs.
 
 It schedules. It launches. It trains.
+
+![Terminal panel. The job runs at the speed of 16 A100s. The eight H100s are busy 32 percent of the time and waiting 68 percent. The priciest GPUs in the building.](images/wy1-idle.svg ':class=story-sketch')
 
 And it runs at almost exactly the speed it would have on 16 A100s. Her eight H100s, the most expensive hardware in the building, spend most of every training step doing nothing.
 
@@ -32,9 +38,18 @@ Nothing is broken. Slurm delivered precisely the allocation she asked for. The p
 
 ## The rowing boat rule
 
+![Terminal strip. Every GPU computes its share of the batch, then all of them swap gradients in an all-reduce, and nobody leaves until everybody arrives. The job runs at the speed of its slowest GPU.](images/wy-boat.svg)
+
 Picture a rowing boat with eight rowers. Four are Olympic athletes. Four are enthusiastic amateurs. The boat moves as one: every stroke starts together, and the next stroke can't start until everyone has finished this one.
 
 How fast does the boat go? The athletes finish each stroke early, then sit with oars raised, waiting. The boat moves at the **amateurs' pace**. The athletes add almost nothing.
+
+<details class="callout note hint">
+<summary>Quick hint: What is data-parallel training?</summary>
+
+Every GPU holds a full copy of the model and trains on its own slice of the batch. After each step the GPUs combine what they learned, so they all start the next step from the same weights.
+
+</details>
 
 Standard **data-parallel training** is that boat. Every GPU processes its share of the batch, then all GPUs exchange gradients (an **all-reduce**, on NVIDIA GPUs usually performed by the NCCL library) before anyone can take the next step. That exchange is a meeting point: nobody leaves until everybody arrives.
 
@@ -47,6 +62,8 @@ Every faster GPU in the job finishes early and waits at the all-reduce. The wait
 ---
 
 ## The numbers: how much the fast GPUs wait
+
+![Terminal table of datasheet numbers. Math in BF16: A100 312 TFLOPS, H100 989, about 3.2 times. Memory bandwidth: A100 2.0 TB/s, H100 3.35, about 1.6 times. A math-bound H100 waits 68 percent of the time, a memory-bound one about 40 percent. These are ceilings, not measurements.](images/wy-numbers.svg)
 
 Here's how far apart the two generations are, from NVIDIA's datasheets (80 GB SXM versions):
 
@@ -84,7 +101,16 @@ That's the counterintuitive heart of this page: **adding slower GPUs to a synchr
 
 ## The features the A100s switch off
 
+![Terminal list of what the A100s switch off. FP8 exists on the H100 and not on the A100. NVLink is 900 against 600 GB/s. Memory is 80 GB each, fine, but a 40 GB card would cap everyone. Software needs one stack tested on both.](images/wy-features.svg)
+
 Speed isn't the only mismatch. The two generations don't support the same things.
+
+<details class="callout note hint">
+<summary>Quick hint: What are FP8 and BF16?</summary>
+
+Number formats a GPU does its math in. Fewer bits make the math faster and less precise. BF16 has 16 bits and FP8 has 8, so FP8 is the faster lever.
+
+</details>
 
 **FP8.** The H100 datasheet lists FP8 Tensor Core performance (1,979 TFLOPS dense). The A100 datasheet has no FP8 row at all; its lowest floating-point Tensor Core formats are BF16 and FP16. Training recipes that use FP8 on Hopper can't use it on Ampere. A single run spanning both has to drop to a format both support, giving up the H100's biggest speed lever.
 
@@ -98,6 +124,8 @@ Speed isn't the only mismatch. The two generations don't support the same things
 
 ## Can you rebalance the work?
 
+![Terminal list of what rebalancing needs: give the H100s about three times the samples, with uneven data loading kept balanced, gradients weighted correctly, and the ratio measured and not guessed. A research project, not a scheduler setting.](images/wy-rebalance.svg)
+
 The obvious fix: give the H100s more of the batch, about 3× as many samples per step, so everyone finishes together.
 
 It's possible. It's also your problem to build and maintain:
@@ -109,13 +137,40 @@ It's possible. It's also your problem to build and maintain:
 
 Teams that try this usually discover that the engineering time costs more than the A100s were worth to the job. Rebalancing is a research project, not a scheduler setting.
 
+### Try it: How fast does the boat go?
+
+> **What it shows:** pick H100s and A100s, say whether the step is limited by math or memory, and see what a synchronous run is worth in A100-equivalents, with and without rebalancing.
+> **Start with:** Experiment 1 (the page's case).
+
+[How fast does the boat go? lab](/fields/schedulers/labs/mixed-boat.html#embed ':ignore')
+
+<details>
+<summary>No lab here? The numbers, written out</summary>
+
+**8 H100s plus 8 A100s, math-bound, equal shares:** the whole job is worth 16 A100-equivalents. The 8 H100s alone are worth about 25 (8 × 3.2). Each H100 waits about 68% of the time.
+
+**Same crew, memory-bound:** the gap is about 1.6 times, so the H100s alone are worth about 13 and the whole job, at 16, comes out ahead.
+
+**Same crew, math-bound, perfectly rebalanced:** about 33, a ceiling that someone has to build.
+
+</details>
+
 ---
 
 ## The queue tax: what co-scheduling costs
 
+![Terminal list of the queue tax. All parts start together or none do. Only the backfill scheduler can start them. Overlapping partitions can starve a part. Every part counts as a job for limits. No job arrays and no gang scheduling.](images/wy-queue.svg)
+
 Even with a perfect workload, heterogeneous jobs pay a price in the queue. Every item below is from Slurm's heterogeneous-jobs documentation.
 
 **All components start together, or none do.** Each component might be able to start at a different time on its own. A heterogeneous job waits until **every** component can start at once. The more components, and the busier each partition, the longer that wait.
+
+<details class="callout note hint">
+<summary>Quick hint: What is backfill?</summary>
+
+A second scheduling pass that looks for jobs that can start now without delaying anyone ahead of them. Heterogeneous jobs are left to it.
+
+</details>
 
 **Only the backfill scheduler can start them.** The docs say the more frequently executed main scheduling logic works first-in, first-out and can't schedule all components together, so heterogeneous jobs are left entirely to the backfill scheduler. Their pending reason isn't even set until a backfill pass has looked at them.
 
@@ -143,6 +198,8 @@ None of this means the feature is broken. It means co-scheduling is a hard probl
 
 ## So is it "not functional"?
 
+![Terminal scorecard. The claim that Slurm cannot mix GPUs is false. The claim that heterogeneous jobs do not work is false. One training run on mixed GPUs is usually a bad deal. Heterogeneous jobs do cost queue time.](images/wy-score.svg)
+
 Here's the honest scorecard:
 
 | Claim | Verdict |
@@ -157,6 +214,13 @@ So the precise way to say it: **Slurm's mixed allocation is functional; tightly 
 **Takeaway:** in a synchronous job every GPU waits for the slowest one, so 8 H100s plus 8 A100s train like 16 A100s, often slower than the 8 H100s alone, and co-scheduling adds a queue tax on top.
 
 So if mixing H100s and A100s in one training run is usually a bad idea, why did SchedMD build heterogeneous jobs at all? Because the boat was never the point. [Part 3](/fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine.md) shows the workloads where different hardware for different parts is exactly right.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: a synchronous job counts as N of its slowest GPU</summary>
+
+Before you add GPUs to one training run, ask which one is slowest, then count every GPU as that one. The fast ones will be waiting for it.
+
+</details>
 
 ---
 

@@ -4362,7 +4362,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -4446,7 +4446,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md",
-    "reading_time_min": 9,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "slurm-mixed-gpus-four-ways"
