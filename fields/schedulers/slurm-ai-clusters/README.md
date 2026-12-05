@@ -25,6 +25,12 @@ Each page opens with a failure we reproduced in a lab, then fixes it.
 
 ---
 
+## Interactive labs
+
+| Lab | What you can do |
+| --- | --- |
+| [Where does the job land?](/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md?id=try-it-where-does-the-job-land) | Pick the topology plugin and busy nodes and see whether a two-node job straddles the leaf switches |
+
 ## How the pages were tested
 
 - **Main lab:** Slurm **23.11.4** from the Ubuntu 24.04 packages, with slurmdbd and MariaDB 10.11. A controller (`head01`), four CPU nodes (`cn001`–`cn004`, 2 CPUs each) and one GPU node (`gpu001`), all systemd containers on one Docker network.

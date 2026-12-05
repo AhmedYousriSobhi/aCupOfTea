@@ -20,9 +20,20 @@ relations:
 
 ## The node that ate the queue
 
+![Terminal panel. After a GPU drops off the PCIe bus, the driver sees 7 GPUs while Slurm still thinks 8, because it read gres.conf when slurmd started and never looked again.](images/hc1-seven.svg ':class=story-sketch')
+
 One GPU in an 8-GPU node drops off the PCIe bus overnight. The driver now sees seven. Slurm still thinks there are eight, because it read `gres.conf` when `slurmd` started. Every job that lands there with `--gpus-per-node=8` dies in its first minute with a CUDA error. Each failure frees the node, so the scheduler gives it to the next job in the queue. By morning, forty jobs have failed on one node, and to the scheduler it looks like the healthiest node in the cluster, because it's always free.
 
+![Terminal panel. Every job with 8 GPUs per node that lands on gpu014 dies in its first minute, forty jobs in a row. Nothing checked the GPUs between job starts.](images/hc1-jobs.svg ':class=story-sketch')
+
 Nothing checked the GPUs between job starts.
+
+<details class="callout note hint">
+<summary>Quick hint: What is the PCIe bus?</summary>
+
+The wiring inside a machine that connects the GPUs to the rest of it. A GPU that drops off the bus disappears from the driver even though the card is still in its slot.
+
+</details>
 
 > [!NOTE]
 > Lab: Slurm **23.11.4**, `gpu001` with four GPUs that are **fake device files** (`/dev/nvidia0`–`3`). "A GPU falls off" is simulated by deleting one device file. On a real node you'd count GPUs with `nvidia-smi`; the Slurm behaviour (drain, reasons, states) is the same and is what we tested.
@@ -30,6 +41,8 @@ Nothing checked the GPUs between job starts.
 ---
 
 ## What Slurm does on its own
+
+![Terminal strip. Delete a GPU device file and restart slurmd: it exits with a fatal error. Slurm notices a missing device only when slurmd starts, and while it runs it never looks again.](images/hc-own.svg)
 
 We tried the obvious thing first: delete `/dev/nvidia1`, restart `slurmd` on `gpu001`.
 
@@ -44,6 +57,8 @@ fatal: can't stat gres.conf file /dev/nvidia1: No such file or directory
 
 ## HealthCheckProgram in one paragraph
 
+![Terminal strip. HealthCheckProgram points at a script and HealthCheckInterval sets how often it runs, as root on every responding node. Drain lets running jobs finish and takes no new ones; down would kill them.](images/hc-prog.svg)
+
 `slurm.conf` can name a **`HealthCheckProgram`**: a script that `slurmd` runs as root, every `HealthCheckInterval` seconds, on every node that is responding. The script decides what "healthy" means and takes any action itself, usually `scontrol update ... state=drain`. From `slurm.conf(5)`: it runs at the same time on all nodes, it's killed if it doesn't finish within 60 seconds, and it also runs when `slurmd` starts, before the node registers. `HealthCheckNodeState` limits which node states run it; the default is `ANY`.
 
 **Drain**, not down: a draining node finishes its running jobs and takes no new ones. Setting a node `DOWN` kills its jobs.
@@ -51,6 +66,8 @@ fatal: can't stat gres.conf file /dev/nvidia1: No such file or directory
 ---
 
 ## A GPU health check
+
+![Terminal strip. The check compares the GPUs Slurm expects with the GPUs the node sees. If the node is already drained it leaves it alone. If fewer are visible it drains and says how many. It never resumes and never overwrites a reason.](images/hc-check.svg)
 
 The check compares the GPUs Slurm expects with the GPUs the node can see:
 
@@ -91,6 +108,8 @@ HealthCheckProgram      = /usr/local/sbin/gpu-health
 
 ## Pulling a GPU out
 
+![Terminal strip. At 06:20:48 a device file is removed. By 06:21:08 the node is draining with the reason 3 of 4 GPUs visible. Alice's job keeps running, and Bob's one-GPU job waits while three GPUs sit idle. The check drains and never undrains.](images/hc-pull.svg)
+
 Alice had a 1-GPU job running on `gpu001`. At 06:20:48 we deleted `/dev/nvidia2`:
 
 ```text
@@ -113,6 +132,8 @@ Notice that bob asked for **one** GPU, and three healthy ones sat idle the whole
 ---
 
 ## The bug: it overwrote the admin's reason
+
+![Terminal strip. A node drained by hand with the reason CHG-2044 firmware update. Version 1 of the check overwrote it with gpu-health 3 of 4 GPUs. Version 2 skips nodes that are already drained, so the admin's reason survives.](images/hc-bug.svg)
 
 Version 1 drained whenever GPUs were missing, whatever state the node was in. We drained `gpu001` by hand for planned work, then removed a GPU:
 
@@ -141,6 +162,15 @@ The admin's reason survives. When the admin resumed the node with the GPU still 
 
 ## What a real check should test
 
+![Terminal list of real checks: GPU count with nvidia-smi, ECC and retired pages, a quick DCGM test, and NHC for everything else. Keep the periodic check short and run slow tests elsewhere.](images/hc-real.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is ECC?</summary>
+
+Error-correcting memory: it fixes some memory errors on its own. Uncorrectable errors, and memory pages the GPU has retired, are a sign that the card is unreliable.
+
+</details>
+
 The device count catches "the GPU is gone". It doesn't catch a GPU that's present but broken. On real hardware, sites usually add (docs-only here, no GPUs in the lab):
 
 | Check | Tool |
@@ -155,6 +185,8 @@ Keep the periodic check short (it's killed after 60 seconds) and run the slow di
 ---
 
 ## 26.11: drain one GPU, not the node
+
+![Terminal comparison. Through 26.05 one bad GPU drains the whole node. In 26.11 only that GPU is drained and the node becomes DEGRADED, using scontrol update with TresName gres gpu, Index 3 and Action Drain. The rest of the node stays schedulable.](images/hc-2611.svg)
 
 Docs-only: Slurm 26.11 was at rc1 when this was written, and these come from its release notes and man pages.
 
@@ -171,12 +203,10 @@ NodeName=tux1 TresName=gres/gpu Index=0,2 Uuid=GPU-aaa,GPU-bbb Reason=ecc
 
 What changes for the story above:
 
-| | Through 26.05 | 26.11 |
-| --- | --- | --- |
-| One GPU bad | Drain the whole node | Drain that GPU; node becomes `DEGRADED` |
-| Other GPUs on the node | Idle until resume | `sinfo(1)`: "The rest of the node stays schedulable" |
-| A UUID-tracked GPU stops being reported | `slurmd` won't start (our test) | Its index is drained automatically, shown as `gpu(IDX:1)(gres/gpu:not_found)`. The node is also marked `INVAL` unless `SlurmctldParameters=drain_absent_gres` is set, which keeps it up |
-| Return to service | `state=resume` | `TresName=... Action=Resume`; `state=RESUME_KEEP_TRES` returns the node but keeps drained GPUs drained |
+- One GPU bad: through 26.05: drain the whole node. In 26.11: drain that GPU; node becomes `DEGRADED`.
+- Other GPUs on the node: through 26.05: idle until resume. In 26.11: `sinfo(1)`: "The rest of the node stays schedulable".
+- A UUID-tracked GPU stops being reported: through 26.05: `slurmd` won't start (our test). In 26.11: its index is drained automatically, shown as `gpu(IDX:1)(gres/gpu:not_found)`. The node is also marked `INVAL` unless `SlurmctldParameters=drain_absent_gres` is set, which keeps it up.
+- Return to service: through 26.05: `state=resume`. In 26.11: `TresName=... Action=Resume`; `state=RESUME_KEEP_TRES` returns the node but keeps drained GPUs drained.
 
 `MaxDrainedTres` on a `NodeName` line drains the whole node once too many of its parts are drained. With these, the check above would drain the missing index instead of the node, and bob's 1-GPU job would have run on one of the three good GPUs.
 
@@ -191,6 +221,13 @@ Nothing changed in the GPU. Slurm got told to look.
 **Takeaway:** `slurmd` only checks GPU devices when it starts; a `HealthCheckProgram` that compares expected and visible GPUs and drains (never resumes, never overwrites an existing drain) keeps a broken node from eating the queue, and 26.11 can drain just the bad GPU.
 
 **Next:** [Part 5, Metrics into VictoriaMetrics](/fields/schedulers/slurm-ai-clusters/metrics-openmetrics.md), puts drained nodes, idle CPUs and pending jobs on a graph.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: a check drains, it never resumes</summary>
+
+Let the script take a node out and write the reason, but leave putting it back to a person, and never overwrite a reason someone already wrote.
+
+</details>
 
 ---
 
