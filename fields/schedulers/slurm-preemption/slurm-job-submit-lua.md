@@ -28,15 +28,35 @@ relations:
 
 ## The seven-day job nobody meant
 
-On Monday morning the admin opens the queue and finds forty pending jobs, each one claiming a time limit of seven days. Nobody asked for seven days. The partition's `MaxTime` is seven days, and a job that does not say `--time` quietly inherits it.
+![Terminal panel. Monday morning: forty pending jobs, each with a time limit of 7-00:00:00.](images/pe3-monday.svg ':class=story-sketch')
+
+On Monday morning Dana, the admin, opens the queue and finds forty pending jobs, each one claiming a time limit of seven days. Nobody asked for seven days. The partition's `MaxTime` is seven days, and a job that does not say `--time` quietly inherits it.
+
+![Terminal panel. Nobody typed a time limit. The partition MaxTime is seven days, so each job inherited it. A week-long job gives backfill no gaps.](images/pe3-boulders.svg ':class=story-sketch')
+
+<details class="callout note hint">
+<summary>Quick hint: What is backfill?</summary>
+
+A pass of the scheduler that fits short jobs into gaps without delaying the jobs already planned. It plans from time limits, so a week-long limit leaves no gaps.
+
+</details>
 
 To the scheduler, every one of those jobs is a boulder. The [backfill page](/fields/schedulers/slurm-backfill-tuning.md) explains the consequence: backfill plans from time limits, so a queue full of week-long boulders leaves no gaps for the short jobs that could have run in minutes. The admin could send an email that says "please always set `--time`". Nobody reads that email. What the cluster needs is a doorman who checks the badge on the way in.
+
+<details class="callout note hint">
+<summary>Quick hint: What are slurmctld and Lua?</summary>
+
+`slurmctld` is Slurm's controller daemon: it holds the queue and decides what runs where. **Lua** is a small scripting language that Slurm can run inside that daemon.
+
+</details>
 
 Slurm has one. It is called the job submit plugin, and the version most people end up using is written in Lua.
 
 ---
 
 ## What the plugin is
+
+![Terminal strip. A submission flows from sbatch to slurmctld to job_submit.lua. The script may edit fields and return SUCCESS so the job enters the queue, or return an error so the user sees a message. It runs inside slurmctld on every submit and relabels jobs; it does not decide who gets a seat.](images/pe3-plugin.svg)
 
 The `job_submit/lua` plugin runs a script of yours **inside `slurmctld`, every time a job is submitted or modified**. The script receives the job as a table, `job_desc`, and may change it, accept it, or refuse it, all before the scheduler has seen the job.
 
@@ -50,16 +70,16 @@ flowchart LR
 
 Two functions make a script. Slurm calls them by name:
 
-| Function | Called when | Typical use |
-|---|---|---|
-| `slurm_job_submit(job_desc, part_list, submit_uid)` | A job is submitted | Defaults, routing, rejecting |
-| `slurm_job_modify(job_desc, job_rec, part_list, modify_uid)` | A job is changed with `scontrol update` | Applying the same rules, so nobody bypasses them |
+- `slurm_job_submit(job_desc, part_list, submit_uid)`: called when a job is submitted. Typical use: defaults, routing, rejecting
+- `slurm_job_modify(job_desc, job_rec, part_list, modify_uid)`: called when a job is changed with `scontrol update`. Typical use: applying the same rules, so nobody bypasses them
 
 This is the receptionist from the title. She sees every visitor, can write a different name on the badge, and can turn people away at the door. She does not decide who gets a seat (that is the scheduler), and she knows nothing about [preemption](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md). She only decides what the badge says.
 
 ---
 
 ## Turning it on
+
+![Terminal strip. Turning the plugin on in order: put job_submit.lua next to slurm.conf, add JobSubmitPlugins equals lua, then scontrol reconfigure. With the plugin on and the file missing, slurmctld refuses to start. The order matters.](images/pe3-on.svg)
 
 Two things, in this order:
 
@@ -84,6 +104,8 @@ JobSubmitPlugins        = lua
 ---
 
 ## What the script can see
+
+![Terminal strip. The job_desc table holds what the user asked for; a field the user did not set is nil or a not-set number. Probe with slurm.log_info to see what your version gives you.](images/pe3-see.svg)
 
 The `job_desc` table holds what the user asked for. A field the user did not set is `nil`, or a "not set" number. To see what your version gives you, put a probe in the script and submit a few jobs:
 
@@ -115,6 +137,8 @@ So "which account will this be charged to" is two lookups, `account` first and `
 
 ## What the script can say back
 
+![Terminal strip. The return value decides the job's fate: slurm.SUCCESS accepts with edits, slurm.ERROR refuses with Unspecified error, and slurm.ESLURM errors refuse with the standard message. log_info goes to slurmctld.log for the admin; log_user goes to the user's terminal.](images/pe3-say.svg)
+
 The return value decides the fate of the job:
 
 | Return | Effect |
@@ -144,6 +168,8 @@ The first line is `log_user`; the second is the standard text for the error code
 
 ## Recipe 1: default the QOS and route "high"
 
+![Terminal strip. Recipe 1: a job with no QOS becomes low; a job that types high becomes high_ followed by its account, so each account has its own QOS behind one simple word.](images/pe3-r1.svg)
+
 The most common job for the receptionist, and the reason this page exists next to the [QOS preemption setup](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md). A job with no QOS goes to `low`. A job that asks for plain `high` is renamed to the account's own tier, `high_<account>`.
 
 ```lua
@@ -163,6 +189,8 @@ Users type one simple word. Behind it, every account has its own QOS, which mean
 
 ## Recipe 2: demand a time limit
 
+![Terminal strip. Recipe 2: when no time limit is set, the script refuses with the message Please set --time, jobs without one are not accepted. A gentler option is a DefaultTime on the partition.](images/pe3-r2.svg)
+
 The cure for the opening story. A missing `--time` shows up as `slurm.NO_VAL`:
 
 ```lua
@@ -177,6 +205,8 @@ The error text is the one shown earlier. If you would rather not be strict, the 
 ---
 
 ## Recipe 3: make the victims requeueable
+
+![Terminal strip. Recipe 3: without the rule job 37 in low ends PREEMPTED with no second run. With the rule it is PREEMPTED and then PENDING, requeued. The rule sets requeue to 1 for low; it changes nothing if JobRequeue is already 1.](images/pe3-r3.svg)
 
 A job evicted under `PreemptMode=REQUEUE` is only requeued if it is requeueable. With `JobRequeue=0` on the cluster and no `--requeue` from the user, the test victim ended as `PREEMPTED` and was gone from the queue. When the script set `job_desc.requeue = 1`, `scontrol show job` showed `Requeue=1` and the same eviction ended with a second run waiting in the queue:
 
@@ -197,6 +227,8 @@ If your cluster has `JobRequeue=1` (a common default), this recipe changes nothi
 ---
 
 ## Recipe 4: defuse user-exclusive jobs
+
+![Terminal strip. Recipe 4: a held exclusive-by-user job showed OverSubscribe=USER with a do-nothing script and OverSubscribe=NO with the rule. The rule changes what the user asked for, so the message to the user should say so.](images/pe3-r4.svg)
 
 The [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print) notes that `--exclusive=user` and `--exclusive=mcs` stop a job from preempting or being preempted by other users' jobs, and suggests a submit plugin to disable them where you rely on preemption. In `job_desc.shared`, `--exclusive=user` is `2` and plain `--exclusive` is `0`:
 
@@ -285,6 +317,8 @@ slurm.log_info("job_submit.lua loaded")
 
 ## Breaking it on purpose
 
+![Terminal list of how the plugin fails. Editing while slurmctld runs is picked up with no reconfigure. A syntax error while running logs using previous script. A restart with a broken script is fatal and the controller is down. Reconfigure with a broken script gives Unspecified error. The plugin on with no file will not start. A running controller forgives, a starting one does not.](images/pe3-break.svg)
+
 A script runs inside the controller, so a mistake in it is a mistake in the most important daemon you have. These are the failures the test cluster produced:
 
 | What you do | What happens |
@@ -301,6 +335,13 @@ The pattern is that a running controller forgives a bad edit, and a starting con
 - Run `luac -p` before saving, and keep the previous version next to it.
 - Test with a throwaway account and a held job (`sbatch --hold`) before you announce anything.
 - One small footnote: an edit saved in the same second as the previous load was not picked up on my first try. A pause of a couple of seconds fixed it, which matters only if you test by script.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: edit the file in place, never restart to apply</summary>
+
+A running controller forgives a broken edit; a starting one does not. Keep the previous version next to the file, check with `luac -p`, and let the next submission pick the change up.
+
+</details>
 
 ---
 
@@ -320,6 +361,8 @@ The script on this page was tested on Slurm 23.11.4. Later versions add: `curr_d
 ---
 
 ## Back to the seven-day job
+
+![Terminal strip. Replayed Monday: a job without a time limit is refused at once with a message, the researcher adds a time limit of 4 hours and the job is accepted as a four-hour job.](images/pe3-back.svg)
 
 Replay Monday. A researcher submits without `--time`. In under a second she gets a line in her terminal: *Please set --time, jobs without one are not accepted*. She adds `--time=4:00:00`, submits again, and the job lands in the queue as a four-hour job, small enough for backfill to slot into a gap.
 

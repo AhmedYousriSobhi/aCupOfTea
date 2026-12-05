@@ -8,6 +8,7 @@ level: beginner
 type: [concept, guide]
 domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc]
+labs: [pending-fate]
 relations:
   related: [slurm-backfill-tuning, slurm-accounting-multi-tenancy]
 ---
@@ -20,9 +21,20 @@ relations:
 
 ## Two days in the queue
 
+![Terminal panel. A student, after two days, writes: the scheduler is broken. Their squeue shows the job still PD, pending.](images/pj1-ticket.svg ':class=story-sketch')
+
 A PhD student submits a training job on Monday morning and checks on Wednesday. Still `PD`. They've watched other people's jobs start and finish around theirs. They open a ticket: "the scheduler is broken, my job isn't starting".
 
-The admin runs one command and sees `PartitionTimeLimit`. The student asked for three days on a partition whose limit is two. The job was never going to start, and Slurm said so from the first second, in a column nobody read.
+![Terminal panel. Dana, the admin, runs squeue with the reason format and reads PartitionTimeLimit. Her comment: the student asked for 3 days and the partition allows 2.](images/pj1-dana.svg ':class=story-sketch')
+
+Dana, the admin, runs one command and sees `PartitionTimeLimit`. The student asked for three days on a partition whose limit is two. The job was never going to start, and Slurm said so from the first second, in a column nobody read.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a partition?</summary>
+
+A **partition** is a named group of nodes with its own rules, such as a maximum time limit. Every job is submitted to one, like picking a queue.
+
+</details>
 
 Most pending jobs are fine; they're just waiting. A few will wait forever. The reason column tells you which, if you know how to read it.
 
@@ -32,6 +44,8 @@ Most pending jobs are fine; they're just waiting. A few will wait forever. The r
 ---
 
 ## Where the reason lives
+
+![Terminal strip. Three ways to see a pending job's reason: squeue with the reason column, scontrol show job piped through grep for Reason, and squeue with the start option for the estimated start.](images/pj1-where.svg)
 
 Slurm records one **reason** for every pending job: its best single explanation of why that job isn't running *right now*. Three ways to see it:
 
@@ -47,7 +61,9 @@ The default `squeue` output puts the reason in the last column, in brackets, as 
 
 ## Only one job says Resources
 
-We filled the `cpu` partition, then submitted more jobs. This is the most misread line on any cluster:
+![Terminal strip. Three pending jobs in the cpu partition. Job 21 of carol, priority 10000, says Resources: it is first in line. Job 13 of bob and job 12 of alice say Priority: they are not first.](images/pj1-resources.svg)
+
+Dana's next ticket asks why everyone says `Priority` and only one job says `Resources`. We filled the `cpu` partition, then submitted more jobs. This is the most misread line on any cluster:
 
 ```text
 JOBID   USER        NAME PRIORITY                   REASON
@@ -69,30 +85,72 @@ Smaller jobs behind the queue can still start early, through the backfill schedu
 
 ## The common reasons, produced on purpose
 
-Here's every reason we produced, with the command that caused it, whether it fixes itself, and who can fix it:
+![Terminal map of the common pending reasons by fate. Starts by itself: Resources, Priority, Dependency, BeginTime. Never, without a fix: DependencyNeverSatisfied, JobHeldUser, PartitionTimeLimit. Depends on others: ReqNodeNotAvail, QOSMaxGRESPerUser, AssocGrpGRES.](images/pj1-fates.svg)
 
-| Reason | How we caused it | Starts by itself? | Fix |
-| --- | --- | --- | --- |
-| `Resources` | Partition full | Yes | Wait. `squeue --start` gives an estimate |
-| `Priority` | Behind other jobs | Yes | Wait. [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order |
-| `Dependency` | `--dependency=afterok:12`, job 12 still pending | Yes, when 12 succeeds | Wait |
-| `DependencyNeverSatisfied` | `afterok` on a job that exited 3 | **Never** | `scancel` it and resubmit |
-| `BeginTime` | `--begin=now+2hours` | Yes, at that time | Nothing, or `scontrol update jobid=<id> starttime=now` |
-| `JobHeldUser` | `sbatch -H` | **Never** | `scontrol release <id>` |
-| `ReqNodeNotAvail, Unavail` | `-w cn004` while cn004 was drained | Only when the node returns | Drop the `-w`, or ask why it's drained: `sinfo -R` |
-| `PartitionTimeLimit` | `-t 3-00:00:00` on a 2-day partition | **Never** | Lower the time limit |
-| `QOSMaxGRESPerUser` | More GPUs than the QOS allows per user | Depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md) | Wait for your other jobs, or ask less |
-| `AssocGrpGRES` | The account's GPU limit was reached | When the account's other jobs end | Wait, or talk to your group |
+Every reason below was produced on purpose. They fall into three groups by what happens next, so read the group first and the reason second:
 
-The three marked **Never** are the ones that generate tickets. Nothing about the cluster will change their fate. `PartitionTimeLimit` is the sneakiest: by default Slurm accepts the job and lets it wait. (`EnforcePartLimits` in `slurm.conf` makes it reject such jobs at submission instead.)
+### These start by themselves
+
+- `Resources`: the partition is full. Wait; `squeue --start` gives an estimate.
+- `Priority`: behind other jobs. Wait; [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order.
+- `Dependency`: `--dependency=afterok:12`, and job 12 is still pending. It starts when 12 succeeds. Wait.
+- `BeginTime`: `--begin=now+2hours`. It starts at that time. Do nothing, or `scontrol update jobid=<id> starttime=now`.
+
+### These never start without a fix
+
+- `DependencyNeverSatisfied`: `afterok` on a job that exited 3. Fix: `scancel` it and resubmit.
+- `JobHeldUser`: `sbatch -H`. Fix: `scontrol release <id>`.
+- `PartitionTimeLimit`: `-t 3-00:00:00` on a 2-day partition. Fix: lower the time limit.
+
+### These depend on something else
+
+<details class="callout note hint">
+<summary>Quick hint: QOS, association and GRES</summary>
+
+A **QOS** (quality of service) is a named bundle of limits and priority that a job can run under. An **association** is a user's place inside an account; limits can sit on it. **GRES** means generic resources, such as GPUs, which Slurm counts like CPUs and memory.
+
+</details>
+
+- `ReqNodeNotAvail, Unavail`: `-w cn004` while cn004 was drained. It starts only when the node returns. Fix: drop the `-w`, or ask why it's drained: `sinfo -R`.
+- `QOSMaxGRESPerUser`: more GPUs than the QOS allows per user. It depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md). Fix: wait for your other jobs, or ask less.
+- `AssocGrpGRES`: the account's GPU limit was reached. It starts when the account's other jobs end. Fix: wait, or talk to your group.
+
+The three in the *never* group are the ones that generate tickets. Nothing about the cluster will change their fate. `PartitionTimeLimit` is the sneakiest: by default Slurm accepts the job and lets it wait. (`EnforcePartLimits` in `slurm.conf` makes it reject such jobs at submission instead.)
 
 `JobHeldUser` showed priority `0` in our lab. A held job isn't considered at all.
+
+### Try it: Will this job ever start?
+
+> **What it shows:** pick a job by what the user did, guess whether it starts by itself, never starts alone or depends on something else, then read the real reason; a dial shows what happens when you ask for more time than the partition allows.
+> **Start with:** Experiment 1 (the 3-day job on a 2-day partition).
+
+[Will this job ever start? lab](/fields/schedulers/labs/pending-fate.html#embed ':ignore')
+
+<details>
+<summary>No lab here? One round, written out</summary>
+
+**The 3-day job.** The user asked for `-t 3-00:00:00` on a partition whose limit is 2 days. Guess: never starts alone. The record reads `PD PartitionTimeLimit`. Slurm accepted the job and lets it wait; the fix is to lower the time limit.
+
+**The `-H` job.** The user submitted with `sbatch -H`. Guess: never starts alone. The reason is `JobHeldUser`; only `scontrol release <id>` gives it a turn.
+
+**The full partition.** Guess: starts by itself. The reason is `Resources` if it is first in line, `Priority` if not.
+
+</details>
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: read the reason before you wait</summary>
+
+Check the reason first. If it is one of the three that never clear (`DependencyNeverSatisfied`, `JobHeldUser`, `PartitionTimeLimit`), waiting longer will not help.
+
+</details>
 
 ---
 
 ## Rejected before it ever queues
 
-Some mistakes never get as far as a reason. `sbatch` refuses them and prints why. From the same lab:
+![Terminal strip. Two submissions that sbatch refuses at once. A request of 64G memory on 3 GB nodes: Memory specification can not be satisfied. An account the user is not in: Invalid account or account/partition combination specified.](images/pj1-rejected.svg)
+
+The easiest tickets are the ones Dana never gets. Some mistakes never get as far as a reason. `sbatch` refuses them and prints why. From the same lab:
 
 | What we asked | What `sbatch` said |
 | --- | --- |
@@ -105,6 +163,8 @@ These are the good failures: immediate, specific, and impossible to miss.
 ---
 
 ## What users can fix themselves
+
+![Terminal strip. A user lowering a pending job from 3 days to 1 day is allowed. Raising a job to 3 days is refused with: Access/permission denied for job 12. Smaller or later is fine; bigger needs an admin.](images/pj1-fixit.svg)
 
 Several fixes don't need an admin. A user can update their own pending job, as long as the change makes it *smaller* or *later*:
 
@@ -125,6 +185,8 @@ Only an operator or admin can raise a limit. That's on purpose: otherwise a user
 ---
 
 ## A triage script, and the bug we found in it
+
+![Terminal strip. The whypending script run on job 56 prints the partition, the priority and the reason PartitionTimeLimit, then says what to try: the time limit is above the partition maximum, lower it with scontrol update.](images/pj1-script.svg)
 
 Most of the tickets above have the same answer, so put the answer next to the question. This script takes a job ID, reads the reason, and prints what to try. Save it as `/usr/local/bin/whypending` on login nodes:
 
@@ -183,6 +245,8 @@ True, and useless: it was second in line. Slurm breaks priority ties by submissi
 ---
 
 ## Back to the two days
+
+![Terminal strip. The student runs whypending, lowers the time limit with scontrol update, and the job now reads PD Priority: it only waits in line.](images/pj1-back.svg)
 
 Run Monday again with this page on the wiki. The student submits, sees `PD`, runs `whypending`, and reads: "Time limit is above the partition's MaxTime. Lower it." One `scontrol update` later, the job is `Priority`, then `Resources`, and it's running before lunch. No ticket, two days saved.
 

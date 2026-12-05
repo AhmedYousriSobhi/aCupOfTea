@@ -21,7 +21,11 @@ relations:
 
 ## Two ranks from a different universe
 
-A 4-node job in a container crashes with a mismatch nobody can explain: ranks 0–5 report one PyTorch version, ranks 6 and 7 another. Same `srun`, same `--container-image`. The two odd ranks were on a node added to the cluster last week, and their "container" was the node's own operating system. The new node was built without the Pyxis plugin, and `srun` didn't complain.
+![Terminal panel. Ranks 0 to 5 report one PyTorch version and ranks 6 and 7 another, from the same srun with the same container image. The odd ranks ran on a node added last week.](images/ct1-ranks.svg ':class=story-sketch')
+
+Dana's 4-node job in a container crashes with a mismatch nobody can explain: ranks 0–5 report one PyTorch version, ranks 6 and 7 another. Same `srun`, same `--container-image`. The two odd ranks were on a node added to the cluster last week, and their "container" was the node's own operating system. The new node was built without the Pyxis plugin, and `srun` didn't complain.
+
+![Terminal panel. On cn003, which has no Pyxis, srun with a container image prints Ubuntu 24.04 LTS, the host, and exits 0. It ran on the host with no error.](images/ct1-host.svg ':class=story-sketch')
 
 We reproduced it. `cn003` has no Pyxis; the image's `/etc/os-release` says `acot lab image 1.0`:
 
@@ -43,10 +47,24 @@ Exit 0, and it ran on the host. `srun` on the login node knew the `--container-i
 
 ## What Pyxis and Enroot are
 
-| Piece | What it is | Runs where |
-| --- | --- | --- |
-| **Enroot** | NVIDIA's tool that turns a container image into an unprivileged sandbox: a root filesystem plus user namespaces, no daemon | Every compute node |
-| **Pyxis** | A Slurm **SPANK** plugin that adds `--container-*` options to `srun` and calls Enroot for each job step | Every node that runs `srun`, and every compute node |
+![Terminal list. Enroot turns an image into an unprivileged sandbox, on every compute node, with no daemon. Pyxis is a SPANK plugin that adds the container options, on every node that runs srun and on every compute node. The option is parsed where you type it and acted on where the task runs.](images/ct-what.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a container image?</summary>
+
+A packed copy of a program and all the files it needs, so it runs the same on every node. Here the image is one file; Enroot unpacks it into a sandbox for each job step.
+
+</details>
+
+- **Enroot**: NVIDIA's tool that turns a container image into an unprivileged sandbox: a root filesystem plus user namespaces, no daemon. Runs on: every compute node.
+- **Pyxis**: A Slurm **SPANK** plugin that adds `--container-*` options to `srun` and calls Enroot for each job step. Runs on: every node that runs `srun`, and every compute node.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a SPANK plugin?</summary>
+
+A kind of Slurm plugin that adds options to Slurm's own commands. Pyxis is one: it adds the `--container-*` options to `srun`.
+
+</details>
 
 SPANK plugins are listed in `plugstack.conf` and loaded by `srun`, `salloc`, `sbatch` and `slurmstepd`. That's the trap from the story: the option is parsed where you type it, and acted on (or not) where the task runs.
 
@@ -54,15 +72,15 @@ SPANK plugins are listed in `plugstack.conf` and loaded by `srun`, `salloc`, `sb
 
 ## Installing, and the dependencies nobody lists
 
+![Terminal list. A missing curl breaks registry imports, a missing column breaks any named container, and a missing unsquashfs breaks containers from squashfs files. plugstack.conf should say required for the Pyxis plugin. Enroot fails at run time, not install time.](images/ct-install.svg)
+
 Both build from their GitHub repositories. Enroot needs its git submodules, one of which (musl) is fetched from `git.musl-libc.org`; Pyxis needs the Slurm headers (`libslurm-dev` on Ubuntu, matching your Slurm version). The full commands are in the [lab cheatsheet](/fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md#8-containers-enroot-and-pyxis).
 
 Enroot is mostly shell scripts, and it fails at run time, not install time, when a tool is missing. Each of these produced an error inside a Slurm job in our lab:
 
-| Missing | When it showed up | Error in the job output |
-| --- | --- | --- |
-| `curl` | Importing from a registry | `[ERROR] Command not found: curl` |
-| `column` (`bsdextrautils` on Ubuntu) | Any **named** container | `[ERROR] Command not found: column` / `couldn't get list of existing container filesystems` |
-| `unsquashfs` (`squashfs-tools`) | Creating a container from a `.sqsh` file | (installed before testing) |
+- `curl`: showed up importing from a registry. Error in the job output: `[ERROR] Command not found: curl`
+- `column` (`bsdextrautils` on Ubuntu): showed up any **named** container. Error in the job output: `[ERROR] Command not found: column` / `couldn't get list of existing container filesystems`
+- `unsquashfs` (`squashfs-tools`): showed up creating a container from a `.sqsh` file. Error in the job output: (installed before testing)
 
 `enroot check` lists what the kernel and host need. Run it on one node of each hardware type before rolling out.
 
@@ -84,6 +102,8 @@ and restart `slurmd`. `required` means a node that can't load the plugin fails t
 
 ## The first container step
 
+![Terminal strip. srun with a squashfs image path on two nodes prints the lab image name on both. A path to a squashfs file means no registry and no import.](images/ct-first.svg)
+
 ```bash
 srun -p cpu -N2 --container-image=/srv/labimg.sqsh sh -c "hostname; grep PRETTY /etc/os-release"
 ```
@@ -94,6 +114,13 @@ cn001
 PRETTY_NAME="acot lab image 1.0"
 PRETTY_NAME="acot lab image 1.0"
 ```
+
+<details class="callout note hint">
+<summary>Quick hint: What is squashfs?</summary>
+
+A compressed, read-only filesystem packed into one file, ending in `.sqsh`. It is easy to copy and to share between nodes.
+
+</details>
 
 A path to a squashfs file is the simplest image source: no registry, no import, the same file on every node. In production it lives on a shared filesystem; in the lab we copied it to each node.
 
@@ -111,6 +138,8 @@ Slurm's per-task variables reach the container unchanged:
 ---
 
 ## It works as admin, fails as a user
+
+![Terminal strip. The container works on cn001 and fails on cn002 with permission denied on /run/user/2001. That directory exists only while the user is logged in on that node, so set node-local Enroot paths.](images/ct-user.svg)
 
 The first multi-node test as user alice worked on `cn001` and failed on `cn002`:
 
@@ -142,6 +171,8 @@ After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` hol
 
 ## Read-only by default, and mounts
 
+![Terminal list. touch /x fails read-only. With container-writable it writes. A mount with :ro stays read-only. Datasets come in by mount, read-only unless the job writes.](images/ct-mounts.svg)
+
 | Test | Result |
 | --- | --- |
 | `touch /x` in the container | `touch: /x: Read-only file system` |
@@ -155,6 +186,8 @@ Read-only is the right default: a training job shouldn't write into its image. D
 ---
 
 ## Named containers outlive the job
+
+![Terminal strip. A named container is unpacked once and the next step sees the file written by the first. By default it stays on the node after the job; container_scope equals job cleans it up at job end. Otherwise it is a disk-full drain waiting to happen.](images/ct-named.svg)
 
 Unpacking a big image takes time. `--container-name` keeps the unpacked filesystem so the next step skips it:
 
@@ -188,6 +221,8 @@ required /usr/local/lib/slurm/spank_pyxis.so container_scope=job
 
 ## The PyTorch hook
 
+![Terminal strip. Copy the PyTorch hook into the Enroot hooks directory and each rank gets RANK, LOCAL_RANK, WORLD_SIZE, MASTER_ADDR and MASTER_PORT set. It only acts if the image defines PYTORCH_VERSION.](images/ct-hook.svg)
+
 Enroot ships optional hooks in `/usr/local/share/enroot/hooks.d/`. One, `50-slurm-pytorch.sh`, sets PyTorch's variables from Slurm's. It only acts when the image's environment defines `PYTORCH_VERSION`, which NVIDIA's PyTorch images do. We enabled it on the nodes and built a test image with that variable:
 
 ```bash
@@ -208,6 +243,8 @@ Everything Way 1 of [part 2](/fields/schedulers/slurm-ai-clusters/launching-dist
 ---
 
 ## Images from a registry
+
+![Terminal strip. A registry image on 64 nodes means 64 pulls at once. Import once with enroot import to a shared squashfs file and point the job at it. From the docs, not tested.](images/ct-registry.svg)
 
 Docs-only: the lab couldn't reach a registry. Pyxis also accepts registry images, as Enroot URIs:
 
@@ -239,6 +276,13 @@ The odd ranks weren't a PyTorch bug. They ran outside the container, because not
 **Takeaway:** Pyxis must be loaded on every compute node, not just where you type `srun`, so mark it `required`; set node-local Enroot paths, mount data read-only into read-only images, and scope named containers to the job.
 
 **Next:** [Part 4, GPU Health Checks](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md), keeps jobs off nodes whose GPUs aren't all there.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: mark the plugin required, on every node</summary>
+
+If a node cannot load Pyxis, you want the step to fail loudly, not run quietly on the host. Put `required` in `plugstack.conf` and roll the same file to every node.
+
+</details>
 
 ---
 
