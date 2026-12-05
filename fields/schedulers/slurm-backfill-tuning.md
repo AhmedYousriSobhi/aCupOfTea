@@ -11,6 +11,8 @@ domains:
 tags:
   - slurm
   - hpc
+labs:
+  - backfill-window
 relations:
   related:
     - slurm-accounting-multi-tenancy
@@ -25,7 +27,11 @@ relations:
 
 ## The planner with a one-day calendar
 
-An invented but common story. A cluster allows jobs of up to 7 days. A user submits a 64-node job with a 6-day time limit. It is the highest-priority job in the queue, and it waits. And waits. Meanwhile hundreds of small jobs start, run and finish around it. The big job's reason is `Priority` or `Resources`, and `squeue --start` shows nothing useful.
+![Terminal panel. Dana's 64-node, 6-day job is pending with reason Priority and no start time, although it is the highest priority job.](images/bf1-wait.svg ':class=story-sketch')
+
+An invented but common story. A cluster allows jobs of up to 7 days. Dana submits a 64-node job with a 6-day time limit. It is the highest-priority job in the queue, and it waits. And waits. Meanwhile hundreds of small jobs start, run and finish around it. The big job's reason is `Priority` or `Resources`, and `squeue --start` shows nothing useful.
+
+![Terminal panel. Hundreds of small jobs start, run and finish around Dana's big job. Nothing is broken: the planner has a one-day calendar.](images/bf1-small.svg ':class=story-sketch')
 
 Nothing is broken. The backfill scheduler plans resources into the future so that small jobs cannot steal what a big job is waiting for. But it only plans as far ahead as `bf_window`, and `bf_window` defaults to **1440 minutes, one day**. A job that needs a slot that only opens beyond that horizon never gets protected, so the small jobs keep filling the gaps in front of it.
 
@@ -41,13 +47,20 @@ The rest of this page is why that works, what it costs, and how to know whether 
 
 ## Two schedulers, several clocks
 
+![Terminal list of the three scheduling clocks. The event-triggered pass at submit and job end. The main loop every 60 seconds in strict priority order. Backfill every 30 seconds, planning into the future. One pending job blocks the rest of its partition unless backfill finds a gap.](images/bf-clocks.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is backfill?</summary>
+
+A scheduling pass that lets smaller jobs start early, as long as doing so does not delay the start already planned for a bigger, higher-priority job waiting for nodes.
+
+</details>
+
 Slurm has two scheduling mechanisms, and people often mix them up when they read tuning advice.
 
-| Mechanism | When it runs | How far it looks | Key knobs (default) |
-|---|---|---|---|
-| **Event-triggered** | At job submission, job completion and config changes | A quick attempt at the top of the queue | `default_queue_depth` (100 jobs) |
-| **Main loop** | Every `sched_interval` | All jobs, limited by `partition_job_depth` | `sched_interval` (60 s), `partition_job_depth` (0, no limit) |
-| **Backfill** | Every `bf_interval` | Pending jobs in priority order, planned into the future | `bf_interval` (30 s), `bf_window` (1440 min), `bf_resolution` (60 s), `bf_max_job_test` (100) |
+- **Event-triggered**: runs at job submission, job completion and config changes. Looks at: a quick attempt at the top of the queue. Key knobs (default): `default_queue_depth` (100 jobs).
+- **Main loop**: runs every `sched_interval`. Looks at: all jobs, limited by `partition_job_depth`. Key knobs (default): `sched_interval` (60 s), `partition_job_depth` (0, no limit).
+- **Backfill**: runs every `bf_interval`. Looks at: pending jobs in priority order, planned into the future. Key knobs (default): `bf_interval` (30 s), `bf_window` (1440 min), `bf_resolution` (60 s), `bf_max_job_test` (100).
 
 The first two follow a strict rule. Jobs are evaluated in priority order, and **once any job in a partition is left pending, no other jobs in that partition are scheduled**, so lower-priority jobs cannot take the resources of the waiting one. Without backfill, that rule alone gives you head-of-line blocking and, in SchedMD's words, significantly lower utilization.
 
@@ -56,6 +69,8 @@ Backfill is the clever part. It lets lower-priority jobs start now if doing so d
 * * *
 
 ## How backfill actually thinks
+
+![Terminal list of how backfill thinks. Work out when each running job ends. Walk the pending jobs in priority order. If a job can start now without harming anyone, start it. Otherwise reserve what it needs and mark the nodes Planned. Whole nodes are reserved, even for small jobs.](images/bf-think.svg)
 
 From the guide, in order:
 
@@ -73,6 +88,8 @@ Three consequences deserve their own lines:
 * * *
 
 ## The window and the resolution
+
+![Terminal strip. bf_window of 1440 is one day, the default. bf_window of 10080 is seven days, the longest MaxTime. bf_resolution of 600 means ten minutes per slot. The window should be at least the longest time limit, and the resolution raised with it.](images/bf-window.svg)
 
 `bf_window` is how many **minutes** into the future backfill plans. `bf_resolution` is the **granularity in seconds** of that plan. The guide's tuning advice ties them together: if you raise the window, raise the resolution too, to limit the amount of data backfill has to manage.
 
@@ -99,6 +116,15 @@ Practical rules:
 * * *
 
 ## Backfill is only as honest as your time limits
+
+![Terminal strip. Backfill plans from the time limit, not from how long a job really runs. With no time given a job inherits the partition MaxTime. DefaultTime gives careless jobs a sane limit. A used over asked ratio near 1.0 means honest limits.](images/bf-honest.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a time limit?</summary>
+
+The `--time` a job asks for: the longest it may run before Slurm ends it. It is a ceiling, not a prediction of how long the job will really take.
+
+</details>
 
 Backfill plans from the **time limits** of running jobs, not from how long they will really run. The guide says it plainly: because the expected start time of pending jobs depends on the expected completion time of running jobs, reasonably accurate time limits are important for backfill to work well, and backfill is difficult without reasonable time limit estimates.
 
@@ -128,16 +154,16 @@ A ratio near 1.0 means honest limits. A ratio of 0.1 means that user is booking 
 
 ## Why squeue --start drifts
 
+![Terminal list of why the start time drifts. Earlier when a running job ends early. Later when a higher priority job arrives, or nodes drain, or a reservation appears. N/A when the job is not in this cycle's plan. squeue start is a hint, not a promise.](images/bf-drift.svg)
+
 `squeue --start` shows the expected start time that backfill assigned. It is a **forecast**, and like any forecast it changes when its inputs change. Reasons for drift, with the evidence for each:
 
-| Cause | Direction | Source |
-|---|---|---|
-| A running job finishes **earlier** than its time limit | Start moves earlier | The guide: expected start depends on expected completion of running jobs |
-| A **higher-priority** job arrives and is planned ahead of yours | Start moves later | Follows from backfill planning in priority order |
-| Fairshare usage decays or accumulates, reordering the queue | Either | Follows from priority-ordered planning |
-| Nodes drain, reservations appear | Later | Resources the plan counted on are gone |
-| The job is **not in the plan at all** this cycle | Shows `N/A` or "now" | See below |
-| The cycle is cut short by `bf_max_time` or `bf_max_job_test` before reaching the job | Stale or missing | See [Depth and the time budget](#depth-and-the-time-budget) |
+- A running job finishes **earlier** than its time limit: start moves earlier. Source: The guide: expected start depends on expected completion of running jobs.
+- A **higher-priority** job arrives and is planned ahead of yours: start moves later. Source: Follows from backfill planning in priority order.
+- Fairshare usage decays or accumulates, reordering the queue: either. Source: Follows from priority-ordered planning.
+- Nodes drain, reservations appear: later. Source: Resources the plan counted on are gone.
+- The job is **not in the plan at all** this cycle: shows `N/A` or "now". Source: See below.
+- The cycle is cut short by `bf_max_time` or `bf_max_job_test` before reaching the job: stale or missing. Source: See [Depth and the time budget](#depth-and-the-time-budget).
 
 The "not in the plan" row has a well-documented oddity. In a SchedMD ticket from a large site, a pending job's `START_TIME` flipped between `N/A` and a time one second from now, every ten seconds, while nodes sat idle. The controller log said "StartTime set but no backfill reservation created". The engineer's suspicion was `bf_min_age_reserve`, set to 6 hours at that site: jobs younger than that get no backfill reservation, so their start time is placeholder noise. They suggested trying the default of 0 and finding the smallest value that fit. The case was closed as timed out without a confirmed root cause, and the reporter observed jobs starting before the age threshold, so treat that one as a lead rather than a rule.
 
@@ -156,29 +182,58 @@ scontrol show job <jobid> | grep -E 'StartTime|SchedNodeList|LastSchedEval|Sched
 
 ## Depth and the time budget
 
+![Terminal list. bf_max_job_test of 100 is the jobs looked at per cycle, so the 101st job is invisible by default. bf_max_time of 30 seconds is the time to think. bf_continue keeps going after yielding locks. bf_max_job_user stops one user eating the depth.](images/bf-depth.svg)
+
 The window decides how far ahead backfill looks. These settings decide **how many jobs** it looks at and **how long it is allowed to think**.
 
-| Setting | Default | Plain English |
-|---|---|---|
-| `bf_max_job_test` | **100** | Jobs considered per cycle. Past this depth, jobs are not tested at all |
-| `bf_max_time` | = `bf_interval` (30 s) | Wall-clock limit for one cycle, sleeping included |
-| `bf_interval` | 30 s | Pause between cycles |
-| `bf_continue` | off | Keep going after the periodic lock release |
-| `bf_yield_interval` | 2,000,000 µs | How often backfill gives the locks back |
-| `bf_yield_sleep` | 500,000 µs | How long it stays out |
-| `bf_max_job_user` | 0 (no limit) | Jobs per user that may start per cycle |
-| `bf_max_job_part` | 0 (no limit) | Jobs per partition that may start per cycle |
-| `bf_max_job_start` | 0 (no limit) | Jobs that may start per cycle |
+- `bf_max_job_test` (default **100**): Jobs considered per cycle. Past this depth, jobs are not tested at all.
+- `bf_max_time` (default = `bf_interval` (30 s)): Wall-clock limit for one cycle, sleeping included.
+- `bf_interval` (default 30 s): Pause between cycles.
+- `bf_continue` (default off): Keep going after the periodic lock release.
+- `bf_yield_interval` (default 2,000,000 µs): How often backfill gives the locks back.
+- `bf_yield_sleep` (default 500,000 µs): How long it stays out.
+- `bf_max_job_user` (default 0 (no limit)): Jobs per user that may start per cycle.
+- `bf_max_job_part` (default 0 (no limit)): Jobs per partition that may start per cycle.
+- `bf_max_job_start` (default 0 (no limit)): Jobs that may start per cycle.
 
 The default `bf_max_job_test` of 100 is worth pausing on. On a cluster with thousands of pending jobs, the backfill scheduler by default never reaches the 101st job in priority order, so lower-priority work deep in the queue is invisible to it. A SchedMD engineer's suggestion on one ticket was `bf_max_job_test=500`, alongside `bf_window=480` matching an 8-hour maximum limit and `bf_resolution=300`. A very large site in another ticket runs `bf_max_job_test=25000` with several per-user and per-partition caps. Both are examples of what some sites do, not recommendations.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a lock?</summary>
+
+A lock stops two parts of the controller from changing the same data at once. Backfill holds them while it works, so job submissions have to wait their turn.
+
+</details>
 
 **Why `bf_continue` matters.** Backfill is a long-running operation holding locks that job submissions need, so it releases the locks every `bf_yield_interval` (2 seconds by default) for `bf_yield_sleep`. The guide describes `bf_continue` as continuing backfill "after periodically releasing locks", and says doing so ignores newly submitted jobs. Without it, a lock release can cut a long cycle short, so on a deep queue backfill may never get far down the list. The trade the guide names: more jobs considered, but newly submitted jobs may be scheduled later.
 
 **Why per-user limits matter.** A single user who submits thousands of separate jobs (for example with a shell loop around `sbatch`) can fill the depth budget with their own jobs. `bf_max_job_user` and `bf_max_job_part` cap how much of each cycle one user or partition can consume. Job arrays behave differently, and the next section covers both.
 
+### Try it: Can backfill see the big job?
+
+> **What it shows:** set `bf_window`, `bf_resolution`, the queue length and `bf_max_job_test`, and see whether a 6-day job on a cluster with a 7-day `MaxTime` can be planned, how big the plan gets, and how many jobs go untested.
+> **Start with:** Experiment 1 (the one-day calendar).
+
+[Can backfill see the big job? lab](/fields/schedulers/labs/backfill-window.html#embed ':ignore')
+
+<details>
+<summary>No lab here? The numbers, written out</summary>
+
+**Default window (1,440 minutes) and resolution (60 seconds):** 1,440 slots, one day ahead. A 6-day job is beyond the horizon, so it is not protected.
+
+**Window 10,080 at 60 seconds:** 10,080 slots, seven times the plan, and a week covered.
+
+**Window 10,080 at 600 seconds:** 1,008 slots. The week is covered for less than the default plan costs.
+
+**4,000 pending jobs with `bf_max_job_test=100`:** 100 tested per cycle and 3,900 never looked at. At 500, 3,500 still wait unseen.
+
+</details>
+
 * * *
 
 ## Per-user limits and job arrays
+
+![Terminal strip. bf_max_job_user of 50 is the number of jobs attempted per cycle, not a queue cap or running cap. An array shows as 12345 8 to 1000 pending on one line, and a started task such as 12345 7 gets its own record. squeue -r expands every task.](images/bf-user.svg)
 
 ### What bf_max_job_user does
 
@@ -263,6 +318,15 @@ scontrol setdebugflags -Backfill
 
 ## Reading sdiag
 
+![Terminal strip. sdiag shows Depth Mean try sched equal to 100, the cap, while the last queue length is 4120. Max cycle close to bf_max_time would mean cycles are cut off. Depth stuck at the cap with a far longer queue.](images/bf-sdiag.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is sdiag?</summary>
+
+A command that prints counters of what `slurmctld` has been doing since they were last reset: cycles run, jobs started, time spent.
+
+</details>
+
 `sdiag` is the stethoscope. It reports what `slurmctld` has been doing since the counters were last reset, which by default happens at midnight UTC. (`sdiag -r` resets them by hand, as root.) The backfill block is the part this page cares about. Below is an **illustrative** layout using field names from the man page, with invented numbers:
 
 ```
@@ -305,6 +369,8 @@ The same output also reports main-scheduler cycles and RPC counts per user, whic
 
 ## A tuning recipe: one knob at a time
 
+![Terminal list of the tuning recipe: take a baseline from sdiag, fix the window and resolution, raise the depth in steps, give it a time budget, cap per-user work, and re-measure after a full day. One knob at a time.](images/bf-recipe.svg)
+
 Backfill parameters interact, so change one thing, wait a representative period, and look at `sdiag` again.
 
 1. **Baseline.** Save `sdiag` output and the current line:
@@ -335,6 +401,8 @@ One ticket from 2019 told the user to restart `slurmctld` and then reconfigure; 
 
 ## When you need to watch it think
 
+![Terminal strip. Switch on backfill debug flags with scontrol setdebugflags, wait a few cycles and read slurmctld.log, then switch them off again. Capture ten minutes at most.](images/bf-log.svg)
+
 If a job refuses to start and the numbers do not explain why, turn on backfill logging for a short time, then switch it off:
 
 ```bash
@@ -353,6 +421,13 @@ The ticket above also asked for `debug3` and the `Priority` and `Accrue` flags f
 | `_start_job: Started JobId=...` | Backfill started the job |
 
 These logs are large. Capture a ten-minute window, filter by the job ID, and put the log level back.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: set the window from the longest MaxTime</summary>
+
+Convert your longest `MaxTime` to minutes and make `bf_window` at least that long, raising `bf_resolution` with it. Then change one more knob at a time and read `sdiag` again.
+
+</details>
 
 * * *
 

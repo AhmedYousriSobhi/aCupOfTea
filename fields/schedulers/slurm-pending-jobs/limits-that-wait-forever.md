@@ -21,9 +21,20 @@ relations:
 
 ## The cap that didn't hold
 
-The GPU partition keeps filling up with one group's jobs. The admins agree on a rule: at most two GPUs per user at a time. One `sacctmgr` command puts the cap on the GPU QOS, and the announcement goes out.
+![Terminal panel. The admins put a cap on the GPU QOS with sacctmgr: at most two GPUs per user, and announce it.](images/pj3-cap.svg ':class=story-sketch')
+
+The GPU partition keeps filling up with one group's jobs. Dana and the other admins agree on a rule: at most two GPUs per user at a time. One `sacctmgr` command puts the cap on the GPU QOS, and the announcement goes out.
+
+![Terminal panel. In week one a new user's 4-GPU job sits pending for six days with QOSMaxGRESPerUser, and the same heavy user as before is somehow running three GPUs. Nobody broke anything.](images/pj3-week.svg ':class=story-sketch')
 
 Two things happen in the next week. A new user submits a 4-GPU job, which shows `QOSMaxGRESPerUser` and sits in the queue for six days before anyone notices it can never start. And the same heavy user from before is somehow running three GPUs. Nobody broke anything. Both are exactly how the limit was written.
+
+<details class="callout note hint">
+<summary>Quick hint: QOS, GRES and association</summary>
+
+A **QOS** (quality of service) is a named bundle of limits and priority that a job can run under. **GRES** means generic resources, such as GPUs. An **association** is a user's place inside an account.
+
+</details>
 
 > [!NOTE]
 > Lab: Slurm **23.11.4**, slurmdbd, `AccountingStorageEnforce=associations,limits,qos,safe`. One GPU node with four GPUs (fake device files, enough for scheduling). If limits seem to do nothing on your cluster at all, check `AccountingStorageEnforce` first: [Slurm multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) covers that trap.
@@ -32,23 +43,32 @@ Two things happen in the next week. A new user submits a 4-GPU job, which shows 
 
 ## Two places a limit can live
 
-| Where | Set with | Applies to | Reason names start with |
-| --- | --- | --- | --- |
-| An **association** (an account, or a user in an account) | `sacctmgr modify account/user ... set ...` | Every job charged to that account or user | `Assoc` |
-| A **QOS** | `sacctmgr modify qos ... set ...` | Only jobs **running under that QOS** | `QOS` |
+![Terminal map. Two places a limit can live. An association, which is an account or a user in an account: reason names start with Assoc, and every job charged to it is limited. A QOS: reason names start with QOS, and only jobs running under that QOS are limited.](images/pj3-places.svg)
+
+Two places, and the reason name tells which:
+
+- An **association** (an account, or a user in an account): set with `sacctmgr modify account/user ... set ...`; applies to every job charged to that account or user; reason names start with `Assoc`.
+- A **QOS**: set with `sacctmgr modify qos ... set ...`; applies only to jobs **running under that QOS**; reason names start with `QOS`.
 
 And each limit is one of two kinds:
 
-| Kind | Example | Means |
-| --- | --- | --- |
-| `Grp...` | `GrpTRES=gres/gpu=3` | Shared total for everyone under it |
-| `Max...` | `MaxTRESPerUser=gres/gpu=2` | Per user (or per job), each on their own |
+<details class="callout note hint">
+<summary>Quick hint: What is TRES?</summary>
 
-The second row of the first table is the one that bites: a QOS limit only applies to jobs in that QOS.
+**TRES** are the "trackable resources" Slurm counts and limits: CPUs, memory, GPUs and so on. `GrpTRES=gres/gpu=3` means three GPUs.
+
+</details>
+
+- `Grp...`, for example `GrpTRES=gres/gpu=3`: a shared total for everyone under it.
+- `Max...`, for example `MaxTRESPerUser=gres/gpu=2`: per user (or per job), each on their own.
+
+The QOS line is the one that bites: a QOS limit only applies to jobs in that QOS.
 
 ---
 
 ## The lab's limits
+
+![Terminal strip. The lab's limits: a QOS gpu-normal with two GPUs per user, and the physics account limited to three GPUs in total.](images/pj3-lablimits.svg)
 
 ```bash
 sacctmgr -i add qos gpu-normal MaxTRESPerUser=gres/gpu=2
@@ -61,6 +81,8 @@ So: each user may hold two GPUs under `gpu-normal`, and the `physics` account (a
 ---
 
 ## A limit that clears by itself
+
+![Terminal strip. Alice has job 22 running with 2 GPUs and job 23 pending on QOSMaxGRESPerUser. When job 22 ends, job 23 starts: this limit clears by itself.](images/pj3-clears.svg)
 
 Alice runs a 2-GPU job, then asks for one more GPU:
 
@@ -75,6 +97,8 @@ That's the cap doing its job. When job 22 ends, job 23 starts. This kind of `QOS
 ---
 
 ## A job that can never run
+
+![Terminal strip. Carol's 4-GPU job on a 2-GPU cap pends with QOSMaxGRESPerUser and would wait forever. After the DenyOnLimit flag is set on the QOS, the same submission is rejected at once with: Job violates accounting/QOS policy.](images/pj3-never.svg)
 
 Carol asks for four GPUs at once, under a QOS that allows two per user:
 
@@ -104,6 +128,8 @@ Immediate and specific. `DenyOnLimit` judges each job **on its own**: a job that
 
 ## The second QOS
 
+![Terminal strip. Bob's job 26 ran under the normal QOS, not gpu-normal, so the per-user cap on gpu-normal did not apply. Only the account limit stopped his next job 24, with AssocGrpGRES.](images/pj3-second.svg)
+
 Now the hole. With alice's two GPUs running, bob submitted a 1-GPU job without asking for any QOS, so it ran under `normal`:
 
 ```text
@@ -120,6 +146,8 @@ This is the week-one surprise from the story: the heavy user's third GPU came in
 ---
 
 ## Closing it with a partition QOS
+
+![Terminal strip. The partition line in slurm.conf now carries QOS=gpu-normal. Bob's 2-GPU job 31 runs under the normal QOS, and his extra 1-GPU job 32 waits on QOSMaxGRESPerUser: the partition QOS counted both jobs and the cap held.](images/pj3-partqos.svg)
 
 A QOS can be attached to a **partition**. Then its limits apply to every job in that partition, whatever QOS the job asked for. In `slurm.conf`:
 
@@ -139,11 +167,20 @@ Both jobs are under `normal`, and the cap held anyway: the partition QOS counted
 
 Rule of thumb: **a limit on a resource belongs on the partition that has the resource.** A QOS that users choose is for priority and special cases, not for the main cap.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: put the cap on the partition</summary>
+
+A QOS only limits the jobs that run under it, so a cap that users can dodge by choosing another QOS is not a cap. Attach it to the partition that has the resource.
+
+</details>
+
 ---
 
 ## Who is using what, right now
 
-`sacctmgr` shows limits. To see a limit next to current usage, ask the controller:
+![Terminal strip. scontrol show assoc_mgr for the gpu-normal QOS. Each value reads limit(in use). Alice has gres/gpu=2(2): a limit of 2 with 2 in use. Bob has gres/gpu=2(0): none in use.](images/pj3-live.svg)
+
+Dana's next ticket is "which limit is holding me?". `sacctmgr` shows limits. To see a limit next to current usage, ask the controller:
 
 ```bash
 scontrol show assoc_mgr flags=qos qos=gpu-normal
@@ -169,6 +206,8 @@ Each value reads **limit(in use)**: `gres/gpu=2(2)` means a limit of 2 with 2 in
 
 ## Rolling out a new limit
 
+![Terminal checklist. Four steps to roll out a new limit: dry run to see who would be over it, announce the limit and the date, enforce it on the partition QOS with DenyOnLimit, and roll back by setting the limit to -1. Running jobs are not killed.](images/pj3-rollout.svg)
+
 A new limit changes what runs tomorrow, so treat it as a change, not a command:
 
 1. **Dry run:** count who would be over it today. `scontrol show assoc_mgr` with the new values in mind, or `squeue -o "%u %b" -t R` for current GPU use per user.
@@ -179,6 +218,8 @@ A new limit changes what runs tomorrow, so treat it as a change, not a command:
 ---
 
 ## Back to the cap
+
+![Terminal strip. With the cap on a partition QOS and DenyOnLimit, a 4-GPU job is rejected at submission with a message naming the limit, so the user resubmits as two 2-GPU jobs or asks for an exception. Nothing waits forever any more.](images/pj3-backcap.svg)
 
 Same rule, written properly this time. The 2-GPU cap goes on a QOS attached to the GPU partition, with `DenyOnLimit`. The new user's 4-GPU job is rejected the moment they submit it, with a message that names the limit, so they resubmit as two 2-GPU jobs or ask for an exception. The heavy user's third GPU waits on `QOSMaxGRESPerUser` whichever QOS they pick. And when someone asks why they're waiting, `scontrol show assoc_mgr` shows the limit and the usage side by side.
 

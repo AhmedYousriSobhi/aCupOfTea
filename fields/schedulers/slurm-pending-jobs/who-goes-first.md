@@ -21,16 +21,29 @@ relations:
 
 ## "She submitted after me"
 
+![Terminal panel. Submission order: alice at 09:00, bob at 09:01, carol at 09:05. Start order: carol first, then bob; alice is still pending at lunch.](images/pj2-order.svg ':class=story-sketch')
+
 Alice submits a job at 09:00. Bob submits at 09:01, carol at 09:05. Carol's job starts first, then bob's. Alice's is still waiting at lunch. She sends the obvious email: "Slurm is supposed to be first come, first served. She submitted after me."
 
-It isn't, and on a shared cluster you don't want it to be. Alice had been running jobs all week; carol hadn't run anything. A queue that ignored that would let whoever submits most often take the whole machine. This page shows exactly how Slurm decided, with the numbers from our lab.
+![Terminal panel. Alice mails: first come, first served, she submitted after me. Dana's comment: it is not FIFO, the numbers say why.](images/pj2-mail.svg ':class=story-sketch')
+
+It isn't, and on a shared cluster you don't want it to be. Alice had been running jobs all week; carol hadn't run anything. A queue that ignored that would let whoever submits most often take the whole machine. Dana, the admin who gets the email, opens the numbers to see exactly how Slurm decided. This page follows her, with the numbers from our lab.
 
 > [!NOTE]
 > Lab: Slurm **23.11.4** with slurmdbd. Two accounts, `physics` (users alice, bob, admin) and `chem` (user carol). Alice had used about a minute of CPU time before the test; nobody else had used anything. Weights: fairshare 10000, QOS 5000, age 1000. `PriorityCalcPeriod=1` (minutes) so priorities updated quickly; the default is 5.
 
+<details class="callout note hint">
+<summary>Quick hint: Fairshare and QOS</summary>
+
+**Fairshare** is a score that favours users and accounts who have used less of the cluster than their agreed share. A **QOS** (quality of service) is a named bundle of limits and priority that a job can run under.
+
+</details>
+
 ---
 
 ## The formula
+
+![Terminal strip. Priority is the sum of weight times factor. Each factor runs from 0 to 1. In the lab the weights are fairshare 10000, QOS 5000 and age 1000, drawn as bars. The weights are the policy.](images/pj2-formula.svg)
 
 With `PriorityType=priority/multifactor`, each pending job's priority is a weighted sum. From the docs:
 
@@ -61,6 +74,8 @@ Rule of thumb: **the weights are the policy.** A factor with weight 0 doesn't ex
 
 ## The default that does nothing
 
+![Terminal strip. With every PriorityWeight left at its default of 0, sprio shows priority 1 for jobs 39, 40, 42 and 43. All tied, so the queue is plain first come, first served.](images/pj2-zero.svg)
+
 `priority/multifactor` is the default `PriorityType`. And every `PriorityWeight*` setting defaults to **0**. Put those together, and a cluster nobody tuned computes this for every job:
 
 We set all weights to 0 on the lab and looked:
@@ -78,9 +93,18 @@ Every job has priority 1. Ties go by submission order, so this is plain first co
 
 So if your users say the queue is FIFO, check `scontrol show config | grep PriorityWeight` before anything else. Fairshare limits you set in `sacctmgr` do nothing for the order unless `PriorityWeightFairshare` is above 0.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: read the weights before you explain any order</summary>
+
+A factor with weight 0 does not exist, and every weight starts at 0. Run `scontrol show config | grep PriorityWeight` first; it settles half of the "why was she first" emails.
+
+</details>
+
 ---
 
 ## Reading sprio
+
+![Terminal strip. sprio output: job 41 of alice has priority 2000, all from fairshare. Job 42 of carol has 10000. Job 43 of carol has 15000: fairshare 10000 plus 5000 from the QOS. Every column is already weight times factor.](images/pj2-sprio.svg)
 
 **`sprio`** shows each pending job's priority split into its factors, already multiplied by their weights. With the lab's weights:
 
@@ -103,7 +127,18 @@ Read across: carol's job 42 has fairshare 1.0 × 10000. Job 43 has the same fair
 
 ## Fairshare: why alice got 0.2
 
+![Terminal strip. sshare output: carol in chem, who used nothing, has fairshare 1.0. Admin and bob in physics have 0.6. Alice, who used 59, has 0.2. Under Fair Tree each user gets their rank among five users, in fifths.](images/pj2-fair.svg)
+
+Alice's fairshare is the biggest gap, so Dana starts there.
+
 **Fairshare** compares how much each user and account has *used* with how much they're *entitled to* (their shares in `sacctmgr`), and favours the under-served. Since 19.05 Slurm uses the **Fair Tree** algorithm by default. It ranks every user, and gives each a fairshare factor of their rank divided by the number of user associations.
+
+<details class="callout note hint">
+<summary>Quick hint: What is Fair Tree?</summary>
+
+Slurm's way of turning usage into a rank for every user: it compares accounts first, then the users inside each account.
+
+</details>
 
 `sshare` shows the inputs:
 
@@ -133,11 +168,22 @@ There are five user associations, so ranks become fifths:
 
 Two things follow. Bob's fairshare is pulled down by his *account's* usage, not his own: he'd used nothing, yet ranks below carol, because his account-mates used the cluster. And to see why one user outranks another, the docs' advice is to find their first common ancestor account in `sshare`, and compare there.
 
+<details class="callout note hint">
+<summary>Quick hint: What is a half-life?</summary>
+
+Every `PriorityDecayHalfLife` (7 days by default) old usage counts half as much as before. After two half-lives it counts a quarter.
+
+</details>
+
 Usage doesn't count forever. It decays with a half-life of `PriorityDecayHalfLife`, 7 days by default, so last week's heavy user is this week's normal one.
 
 ---
 
 ## Age: the slow climb
+
+![Terminal strip. After five of ten minutes of PriorityMaxAge, sprio shows an age part of 485 for job 39 and 480 for job 42: about half of the age weight of 1000. A bar is half full.](images/pj2-age.svg)
+
+Alice's next question is whether waiting longer would help her.
 
 **Age** rises linearly from 0 to 1.0 over `PriorityMaxAge` (default 7 days), so a job that has waited long enough eventually beats newer work. We set `PriorityMaxAge` to 10 minutes to see it move, and waited five:
 
@@ -156,6 +202,10 @@ The trade-off is in the ratio. Here the age weight (1000) is a tenth of fairshar
 
 ## QOS: the express lane
 
+![Terminal strip. A QOS named urgent is created with priority 100 and carol submits with it. Her job gets fairshare 10000 plus 5000 from the QOS: 15000 in total. The QOS is the express lane.](images/pj2-qos.svg)
+
+Then Alice asks how carol's job got an extra 5000.
+
 The **QOS factor** is the job's QOS priority divided by the highest QOS priority on the cluster. We created one QOS with a priority:
 
 ```bash
@@ -172,7 +222,9 @@ This is the right tool for "deadline this week" requests: a QOS that only some u
 
 ## Choosing weights
 
-There's no correct set, but there is a sensible way to choose. The size of each weight is what matters relative to the others:
+![Terminal strip. scontrol show config piped to grep for PriorityWeight lists the weights: age 1000, fairshare 10000, QOS 5000, job size 0. A comment says to run this first when users say the queue is FIFO.](images/pj2-choose.svg)
+
+Dana's last job is to turn this into a policy that does not need an email to explain. There's no correct set, but there is a sensible way to choose. The size of each weight is what matters relative to the others:
 
 | If you want | Then |
 | --- | --- |
@@ -187,7 +239,9 @@ Weights are integers, so use large ones (like 10000) to leave room for fine dist
 
 ## Back to the complaint
 
-Alice's email gets a two-line reply with numbers in it: "Your job's priority is 2000 and carol's is 10000. This week you've used most of physics' share and chem hasn't used any, so the scheduler is putting chem first. Your usage halves every 7 days."
+![Terminal strip. Dana's reply to Alice with numbers: her priority is 2000 and carol's 10000, physics used the share and chem did not, and her usage halves every 7 days. Alice can check it herself with sprio and sshare.](images/pj2-reply.svg)
+
+Dana's reply to Alice's email is two lines with numbers in it: "Your job's priority is 2000 and carol's is 10000. This week you've used most of physics' share and chem hasn't used any, so the scheduler is putting chem first. Your usage halves every 7 days."
 
 That's the queue working as designed, explained in a way she can check herself with `sprio` and `sshare`. If the design itself is wrong (say, alice has a deadline), that's a policy decision, made with a QOS, not by a quiet `scontrol update` on one job.
 
