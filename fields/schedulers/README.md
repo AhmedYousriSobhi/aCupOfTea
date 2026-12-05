@@ -20,6 +20,12 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 | [slurm-pending-jobs](/fields/schedulers/slurm-pending-jobs/README.md) | Series: why is my job still pending - reason codes, multifactor priority, and QOS limits that wait forever |
 | [slurm-ai-clusters](/fields/schedulers/slurm-ai-clusters/README.md) | Series: Slurm for AI clusters - topology, distributed training, containers, GPU health checks, metrics, and a lab cheatsheet |
 
+## Interactive labs
+
+| Lab | What you can do |
+|---|---|
+| [Who ended the job? lab](/fields/schedulers/slurm-sacct-job-forensics.md?id=try-it-who-ended-the-job) | Guess the cause of six real `sacct` records, switch `-X` and `-D` on and off, and decode any `exit:signal` pair |
+
 ## The route
 
 | Start here if... | Read |
