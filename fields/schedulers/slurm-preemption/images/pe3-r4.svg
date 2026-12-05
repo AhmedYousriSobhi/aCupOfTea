@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="150" viewBox="0 0 480 150" role="img" aria-label="Terminal strip. Recipe 4: a held exclusive-by-user job showed OverSubscribe=USER with a do-nothing script and OverSubscribe=NO with the rule. The rule changes what the user asked for, so the message to the user should say so."><rect x="2" y="2" width="476" height="146" rx="10" fill="#0f1419" stroke="#16181d" stroke-width="3"/><path d="M2 32 V12 a10 10 0 0 1 10 -10 H468 a10 10 0 0 1 10 10 V32z" fill="#1d2430"/><circle cx="20" cy="17" r="5" fill="#ff7676"/><circle cx="38" cy="17" r="5" fill="#ffb454"/><circle cx="56" cy="17" r="5" fill="#5fd29b"/><text x="254.0" y="22" text-anchor="middle" style="font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#8b98a5">~/job_submit.lua</text><text x="14" y="50" text-anchor="start" style="font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#ff7676">OverSubscribe=USER   (do-nothing script)</text><text x="14" y="70" text-anchor="start" style="font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#5fd29b">OverSubscribe=NO     (with the rule)</text><text x="14" y="102" text-anchor="start" style="font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#7dd3fc"># --exclusive=user → --exclusive, and say so</text><text x="14" y="122" text-anchor="start" style="font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#7dd3fc"># it changes what the user asked for</text><g opacity=".85" transform="translate(446 5) scale(0.34375)"><rect width="64" height="64" rx="14" fill="#1f7a52"/>
+  
+  <path d="M25 14c-3 3 3 5 0 9M33 12c-3 3 3 5 0 9M41 14c-3 3 3 5 0 9" fill="none" stroke="#bfeed7" stroke-width="2.6" stroke-linecap="round"/>
+  
+  <path d="M15 28h32v8c0 8-6 14-16 14s-16-6-16-14z" fill="#ffffff"/>
+  <path d="M47 31h3.5a5.5 5.5 0 0 1 0 11H46" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  
+  <path d="M18 31h26v4c0 5.5-5 9.5-13 9.5S18 40.5 18 35z" fill="#d98b3a"/>
+  
+  <ellipse cx="31" cy="52.5" rx="21" ry="3.2" fill="#ffffff" opacity="0.95"/></g></svg>

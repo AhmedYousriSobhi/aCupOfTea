@@ -12,6 +12,8 @@ tags:
   - slurm
   - hpc
   - gpu
+labs:
+  - preempt-fate
 relations:
   related:
     - slurm-kill-task-failed
@@ -30,13 +32,26 @@ relations:
 
 ## The week-long run that wasn't
 
+![Terminal panel. A researcher's training job submitted on Friday to a low-priority partition is RUNNING after two days. A comment says it saves a checkpoint every 6 hours.](images/pe1-friday.svg ':class=story-sketch')
+
 A researcher submits a training job to a low-priority partition on Friday. It runs happily until Sunday, when someone from a better-funded group submits a job that needs those nodes. Slurm requeues the researcher's job. The training script, which saves a checkpoint every six hours, restarts from the beginning of the script. The latest checkpoint is five hours old, and the script never looks for it.
 
+![Terminal panel. On Sunday another group needs the nodes. sacct with the D option shows the job PREEMPTED and then RUNNING again, restarted from the beginning of the script.](images/pe1-sunday.svg ':class=story-sketch')
+
 Nobody did anything wrong in the dramatic sense. Everybody just assumed that "requeue" meant "resume". It means "start the script again". What happens next is up to your script.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a checkpoint, and what is requeue?</summary>
+
+A **checkpoint** is a saved copy of a job's progress, so a restart can continue from it instead of from zero. **Requeue** means Slurm puts the job back in the queue; when it runs again, its script starts from the top.
+
+</details>
 
 * * *
 
 ## Four ways to be evicted
+
+![Terminal map of the four PreemptMode values. CANCEL: cancelled, simple and final. REQUEUE: back in line, needs the requeue option. SUSPEND: paused, the GPUs stay held, always needs GANG. OFF: nothing, the default.](images/pe1-modes.svg)
 
 `PreemptMode` decides what happens to a job that gets pushed off its resources. The Preemption guide lists the modes:
 
@@ -58,6 +73,17 @@ Nobody did anything wrong in the dramatic sense. Everybody just assumed that "re
 
 ## GraceTime: the polite notice (and its twist)
 
+![Terminal timeline for GraceTime of 30 seconds. At 0 the preemptor arrives. About 1 second later only the srun steps get SIGCONT and SIGTERM; the batch shell hears nothing yet. At the end of the grace window, about 55 seconds measured, everyone gets SIGCONT and SIGTERM, then SIGKILL after KillWait. SIGTERM arrives twice.](images/pe1-grace.svg)
+
+So did Slurm warn the job before pulling the plug? There are two different notices, and the first is `GraceTime`.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a signal?</summary>
+
+When a process is stopped from outside, the system sends it a signal, a small numbered message. `SIGTERM` means "please stop" and the process may clean up first; `SIGKILL` cannot be caught and ends it at once; `SIGCONT` resumes a paused process.
+
+</details>
+
 `GraceTime` (per partition or QOS) gives a victim some time to react. Defaults and semantics, per the guide:
 
 - The default is **0**, meaning no delay.
@@ -70,6 +96,13 @@ Read that again: the job receives `SIGTERM` **twice**. Once when preemption star
 > [!WARNING]
 > **Tested: "the job" here means the job's `srun` steps.** With `GraceTime=30`, a step started with `srun` got `SIGTERM` and `SIGCONT` about a second after the preemptor was submitted. The **batch shell** heard nothing at that moment, and was told only when the grace period ended. A command in your script that is not behind `srun` is a child of the batch shell, so it misses the early warning too. Section [A requeue-safe wrapper](#a-requeue-safe-wrapper) runs the trainer exactly that way, so read its note before relying on `SIGTERM`.
 
+<details class="callout note hint">
+<summary>Quick hint: What is KillWait?</summary>
+
+The pause Slurm leaves between `SIGTERM` and `SIGKILL` when it ends a job: 30 seconds on the test cluster. A job that ignores `SIGTERM` gets that long to finish.
+
+</details>
+
 A few more things worth knowing:
 
 - **The end of the window is noticed late.** On the test cluster a 30-second grace period was noticed at about 33, 41 and 55 seconds, and a 60-second one at 64 and 83. A job that ignores `SIGTERM` then gets `KillWait` (30 seconds there) before `SIGKILL`, and only after that does the preemptor start. Budget the checkpoint accordingly.
@@ -80,6 +113,8 @@ A few more things worth knowing:
 * * *
 
 ## --signal: the other notice
+
+![Terminal strip. The sbatch option signal equals B:USR1@300 broken down: B means the batch shell only, USR1 is the signal, and @300 means 300 seconds before the limit. The signal can arrive up to 60 seconds early, so treat the lead time as a minimum.](images/pe1-signal.svg)
 
 `GraceTime` is set by the admin and only matters when a job is preempted. `--signal` is set by the user and fires when the job is within N seconds of its **end time**. Because preemption moves the end time to "now plus `GraceTime`", you might expect it to fire at preemption too, if `GraceTime` is shorter than the lead time you asked for. One university guide describes it that way.
 
@@ -99,11 +134,31 @@ The important footnote: because of how Slurm handles events, the signal can arri
 
 How this fits with the other clock, `KillWait`: on a cancel or a time limit, the sequence is `SIGTERM`, then a `KillWait` pause (30 seconds on the sites I read), then `SIGKILL`. If your checkpoint takes longer than that, `--signal` is how you buy more time. Site documentation puts it well: a checkpoint plus final sync has to fit inside whichever window you actually have.
 
+### Try it: Who hears the warning?
+
+> **What it shows:** set `--requeue`, `JobRequeue`, `GraceTime` and `send_user_signal`, and see whether the evicted job comes back and which listener, the batch shell or an `srun` step, gets the early warning.
+> **Start with:** Experiment 1 (the same eviction with two fates).
+
+[Who hears the warning? lab](/fields/schedulers/labs/preempt-fate.html#embed ':ignore')
+
+<details>
+<summary>No lab here? Two settings, written out</summary>
+
+**`GraceTime` 30 s, `send_user_signal` off:** the `srun` step gets `SIGTERM` and `SIGCONT` about a second after the preemptor arrives; the batch shell hears nothing until the window ends, about 55 to 64 seconds in the tests.
+
+**Same, with `send_user_signal` on:** the batch shell also gets its `--signal=B:USR1@300` signal, `USR1`, about a second after preemption starts.
+
+**No `--requeue` and `JobRequeue=0`:** the victim is cancelled; `sacct` shows `PREEMPTED` and no second run.
+
+</details>
+
 * * *
 
 ## Why your trap never fires
 
-Here is the bug that eats weekends. You write:
+![Terminal strip. With python train.py in the foreground, the bash trap waits until it ends, perhaps 11 hours. With python train.py in the background followed by wait, the trap can run at once.](images/pe1-trap.svg)
+
+Suppose the researcher adds a trap. Here is the bug that eats weekends. The script says:
 
 ```bash
 #SBATCH --signal=B:USR1@300
@@ -120,6 +175,8 @@ The trainer must cooperate too. A signal handler in Python should set a flag, no
 * * *
 
 ## A requeue-safe wrapper
+
+![Terminal strip. The key lines of the requeue-safe wrapper: the requeue option, without which a REQUEUE preemption becomes a cancel; open-mode append, without which the log is erased; the trainer started in the background with resume-latest, then wait; and a cap on restarts with SLURM_RESTART_COUNT.](images/pe1-wrapper.svg)
 
 A sketch that combines everything above. It asks the trainer to checkpoint on `USR1`, waits for it, then requeues the job itself.
 
@@ -176,6 +233,8 @@ What each piece is for:
 
 ## Requeue without the infinite loop
 
+![Terminal strip. A job that crashes in ten seconds and requeues itself loops forever. Two guards: cap restarts with SLURM_RESTART_COUNT, and require a minimum runtime before a requeue is allowed.](images/pe1-loop.svg)
+
 Self-requeueing scripts have an old failure mode: a job that crashes in ten seconds requeues itself, crashes again, and keeps going until an administrator notices. Site documentation recommends two guards, which the wrapper above only partly implements:
 
 - **Cap the restarts** with `SLURM_RESTART_COUNT`, as shown.
@@ -186,6 +245,8 @@ Self-requeueing scripts have an old failure mode: a job that crashes in ten seco
 * * *
 
 ## Preemption fine print
+
+![Terminal list of preemption fine print. Backfill reserves whole nodes. PreemptExemptTime sets a minimum runtime. Exclusive by user blocks preemption. Heterogeneous jobs are preempted only if all parts are eligible and suspend beats requeue beats cancel. Licenses are not freed by suspend. Plugin changes need a full restart.](images/pe1-fine.svg)
 
 For the administrators, a handful of details from the guide that are easy to miss:
 
@@ -199,6 +260,8 @@ For the administrators, a handful of details from the guide that are easy to mis
 * * *
 
 ## Setting it up
+
+![Terminal strip. The slurm.conf lines that switch on QOS preemption with requeue: PreemptType preempt/qos, PreemptMode REQUEUE, AccountingStorageEnforce with associations and qos, and the optional PreemptParameters send_user_signal that makes the signal option fire at preemption. Preemption is off by default.](images/pe1-setup.svg)
 
 Everything above assumes preemption is switched on, and it is off by default. The short version for QOS-based requeue (the full walkthrough, with a drill that proves it works, is on [its own page](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md)):
 
@@ -231,9 +294,18 @@ The signal measurements on this page were taken on 23.11.4. Between 23.11 and 26
 
 No changelog entry mentions the `GraceTime` signal targets or `send_user_signal`, so rerun the probe on your version. The full list is on [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#preemption).
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: requeue means start again, so teach the script to resume</summary>
+
+Slurm puts the job back in line, but only your script can find its newest checkpoint. Without that, a requeue throws away the run.
+
+</details>
+
 * * *
 
 ## Back to the week-long run
+
+![Terminal strip. The replayed Friday job logs a USR1 warning, writes a checkpoint within a minute, requeues itself and resumes from the newest checkpoint. Requeue still meant start the script again, but now the script knew where it stopped.](images/pe1-back.svg)
 
 Replay the Friday submission with this page open. The researcher's job runs under a preemptible QOS, and the admin has switched on `send_user_signal`. Her wrapper starts the trainer with `srun`, so it hears `SIGTERM` itself, and `--signal=B:USR1@300` warns the batch shell as well. Both handlers do the same small thing: set a flag, save at the next step boundary, exit.
 

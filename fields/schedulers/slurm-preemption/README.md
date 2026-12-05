@@ -24,6 +24,14 @@ Read parts 1 to 3 in order. Part 4 is the reference you come back to.
 
 ---
 
+## Interactive labs
+
+| Lab | What you can do |
+|---|---|
+| [Who hears the warning? lab](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md?id=try-it-who-hears-the-warning) | Set `--requeue`, `JobRequeue`, `GraceTime` and `send_user_signal`, and see whether an evicted job comes back and who hears the early warning |
+
+---
+
 ## Related pages
 
 - [Multi-tenancy: who stores the rules](/fields/schedulers/slurm-accounting-multi-tenancy.md): QOS, associations and fairshare, the prerequisite for part 2.
