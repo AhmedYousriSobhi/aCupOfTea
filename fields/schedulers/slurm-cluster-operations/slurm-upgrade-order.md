@@ -25,15 +25,28 @@ relations:
 
 ## The upgrade that fails on startup
 
-Imagine a cluster that has run happily on Slurm 22.05 for years. Someone decides to jump straight to 25.05 over a long weekend, installs the new packages everywhere and starts the daemons.
+Imagine Dana's cluster, which has run happily on Slurm 22.05 for years. Dana decides to jump straight to 25.05 over a long weekend, installs the new packages everywhere and starts the daemons.
+
+![Terminal panel. Dana tries to go from 22.05 to 25.05 in one weekend. The daemons refuse to start on an incompatible version. That is the polite outcome.](images/up1-skip.svg ':class=story-sketch')
 
 The daemons refuse. SchedMD's guide is blunt about this: upgrades from incompatible versions fail immediately on startup. It adds a harsher sentence for the careless case. The compatibility requirements apply to running jobs too, so going outside the window kills them and loses their accounting.
+
+![Terminal panel. Going outside the compatibility window also kills running jobs and loses their accounting. The refusal is the good case.](images/up1-jobs.svg ':class=story-sketch')
 
 That is the good outcome, the one where the software stops you. The rest of this page is about the ways to get hurt even inside the rules.
 
 * * *
 
 ## The compatibility window
+
+![Terminal strip. Going from 22.05 to 23.11 is allowed, and 23.11 to 25.05 is allowed, but 22.05 straight to 25.05 is refused. Verify the cluster between hops.](images/up-window.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a major release?</summary>
+
+The version number is the release month: 25.05 is May 2025. The first two numbers name a major release, and a third number (25.05.3) is a minor fix release of it.
+
+</details>
 
 Slurm releases twice a year now. The version number is the release month: 25.05 is May 2025 and 25.11 is November 2025. Releases moved to this six-month cycle with 24.05, and each one gets roughly 18 months of support.
 
@@ -68,6 +81,8 @@ Two hops, with a real validation between them. SchedMD recommends exactly this: 
 
 ## The order, and why it is the order
 
+![Terminal list of the upgrade order: prepare, back up, slurmdbd then slurmctld then slurmd, login nodes and local plugins, then test and archive the backups.](images/up-order.svg)
+
 ```mermaid
 flowchart LR
     P["Prepare<br/>release notes, config, downtime"] --> B["Back up<br/>state dir, config dir, DB"]
@@ -88,13 +103,13 @@ Everything below the database follows the same dependency logic as the [reboot o
 
 ## Backups: three things, not one
 
+![Terminal strip. Three backups: StateSaveLocation for jobs, nodes and reservations, the /etc/slurm directory for every conf file, and a mysqldump of slurm_acct_db for associations and history.](images/up-backup.svg)
+
 The reboot page backs up the SQL database, and that is the right instinct for a reboot. An upgrade needs more, because the daemons rewrite their own state files on first start. SchedMD's minimum:
 
-| What | How to find it | Why |
-|---|---|---|
-| `StateSaveLocation` | `scontrol show config \| grep StateSaveLocation` | Controller state: jobs, nodes, reservations |
-| The Slurm config directory | Usually `/etc/slurm/` | Every `.conf` file, including `gres.conf` and `cgroup.conf` |
-| The accounting database | `mysqldump --databases slurm_acct_db > backup.sql` | Associations, limits, QOS, job history |
+- `StateSaveLocation`: find it with `scontrol show config | grep StateSaveLocation`. Why: controller state: jobs, nodes, reservations.
+- The Slurm config directory: find it with Usually `/etc/slurm/`. Why: every `.conf` file, including `gres.conf` and `cgroup.conf`.
+- The accounting database: find it with `mysqldump --databases slurm_acct_db > backup.sql`. Why: associations, limits, QOS, job history.
 
 A note on the dump. The guide prefers taking it after `slurmdbd` is shut down, when nothing is writing. You can use `--single-transaction` to dump a live database, but the guide lists the catches: it can slow the database, the restore only has the state from when the dump began, and the dump may be incorrect or fail if certain operations overlap, such as upgrading the database, adding or removing a cluster, or archiving and purging accounting data.
 
@@ -104,6 +119,15 @@ A note on the dump. The guide prefers taking it after `slurmdbd` is shut down, w
 * * *
 
 ## Stage 1: slurmdbd, the slow one
+
+![Terminal strip. slurmdbd goes first and is slowest. The schema update can take tens of minutes. Purge old records beforehand. A big database means a long window.](images/up-db.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a schema update?</summary>
+
+When the database format changes between versions, the new `slurmdbd` rewrites the tables on its first start. On a big database that takes a long time.
+
+</details>
 
 `slurmdbd` is the stage most likely to turn a short window into a long one. On a big accounting database, the upgraded daemon can be unresponsive for tens of minutes while it converts the schema.
 
@@ -133,6 +157,8 @@ The reason is a timeout. If you start the daemon with systemd and the conversion
 
 ## Stage 2: slurmctld, with the timeouts raised
 
+![Terminal strip. Raise the timeouts before upgrading slurmctld, then put them back afterwards. A long SlurmdTimeout hides dead nodes.](images/up-ctld.svg)
+
 The controller goes down briefly. Job submissions are refused, queued jobs are not scheduled, and information about completing jobs waits. All of it resumes when the new controller starts.
 
 SchedMD prefers upgrading `slurmctld`, `slurmd` and the client commands together, because the effects of downtime on controller and node daemons are largely the same, so doing them together minimizes the total duration. Rolling upgrades are possible if the controller goes first.
@@ -154,7 +180,16 @@ Step 8 is the one that gets forgotten. A cluster left with a very long `SlurmdTi
 
 ## Stage 3: slurmd, and the old stepds
 
+![Terminal strip. Jobs keep running while slurmd restarts, until SlurmdTimeout runs out. A job started before the upgrade keeps its old slurmstepd. Upgraded arrives gradually.](images/up-slurmd.svg)
+
 Running jobs survive a `slurmd` upgrade as long as `SlurmdTimeout` is not reached. While a node's `slurmd` is down, new jobs do not start on it, and finishing jobs wait to report back until it returns. SchedMD recommends upgrading all nodes with the controller, but a rolling upgrade in groups is allowed, and the guidance is to keep the time spent running mixed versions short.
+
+<details class="callout note hint">
+<summary>Quick hint: What is slurmstepd?</summary>
+
+The small process Slurm starts on a node for each job step. It stays alive as long as the step runs, so a job keeps the version that started it.
+
+</details>
 
 The point most guides skip is easy to state: **a job started before a node was upgraded keeps running with the old `slurmstepd`.** The upgrade guide says to wait for all jobs that were already running to finish before you consider the upgrade complete, because starting another upgrade, or relying on a new feature, while old stepds are still alive may cause problems.
 
@@ -167,6 +202,8 @@ On a cluster with multi-day training jobs, that means "upgraded" is a state that
 * * *
 
 ## Stage 4: everything that links against Slurm
+
+![Terminal strip. Pin the JSON parser version. Run ldd on a binary and grep for slurm: a versioned libslurm.so means recompile. MPICH with Hydra needs a rebuild too.](images/up-link.svg)
 
 **Client commands and login nodes** need no special handling except where the release notes say so. Upgrade them after the core daemons.
 
@@ -191,6 +228,8 @@ MPI stacks are mostly spared, because OpenMPI and MVAPICH2 link against Slurm's 
 
 ## Packaging traps
 
+![Terminal strip. Three packaging traps: the EPEL Slurm package, daemons sharing a host that must be upgraded together, and distribution packages that couple the daemons. These traps are not Slurm itself.](images/up-pack.svg)
+
 Three that have nothing to do with Slurm itself:
 
 - **EPEL.** A Slurm package exists in EPEL that SchedMD does not provide or support, and a routine system update can pull it in and change your version outside a maintenance window. The guide recommends adding `exclude=slurm*` to the `[epel]` section of the repo file.
@@ -202,6 +241,8 @@ For sites that build their own Slurm, the guide describes "seamless upgrades": i
 * * *
 
 ## There is no undo
+
+![Terminal strip. The first daemon start rewrites the state. An older daemon refuses to start. The way back is restoring the backups, and losing what happened since.](images/up-undo.svg)
 
 Reverting an upgrade is **not supported** once any Slurm daemon has been started. On first start the daemons rewrite their state files and databases into the new format. An older daemon will not recognize them, which can mean lost or corrupted state and accounting, and the old daemon will likely refuse to start.
 
@@ -229,6 +270,13 @@ Two softer notes from the guide:
 - [ ] Have a hidden test partition and a small test job ready, as in the reboot checklist.
 - [ ] Upgrade in order: `slurmdbd` (hand-started first run), `slurmctld`, `slurmd`, clients, plugins.
 - [ ] Do not call it finished until pre-upgrade jobs have drained.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: take one hop, then look</summary>
+
+Every hop starts from a cluster you have checked. A backup is only useful if you have tried to read it, and there is no way back once a daemon has started.
+
+</details>
 
 * * *
 

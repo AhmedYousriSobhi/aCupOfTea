@@ -29,15 +29,28 @@ relations:
 
 ## The partition for nodes that were not there yet
 
+![Terminal panel. Layla writes a partition for eight nodes that are not racked yet and runs scontrol reconfigure. It prints an error about the new nodes. She decides the cluster is fine because jobs are running.](images/sm2-layla.svg ':class=story-sketch')
+
 Layla is adding eight nodes next week. To save time, she writes the partition for them today, in `slurm.conf`, naming nodes that exist on the purchase order but not yet in the rack, and runs `scontrol reconfigure`. It prints an error. The cluster, she checks, is still fine: jobs are running, `squeue` answers. She decides the error is about the new nodes, which is true, and leaves it for next week.
+
+![Terminal panel. Three weeks later the controller restarts, reads slurm.conf and does not come back. The file was a time bomb.](images/sm2-bomb.svg ':class=story-sketch')
 
 Three weeks later the controller is restarted for an unrelated reason. It does not come back.
 
 Nothing in Layla's story is careless in a way that feels careless at the time. The error looked non-fatal because it was. The running controller really did keep working. The problem was that the file on disk had become a time bomb, and a restart is the thing that reads the file.
 
+<details class="callout note hint">
+<summary>Quick hint: What does scontrol reconfigure do?</summary>
+
+It tells the running controller to read `slurm.conf` again. A controller that is restarted reads the same file, which is why a bad file can wait quietly until the next restart.
+
+</details>
+
 ---
 
 ## What Slurm does with a bad file
+
+![Terminal strip. An unknown key, a bad number and a bad value each end in a fatal error with exit status 1. A partition naming a missing node gives an Unspecified error with exit 1. A running controller shrugs it off, but a restart reads the file.](images/sm-bad.svg)
 
 Four mistakes were made in `slurm.conf` on the test cluster, one at a time, each followed by `scontrol reconfigure`. The original file was restored after each.
 
@@ -71,6 +84,8 @@ fatal: Invalid node names in partition ghost
 
 ## Rung 1: look at the diff
 
+![Terminal strip. Take a snapshot before and after the change, then diff them and check that only the expected lines differ. Read the diff before Slurm does.](images/sm-r1.svg)
+
 Before touching anything, write down what is running and compare it with what will be. `scontrol show config` is the obvious tool, but on its own it is not enough. In the test it did not show a newly added partition at all, only the global settings, and its only differences after a reconfigure were two timestamps. A useful snapshot needs the partitions, nodes, reservations and accounting rules too:
 
 The script is [`slurm-snapshot.sh`](/fields/schedulers/slurm-smoke-tests/smoke-scripts/slurm-snapshot.sh), a plain file you can read on this site, [open on GitHub](https://github.com/AhmedYousriSobhi/aCupOfTea/blob/main/fields/schedulers/slurm-smoke-tests/smoke-scripts/slurm-snapshot.sh) or fetch with its [raw link](https://raw.githubusercontent.com/AhmedYousriSobhi/aCupOfTea/main/fields/schedulers/slurm-smoke-tests/smoke-scripts/slurm-snapshot.sh).
@@ -97,6 +112,8 @@ Keep the snapshots. When something misbehaves on Thursday, "what changed since M
 
 ## Rung 2: ask Slurm without running anything
 
+![Terminal strip. sbatch with test-only asks and runs nothing. A job with no time limit is refused by the rule, five nodes on a two-node cluster is not available, and a missing partition is invalid. Ask Slurm before you change it.](images/sm-r2.svg)
+
 `sbatch --test-only` validates a job and says when and where it would start, without queueing it. It is the cheapest end-to-end check that the rules still accept what users send. On the test cluster, with a valid job, it ran the whole submit path and left the queue empty:
 
 ```text
@@ -119,6 +136,8 @@ There is no equivalent for the file itself on this version. The `slurmctld -h` o
 ---
 
 ## Rung 3: a canary lane
+
+![Terminal strip. A canary partition on node2, hidden and with a 10 minute limit. Run the smoke test against it with SMOKE_PARTITION equal to canary. It is hidden from sinfo but open to a job that names it.](images/sm-r3.svg)
 
 Give the change a small place to land first. The test cluster got a partition made of one node, hidden from the normal partition list:
 
@@ -173,6 +192,13 @@ Next week, when the eight nodes are in the rack and defined, the partition goes 
 **Takeaway:** syntax mistakes are stopped by `scontrol` before the controller sees them, but a semantic mistake can survive a reconfigure and kill the next restart, so treat any reconfigure error as a failure, snapshot before and after, dry-run policy with `sbatch --test-only`, try new rules on a hidden canary partition, and finish with the smoke test.
 
 **Next:** [The Morning After the Upgrade](/fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md) applies the same discipline to the one change you cannot undo.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: diff before you reconfigure</summary>
+
+An error you wave away today is read again at the next restart. Look at the diff and ask `sbatch --test-only` first.
+
+</details>
 
 ---
 

@@ -30,11 +30,22 @@ relations:
 
 ## The monitor that was refused
 
+![Terminal panel. Omar adds a submit rule that every job must have a time limit. Backfill likes honest limits and nodes stop filling with week-long jobs. A good rule.](images/sm4-rule.svg ':class=story-sketch')
+
 On Wednesday, Omar adds a rule to the submit script: every job must say how long it will run. It is a good rule. The backfill scheduler works better with honest time limits, and the nodes stop filling with week-long jobs nobody meant.
+
+![Terminal panel. The is-it-up page has been green since Wednesday, but the cron test job has been refused since Wednesday with Please set time. The error went into a mail spool nobody reads.](images/sm4-green.svg ':class=story-sketch')
 
 For two days nothing seems different. Then a researcher asks why the cluster's "is it up?" page has shown green since Wednesday morning. The page is fed by a cron job that submits a one-minute test job every five minutes. Since Wednesday, every one of those submissions has been refused with "Please set --time". The cron script printed the error into a mail spool nobody reads, and the last good result stayed on the page.
 
 The monitor was the first casualty of the new rule, and nothing noticed, because the monitor was the thing that was supposed to notice. A smoke test for policy has two jobs: check that the rules do what they should, and be a user who is subject to them.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a QOS?</summary>
+
+Quality of service: a named tier, like `low` or `high`, that sets a job's priority and what it may preempt. Users pick one with `--qos`.
+
+</details>
 
 ---
 
@@ -47,6 +58,8 @@ The test has two stages. The first uses no resources at all: held jobs and a dry
 ---
 
 ## The script
+
+![Terminal strip. Stage 1 checks routing and refusals and uses no resources. Stage 2 is a real preemption drill where a low job runs and a high job arrives. The monitor must be a user under the rules.](images/sm-stages.svg)
 
 It runs as an ordinary user who belongs to the test account and may use the low QOS and the high QOS for that account. It picks an idle node on its own, cancels everything it submitted on exit, and exits non-zero on any failure.
 
@@ -77,6 +90,8 @@ The whole run took three minutes and twenty-six seconds, nearly all of it in sta
 
 ## What each check proves
 
+![Terminal list of policy checks: no qos lands in low, qos high becomes high_account, no time limit is refused, the high job gets the node, and the low job is requeued then restarted.](images/sm-checks.svg)
+
 | Check | If it fails, then |
 |---|---|
 | `no --qos becomes low` | The submit script is not loaded, is broken, or the default routing changed. Users are now landing in the wrong tier |
@@ -100,6 +115,8 @@ Two more things the script cannot see. It does not look at the *signals* the vic
 ---
 
 ## When to run it
+
+![Terminal strip. Run stage 1 after any policy change and stage 2 after a preemption change. One line per rule you care about.](images/sm-when.svg)
 
 Run stage 1 whenever anything near the rules changes: a QOS edit, a new Lua file, a reconfigure, an upgrade. It costs nothing. Run stage 2 after any change to `PreemptType`, `PreemptMode`, QOS preemption lists or the submit script's routing, and after an upgrade. It evicts a real job, so do not put stage 2 on a schedule against production nodes.
 
@@ -126,6 +143,13 @@ The third line passes, which is what he wanted. Then the cron monitor, which is 
 **Takeaway:** policy is code that changes quietly, so test it as a user in two stages (routing and refusals with no resources, then a real eviction and requeue), make your own monitoring subject to the same rules, and run the drill after any change to QOS, preemption settings, the submit script or the version.
 
 **Next:** [Back From the Repair Shop](/fields/schedulers/slurm-smoke-tests/slurm-smoke-node-readiness.md) moves from the rules to the hardware: how to tell that a node is really fit to go back into service.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: make the monitor a user</summary>
+
+Let the test submit as an ordinary user under the real rules, and send its failures somewhere a person reads.
+
+</details>
 
 ---
 
