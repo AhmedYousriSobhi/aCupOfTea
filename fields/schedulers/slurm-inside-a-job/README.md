@@ -23,6 +23,14 @@ Read the parts in order. Each one answers a question the one before it leaves op
 
 ---
 
+## Interactive labs
+
+| Lab | What you can do |
+| --- | --- |
+| [What does each fence stop?](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md?id=try-it-what-does-each-fence-stop) | Flip `ConstrainDevices`, `ConstrainCores` and `ConstrainRAMSpace` and see which probes leak |
+
+---
+
 ## Related pages
 
 - [Schedulers: the traffic controller](/fields/schedulers/slurm-intro.md): read first if Slurm is new to you.
