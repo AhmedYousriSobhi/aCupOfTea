@@ -12,6 +12,8 @@ tags:
   - slurm
   - hpc
   - gpu
+labs:
+  - cgroup-fences
 relations:
   related:
     - slurm-pam-adopt-ssh-access
@@ -26,9 +28,24 @@ relations:
 
 ## The eight-GPU job that could see eight GPUs
 
+![Terminal strip. CUDA_VISIBLE_DEVICES is a polite request that nvidia-smi ignores. Only the kernel can refuse access to a device, and ConstrainDevices asks it to; the default is no.](images/cg-hint.svg)
+
 Picture a node with eight GPUs. A user submits a job with `--gres=gpu:2`. Slurm allocates two, sets `CUDA_VISIBLE_DEVICES` to match, and the training script behaves.
 
-Then someone runs `nvidia-smi` inside the job and sees all eight. A more curious user unsets `CUDA_VISIBLE_DEVICES`, and PyTorch happily opens a GPU that belongs to someone else's job.
+Then Dana, the admin, runs `nvidia-smi` inside the job and sees all eight.
+
+![Terminal panel. A job that asked for two GPUs runs nvidia-smi and lists GPU 0 to GPU 7, all eight. The comment says it asked for 2 and sees all 8.](images/cg1-eight.svg ':class=story-sketch')
+
+![Terminal panel. After CUDA_VISIBLE_DEVICES is unset, PyTorch opens GPU 5, which belongs to someone else's job. The variable was only a polite request.](images/cg1-unset.svg ':class=story-sketch')
+
+A more curious user unsets `CUDA_VISIBLE_DEVICES`, and PyTorch happily opens a GPU that belongs to someone else's job.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a cgroup?</summary>
+
+A kernel feature that puts a fence round a group of processes. The fence can limit what they use (cores, memory) and what they may touch (devices such as GPUs). Slurm asks the kernel to build one per job.
+
+</details>
 
 Nothing is misconfigured here, at least not by the usual definition. `CUDA_VISIBLE_DEVICES` is a request that the CUDA runtime politely honors. NVML tools such as `nvidia-smi` ignore it. What actually stops a process from touching a device file is the kernel, and the kernel only gets involved if Slurm asks it to. The setting that asks is `ConstrainDevices`, and its documented default is `no`.
 
@@ -38,18 +55,18 @@ That is the whole theme of this page. **Slurm's containment is a set of independ
 
 ## One switchboard, two files
 
+![Terminal list. slurm.conf loads the plugins and cgroup.conf switches the fences on. ConstrainCores, ConstrainDevices, ConstrainRAMSpace and ConstrainSwapSpace all default to no.](images/cg-switch.svg)
+
 Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce.
 
-| Setting | File | What it does | Default |
-|---|---|---|---|
-| `ProctrackType=proctrack/cgroup` | `slurm.conf` | Tracks every process in a step, so a cancel reaches all of them | n/a |
-| `TaskPlugin=task/cgroup,task/affinity` | `slurm.conf` | Loads the plugin that applies the `Constrain*` switches below | n/a |
-| `PrologFlags=Contain` | `slurm.conf` | Creates the "extern" step that [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) needs | off |
-| `ConstrainCores` | `cgroup.conf` | Limits a job to its allocated cores (cpuset) | `no` |
-| `ConstrainDevices` | `cgroup.conf` | Limits access to GRES devices, meaning GPUs | `no` |
-| `ConstrainRAMSpace` | `cgroup.conf` | Sets soft and hard RAM limits from the allocation | `no` |
-| `ConstrainSwapSpace` | `cgroup.conf` | Limits swap on top of RAM | `no` |
-| `SignalChildrenProcesses` | `cgroup.conf` | Sends signals to all children, not just the parent process of a step | `no` |
+- `ProctrackType=proctrack/cgroup` (in `slurm.conf`): Tracks every process in a step, so a cancel reaches all of them. Default: n/a.
+- `TaskPlugin=task/cgroup,task/affinity` (in `slurm.conf`): Loads the plugin that applies the `Constrain*` switches below. Default: n/a.
+- `PrologFlags=Contain` (in `slurm.conf`): Creates the "extern" step that [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) needs. Default: off.
+- `ConstrainCores` (in `cgroup.conf`): Limits a job to its allocated cores (cpuset). Default: `no`.
+- `ConstrainDevices` (in `cgroup.conf`): Limits access to GRES devices, meaning GPUs. Default: `no`.
+- `ConstrainRAMSpace` (in `cgroup.conf`): Sets soft and hard RAM limits from the allocation. Default: `no`.
+- `ConstrainSwapSpace` (in `cgroup.conf`): Limits swap on top of RAM. Default: `no`.
+- `SignalChildrenProcesses` (in `cgroup.conf`): Sends signals to all children, not just the parent process of a step. Default: `no`.
 
 Two small prerequisites trip people up:
 
@@ -65,6 +82,8 @@ SchedMD's own example `cgroup.conf` turns on cores, devices, RAM and swap togeth
 
 ## cgroup v1 or v2: check before you debug
 
+![Terminal strip. stat on /sys/fs/cgroup prints cgroup2fs for version 2 and tmpfs for version 1, legacy or hybrid. Check before you debug.](images/cg-v.svg)
+
 `CgroupPlugin` defaults to `autodetect`, so Slurm picks whichever the node has, and mixed v1/v2 fleets are supported. The v1 plugin is marked deprecated with no new features coming, so any cluster still on v1 has a migration waiting for it.
 
 A quick way to see which one a node runs:
@@ -74,6 +93,13 @@ stat -fc %T /sys/fs/cgroup     # cgroup2fs  -> v2 (unified)
                                # tmpfs      -> v1 (legacy or hybrid)
 cat /proc/self/cgroup          # a single line starting with 0:: -> v2
 ```
+
+<details class="callout note hint">
+<summary>Quick hint: What is eBPF?</summary>
+
+A way to give the kernel a tiny program that it runs on the spot. On cgroup v2, such a program is what decides which device files a process may open.
+
+</details>
 
 Differences that matter in practice:
 
@@ -88,14 +114,21 @@ Moving a node from v1 to v2 is a boot-parameter change (the docs list `systemd.u
 
 ## Memory: two killers, pick one
 
+![Terminal comparison. ConstrainRAMSpace: the kernel kills as soon as the limit is hit, and the step may keep running. OverMemoryKill: Slurm kills the whole step at the next sample. Pick one on purpose.](images/cg-two.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is the OOM killer?</summary>
+
+The kernel's last resort when memory runs out: it picks a process and kills it to free some. OOM stands for out of memory.
+
+</details>
+
 Slurm has two separate mechanisms that can kill a job for using too much memory, and they behave very differently.
 
-| | `ConstrainRAMSpace` (cgroup) | `OverMemoryKill` (`JobAcctGatherParams`) |
-|---|---|---|
-| Who kills | The kernel OOM killer | Slurm, after polling usage |
-| What dies | One or more processes in the step | The whole step |
-| When | As soon as the cgroup limit is hit | At the next sample |
-| Step afterwards | Marked OOM, but may keep running | Killed or cancelled |
+- **Who kills**: with the cgroup limit, the kernel OOM killer; with `OverMemoryKill`, slurm, after polling usage.
+- **What dies**: with the cgroup limit, one or more processes in the step; with `OverMemoryKill`, the whole step.
+- **When**: with the cgroup limit, as soon as the cgroup limit is hit; with `OverMemoryKill`, at the next sample.
+- **Step afterwards**: with the cgroup limit, marked OOM, but may keep running; with `OverMemoryKill`, killed or cancelled.
 
 Per the man page, with cgroup enforcement the step is flagged as OOM but keeps running, and other processes in it may carry on. For a single-process job that is invisible. For a multi-rank job it can mean one rank dies while the rest sit waiting for it. Whether that shows up as a hang or a clean failure depends on your launcher, so check what your own stack does before the first big run.
 
@@ -115,7 +148,16 @@ When an OOM kill does happen, the kernel logs it. `dmesg` or the journal on the 
 
 ## Where the numbers lie
 
+![Terminal strip. sacct shows a job in state OUT_OF_MEMORY with a MaxRSS far below its request. MaxRSS is a sample every 30 seconds, so a fast spike between two polls leaves no trace. Believe the state, not the number.](images/cg-lie.svg)
+
 After a job dies of memory, the natural next step is `sacct -o JobID,State,ReqMem,MaxRSS`. Sometimes `MaxRSS` is far below `ReqMem`, and the job still says `OUT_OF_MEMORY`. Believe the state, not the number.
+
+<details class="callout note hint">
+<summary>Quick hint: What is RSS?</summary>
+
+The part of a process's memory that is really sitting in RAM right now. `MaxRSS` is the largest value Slurm saw.
+
+</details>
 
 `MaxRSS` is a **sample**. The task-level gather plugin polls on a timer, and the default `JobAcctGatherFrequency` is 30 seconds. A process that allocates fast, spikes and dies between two polls leaves no trace in the accounting data. SchedMD staff say exactly this when users ask why a fast-growing task is under-reported.
 
@@ -140,6 +182,15 @@ cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.peak
 
 ## systemd and the scope nobody sees
 
+![Terminal strip. systemd owns the cgroup tree and hands slurmstepd.scope to Slurm. Step processes live there and not under slurmd, so restarting slurmd leaves the jobs running.](images/cg-scope.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is systemd?</summary>
+
+The program that starts and supervises services on most Linux machines. A scope is a named group of processes that it keeps track of.
+
+</details>
+
 On cgroup v2, Slurm cannot just build a directory tree and walk away, because systemd owns the hierarchy and will tidy up anything it did not create. Slurm's answer is a dedicated scope, `slurmstepd.scope`, delegated to Slurm. Step processes live there rather than under the `slurmd` service, so restarting `slurmd` does not take running jobs with it. A small `slurmstepd infinity` process sits in the scope to keep it alive.
 
 Knobs worth knowing:
@@ -154,6 +205,8 @@ This is also where [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operatio
 * * *
 
 ## Verify it in ten minutes
+
+![Terminal list of four probes to run on a test node: show the config, list the GPUs, count the cores, and try to allocate 2 GB under a 500 MB limit. One probe per fence: it leaks, or it does not.](images/cg-verify.svg)
 
 On a test node, with a test account:
 
@@ -184,6 +237,31 @@ Read the results like this:
 
 > [!TIP]
 > Run test 2 before and after switching on `ConstrainDevices`. Seeing eight GPUs shrink to one is the clearest way to explain this page to a colleague.
+
+### Try it: What does each fence stop?
+
+> **What it shows:** flip `ConstrainDevices`, `ConstrainCores` and `ConstrainRAMSpace`, and see which of the page's three probes leak.
+> **Start with:** Experiment 1 (the polite hint).
+
+[What does each fence stop? lab](/fields/schedulers/labs/cgroup-fences.html#embed ':ignore')
+
+<details>
+<summary>No lab here? The three probes, written out</summary>
+
+**`ConstrainDevices=no`:** `srun --gres=gpu:1 nvidia-smi -L` lists every GPU on the node, not the one asked for.
+
+**`ConstrainCores=no`:** `nproc` shows more cores than the two requested.
+
+**`ConstrainRAMSpace=no`:** the 2 GB Python line prints `survived` under a 500 MB limit; with it on, the job dies and `sacct` says `OUT_OF_MEMORY`.
+
+</details>
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: loaded is not applied, so check the switch, not the plugin</summary>
+
+`task/cgroup` can run for years with every fence off. Ask which `Constrain*` lines are on, then run the probe that proves each one.
+
+</details>
 
 * * *
 

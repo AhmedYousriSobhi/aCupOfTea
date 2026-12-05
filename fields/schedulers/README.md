@@ -25,6 +25,10 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 | Lab | What you can do |
 |---|---|
 | [How fast does the boat go? lab](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous training run is worth, with and without rebalancing |
+| [What does each fence stop? lab](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md?id=try-it-what-does-each-fence-stop) | Flip `ConstrainDevices`, `ConstrainCores` and `ConstrainRAMSpace` and see which of the page's probes leak |
+| [Who hears the warning? lab](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md?id=try-it-who-hears-the-warning) | Set `--requeue`, `JobRequeue`, `GraceTime` and `send_user_signal`, and see whether an evicted job comes back and who hears the early warning |
+| [Will this job ever start? lab](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md?id=try-it-will-this-job-ever-start) | Guess the fate of eight pending jobs from what the user did, then ask for more time than the partition allows and try to fix it |
+| [Who ended the job? lab](/fields/schedulers/slurm-sacct-job-forensics.md?id=try-it-who-ended-the-job) | Guess the cause of six real `sacct` records, switch `-X` and `-D` on and off, and decode any `exit:signal` pair |
 
 ## The route
 
