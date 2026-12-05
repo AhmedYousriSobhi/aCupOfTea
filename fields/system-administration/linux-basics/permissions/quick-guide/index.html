@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fix a File&#x27;s Permissions and Set Up a Shared Team Folder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/quick-guide/">
+<meta name="description" content="Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Fix a File&#x27;s Permissions and Set Up a Shared Team Folder">
+<meta property="og:description" content="Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/permissions/quick-guide"></script>
+<main>
+<h1>Fix a File&#x27;s Permissions and Set Up a Shared Team Folder</h1>
+<p><em>Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../../fields/system-administration/linux-basics/permissions/file-permissions/">Linux File Permissions</a> and <a href="../../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">SUID, SGID, Sticky Bits and ACLs</a>. Part 1 fixes one file a teammate cannot write. Part 2 makes a folder where every new file is born right.</p></blockquote>
+<h2>Before you start</h2>
+<ul><li>The team&#x27;s group exists and everyone is in it: <code>id -Gn</code> lists it.</li><li>For part 1 you must own the file. For part 2 you need to own the folder (or be root).</li><li><code>setfacl</code> and <code>getfacl</code> are installed, and the filesystem supports POSIX ACLs (not NFSv4 ACLs).</li></ul>
+<h2>Part 1: one file</h2>
+<ol><li>Read the sign.</li></ol>
+<pre><code class="language-bash">   ls -l FILE</code></pre>
+<p><strong>Expect:</strong> the group is the team&#x27;s, and the group triplet has <code>w</code>. <strong>If not:</strong> a private group (same name as the owner) or <code>r--</code> is the problem.</p>
+<ol><li>As the owner, give it to the team and let the team write.</li></ol>
+<pre><code class="language-bash">   chgrp TEAM FILE
+   chmod g+w FILE</code></pre>
+<p><strong>Expect:</strong> <code>ls -l FILE</code> shows <code>-rw-rw-r--</code> and group <code>TEAM</code>. <strong>If not:</strong> <code>Operation not permitted</code> means you are not the owner.</p>
+<ol><li>Check your umask for next time.</li></ol>
+<pre><code class="language-bash">   umask</code></pre>
+<p><strong>Expect:</strong> <code>0002</code> for team work (new files <code>664</code>). <code>0022</code> gives <code>644</code>, <code>0077</code> gives <code>600</code>.</p>
+<h2>Part 2: the folder</h2>
+<ol><li>Give the folder the team&#x27;s group, SGID, and no access for others.</li></ol>
+<pre><code class="language-bash">   chgrp TEAM DIR
+   chmod 2770 DIR</code></pre>
+<p><strong>Expect:</strong> <code>ls -ld DIR</code> shows <code>drwxrws---</code>. <strong>If not:</strong> no <code>s</code> means the SGID bit is missing.</p>
+<ol><li>Add the default ACL.</li></ol>
+<pre><code class="language-bash">   setfacl -m d:u::rwx,d:g::rwx,d:g:TEAM:rwx,d:m::rwx,d:o::--- DIR
+   getfacl -p DIR</code></pre>
+<p><strong>Expect:</strong> <code>default:</code> lines for the owner, the group, <code>TEAM</code>, the mask and others.</p>
+<ol><li>Test with a strict umask.</li></ol>
+<pre><code class="language-bash">   (umask 022; touch DIR/test; mkdir DIR/sub)
+   ls -l DIR/test; ls -ld DIR/sub</code></pre>
+<p><strong>Expect:</strong> <code>-rw-rw----+</code> and <code>drwxrws---+</code>, both in group <code>TEAM</code>. <strong>If not:</strong> the umask won, so the default ACL is missing or the filesystem ignores it.</p>
+<ol><li>Fix what was there before.</li></ol>
+<pre><code class="language-bash">   chgrp -R TEAM DIR
+   chmod -R g+rwX DIR</code></pre>
+<p><strong>Expect:</strong> existing files are group-writable; folders get <code>x</code>, data files do not.</p>
+<h2>Tips and tricks</h2>
+<ul><li>Symbolic for one change (<code>g+w</code>), numeric for the whole sign (<code>640</code>).</li><li>A <code>+</code> after the mode means there is an ACL: run <code>getfacl</code>.</li><li>Delete permission is on the folder, not the file.</li><li>Keep a list of SUID files: <code>find /usr/bin -xdev -perm -4000 -type f</code>.</li></ul>
+<h2>Warnings</h2>
+<blockquote><p>[!WARNING] Never <code>chmod -R 777</code> a shared folder. It hands every file to every account on the machine, and hides the real problem (the group or the folder rules).</p></blockquote>
+<ul><li><code>chmod g-w</code> on a file with an ACL lowers the mask, not the group entry: check <code>#effective</code> in <code>getfacl</code>.</li><li><code>chmod +s</code> sets SUID <strong>and</strong> SGID; use <code>u+s</code> or <code>g+s</code>.</li><li>On NFS, root is usually squashed to <code>nobody</code>: fix ownership on the server.</li><li>On a sticky folder such as <code>/tmp</code>, even root cannot write into another user&#x27;s file while <code>fs.protected_regular</code> is on.</li></ul>
+<h2>If it fails</h2>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>Permission denied</code> writing a teammate&#x27;s file</td><td>Group is the creator&#x27;s private group, or no group <code>w</code></td><td>Part 1, step 2 (as the owner)</td></tr><tr><td><code>Operation not permitted</code> on <code>chmod</code></td><td>You are not the owner</td><td>Ask the owner, or root</td></tr><tr><td>New files in the folder are <code>rw-r--r--</code></td><td>SGID without a default ACL</td><td>Part 2, step 2</td></tr><tr><td>New files in the wrong group</td><td>No SGID on the folder</td><td>Part 2, step 1</td></tr><tr><td>Root gets <code>Operation not permitted</code> on NFS</td><td><code>root_squash</code></td><td>Fix on the server</td></tr></tbody></table>
+<h2>Roll back</h2>
+<p><code>setfacl -b DIR</code> removes the ACL; <code>chmod g-s DIR</code> removes SGID. <strong>Don&#x27;t:</strong> fix a folder by widening &quot;others&quot;.</p>
+<p><strong>Why it works:</strong> <a href="../../../../../fields/system-administration/linux-basics/permissions/file-permissions/">part 1</a> and <a href="../../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">part 2</a>.</p>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/permissions/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

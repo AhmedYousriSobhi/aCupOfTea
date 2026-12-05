@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/active-directory/">
+<meta name="description" content="Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In">
+<meta property="og:description" content="Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/active-directory/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/active-directory/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/directory-services/active-directory"></script>
+<main>
+<h1>Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In</h1>
+<p><em>Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces.</em></p>
+<blockquote><p>Scope: history and motivation → internals → Kerberos, watched from both ends → PAM and NSS. Part 2, <a href="../../../../fields/system-administration/directory-services/join-linux-to-ad/">joining Linux and HPC nodes</a>, builds a domain and joins a node to it. Assumes: no prior PAM/NSS knowledge, a solid Linux admin background.</p>
+<p>The logs on this page are real: a <strong>Samba Active Directory domain controller</strong> (Samba 4.23) and an Ubuntu 26.04 client joined to it, built in throwaway VMs and destroyed afterwards. Samba speaks the same protocols as Windows AD; the Windows-only commands are marked untested.</p></blockquote>
+<hr>
+<h2>Why any of this exists</h2>
+<p>Understanding <em>why</em> LDAP and AD look the way they do is worth more than memorizing their syntax. Every strange design choice below is scar tissue from a real problem.</p>
+<p>Picture the 1980s: telecom giants and international standards bodies dreaming of one global digital telephone book for every person, server and toaster on Earth.</p>
+<h3>The X.500 disaster (1980s)</h3>
+<ul><li>The ITU/ISO designed <strong>X.500</strong>: a grand, formally specified global directory standard, &quot;DNS for <em>everything about every person and object on Earth</em>.&quot;</li><li>Its access protocol was <strong>DAP</strong> (Directory Access Protocol), riding on the full OSI network stack, not TCP/IP.</li><li>Running OSI took specialised, enterprise-grade gear and networking wizardry most organisations didn&#x27;t have or want. X.500 was enormous, over-engineered, too heavy to fly and too expensive to keep. It mostly died in production: a glorious disaster.</li></ul>
+<h3>LDAP, the &quot;lightweight&quot; escape hatch (1993, University of Michigan)</h3>
+<ul><li><strong>LDAP = Lightweight Directory Access Protocol.</strong> &quot;Lightweight&quot; is not marketing: it means <em>X.500&#x27;s data model, spoken over plain TCP/IP instead of OSI, with a simpler encoding.</em></li><li>It kept X.500&#x27;s tree-shaped data model (the DN, <code>CN=</code> / <code>OU=</code> / <code>DC=</code> hierarchy you see today) and threw out the transport baggage.</li><li>LDAP is <strong>only a protocol</strong>: a wire format and a set of operations (<code>bind</code>, <code>search</code>, <code>add</code>, <code>modify</code>, <code>delete</code>, <code>compare</code>). It doesn&#x27;t say <em>how</em> a server stores data, <em>how</em> it replicates, or <em>how</em> it authenticates beyond simple bind and SASL. That matters a lot below.</li></ul>
+<h3>What was missing before AD, on both sides of the fence</h3>
+<table><thead><tr><th>Problem (before 1999)</th><th>Unix world&#x27;s answer</th><th>Windows world&#x27;s answer</th></tr></thead><tbody><tr><td>Central user database across many machines</td><td><strong>NIS</strong> (&quot;Yellow Pages&quot;): flat maps of <code>/etc/passwd</code>, broadcast over the LAN</td><td><strong>NT domains</strong>: one PDC plus BDC replicas, flat namespace</td></tr><tr><td>Security of that database</td><td>NIS sent password hashes essentially in the clear, no real access control, trivially spoofed</td><td>NTLM: password-equivalent hash auth, no ticket expiry, open to relay and pass-the-hash</td></tr><tr><td>Scaling to thousands of objects, sites, org units</td><td>No hierarchy: one flat map per domain</td><td>NT4 domain size capped in practice (~40,000 objects), no OU concept, one write master (the PDC)</td></tr><tr><td>Delegated administration</td><td>Essentially none</td><td>Essentially none</td></tr></tbody></table>
+<p>Both ecosystems hit the same wall at the same time: <strong>flat, single-master, weakly secured directories don&#x27;t scale to a multinational company or a large campus.</strong></p>
+<h3>Microsoft&#x27;s answer: a product built on other people&#x27;s protocols</h3>
+<p>This is the crux of most confusion, so plainly:</p>
+<blockquote><p>**Active Directory is not a protocol. It is Microsoft&#x27;s directory <em>server product</em>, and LDAP is merely the interface it exposes for reading and writing objects.** AD bolts LDAP together with Kerberos (from MIT, not invented by Microsoft), DNS (as the service locator), and a proprietary multi-master replication engine (DRS/RPC) that LDAP itself has no opinion about.</p></blockquote>
+<p>Released with Windows 2000 Server, AD set out to:</p>
+<ol><li>Replace NT4&#x27;s flat, single-master domains with a <strong>hierarchical, multi-master</strong> model (any DC accepts writes).</li><li>Replace NTLM with <strong>Kerberos</strong>: real ticket expiry, mutual authentication, no password-equivalent secrets on the wire.</li><li>Use <strong>DNS</strong>, an open standard then spreading everywhere, so clients <em>find</em> a domain controller by name instead of NetBIOS broadcast or WINS.</li><li>Expose everything over <strong>LDAP</strong>, so non-Windows tools and scripts can query it without Microsoft-only APIs.</li></ol>
+<p>So <strong>LDAP is the &quot;SQL&quot; of directories</strong>: a protocol many products implement (OpenLDAP, 389 Directory Server, AD, Oracle Internet Directory...). AD is one commercial, Windows-native implementation that happens to speak LDAP as one of its four faces.</p>
+<h3>LDAP versus AD, side by side</h3>
+<table><thead><tr><th></th><th><strong>LDAP (the protocol)</strong></th><th><strong>Active Directory (the product)</strong></th></tr></thead><tbody><tr><td>What it is</td><td>An open protocol spec (RFC 4511 and friends)</td><td>A Microsoft server product</td></tr><tr><td>Who &quot;owns&quot; it</td><td>The IETF, open standard</td><td>Microsoft</td></tr><tr><td>Implementations</td><td>OpenLDAP, 389DS, ApacheDS, AD, Oracle Unified Directory...</td><td>Windows Server AD DS (and Samba, which re-implements it)</td></tr><tr><td>Authentication</td><td>Simple bind (plaintext-ish) or SASL</td><td>Kerberos first; LDAP simple bind supported too</td></tr><tr><td>Replication</td><td><strong>Not defined by LDAP</strong> at all; up to the implementer</td><td>Proprietary multi-master DRS/RPC replication</td></tr><tr><td>Schema</td><td>Extensible, implementation-specific</td><td>Extensible, but changes are forest-wide and largely irreversible</td></tr><tr><td>Client discovery</td><td>You must be told the server address</td><td>Self-discovering via <strong>DNS SRV records</strong></td></tr><tr><td>Group Policy, SYSVOL, computer objects</td><td>Not an LDAP concept</td><td>Core AD features</td></tr><tr><td>Can you run AD without LDAP?</td><td>N/A</td><td>No: LDAP is how almost everything reads and writes AD objects</td></tr><tr><td>Can you use LDAP without AD?</td><td>Yes: most LDAP deployments (OpenLDAP on Linux, see <a href="../../../../fields/system-administration/directory-services/ldap/">the LDAP page</a>)</td><td>N/A</td></tr></tbody></table>
+<p><strong>In one line:</strong> querying AD with <code>ldapsearch</code> works because AD <em>speaks</em> LDAP, not because AD <em>is</em> LDAP, the same way you can <code>curl</code> a REST API on almost any web server without that server &quot;being&quot; HTTP.</p>
+<hr>
+<h2>What AD is under the hood</h2>
+<p>Active Directory is four protocols wearing a trench coat:</p>
+<table><thead><tr><th>Layer</th><th>Protocol / port</th><th>Job</th></tr></thead><tbody><tr><td>Directory store</td><td>LDAP (389/636)</td><td>Object read and write: users, groups, computers, GPOs</td></tr><tr><td>Authentication</td><td>Kerberos (88)</td><td>Ticket-based, mutual auth, no password on the wire</td></tr><tr><td>Locator service</td><td>DNS (53), <strong>SRV records</strong></td><td>How clients <em>find</em> a DC in the first place</td></tr><tr><td>Replication</td><td>RPC/DRS (135 + dynamic, or 445 SMB)</td><td>Multi-master sync between domain controllers</td></tr><tr><td>File replication</td><td>SYSVOL via DFS-R</td><td>GPOs and login scripts copied to every DC</td></tr></tbody></table>
+<p><img src="../../../../fields/system-administration/directory-services/images/ad-trench-coat.svg" alt="Active Directory as four protocols in a trench coat. A client asks DNS on port 53 for the SRV record of the domain&#x27;s Kerberos and LDAP services, gets a ticket from Kerberos on port 88, and reads directory objects over LDAP on port 389; behind them, domain controllers replicate to each other over RPC, and SYSVOL carries group policy files." loading="lazy"></p>
+<p><em>Find the DC with DNS, prove who you are with Kerberos, read the directory with LDAP. Replication is the DCs&#x27; business.</em></p>
+<p>The locator is easy to see. On the test domain <code>hpc.internal</code>, straight after provisioning:</p>
+<pre><code class="language-text">$ dig SRV _ldap._tcp.hpc.internal +short
+0 100 389 dc01.hpc.internal.
+$ dig SRV _kerberos._tcp.hpc.internal +short
+0 100 88 dc01.hpc.internal.
+$ dig SRV _gc._tcp.hpc.internal +short
+0 100 3268 dc01.hpc.internal.</code></pre>
+<p>Priority, weight, port, host: &quot;the LDAP service for this domain is on port 389 of <code>dc01</code>.&quot; Every client, Windows or Linux, starts here.</p>
+<h3>The database itself</h3>
+<ul><li>Backing store: <code>NTDS.dit</code>, an ESE (&quot;Jet Blue&quot;) database, the same engine family as Exchange. (Samba keeps its own: <code>sam.ldb</code>.)</li><li>Every object gets a <strong>GUID</strong> (never changes) and a <strong>DN</strong>, Distinguished Name (changes if the object is moved or renamed).</li><li>The schema is itself stored as objects in the <code>CN=Schema,CN=Configuration,...</code> partition. That is why extending it (for example with RFC 2307 <code>uidNumber</code>/<code>gidNumber</code>) is a <em>replicated, forest-wide, irreversible</em> operation.</li><li>Three naming contexts (partitions) on every DC: <strong>Schema</strong>, <strong>Configuration</strong> (forest-wide topology) and <strong>Domain</strong> (the actual objects), plus optional <strong>application partitions</strong>, used by DNS.</li></ul>
+<p>The test DC lists exactly that:</p>
+<pre><code class="language-text">namingContexts: DC=hpc,DC=internal
+namingContexts: CN=Configuration,DC=hpc,DC=internal
+namingContexts: CN=Schema,CN=Configuration,DC=hpc,DC=internal
+namingContexts: DC=DomainDnsZones,DC=hpc,DC=internal
+namingContexts: DC=ForestDnsZones,DC=hpc,DC=internal</code></pre>
+<hr>
+<h2>Kerberos: the part that actually breaks</h2>
+<p>Named after Cerberus, the three-headed dog guarding the underworld: three parties in every exchange, the client, the KDC and the service. Invented at MIT in the 1980s for Project Athena, long before AD; Microsoft adopted it wholesale (adding extensions such as the <strong>PAC</strong> for authorization data) instead of inventing a new protocol.</p>
+<pre><code class="language-text"> Client                     KDC (=DC)                    Service (e.g. sshd)
+   |--- AS-REQ (I&#x27;m ahmed) -----&gt;|
+   |&lt;-- AS-REP (TGT, encrypted) -|      Step 1: prove identity, get TGT
+   |
+   |--- TGS-REQ (TGT + SPN) ----&gt;|
+   |&lt;-- TGS-REP (service ticket)-|      Step 2: exchange TGT for a service ticket
+   |
+   |--- AP-REQ (service ticket) --------------------------&gt;|
+   |&lt;-------------------------- AP-REP (mutual auth) ------|</code></pre>
+<ul><li><strong>AS</strong> = Authentication Service: proves who you are and issues a <strong>TGT</strong>, a Ticket Granting Ticket.</li><li><strong>TGS</strong> = Ticket Granting Service: swaps a TGT for a ticket to one <em>specific</em> service, named by an <strong>SPN</strong> (Service Principal Name), for example <code>host/gpu209-06.hpc.internal</code>.</li><li><strong>Why this beats sending passwords:</strong> the password never crosses the network, not even encrypted. It is used locally to derive a key.</li></ul>
+<h3>Watch step 1 happen</h3>
+<p><code>KRB5_TRACE</code> makes the MIT Kerberos client narrate. A real <code>kinit ahmed@HPC.INTERNAL</code> from the joined client (timestamps and hex trimmed):</p>
+<pre><code class="language-text">Getting initial credentials for ahmed@HPC.INTERNAL
+Sending unauthenticated request
+Initiating TCP connection to stream 10.250.99.10:88
+Received error from KDC: -1765328359/Additional pre-authentication required
+Processing preauth types: PA-PK-AS-REQ (16), PA-PK-AS-REP_OLD (15), PA-ENC-TIMESTAMP (2), PA-FX-FAST (136), PA-ETYPE-INFO2 (19), PA_AS_FRESHNESS (150)
+Selected etype info: etype aes256-cts, salt &quot;HPC.INTERNALahmed&quot;, params &quot;\x00\x00\x10\x00&quot;
+AS key obtained for encrypted timestamp: aes256-cts/388E
+Preauth module encrypted_timestamp (2) (real) returned: 0/Success
+Sending request (257 bytes) to HPC.INTERNAL
+Received answer (1616 bytes) from stream 10.250.99.10:88
+Decrypted AS reply; session key is: aes256-cts/2898
+Storing ahmed@HPC.INTERNAL -&gt; krbtgt/HPC.INTERNAL@HPC.INTERNAL in MEMORY:...</code></pre>
+<p>Read it as a conversation:</p>
+<ol><li>The client asks for a TGT <strong>without proof</strong> first. The KDC answers &quot;pre-authentication required&quot; and tells it which salt and cipher to use.</li><li>The client turns the password plus the salt <code>HPC.INTERNALahmed</code> into an AES-256 key, and encrypts <strong>the current time</strong> with it (<code>PA-ENC-TIMESTAMP</code>). That encrypted timestamp is the proof.</li><li>The KDC decrypts it with its copy of the key. Right key and a fresh time: here is your TGT, encrypted so only your key opens it.</li></ol>
+<p>The domain controller logs the same moment from its side:</p>
+<pre><code class="language-text">Auth: [Kerberos KDC,ENC-TS Pre-authentication] user [(null)]\[ahmed@HPC.INTERNAL] ... with [aes256-cts-hmac-sha1-96] status [NT_STATUS_OK] ... remote host [ipv4:10.250.99.20:41400] became [HPC]\[ahmed] [S-1-5-21-...-1104].</code></pre>
+<blockquote><p>[!NOTE] Earlier notes said that with the wrong password, decrypting the TGT &quot;produces garbage and you silently fail&quot;. With pre-authentication (the default in AD) the failure comes earlier and is not silent: the KDC can&#x27;t open the encrypted timestamp, refuses, and logs it. During a node&#x27;s join (<a href="../../../../fields/system-administration/directory-services/join-linux-to-ad/">part 2</a>), the DC logged <code>NT_STATUS_WRONG_PASSWORD</code> for the new machine account twice before <code>NT_STATUS_OK</code>. Nothing secret is sent either way, which was the point.</p></blockquote>
+<p><img src="../../../../fields/system-administration/directory-services/images/kerberos-as-exchange.svg" alt="The Kerberos login from the trace. The client sends an AS-REQ with no proof and the KDC replies that pre-authentication is required, with the salt and cipher. The client derives an AES key from the password and salt, encrypts the current time, and sends it. The KDC decrypts it, checks the time is fresh, and returns a TGT. The password itself never leaves the client." loading="lazy"></p>
+<p><em>Two round trips, and the password never travels. What travels is the time, locked with a key made from it.</em></p>
+<h3>Clock skew, and what the client quietly does about it</h3>
+<blockquote><p>⚠️ <strong>Everything here is time-stamped, and encrypted with symmetric keys derived from passwords.</strong> The KDC rejects an encrypted timestamp that is too far from its own clock; the usual limit is <strong>5 minutes</strong> (to make replaying a stolen request harder). Skew causes more AD outages than any other single thing.</p></blockquote>
+<p>The test turned up a detail most guides miss. With the client&#x27;s clock pushed <strong>10 minutes ahead</strong>, <code>kinit</code> still worked. The trace shows why: the client&#x27;s clock read <code>1796249143</code>, but it sent its timestamp &quot;for <code>1796248543</code>&quot;, about 600 seconds earlier. <code>kdc_timesync = 1</code> is MIT&#x27;s default (Ubuntu&#x27;s <code>/etc/krb5.conf</code> also sets it), so the MIT client learned the KDC&#x27;s time from the first reply and corrected itself.</p>
+<p>Turn that off, same clock:</p>
+<pre><code class="language-text">$ KRB5_CONFIG=/tmp/krb5-nosync.conf kinit ahmed@HPC.INTERNAL      # kdc_timesync = 0
+kinit: Clock skew too great while getting initial credentials</code></pre>
+<p>and the DC logs <code>status [NT_STATUS_TIME_DIFFERENCE_AT_DC]</code>. So: <code>kdc_timesync</code> can hide a drifting clock from <code>kinit</code>, but not from everything else. A service checking tickets with its own clock (an <code>sshd</code> taking Kerberos logins, NFS with <code>sec=krb5</code>) still sees the skew. That case was not tested here. Keep the clocks in sync and don&#x27;t let a working <code>kinit</code> reassure you.</p>
+<h3>FSMO roles: multi-master, except for five things</h3>
+<p>Any DC accepts writes, which is efficient but unsafe for operations that must never happen twice at once (two DCs handing out the same unique ID). So exactly five narrow operations get a single owner, a &quot;Flexible Single Master Operation&quot;:</p>
+<table><thead><tr><th>Role</th><th>Scope</th><th>Why it can&#x27;t be multi-master</th></tr></thead><tbody><tr><td>Schema Master</td><td>Forest</td><td>Schema changes must be serialized: two DCs adding conflicting definitions at once would corrupt the schema</td></tr><tr><td>Domain Naming Master</td><td>Forest</td><td>Adding and removing domains: prevents colliding domain names</td></tr><tr><td>RID Master</td><td>Domain</td><td>Hands out blocks of RIDs (Relative IDs, the tail of a SID) so no two DCs mint the same SID</td></tr><tr><td>PDC Emulator</td><td>Domain</td><td>Time-sync root for the domain, password-change authority, legacy NT4 compatibility target</td></tr><tr><td>Infrastructure Master</td><td>Domain</td><td>Fixes stale cross-domain group references (matters only in multi-domain forests)</td></tr></tbody></table>
+<pre><code class="language-powershell"># Verify which DC holds which role (Windows; not run here)
+netdom query fsmo</code></pre>
+<p>On Samba, <code>samba-tool fsmo show</code>. On the single test DC every role, plus Samba&#x27;s two DNS-zone roles, is held by <code>dc01</code>:</p>
+<pre><code class="language-text">SchemaMasterRole owner: CN=NTDS Settings,CN=DC01,CN=Servers,CN=Default-First-Site-Name,...
+RidAllocationMasterRole owner: CN=NTDS Settings,CN=DC01,...
+PdcEmulationMasterRole owner: CN=NTDS Settings,CN=DC01,...
+DomainNamingMasterRole owner: CN=NTDS Settings,CN=DC01,...
+InfrastructureMasterRole owner: CN=NTDS Settings,CN=DC01,...
+DomainDnsZonesMasterRole owner: ...   ForestDnsZonesMasterRole owner: ...</code></pre>
+<hr>
+<h2>PAM and NSS, from the ground up</h2>
+<p>Everything on the Linux side depends on these two, so build the mental model before touching SSSD.</p>
+<h3>The problem they each solve</h3>
+<p>Before PAM and NSS, every program that checked a password (<code>login</code>, <code>su</code>, <code>sshd</code>, <code>passwd</code>...) had its own hardcoded logic for reading <code>/etc/passwd</code> and <code>/etc/shadow</code>. A new authentication source, a fingerprint reader or a remote directory, meant <strong>recompiling every program</strong> that authenticated. Untenable.</p>
+<p><strong>PAM and NSS split identity into two separate questions</strong>, each answered by a pluggable framework:</p>
+<table><thead><tr><th>Question</th><th>Subsystem</th><th>Example</th></tr></thead><tbody><tr><td>&quot;<strong>Who</strong> is <code>ahmed</code>: UID, GID, home, shell?&quot;</td><td><strong>NSS</strong> (Name Service Switch)</td><td><code>getent passwd ahmed</code></td></tr><tr><td>&quot;<strong>Is</strong> this really <code>ahmed</code>, does the password or ticket check out, and is he <em>allowed</em> in here right now?&quot;</td><td><strong>PAM</strong> (Pluggable Authentication Modules)</td><td><code>sshd</code> calling PAM during login</td></tr></tbody></table>
+<p>They are genuinely separate. NSS can resolve a user from AD while PAM authenticates against something else (or the reverse); in practice SSSD serves both, but the split is why the configuration lives in two places.</p>
+<h3>NSS: Name Service Switch</h3>
+<p>glibc offers calls like <code>getpwnam()</code>, <code>getgrnam()</code>, <code>gethostbyname()</code>. NSS decides <strong>at runtime, without recompiling anything</strong>, <em>where</em> to look for the answer, from <code>/etc/nsswitch.conf</code>. On the joined Ubuntu 26.04 node:</p>
+<pre><code class="language-text">passwd:         files systemd sss
+group:          files systemd sss
+shadow:         files systemd sss</code></pre>
+<p>(A common form elsewhere is <code>passwd: files sss</code>, <code>group: files sss</code>, <code>shadow: files sss</code>, <code>hosts: files dns</code>.)</p>
+<p>Read left to right: <code>passwd</code> lookups check local <code>/etc/passwd</code> (<strong>files</strong>) first, then systemd&#x27;s dynamic users, then <strong>sss</strong> (SSSD, which asks AD). So a <em>local</em> account with the same name as an AD account wins and hides the AD identity, a classic gotcha. Part 2 shows it happening, with a twist.</p>
+<p>Each backend (<code>files</code>, <code>sss</code>, <code>dns</code>, <code>nis</code>...) is a shared library such as <code>libnss_sss.so.2</code>: the plugin in &quot;Name Service Switch&quot;. NSS itself does no networking; it dispatches.</p>
+<pre><code class="language-bash"># See which entry NSS returns (it doesn&#x27;t say which module answered, or how long it took)
+getent passwd ahmed
+# Ask one module only: which source holds this user?
+getent -s files passwd ahmed
+getent -s sss passwd ahmed
+# Confirm the shared library actually exists
+ls /lib/x86_64-linux-gnu/libnss_sss.so.2</code></pre>
+<blockquote><p>[!NOTE] Earlier notes suggested <code>ldd $(which getent) | grep nss</code>, marked &quot;illustrative&quot;. It prints nothing: glibc loads NSS modules at run time with <code>dlopen</code>, so they never appear in <code>ldd</code>. <code>getent -s &lt;module&gt;</code> is the real check. On a desktop, <code>getent -s files passwd root</code> and <code>getent -s systemd passwd root</code> return two different <code>root</code> lines, one from each source.</p></blockquote>
+<h3>PAM: Pluggable Authentication Modules</h3>
+<p>PAM sits <em>underneath</em> login-capable programs (<code>login</code>, <code>sshd</code>, <code>sudo</code>, <code>su</code>, <code>gdm</code>...), configured per service in <code>/etc/pam.d/&lt;service&gt;</code>, for example <code>/etc/pam.d/sshd</code>. Each line has a <strong>type</strong>, a <strong>control flag</strong> and a <strong>module</strong>:</p>
+<pre><code class="language-text">auth     required     pam_sss.so
+account  required     pam_sss.so
+password sufficient   pam_sss.so
+session  optional     pam_sss.so</code></pre>
+<table><thead><tr><th>Type</th><th>Question it answers</th></tr></thead><tbody><tr><td><code>auth</code></td><td>Is the credential (password or ticket) valid?</td></tr><tr><td><code>account</code></td><td>Is the account allowed in <em>right now</em>? (expired, locked, outside allowed hours, group-restricted...)</td></tr><tr><td><code>password</code></td><td>Handles password <em>changes</em></td></tr><tr><td><code>session</code></td><td>Setup and teardown around the session (home directories, login records, the Kerberos credential cache...)</td></tr></tbody></table>
+<table><thead><tr><th>Control flag</th><th>On failure</th></tr></thead><tbody><tr><td><code>required</code></td><td>Must succeed; the rest of the stack still runs, but the result is failure (so an attacker can&#x27;t tell <em>which</em> module said no)</td></tr><tr><td><code>requisite</code></td><td>Must succeed; fails at once, the stack stops</td></tr><tr><td><code>sufficient</code></td><td>If it succeeds, stop and grant; skip the rest</td></tr><tr><td><code>optional</code></td><td>Result mostly ignored, unless it is the only module</td></tr></tbody></table>
+<p><strong>This is why `id ahmed` can work (NSS is happy) while `ssh ahmed@host` fails</strong> (PAM&#x27;s <code>account</code> phase rejects him, or GSSAPI never reaches PAM). On the test node, the same moment, two answers:</p>
+<pre><code class="language-text">$ id ahmed
+uid=10001(ahmed) gid=10000(hpc-users) groups=10000(hpc-users)
+$ sssctl user-checks ahmed -a acct
+pam_acct_mgmt: Permission denied</code></pre>
+<p>&quot;AD login doesn&#x27;t work&quot; always starts with: which of the two is failing?</p>
+<h3>Where SSSD fits</h3>
+<p><strong>SSSD</strong> (System Security Services Daemon) is <strong>one daemon that provides both an NSS module and a PAM module</strong>, does the Kerberos and LDAP talking to AD, and caches, so logins survive a short DC outage. Before it, people ran <code>pam_krb5</code> + <code>pam_ldap</code> + <code>nss_ldap</code>: three uncoordinated pieces. SSSD unified them and added the offline cache, which is why it is the standard now.</p>
+<pre><code class="language-text"> login/sshd
+     │
+   PAM  ──────────────►  pam_sss.so   (authentication: &quot;auth&quot; and &quot;account&quot; phases)
+     │
+   NSS  ──────────────►  nss_sss.so   (getpwnam/getgrnam resolution)
+     │
+   SSSD daemon ─────────► caches, talks Kerberos + LDAP to the DC, handles offline mode</code></pre>
+<p><strong>Next:</strong> build a domain and join a node to it, with every step logged: <a href="../../../../fields/system-administration/directory-services/join-linux-to-ad/">Joining Linux and HPC nodes to AD</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">AD = LDAP (389/636) + Kerberos (88) + DNS SRV (53) + DRS replication (+ SYSVOL)
+dig SRV _ldap._tcp.&lt;domain&gt; / _kerberos._tcp.&lt;domain&gt;   -&gt; where the DCs are
+Partitions: Domain, Configuration, Schema (+ DomainDnsZones, ForestDnsZones)
+Kerberos: AS (TGT) -&gt; TGS (service ticket for an SPN) -&gt; AP (to the service)
+KRB5_TRACE=/dev/stdout kinit user@REALM   -&gt; see it happen; DC logs &quot;Auth: [Kerberos KDC,...]&quot;
+Proof = the current time encrypted with a key from your password (PA-ENC-TIMESTAMP)
+Skew limit usually 5 min; MIT kdc_timesync=1 hides it from kinit, not from services
+FSMO: Schema, Domain Naming (forest); RID, PDC Emulator, Infrastructure (domain)
+NSS = who (getent passwd); PAM = may they (auth/account/password/session); SSSD = both</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc4511">RFC 4511: LDAP</a> and <a href="https://www.rfc-editor.org/rfc/rfc4120">RFC 4120: Kerberos V5</a></li><li><a href="https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html">krb5.conf(5): <code>kdc_timesync</code>, <code>clockskew</code></a> and <a href="https://web.mit.edu/kerberos/krb5-latest/doc/admin/troubleshoot.html">MIT Kerberos: <code>KRB5_TRACE</code></a></li><li><a href="https://wiki.samba.org/index.php/Setting_up_Samba_as_an_Active_Directory_Domain_Controller">Samba wiki: Setting up Samba as an Active Directory Domain Controller</a></li><li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles">Microsoft: FSMO roles</a></li><li><a href="https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html">nsswitch.conf(5)</a>, <a href="https://man7.org/linux/man-pages/man5/pam.conf.5.html">pam.conf(5)</a>, <a href="https://man.archlinux.org/man/sssd.conf.5">sssd.conf(5)</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/directory-services/active-directory">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

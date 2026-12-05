@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-scripting/">
+<meta name="description" content="Bash scripting from the first script to cron, covering the shebang, running a script, variables, input and output, conditions, loops and functions, with every example run and every trap shown.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron">
+<meta property="og:description" content="Bash scripting from the first script to cron, covering the shebang, running a script, variables, input and output, conditions, loops and functions, with every example run and every trap shown.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-scripting/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-scripting/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/linux-basics/bash-scripting"></script>
+<main>
+<h1>It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron</h1>
+<p><em>Bash scripting from the first script to cron, covering the shebang, running a script, variables, input and output, conditions, loops and functions, with every example run and every trap shown.</em></p>
+<blockquote><p>For three weeks a cleanup script on a cluster&#x27;s login node ran every night at 04:00, did nothing, and told nobody. Then <code>/scratch</code> filled up on a Friday afternoon.</p>
+<p>Yusuf and the cluster are a composite. Every script and output on this page was run: bash 5.3 on Ubuntu 26.04, and the cron logs in a throwaway Ubuntu 26.04 VM with a real crontab, where Yusuf&#x27;s account is the test user <code>alice</code>.</p></blockquote>
+<hr>
+<h2>Fine by hand, silent at 04:00</h2>
+<p>Yusuf&#x27;s script checked a scratch folder, ran the site&#x27;s <code>gpu-report</code> tool and stamped the time. Run by hand, perfect:</p>
+<pre><code class="language-text">$ /home/alice/cleanup.sh
+scratch exists
+gpu report: 8 GPUs healthy
+done at 21:39</code></pre>
+<p>He added it to his crontab the way he often ran scripts, with <code>sh</code> in front, and went home. Cron&#x27;s own log said it ran, every night:</p>
+<pre><code class="language-text">CRON[2925]: (alice) CMD (sh /home/alice/cleanup.sh)
+CRON[2915]: (CRON) info (No MTA installed, discarding output)</code></pre>
+<p>&quot;Ran&quot; is all that line promises. The second line is where three weeks of error messages went: cron mails a job&#x27;s output to its owner, and this machine had no mail system, so the output was <strong>thrown away</strong>. Here is what it would have said:</p>
+<pre><code class="language-text">/home/alice/cleanup.sh: 2: [[: not found
+/home/alice/cleanup.sh: 3: gpu-report: not found
+done at 21:40</code></pre>
+<p>Two failures, and an exit status of <strong>0</strong>, because the last command (<code>echo</code>) succeeded. To see why, start from what a script is.</p>
+<hr>
+<h2>What a script is</h2>
+<p>Working on Unix, you meet files that contain a sequence of commands, executed by the bash program line by line to perform a series of actions. Write them once, run them as often as you like: that is a <strong>bash script</strong>. (Why bash, and where it is not the right tool: see the <a href="../../../../fields/system-administration/linux-basics/bash-reference/">reference</a>.)</p>
+<h3>Names and the shebang</h3>
+<p>Bash scripts usually end in <code>.sh</code>, but they run fine without it. On Unix the extension means nothing to the system; it only tells <strong>you</strong> what the file is. So how does the system know which program should run it?</p>
+<p>The <strong>shebang</strong> (hash <code>#</code> + bang <code>!</code>, also &quot;hashbang&quot;): the first line of the script, <code>#!</code> followed by the absolute path of the interpreter.</p>
+<pre><code class="language-bash">#!/bin/bash</code></pre>
+<p>Find bash&#x27;s path with <code>which bash</code>. One character off and nothing runs:</p>
+<pre><code class="language-text">$ ./typo.sh          # first line: #!/bin/bashc
+/bin/bash: ./typo.sh: /bin/bashc: bad interpreter: No such file or directory</code></pre>
+<blockquote><p>[!NOTE] Earlier notes printed the shebang as <code>#!/bin/bashc</code>, a typo for <code>#!/bin/bash</code>.</p></blockquote>
+<h3>Making it executable</h3>
+<p>A new file is not executable by default:</p>
+<pre><code class="language-text">$ ./nox.sh
+/bin/bash: line 6: ./nox.sh: Permission denied</code></pre>
+<pre><code class="language-bash">chmod u+x my_script.sh</code></pre>
+<table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chmod</code></td><td>Changes a file&#x27;s <strong>permissions</strong> (ownership is <code>chown</code>)</td></tr><tr><td><code>u</code></td><td>For the user who owns the file</td></tr><tr><td><code>x</code></td><td>Execute permission</td></tr><tr><td><code>u+x</code></td><td>The owner may now run the script</td></tr><tr><td><code>my_script.sh</code></td><td>The file</td></tr></tbody></table>
+<p>(Permissions in depth: <a href="../../../../fields/system-administration/linux-basics/permissions/file-permissions/">the permissions series</a>.)</p>
+<h3>Three ways to run it, and why they differ</h3>
+<pre><code class="language-bash">sh my_script.sh
+bash my_script.sh
+./my_script.sh</code></pre>
+<p>They look the same. They are not:</p>
+<p>![Three ways to run a script. ./my_script.sh reads the shebang and starts bash. bash my_script.sh starts bash directly and ignores the shebang. sh my_script.sh starts /bin/sh, which on Ubuntu is dash, a smaller shell without bash features, and also ignores the shebang, so [[ ]] and arrays fail.](images/three-ways-to-run.svg)</p>
+<p><em>`./` obeys the shebang; `bash` and `sh` pick the interpreter themselves. On Ubuntu `sh` is dash.</em></p>
+<p><code>./my_script.sh</code> reads the shebang. <code>bash my_script.sh</code> runs bash and ignores it. <code>sh my_script.sh</code> runs <code>/bin/sh</code>, and on Ubuntu <code>/bin/sh</code> is <strong>dash</strong> (<code>readlink -f /bin/sh</code> prints <code>/usr/bin/dash</code>), a small POSIX shell without bash&#x27;s extras. A script with <code>[[ ]]</code> and an array, run three ways:</p>
+<pre><code class="language-text">$ ./feat.sh
+bash test ok
+array: b
+$ sh feat.sh
+feat.sh: 2: [[: not found
+feat.sh: 3: Syntax error: &quot;(&quot; unexpected</code></pre>
+<p>That is the first of Yusuf&#x27;s two errors.</p>
+<hr>
+<h2>The basics, each one run</h2>
+<h3>Comments</h3>
+<p>A line starting with <code>#</code> is a comment, ignored by the interpreter; the shebang is the one exception. Comments are how a script stays readable:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# This line is a comment, and will not be executed
+# So try to say something usefull to illustrate the mess you are doing.</code></pre>
+<h3>Variables</h3>
+<p>Bash variables hold strings; there are no declared types the way other languages have them (bash can still do integer arithmetic with <code>$(( ))</code>, and has arrays).</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# this is a variable to store a string
+firstname=ahmed
+lastname=&quot;yousri&quot;</code></pre>
+<p>Quotes are optional for a value without spaces, and required with them. No spaces around <code>=</code>. Read a variable with <code>$</code>:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+echo $firstname</code></pre>
+<p>Naming rules (start with a letter or underscore, letters, digits and underscores, case-sensitive) and the usual conventions are in the <a href="../../../../fields/system-administration/linux-basics/bash-reference/">reference</a>.</p>
+<h3>Input: the user, a file, the command line</h3>
+<p>Read what the user types with <code>read</code>:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# Print a message for the user
+echo &quot;What&#x27;s your name?&quot;
+
+# Read input from user, and store it in varialbe called usernamne
+read username
+
+# print user input
+echo &quot;Hello, $username! Welcome&quot;</code></pre>
+<p>Read a file line by line with a <code>while</code> loop and a redirect:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# Reading line by line from user
+while read line
+do
+  echo $line
+done &lt; input.txt</code></pre>
+<table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>while read line</code></td><td><code>read</code> takes one line from the input into <code>line</code>; the loop runs until there are no lines left</td></tr><tr><td><code>do</code></td><td>Starts the loop body, run once per line read</td></tr><tr><td><code>echo $line</code></td><td>Prints the line</td></tr><tr><td><code>done</code></td><td>Ends the loop body</td></tr><tr><td><code>&lt; input.txt</code></td><td>Feeds <code>input.txt</code> into the loop as its input</td></tr></tbody></table>
+<p>Run on a file with a leading indent and a backslash, that loop quietly changes the data. The safe form is <code>IFS= read -r</code>:</p>
+<pre><code class="language-text">plain `read line`:      [indentedtline]     [backslash]
+`IFS= read -r line`:    [  indented\tline]  [back\slash]</code></pre>
+<p><code>IFS=</code> keeps leading spaces; <code>-r</code> keeps backslashes. Quote <code>&quot;$line&quot;</code> when you use it, too.</p>
+<p>Arguments come in as <code>$1</code>, <code>$2</code> and so on, in the order given (<code>./my_script.sh ahmed</code> passes <code>ahmed</code> as <code>$1</code>); <code>$0</code> is the script&#x27;s own name:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+echo &quot;Hello, $1!&quot;</code></pre>
+<pre><code class="language-text">$ bash args.sh ahmed
+Hello, ahmed!
+script: args.sh</code></pre>
+<h3>Output: the screen and files</h3>
+<pre><code class="language-bash">#!/bin/bash
+
+echo &quot;Hello Bash!&quot;                           # print to the terminal
+echo &quot;This is bash text.&quot; &gt; my_output.txt    # write a file (replaces it)
+echo &quot;More bash text&quot; &gt;&gt; my_output.txt       # append to a file</code></pre>
+<p>Any command&#x27;s output can be redirected the same way: <code>ls &gt; my_file.txt</code>.</p>
+<h3>Conditions</h3>
+<pre><code class="language-bash">#!/bin/bash
+
+if [[ condition ]]; then
+  statement
+elif [[ condition ]]; then
+  statement
+else
+  do this by default
+fi</code></pre>
+<p>Combining conditions is where old examples break. This one is missing a space before <code>]</code>:</p>
+<pre><code class="language-text">$ a=70; b=50; if [ $a -gt 60 -a $b -lt 100]; then echo yes; fi
+[: missing `]&#x27;
+$ echo $?
+0</code></pre>
+<p>An error message, then <strong>exit status 0</strong>, and the script carries on as if the test were false. In bash, write combined tests with <code>[[ ]]</code> and <code>&amp;&amp;</code> / <code>||</code>, which is clearer than <code>-a</code> / <code>-o</code> inside <code>[ ]</code>:</p>
+<pre><code class="language-text">$ if [[ $a -gt 60 &amp;&amp; $b -lt 100 ]]; then echo &quot;both true&quot;; fi
+both true</code></pre>
+<p>For many fixed patterns, <code>case</code> reads better than a chain of <code>elif</code>:</p>
+<pre><code class="language-bash">case expression in
+    pattern1)
+        # code to execute if expression matches pattern1
+        ;;
+    pattern2)
+        # code to execute if expression matches pattern2
+        ;;
+    *)
+        # code to execute if none of the above patterns match expression
+        ;;
+esac</code></pre>
+<p>The test operators (<code>-d</code> directory, <code>-f</code> regular file, <code>-x</code> executable, and the rest) are listed by <code>help test</code>; there is no <code>man if</code>, because <code>if</code> is part of the shell. The full list is in the <a href="../../../../fields/system-administration/linux-basics/bash-reference/">reference</a>.</p>
+<h3>Loops</h3>
+<p><code>while</code> repeats as long as a condition holds:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+i=1
+while [[ $i -le 10 ]]; do
+  echo $i
+  (( i += 1 ))
+done</code></pre>
+<p><code>for</code> walks a list, here a range written with braces:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+for i in {1..5}
+do
+  echo $i
+done</code></pre>
+<p>Both were broken in the original notes, and both fail in instructive ways:</p>
+<pre><code class="language-text">while [[ $i -ls 10]]   -&gt;  unexpected token `-ls&#x27;, conditional binary operator expected   (exit 2)
+for i in [1..5]        -&gt;  prints the text  [1..5]  once</code></pre>
+<p><code>-ls</code> is not an operator (<code>-lt</code> less than, <code>-le</code> less or equal), and <code>]]</code> needs a space before it. <code>[1..5]</code> is not a range at all, just a word; brace expansion needs <code>{1..5}</code>.</p>
+<h3>Functions</h3>
+<p>Blocks defined once and called many times:</p>
+<pre><code class="language-bash">function function_name {
+    # Commands or code block
+    # Within the function
+}</code></pre>
+<p>A calculator, run with two numbers:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+function add {
+echo $(($1 + $2))
+}
+
+function subtract {
+echo $(($1 - $2))
+}
+
+function multiply {
+echo $(($1 * $2))
+}
+
+function divide {
+echo $(($1 / $2))
+}
+
+# Get input numbers from command-line arguments
+num1=$1
+num2=$2
+
+echo &quot;Addition: $(add $num1 $num2)&quot;
+echo &quot;Subtraction: $(subtract $num1 $num2)&quot;
+echo &quot;Multiplication: $(multiply $num1 $num2)&quot;
+echo &quot;Division: $(divide $num1 $num2)&quot;</code></pre>
+<pre><code class="language-text">$ bash calc.sh 7 2              $ bash calc.sh 7 0
+Addition: 9                     Addition: 7
+Division: 3                     calc.sh: line 3: 7 / 0: division by 0 (error token is &quot;0&quot;)
+                                Division:</code></pre>
+<p>Two lessons: bash arithmetic is integer-only (7 / 2 is 3), and the division by zero printed an error and still <strong>exited 0</strong>.</p>
+<h3>Watching a script think: debugging</h3>
+<p>&quot;If it works, don&#x27;t touch it&quot; is fine until it doesn&#x27;t work. Eight tools, from the one you&#x27;ll use most:</p>
+<p><strong>1. `bash -x script.sh`</strong>, or <strong>`set -x`</strong> at the top of the script: bash prints every command, after expansion, before running it.</p>
+<pre><code class="language-bash">#!/bin/bash
+
+set -x
+# Your script commands here</code></pre>
+<p>Run on the calculator:</p>
+<pre><code class="language-text">$ bash -x calc.sh 7 2
++ num1=7
++ num2=2
+++ add 7 2
+++ echo 9
++ echo &#x27;Addition: 9&#x27;
+Addition: 9</code></pre>
+<p><code>+</code> is a command of the script, <code>++</code> one level deeper (inside a <code>$( )</code>). That trace is the log of your script.</p>
+<p><strong>2. `echo` checkpoints</strong> print where the script got to:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+echo &quot;Starting script...&quot;
+# Your script commands here
+echo &quot;Script completed.&quot;</code></pre>
+<p><strong>3. Redirect output and errors</strong> to files, from inside the script, so nothing is lost when nobody is watching:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# Redirect standard output to a file
+exec &gt; output.log
+
+# Redirect errors to a file
+exec 2&gt; error.log
+
+# Your script commands here</code></pre>
+<p>Tested with an <code>echo</code> and a failing <code>ls</code>: <code>output.log</code> held <code>to-stdout</code>, <code>error.log</code> held <code>ls: cannot access &#x27;/no/such/dir&#x27;: No such file or directory</code>.</p>
+<p><strong>4. `set -e`</strong> exits at the first command that fails. Useful, but know its exceptions. On this page&#x27;s own bugs:</p>
+<pre><code class="language-text">set -e + division by zero inside $( )  -&gt;  error printed, &quot;after the division&quot; still ran, exit 0
+set -e + [ ... 100] inside an if       -&gt;  error printed, &quot;after the bad test&quot; still ran, exit 0</code></pre>
+<p>A command in an <code>if</code> condition is allowed to fail (that is what <code>if</code> is for), and a failure inside <code>$( )</code> used as an argument to <code>echo</code> doesn&#x27;t fail the <code>echo</code>. <code>set -e</code> catches neither.</p>
+<pre><code class="language-bash">#!/bin/bash
+
+set -e
+# Your script commands here</code></pre>
+<p><strong>5. `trap ... ERR`</strong> runs your handler when a command fails:</p>
+<pre><code class="language-bash">#!/bin/bash
+
+trap &#x27;echo &quot;Error occurred&quot;; exit 1&#x27; ERR
+
+# Your script commands here</code></pre>
+<pre><code class="language-text">ls: cannot access &#x27;/no/such/dir&#x27;: No such file or directory
+Error occurred                         # exit status 1</code></pre>
+<p><strong>6. ShellCheck</strong> reads the script without running it and flags common mistakes (<code>shellcheck script.sh</code>; not installed on the test machine, so not run here).</p>
+<p><strong>7. Logging</strong>: write what the script did, with times and values, to a file you keep, which is exactly what the cron fix below does.</p>
+<hr>
+<h2>Scheduling it: what changes under cron</h2>
+<p><strong>Cron</strong> runs commands on a schedule: a time-based job scheduler on Unix-like systems. Each user edits their own table:</p>
+<pre><code class="language-bash">crontab -e      # edit your jobs
+crontab -l      # list them</code></pre>
+<p>A line is five time fields and a command (field meanings in the <a href="../../../../fields/system-administration/linux-basics/bash-reference/">reference</a>):</p>
+<pre><code class="language-bash">0 4 * * * /path/to/your/script.sh      # every day at 04:00</code></pre>
+<blockquote><p>[!NOTE] Earlier notes described <code>0 4 * * *</code> as &quot;every 0 mins, 4 hours&quot;. It means minute 0 of hour 4: once a day at 04:00.</p></blockquote>
+<p>Cron does <strong>not</strong> run your job the way your terminal does. In the test VM, a job that dumped its environment wrote this:</p>
+<pre><code class="language-text">HOME=/home/alice
+LOGNAME=alice
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+SHELL=/bin/sh</code></pre>
+<p><img src="../../../../fields/system-administration/linux-basics/images/cron-vs-login.svg" alt="Your login shell versus cron. In your terminal, bash has read your .profile, so PATH includes /opt/tools/bin, and errors appear on screen. Under cron the command line runs with /bin/sh, PATH is the system default without your additions, a percent sign in the command line becomes a newline, and output is mailed, or with no mail system, discarded." loading="lazy"></p>
+<p><em>Same user, same script, a different world: no `.profile`, `sh` for the command line, `%` means newline, and nobody sees the output.</em></p>
+<p>Four differences bit Yusuf, and the VM showed each:</p>
+<table><thead><tr><th>Your terminal</th><th>Under cron</th><th>Seen in the VM</th></tr></thead><tbody><tr><td>Your <code>.profile</code> sets <code>PATH</code></td><td>Not read: <code>/opt/tools/bin</code> missing</td><td><code>gpu-report: not found</code></td></tr><tr><td>You run <code>./script</code> (the shebang)</td><td>The crontab line runs with <code>SHELL=/bin/sh</code></td><td><code>sh cleanup.sh</code> → dash → <code>[[: not found</code></td></tr><tr><td><code>%</code> is just a character</td><td><code>%</code> ends the command; the rest becomes input</td><td><code>CMD (echo &quot;stamp $(date +)</code></td></tr><tr><td>Errors on your screen</td><td>Mailed to you, or discarded</td><td><code>No MTA installed, discarding output</code></td></tr></tbody></table>
+<h3>The fixed crontab</h3>
+<pre><code class="language-bash">PATH=/opt/tools/bin:/usr/bin:/bin
+* * * * * /home/alice/cleanup.sh &gt;&gt; /home/alice/cleanup.log 2&gt;&amp;1
+* * * * * echo &quot;stamp $(date +\%F)&quot; &gt;&gt; /home/alice/stamp.log</code></pre>
+<p>The <code>PATH</code> line sets the environment for every job below it; the script runs through its own shebang; <code>&gt;&gt; log 2&gt;&amp;1</code> keeps both output and errors; <code>\%</code> escapes the percent. The next minute, the journal and the files:</p>
+<pre><code class="language-text">CRON[2959]: (alice) CMD (/home/alice/cleanup.sh &gt;&gt; /home/alice/cleanup.log 2&gt;&amp;1)
+$ cat cleanup.log
+scratch exists
+gpu report: 8 GPUs healthy
+done at 21:41
+$ cat stamp.log
+stamp 2026-12-02</code></pre>
+<p>Read cron&#x27;s own log with <code>journalctl -u cron</code> (or <code>grep CRON /var/log/syslog</code>). Make sure the script is executable (<code>chmod +x script.sh</code>).</p>
+<h3>A trap from this page&#x27;s own test script</h3>
+<p>The VM runner for this page had to wait for the next minute. Its first version did that with <code>sleep $((62 - $(date +%S) + 5))</code>, and at 21:39:09 bash stopped it:</p>
+<pre><code class="language-text">62 - 09: value too great for base (error token is &quot;09&quot;)</code></pre>
+<p>Inside <code>$(( ))</code> a number with a leading zero is <strong>octal</strong>, and <code>09</code> is not a valid octal number. The fix is <code>10#$(date +%S)</code>, which forces base 10. Any other second works (and <code>01</code> to <code>07</code> are valid octal, so they work by luck); only <code>08</code> and <code>09</code> fail. That is the kind of bug a bash script keeps until the one minute it matters.</p>
+<hr>
+<h2>Back to the silent cleanup</h2>
+<p>Yusuf&#x27;s job failed three ways at once: <code>sh</code> ran it in dash, cron&#x27;s <code>PATH</code> had no <code>gpu-report</code>, and the output went nowhere. Each fix is one line: run the script directly so its shebang decides, set <code>PATH</code> in the crontab, and send output to a log you actually read.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Let the shebang choose the shell:</strong> run <code>./script.sh</code>, not <code>sh script.sh</code>.</li><li><strong>Set `PATH` in the crontab</strong> (or use full paths); cron does not read your <code>.profile</code>.</li><li><strong>Log every cron job:</strong> <code>&gt;&gt; file.log 2&gt;&amp;1</code>, and look at it.</li><li><strong>Escape `%` in crontab lines</strong> as <code>\%</code>.</li><li><strong>Exit status 0 means only that the last command succeeded.</strong> <code>set -e</code> helps but missed both of this page&#x27;s bugs; add <code>trap ... ERR</code>, check <code>$?</code> where it matters, and test with <code>bash -x</code>.</li><li><strong>Use absolute paths in cron jobs</strong> and redirect their output to a file inside the script or the crontab line.</li><li><strong>Prefer `[[ ... &amp;&amp; ... ]]`, `IFS= read -r`, `{1..5}` and `10#` for numbers with leading zeros.</strong></li></ul>
+<p><strong>Next:</strong> the lookup side, with the reasons to use bash, naming rules, every test operator and cron&#x27;s field syntax: <a href="../../../../fields/system-administration/linux-basics/bash-reference/">Bash reference</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">#!/bin/bash   first line; ./script obeys it, bash/sh script ignore it; sh = dash on Ubuntu
+chmod u+x script.sh                 (chmod = permissions, chown = owner)
+$1 $2 ... arguments, $0 script name, $? last exit status
+while IFS= read -r line; do echo &quot;$line&quot;; done &lt; file
+[[ $a -gt 60 &amp;&amp; $b -lt 100 ]]        not [ ... -a ... ] ; spaces inside [[ ]] and [ ]
+for i in {1..5}                      while [[ $i -le 10 ]]
+$(( )) is integer-only; leading zero = octal -&gt; 10#$var
+bash -x script.sh                    the trace: + command, ++ nested
+cron: m h dom mon dow cmd ; SHELL=/bin/sh ; no .profile ; % = newline (\%) ; output mailed or discarded
+crontab: PATH=... line, full paths, &gt;&gt; log 2&gt;&amp;1 ; logs: journalctl -u cron</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.gnu.org/software/bash/manual/bash.html">GNU Bash manual</a>: conditional expressions, brace expansion, arithmetic (leading-zero octal), <code>set -x</code></li><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab(5): environment, SHELL, PATH, the <code>%</code> character</a></li><li><a href="https://manpages.ubuntu.com/manpages/noble/man1/dash.1.html">dash(1)</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/linux-basics/bash-scripting">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

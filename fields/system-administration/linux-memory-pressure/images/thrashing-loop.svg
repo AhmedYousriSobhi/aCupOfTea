@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="430" viewBox="0 0 480 430" role="img" aria-label="Thrashing in the library: every desk is full and the books in use do not fit. Reclaim sends a book to the basement, the student needs it a moment later, and it comes straight back up, over and over. The kernel counts these returns in workingset_refault. The machine spends its time moving the same pages while no program makes progress: it feels frozen, though nothing has crashed.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes bounce{0%,8%{transform:translateY(0)}38%,50%{transform:translateY(190px)}80%,100%{transform:translateY(0)}}.bounce{animation:bounce 3s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.bounce{animation:none;transform:translateY(95px)}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Thrashing: down, and straight back up</text>
+<text x="24" y="66" class="txt" style="font-weight:600">The working set does not fit on the desks</text>
+<g filter="url(#sh)"><rect x="40" y="150" width="88" height="14" rx="4" fill="#b98a5a"/></g>
+<rect x="48" y="164" width="6" height="34" fill="#9c7146"/><rect x="114" y="164" width="6" height="34" fill="#9c7146"/>
+<rect x="67" y="126" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="70" y="129" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/>
+<g filter="url(#sh)"><rect x="144" y="150" width="88" height="14" rx="4" fill="#b98a5a"/></g>
+<rect x="152" y="164" width="6" height="34" fill="#9c7146"/><rect x="218" y="164" width="6" height="34" fill="#9c7146"/>
+<rect x="171" y="126" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="174" y="129" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/>
+<g filter="url(#sh)"><rect x="248" y="150" width="88" height="14" rx="4" fill="#b98a5a"/></g>
+<rect x="256" y="164" width="6" height="34" fill="#9c7146"/><rect x="322" y="164" width="6" height="34" fill="#9c7146"/>
+<g filter="url(#sh)"><rect x="352" y="150" width="88" height="14" rx="4" fill="#b98a5a"/></g>
+<rect x="360" y="164" width="6" height="34" fill="#9c7146"/><rect x="426" y="164" width="6" height="34" fill="#9c7146"/>
+<rect x="379" y="126" width="34" height="24" rx="3" fill="var(--cache)"/><rect x="382" y="129" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/>
+<g class="bounce"><rect x="275" y="126" width="34" height="24" rx="3" fill="var(--anon)"/><rect x="278" y="129" width="4" height="18" rx="1" fill="var(--bg)" opacity=".45"/></g>
+<path d="M334 172 C 372 220, 372 280, 334 318" fill="none" stroke="var(--walld)" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M250 318 C 212 280, 212 220, 250 172" fill="none" stroke="var(--walld)" stroke-width="2.5" marker-end="url(#ah)"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--walld)"/></marker></defs>
+<text x="378" y="250" class="txt" style="fill:var(--walld);font-weight:650">evicted</text>
+<text x="100" y="250" class="txt" style="fill:var(--walld);font-weight:650">needed again</text>
+<g transform="translate(292,108) scale(1.6) translate(-292,-108)"><circle cx="292" cy="101" r="5" fill="var(--walld)"/><path d="M284 114 a8 8 0 0 1 16 0 z" fill="var(--walld)"/></g><text x="318" y="104" class="hint">waiting, again</text>
+<g filter="url(#sh)"><rect x="24" y="320" width="432" height="44" rx="10" fill="var(--card)"/></g>
+<text x="40" y="348" class="big" style="font-size:16px">basement stacks / swap</text>
+<text x="24" y="398" class="mono" style="font-size:15px">workingset_refault_* climbing</text>
+<text x="24" y="420" class="hint">nothing crashed, nothing progresses: it feels frozen</text>
+</svg>

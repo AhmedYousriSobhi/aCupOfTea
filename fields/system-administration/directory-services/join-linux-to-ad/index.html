@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Whose File Is This? Joining Linux and HPC Nodes to Active Directory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/join-linux-to-ad/">
+<meta name="description" content="Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Whose File Is This? Joining Linux and HPC Nodes to Active Directory">
+<meta property="og:description" content="Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/join-linux-to-ad/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/join-linux-to-ad/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/directory-services/join-linux-to-ad"></script>
+<main>
+<h1>Whose File Is This? Joining Linux and HPC Nodes to Active Directory</h1>
+<p><em>Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.</em></p>
+<blockquote><p>Part 2 of 2. <a href="../../../../fields/system-administration/directory-services/active-directory/">Part 1</a> covers what AD is, Kerberos and the PAM/NSS primer; this page leans on it.</p>
+<p>Every Linux log here is real: a Samba 4.23 AD domain controller and an Ubuntu 26.04 node (realmd 0.17.1, SSSD 2.12.0, adcli 0.9.2) in throwaway VMs, destroyed afterwards. The Windows commands were not run and are marked so.</p></blockquote>
+<hr>
+<h2>Monday, 09:10: the files that belong to nobody</h2>
+<p><em>A composite scene, built from the real outputs further down.</em></p>
+<p>Lena runs a GPU cluster joined to the company&#x27;s AD. Over the weekend six new nodes arrived, built from a fresh image: <code>realm join</code>, done, into the Slurm partition. Monday morning, Rafael&#x27;s ticket: &quot;my job output on <code>/scratch</code> is owned by a number.&quot;</p>
+<pre><code class="language-text">$ ls -ln /scratch/ahmed
+-rw-r--r-- 1 704401104 704400513  out-a.h5
+-rw-r--r-- 1     10001     10000  out-b.h5</code></pre>
+<p>Same user, same shared file system, two owners. (Batch jobs mostly failed outright on the new nodes, since Slurm hands them UID 10001 and nobody there has it; these files came from interactive sessions.) The old nodes say <code>ahmed</code> is UID <strong>10001</strong>; the new ones say <strong>704401104</strong>. Nothing is broken on either node. They just disagree about who <code>ahmed</code> is, and a file system only stores the number.</p>
+<p>The rest of this page is how a node gets its answer, and how to make every node give the same one.</p>
+<hr>
+<h2>Building the domain</h2>
+<h3>Prerequisites</h3>
+<ul><li>[ ] Static IP on the future DC</li><li>[ ] DNS pointed <strong>at itself first</strong> (not upstream). Chicken and egg, on purpose: the DC&#x27;s own DNS server <em>is</em> what will host the SRV records clients need, so the DC must trust itself as authoritative before anyone else can be told where to look</li><li>[ ] NTP source reachable (the PDC Emulator becomes the domain&#x27;s time source, see <a href="../../../../fields/system-administration/directory-services/active-directory/">FSMO roles</a>)</li><li>[ ] Server OS ≥ Windows Server 2016 for modern functional levels</li><li>[ ] Decide the <strong>forest/domain functional level</strong> up front: raising it later is one-way (it gates which Kerberos encryption types, replication features and trust capabilities are available)</li></ul>
+<h3>Install and promote (Windows Server, not run here)</h3>
+<pre><code class="language-powershell"># 1. Install the role
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+
+# 2. Promote to first DC in a new forest
+Install-ADDSForest `
+  -DomainName &quot;hpc.internal&quot; `
+  -DomainNetbiosName &quot;HPC&quot; `
+  -InstallDns:$true `
+  -ForestMode &quot;WinThreshold&quot; `
+  -DomainMode &quot;WinThreshold&quot; `
+  -SafeModeAdministratorPassword (ConvertTo-SecureString &quot;DSRM-P@ss&quot; -AsPlainText -Force)</code></pre>
+<blockquote><p>💡 The <strong>DSRM password</strong> is separate from the domain admin password. It is the <em>local</em> recovery-mode credential for that one DC, used to boot into Directory Services Restore Mode if the NTDS.dit database itself is corrupted. Write it down; it is not stored anywhere retrievable.</p></blockquote>
+<h3>The same domain on Linux: Samba (what was run)</h3>
+<p>Samba can be the DC. One command builds the whole forest, here with the RFC 2307 Unix attributes in the schema from day one:</p>
+<pre><code class="language-bash">samba-tool domain provision --realm=HPC.INTERNAL --domain=HPC --server-role=dc \
+  --dns-backend=SAMBA_INTERNAL --use-rfc2307 --host-ip=10.250.99.10
+samba-tool group add hpc-users --gid-number=10000
+samba-tool user create ahmed --uid-number=10001 --gid-number=10000 \
+  --login-shell=/bin/bash --unix-home=/home/ahmed</code></pre>
+<p>The user it made, with both identities side by side:</p>
+<pre><code class="language-text">dn: CN=ahmed,CN=Users,DC=hpc,DC=internal
+objectSid: S-1-5-21-1986903944-49834945-3178213525-1104
+uidNumber: 10001
+gidNumber: 10000</code></pre>
+<p>The <strong>SID</strong> is what Windows knows him by: the domain&#x27;s SID plus a RID, <code>1104</code>. The <strong>uidNumber</strong> is what Linux could know him by, <em>if</em> a node chooses to read it. Hold that thought.</p>
+<h3>What just happened internally</h3>
+<ol><li>NTDS.dit created at <code>%SystemRoot%\NTDS</code> (Samba: <code>sam.ldb</code>)</li><li>SYSVOL share created, seeded with default GPOs (<code>Default Domain Policy</code>, <code>Default Domain Controllers Policy</code>)</li><li>DNS zone <code>hpc.internal</code> created and filled with <strong>SRV records</strong>, the part Linux clients will query:</li></ol>
+<pre><code class="language-bash"># Verify SRV records exist: this is how any client (Linux or Windows) discovers a DC
+dig SRV _ldap._tcp.hpc.internal
+dig SRV _kerberos._tcp.hpc.internal</code></pre>
+<p>If those return nothing, <strong>nothing downstream will ever work</strong>: fix DNS before touching a single Linux box. (The real answers are in <a href="../../../../fields/system-administration/directory-services/active-directory/">part 1</a>.)</p>
+<h3>Verification pass, before declaring victory</h3>
+<pre><code class="language-powershell"># Windows DC, not run here
+dcdiag /v                     # full DC health check
+repadmin /replsummary         # replication health (matters once you add DC #2)
+Get-ADDomainController -Filter *   # confirm DC is registered</code></pre>
+<p>On Samba, <code>samba-tool dbcheck</code> is the database check: <code>Checked 285 objects (0 errors)</code> on the fresh domain.</p>
+<pre><code class="language-bash"># From any machine, confirm Kerberos realm is answering
+nc -zv dc01.hpc.internal 88
+nc -zv dc01.hpc.internal 389</code></pre>
+<hr>
+<h2>Joining a node</h2>
+<p>Most guides get this wrong in one of two ways: <code>winbind</code> (NTLM-era, built for Samba file-server interop, deprecated for pure Kerberos joins) or raw <code>pam_ldap</code> + <code>nss_ldap</code> (works, but reinvents caching, TTL and offline auth badly; see <a href="../../../../fields/system-administration/directory-services/active-directory/">where SSSD fits</a>). <strong>Use SSSD.</strong> It is the modern standard, and <code>realmd</code> configures it for you.</p>
+<pre><code class="language-bash"># 1. Discover the domain (validates DNS + Kerberos reachability, same SRV records as above)
+realm discover hpc.internal
+
+# 2. Join (creates a computer object + keytab automatically)
+realm join --user=ahmed hpc.internal
+
+# 3. Confirm
+realm list</code></pre>
+<h3>Watch the join</h3>
+<p><code>realm join -v</code> narrates. The real run (joined as <code>Administrator</code>, trimmed only where it repeats):</p>
+<pre><code class="language-text"> * Resolving: _ldap._tcp.hpc.internal
+ * Performing LDAP DSE lookup on: 192.168.121.148
+ * Performing LDAP DSE lookup on: 10.250.99.10
+ * Successfully discovered: hpc.internal
+ * LANG=C /usr/sbin/adcli join --verbose --domain hpc.internal --domain-realm HPC.INTERNAL --domain-controller 192.168.121.148 ...
+ * Calculated computer account name from fqdn: CN01
+ * Authenticated as user: Administrator@HPC.INTERNAL
+ * Using GSS-SPNEGO for SASL bind
+ * Looked up domain SID: S-1-5-21-1986903944-49834945-3178213525
+ * Generated 120 character computer password
+ * A computer account for CN01$ does not exist
+ * Calculated computer account: CN=CN01,CN=Computers,DC=hpc,DC=internal
+ * Encryption type [16] not permitted.
+ * Encryption type [23] not permitted.
+ * Encryption type [3] not permitted.
+ * Encryption type [1] not permitted.
+ * Created computer account: CN=CN01,CN=Computers,DC=hpc,DC=internal
+ * Retrieved kvno &#x27;2&#x27; for computer account in directory: CN=CN01,CN=Computers,DC=hpc,DC=internal
+ *    Added host/cn01.hpc.internal
+ *    Added RestrictedKrbHost/cn01.hpc.internal
+ * Discovered which keytab salt to use
+ * Added the entries to the keytab: host/cn01.hpc.internal@HPC.INTERNAL: FILE:/etc/krb5.keytab
+ * /usr/sbin/service sssd restart
+ * Successfully enrolled machine in realm</code></pre>
+<p>That maps one-to-one onto what <code>realm join</code> does under the hood:</p>
+<ol><li><strong>Get a TGT</strong> as the joining user (<code>Authenticated as user</code>). This is why you need a <em>human</em> AD account with join permission: the join itself is authenticated Kerberos, not anonymous.</li><li><strong>Create a computer object</strong> in AD (<code>CN=CN01,CN=Computers,...</code>; on a real cluster <code>CN=gpu209-06,CN=Computers,DC=hpc,DC=internal</code>). The machine becomes a Kerberos principal of its own, <code>CN01$@HPC.INTERNAL</code> (or <code>gpu209-06$@HPC.INTERNAL</code>), with a random 120-character password nobody will ever type. Encryption types 16, 23, 3 and 1 (3DES, RC4, two DES) were refused: AES only.</li><li><strong>Write the machine keytab</strong> at <code>/etc/krb5.keytab</code>: the node&#x27;s <em>own</em> long-term Kerberos key, so the node itself can authenticate services (<code>sshd</code> with GSSAPI, NFS with Kerberos security) without a human typing a password. <code>klist -k</code> shows the entries at key version 2:</li></ol>
+<pre><code class="language-text">      2 CN01$@HPC.INTERNAL
+      2 host/cn01.hpc.internal@HPC.INTERNAL
+      2 RestrictedKrbHost/cn01.hpc.internal@HPC.INTERNAL</code></pre>
+<ol><li><strong>Write `/etc/sssd/sssd.conf`</strong>, wiring NSS and PAM to SSSD.</li></ol>
+<p>The DC saw the same minute from its side. The new machine account failed twice, then worked, while <code>adcli</code> worked out which salt to use:</p>
+<pre><code class="language-text">Auth: [Kerberos KDC,ENC-TS Pre-authentication] user [(null)]\[CN01$@HPC.INTERNAL] ... status [NT_STATUS_WRONG_PASSWORD] ... remote host [ipv4:192.168.121.200:55433]
+Auth: [Kerberos KDC,ENC-TS Pre-authentication] user [(null)]\[CN01$@HPC.INTERNAL] ... status [NT_STATUS_WRONG_PASSWORD] ... remote host [ipv4:192.168.121.200:37623]
+Auth: [Kerberos KDC,ENC-TS Pre-authentication] user [(null)]\[CN01$@HPC.INTERNAL] ... status [NT_STATUS_OK] ... became [HPC]\[CN01$]</code></pre>
+<p>Two lines in the join log are worth a second look:</p>
+<ul><li><strong>`192.168.121.148`.</strong> The test DC had two network cards, a management one and the cluster one (10.250.99.10). Its DNS published both, and the join used the management address. On a cluster with a separate management network, that is a firewall ticket waiting to happen. Make the DC register only the interfaces clients should use.</li><li><strong>No DNS record for the node.</strong> Straight after the join, <code>dig cn01.hpc.internal</code> on the DC returned nothing. The machine account exists; the A and PTR records don&#x27;t. Check them, because Kerberos can need them (see &quot;it&#x27;s always DNS&quot; below).</li></ul>
+<h3>What realm wrote</h3>
+<pre><code class="language-ini">[sssd]
+domains = hpc.internal
+config_file_version = 2
+services = nss, pam
+
+[domain/hpc.internal]
+default_shell = /bin/bash
+krb5_store_password_if_offline = True
+cache_credentials = True
+krb5_realm = HPC.INTERNAL
+realmd_tags = manages-system joined-with-adcli
+id_provider = ad
+fallback_homedir = /home/%u@%d
+ad_domain = hpc.internal
+use_fully_qualified_names = True
+ldap_id_mapping = True
+access_provider = ad</code></pre>
+<p>Three defaults decide your Monday:</p>
+<table><thead><tr><th>Setting</th><th>Default</th><th>What it means on a cluster</th></tr></thead><tbody><tr><td><code>use_fully_qualified_names = True</code></td><td>users are <code>ahmed@hpc.internal</code></td><td><code>id ahmed</code> finds nothing; scripts, <code>sbatch</code> and home paths all change shape</td></tr><tr><td><code>ldap_id_mapping = True</code></td><td>UIDs computed from the SID</td><td>the <code>uidNumber</code> you set in AD is <strong>ignored</strong></td></tr><tr><td><code>access_provider = ad</code></td><td>AD decides who may log in</td><td>in this run, <code>ahmed</code> was refused (below)</td></tr></tbody></table>
+<hr>
+<h2>The UID question</h2>
+<p>Here is the same AD user on the same node, before and after one line of <code>sssd.conf</code>:</p>
+<pre><code class="language-text"># ldap_id_mapping = True (realm&#x27;s default)
+uid=704401104(ahmed@hpc.internal) gid=704400513(domain users@hpc.internal) groups=704400513(domain users@hpc.internal),704401103(hpc-users@hpc.internal)
+
+# ldap_id_mapping = False (read uidNumber/gidNumber from AD)
+uid=10001(ahmed@hpc.internal) gid=10000(hpc-users@hpc.internal) groups=10000(hpc-users@hpc.internal)</code></pre>
+<p>Look at the mapped number: 70440<strong>1104</strong>. The tail is the RID from the SID. SSSD hashes the <em>domain&#x27;s</em> SID to pick a slice of the UID space (here starting at 704400000) and adds the RID. Even the primary group changed: with mapping it is <code>domain users</code>, without it is the <code>gidNumber</code> from AD.</p>
+<p><img src="../../../../fields/system-administration/directory-services/images/id-mapping-two-uids.svg" alt="One AD user, two UIDs. The same user ahmed, SID ending 1104 and uidNumber 10001, logs in on two nodes. gpu-a has ldap_id_mapping = True and computes uid 704401104 from the SID; gpu-b has ldap_id_mapping = False and reads uidNumber 10001. On the shared /scratch/ahmed, a file written on gpu-a shows owner 704401104 on gpu-b: not his. Pick one ID strategy for every node before the first join." loading="lazy"></p>
+<p><em>That is Lena&#x27;s Monday: the new image kept realm&#x27;s default, the old nodes didn&#x27;t.</em></p>
+<blockquote><p>[!NOTE] Earlier notes said that without <code>ldap_id_mapping = False</code>, &quot;SSSD auto-generates UIDs per-node&quot;. The mapping is not random per node: it is computed from the domain SID, so every node with the <strong>same</strong> settings gets the same number. What breaks clusters is nodes with <strong>different</strong> settings (as above), different ID ranges, or a rebuilt domain. The test domain was built twice; the first build&#x27;s SID was different, and the same user, same RID, came out as <code>uid=170201104</code> instead of <code>704401104</code>.</p></blockquote>
+<p>The minimal <code>sssd.conf</code> for an HPC compute node (RFC 2307 / POSIX attributes):</p>
+<pre><code class="language-ini">[sssd]
+domains = hpc.internal
+services = nss, pam
+
+[domain/hpc.internal]
+id_provider = ad
+auth_provider = ad
+access_provider = ad
+
+# Critical for HPC: consistent numeric UID/GID across every node.
+# With mixed settings, nodes disagree about UIDs → NFS/Weka permission chaos.
+ldap_id_mapping = False
+ldap_user_uid_number = uidNumber
+ldap_user_gid_number = gidNumber
+
+cache_credentials = True        # offline login survives a DC outage
+enumerate = False               # don&#x27;t bulk-cache every domain user — scale killer at HPC size</code></pre>
+<p>(Run here with <code>ldap_id_mapping = False</code> and the <code>uidNumber</code>/<code>gidNumber</code> mapping left at SSSD&#x27;s defaults, which are the same attributes.)</p>
+<blockquote><p>⚠️ <strong>`ldap_id_mapping = False` requires the AD schema to actually carry `uidNumber`/`gidNumber` (RFC 2307).</strong> This is a legacy extension originally called &quot;Identity Management for Unix&quot;, an add-on Microsoft shipped so AD could interoperate with Unix/Linux NSS. It is <em>not</em> present by default in a fresh AD forest; it must be deliberately schema-extended and populated per user. (Samba&#x27;s <code>--use-rfc2307</code> puts it in at provision time; the test DC&#x27;s schema has <code>uidNumber</code> with attributeID <code>1.3.6.1.1.1.1.0</code>.) If your forest was never extended this way, set <code>ldap_id_mapping = True</code> and let SSSD derive UIDs from each object&#x27;s SID, but then <strong>every node must use the same SSSD ID-mapping algorithm/range</strong>, or a user gets a <em>different</em> UID on different nodes → broken shared-filesystem ownership. This is the #1 cause of &quot;my job&#x27;s output files are owned by nobody&quot; on AD-joined clusters.</p></blockquote>
+<p>A related warning from the node&#x27;s SSSD log, worth knowing when you see it: with POSIX attributes requested, SSSD checked the Global Catalog and found them missing there, so it turned GC lookups off.</p>
+<pre><code class="language-text">[ad_disable_gc] POSIX attributes were requested but are not present on the server side. Global Catalog lookups will be disabled</code></pre>
+<hr>
+<h2>Who wins: local or AD</h2>
+<p>Part 1 said <code>files</code> comes first in <code>nsswitch.conf</code>, so a local account shadows an AD one. Two experiments on the joined node (with short names turned on):</p>
+<pre><code class="language-text">$ useradd -u 2000 -M -s /bin/bash ahmed
+useradd: user &#x27;ahmed&#x27; already exists          # exit 9</code></pre>
+<p><code>useradd</code> asks NSS, NSS asks SSSD, and SSSD says <code>ahmed</code> exists. So you can&#x27;t create the collision by accident with <code>useradd</code>. Write the line into <code>/etc/passwd</code> by hand (a config-management tool, a restored image), and the shadowing is real:</p>
+<pre><code class="language-text">$ getent passwd ahmed
+ahmed:x:2000:2000:local ahmed:/home/ahmed-local:/bin/bash
+$ id ahmed
+id: cannot find name for group ID 2000
+uid=2000(ahmed) gid=2000(2000) groups=2000(2000),10000(hpc-users)</code></pre>
+<p>The local UID wins, and AD still adds his supplementary group. Remove the line and <code>getent</code> is back to <code>ahmed:*:10001:10000:ahmed:/home/ahmed:/bin/bash</code>.</p>
+<hr>
+<h2>Who may log in</h2>
+<p><code>id</code> working proves NSS. Logging in is PAM&#x27;s <code>account</code> phase, and <code>sssctl user-checks</code> runs exactly that without anyone typing a password:</p>
+<pre><code class="language-text">$ sssctl user-checks ahmed -a acct          # access_provider = ad (realm&#x27;s default)
+pam_acct_mgmt: Permission denied
+
+$ realm deny --all                          # writes access_provider = deny
+pam_acct_mgmt: Permission denied
+$ id ahmed
+uid=10001(ahmed) gid=10000(hpc-users) groups=10000(hpc-users)
+
+$ realm permit -g hpc-users                 # writes access_provider = simple, simple_allow_groups = hpc-users
+pam_acct_mgmt: Success</code></pre>
+<p>Three things in that block:</p>
+<ul><li>With the default <code>ad</code> access provider, <code>ahmed</code> was refused. In SSSD 2.x that provider also applies the domain&#x27;s group-policy logon rights; this run didn&#x27;t trace which rule said no. If a fresh join refuses everyone, look there and in <code>sssd_hpc.internal.log</code>.</li><li><strong>Denied, yet `id` works.</strong> That is the PAM/NSS split from part 1, on screen.</li><li><code>realm permit -g</code> is the clean way to write the group gate. It is exactly the Slurm advice below.</li></ul>
+<h3>Slurm</h3>
+<p>Slurm itself doesn&#x27;t authenticate users: PAM and NSS do, before Slurm ever sees the job (<a href="../../../../fields/system-administration/directory-services/active-directory/">part 1</a> covers how). What Slurm <em>does</em> care about:</p>
+<ul><li><code>slurmd</code> calls the equivalent of <code>getpwnam()</code> under the hood, so a user must resolve identically on every node (back to the UID question above).</li><li><code>MungeAuth</code> is independent of AD entirely; don&#x27;t conflate the two. AD/SSSD gives you <em>who the user is</em> (identity and login authorization); Munge gives you <em>inter-node trust for Slurm&#x27;s own RPC traffic between daemons</em>. They solve completely different problems and neither depends on the other.</li><li>If you gate cluster access by AD group, use <code>access_provider = simple</code> in SSSD with <code>simple_allow_groups = hpc-users</code>, not a Slurm-side ACL: keep the trust boundary at the OS layer, so <code>ssh</code> itself refuses non-members before Slurm is ever involved.</li></ul>
+<h3>Verification pass</h3>
+<pre><code class="language-bash">realm list                              # confirms join + config source
+getent passwd ahmed                     # NSS resolution working?
+id ahmed                                # UID/GID as expected, matches other nodes?
+kinit ahmed &amp;&amp; klist                    # can this node get a TGT?
+sudo systemctl status sssd              # daemon healthy?
+sssctl user-checks ahmed                # SSSD&#x27;s own built-in diagnostic, very underused</code></pre>
+<p>The real <code>kinit</code> from the node, which also shows the default ticket lifetime and a warning worth reading:</p>
+<pre><code class="language-text">Warning: Your password will expire in 41 days on Wed Jan 13 21:55:08 2027
+Default principal: ahmed@HPC.INTERNAL
+
+Valid starting     Expires            Service principal
+12/02/26 21:55:42  12/03/26 07:55:42  krbtgt/HPC.INTERNAL@HPC.INTERNAL
+	renew until 12/03/26 21:55:42</code></pre>
+<p>A 10-hour ticket, renewable for a day. A job that runs longer than that and needs Kerberos (a <code>sec=krb5</code> NFS mount) needs its ticket renewed.</p>
+<hr>
+<h2>Knowledge prerequisites (the stuff that isn&#x27;t optional)</h2>
+<table><thead><tr><th>Concept</th><th>Why you can&#x27;t skip it</th></tr></thead><tbody><tr><td><strong>DNS SRV records</strong></td><td>AD <em>is</em> a DNS-based service locator. No SRV records = no domain discovery, full stop.</td></tr><tr><td><strong>NTP / time sync</strong></td><td>Kerberos tickets are timestamped; &gt;5 min skew = auth failures with misleading errors (<a href="../../../../fields/system-administration/directory-services/active-directory/">part 1</a> shows when <code>kinit</code> hides it).</td></tr><tr><td><strong>LDAP DN syntax</strong></td><td><code>CN=</code>, <code>OU=</code>, <code>DC=</code>: every object address, every filter, every ACL references this, inherited straight from X.500.</td></tr><tr><td><strong>RFC2307 schema</strong></td><td>The bridge between Windows SIDs and POSIX uid/gid: decide your ID-mapping strategy <em>before</em> joining 200 nodes, not after.</td></tr><tr><td><strong>PAM vs. NSS separation</strong></td><td>&quot;Login doesn&#x27;t work&quot; is meaningless until you know whether identity resolution or authentication is failing.</td></tr><tr><td><strong>Kerberos realms vs. NetBIOS domains</strong></td><td>Realm names are UPPERCASE by convention (<code>HPC.INTERNAL</code>), domain names are not; mixing these up breaks keytabs silently.</td></tr><tr><td><strong>Site &amp; Subnet topology</strong></td><td>Tells clients which DC is &quot;local&quot;. Matters once you have DCs in more than one datacenter or region; a misconfigured site makes every login round-trip to a far-away DC.</td></tr></tbody></table>
+<hr>
+<h2>Common failures and the debug playbook</h2>
+<h3>Symptom → cause → command</h3>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Diagnose with</th></tr></thead><tbody><tr><td><code>kinit: Clock skew too great</code></td><td>NTP drift between node and DC</td><td><code>chronyc tracking</code> / <code>ntpdate -q dc01.hpc.internal</code></td></tr><tr><td><code>realm discover</code> returns nothing</td><td>DNS not pointing at a DC, or SRV records missing</td><td><code>dig SRV _kerberos._tcp.&lt;realm&gt;</code></td></tr><tr><td><code>id user</code> → <code>no such user</code></td><td>SSSD not caching, or <code>access_provider</code> denying, or a <em>local</em> <code>files</code> entry shadowing it, or <code>use_fully_qualified_names = True</code> (try <code>id user@domain</code>)</td><td><code>sudo sssctl user-checks &lt;user&gt;</code>, check <code>/var/log/sssd/sssd_&lt;domain&gt;.log</code>, check <code>/etc/passwd</code> for a colliding local entry</td></tr><tr><td>Login works, but wrong UID on this node vs. another</td><td>Inconsistent ID-mapping config across nodes</td><td>Diff <code>sssd.conf</code> across nodes; check the <code>ldap_id_mapping</code> setting matches</td></tr><tr><td><code>kinit</code> works, <code>ssh</code> still fails</td><td>NSS is fine but PAM&#x27;s <code>auth</code>/<code>account</code> stack refuses or is misordered, or GSSAPI not enabled in sshd</td><td><code>sssctl user-checks &lt;user&gt; -a acct</code>; <code>sshd -T | grep -i gssapi</code>; check <code>/etc/pam.d/sshd</code> includes <code>pam_sss.so</code> in the right position</td></tr><tr><td>Node joined, then falls off domain after weeks</td><td>Machine account password rotation missed (SSSD changes the computer password every 30 days by default, with the machine&#x27;s own Kerberos principal from the join)</td><td><code>sudo net ads testjoin</code> (or <code>realm list</code> for staleness); check <code>adcli</code>/SSSD renewal timer/cron</td></tr><tr><td>DC replication errors</td><td>Network partition, or lingering objects after a DC was force-demoted</td><td><code>repadmin /replsummary</code>, <code>repadmin /showrepl</code> on the DC</td></tr><tr><td>Group membership not applying</td><td><strong>Token bloat / nested-group depth</strong>, or Kerberos ticket cached before the group change</td><td>User must <code>kdestroy &amp;&amp; kinit</code>: group membership is baked into the ticket at issue time, not re-checked live</td></tr></tbody></table>
+<p>Not run here: <code>chronyc</code>/<code>ntpdate</code>, <code>net ads testjoin</code>, <code>sshd -T</code>, and the <code>repadmin</code> rows.</p>
+<h3>&quot;It&#x27;s always DNS&quot;</h3>
+<p>If nothing else on this page helps: 90% of AD-Linux integration failures trace back to one of:</p>
+<ol><li>The node&#x27;s <code>/etc/resolv.conf</code> not pointing at an AD-integrated DNS server</li><li>Reverse DNS (PTR record) missing for the node: Kerberos SPN validation can depend on it (and the test join didn&#x27;t create one)</li><li>Time not synced</li></ol>
+<p>Check all three <strong>before</strong> diving into SSSD log verbosity.</p>
+<h3>Turning up the logs when stuck</h3>
+<pre><code class="language-ini"># /etc/sssd/sssd.conf
+[domain/hpc.internal]
+debug_level = 9</code></pre>
+<pre><code class="language-bash">sudo systemctl restart sssd
+sudo tail -f /var/log/sssd/sssd_hpc.internal.log</code></pre>
+<p>For Kerberos itself, <code>KRB5_TRACE=/dev/stdout kinit user@REALM</code> on the node shows every step (<a href="../../../../fields/system-administration/directory-services/active-directory/">part 1</a> reads one). On a Samba DC, <code>log level = 1 auth_audit:3</code> in <code>smb.conf</code> writes one <code>Auth:</code> line per attempt to <code>/var/log/samba/log.samba</code>, with the status code.</p>
+<p>On a Windows DC (not run here):</p>
+<pre><code class="language-powershell"># Enable Kerberos event logging for the failing auth attempt
+Set-ItemProperty -Path &quot;HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters&quot; -Name LogLevel -Value 1
+# Then check Event Viewer → System log, source &quot;Kerberos&quot;</code></pre>
+<hr>
+<h2>Never again: the cluster checklist</h2>
+<p>Lena&#x27;s fix took ten minutes: one line in the new image&#x27;s <code>sssd.conf</code>, SSSD stopped, its cache database removed (<code>/var/lib/sss/db/*.ldb</code>, with the DC reachable, since cached passwords live there too) and SSSD started again, then a <code>chown</code> sweep for the weekend&#x27;s files. The lesson took longer:</p>
+<ul><li>Decide <code>ldap_id_mapping</code> (and the ID range) <strong>once</strong>, write it into the image, and check it on every node: <code>id ahmed</code> must print the same numbers everywhere.</li><li>Set <code>use_fully_qualified_names</code> the way your scripts expect, before users arrive.</li><li>Gate logins with <code>realm permit -g &lt;group&gt;</code> and test with <code>sssctl user-checks &lt;user&gt; -a acct</code>.</li><li>After the join, check the node&#x27;s A and PTR records and that the DC advertises only reachable addresses.</li><li>Keep the clocks synced, even when <code>kinit</code> seems fine.</li></ul>
+<h3>Verification summary (run this whole block after any change)</h3>
+<pre><code class="language-bash"># --- DNS / discovery ---
+dig SRV _ldap._tcp.hpc.internal +short
+dig SRV _kerberos._tcp.hpc.internal +short
+
+# --- Time ---
+chronyc tracking | grep &quot;System time&quot;
+
+# --- Kerberos ---
+kinit ahmed &amp;&amp; klist
+
+# --- NSS/PAM/SSSD ---
+getent passwd ahmed
+id ahmed
+sssctl user-checks ahmed
+systemctl is-active sssd
+
+# --- Cross-node consistency (run on 2+ nodes, diff output) ---
+id ahmed</code></pre>
+<pre><code class="language-powershell"># --- DC health (Windows, not run here) ---
+dcdiag /v
+repadmin /replsummary
+netdom query fsmo</code></pre>
+<blockquote><p>✅ If every command above returns clean output and UIDs match across nodes, the integration is sound end-to-end: DNS discovery → Kerberos ticket → NSS resolution → PAM authorization → consistent POSIX identity.</p></blockquote>
+<p><strong>Next:</strong> the short version, as numbered steps: <a href="../../../../fields/system-administration/directory-services/quick-guide/">Directory services quick guide</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">realm discover &lt;domain&gt;  -&gt;  realm join -v -U &lt;admin&gt; &lt;domain&gt;  -&gt;  realm list
+The join: TGT as admin -&gt; computer object CN01$ -&gt; /etc/krb5.keytab -&gt; sssd.conf
+realm defaults: fully qualified names, ldap_id_mapping = True, access_provider = ad
+Mapped UID = slice from the domain SID + RID   (704400000 + 1104)
+Cluster rule: same ldap_id_mapping and range on every node; RFC2307 -&gt; False
+files before sss: a local /etc/passwd line shadows the AD user
+id works but login fails -&gt; PAM account phase: sssctl user-checks &lt;u&gt; -a acct
+Gate: realm permit -g hpc-users  (access_provider = simple)
+Check A + PTR records and which DC addresses DNS publishes</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://manpages.ubuntu.com/manpages/noble/man8/realm.8.html">realm(8)</a> and <a href="https://manpages.ubuntu.com/manpages/noble/man8/adcli.8.html">adcli(8)</a></li><li><a href="https://man.archlinux.org/man/sssd-ad.5">sssd-ad(5)</a>: <code>ldap_id_mapping</code>, <code>ad_gpo_access_control</code>, <code>ad_maximum_machine_account_password_age</code></li><li><a href="https://man.archlinux.org/man/sssd-ldap.5">sssd-ldap(5): ID mapping</a> and <a href="https://man.archlinux.org/man/sssctl.8">sssctl(8)</a></li><li><a href="https://wiki.samba.org/index.php/Setting_up_Samba_as_an_Active_Directory_Domain_Controller">Samba wiki: Setting up Samba as an Active Directory Domain Controller</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-">Microsoft: Install Active Directory Domain Services</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/directory-services/join-linux-to-ad">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

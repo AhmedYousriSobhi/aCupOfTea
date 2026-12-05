@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/virtual-machines/">
+<meta name="description" content="Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests">
+<meta property="og:description" content="Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/virtual-machines/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/virtual-machines/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/virtualization/virtual-machines"></script>
+<main>
+<h1>The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests</h1>
+<p><em>Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way.</em></p>
+<blockquote><p>This one is not a composite. In December 2026, while testing the <a href="../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">permissions series</a> for this site, a throwaway VM came up, ran its checks, was destroyed, and took a libvirt network with it. The outputs below are from that run (Ubuntu 26.04 host, libvirt 12.0, Vagrant 2.4.9, vagrant-libvirt 0.12.2).</p></blockquote>
+<hr>
+<h2>One clean test run, one missing network</h2>
+<p>The plan was the cheapest kind of safety: before a page says how Linux behaves, prove it on a VM nobody will miss. Up, run a checks script as root, destroy. The VM came up as a 2-CPU, 2 GiB guest:</p>
+<pre><code class="language-text">==&gt; default:  -- Name:              permtest-default
+==&gt; default:  -- Cpus:              2
+==&gt; default:  -- Memory:            2048M
+==&gt; default:  -- Base box:          cloud-image/ubuntu-26.04</code></pre>
+<p>The checks passed. Then <code>vagrant destroy -f</code> printed two calm lines:</p>
+<pre><code class="language-text">==&gt; default: Removing domain...
+==&gt; default: Deleting the machine folder</code></pre>
+<p>Nothing about networks. Yet afterwards <code>virsh net-info vagrant-libvirt</code> found no such network. It had existed before the run, persistent and inactive, shared by every other Vagrant lab on the machine. Here is why the run still ended with the host exactly as it started.</p>
+<hr>
+<h2>The pieces</h2>
+<p><strong>KVM</strong> is the kernel&#x27;s hypervisor, <strong>libvirt</strong> the service that manages VMs and their networks and disks, <strong>Vagrant</strong> the tool that turns a <code>Vagrantfile</code> into a running VM, and the <strong>vagrant-libvirt</strong> plugin is the bridge between the last two.</p>
+<h3>Install, step by step (Ubuntu)</h3>
+<ol><li>Check that the CPU supports KVM (needs the <code>cpu-checker</code> package):</li></ol>
+<pre><code class="language-bash">   # You will need cpu-checker package to be installed
+   kvm-ok</code></pre>
+<pre><code class="language-text">   INFO: /dev/kvm exists
+   KVM acceleration can be used</code></pre>
+<ol><li>Add your user to the <code>libvirt</code> group, so you can manage VMs without <code>sudo</code>:</li></ol>
+<pre><code class="language-bash">   # Make sure the group is created
+   getent group libvirt
+
+   # In case the group does not exist
+   sudo addgroup libvirt
+
+   sudo adduser $USER libvirt</code></pre>
+<p>Group membership is read at login: log out and back in (or start a new login shell) before it counts. <code>id -nG</code> should list <code>libvirt</code>.</p>
+<ol><li>Install the packages:</li></ol>
+<pre><code class="language-bash">   sudo apt install -y libvirt-daemon-system libvirt-clients bridge-utils virt-manager libvirt-dev qemu-kvm</code></pre>
+<p>(<code>libvirt-dev</code> is there because the plugin builds against it.)</p>
+<ol><li>Install Vagrant. One way is HashiCorp&#x27;s <code>.deb</code> from <a href="https://releases.hashicorp.com/vagrant/2.4.6/">https://releases.hashicorp.com/vagrant/2.4.6/</a>:</li></ol>
+<pre><code class="language-bash">   wget https://releases.hashicorp.com/vagrant/2.4.6/vagrant_2.4.6-1_amd64.deb
+   sudo apt install ./vagrant_2.4.6-1_amd64.deb</code></pre>
+<p>You may see this:</p>
+<pre><code class="language-text">   N: Download is performed unsandboxed as root as file &#x27;/path/vagrant_2.4.6-1_amd64.deb&#x27; couldn&#x27;t be accessed by user &#x27;_apt&#x27;. - pkgAcquire::Run (13: Permission denied)</code></pre>
+<p>The <code>N:</code> makes it a <strong>notice</strong>, not an error: apt&#x27;s download user <code>_apt</code> couldn&#x27;t read the file in your home folder, so apt read it as root instead, and the install goes on. To silence it, make the file readable and install again:</p>
+<pre><code class="language-bash">   sudo chmod a+r ~/Downloads/vagrant_2.4.6-1_amd64.deb
+   sudo apt install ./vagrant_2.4.6-1_amd64.deb</code></pre>
+<ol><li>Install the plugin:</li></ol>
+<pre><code class="language-bash">   vagrant plugin install vagrant-libvirt</code></pre>
+<h3>A Vagrantfile for a throwaway test</h3>
+<p>This is the one from the run:</p>
+<pre><code class="language-ruby">Vagrant.configure(&quot;2&quot;) do |config|
+  config.vm.box = &quot;cloud-image/ubuntu-26.04&quot;
+  config.vm.hostname = &quot;perm-test&quot;
+  config.vm.synced_folder &quot;.&quot;, &quot;/vagrant&quot;, disabled: true
+  config.vm.provider :libvirt do |lv|
+    lv.default_prefix = &quot;permtest-&quot;
+    lv.memory = 2048
+    lv.cpus = 2
+  end
+end</code></pre>
+<p>Two choices worth copying: a <code>default_prefix</code> that names the VM after the test (<code>permtest-default</code>), so it can never be confused with a real lab VM, and <strong>no synced folder</strong>: the checks script goes in over <code>vagrant ssh -c &quot;sudo bash -s&quot; &lt; checks.sh</code>, so nothing on the host is shared with the guest.</p>
+<h3>Syncing a folder into a VM: rsync is one-way</h3>
+<p>When you do want files inside the VM, the rsync type is the simple one:</p>
+<pre><code class="language-ruby">config.vm.synced_folder &quot;~/Workspace/vms/shared&quot;, &quot;/vagrant&quot;, type: &quot;rsync&quot;, rsync__auto: true</code></pre>
+<pre><code class="language-bash">vagrant rsync-auto</code></pre>
+<p>Know its direction. The rsync synced folder copies <strong>from the host to the guest</strong> only (<a href="https://developer.hashicorp.com/vagrant/docs/synced-folders/rsync">Vagrant docs: rsync</a>). <code>vagrant rsync-auto</code> watches the host folder and pushes changes in; files you change inside the VM are not copied back, and the next sync can overwrite them.</p>
+<p><img src="../../../../fields/system-administration/virtualization/images/rsync-one-way.svg" alt="An rsync synced folder copies one way: edits in the host folder are pushed into the VM&#x27;s /vagrant by vagrant rsync-auto, but a file changed inside the VM is not copied back, and the next sync overwrites it." loading="lazy"></p>
+<p><em>Edit on the host, run in the guest. Anything written in the guest stays in the guest, until the next sync replaces it.</em></p>
+<blockquote><p>[!NOTE] Earlier notes called this syncing &quot;between host and VMs&quot;. With <code>type: &quot;rsync&quot;</code> it is host to guest only; two-way sharing needs a different type (NFS, 9p or virtiofs with vagrant-libvirt).</p></blockquote>
+<h3>Why the network went missing</h3>
+<p>Vagrant-libvirt gives each VM a management network, by default one called <code>vagrant-libvirt</code>, and starts it when a VM needs it. On this host that network already existed from earlier labs. Destroying the throwaway VM left the host without it: the destroy log didn&#x27;t say so, but <code>virsh net-info vagrant-libvirt</code> failed afterwards. The other labs would have found out the next time they came up.</p>
+<hr>
+<h2>How the run put it back</h2>
+<p>The runner had planned for exactly this (CLAUDE.md §22 warns about it), with four habits:</p>
+<p><img src="../../../../fields/system-administration/virtualization/images/throwaway-vm-loop.svg" alt="The throwaway test loop. Before: record the host&#x27;s VMs, networks, pools and boxes, and save the vagrant-libvirt network&#x27;s definition. Then vagrant up, run the checks as root, and vagrant destroy, with the cleanup in a trap so it runs even if a step fails. After: re-define the network from the saved file if it is gone, stop it again if it was inactive, and diff the host state against the before list." loading="lazy"></p>
+<p><em>Record, save, test, destroy, restore, compare. The trap makes the second half run no matter what.</em></p>
+<pre><code class="language-bash">virsh -c qemu:///system list --all      &gt; host-before.txt    # 1. record the host
+virsh -c qemu:///system net-list --all &gt;&gt; host-before.txt
+virsh -c qemu:///system net-dumpxml vagrant-libvirt &gt; vagrant-libvirt-net.xml   # 2. save the network
+
+cleanup() {                                                    # 3. always runs
+  vagrant destroy -f
+  virsh -c qemu:///system net-info vagrant-libvirt &gt;/dev/null 2&gt;&amp;1 \
+    || virsh -c qemu:///system net-define vagrant-libvirt-net.xml
+}
+trap cleanup EXIT
+vagrant up --provider=libvirt &amp;&amp; vagrant ssh -c &quot;sudo bash -s&quot; &lt; checks.sh</code></pre>
+<p>The run&#x27;s own report:</p>
+<pre><code class="language-text">destroy exit: 0
+Network vagrant-libvirt defined from vagrant-libvirt-net.xml
+re-defined vagrant-libvirt network
+== host state diff (before vs after)
+no difference</code></pre>
+<p>(4.) The diff of VMs, networks, storage pools and boxes before and after was empty. It also printed a <code>[fog][WARNING] Unrecognized arguments: libvirt_ip_command</code> line on every Vagrant command, harmless for this run.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Save the network before you destroy anything:</strong> <code>virsh net-dumpxml vagrant-libvirt &gt; saved.xml</code>.</li><li><strong>Put cleanup in a `trap`,</strong> so a failed check can&#x27;t leave a VM running or a network missing.</li><li><strong>Diff the host before and after.</strong> &quot;Destroy succeeded&quot; is not the same as &quot;the host is as I found it&quot;.</li><li><strong>Name test VMs so they can&#x27;t be mistaken</strong> (<code>default_prefix</code>), and never test on a lab VM someone else uses.</li><li><strong>Remember rsync&#x27;s direction:</strong> edit on the host.</li></ul>
+<p><strong>Just the steps:</strong> <a href="../../../../fields/system-administration/virtualization/quick-guide/">quick guide</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">kvm-ok                       -&gt; &quot;KVM acceleration can be used&quot;
+sudo adduser $USER libvirt   -&gt; then log in again; id -nG lists libvirt
+apt: libvirt-daemon-system libvirt-clients bridge-utils virt-manager libvirt-dev qemu-kvm
+vagrant plugin install vagrant-libvirt
+&quot;N: Download is performed unsandboxed as root&quot; = a notice; chmod a+r the .deb to silence it
+rsync synced folder: host -&gt; guest only (vagrant rsync-auto watches the host)
+throwaway: record host, net-dumpxml vagrant-libvirt, trap cleanup, destroy, net-define if gone, diff</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://documentation.ubuntu.com/server/how-to/virtualisation/libvirt/">Ubuntu - Libvirt Docs</a></li><li><a href="https://vagrant-libvirt.github.io/vagrant-libvirt/">vagrant-libvirt documentation</a></li><li><a href="https://developer.hashicorp.com/vagrant/docs/synced-folders/rsync">Vagrant: rsync synced folders (one-way, rsync-auto)</a></li><li><a href="https://www.libvirt.org/manpages/virsh.html">virsh(1): net-dumpxml, net-define, net-info</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/virtualization/virtual-machines">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>
