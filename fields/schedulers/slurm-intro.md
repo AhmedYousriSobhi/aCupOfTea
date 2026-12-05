@@ -18,7 +18,22 @@ relations:
 
 ## What a scheduler actually does
 
+![Terminal strip. In: limited resources and competing demands. Out: who runs, where and when. Queues, fairshare, backfill, cgroups and reservations all answer that one question.](images/in-what.svg)
+
+Dana looks after a cluster that forty people share, and every one of them wants the nodes now.
+
+![Terminal panel. squeue shows job 1201 pending with the reason Resources and job 1202 running on node07. Forty people share one cluster.](images/in1-queue.svg ':class=story-sketch')
+
+<details class="callout note hint">
+<summary>Quick hint: What are a cluster, a node and a job?</summary>
+
+A **cluster** is many computers wired together to work as one. Each computer in it is a **node**. A **job** is a request for some of those nodes for some time, plus the program to run on them.
+
+</details>
+
 Strip away the vendor-specific jargon and every scheduler — whether it's managing a single CPU or a 10,000-node cluster — is solving the same problem:
+
+![Terminal panel. Limited resources and competing demands, so the scheduler decides who runs, where and when. That is the whole job of a scheduler.](images/in1-who.svg ':class=story-sketch')
 
 > **Given limited resources and competing demands for them, decide who runs, where, and when.**
 
@@ -26,15 +41,15 @@ That's it. Everything else — priority queues, fairshare, backfilling, cgroups,
 
 ## Two very different meanings of "scheduler"
 
+![Terminal comparison. The OS scheduler runs threads for milliseconds inside the kernel and is invisible. The cluster scheduler runs jobs for minutes to days as a daemon over many nodes. This directory is about the second kind.](images/in-two.svg)
+
 This word gets overloaded constantly, and it's worth separating the two meanings cleanly before going further — because they operate at completely different timescales and solve completely different problems.
 
-| | **OS Process Scheduler** | **HPC/Cluster Job Scheduler** |
-|---|---|---|
-| **Lives inside** | The Linux kernel (e.g. CFS — Completely Fair Scheduler) | A separate daemon layered on top of many machines (Slurm, PBS, LSF...) |
-| **Decides** | Which thread runs on which CPU core, *right now*, for a few milliseconds at a time | Which multi-hour/multi-day job runs on which set of nodes, potentially hours or days from now |
-| **Timescale** | Microseconds–milliseconds | Minutes–days |
-| **Unit of work** | A thread or process | A job (which itself spawns many processes/threads) |
-| **Visibility** | Invisible to the end user — it just happens | Extremely visible — users wait in a queue and watch it happen |
+- **Lives inside**: OS process scheduler: the Linux kernel (e.g. CFS — Completely Fair Scheduler). Cluster job scheduler: a separate daemon layered on top of many machines (Slurm, PBS, LSF...).
+- **Decides**: OS process scheduler: which thread runs on which CPU core, *right now*, for a few milliseconds at a time. Cluster job scheduler: which multi-hour/multi-day job runs on which set of nodes, potentially hours or days from now.
+- **Timescale**: OS process scheduler: microseconds–milliseconds. Cluster job scheduler: minutes–days.
+- **Unit of work**: OS process scheduler: a thread or process. Cluster job scheduler: a job (which itself spawns many processes/threads).
+- **Visibility**: OS process scheduler: invisible to the end user — it just happens. Cluster job scheduler: extremely visible — users wait in a queue and watch it happen.
 
 **This directory is about the second kind** — cluster/workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today. The OS-level scheduler still matters (it's *why* CPU affinity and NUMA binding are worth caring about — see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
 
@@ -42,16 +57,16 @@ This word gets overloaded constantly, and it's worth separating the two meanings
 
 ## The job-scheduler landscape
 
+![Terminal list of schedulers. Slurm, the closest thing to a default. PBS, mature and common in industry. LSF, enterprise with commercial support. Grid Engine, older academic clusters. Kubernetes, container-first workloads. HTCondor, many small loose jobs.](images/in-land.svg)
+
 Slurm isn't the only option, and it helps to know what else is out there — both to understand *why* Slurm won the default-choice war on most modern clusters, and because you'll inevitably run into the others on legacy systems, vendor documentation, or job-portability discussions.
 
-| Scheduler | Origin | Where you'll still find it | Notable trait |
-|---|---|---|---|
-| **Slurm** | Open source, SchedMD | Most modern academic & national HPC centers, most GPU/AI training clusters | Plugin-based, scales to the largest systems on TOP500, the closest thing to a current default |
-| **PBS / PBS Pro / OpenPBS** | Originally NASA-developed | Many legacy HPC centers, some commercial HPC | Mature, well-documented, still common in industry HPC (aerospace, oil & gas) |
-| **LSF (Load Sharing Facility)** | IBM | Enterprise & pharma/life-sciences HPC | Strong commercial support, heavy enterprise integration features |
-| **SGE / Grid Engine** (and descendants like UGE) | Sun Microsystems → various forks | Older academic clusters, some bioinformatics shops | Historically very common before Slurm's rise |
-| **Kubernetes schedulers** (kube-scheduler, Volcano, Kueue) | Cloud-native ecosystem | Increasingly common for containerized ML training workloads | Built for elastic, container-first workloads rather than batch HPC jobs — see [isolating GPU workloads](/fields/devops/kubernetes/isolating-gpu-workloads.md) for how the two compare |
-| **HTCondor** | University of Wisconsin–Madison | High-throughput (many small/independent jobs) computing, grid computing | Optimized for opportunistic, loosely-coupled workloads rather than tightly-coupled MPI jobs |
+- **Slurm** (Open source, SchedMD): Plugin-based, scales to the largest systems on TOP500, the closest thing to a current default. Where you'll find it: most modern academic & national HPC centers, most GPU/AI training clusters.
+- **PBS / PBS Pro / OpenPBS** (Originally NASA-developed): Mature, well-documented, still common in industry HPC (aerospace, oil & gas). Where you'll find it: many legacy HPC centers, some commercial HPC.
+- **LSF (Load Sharing Facility)** (IBM): Strong commercial support, heavy enterprise integration features. Where you'll find it: enterprise & pharma/life-sciences HPC.
+- **SGE / Grid Engine** (and descendants like UGE) (Sun Microsystems → various forks): Historically very common before Slurm's rise. Where you'll find it: older academic clusters, some bioinformatics shops.
+- **Kubernetes schedulers** (kube-scheduler, Volcano, Kueue) (Cloud-native ecosystem): Built for elastic, container-first workloads rather than batch HPC jobs — see [isolating GPU workloads](/fields/devops/kubernetes/isolating-gpu-workloads.md) for how the two compare. Where you'll find it: increasingly common for containerized ML training workloads.
+- **HTCondor** (University of Wisconsin–Madison): Optimized for opportunistic, loosely-coupled workloads rather than tightly-coupled MPI jobs. Where you'll find it: high-throughput (many small/independent jobs) computing, grid computing.
 
 > [!TIP]
 > If you're moving between sites or reading someone else's job scripts, the *concepts* below translate almost directly across all of these — only the command names and config file syntax change (`sbatch` ↔ `qsub` ↔ `bsub`, `squeue` ↔ `qstat` ↔ `bjobs`, and so on).
@@ -59,6 +74,8 @@ Slurm isn't the only option, and it helps to know what else is out there — bot
 ---
 
 ## The core concepts every scheduler shares
+
+![Terminal list of the concepts every scheduler shares: partition, job, fairshare, backfill, preemption and reservation, each in a few words.](images/in-core.svg)
 
 Regardless of which tool sits on top, these ideas show up everywhere — learn them once, and every scheduler's documentation gets easier to read:
 
@@ -75,6 +92,15 @@ Regardless of which tool sits on top, these ideas show up everywhere — learn t
 
 ## Why Slurm, specifically
 
+![Terminal list of reasons Slurm became the default: open source with no licence cost, a plugin architecture, proven at the largest scale, and first-class GPU awareness. Listed in rough order of practical impact.](images/in-why.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is the TOP500?</summary>
+
+A twice-yearly public ranking of the 500 fastest supercomputers in the world. It is a rough guide to which software runs at the largest scale.
+
+</details>
+
 A few reasons Slurm has become the default choice for new HPC and AI-training clusters, in rough order of practical impact:
 
 1. **Open source, no licensing cost** — a real factor at scale, where commercial per-node licensing adds up fast.
@@ -85,6 +111,8 @@ A few reasons Slurm has become the default choice for new HPC and AI-training cl
 ---
 
 ## The Slurm architecture, at a glance
+
+![Terminal diagram. slurmdbd is the memory: accounting and history. slurmctld is the brain: it decides what runs where. slurmd, one per compute node, is the muscle. sacctmgr, sacct and sreport are clients that go through slurmdbd.](images/in-arch.svg)
 
 Every post in this directory assumes familiarity with this shape — worth internalizing once:
 
@@ -108,6 +136,13 @@ Every post in this directory assumes familiarity with this shape — worth inter
       └───────────────┘ └───────────────┘ └───────────────┘      launches/contains jobs
 ```
 
+<details class="callout note hint">
+<summary>Quick hint: What is MUNGE?</summary>
+
+A small service that signs every message between Slurm's programs, so one program can trust that another is who it says it is.
+
+</details>
+
 - **`slurmctld`** — the decision-maker. Tracks partition/node state, runs the scheduling algorithm, decides what runs where and when — and *enforces* account limits, when `AccountingStorageEnforce` tells it to.
 - **`slurmdbd`** — the memory. Persists accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS definitions to a database, which is what fairshare calculations and usage reporting draw from.
 - **`slurmd`** — the muscle. Runs on every compute node, actually launches job steps, and (with `task/cgroup` + `PrologFlags=contain` enabled) enforces resource containment — including adopting SSH sessions via `pam_slurm_adopt` (which also needs `pam_systemd` out of the way).
@@ -122,6 +157,8 @@ Every operational task you'll do — a rolling reboot, a security hardening pass
 
 ## Where to go from here
 
+![Terminal list of where to go next: a shared cluster leads to multi-tenancy, a job that will not start to pending jobs, a vanished job to sacct forensics, GPU training to AI clusters, and a maintenance window to the reboot order.](images/in-where.svg)
+
 - New to Slurm entirely? Start with the [official Slurm quickstart](https://slurm.schedmd.com/quickstart.html) for the user-facing side (`sbatch`, `srun`, `squeue`) before diving into the admin-focused posts here.
 - Sharing a cluster between teams? [Slurm multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) covers associations, limits, QOS and fairshare — and the one missing `slurm.conf` line that makes limits do nothing.
 - Running more than one GPU generation? [Mixing GPU types in Slurm](/fields/schedulers/slurm-mixed-gpus/README.md) explains heterogeneous jobs, the bare-`|` constraint trap, and why mixed training disappoints.
@@ -135,6 +172,13 @@ Every operational task you'll do — a rolling reboot, a security hardening pass
 - A job vanished and nobody knows why? [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md) reads the record `sacct` keeps of how it ended.
 - Curious what a single job actually goes through? [The job-script tale](/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md) follows one script from `sbatch` to exit, and [slurmstepd](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md) explains the process that babysits it on the node.
 - Wondering how scheduler decisions (rank placement, node allocation) connect to the performance numbers you actually measure? That's where this directory hands off to the [benchmarks series](/fields/benchmarks/benchmarking-guide.md) — specifically the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md), which picks up exactly where Slurm's node allocation leaves off.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: ask which of the three questions is stuck</summary>
+
+Every scheduling problem is one of three: who goes first, where does it run, when does it start. Name which one is stuck before you touch any setting.
+
+</details>
 
 ---
 

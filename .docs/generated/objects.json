@@ -3983,7 +3983,7 @@
     "level": "advanced",
     "order": 3,
     "path": "fields/schedulers/slurm-backfill-tuning.md",
-    "reading_time_min": 21,
+    "reading_time_min": 22,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4206,7 +4206,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-intro.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
