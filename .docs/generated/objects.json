@@ -4011,7 +4011,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md",
-    "reading_time_min": 10,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4143,7 +4143,7 @@
     "level": "advanced",
     "order": 4,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4234,7 +4234,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
-    "reading_time_min": 11,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [
         "slurm-intro"
@@ -4885,7 +4885,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
-    "reading_time_min": 11,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
