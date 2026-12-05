@@ -20,6 +20,12 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 | [slurm-pending-jobs](/fields/schedulers/slurm-pending-jobs/README.md) | Series: why is my job still pending - reason codes, multifactor priority, and QOS limits that wait forever |
 | [slurm-ai-clusters](/fields/schedulers/slurm-ai-clusters/README.md) | Series: Slurm for AI clusters - topology, distributed training, containers, GPU health checks, metrics, and a lab cheatsheet |
 
+## Interactive labs
+
+| Lab | What you can do |
+|---|---|
+| [Will this job ever start? lab](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md?id=try-it-will-this-job-ever-start) | Guess the fate of eight pending jobs from what the user did, then ask for more time than the partition allows and try to fix it |
+
 ## The route
 
 | Start here if... | Read |

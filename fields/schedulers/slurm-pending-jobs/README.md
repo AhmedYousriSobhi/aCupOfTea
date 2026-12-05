@@ -23,6 +23,14 @@ Tested on Slurm **23.11.4** (Ubuntu 24.04 packages) with slurmdbd and MariaDB, a
 
 ---
 
+## Interactive labs
+
+| Lab | What you can do |
+|---|---|
+| [Will this job ever start? lab](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md?id=try-it-will-this-job-ever-start) | Guess the fate of eight pending jobs from what the user did, then read the real reason; ask for more time than the partition allows and try to fix it |
+
+---
+
 ## How the pages were tested
 
 - **Lab:** a controller (`head01`) running slurmctld, slurmdbd and MariaDB 10.11, four CPU nodes (`cn001`–`cn004`, 2 CPUs each) and one GPU node (`gpu001`) with four GPUs, all Ubuntu 24.04 containers.

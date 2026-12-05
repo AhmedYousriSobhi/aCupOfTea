@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="132" viewBox="0 0 320 132" role="img" aria-label="Terminal panel. In week one a new user's 4-GPU job sits pending for six days with QOSMaxGRESPerUser, and the same heavy user as before is somehow running three GPUs. Nobody broke anything."><rect x="2" y="2" width="316" height="128" rx="10" fill="#0f1419" stroke="#16181d" stroke-width="3"/><path d="M2 32 V12 a10 10 0 0 1 10 -10 H308 a10 10 0 0 1 10 10 V32z" fill="#1d2430"/><circle cx="20" cy="17" r="5" fill="#ff7676"/><circle cx="38" cy="17" r="5" fill="#ffb454"/><circle cx="56" cy="17" r="5" fill="#5fd29b"/><text x="174.0" y="22" text-anchor="middle" style="font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#8b98a5">~/week-one</text><text x="14" y="52" text-anchor="start" style="font:700 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#e6edf3">new user: 4 GPUs</text><text x="190" y="52" text-anchor="start" style="font:700 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#ff7676">PD 6 days</text><text x="14" y="72" text-anchor="start" style="font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#ff7676">QOSMaxGRESPerUser</text><text x="14" y="104" text-anchor="start" style="font:700 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#e6edf3">heavy user: 3 GPUs running</text><text x="14" y="124" text-anchor="start" style="font:600 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre;fill:#7dd3fc"># nobody broke anything</text><g opacity=".85" transform="translate(286 5) scale(0.34375)"><rect width="64" height="64" rx="14" fill="#1f7a52"/>
+  
+  <path d="M25 14c-3 3 3 5 0 9M33 12c-3 3 3 5 0 9M41 14c-3 3 3 5 0 9" fill="none" stroke="#bfeed7" stroke-width="2.6" stroke-linecap="round"/>
+  
+  <path d="M15 28h32v8c0 8-6 14-16 14s-16-6-16-14z" fill="#ffffff"/>
+  <path d="M47 31h3.5a5.5 5.5 0 0 1 0 11H46" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  
+  <path d="M18 31h26v4c0 5.5-5 9.5-13 9.5S18 40.5 18 35z" fill="#d98b3a"/>
+  
+  <ellipse cx="31" cy="52.5" rx="21" ry="3.2" fill="#ffffff" opacity="0.95"/></g></svg>
