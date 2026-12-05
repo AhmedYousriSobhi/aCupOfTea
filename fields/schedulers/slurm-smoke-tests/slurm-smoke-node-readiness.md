@@ -29,21 +29,32 @@ relations:
 
 ## Node 17 is idle
 
+![Terminal panel. Node 17 comes back from repair with a new motherboard. The BIOS was reset and half the cores are off. Nobody looked.](images/sm5-17.svg ':class=story-sketch')
+
 Node 17 spends a week at the repair shop and comes back with a new motherboard. The technician resets the BIOS to defaults on the way, which turns off half the cores. Nobody remarks on this, because nobody looked.
+
+![Terminal panel. With config_overrides the controller trusts the file. slurmd registers, sinfo says idle, the node is resumed, and jobs run at half speed.](images/sm5-idle.svg ':class=story-sketch')
 
 The admin plugs it in. The cluster's `slurm.conf` was copied from a cloud template and sets `config_overrides`, a setting that makes the controller believe the file and not the hardware. `slurmd` starts, registers with the controller, and `sinfo` prints `idle`. The admin is relieved and resumes the node. For the next two days a handful of jobs that asked for 64 CPUs on node 17 run half as fast as their siblings, and one time out. The users blame the filesystem. The admin blames the users. The node is exactly as broken as it was on arrival, and Slurm has been calling it idle the whole time.
 
 The word `idle` means that `slurmd` is running and has registered. It says nothing about whether the machine behind it is the machine the configuration describes.
 
+<details class="callout note hint">
+<summary>Quick hint: What is config_overrides?</summary>
+
+A `slurm.conf` setting that makes the controller believe the numbers in the file instead of what `slurmd` finds on the node. It saves time on odd hardware and hides a node that has lost cores.
+
+</details>
+
 ---
 
 ## What `idle` does and does not prove
 
-| What you see | What it proves | What it does not |
-|---|---|---|
-| `idle` in `sinfo` | `slurmd` is up and the controller heard from it | That the CPUs, memory or devices are what `slurm.conf` says |
-| A passing job on the node | One task ran | That the node is *healthy*; the job may have been tiny |
-| `scontrol show node` numbers | What the controller was **told** | What the node **has**, if `config_overrides` is on |
+![Terminal strip. Idle means slurmd is up and registered, not that the CPUs are the right CPUs. With config_overrides the controller believes the file. Idle says nothing about the hardware.](images/sm-idle.svg)
+
+- `idle` in `sinfo`: proves that `slurmd` is up and the controller heard from it. Does not prove: that the CPUs, memory or devices are what `slurm.conf` says.
+- A passing job on the node: proves that one task ran. Does not prove: that the node is *healthy*; the job may have been tiny.
+- `scontrol show node` numbers: proves that what the controller was **told**. Does not prove: what the node **has**, if `config_overrides` is on.
 
 The third row is the sneaky one, and it is worth seeing happen.
 
@@ -70,6 +81,8 @@ After the file was fixed to say `CPUs=2` and the daemons were restarted, the nod
 
 ## Compare the hardware with the promise
 
+![Terminal strip. slurmd with the C flag shows what the node really has, and scontrol show node shows what the controller was told. Compare the two on the node itself. config_overrides hides the difference.](images/sm-compare.svg)
+
 `slurmd -C` prints what the daemon detects on the machine it runs on, in the format of a `NodeName=` line. The controller's view is in `scontrol show node`. This script, run on the node itself, compares the two and checks the state:
 
 The script is [`node-fit.sh`](/fields/schedulers/slurm-smoke-tests/smoke-scripts/node-fit.sh), a plain file you can read on this site, [open on GitHub](https://github.com/AhmedYousriSobhi/aCupOfTea/blob/main/fields/schedulers/slurm-smoke-tests/smoke-scripts/node-fit.sh) or fetch with its [raw link](https://raw.githubusercontent.com/AhmedYousriSobhi/aCupOfTea/main/fields/schedulers/slurm-smoke-tests/smoke-scripts/node-fit.sh).
@@ -95,6 +108,8 @@ Memory is checked in one direction only: configured must not exceed what the nod
 ---
 
 ## Run a probe before the users do
+
+![Terminal strip. A drained node accepts no jobs even inside a reservation. So drain the node with a reason, create a reservation for the tester, then resume the node. Fence first, then let it out.](images/sm-probe.svg)
 
 Even a correct configuration does not prove a returning node can run a job: it may have a dead network card or an unmounted filesystem. The safest way to find out is to run a probe job on the node before anyone else can. The obvious plan fails:
 
@@ -142,6 +157,8 @@ The `Duration=10` is a safety net: if you forget the last step, the fence expire
 
 ## Let a health check do the routine part
 
+![Terminal strip. HealthCheckProgram points at nhc and HealthCheckInterval is 300. A program runs on every node on a timer and drains the ones that fail.](images/sm-health.svg)
+
 A probe is for the moment a node comes back. For everything after that, Slurm can run a program on every node on a timer and drain the ones that fail. The setting is `HealthCheckProgram` together with `HealthCheckInterval`, and the [GPU health-check page](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md) builds and tests one, including a bug where it overwrote the administrator's drain reason. A ready-made option is LBNL's Node Health Check (NHC). Its documentation shows it wired in with two lines:
 
 ```text
@@ -180,6 +197,13 @@ FAIL  state   DRAIN
 **Takeaway:** `idle` only means the daemon registered, so before a node returns to service compare what `slurmd -C` finds with what the controller was told (especially with `config_overrides`, which hides the difference), then fence the node with a reservation and run a real probe job before users can.
 
 **Next:** [When Smoke Becomes a Fire Drill](/fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites.md) covers the heavier tools, SchedMD's own test suite and ReFrame, and where to stop.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: idle is not fit</summary>
+
+Idle means `slurmd` registered, nothing more. Compare `slurmd -C` with what the controller was told, fence the node, then run a probe job.
+
+</details>
 
 ---
 

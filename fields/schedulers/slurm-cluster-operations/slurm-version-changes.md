@@ -29,7 +29,11 @@ relations:
 
 ## The config that survived three upgrades
 
-A site has a `slurm.conf` that was written in 2023. It has been copied to every new cluster since, with the care people give to a recipe from a grandmother: nobody remembers why each line is there, and nobody dares remove one. This autumn the admin plans to move from 23.11 to 26.05, because the old version stopped getting fixes, and checks the plan by reading the one page everybody reads: the install guide.
+![Terminal panel. A slurm.conf written in 2023 is copied to every new cluster and nobody dares remove a line. A recipe from a grandmother.](images/vc1-conf.svg ':class=story-sketch')
+
+A site has a `slurm.conf` that was written in 2023. It has been copied to every new cluster since, with the care people give to a recipe from a grandmother: nobody remembers why each line is there, and nobody dares remove one. This autumn Dana, the admin, plans to move from 23.11 to 26.05, because the old version stopped getting fixes, and checks the plan by reading the one page everybody reads: the install guide.
+
+![Terminal panel. Everyone reads the install guide, nobody reads the changelog, and the lines that apply are in the changelog, scattered across five releases.](images/vc1-log.svg ':class=story-sketch')
 
 Nobody reads the changelog. It is long, written by developers, and mostly about things that do not apply to you. The few lines that do apply are scattered across five releases: a default that changed, an option that was renamed, a path that now has a different name. Each is harmless to know in advance and annoying to discover on a Monday.
 
@@ -55,6 +59,13 @@ A topic with no entry for a version means nothing turned up in what was read, no
 ## The security timeline
 
 Security fixes did not wait for 26.05. They arrived as point releases on the branches that were supported at the time:
+
+<details class="callout note hint">
+<summary>Quick hint: What is a CVE?</summary>
+
+A public number for a known security flaw, like CVE-2024-42511. The number lets everyone talk about the same flaw and find its fix.
+
+</details>
 
 | Fix | Where it appears | What it was |
 |---|---|---|
@@ -183,6 +194,13 @@ None of it is dramatic. The upgrade happens on a Saturday, the config line nobod
 **Takeaway:** security fixes came as point releases on supported branches, so the goal is the latest point release of a supported version, not a particular major one, and the changes worth knowing are small and scattered (GraceTime and KillWait handling, `Exclusive=`, cgroup v1 deprecation, SLUID paths), so read each hop's notes before you cross it.
 
 **Next:** [the upgrade order page](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md) covers which daemons to upgrade first on each hop.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: read the notes for every hop</summary>
+
+You cross every version between yours and your target, so each one's notes are yours to read. Search them for the options your `slurm.conf` already uses.
+
+</details>
 
 ---
 

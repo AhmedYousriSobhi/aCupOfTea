@@ -26,11 +26,15 @@ relations:
 
 ## The drain with the wrong name
 
+![Terminal panel. A GPU node on day 6 of training. sinfo -R shows the reason SlurmdSpoolDir is full, though nothing in the job failed.](images/sp1-six.svg ':class=story-sketch')
+
 Picture a GPU node that has been training for six days. Nothing in the job fails. Then `sinfo -R` shows a node drained with this reason:
 
 ```
 SlurmdSpoolDir is full
 ```
+
+![Terminal panel. du of the spool directory shows a few megabytes. The name blames the wrong suspect.](images/sp1-look.svg ':class=story-sketch')
 
 The reaction is natural: go look at `/var/spool/slurmd`. It holds a few megabytes. Everyone's spool directory holds a few megabytes. The name of the error is a little misleading, and the rest of this page is about why.
 
@@ -39,6 +43,15 @@ The behavior itself is old. A commit from the early days of the project, by Moe 
 * * *
 
 ## The directory is innocent, the filesystem is not
+
+![Terminal strip. The spool directory holds a few megabytes but the filesystem is full, filled by things like /tmp and /var/log. slurmd was just polite enough to notice.](images/sp-fs.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: Directory versus filesystem</summary>
+
+A directory is just a folder. A filesystem is the whole disk area it lives on, and many folders can share one. A full filesystem stops every folder on it, however small each folder is.
+
+</details>
 
 A user on the slurm-users list reported the error on a few nodes of a 242-node run, even though the spool directory had roughly 38 GB of free space and nothing was intentionally written there. Three replies explain the pattern:
 
@@ -52,16 +65,16 @@ So the diagnosis is rarely "something wrote a lot into the spool directory". It 
 
 ## What slurmd actually keeps in there
 
+![Terminal list of what is in the spool directory: batch scripts, credential state, the configless config cache, and a core file if slurmd crashes. A few megabytes, on local disk.](images/sp-keeps.svg)
+
 The administrator documentation is thin on this, and the person who started the 2023 thread said so. The answers from the list and from site documentation add up to this inventory:
 
-| Item | What it is | Where I saw it |
-|---|---|---|
-| `jobNNNNN/slurm_script` | The batch script of each job on this node. One reply on the list describes finding "job scripts and various cached data" and typically a few megabytes in total | A permissions-error thread quoting `.../job00136/slurm_script`; the 2023 thread |
-| `cred_state` (and `.old`, `.new`) | Credential state that `slurmd` rewrites; a `cred_state.new` write is the file in the failure message below | A permissions thread listing the directory; a site troubleshooting page |
-| `hwloc_topo_whole.xml` | A cached topology file | The same permissions thread |
-| `conf-cache/` | Configuration files fetched by `slurmd` in configless mode, with `/run/slurm/conf` pointing at it | Niflheim site documentation |
-| `<nodename>_<jobid>.<stepid>` | Unix sockets for running steps, described on the [slurmstepd page](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md) | Slurm source |
-| A core file, if `slurmd` crashes | The man page says a core file goes to `SlurmdSpoolDir`, or `/var/tmp/` as a last resort, unless `slurmd` runs with `-D` | `slurmd` man page |
+- `jobNNNNN/slurm_script`: The batch script of each job on this node. One reply on the list describes finding "job scripts and various cached data" and typically a few megabytes in total. Where I saw it: a permissions-error thread quoting `.../job00136/slurm_script`; the 2023 thread.
+- `cred_state` (and `.old`, `.new`): Credential state that `slurmd` rewrites; a `cred_state.new` write is the file in the failure message below. Where I saw it: a permissions thread listing the directory; a site troubleshooting page.
+- `hwloc_topo_whole.xml`: A cached topology file. Where I saw it: the same permissions thread.
+- `conf-cache/`: Configuration files fetched by `slurmd` in configless mode, with `/run/slurm/conf` pointing at it. Where I saw it: niflheim site documentation.
+- `<nodename>_<jobid>.<stepid>`: Unix sockets for running steps, described on the [slurmstepd page](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md). Where I saw it: slurm source.
+- A core file, if `slurmd` crashes: The man page says a core file goes to `SlurmdSpoolDir`, or `/var/tmp/` as a last resort, unless `slurmd` runs with `-D`. Where I saw it: `slurmd` man page.
 
 Batch scripts are bounded: `max_script_size` in `SchedulerParameters` defaults to 4 MB. To fill a disk with scripts you would need an extraordinary number of jobs, which is why the list's first reaction was "can your job scripts contain large amounts of data?" and its second was "is the spool directory on shared storage?".
 
@@ -79,6 +92,8 @@ error: write /var/spool/slurmd/cred_state.new error No space left on device
 
 ## The evidence that leaves the scene
 
+![Terminal strip. Do not rm inside the spool directory itself. Clean the temp files that filled the disk, unless the node is drained and nothing is running. This is a reading of the design: test it first.](images/sp-evidence.svg)
+
 The 2023 thread contains a detail that every admin who has chased a full disk will recognize. When the author finally looked, `df -h` showed about 38 GB free. Large files that existed during the failure had been removed by the time anyone checked. The disk had been full, and then it was not, and the node was still drained.
 
 There are two common ways for the evidence to disappear:
@@ -91,6 +106,8 @@ Either way, look for the explanation in the logs from the time of the event as w
 * * *
 
 ## A triage runbook
+
+![Terminal list of the triage runbook: confirm the reason and time, find the filesystem and how full it is, find the culprit one directory at a time, check for deleted but open files with lsof, and find who is using it from job IDs in the path.](images/sp-triage.svg)
 
 ```bash
 # 1. Confirm the reason and when it happened
@@ -130,6 +147,8 @@ Notes on reading the results:
 
 ## Bringing the node back
 
+![Terminal strip. Confirm headroom with df, then run scontrol update with State RESUME. If the node drains again within the hour, the cleanup treated a symptom.](images/sp-back.svg)
+
 Once there is real free space, tell Slurm the node may take jobs again:
 
 ```bash
@@ -144,16 +163,16 @@ The drain does not clear itself when the disk recovers, so this step is manual. 
 
 ## Prevention: give temp files somewhere else to live
 
+![Terminal strip. Jobs write to /tmp and nothing cleans it. Options: namespace tmpfs for a private temp per job, auto_tmpdir, or a crude cron cleanup. Give temp files somewhere else to live.](images/sp-prev.svg)
+
 The documentation point that explains the whole story is in Niflheim's notes: jobs store temporary files in `/tmp`, `/scratch` and `/dev/shm`, and **no cleanup is done after the job exits**. Add a large, shared, default temp directory and a long-running job, and the full disk becomes a matter of time.
 
 **Options, from most to least integrated:**
 
-| Approach | How it works | Notes |
-|---|---|---|
-| Namespace/tmpfs plugin | Gives each job private `/tmp`, `/var/tmp` and `/dev/shm` mounts backed by a base path, removed when the job ends | Needs `PrologFlags=Contain` and a `job_container.conf`. Renamed in 25.11 from `job_container/tmpfs` to `namespace/tmpfs`, configured with `NamespaceType=` instead of `JobContainerType=` |
-| `auto_tmpdir` (SPANK plugin) | Creates and cleans a per-job temp directory | Third-party. A new Slurm major version needs a rebuild on a test node |
-| `spank-private-tmp` | Private temp dirs | Does not clean up, so you must add cleanup |
-| Cron cleanup | Removes old files from scratch | Crude, but it works. The site example removes files older than seven days under `/scratch` |
+- Namespace/tmpfs plugin: Gives each job private `/tmp`, `/var/tmp` and `/dev/shm` mounts backed by a base path, removed when the job ends. Notes: needs `PrologFlags=Contain` and a `job_container.conf`. Renamed in 25.11 from `job_container/tmpfs` to `namespace/tmpfs`, configured with `NamespaceType=` instead of `JobContainerType=`.
+- `auto_tmpdir` (SPANK plugin): Creates and cleans a per-job temp directory. Notes: third-party. A new Slurm major version needs a rebuild on a test node.
+- `spank-private-tmp`: Private temp dirs. Notes: does not clean up, so you must add cleanup.
+- Cron cleanup: Removes old files from scratch. Notes: crude, but it works. The site example removes files older than seven days under `/scratch`.
 
 A configuration sketch from the Niflheim documentation:
 
@@ -180,14 +199,21 @@ The `Shared=true` option, from Slurm 23.02, is the one they flag as important wh
 
 ## Two spool directories, two different jobs
 
+![Terminal strip. SlurmdSpoolDir is on each node local disk and a full one drains that node. StateSaveLocation holds controller state and should be backed up before upgrades. Two directories, two jobs.](images/sp-two.svg)
+
 It is common to mix up the two directories that Slurm needs. They live on different machines and fail in different ways.
 
-| Setting | Lives on | Holds | Remember |
-|---|---|---|---|
-| `SlurmdSpoolDir` | Every compute node, local disk | Per-node job scripts, credential state, config cache, step sockets | Fills up with the node's disk. Full means the node drains |
-| `StateSaveLocation` | The controller (and shared for HA) | The controller's state: jobs, nodes, reservations | Back it up before upgrades, as in the [upgrade page](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md) |
+- `SlurmdSpoolDir`: lives on every compute node, local disk. Holds: per-node job scripts, credential state, config cache, step sockets. Remember: fills up with the node's disk. Full means the node drains.
+- `StateSaveLocation`: lives on the controller (and shared for HA). Holds: the controller's state: jobs, nodes, reservations. Remember: back it up before upgrades, as in the [upgrade page](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md).
 
 An old SchedMD reply sums up the division in one line: the controller keeps its state in `StateSaveLocation` and the job information in `SlurmdSpoolDir`, so with both directories intact you have what you need to restore state after a restart.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: find who filled the disk</summary>
+
+Do not clear the spool directory. Look one level up for the real culprit, usually `/tmp` or `/var/log`, and give those files a home of their own.
+
+</details>
 
 * * *
 

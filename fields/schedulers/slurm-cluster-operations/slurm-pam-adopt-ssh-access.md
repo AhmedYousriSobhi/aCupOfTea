@@ -27,9 +27,15 @@ relations:
 
 ## The problem nobody notices until it bites
 
+![Terminal strip. Through Slurm, a job gets a cgroup and is counted. Around it, an ssh session has no job and no cgroup, uses what nobody counts and outlives the job. Not malice, just convenience.](images/pa-fiction.svg)
+
 Here's a scenario that plays out on unprotected clusters constantly:
 
+![Terminal panel. Alice has job 2 on cn001, then runs ssh cn001 and it works. The session has no job context and no cgroup. Welcome to the unsupervised zone.](images/pa1-ssh.svg ':class=story-sketch')
+
 A user submits a job through `sbatch`. Slurm dutifully allocates a slice of a compute node, wraps it in a cgroup, and enforces the CPU/memory limits that job asked for. So far, so good — the scheduler is doing its job.
+
+![Terminal panel. The job asked for a slice of the node, the ssh session asked for nothing and takes what it likes. The accounting becomes a polite fiction.](images/pa1-fiction.svg ':class=story-sketch')
 
 Then the same user, out of habit or curiosity, does this:
 
@@ -47,7 +53,23 @@ None of this requires malicious intent — it's usually just someone debugging o
 
 ## Enter `pam_slurm_adopt`
 
+![Terminal strip. pam_slurm_adopt has one rule: every login belongs to a job. A user with a job on this node is adopted into it and a user without one is denied.](images/pa-rule.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is PAM?</summary>
+
+Pluggable Authentication Modules: a list of small checks Linux runs when someone logs in. Each module can allow, deny or add something to the session.
+
+</details>
+
 This is a PAM (Pluggable Authentication Module) module that ships *with* Slurm, and its job is refreshingly narrow:
+
+<details class="callout note hint">
+<summary>Quick hint: What is a cgroup?</summary>
+
+A Linux feature that puts a group of processes under shared limits on CPU, memory and devices. Slurm gives each job its own.
+
+</details>
 
 > **Every login or process on a compute node must belong to a Slurm job — no exceptions.**
 
@@ -55,6 +77,8 @@ This is a PAM (Pluggable Authentication Module) module that ships *with* Slurm, 
 > Official reference: [Slurm documentation — pam_slurm_adopt](https://slurm.schedmd.com/pam_slurm_adopt.html)
 
 ## How it actually decides who gets in
+
+![Terminal strip. A user with a job on this node gets in. A user in the hpcadmins group gets in. Anyone else is denied. Three answers, one rule.](images/pa-decide.svg)
 
 When a user tries to SSH into a compute node, here's the decision Slurm makes on their behalf:
 
@@ -87,11 +111,15 @@ The practical upshot:
 
 ## Installing it
 
+![Terminal strip. Install the libpam-slurm-adopt package on Ubuntu, on one node first, with a root session still open. Then roll it out.](images/pa-install.svg)
+
 Nothing exotic here — follow Slurm's own [installation guide](https://slurm.schedmd.com/pam_slurm_adopt.html#INSTALLATION). It typically ships alongside your Slurm build/package, so if you're already building Slurm from source with the standard contribs enabled, you likely already have the module available.
 
 ---
 
 ## Configuring it — three places, three changes
+
+![Terminal list of five changes: the Slurm side, the SSH side, the PAM side, turn off pam_systemd, and keep the admins in while failing closed. Five small changes, one rule.](images/pa-config.svg)
 
 Per the [official documentation](https://slurm.schedmd.com/pam_slurm_adopt.html#SLURM_CONFIG), the module itself needs three configuration surfaces. Skip any one of them and it either won't function or won't have anything to "adopt" into. Steps 4 and 5 are the ones people skip: without them, it *looks* like it works.
 
@@ -190,17 +218,24 @@ The two `action_..._failure=deny` options matter just as much. By default, if ad
 
 ## Proving it on a node
 
+![Terminal strip. The admin with no job gets in. Alice with a running job gets in inside step_extern. Alice with a cancelled job is denied. Bob, who never had a job, is denied. Ansible ping succeeds.](images/pa-proof.svg)
+
 With all five steps on one node, we ran the whole matrix:
 
-| Who | Situation | Result |
-| --- | --- | --- |
-| admin (in `hpcadmins`) | No job | Logged in |
-| alice | Job running on the node | Logged in, inside `job_2/step_extern` |
-| alice | Same job, just cancelled | Denied |
-| bob | Never had a job | Denied |
-| Ansible (`admin`) | `ansible cn001 -m ping` | `SUCCESS` |
+- admin (in `hpcadmins`), no job: logged in.
+- alice, job running on the node: logged in, inside `job_2/step_extern`.
+- alice, same job, just cancelled: denied.
+- bob, never had a job: denied.
+- Ansible (`admin`), `ansible cn001 -m ping`: `SUCCESS`.
 
 Roll it out like any risky change: one node first, this matrix, then the rest, with a root session open the whole time.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: one node, one root session</summary>
+
+Test the rule on a single node with a root session already open. A mistake in the PAM stack can lock everyone out, and the open session is your way back in.
+
+</details>
 ---
 
 ## 📜 The Scroll (keep this)

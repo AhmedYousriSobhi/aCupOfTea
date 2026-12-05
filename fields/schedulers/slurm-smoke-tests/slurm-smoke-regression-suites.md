@@ -29,29 +29,40 @@ relations:
 
 ## The night before
 
+![Terminal panel. Priya runs SchedMD test suite and goes to dinner. The summary says 32 failures and 7 errors. She drafts a message to postpone the upgrade, then reads the first failure.](images/sm6-friday.svg ':class=story-sketch')
+
 Priya has an upgrade on Saturday. On Friday evening she remembers that SchedMD ships a test suite, runs it against the cluster, and goes to get dinner. When she comes back the summary says 32 failures and 7 errors.
+
+![Terminal panel. The first failure says Please set time, jobs without one are not accepted. It is her own submit rule from two months ago. A very loud instrument.](images/sm6-rule.svg ':class=story-sketch')
 
 She does what anyone would do. She opens a ticket with her manager, drafts a message asking to postpone the upgrade, and starts reading the first failure. It says `Please set --time, jobs without one are not accepted`. That is not a Slurm problem. That is her own submit rule, from a Wednesday two months ago, refusing a test that did not know it existed.
 
 A test suite is a very loud instrument. It only helps if you know what it sounded like before you changed anything.
 
+<details class="callout note hint">
+<summary>Quick hint: What is a regression suite?</summary>
+
+A large set of tests that checks nothing which used to work has stopped working. It answers a different question from a smoke test, and it is run less often.
+
+</details>
+
 ---
 
 ## Smoke test or regression suite
 
-| | Smoke test | Regression suite |
-|---|---|---|
-| Question | Is it basically working? | Did anything that used to work stop working? |
-| Size | 6 to 10 checks | Hundreds of tests |
-| Time | Seconds to minutes | Minutes to hours |
-| Runs | After every change | Before and after the big ones: an upgrade, a new plugin |
-| Where | Production, as a user | A test cluster, or production only with a lot of care |
-| Failures mean | Something important is down | Something *differs*. Often your own policy |
-| Examples | The [control-plane script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md) | SchedMD's suite, ReFrame |
+- **Question**: smoke test: is it basically working? Regression suite: did anything that used to work stop working?
+- **Size**: smoke test: 6 to 10 checks. Regression suite: hundreds of tests.
+- **Time**: smoke test: seconds to minutes. Regression suite: minutes to hours.
+- **Runs**: smoke test: after every change. Regression suite: before and after the big ones: an upgrade, a new plugin.
+- **Where**: smoke test: production, as a user. Regression suite: a test cluster, or production only with a lot of care.
+- **Failures mean**: smoke test: something important is down. Regression suite: something *differs*. Often your own policy.
+- **Examples**: smoke test: The [control-plane script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md). Regression suite: SchedMD's suite, ReFrame.
 
 ---
 
 ## SchedMD's own suite
+
+![Terminal strip. The whole Python suite ran twice. With the Lua submit rule off, 54 passed, 9 failed and 5 errored. With it on, 37 passed, 25 failed and 7 errored. The difference is her own rule.](images/sm-suite.svg)
 
 The Slurm source tree has a `testsuite` directory. Its README describes three suites run through one command, `run-tests`: a **unit** suite, an **expect** suite of shell-style tests grouped by area, and a **python** suite run under pytest. The python suite has two modes:
 
@@ -209,6 +220,8 @@ Two practical points come from the ReFrame documentation and were not tested on 
 
 ## Which tool for which question
 
+![Terminal strip. Did my change break the basics: the control-plane smoke test. Did something that worked stop: a regression suite, against a baseline. Run it before you change anything.](images/sm-tool.svg)
+
 | Question | Tool |
 |---|---|
 | "Did my change break the basics?" | The [control-plane smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), every time |
@@ -235,6 +248,13 @@ On Friday she runs it again, as the first step of the upgrade rehearsal on the t
 **Takeaway:** a regression suite finds *differences*, not faults, so run it on a test cluster, save the list of failures as a baseline before the change, and compare after (new failures are your findings, old ones are noise), and use ReFrame when the question is whether your own site's workloads still work, because it can check the answer and not only the job state.
 
 **Next:** back to the [series overview](/fields/schedulers/slurm-smoke-tests/README.md), which has a one-page checklist that ties the six together.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: take the baseline first</summary>
+
+Run the suite before you change anything, then again after. The difference between the two runs is the news.
+
+</details>
 
 ---
 
