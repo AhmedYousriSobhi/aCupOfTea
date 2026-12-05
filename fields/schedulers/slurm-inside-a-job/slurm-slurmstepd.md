@@ -26,16 +26,29 @@ relations:
 
 ## The middle manager nobody draws
 
+![Terminal org chart. Executive: slurmctld decides who and when. Receptionist: slurmd checks and forks. Middle manager: slurmstepd runs one step. Staff: your tasks. slurmctld is kept out of task launch on purpose.](images/sd-org.svg)
+
+Dana, an admin, is about to restart `slurmd` on a node full of running jobs. What will happen to them? To answer, we need the part the usual diagram leaves out.
+
+![Terminal panel. The usual diagram: slurmctld, then slurmd, then a box labelled job. Comments say the picture skips the part where the work happens.](images/sd1-boxes.svg ':class=story-sketch')
+
 Every architecture diagram of Slurm has the same three boxes: the controller, the compute-node daemon and the job. It is a clean picture, and it skips the part where the work happens.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a daemon?</summary>
+
+A program that runs in the background on a machine and waits for work, such as `slurmctld` on the head node and `slurmd` on each compute node. The `d` stands for daemon.
+
+</details>
+
+![Terminal panel. On a compute node, slurmd has a child slurmstepd for step 12345.batch, which in turn runs job.sh. The middle manager nobody draws.](images/sd1-tree.svg ':class=story-sketch')
 
 A better org chart looks like this:
 
-| Role | Process | What it does |
-|---|---|---|
-| Executive | `slurmctld` | Decides who gets what and when. Deliberately kept out of task launch to protect itself from load |
-| Receptionist | `slurmd` | Accepts requests, validates credentials, and **forks** a stepd for each step |
-| Middle manager | `slurmstepd` | Runs one step, start to finish, on one node |
-| Staff | Your tasks | The reason anyone showed up |
+- **Executive**, `slurmctld`: decides who gets what and when. Deliberately kept out of task launch to protect itself from load.
+- **Receptionist**, `slurmd`: accepts requests, validates credentials, and **forks** a stepd for each step.
+- **Middle manager**, `slurmstepd`: runs one step, start to finish, on one node.
+- **Staff**, your tasks: the reason anyone showed up.
 
 The Job Launch Design Guide says it in one dry sentence: each `slurmstepd` program executes a single job step. That sentence has consequences, and the rest of this page unpacks them.
 
@@ -43,14 +56,21 @@ The Job Launch Design Guide says it in one dry sentence: each `slurmstepd` progr
 
 ## One stepd per step per node
 
+![Terminal count. For a two-node job with two srun steps: node 1 runs an extern, a batch and two normal stepds, four in all; node 2 runs an extern and two normal stepds, three in all. Seven small processes, none of them yours.](images/sd-count.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a job step?</summary>
+
+One command run inside a job. The batch script is a step, and each `srun` inside it starts another. Every step runs on one or more nodes.
+
+</details>
+
 Per the guide, `slurmd` tests that the job was not cancelled since the credential was issued, then spawns a `slurmstepd` to manage the step. Every step type works this way:
 
-| Step | Runs where | What it runs |
-|---|---|---|
-| **extern** | Every node of the job, if `PrologFlags=contain` is set | Nothing of yours. It exists to hold processes started outside Slurm, like `ssh` sessions adopted by [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) |
-| **batch** | The first node of an `sbatch` job | Your batch script |
-| **interactive** | The node with your shell, for `salloc` with `LaunchParameters=use_interactive_step` | The shell or command |
-| **normal** | Every node of each `srun` inside the job, shown in `sacct` as `jobid.stepid` | The command given to `srun` |
+- **extern**: runs on every node of the job, if `PrologFlags=contain` is set. What it runs: nothing of yours. It exists to hold processes started outside Slurm, like `ssh` sessions adopted by [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md)
+- **batch**: runs on the first node of an `sbatch` job. What it runs: your batch script.
+- **interactive**: runs on the node with your shell, for `salloc` with `LaunchParameters=use_interactive_step`. What it runs: the shell or command.
+- **normal**: runs on every node of each `srun` inside the job, shown in `sacct` as `jobid.stepid`. What it runs: the command given to `srun`.
 
 A normal step has **one stepd per node** in that step, and each stepd can run several tasks.
 
@@ -61,6 +81,15 @@ That count matters when you hear a story about a node with a job count of 40 and
 * * *
 
 ## What it does before your code runs
+
+![Terminal list of what slurmstepd does before your code runs: MPI setup, the switch plugin, the process container, then a change of user so it runs as you and not root, then I/O, environment, and finally fork and exec. slurmd runs as root and the stepd drops it.](images/sd-before.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a process container?</summary>
+
+A way to mark every process of a step as belonging to it, so that cancelling the job reaches all of them, even the ones your script started in the background. Slurm builds it with the `proctrack` plugin.
+
+</details>
 
 The guide lists the stepd's functions in order. Between the fork and your first instruction, it:
 
@@ -84,7 +113,9 @@ Three observations that explain things people find odd:
 
 ## Why restarting slurmd does not kill jobs
 
-An old SchedMD ticket answers a question every new admin eventually asks: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there. And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
+![Terminal strip. The stepd for step 12345.batch has PID 4242 before and after slurmd is restarted. Same PID: the job never noticed. Try it on a test node first.](images/sd-restart.svg)
+
+Back to Dana's restart. An old SchedMD ticket answers the question she is asking, and every new admin eventually does: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there. And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
 
 The reply adds a caveat in the same breath: lose the stepd and you lose the job. It also says that in practice this almost never happens, because the stepd is small and stable. The ticket dates from 2014, so treat the folklore with some age in mind, but the design has not changed in shape.
 
@@ -93,6 +124,15 @@ This is why [the upgrade page](/fields/schedulers/slurm-cluster-operations/slurm
 * * *
 
 ## The socket in the spool directory
+
+![Terminal strip. Each stepd makes a socket in SlurmdSpoolDir named node, job id and step id; it is how a restarted slurmd finds a stepd it did not start. Do not clean this directory by hand while jobs are running.](images/sd-socket.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a socket?</summary>
+
+A special file that two programs on the same machine use to talk to each other. One listens on it, the other connects to it, and the file's name tells you whose it is.
+
+</details>
 
 How does a freshly restarted `slurmd` find a stepd it did not start? Through the filesystem. In the source I read, each stepd creates a Unix domain socket in `SlurmdSpoolDir` with a name built from the node name, job ID and step ID:
 
@@ -113,6 +153,8 @@ The practical rule that follows is a simple one, and the [spool directory page](
 
 ## Who actually kills the job
 
+![Terminal list of the termination sequence: SIGCONT and SIGTERM, wait KillWait, SIGKILL, wait for all tasks, run the Epilog, send epilog_complete. If step 4 never ends, the node is drained.](images/sd-kill.svg)
+
 A subtle point from the Job Launch Design Guide. When a job is cancelled or hits its limit, the termination sequence is described as work done by **`slurmd`**:
 
 1. Send `SIGCONT` and `SIGTERM` to user tasks
@@ -128,6 +170,8 @@ The stepd is the one holding the container that makes step 3 reach every process
 
 ## The stepd has a memory footprint too
 
+![Terminal list. MemSpecLimit reserves memory for the daemons. slurmd with the M option locks it in memory. The limits stepds and tasks run under come from the slurmd systemd service, not /etc/security/limits.conf.](images/sd-mem.svg)
+
 The stepd is small, but on a busy node there are a lot of them, and some jobs make theirs grow. Slurm's documentation makes a few separate points:
 
 - **Reserving memory for the daemons.** `MemSpecLimit` reserves memory for system use. The `slurm.conf` description says that, with `task/cgroup` and `ConstrainRAMSpace=yes`, the compute node daemons (`slurmd` plus `slurmstepd`) are allocated that limit, and the OOM killer is disabled for the daemons' memory cgroup.
@@ -141,6 +185,8 @@ A note from Niflheim's documentation adds a multiplication that is easy to forge
 
 ## The step manager: stepd with a promotion
 
+![Terminal comparison. Before, srun asks slurmctld to create the step. With the step manager, srun asks one stepd of the job instead, which means less load and locking on the controller. Check your version's release notes.](images/sd-mgr.svg)
+
 Newer Slurm releases changed who creates steps. Traditionally `srun` asks `slurmctld` for a step, and the controller does the work. SchedMD's SLUG 2024 slides describe a **step manager (stepmgr)** design that reduces RPC congestion and locking on the controller: one stepd of the job (the batch, extern or interactive one) is designated as the step manager, the job allocation tells clients which `slurmd` hosts it, and `srun` sends its step-create request there instead. The slides also say that `scontrol show steps` without a job ID lists the steps managed by the controller, including the extern, batch and interactive ones.
 
 I have only read the slides, not the release notes, so check your version's release notes for how it is enabled and which commands behave differently.
@@ -148,6 +194,8 @@ I have only read the slides, not the release notes, so check your version's rele
 * * *
 
 ## Field guide: find it, count it, read it
+
+![Terminal strip. ps with grep finds the stepds, scontrol listpids lists the PIDs Slurm tracks for the job, and ls on the spool directory shows the sockets. A process missing from the list has escaped containment.](images/sd-field.svg)
 
 **Find stepds on a node.** Their process titles carry the step ID in brackets, such as `[12345.batch]`, `[12345.extern]` and `[12345.0]`:
 
@@ -173,6 +221,13 @@ ls -l <that directory> | head
 ```
 
 **Read the logs.** Step messages land in the node's `slurmd` log, prefixed with the step in brackets, as in `[91099.batch] error: ...`. `SlurmdDebug=debug2` gives more detail on the node while you test. Typical lines from support tickets include "Abandoning IO 60 secs after job shutdown initiated" and "done with job".
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: when a node looks strange, ask which stepd owns it</summary>
+
+Every process of your job lives under one stepd. Find that one first, and the logs, the limits and the leftover processes all start to make sense.
+
+</details>
 
 * * *
 

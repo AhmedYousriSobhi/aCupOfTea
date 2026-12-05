@@ -20,7 +20,11 @@ relations:
 
 ## The restaurant, not the rowing boat
 
+![Terminal panel. A rowing boat is the same job in lockstep. A restaurant is different jobs connected by queues. The dishwasher does not need to cook like the head chef.](images/wh1-boat.svg ':class=story-sketch')
+
 A rowing boat needs identical rowers because everyone does the same job at the same moment. A restaurant is different. It has a head chef, line cooks, a dishwasher and waiters. Nobody expects the dishwasher to be as fast at cooking as the head chef. They do *different jobs*, connected by queues: orders go in, plates come out. If the dishwasher is slower, a stack of plates builds up, but the kitchen keeps cooking.
+
+![Terminal panel. The Slurm documentation example: one node with lots of memory runs the server program and 32 nodes run the client program. Different programs on different hardware, each sized for its role.](images/wh1-server.svg ':class=story-sketch')
 
 That's what heterogeneous jobs were designed for. Look at the example in Slurm's own documentation: one node with lots of memory running a program called `server`, and 32 other nodes running a program called `client`. Different programs, different hardware, each sized for its role.
 
@@ -30,21 +34,30 @@ Nobody in that example is rowing in sync.
 
 ## The rule: mix across roles, not within a role
 
+![Terminal checklist. Do the parts run different programs or roles? Are they linked by queues and not a barrier? Does each suit one kind of hardware? Three yeses make a heterogeneous job. Mix across roles, not within a role.](images/wh-rule.svg)
+
 Part 2's problem was that every GPU did the **same job**, in **lockstep**. Take either of those away and mixing makes sense.
 
 > **Mix hardware across roles, not within a role.**
 
-| Question | If yes | If no |
-|----------|--------|-------|
-| Do the GPU types run *different programs* or roles? | Mixing can fit | Same role on different speeds: the rowing boat |
-| Are the parts connected by queues or occasional messages, rather than a per-step barrier? | Each part runs at its own pace | Everyone waits for the slowest |
-| Does each part have needs that suit one kind of hardware? | Put each part where it fits best | No reason to mix |
+- Do the GPU types run *different programs* or roles? If yes: mixing can fit. If no: same role on different speeds: the rowing boat.
+- Are the parts connected by queues or occasional messages, rather than a per-step barrier? If yes: each part runs at its own pace. If no: everyone waits for the slowest.
+- Does each part have needs that suit one kind of hardware? If yes: put each part where it fits best. If no: no reason to mix.
 
 Three yeses is a heterogeneous job. Here are the patterns that pass.
 
 ---
 
 ## Pattern 1: trainer and rollout workers
+
+![Terminal diagram. Component 0 on H100s is the trainer, heavy on math. Component 1 on A100s runs rollout workers. Samples flow to the trainer and occasional weight updates flow back. Each runs at its own pace.](images/wh-p1.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a rollout?</summary>
+
+Running the current model to produce sample answers (or episodes). The trainer then learns from those samples, so rollouts feed training.
+
+</details>
 
 Reinforcement learning on language models often has two roles:
 
@@ -72,6 +85,8 @@ Two `srun` calls, two separate worlds, one allocation that starts and ends toget
 
 ## Pattern 2: server and clients
 
+![Terminal strip. A coordinator, parameter store or endpoint with a fleet of workers talking to it. Each part gets its own size, partition, account and QOS, and workers never start before the server.](images/wh-p2.svg)
+
 The documentation's own pattern, generalized: one component is a coordinator, a parameter store, a database or an inference endpoint; the other is a fleet of workers that talk to it. The coordinator might want a big-memory node; the workers want GPUs. Or the coordinator wants one H100 node and the workers are happy on older GPUs.
 
 Slurm gives each its own size, partition, account and QOS, and guarantees they start together, so workers never come up before the thing they connect to.
@@ -80,7 +95,9 @@ Slurm gives each its own size, partition, account and QOS, and guarantees they s
 
 ## Pattern 3: "either kind, never both"
 
-Sometimes the honest need isn't mixing at all. It's flexibility: "I can run on H100s or A100s; give me whichever is free first." That's **matching OR** from [part 1](/fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus.md#way-2-constraints-and-the-trap-in-the-bar):
+![Terminal script. Constraint h100 or a100 in square brackets gives four nodes of the same kind. The job should adapt, for example enabling FP8 only if it landed on H100s.](images/wh-p3.svg)
+
+This is what Dana wanted all along. Sometimes the honest need isn't mixing at all. It's flexibility: "I can run on H100s or A100s; give me whichever is free first." That's **matching OR** from [part 1](/fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus.md#way-2-constraints-and-the-trap-in-the-bar):
 
 ```bash
 #SBATCH --nodes=4
@@ -95,6 +112,8 @@ Make sure the job adapts to whichever kind it gets: for example, enable FP8 only
 ---
 
 ## Pattern 4: uneven layouts in one allocation
+
+![Terminal strip. A heterogeneous step splits a 10-GPU, 2-node allocation into one node with 4 tasks on 4 GPUs and another with 1 task on 6 GPUs. No co-scheduling, so no queue tax.](images/wh-p4.svg)
 
 When the allocation is uniform but the work inside it isn't, a **heterogeneous step** (Slurm 20.11 and later) lets one `srun` give different nodes different layouts. The docs' example splits a 10-GPU, 2-node allocation into one node with 4 tasks on 4 GPUs and another with 1 task on 6 GPUs. No co-scheduling of separate jobs, so none of the queue tax from part 2.
 
@@ -115,6 +134,8 @@ Answers: (1) please don't: same role in lockstep, the rowing boat; (2) heterogen
 
 ## For admins: setting up a multi-generation cluster
 
+![Terminal config. Nodes gpu-a001 to 016 have Gres gpu a100 8 and Features a100, ampere. Nodes gpu-h001 to 032 have Gres gpu h100 8 and Features h100, hopper. The same short names are used for the type and the feature.](images/wh-admin.svg)
+
 The configuration below uses standard `slurm.conf` and `gres.conf` parameters described in Slurm's GRES documentation and man pages. Adapt names to your site and try it on a test partition first.
 
 ### Label GPUs and nodes the same way
@@ -132,14 +153,19 @@ With `AutoDetect=nvml` in `gres.conf`, Slurm reads the GPUs from the driver, and
 
 ### Decide how partitions map to generations
 
-| Layout | Upside | Downside |
-|--------|--------|----------|
-| One partition per generation | Simple; plain OR can't mix across partitions by accident | Users must pick; idle capacity in one isn't visible from the other |
-| One shared GPU partition, features to choose | Flexible; matching OR lets jobs take whichever is free | A bare `\|` can mix generations in multi-node jobs |
+- **One partition per generation**: upside: simple; plain OR can't mix across partitions by accident. Downside: users must pick; idle capacity in one isn't visible from the other.
+- **One shared GPU partition, features to choose**: upside: flexible; matching OR lets jobs take whichever is free. Downside: a bare `|` can mix generations in multi-node jobs.
 
 If you choose the shared partition, guard it.
 
 ### Guard against the accidental mix
+
+<details class="callout note hint">
+<summary>Quick hint: What is a job submit plugin?</summary>
+
+A small script that Slurm runs on every job at submission; it can inspect the request, change it or reject it. [A worked one is on the job_submit.lua page.](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md)
+
+</details>
 
 Slurm's docs note the job submit plugin runs **independently for each component** of a heterogeneous job, and it sees every regular job too. That's the place to enforce site policy, for example: flag or reject multi-node GPU jobs whose constraint uses a bare `|` without brackets, with a message pointing users to matching OR.
 
@@ -165,14 +191,21 @@ Most mixing problems are vocabulary problems. Put this in your user docs:
 
 ## The decision table
 
-| Your situation | Use | Why |
-|----------------|-----|-----|
-| One training run, same role on every GPU | **One GPU type** | Synchronous jobs run at the slowest GPU's pace |
-| Flexible about the type, but not mixing | **Matching OR** `[h100\|a100]` | Faster start, matched hardware |
-| Different programs that start together and talk loosely | **Heterogeneous job** | Each part sized for its role |
-| Uniform allocation, uneven work inside | **Heterogeneous step** | No co-scheduling cost |
-| Need job arrays, gang scheduling or migration between federated clusters | **Not a heterogeneous job** | Unsupported for heterogeneous jobs |
-| Fixed node split, same per-node request | **Constraint counts** `[h100*2&a100*2]` | Lightweight, but you're mixing: be sure the workload tolerates it |
+![Terminal decision list. One synchronous training run: one GPU type. Flexible but not mixing: matching constraint in brackets. Different programs: a heterogeneous job. Uniform allocation with uneven work: a heterogeneous step. Arrays and gang scheduling are not for heterogeneous jobs.](images/wh-decide.svg)
+
+- One training run, same role on every GPU: use **One GPU type**. Why: synchronous jobs run at the slowest GPU's pace.
+- Flexible about the type, but not mixing: use **Matching OR** `[h100|a100]`. Why: faster start, matched hardware.
+- Different programs that start together and talk loosely: use **Heterogeneous job**. Why: each part sized for its role.
+- Uniform allocation, uneven work inside: use **Heterogeneous step**. Why: no co-scheduling cost.
+- Need job arrays, gang scheduling or migration between federated clusters: use **Not a heterogeneous job**. Why: unsupported for heterogeneous jobs.
+- Fixed node split, same per-node request: use **Constraint counts** `[h100*2&a100*2]`. Why: lightweight, but you're mixing: be sure the workload tolerates it.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: mix across roles, never within a role</summary>
+
+Different programs on different hardware is a heterogeneous job. The same program in lockstep on different speeds is the rowing boat: give it one kind of GPU.
+
+</details>
 
 ---
 

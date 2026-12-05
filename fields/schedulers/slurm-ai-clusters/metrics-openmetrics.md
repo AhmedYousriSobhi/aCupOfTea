@@ -21,7 +21,13 @@ relations:
 
 ## Idle CPUs, pending jobs
 
-The cluster dashboard shows a third of the CPUs idle. The queue has jobs pending with reason `Resources`. Users send screenshots of both side by side: "the cluster is half empty and my 1-CPU job can't start". The admin checks `sinfo`: every node is `mix`, nothing is down or drained. The scheduler isn't broken. Something else is full.
+![Terminal panel. The dashboard shows a third of the CPUs idle while jobs are pending with reason Resources. sinfo says every node is mixed. The cluster looks half empty, yet jobs wait.](images/mt1-dash.svg ':class=story-sketch')
+
+The cluster dashboard shows a third of the CPUs idle. The queue has jobs pending with reason `Resources`. 
+
+![Terminal panel. A user writes that the cluster is half empty and their one-CPU job cannot start. Users send two screenshots side by side.](images/mt1-users.svg ':class=story-sketch')
+
+Users send screenshots of both side by side: "the cluster is half empty and my 1-CPU job can't start". Dana, the admin, checks `sinfo`: every node is `mix`, nothing is down or drained. The scheduler isn't broken. Something else is full.
 
 > [!NOTE]
 > Lab: Slurm **26.05.6** built from source on `s26a`–`s26c` (2 CPUs and `RealMemory=1000` each). VictoriaMetrics **v1.156.0** single-node, and `vmalert-tool` from the same release, as set up in the [VictoriaMetrics series](/fields/devops/victoriametrics/README.md). 23.11 doesn't have these endpoints; for older Slurm you need an external exporter.
@@ -29,6 +35,15 @@ The cluster dashboard shows a third of the CPUs idle. The queue has jobs pending
 ---
 
 ## Turning it on
+
+![Terminal strip. One line, MetricsType metrics/openmetrics, makes slurmctld serve metrics on its own port: jobs, nodes, partitions, jobs-users-accts and scheduler. No exporter process.](images/mt-on.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is OpenMetrics?</summary>
+
+A plain-text format for publishing counters and gauges over HTTP, so a monitoring system can fetch them on a timer. Fetching them is called scraping.
+
+</details>
 
 One line in `slurm.conf`, then restart `slurmctld`:
 
@@ -62,6 +77,15 @@ slurm_bf_cycle_cnt 0
 
 ## Scraping it
 
+![Terminal strip. One scrape job per endpoint, all pointing at the controller: jobs, nodes and scheduler. Skip jobs-users-accts, whose per-user series are unbounded.](images/mt-scrape.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is VictoriaMetrics?</summary>
+
+A database for numbers over time. It scrapes the metrics, stores them, and serves them to graphs and alerts.
+
+</details>
+
 `metrics_path` is one per scrape job, so one job per endpoint, all pointing at the controller:
 
 ```yaml
@@ -93,6 +117,8 @@ count({__name__=~"slurm_.*"}) 146
 ---
 
 ## The two numbers that explained it
+
+![Terminal strip. Each node has one idle CPU but its memory is fully allocated, 1000 of 1000, because by default a one-CPU job gets all of the node's memory. Setting DefMemPerCPU to 400 lets all three jobs run.](images/mt-two.svg)
 
 We reproduced the dashboard: a 2-node job (1 CPU per node) and a 1-CPU job, then one more 1-CPU job. The last one pended with `Resources` while `slurm_node_cpus_idle` said each node had a free CPU. The node metrics, side by side:
 
@@ -136,6 +162,15 @@ All three running, `s26c` left completely free for a bigger job. Pick the value 
 
 ## _bytes that are MiB
 
+![Terminal strip. In 26.05 the node memory metrics are named bytes but hold MiB. In 26.11 they are really bytes, a factor of 1,048,576. Write rules as ratios of two metrics, which have no unit and are right on both.](images/mt-mib.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a MiB?</summary>
+
+A mebibyte: 1,048,576 bytes. Slurm's `RealMemory` is counted in MiB, which is why a node set to 1000 reports 1000 here.
+
+</details>
+
 Look at that sample again: `slurm_node_memory_bytes 1000`, on a node configured with `RealMemory=1000`, which is in MiB. In 26.05 the node memory metrics carry a `_bytes` name and a MiB value. `slurm_node_memory_free_bytes` read `4911`, the container host's free memory in MiB.
 
 The 26.11 release notes fix it: "Report node memory metrics in bytes in the openmetrics endpoint. They were in MiB." So on the upgrade from 26.05 to 26.11, every node memory series jumps by a factor of 1,048,576. A dashboard that shows them as "GB" by dividing by 1024 is wrong before the upgrade and wrong in a different way after. An alert like `slurm_node_memory_free_bytes < 1024` (meant as "less than 1 GiB free") fires on every node before 26.11 and never after.
@@ -145,6 +180,8 @@ Rule of thumb: **write rules as ratios of two memory metrics.** A ratio has no u
 ---
 
 ## An alert, and the bug its test caught
+
+![Terminal strip. The alert SlurmStrandedCPUs fires on idle CPUs on a node whose memory is fully allocated. The and operator returns the left side, so the value was memory until the unit test caught it and the sides were swapped.](images/mt-alert.svg)
 
 The pattern from the story, as a rule: idle CPUs on a node whose memory is fully allocated.
 
@@ -219,6 +256,8 @@ On the live data, the expression returned all three nodes at the minute of the t
 
 ## Who can read it
 
+![Terminal list. With nothing set the metrics are open to anyone who can reach port 6817. PrivateData limits them to SlurmUser and root. MetricsAuthUsers limits them to listed users with a JWT. The metrics reveal job patterns and user activity.](images/mt-who.svg)
+
 In our lab, `curl` with no credentials got HTTP 200 from every endpoint. That's the default. From the Slurm metrics guide: "By default, metrics endpoints do not require authentication. They are either accessible to everyone or to no one (with the exceptions of SlurmUser and root), depending on whether PrivateData is set."
 
 | Setting | Effect |
@@ -240,6 +279,13 @@ The cluster wasn't half empty. It was full of memory nobody was using.
 **Takeaway:** Slurm 25.11+ serves its own OpenMetrics from `slurmctld`, open by default; scrape one job per endpoint, look at idle CPUs and allocated memory together, write memory rules as ratios because the units change in 26.11, and unit-test the rules.
 
 **Next:** [Part 6, Lab Build Cheatsheet](/fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md), has every command used to build the lab behind this series.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: write memory rules as ratios</summary>
+
+Divide one memory metric by another and the unit cancels, so the rule keeps working when a Slurm upgrade changes MiB to bytes.
+
+</details>
 
 ---
 

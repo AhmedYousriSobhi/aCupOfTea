@@ -21,7 +21,11 @@ relations:
 
 ## Sixteen GPUs, eight busy
 
-A researcher moves a training script from one 8-GPU node to two. The job asks for `-N 2 --gpus-per-node=8`, Slurm allocates both nodes, the job runs, and it's exactly as fast as before. Monitoring shows the second node's GPUs at 0% for the whole run. Nobody gets an error. The job finishes, and they paid for two nodes and used one.
+![Terminal panel. Dana asks for two nodes with 8 GPUs each. The first node's GPUs are busy and the second node's GPUs sit at 0 percent for the whole run. Two nodes paid for, one used.](images/ld1-monitor.svg ':class=story-sketch')
+
+Dana, a researcher, moves a training script from one 8-GPU node to two. The job asks for `-N 2 --gpus-per-node=8`, Slurm allocates both nodes, the job runs, and it's exactly as fast as before. Monitoring shows the second node's GPUs at 0% for the whole run. Nobody gets an error. The job finishes, and they paid for two nodes and used one.
+
+![Terminal panel. The batch script asks for two nodes with 8 GPUs each and then runs python train.py. There is no error, just no second node. The job finishes fine.](images/ld1-script.svg ':class=story-sketch')
 
 The batch script was:
 
@@ -36,6 +40,8 @@ python train.py
 ---
 
 ## The batch script runs on one node
+
+![Terminal strip. A two-node job runs hostname once, on cn001, and srun hostname once per task, on cn001 and cn002. The batch script runs only on the first node.](images/ld-first.svg)
 
 A Slurm allocation is a set of nodes. The batch script itself is a single shell process, and it runs on the **first** node of the allocation. To run anything on the other nodes, you start a **job step** with `srun`. Two nodes, one test:
 
@@ -57,14 +63,21 @@ So every multi-node training job needs `srun` somewhere. The only question is wh
 
 ## What PyTorch needs from Slurm
 
+![Terminal list of the rank contract. RANK comes from SLURM_PROCID, WORLD_SIZE from SLURM_NTASKS, LOCAL_RANK from SLURM_LOCALID and picks the GPU. MASTER_ADDR you choose, usually the first node. Slurm sets three of the four.](images/ld-env.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What are rank and world size?</summary>
+
+Each training process gets a number called its **rank**, from 0 up. The **world size** is how many processes there are in all. Local rank is the number on one node, and it picks the GPU.
+
+</details>
+
 `torch.distributed.init_process_group()` with the default `env://` method reads four environment variables. Slurm sets its own versions of them for each task:
 
-| PyTorch reads | Means | Slurm sets |
-| --- | --- | --- |
-| `RANK` | This process's global number, 0..N-1 | `SLURM_PROCID` |
-| `WORLD_SIZE` | Total number of processes | `SLURM_NTASKS` |
-| `LOCAL_RANK` | Number on this node, picks the GPU | `SLURM_LOCALID` |
-| `MASTER_ADDR`, `MASTER_PORT` | Where rank 0 listens | Nothing. You choose: usually the first node, `scontrol show hostnames "$SLURM_JOB_NODELIST" \| head -n 1` |
+- `RANK`: this process's global number, 0..N-1. Slurm sets: `SLURM_PROCID`.
+- `WORLD_SIZE`: total number of processes. Slurm sets: `SLURM_NTASKS`.
+- `LOCAL_RANK`: number on this node, picks the GPU. Slurm sets: `SLURM_LOCALID`.
+- `MASTER_ADDR`, `MASTER_PORT`: where rank 0 listens. Slurm sets: Nothing. You choose: usually the first node, `scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1`.
 
 The test program: every rank adds its rank + 1, so with 4 ranks every rank must print `sum=10`.
 
@@ -82,6 +95,8 @@ dist.destroy_process_group()
 ---
 
 ## Way 1: srun starts every rank
+
+![Terminal strip. Way 1: one Slurm task per rank. srun runs a wrapper that sets RANK from SLURM_PROCID. All four ranks print sum 10. scancel and sacct see every rank.](images/ld-way1.svg)
 
 One Slurm task per process. Slurm starts them all; a one-line wrapper renames Slurm's variables to PyTorch's:
 
@@ -115,6 +130,15 @@ The output also had a few lines like this, which are harmless in a container wit
 
 ## Way 2: srun starts torchrun, torchrun starts the ranks
 
+![Terminal strip. Way 2: one Slurm task per node. srun runs torchrun with two nodes and two processes per node, and all four ranks print sum 10. Use ntasks-per-node equal to 1, not 2. torchrun starts the ranks and sets RANK.](images/ld-way2.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is torchrun?</summary>
+
+PyTorch's launcher. It starts the worker processes on a node and sets `RANK`, `LOCAL_RANK` and `WORLD_SIZE` for each of them.
+
+</details>
+
 One Slurm task **per node**. Each runs `torchrun`, which starts the per-node processes itself and sets `RANK`, `LOCAL_RANK` and `WORLD_SIZE` for them:
 
 ```bash
@@ -138,16 +162,16 @@ Same answer, 6 seconds of wall time. `torchrun` also printed a warning that it s
 
 **Good for:** scripts already written for `torchrun`, and `torchrun`'s elastic features (restarting workers on failure, `--max-restarts`).
 
-| | Way 1: `srun` per rank | Way 2: `srun` + `torchrun` |
-| --- | --- | --- |
-| Slurm tasks | One per process | One per node |
-| Who sets `RANK` | Your wrapper, from `SLURM_PROCID` | `torchrun` |
-| `--ntasks-per-node` | = processes per node | **1** |
-| Rendezvous | `MASTER_ADDR:MASTER_PORT` | `--rdzv-endpoint` (c10d) |
+- **Slurm tasks**: way 1: one per process. Way 2: one per node.
+- **Who sets `RANK`**: way 1: your wrapper, from `SLURM_PROCID`. Way 2: `torchrun`.
+- **`--ntasks-per-node`**: way 1: = processes per node. Way 2: **1**.
+- **Rendezvous**: way 1: `MASTER_ADDR:MASTER_PORT`. Way 2: `--rdzv-endpoint` (c10d).
 
 ---
 
 ## Three ways it breaks
+
+![Terminal list of three ways it breaks. No srun at all runs once with no error. srun python without RANK gives a ValueError and the job fails. torchrun twice per node starts four agents and the job fails. Count the processes: nodes times tasks times processes equals the world size.](images/ld-break.svg)
 
 | Mistake | What we saw |
 | --- | --- |
@@ -163,6 +187,15 @@ Rule of thumb: **count the processes.** `nodes × ntasks-per-node × nproc-per-n
 
 ## On real GPUs
 
+![Terminal list of changes for real GPUs: the nccl backend instead of gloo, GPUs per node, NCCL_DEBUG equal to INFO to see which interface it chose, and NCCL_SOCKET_IFNAME to force one. From the docs, not tested without GPUs.](images/ld-gpu.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What are Gloo and NCCL?</summary>
+
+The libraries the training processes use to talk to each other. Gloo works on CPUs, which is what the lab used. NCCL is NVIDIA's, for GPUs.
+
+</details>
+
 The same two scripts, with these changes. These are from the PyTorch and Slurm docs, not tested in this lab:
 
 - Backend `nccl` instead of `gloo`, and `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))` before creating the process group.
@@ -173,6 +206,8 @@ The same two scripts, with these changes. These are from the PyTorch and Slurm d
 ---
 
 ## Back to the eight idle GPUs
+
+![Terminal script. The fixed job: two nodes, one task per node, 8 GPUs per node, and srun torchrun with 2 nodes and 8 processes per node. The log says world size 16 and both nodes are busy. The fix was one srun.](images/ld-back.svg)
 
 The researcher's script becomes Way 2, because `train.py` was already written for `torchrun`:
 
@@ -188,6 +223,13 @@ The first log line now says `world_size=16`, both nodes' GPUs show load, and the
 **Takeaway:** the batch script runs on the first node only; start ranks with `srun`, either one task per rank with `RANK=$SLURM_PROCID`, or one task per node running `torchrun`, and make sure nodes × tasks × processes equals the world size.
 
 **Next:** [Part 3, Containers with Pyxis and Enroot](/fields/schedulers/slurm-ai-clusters/containers-with-pyxis.md), runs the same ranks inside a container.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: count the processes</summary>
+
+Nodes times tasks per node times processes per task must equal the world size you meant. If you cannot say all three numbers, the job is not ready to launch.
+
+</details>
 
 ---
 
