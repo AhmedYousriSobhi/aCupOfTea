@@ -4266,7 +4266,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-preemption/slurm-job-submit-lua.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4634,7 +4634,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
-    "reading_time_min": 13,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [],
       "related": [
