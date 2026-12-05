@@ -29,9 +29,13 @@ relations:
 
 ## The Thursday before the deadline
 
+![Terminal panel. Priya has a paper due Monday and submits a job for 8 GPUs. It is PD with reason Resources: every GPU is busy.](images/pe2-thursday.svg ':class=story-sketch')
+
 It is Thursday evening. The bio lab has a paper due Monday, and Priya needs eight GPUs for a final run. All the GPUs are busy. Most of them are held by a hyperparameter sweep that a student in another time zone started three days ago, and that, honestly, could stop and restart tomorrow without anyone noticing.
 
-The admin has three options. Message the student and wait for a reply that arrives Saturday. Cancel the sweep and lose the student's trust forever. Or have set things up beforehand, so the scheduler can ask the sweep to step aside, politely, and put it back in line afterwards.
+![Terminal panel. A hyperparameter sweep has been running for three days under the low QOS. Dana's comment: the sweep should step aside politely and rejoin the line, which has to be set up beforehand.](images/pe2-sweep.svg ':class=story-sketch')
+
+Dana, the admin, has three options. Message the student and wait for a reply that arrives Saturday. Cancel the sweep and lose the student's trust forever. Or have set things up beforehand, so the scheduler can ask the sweep to step aside, politely, and put it back in line afterwards.
 
 The third option takes four small steps. None of them is hard, but each has one sentence of fine print, and the fine print is the whole page.
 
@@ -39,19 +43,28 @@ The third option takes four small steps. None of them is hard, but each has one 
 
 ## Three dials, one cluster
 
+![Terminal map of three dials that must agree. slurm.conf says use QOS rules and requeue victims. The accounting database says low exists and high_bio may evict low. The associations say users of account bio may submit to high_bio.](images/pe2-dials.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is a QOS?</summary>
+
+A **QOS** (quality of service) is a named bundle of limits and priority that a job can run under. Here the QOS names are the tiers: `low` jobs may be evicted, `high_bio` jobs may evict them.
+
+</details>
+
 Preemption by QOS is not one setting. It is three settings living in three places, and they have to agree:
 
-| Dial | Lives in | Says |
-|---|---|---|
-| Preemption on, and how | `slurm.conf` | "Use QOS rules; victims are requeued" |
-| The tiers themselves | The accounting database (`sacctmgr`) | "`low` exists; `high_bio` may evict `low`" |
-| Who may use which tier | Associations (`sacctmgr`) | "Users in account `bio` may submit to `high_bio`" |
+- **Preemption on, and how** lives in `slurm.conf`. It says "Use QOS rules; victims are requeued"
+- **The tiers themselves** lives in The accounting database (`sacctmgr`). It says "`low` exists; `high_bio` may evict `low`"
+- **Who may use which tier** lives in Associations (`sacctmgr`). It says "Users in account `bio` may submit to `high_bio`"
 
 A fourth, optional piece decides which tier a job *lands in* when the user doesn't say. That is either a default QOS on the association or the [Lua submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md). Neither is preemption itself: they only put a label on the job.
 
 ---
 
 ## Step 1: switch preemption on
+
+![Terminal strip. Step 1 sets PreemptType preempt/qos, PreemptMode REQUEUE and AccountingStorageEnforce with associations and qos. A change of PreemptType needs a restart of slurmctld; reconfigure is not enough.](images/pe2-step1.svg)
 
 Preemption is **off by default** (`PreemptMode=OFF`). In `slurm.conf`:
 
@@ -84,6 +97,8 @@ KillWait                = 30 sec
 
 ## Step 2: define the two tiers
 
+![Terminal strip. sacctmgr show qos: the low tier has PreemptMode requeue and a GraceTime of two minutes. high_physics and high_bio each list Preempt equal to low. Preempt goes on the preemptor; PreemptMode, GraceTime and PreemptExemptTime go on the victim.](images/pe2-step2.svg)
+
 One victim tier, and one high tier per account that is allowed to evict:
 
 ```bash
@@ -113,18 +128,25 @@ sacctmgr show qos format=Name%14,Priority,Preempt%14,PreemptMode,GraceTime,Preem
 
 The settings sit on opposite sides, and mixing them up is the commonest mistake:
 
-| Setting | Goes on | Meaning |
-|---|---|---|
-| `Preempt=low` | the **preemptor** (`high_bio`) | "I may evict these QOSs" |
-| `PreemptMode`, `GraceTime`, `PreemptExemptTime` | the **victim** (`low`) | "this is what happens to me, and when" |
+- `Preempt=low`: goes on the **preemptor** (`high_bio`). "I may evict these QOSs"
+- `PreemptMode`, `GraceTime`, `PreemptExemptTime`: goes on the **victim** (`low`). "this is what happens to me, and when"
 
 `Priority` helps order the queue, but under `preempt/qos` it is the `Preempt=` list that decides who may evict whom. A high-`Priority` QOS with no `Preempt=` evicts nobody.
 
 `PreemptExemptTime` is a minimum runtime before a job may be evicted. It is a good idea in production (nobody wants a job evicted a minute after it starts) and a trap in a drill, where it makes nothing happen for half an hour. Set it to `00:00:00` while testing.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: Preempt= on the preemptor, GraceTime on the victim</summary>
+
+Mixing up the two sides is the commonest mistake. `Preempt=low` goes on `high_bio`; `PreemptMode`, `GraceTime` and `PreemptExemptTime` go on `low`.
+
+</details>
+
 ---
 
 ## Step 3: let people use the tiers
+
+![Terminal strip. Step 3 adds the tiers low and high_bio to the account with plus-equals. A job with no QOS gets the association's DefaultQOS, low. A job typing high can be rewritten to high_bio by the Lua submit script.](images/pe2-step3.svg)
 
 A QOS nobody may submit to is a very tidy decoration. Add both tiers to each account, with `+=` so existing QOSs are kept:
 
@@ -137,16 +159,16 @@ sacctmgr show assoc format=Account%12,User%12,DefaultQOS,QOS%30
 
 Now the question from the beginning: which tier does a job get when the user types nothing? Two answers, and both work:
 
-| Way | How | Good for |
-|---|---|---|
-| Default QOS on the association | `sacctmgr modify user alice set DefaultQOS=low` | Plain defaults, nothing to maintain |
-| Submit script | [`job_submit.lua`](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) | Rewriting what the user typed, e.g. `--qos=high` into `high_<account>` |
+- **Default QOS on the association**: `sacctmgr modify user alice set DefaultQOS=low`. Good for: plain defaults, nothing to maintain
+- **Submit script**: [`job_submit.lua`](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md). Good for: rewriting what the user typed, e.g. `--qos=high` into `high_<account>`
 
 In the test cluster, a job submitted with no `--qos` by a user whose `DefaultQOS` was `low` came out as `low`, with the submit script doing nothing. If "everyone types `--qos=high_bio` themselves" is acceptable, you can stop here and skip Lua entirely.
 
 ---
 
 ## Partition priority instead?
+
+![Terminal map. preempt/qos fits when policy follows groups, projects or users and you want several tiers in one partition. preempt/partition_prio fits when the cluster is already split into queues such as high and low over the same nodes. PreemptType takes one value.](images/pe2-partprio.svg)
 
 The same idea works with `PreemptType=preempt/partition_prio`: a job in a partition with a higher `PriorityTier` may evict jobs in a lower-tier partition that share its nodes. Choose by how your cluster is already organized:
 
@@ -161,7 +183,9 @@ You cannot mix them. Pick one, and remember that changing it is a controller res
 
 ## Step 4: prove it with a drill
 
-Do this on a quiet node, as a normal user in a real account. Give `low` drill-sized settings first, `PreemptExemptTime=00:00:00` and a short `GraceTime`, and put the real values back afterwards:
+![Terminal strip. The drill result. sacct with the D option lists job 55 in the low QOS twice, first PREEMPTED, then RUNNING again, with job 56 in high_physics COMPLETED between them. scontrol shows Requeue=1 Restarts=1, the proof of a requeue rather than a cancel.](images/pe2-drill.svg)
+
+Before Dana trusts any of it, she tests it. Do this on a quiet node, as a normal user in a real account. Give `low` drill-sized settings first, `PreemptExemptTime=00:00:00` and a short `GraceTime`, and put the real values back afterwards:
 
 ```bash
 sacctmgr -i modify qos low set GraceTime=30 PreemptExemptTime=00:00:00
@@ -201,13 +225,13 @@ After the high job finishes, the victim starts again on its own. A script that d
 
 ## Five ways this goes quietly wrong
 
-| Symptom | Cause | What to check |
-|---|---|---|
-| The victim is **gone**, not requeued. `sacct` shows `PREEMPTED` and no second run | It was not requeueable: `JobRequeue=0` and no `--requeue` | `scontrol show job <id>` shows `Requeue=0`. Set `JobRequeue=1`, or make the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md#recipe-3-make-the-victims-requeueable) set it |
-| Nothing is ever evicted | `Preempt=` is missing on the high QOS, or on the wrong side | `sacctmgr show qos format=Name,Preempt` |
-| Nothing is evicted for the first half hour | `PreemptExemptTime` is longer than the job has run | The exempt time on the victim QOS |
-| `Invalid qos specification` on submit | The user's association does not include that QOS | `sacctmgr show assoc user=<name> format=Account,QOS%30` |
-| A high job still waits behind a low one | The low job asked for `--exclusive=user` or `--exclusive=mcs`, which block cross-user preemption | Plain `--exclusive` was fine in the test; see the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print) |
+![Terminal list of five ways QOS preemption goes quietly wrong, symptom then cause: the victim is gone with no second run, because it was not requeueable; nothing is evicted, because Preempt is missing; nothing for half an hour, because of PreemptExemptTime; Invalid qos specification, because the QOS is not in the association; a high job waits behind a low one, because of exclusive by user.](images/pe2-wrong.svg)
+
+- The victim is **gone**, not requeued. `sacct` shows `PREEMPTED` and no second run. Cause: it was not requeueable: `JobRequeue=0` and no `--requeue`. Check: `scontrol show job <id>` shows `Requeue=0`. Set `JobRequeue=1`, or make the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md#recipe-3-make-the-victims-requeueable) set it
+- Nothing is ever evicted. Cause: `Preempt=` is missing on the high QOS, or on the wrong side. Check: `sacctmgr show qos format=Name,Preempt`
+- Nothing is evicted for the first half hour. Cause: `PreemptExemptTime` is longer than the job has run. Check: the exempt time on the victim QOS
+- `Invalid qos specification` on submit. Cause: the user's association does not include that QOS. Check: `sacctmgr show assoc user=<name> format=Account,QOS%30`
+- A high job still waits behind a low one. Cause: the low job asked for `--exclusive=user` or `--exclusive=mcs`, which block cross-user preemption. Check: plain `--exclusive` was fine in the test; see the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print)
 
 Two more are worth a sentence each. Jobs that were already running or pending before you switched this on keep their old QOS and are not preemptible until they finish, and that is a feature. And `PreemptMode=SUSPEND` keeps a suspended job's GPUs allocated, so for GPU clusters requeue is the mode that actually frees anything.
 
@@ -233,6 +257,8 @@ The drill output on this page came from Slurm 23.11.4. Since then: 24.05 treats 
 ---
 
 ## Back to the Thursday
+
+![Terminal strip. Priya submits with qos high, which becomes high_bio. The sweep is told and requeued. The student finds one extra log line and a job still running. Nobody sent a message and nobody cancelled anything.](images/pe2-back.svg)
 
 Replay the evening with this page applied. Priya submits with `--qos=high`, which becomes `high_bio` on the way in. The scheduler looks at the nodes, finds the sweep running under `low`, sends it a polite signal and, once the grace time is up, puts it back in the queue. The sweep's own script, which saves a checkpoint every hour, picks up where it left off the moment a node is free.
 
