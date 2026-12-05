@@ -63,6 +63,12 @@ HPC and AI platform engineers running Slurm on clusters that grew over time: a r
 | [why-mixed-training-disappoints](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md) | Slowest-rank math, feature gaps, and the scheduling costs of co-scheduling |
 | [where-hetjobs-shine](/fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine.md) | Good use cases, admin setup, decision table, interview answer |
 
+## Interactive labs
+
+| Lab | What you can do |
+|------|-------------|
+| [How fast does the boat go?](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous run is worth, with and without rebalancing |
+
 ## Related reading in this repo
 
 - [LLM Inference Performance](/fields/generative-ai/llm-inference-performance/README.md): where the A100-vs-H100 speed ratios in part 2 come from.

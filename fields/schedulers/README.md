@@ -20,6 +20,12 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 | [slurm-pending-jobs](/fields/schedulers/slurm-pending-jobs/README.md) | Series: why is my job still pending - reason codes, multifactor priority, and QOS limits that wait forever |
 | [slurm-ai-clusters](/fields/schedulers/slurm-ai-clusters/README.md) | Series: Slurm for AI clusters - topology, distributed training, containers, GPU health checks, metrics, and a lab cheatsheet |
 
+## Interactive labs
+
+| Lab | What you can do |
+|---|---|
+| [How fast does the boat go? lab](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous training run is worth, with and without rebalancing |
+
 ## The route
 
 | Start here if... | Read |

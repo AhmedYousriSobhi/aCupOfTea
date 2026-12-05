@@ -18,7 +18,9 @@ tags: [slurm, gpu, hpc]
 
 ## The job that started fast and ran slow
 
-A researcher needs 16 GPUs for a training run. The H100 partition has a two-day queue. The A100 nodes are busy too. So she gets clever and writes:
+![Terminal panel. sinfo shows the H100 partition with a two-day queue and the A100 partition all busy. Dana needs 16 GPUs today.](images/fw1-queue.svg ':class=story-sketch')
+
+Dana, a researcher, needs 16 GPUs for a training run. The H100 partition has a two-day queue. The A100 nodes are busy too. So she gets clever and writes:
 
 ```bash
 #SBATCH --nodes=4
@@ -26,7 +28,16 @@ A researcher needs 16 GPUs for a training run. The H100 partition has a two-day 
 #SBATCH --constraint="h100|a100"
 ```
 
+<details class="callout note hint">
+<summary>Quick hint: What is a partition?</summary>
+
+A named group of nodes with its own limits and priority. Here the H100 nodes are one partition and the A100 nodes another.
+
+</details>
+
 "Either kind is fine," she thinks. The job starts in twenty minutes. She goes for lunch feeling smart.
+
+![Terminal panel. squeue shows Dana's job running on two H100 nodes and two A100 nodes. The loss curve is crawling because the allocation is mixed.](images/fw1-squeue.svg ':class=story-sketch')
 
 When she comes back, the loss curve is crawling. `squeue` shows the job is running on two H100 nodes and two A100 nodes. Slurm did exactly what she asked: give me nodes that have H100s *or* A100s. It never promised they'd all be the same.
 
@@ -38,22 +49,31 @@ That's the first lesson of this series: **mixed allocations happen by accident f
 
 ## First, how Slurm knows a GPU's type
 
+![Terminal list of the two labelling systems. A GRES type lives on each GPU and is requested with gres gpu h100 4. A feature lives on each node and is requested with constraint h100. Every way of mixing uses one or both.](images/fw-types.svg)
+
+<details class="callout note hint">
+<summary>Quick hint: What is NVML?</summary>
+
+NVIDIA's management library. Slurm can use it to read each GPU's name and details from the driver, so an admin does not have to type them in.
+
+</details>
+
 Slurm describes GPUs as **GRES** (generic resources). An admin can give each GPU a **type**, either in `gres.conf` or by letting Slurm detect it through NVML. With autodetection, Slurm matches the type you configure against the GPU's reported name, and any substring works: the GRES docs show a GPU detected as `geforce_rtx_2060` that can be typed as `geforce`, `rtx` or `2060`.
 
 Admins can also tag nodes with **features**, free-form labels like `h100` or `a100` that jobs match with `--constraint`.
 
 So there are two separate labeling systems:
 
-| Label | Lives on | Requested with | Answers |
-|-------|----------|----------------|---------|
-| GRES type | Each GPU | `--gres=gpu:h100:4`, `--gpus=h100:8` | "Which GPUs inside the node?" |
-| Feature | Each node | `--constraint=h100` | "Which nodes?" |
+- **GRES type**: lives on each GPU, requested with `--gres=gpu:h100:4`, `--gpus=h100:8`. It answers: "Which GPUs inside the node?"
+- **Feature**: lives on each node, requested with `--constraint=h100`. It answers: "Which nodes?"
 
 Every way of mixing GPUs uses one or both. Here they are, from the most common to the most deliberate.
 
 ---
 
 ## Way 1: typed GRES, one kind per request
+
+![Terminal strip. gres gpu h100 4 asks for 4 H100s on every node of the job, because gres is per node. Typed and untyped requests must agree within one job.](images/fw-way1.svg)
 
 The everyday request names a type and a count:
 
@@ -73,14 +93,14 @@ So a single, uniform per-node request can't say "H100s on these nodes, A100s on 
 
 ## Way 2: constraints, and the trap in the bar
 
+![Terminal list of constraint operators. a and b: every node has both. h100 or a100: anything, so it may mix. The same in square brackets: all nodes the same kind. Counts such as h100 times 2 and a100 times 2: exactly 2 nodes of each. The brackets are the whole difference.](images/fw-way2.svg)
+
 `--constraint` filters nodes by feature. The `sbatch` man page lists several operators, and the difference between two of them is the whole story of the researcher's lost afternoon.
 
-| Operator | Example | Means |
-|----------|---------|-------|
-| AND | `--constraint="intel&gpu"` | Every node has both features |
-| **OR** | `--constraint="h100\|a100"` | Every node has **at least one** of them. Different nodes can have different ones |
-| **Matching OR** | `--constraint="[h100\|a100]"` | **All** nodes have the **same** one, but either is fine |
-| Multiple counts | `--constraint="[h100*2&a100*2]"` | Exactly 2 nodes with `h100` and 2 with `a100` |
+- **AND** (`--constraint="intel&gpu"`): every node has both features.
+- **OR** (`--constraint="h100|a100"`): every node has **at least one** of them. Different nodes can have different ones.
+- **Matching OR** (`--constraint="[h100|a100]"`): **All** nodes have the **same** one, but either is fine.
+- **Multiple counts** (`--constraint="[h100*2&a100*2]"`): exactly 2 nodes with `h100` and 2 with `a100`.
 
 Read the second and third rows twice. They differ by a pair of square brackets.
 
@@ -111,6 +131,8 @@ Now for the feature that was actually built for mixing.
 
 ## Way 3: heterogeneous jobs, the real thing
 
+![Terminal script. A heterogeneous job: one component of two H100 nodes, a hetjob line, and one component of two A100 nodes. squeue shows 123 plus 0 and 123 plus 1, and the parts start together. Each part has its own partition and QOS.](images/fw-way3.svg)
+
 A **heterogeneous job** is a job made of several **components**, each with its own full set of options. Slurm's docs say each component has "virtually all job options available including partition, account and QOS." You separate components with `:` on the command line, or with `#SBATCH hetjob` lines in a script:
 
 ```bash
@@ -133,6 +155,13 @@ Here's what you get, all from the heterogeneous-jobs documentation:
 - **Per-component environment.** Variables get a `_HET_GROUP_<n>` suffix, like `SLURM_JOB_NODELIST_HET_GROUP_1`.
 - **One MPI world, if you want it.** `srun prog0 : prog1` puts both components in a single `MPI_COMM_WORLD` with non-overlapping ranks. Separate `srun` calls give separate worlds.
 
+<details class="callout note hint">
+<summary>Quick hint: What is MPI?</summary>
+
+A standard way to write programs that run as many cooperating processes and send messages to each other. `MPI_COMM_WORLD` is the group of all those processes.
+
+</details>
+
 The docs add two warnings about that last point, in capitals: running one application across components **doesn't work with all MPI implementations or Slurm MPI plugins**, and `mpirun` "would require substantial modification" to support it, with no such work known to SchedMD. Admins can switch cross-component steps off entirely with `SchedulerParameters=disable_hetjob_steps`.
 
 So heterogeneous jobs really do allocate H100s and A100s to one job, cleanly, with each part sized independently. "Can't" is wrong. But notice the shape of the example: the H100s and A100s run **different programs**. Keep that in mind; it's the key to part 3.
@@ -140,6 +169,8 @@ So heterogeneous jobs really do allocate H100s and A100s to one job, cleanly, wi
 ---
 
 ## Way 4: heterogeneous steps, mixing inside one allocation
+
+![Terminal strip. One allocation of two nodes and 10 GPUs: a single srun step gives 4 tasks with 4 GPUs on one node and 1 task with 6 GPUs on the other. Since Slurm 20.11. The parts need different nodes, and it cannot be done inside a heterogeneous job.](images/fw-way4.svg)
 
 Since **Slurm 20.11**, you can also do the reverse: get one ordinary allocation, then launch a single step with different layouts on different nodes, using the same `:` syntax with `srun`. The docs' example takes two exclusive nodes with 10 GPUs and gives one step 4 tasks with 4 GPUs on one node and 1 task with 6 GPUs on the other.
 
@@ -151,18 +182,25 @@ Useful when the allocation is uniform but the work isn't, for example one proces
 
 ## The four ways side by side
 
-| Way | Syntax | Mixes types? | On purpose? | Best for |
-|-----|--------|-------------|-------------|----------|
-| Typed GRES | `--gres=gpu:h100:4` | Only on nodes that contain both | Yes | Asking for one specific kind |
-| Constraint, plain OR | `-C "h100\|a100"` | **Yes, possibly** | Usually **not** | Single-node jobs only |
-| Constraint, matching OR | `-C "[h100\|a100]"` | No | Yes | "Either kind, whichever starts first" |
-| Constraint, counts | `-C "[h100*2&a100*2]"` | Yes, exact node counts | Yes | Simple splits with the same per-node request |
-| Heterogeneous job | `... : ...` / `#SBATCH hetjob` | Yes, fully independent parts | Yes | Different programs on different hardware |
-| Heterogeneous step | `srun ... : ...` in one allocation | Layout only (same allocation) | Yes | Uneven work inside a uniform allocation |
+![Terminal list of which request does what. One specific kind: typed gres. Either kind, all the same: constraint in brackets. An exact split: counts. Different programs: a heterogeneous job. By accident: the bare bar.](images/fw-side.svg)
+
+- **Typed GRES** (`--gres=gpu:h100:4`): mixes types: only on nodes that contain both. On purpose: yes. Best for: asking for one specific kind.
+- **Constraint, plain OR** (`-C "h100|a100"`): mixes types: **Yes, possibly**. On purpose: usually **not**. Best for: single-node jobs only.
+- **Constraint, matching OR** (`-C "[h100|a100]"`): mixes types: no. On purpose: yes. Best for: "Either kind, whichever starts first".
+- **Constraint, counts** (`-C "[h100*2&a100*2]"`): mixes types: yes, exact node counts. On purpose: yes. Best for: simple splits with the same per-node request.
+- **Heterogeneous job** (`... : ...` / `#SBATCH hetjob`): mixes types: yes, fully independent parts. On purpose: yes. Best for: different programs on different hardware.
+- **Heterogeneous step** (`srun ... : ...` in one allocation): mixes types: layout only (same allocation). On purpose: yes. Best for: uneven work inside a uniform allocation.
 
 **Takeaway:** Slurm can absolutely give one job H100s and A100s, deliberately with heterogeneous jobs or constraint counts, and accidentally with a bare `|`, so learn the brackets and audit for the bar.
 
 So it works. Then why does everyone who tries to *train* across H100s and A100s come back disappointed? That's [part 2](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md).
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: brackets turn an accident into a choice</summary>
+
+`[h100|a100]` means all nodes the same kind; `h100|a100` means anything goes. When you read a constraint, look for the brackets first.
+
+</details>
 
 ---
 
