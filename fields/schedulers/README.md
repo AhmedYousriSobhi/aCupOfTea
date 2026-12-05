@@ -25,6 +25,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 | Lab | What you can do |
 |---|---|
 | [Will this job ever start? lab](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md?id=try-it-will-this-job-ever-start) | Guess the fate of eight pending jobs from what the user did, then ask for more time than the partition allows and try to fix it |
+| [Who ended the job? lab](/fields/schedulers/slurm-sacct-job-forensics.md?id=try-it-who-ended-the-job) | Guess the cause of six real `sacct` records, switch `-X` and `-D` on and off, and decode any `exit:signal` pair |
 
 ## The route
 
