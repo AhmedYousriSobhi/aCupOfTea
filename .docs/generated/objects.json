@@ -4824,7 +4824,7 @@
     "level": "beginner",
     "order": 4,
     "path": "fields/schedulers/slurm-sacct-job-forensics.md",
-    "reading_time_min": 8,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
