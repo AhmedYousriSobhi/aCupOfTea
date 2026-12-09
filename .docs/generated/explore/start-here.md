@@ -8,12 +8,17 @@ Pick a cup: follow a path, grab a quick read, or start with the basics.
 
 Read each path in order; every step builds on the one before.
 
-### Benchmarks · Benchmarks and Performance · 4 steps · 47 min
+### Benchmarks (from 450 Times Slower Than Its Own Chip: Where Parallelism Lives) · Benchmarks and Performance · 4 steps · 47 min
 
 1. [450 Times Slower Than Its Own Chip: Where Parallelism Lives](/programming/parallel-programming/where-parallelism-lives.md) — The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory. *(intermediate · 15 min · long read)*
 2. [The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured](/programming/parallel-programming/three-kinds-of-parallelism.md) — Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself. *(intermediate · 18 min · long read)*
 3. [HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)](/fields/benchmarks/hpl.md) — A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs. *(10 min)*
 4. [STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure](/fields/benchmarks/stream.md) — Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200. *(4 min)*
+
+### Benchmarks (from 481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure) · Deep Learning · 2 steps · 26 min
+
+1. [481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure](/fields/benchmarks/nccl.md) — Why an 8×H200 node that shows 481.88 GB/s on a 900 GB/s NVLink is healthy: what NCCL and all-reduce do, ring vs tree, how all_reduce_perf runs, and how to read time, algbw and busbw. *(16 min · long read)*
+2. [Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms](/fields/benchmarks/nccl-failure-symptoms.md) — NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCL_DEBUG log. *(intermediate · 10 min)*
 
 ### LLM Inference Performance · Benchmarks and Performance · 6 steps · 57 min
 
@@ -346,6 +351,7 @@ Read each path in order; every step builds on the one before.
 - [Who Starts the Ranks? OpenMP and MPI Under Slurm](/fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md) — How Slurm launches MPI ranks and OpenMP threads - srun direct launch, mpirun inside an allocation, PMIx as the address book, and how ntasks and cpus-per-task decide the binding trap from part 5. *(intermediate · 9 min)*
 - [A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md) — SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server. *(intermediate · 10 min)*
 - [Draining a GPU Node With a Three-Day Run on It](/fields/devops/kubernetes/draining-a-gpu-node.md) — Why kubectl drain means the opposite of Slurm's drain, how the SIGTERM-to-SIGKILL clock works, five ways a long training run dies anyway, and a runbook that keeps the checkpoint. *(intermediate · 10 min)*
+- [Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms](/fields/benchmarks/nccl-failure-symptoms.md) — NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCL_DEBUG log. *(intermediate · 10 min)*
 - [HPC Workloads](/business/hpc-industry/workloads.md) — What an HPC workload is, the common types, how Linux relates to them, and how RDMA and data science workloads fit in. *(10 min)*
 - [HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)](/fields/benchmarks/hpl.md) — A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs. *(10 min)*
 - [Is the Prediction Any Good?](/fields/system-administration/gpu-failure-prediction/scoring-and-backtesting.md) — How to judge GPU failure predictions - base rates, precision, recall, lead time, horizons, label quality, leakage and drift - and when a learned model is worth it. *(advanced · 10 min)*
