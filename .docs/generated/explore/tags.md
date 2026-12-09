@@ -4,7 +4,7 @@
 
 Pages grouped by topic tag.
 
-- [Affinity](/.docs/generated/explore/tags/affinity.md) (3)
+- [Affinity](/.docs/generated/explore/tags/affinity.md) (5)
 - [Ansible](/.docs/generated/explore/tags/ansible.md) (7)
 - [Clustering](/.docs/generated/explore/tags/clustering.md) (2)
 - [Containers](/.docs/generated/explore/tags/containers.md) (6)
@@ -17,7 +17,7 @@ Pages grouped by topic tag.
 - [Filtering](/.docs/generated/explore/tags/filtering.md) (6)
 - [Fourier Transform](/.docs/generated/explore/tags/fourier-transform.md) (5)
 - [GPU](/.docs/generated/explore/tags/gpu.md) (42)
-- [Hpc](/.docs/generated/explore/tags/hpc.md) (102)
+- [Hpc](/.docs/generated/explore/tags/hpc.md) (104)
 - [Kubernetes](/.docs/generated/explore/tags/kubernetes.md) (18)
 - [Large Language Models](/.docs/generated/explore/tags/llm.md) (7)
 - [Model Evaluation](/.docs/generated/explore/tags/model-evaluation.md) (2)
@@ -27,7 +27,7 @@ Pages grouped by topic tag.
 - [Neural Networks](/.docs/generated/explore/tags/neural-networks.md) (1)
 - [Noise](/.docs/generated/explore/tags/noise.md) (3)
 - [Nvidia](/.docs/generated/explore/tags/nvidia.md) (32)
-- [OpenMP](/.docs/generated/explore/tags/openmp.md) (8)
+- [OpenMP](/.docs/generated/explore/tags/openmp.md) (9)
 - [Programming](/.docs/generated/explore/tags/programming.md) (8)
 - [Prometheus](/.docs/generated/explore/tags/prometheus.md) (3)
 - [PyTorch](/.docs/generated/explore/tags/pytorch.md) (3)

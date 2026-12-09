@@ -282,7 +282,9 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "parallel-execution-and-affinity"
+      "parallel-execution-and-affinity",
+      "parallelism-in-the-hardware",
+      "three-kinds-of-parallelism"
     ]
   },
   "cuda-101": {
@@ -650,6 +652,14 @@
       "hpc-systems-overview"
     ]
   },
+  "hpl": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "three-kinds-of-parallelism"
+    ],
+    "related": [],
+    "related_by": []
+  },
   "inference-quick-guide": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -947,7 +957,10 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "parallelism-in-the-hardware",
+      "three-kinds-of-parallelism"
+    ]
   },
   "llm-perf-inference-roofline": {
     "prerequisite_of": [
@@ -1283,7 +1296,9 @@
     "related": [
       "parallel-execution-and-affinity"
     ],
-    "related_by": []
+    "related_by": [
+      "three-kinds-of-parallelism"
+    ]
   },
   "openmp-mpi-on-kubernetes": {
     "prerequisite_of": [],
@@ -1313,7 +1328,9 @@
       "openmp-open-mpi-name-mixup"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "three-kinds-of-parallelism"
+    ]
   },
   "openmp-mpi-under-slurm": {
     "prerequisite_of": [
@@ -1367,6 +1384,18 @@
       "openmp-mpi-hybrid-binding-trap",
       "openmp-open-mpi-name-mixup"
     ]
+  },
+  "parallelism-in-the-hardware": {
+    "prerequisite_of": [
+      "three-kinds-of-parallelism"
+    ],
+    "prerequisites": [],
+    "related": [
+      "cpu-affinity",
+      "llm-perf-compute-vs-memory-bound",
+      "three-kinds-of-parallelism"
+    ],
+    "related_by": []
   },
   "pictures-and-the-middle": {
     "prerequisite_of": [
@@ -2241,6 +2270,14 @@
       "two-things-moving-together"
     ]
   },
+  "stream": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "three-kinds-of-parallelism"
+    ],
+    "related": [],
+    "related_by": []
+  },
   "the-bell-curve": {
     "prerequisite_of": [
       "averages-and-intervals"
@@ -2296,6 +2333,24 @@
     "prerequisites": [],
     "related": [],
     "related_by": []
+  },
+  "three-kinds-of-parallelism": {
+    "prerequisite_of": [
+      "hpl",
+      "stream"
+    ],
+    "prerequisites": [
+      "parallelism-in-the-hardware"
+    ],
+    "related": [
+      "cpu-affinity",
+      "llm-perf-compute-vs-memory-bound",
+      "openmp-mpi-hybrid-binding-trap",
+      "openmp-mpi-threads-and-ranks"
+    ],
+    "related_by": [
+      "parallelism-in-the-hardware"
+    ]
   },
   "time-series-analysis": {
     "prerequisite_of": [],

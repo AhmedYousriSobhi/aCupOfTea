@@ -9,7 +9,9 @@
       "llm-perf-optimizations",
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
-      "llm-perf-structured-sparsity"
+      "llm-perf-structured-sparsity",
+      "parallelism-in-the-hardware",
+      "three-kinds-of-parallelism"
     ]
   },
   "business": {
@@ -415,6 +417,7 @@
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
       "parallel-execution-and-affinity",
+      "parallelism-in-the-hardware",
       "polite-api-server-monitoring",
       "pytorch-ddp",
       "rbac-and-the-limited-viewer",
@@ -461,6 +464,7 @@
       "slurm-topology-placement",
       "slurm-upgrade-order",
       "slurm-version-changes",
+      "three-kinds-of-parallelism",
       "vm-metricsql-vmalert",
       "vm-retention-backups",
       "vm-single-node",
