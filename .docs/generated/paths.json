@@ -949,7 +949,7 @@
   "programming/parallel-programming/where-parallelism-lives": {
     "next": {
       "path": "programming/parallel-programming/three-kinds-of-parallelism",
-      "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
     },
     "pos": 1,
     "total": 4

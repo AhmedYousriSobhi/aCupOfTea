@@ -26,7 +26,7 @@
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "related": [],
@@ -69,7 +69,7 @@
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "related": [],
@@ -1844,7 +1844,7 @@
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "required_by": [
@@ -4678,14 +4678,14 @@
     ],
     "related": [
       {
-        "id": "three-kinds-of-parallelism",
-        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
-      },
-      {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "required_by": [
@@ -4791,7 +4791,7 @@
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "required_by": [
@@ -4965,14 +4965,14 @@
         "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
       },
       {
-        "id": "three-kinds-of-parallelism",
-        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
-      },
-      {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
     "required_by": []
@@ -5038,7 +5038,7 @@
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ]
   },

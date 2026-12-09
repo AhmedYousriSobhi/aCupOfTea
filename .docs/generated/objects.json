@@ -5480,7 +5480,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
-    "reading_time_min": 16,
+    "reading_time_min": 18,
     "relations": {
       "prerequisites": [
         "parallelism-in-the-hardware"
@@ -5499,7 +5499,7 @@
       "hpc",
       "openmp"
     ],
-    "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured",
+    "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured",
     "type": "concept",
     "types": [
       "concept",
