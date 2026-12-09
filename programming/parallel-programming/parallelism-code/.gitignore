@@ -4,3 +4,4 @@ daxpy_*
 !daxpy.c
 peak[0-9]*
 tlp
+latency

@@ -10,7 +10,8 @@ One worker is slow. Ten workers could be faster, if they can split the job and t
 
 | Page | The question it answers |
 |---|---|
-| [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | Where do a CPU's FLOPS come from: ILP, SIMD or threads? Measured, with code to rerun |
+| [where-parallelism-lives](/programming/parallel-programming/where-parallelism-lives.md) | Where on a real chip do ILP, SIMD and threads happen, and why does every core wait on memory? |
+| [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | How do you measure each of them on your own machine? |
 | [mpi](/programming/parallel-programming/mpi.md) | How do separate processes, even on separate machines, send each other messages? |
 
 ---
@@ -25,11 +26,12 @@ Anyone whose job is too big or too slow for a single process.
 
 | File | Description |
 |------|-------------|
-| [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | ILP, SIMD and threads measured on one 8-core CPU, with the peak-FLOPS formula |
+| [where-parallelism-lives](/programming/parallel-programming/where-parallelism-lives.md) | Part 1, theory: one 8-core CPU drawn part by part, no code |
+| [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | Part 2, practice: ILP, SIMD and threads measured, with the peak-FLOPS formula |
 | [mpi](/programming/parallel-programming/mpi.md) | Message Passing Interface for distributed computing |
 
 | Directory | Description |
 |-----------|-------------|
-| [parallelism-code](/programming/parallel-programming/parallelism-code/build.sh) | The C programs and scripts behind three-kinds-of-parallelism |
+| [parallelism-code](/programming/parallel-programming/parallelism-code/build.sh) | The C programs and scripts behind both parts |
 
 So far this folder holds the CPU foundations page and the MPI references. Memory, placement and GPU parallelism are not written yet.

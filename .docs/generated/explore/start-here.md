@@ -73,6 +73,13 @@ Read each path in order; every step builds on the one before.
 5. [Memory Locking: Keeping a Rescuer in RAM with mlockall](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) — Why a program that rescues a machine under memory pressure must pin its own pages in RAM, what mlockall does, why the 8 MiB limit exists, and why root gets the real lock - explained with a tow truck. *(intermediate · 13 min · long read)*
 6. [Making a Rescuer Survive: CPU, Protection and a Checklist](/fields/system-administration/linux-memory-pressure/rescuer-checklist.md) — Beyond memory locking, what keeps an emergency program running under load - real-time priority, an OOM shield, restart and watchdog - and one checklist that ties all six pages together. *(intermediate · 10 min)*
 
+### Benchmarks · Benchmarks and Performance · 4 steps · 40 min
+
+1. [Inside One Chip: Where Parallelism Lives](/programming/parallel-programming/where-parallelism-lives.md) — The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory. *(intermediate · 12 min · long read)*
+2. [One Core, Then Eight: ILP, SIMD and Threads, Measured](/programming/parallel-programming/three-kinds-of-parallelism.md) — Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself. *(intermediate · 16 min · long read)*
+3. [HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)](/fields/benchmarks/hpl.md) — A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs. *(8 min)*
+4. [STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure](/fields/benchmarks/stream.md) — Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200. *(4 min)*
+
 ### Slurm for AI Clusters · Schedulers · 3 steps · 24 min
 
 1. [Keep the Job on One Switch: Topology-Aware Placement in Slurm](/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md) — How Slurm places multi-node jobs with and without a topology plugin - topology/tree, --switches, topology/block that refuses to straddle, the 25.05 topology.yaml, and a fatal block config. *(intermediate · 8 min)*
@@ -89,12 +96,6 @@ Read each path in order; every step builds on the one before.
 6. [Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires](/fields/system-administration/openmp-and-open-mpi/where-they-are-going.md) — OpenMP 6.0 and MPI 5.0 are out. Do you have to rewrite everything? Two Monday tickets, the new GPU annex and the standard delivery box, and the ideas that will outlive every version number. *(beginner · 8 min)*
 7. [Who Starts the Ranks? OpenMP and MPI Under Slurm](/fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md) — How Slurm launches MPI ranks and OpenMP threads - srun direct launch, mpirun inside an allocation, PMIx as the address book, and how ntasks and cpus-per-task decide the binding trap from part 5. *(intermediate · 9 min)*
 8. [No Login Node, No Hostfile: OpenMP and MPI on Kubernetes](/fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes.md) — How an MPIJob turns pods into an MPI cluster - launcher, workers, headless Service, SSH keys, hostfile - and which three numbers keep the binding trap away. *(intermediate · 9 min)*
-
-### Benchmarks · Benchmarks and Performance · 3 steps · 28 min
-
-1. [One Core, Then Eight: ILP, SIMD and Threads, Measured](/programming/parallel-programming/three-kinds-of-parallelism.md) — Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself. *(intermediate · 16 min · long read)*
-2. [HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)](/fields/benchmarks/hpl.md) — A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs. *(8 min)*
-3. [STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure](/fields/benchmarks/stream.md) — Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200. *(4 min)*
 
 ### Storage and Fabric for AI Clusters · System Administration · 2 steps · 16 min
 

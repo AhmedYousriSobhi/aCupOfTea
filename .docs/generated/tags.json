@@ -5,6 +5,7 @@
       "cpu-affinity",
       "openmp-mpi-hybrid-binding-trap",
       "parallel-execution-and-affinity",
+      "parallelism-in-the-hardware",
       "three-kinds-of-parallelism"
     ]
   },
@@ -215,6 +216,7 @@
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
+      "parallelism-in-the-hardware",
       "slurm-accounting-multi-tenancy",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",

@@ -4,13 +4,13 @@
       "path": "fields/benchmarks/stream",
       "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
     },
-    "pos": 2,
-    "total": 3
+    "pos": 3,
+    "total": 4
   },
   "fields/benchmarks/stream": {
     "next": null,
-    "pos": 3,
-    "total": 3
+    "pos": 4,
+    "total": 4
   },
   "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle": {
     "next": {
@@ -943,7 +943,15 @@
       "path": "fields/benchmarks/hpl",
       "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
     },
+    "pos": 2,
+    "total": 4
+  },
+  "programming/parallel-programming/where-parallelism-lives": {
+    "next": {
+      "path": "programming/parallel-programming/three-kinds-of-parallelism",
+      "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+    },
     "pos": 1,
-    "total": 3
+    "total": 4
   }
 }

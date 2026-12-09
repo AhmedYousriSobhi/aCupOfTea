@@ -3491,6 +3491,36 @@
       "guide"
     ]
   },
+  "parallelism-in-the-hardware": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "parallelism-in-the-hardware",
+    "level": "intermediate",
+    "order": 1,
+    "path": "programming/parallel-programming/where-parallelism-lives.md",
+    "reading_time_min": 12,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cpu-affinity",
+        "llm-perf-compute-vs-memory-bound",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.",
+    "tags": [
+      "affinity",
+      "hpc"
+    ],
+    "title": "Inside One Chip: Where Parallelism Lives",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "pictures-and-the-middle": {
     "domains": [
       "statistics"
@@ -5448,11 +5478,13 @@
     ],
     "id": "three-kinds-of-parallelism",
     "level": "intermediate",
-    "order": 1,
+    "order": 2,
     "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
     "reading_time_min": 16,
     "relations": {
-      "prerequisites": [],
+      "prerequisites": [
+        "parallelism-in-the-hardware"
+      ],
       "related": [
         "cpu-affinity",
         "llm-perf-compute-vs-memory-bound",

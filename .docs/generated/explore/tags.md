@@ -4,7 +4,7 @@
 
 Pages grouped by topic tag.
 
-- [Affinity](/.docs/generated/explore/tags/affinity.md) (4)
+- [Affinity](/.docs/generated/explore/tags/affinity.md) (5)
 - [Ansible](/.docs/generated/explore/tags/ansible.md) (7)
 - [Clustering](/.docs/generated/explore/tags/clustering.md) (2)
 - [Containers](/.docs/generated/explore/tags/containers.md) (6)
@@ -17,7 +17,7 @@ Pages grouped by topic tag.
 - [Filtering](/.docs/generated/explore/tags/filtering.md) (6)
 - [Fourier Transform](/.docs/generated/explore/tags/fourier-transform.md) (5)
 - [GPU](/.docs/generated/explore/tags/gpu.md) (42)
-- [Hpc](/.docs/generated/explore/tags/hpc.md) (103)
+- [Hpc](/.docs/generated/explore/tags/hpc.md) (104)
 - [Kubernetes](/.docs/generated/explore/tags/kubernetes.md) (18)
 - [Large Language Models](/.docs/generated/explore/tags/llm.md) (7)
 - [Model Evaluation](/.docs/generated/explore/tags/model-evaluation.md) (2)

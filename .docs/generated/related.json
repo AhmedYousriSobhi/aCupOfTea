@@ -1837,6 +1837,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "Inside One Chip: Where Parallelism Lives"
+      },
+      {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
@@ -4955,6 +4960,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "Inside One Chip: Where Parallelism Lives"
+      },
+      {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
@@ -4968,7 +4978,13 @@
     "required_by": []
   },
   "programming/parallel-programming/three-kinds-of-parallelism.md": {
-    "prerequisites": [],
+    "prerequisites": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "Inside One Chip: Where Parallelism Lives"
+      }
+    ],
     "related": [
       {
         "id": "llm-perf-compute-vs-memory-bound",
@@ -5001,6 +5017,28 @@
         "id": "stream",
         "path": "fields/benchmarks/stream.md",
         "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      }
+    ]
+  },
+  "programming/parallel-programming/where-parallelism-lives.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "llm-perf-compute-vs-memory-bound",
+        "path": "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md",
+        "title": "Compute-Bound vs Memory-Bandwidth-Bound"
+      },
+      {
+        "id": "cpu-affinity",
+        "path": "programming/operating-system/process-cpu-affinity.md",
+        "title": "CPU Affinity"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
       }
     ]
   },

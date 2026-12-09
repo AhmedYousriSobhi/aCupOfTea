@@ -1,20 +1,21 @@
 ---
 id: three-kinds-of-parallelism
 title: "One Core, Then Eight: ILP, SIMD and Threads, Measured"
-order: 1
-sidebar_label: Three kinds of parallelism
+order: 2
+sidebar_label: "2. Measure it"
 summary: Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.
 level: intermediate
 type: [concept, guide]
 domains: [systems-and-hpc, benchmarks-and-performance]
 tags: [hpc, openmp, affinity]
 relations:
+  prerequisites: [parallelism-in-the-hardware]
   related: [cpu-affinity, openmp-mpi-threads-and-ranks, openmp-mpi-hybrid-binding-trap, llm-perf-compute-vs-memory-bound]
 ---
 
 # One Core, Then Eight: ILP, SIMD and Threads, Measured
 
-> **The start of the HPC path.** By the end you'll know the three ways one CPU does many things at once, you'll have seen each one in the machine code, and you'll have measured each one yourself. Every benchmark page (HPL, STREAM, OSU, NCCL) builds on this one.
+> **Part 2 of 2: measure it.** [Part 1](/programming/parallel-programming/where-parallelism-lives.md) drew the chip and showed where each kind of parallelism lives. This page runs a small program for each part of that map, shows it in the machine code, and measures it. Every benchmark page (HPL, STREAM, OSU, NCCL) builds on this one.
 
 Here is the number that started this page. On an Intel i7-11800H laptop, one core adding up doubles in a plain C loop does **1.1 billion additions a second**. The same core, the same chip, running the code below, does **69 billion floating-point operations a second**. That's 60 times more, with nothing added but the right instructions.
 
