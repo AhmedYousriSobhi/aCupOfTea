@@ -189,7 +189,7 @@ If you remember nothing else from this series, remember this:
 | **Memory** | BabelStream / STREAM | DIMM/HBM config, NUMA placement, or first-touch policy is wrong | Nothing about compute or network — they're independent |
 | **Compute** | HPL / HPL-GPU | Wrong P×Q grid, bad thread affinity, wrong BLAS linkage, AVX throttling | Nothing about whether ranks can actually talk to each other |
 | **MPI network** | OSU | Wrong transport, bad rank placement, GDR misconfigured, NUMA/NIC mismatch | Nothing about NCCL's independent GPU-native path |
-| **GPU-native network** | NCCL / nccl-tests | Missing `nvidia_peermem`, dead `nvidia-fabricmanager`, bad GPU↔NIC topology | Nothing about your actual MPI application's communication pattern |
+| **GPU-native network** | NCCL / nccl-tests | GPUDirect RDMA off (no `nvidia_peermem` and no DMA-BUF), bad GPU↔NIC topology; a dead `nvidia-fabricmanager` gives no number at all (CUDA error 802 on NVSwitch nodes) | Nothing about your actual MPI application's communication pattern |
 | **Placement/orchestration** | *(no single benchmark — verify manually)* | Every layer above will report a "fine" number for the *wrong resource*, silently invalidating the test | This is the layer that makes all four other layers' results meaningful in the first place |
 
 ---

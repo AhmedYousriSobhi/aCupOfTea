@@ -27,7 +27,7 @@ For a High-Performance Computing (HPC) Performance Engineer, mastering NCCL (NVI
 ## 1. What is NCCL? 
 NCCL (pronounced "Nickel") is a stand-alone library of standard collective communication primitives topology-aware and highly optimized for NVIDIA GPUs.
 
-In traditional scientific HPC, workloads rely on MPI (Message Passing Interface) running on the host CPU. However, MPI forces data to hop through host memory (RAM) and CPU sockets. NCCL is essentially "MPI for GPUs," written to bypass the CPU entirely wherever possible. It automatically detects the system's hardware topology and utilizes the fastest available path:
+In traditional scientific HPC, workloads rely on MPI (Message Passing Interface) running on the host CPU. A plain MPI build moves host buffers, so GPU data first has to be copied to host memory (RAM); a CUDA-aware MPI can take GPU buffers directly (the OSU page tests that path), but it is a general-purpose library, not one built around GPU collectives. NCCL is essentially "MPI for GPUs," written to bypass the CPU entirely wherever possible. It automatically detects the system's hardware topology and utilizes the fastest available path:
 
 - Inside a Node: Direct GPU-to-GPU memory copies over high-speed physical NVLink lines and NVSwitches.
 - Across Nodes: Cross-chassis communication using GPUDirect RDMA (Remote Direct Memory Access) over InfiniBand (or RoCE) network fabrics, pushing data straight from one GPU's memory pool into another node's GPU memory without stepping into the host system.
@@ -77,7 +77,7 @@ As a performance engineer, you should never run NCCL blindly. You must interroga
 |-|-|
 `export NCCL_DEBUG=INFO`|The absolute most important flag.</br> It forces NCCL to output detailed runtime initialization logs to stdout.</br> It will explicitly tell you whether it is using NVLink, PCIe, or InfiniBand, how many rings/trees it built, and what network interfaces it bound to.
 `export NCCL_DEBUG_SUBSYS=INIT,COLL,ENV,NET`|Narrows down verbose tracing into initialization, collective algorithms selected, environmental changes, and networking interface negotiation.
-`export NCCL_NET_GDR_LEVEL=5`|Forces NCCL's aggressiveness in using GPUDirect RDMA. Level 5 (SYS) tells NCCL to route GDR even if traffic must bridge host CPU sockets.</br> Level 3 (PIX) limits GDR to devices behind the exact same local PCIe switch tray.
+`export NCCL_NET_GDR_LEVEL=SYS`|Sets how far apart the GPU and the NIC may be for NCCL to still use GPUDirect RDMA. `SYS` uses it even across the link between CPU sockets (QPI/UPI); `PIX` only when GPU and NIC share a PCIe switch. The other values are `LOC` (never), `PXB` (through several PCIe switches) and `PHB` (same NUMA node, through the CPU).</br> The old numbers still work (LOC 0, PIX 1, PXB 2, PHB 3, SYS 4; anything above 4 counts as SYS, so the old `5` means SYS), but NVIDIA discourages them because path types have changed between versions: `3` means PHB, not PIX. Use the names ([NCCL environment variables](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html), NCCL 2.32).
 `export NCCL_IB_DISABLE=0 and export NCCL_IB_HCA=mlx5_0,mlx5_1...`|Ensures InfiniBand is explicitly forced on and binds the specific host channel adapter (HCA) network interfaces that correspond perfectly to your local NUMA/GPU affinity profiles.
 
 ---
@@ -87,12 +87,13 @@ As a performance engineer, you should never run NCCL blindly. You must interroga
 When running performance validation benchmarks like all_reduce_perf, deviations from target reference baselines indicate distinct environmental bottlenecks:
 
 **| Symptom: High inter-node latency or low multi-node bandwidth**:</br>
-Check: Run lsmod | grep nvidia_peermem.</br> 
-If this specific kernel module isn't loaded into the Linux OS, GPUDirect RDMA fails globally, forcing NCCL to fallback to copying buffers through host CPU memory.
+Check: Run lsmod | grep nvidia_peermem, and look for `GDR` / `DMA-BUF` in the `NCCL_DEBUG=INFO` log.</br> 
+GPUDirect RDMA needs one of two paths. The classic one is the `nvidia-peermem` kernel module: if it isn't loaded, NCCL falls back to copying buffers through host CPU memory. The newer one is DMA-BUF, which needs a recent Linux kernel (5.12 or later) and NVIDIA's open-source GPU kernel driver; NCCL detects it and turns it on by itself (`NCCL_DMABUF_ENABLE`, default 1, since NCCL 2.13), and then `nvidia-peermem` is not needed ([NCCL GPU troubleshooting](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html)). So a missing `nvidia_peermem` is only a problem when DMA-BUF is not available.
 
-**| Symptom: Intra-node bandwidth is cut exactly in half (~220 GB/s instead of ~450 GB/s on Hopper)**:</br>
-Check: The NVIDIA Fabric Manager system service (nvidia-fabricmanager) is likely down, misconfigured, or has a mismatched version relative to the base kernel driver.</br> 
-Without Fabric Manager, the NVSwitches cannot construct unified non-blocking memory fabrics, crashing performance down to legacy ring boundaries.
+**| Symptom: CUDA will not start at all on an NVSwitch node (HGX/DGX), with error 802 `system not yet initialized`**:</br>
+Check: The NVIDIA Fabric Manager system service (nvidia-fabricmanager) is likely down, misconfigured, or has a mismatched version relative to the base kernel driver (`systemctl status nvidia-fabricmanager`; its version must match the driver's).</br> 
+Without Fabric Manager the NVSwitch fabric is not set up, and on these systems CUDA refuses to initialize instead of running slower: `nvidia-smi` still lists the GPUs, but every CUDA program, nccl-tests included, fails with error 802 ([NVIDIA NIM troubleshooting](https://docs.nvidia.com/nim/large-language-models/latest/troubleshooting/cuda-driver.html)). Fabric Manager only applies to NVSwitch (SXM) systems, not to PCIe GPUs.</br>
+The service being `active` is not enough: `nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv` must show the fabric as completed. A node with Fabric Manager up and the fabric stuck at `In Progress` hangs the same way, as the [node health check case study](/fields/system-administration/node-health-check/architecture-and-case-study/case-study-build-me-an-nhc.md) found on a DGX.
 
 **| Symptom: Erratic performance scaling across large node jobs**:</br>
 Check: CPU core affinity masking. If your MPI/Slurm launcher spawns the NCCL rank processes without strict NUMA bindings matching the physical GPU placement layout, cross-socket context switching will bottleneck memory access paths.</br> 
