@@ -2,7 +2,7 @@
 
 # Hpc
 
-- [450 Times Slower Than Its Own Chip: Where Parallelism Lives](/programming/parallel-programming/where-parallelism-lives.md) — The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory. *(intermediate · 14 min · long read)*  
+- [450 Times Slower Than Its Own Chip: Where Parallelism Lives](/programming/parallel-programming/where-parallelism-lives.md) — The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory. *(intermediate · 15 min · long read)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md) [`hpc`](/.docs/generated/explore/tags/hpc.md)
 - [A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md) — SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server. *(intermediate · 10 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)

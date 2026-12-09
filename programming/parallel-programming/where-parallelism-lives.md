@@ -10,7 +10,7 @@ domains: [systems-and-hpc, benchmarks-and-performance]
 tags: [hpc, affinity]
 relations:
   related: [three-kinds-of-parallelism, cpu-affinity, llm-perf-compute-vs-memory-bound]
-labs: [one-core]
+labs: [one-core, lanes, cores]
 ---
 
 # 450 Times Slower Than Its Own Chip: Where Parallelism Lives
@@ -156,6 +156,12 @@ The catch is at the bottom of the drawing. A 512-bit FMA runs on both 256-bit un
 
 </details>
 
+### Try it: how much work does one instruction do?
+
+> **What it shows:** the register as 8 lanes, what each FMA unit does in one cycle, and the FLOPs per cycle, next to what the laptop measured. **Start with:** *The page: 256 bits on the laptop*, then *512 bits on the laptop*.
+
+[Lanes lab](/programming/parallel-programming/labs/lanes.html#embed ':ignore')
+
 **One line to keep:** DLP is one instruction across several lanes; on this core, 2 units × 4 lanes × 2 = 16 FLOPs per cycle.
 
 ---
@@ -172,6 +178,12 @@ Two details decide whether that holds:
 - **The shared bottom.** L3, the memory controller and DRAM don't multiply with cores: eight cores ask the same controller for data. Its ceiling on this chip is **51.2 GB/s**: 2 channels × 8 bytes × 3200 million transfers per second, with both channels filled with DDR4-3200.
 
 Unlike ILP, TLP needs the programmer: the work has to be split into separate lists, and the operating system decides which core runs each one. That choice of core is **affinity**, and it's why the same 8 threads can land on 8 cores or on 4.
+
+### Try it: what do eight cores buy?
+
+> **What it shows:** threads placed on the 8 cores (two CPUs each), the arithmetic they do, and a memory-bound loop beside it on the same scale. **Start with:** *The page: 8 threads, one per core*, then *8 threads, packed in pairs*.
+
+[Cores lab](/programming/parallel-programming/labs/cores.html#embed ':ignore')
 
 **One line to keep:** TLP multiplies the private parts of a core; nothing below L2 multiplies.
 
