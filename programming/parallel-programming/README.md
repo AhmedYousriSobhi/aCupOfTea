@@ -33,5 +33,6 @@ Anyone whose job is too big or too slow for a single process.
 | Directory | Description |
 |-----------|-------------|
 | [parallelism-code](/programming/parallel-programming/parallelism-code/build.sh) | The C programs and scripts behind both parts |
+| [labs](/programming/parallel-programming/where-parallelism-lives.md?id=try-it-how-many-cycles-does-one-addition-really-cost) | Interactive lab: one core, cycle by cycle (opens inside Part 1) |
 
 So far this folder holds the CPU foundations page and the MPI references. Memory, placement and GPU parallelism are not written yet.

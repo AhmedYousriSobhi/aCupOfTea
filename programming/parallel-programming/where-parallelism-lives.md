@@ -10,6 +10,7 @@ domains: [systems-and-hpc, benchmarks-and-performance]
 tags: [hpc, affinity]
 relations:
   related: [three-kinds-of-parallelism, cpu-affinity, llm-perf-compute-vs-memory-bound]
+labs: [one-core]
 ---
 
 # 450 Times Slower Than Its Own Chip: Where Parallelism Lives
@@ -66,19 +67,26 @@ An execution unit is the circuit that actually computes, for example adding or m
 
 Start from one fact about this core: an addition takes **4 cycles** to give its result, and **2 units** can each start a new one every cycle. Run instructions strictly one after another and those units sit idle most of the time.
 
-Everything in the drawing exists to stop that.
+Everything in the drawing exists to stop that. Run it, one cycle at a time:
 
-Instructions enter at the top, through the front end, in program order. Nothing clever happens there yet: fetch a few, decode them into steps.
+### Try it: how many cycles does one addition really cost?
 
-The first problem shows up right away. A program has few register names (16 for whole numbers, 32 for vectors), so unrelated values keep reusing one name, and taken literally the second use would wait for the first.
+> **What it shows:** 16 additions moving through one core: fetched in program order, waiting in the reorder buffer until their input exists, 4 cycles on one of 2 units, retired in program order. **Start with:** *The page: one running total*, then *8 chains*.
 
-So the core **renames**: every new value gets its own slot from a large hidden pool. After that, an instruction waits only when it really needs another one's result.
+[One-core lab](/programming/parallel-programming/labs/one-core.html#embed ':ignore')
 
-Now the core can look ahead. It keeps up to **352 instructions in flight** in the reorder buffer, and every cycle a scheduler sends the ones whose inputs have arrived to free units, wherever they sit in the program. While one addition waits its 4 cycles, others that don't need its result go ahead.
+With one running total, each addition waits for the one before: 4 cycles each, and one unit of two starts work once every 4 cycles. With 8 separate totals, both units start an addition every cycle: 0.5 cycles each. The laptop measured 3.96 and 0.52.
 
-Running out of order leaves one problem: after a wrong guess at a branch or a missing page, the program must still look as if it ran line by line. So results are made final, **retired**, strictly in the original order.
+That overlap is **instruction-level parallelism (ILP)**: independent instructions from *one* list running at the same time. The program only ever sees the in-order ends.
 
-The program only ever sees those in-order ends. The overlapping in the middle is **instruction-level parallelism (ILP)**: independent instructions from *one* list running at the same time.
+<details class="callout note hint">
+<summary>Quick hint: why the core renames, and why it retires in order</summary>
+
+A program has few register names (16 for whole numbers, 32 for vectors), so unrelated values keep reusing one name. The core **renames**: every new value gets its own hidden slot, so an instruction waits only for a result it really needs.
+
+After a wrong guess at a branch or a missing page, the program must still look as if it ran line by line. So results are made final, **retired**, in the original order. Up to **352 instructions** are in flight between the two ends.
+
+</details>
 
 **One line to keep:** ILP is one core running independent instructions at once, in the out-of-order middle.
 
