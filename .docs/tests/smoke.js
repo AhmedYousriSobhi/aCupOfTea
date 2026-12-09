@@ -423,8 +423,8 @@ async function run(browser, base, label, size, phone) {
     await go('fields/digital-image-processing/README', 1500); // click the README table link, as a reader does
     await page.locator('.markdown-section a', { hasText: 'Wavelets lab' }).first().click();
     await page.waitForTimeout(4000);
-    const labTop = await page.evaluate(() => { const h = document.getElementById('wavelets-lab'); return h ? Math.round(h.getBoundingClientRect().top) : null; });
-    c('a link to one lab lands on that lab, not on the first', labTop !== null && labTop >= 0 && labTop < 300, String(labTop));
+    const labAt = await page.evaluate(() => { const h = document.getElementById('wavelets-lab'); return { top: h ? Math.round(h.getBoundingClientRect().top) : null, bar: Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom) }; });
+    c('a link to one lab lands on that lab, not on the first, below the top menu', labAt.top !== null && labAt.top >= labAt.bar && labAt.top < 300, JSON.stringify(labAt));
     const opened = await page.evaluate(() => { let n = document.getElementById('wavelets-lab'); n = n && n.nextElementSibling; while (n && !(n.classList && n.classList.contains('lab-embed'))) n = n.nextElementSibling; return !!(n && n.querySelector('iframe')); });
     c('the link opens the lab it points at', opened);
     await go('fields/digital-image-processing/spatial-filtering', 2500);
@@ -472,8 +472,9 @@ async function run(browser, base, label, size, phone) {
       await page.goto(link.url);
       await page.waitForTimeout(2500);
       const id = decodeURIComponent(link.url.split('?id=')[1]);
-      const top = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top), id);
-      c('a copied section link opens with that section on screen', top >= 0 && top < 800, 'heading top ' + top);
+      const at = await page.evaluate((i) => ({ top: Math.round(document.getElementById(i).getBoundingClientRect().top),
+        bar: Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom) }), id);
+      c('a copied section link opens with that section on screen, below the top menu', at.top >= at.bar && at.top < 800, JSON.stringify(at));
     }
   c('"Surprise me" opens different real pages', landed.size >= 3, [...landed].join(' '));
   }

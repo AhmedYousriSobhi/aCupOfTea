@@ -247,6 +247,9 @@
   html, body { overflow-x: clip; }  /* clip, not hidden: hidden would make <body> the scroller and window scroll events would stop */
   /* the top menu and the GitHub corner stay on screen while the page scrolls */
   nav.app-nav, .github-corner { position: fixed; }
+  /* A section link (?id=) scrolls its heading to the top of the window; the fixed top menu ends at 68px on
+     desktop, so leave room for it (Docsify's default 1.2em put headings under the menu). Phones set 72px above. */
+  @media (min-width: 769px) { :root { --scroll-padding-top: 84px; } }
   /* The top menu stays on screen in Docsify 5; give it a background so text does not run through it */
   nav.app-nav { background: var(--color-bg); border-radius: 8px; padding: 2px 10px; }
   /* Copy button on code blocks (.docs/copy-code.js) */
