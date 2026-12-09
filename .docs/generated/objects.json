@@ -3500,7 +3500,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "programming/parallel-programming/where-parallelism-lives.md",
-    "reading_time_min": 12,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -3515,7 +3515,7 @@
       "affinity",
       "hpc"
     ],
-    "title": "Inside One Chip: Where Parallelism Lives",
+    "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives",
     "type": "concept",
     "types": [
       "concept"

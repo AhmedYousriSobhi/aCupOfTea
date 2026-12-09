@@ -1839,7 +1839,7 @@
       {
         "id": "parallelism-in-the-hardware",
         "path": "programming/parallel-programming/where-parallelism-lives.md",
-        "title": "Inside One Chip: Where Parallelism Lives"
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -4962,7 +4962,7 @@
       {
         "id": "parallelism-in-the-hardware",
         "path": "programming/parallel-programming/where-parallelism-lives.md",
-        "title": "Inside One Chip: Where Parallelism Lives"
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -4982,7 +4982,7 @@
       {
         "id": "parallelism-in-the-hardware",
         "path": "programming/parallel-programming/where-parallelism-lives.md",
-        "title": "Inside One Chip: Where Parallelism Lives"
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
       }
     ],
     "related": [
