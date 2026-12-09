@@ -2509,7 +2509,7 @@
     "id": "nccl-collective-communication",
     "level": "",
     "path": "fields/benchmarks/nccl.md",
-    "reading_time_min": 19,
+    "reading_time_min": 21,
     "relations": {
       "prerequisites": [],
       "related": [
