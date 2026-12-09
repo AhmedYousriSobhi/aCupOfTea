@@ -290,6 +290,7 @@
     * [Empty Memory Fill with Zeros ?!](programming/operating-system/memory-empty-zero-filling.md)
     * [CPU Affinity](programming/operating-system/process-cpu-affinity.md)
   * [**Parallel Programming**](programming/parallel-programming/README.md)
+    * [Three kinds of parallelism](programming/parallel-programming/three-kinds-of-parallelism.md)
     * [Message Passing Interface](programming/parallel-programming/mpi.md)
   * [**Python**](programming/python/README.md)
     * [Python](programming/python/101-python.md)

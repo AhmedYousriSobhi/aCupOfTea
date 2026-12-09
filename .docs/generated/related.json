@@ -21,6 +21,17 @@
     ],
     "required_by": []
   },
+  "fields/benchmarks/hpl.md": {
+    "prerequisites": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      }
+    ],
+    "related": [],
+    "required_by": []
+  },
   "fields/benchmarks/nccl.md": {
     "prerequisites": [],
     "related": [
@@ -51,6 +62,17 @@
         "title": "Not Twins, Not Even Cousins: OpenMP, MPI and Open MPI"
       }
     ],
+    "required_by": []
+  },
+  "fields/benchmarks/stream.md": {
+    "prerequisites": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      }
+    ],
+    "related": [],
     "required_by": []
   },
   "fields/data-science/probability-statistics/README.md": {
@@ -1813,7 +1835,13 @@
   },
   "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      }
+    ],
     "required_by": [
       {
         "id": "llm-perf-inference-roofline",
@@ -4645,6 +4673,11 @@
     ],
     "related": [
       {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      },
+      {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
@@ -4749,7 +4782,13 @@
         "title": "Not Twins, Not Even Cousins: OpenMP, MPI and Open MPI"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      }
+    ],
     "required_by": [
       {
         "id": "openmp-mpi-spotting-the-code",
@@ -4916,12 +4955,54 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured"
+      },
+      {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
       }
     ],
     "required_by": []
+  },
+  "programming/parallel-programming/three-kinds-of-parallelism.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "llm-perf-compute-vs-memory-bound",
+        "path": "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md",
+        "title": "Compute-Bound vs Memory-Bandwidth-Bound"
+      },
+      {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
+        "id": "cpu-affinity",
+        "path": "programming/operating-system/process-cpu-affinity.md",
+        "title": "CPU Affinity"
+      },
+      {
+        "id": "openmp-mpi-hybrid-binding-trap",
+        "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
+        "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "stream",
+        "path": "fields/benchmarks/stream.md",
+        "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      }
+    ]
   },
   "programming/software-skills-and-tools/build-process.md": {
     "prerequisites": [],

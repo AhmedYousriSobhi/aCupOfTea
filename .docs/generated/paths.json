@@ -1,4 +1,17 @@
 {
+  "fields/benchmarks/hpl": {
+    "next": {
+      "path": "fields/benchmarks/stream",
+      "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+    },
+    "pos": 2,
+    "total": 3
+  },
+  "fields/benchmarks/stream": {
+    "next": null,
+    "pos": 3,
+    "total": 3
+  },
   "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle": {
     "next": {
       "path": "fields/data-science/probability-statistics/describing-data/spread-and-position",
@@ -921,6 +934,14 @@
     "next": {
       "path": "programming/local-app-accounts/sign-in-hygiene",
       "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
+    },
+    "pos": 1,
+    "total": 3
+  },
+  "programming/parallel-programming/three-kinds-of-parallelism": {
+    "next": {
+      "path": "fields/benchmarks/hpl",
+      "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
     },
     "pos": 1,
     "total": 3

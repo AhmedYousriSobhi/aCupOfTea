@@ -1341,7 +1341,7 @@
     "id": "glossary",
     "level": "",
     "path": "references/glossary.md",
-    "reading_time_min": 3,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -1643,6 +1643,27 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "hpl": {
+    "domains": [],
+    "id": "hpl",
+    "level": "",
+    "path": "fields/benchmarks/hpl.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs.",
+    "tags": [],
+    "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "inference-quick-guide": {
@@ -5284,6 +5305,27 @@
       "concept"
     ]
   },
+  "stream": {
+    "domains": [],
+    "id": "stream",
+    "level": "",
+    "path": "fields/benchmarks/stream.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.",
+    "tags": [],
+    "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "the-bell-curve": {
     "domains": [
       "statistics"
@@ -5393,6 +5435,39 @@
       "software"
     ],
     "title": "Two People, One Laptop: What Accounts Should (and Shouldn't) Promise",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "three-kinds-of-parallelism": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "three-kinds-of-parallelism",
+    "level": "intermediate",
+    "order": 1,
+    "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+    "reading_time_min": 16,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cpu-affinity",
+        "llm-perf-compute-vs-memory-bound",
+        "openmp-mpi-hybrid-binding-trap",
+        "openmp-mpi-threads-and-ranks"
+      ]
+    },
+    "status": "stable",
+    "summary": "Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.",
+    "tags": [
+      "affinity",
+      "hpc",
+      "openmp"
+    ],
+    "title": "One Core, Then Eight: ILP, SIMD and Threads, Measured",
     "type": "concept",
     "types": [
       "concept",

@@ -9,7 +9,8 @@
       "llm-perf-optimizations",
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
-      "llm-perf-structured-sparsity"
+      "llm-perf-structured-sparsity",
+      "three-kinds-of-parallelism"
     ]
   },
   "business": {
@@ -461,6 +462,7 @@
       "slurm-topology-placement",
       "slurm-upgrade-order",
       "slurm-version-changes",
+      "three-kinds-of-parallelism",
       "vm-metricsql-vmalert",
       "vm-retention-backups",
       "vm-single-node",

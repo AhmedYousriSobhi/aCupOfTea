@@ -4,7 +4,8 @@
     "objects": [
       "cpu-affinity",
       "openmp-mpi-hybrid-binding-trap",
-      "parallel-execution-and-affinity"
+      "parallel-execution-and-affinity",
+      "three-kinds-of-parallelism"
     ]
   },
   "ansible": {
@@ -256,6 +257,7 @@
       "slurm-topology-placement",
       "slurm-upgrade-order",
       "slurm-version-changes",
+      "three-kinds-of-parallelism",
       "vagrant-libvirt-quick",
       "vagrant-libvirt-throwaway-vms"
     ]
@@ -396,7 +398,8 @@
       "openmp-mpi-under-slurm",
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
-      "openmp-open-mpi-name-mixup"
+      "openmp-open-mpi-name-mixup",
+      "three-kinds-of-parallelism"
     ]
   },
   "programming": {

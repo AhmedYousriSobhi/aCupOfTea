@@ -1,0 +1,6 @@
+# binaries written by build.sh
+ilp
+daxpy_*
+!daxpy.c
+peak[0-9]*
+tlp
