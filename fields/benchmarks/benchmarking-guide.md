@@ -200,7 +200,7 @@ If you remember nothing else from this series, remember this:
 - **STREAM / BabelStream / stream-gpu-test** — memory bandwidth math, `arraysize` tuning for H200-class HBM, and picking the right variant per vendor comparison.
 - **HPL & HPL-GPU** — theoretical peak derivation (SIMD/AVX-512/FMA math), P×Q grid tuning, MPI rank-placement traps, and why HPL-GPU's core-count sensitivity looks nothing like HPL-CPU's.
 - **Intel vs. Netlib HPL** — a worked case study in why "binary A beats binary B" claims fall apart once you plot the full problem-size curve instead of one data point.
-- **NCCL** — collective primitives, Ring vs. Tree topology selection, the `-g 1` vs `-g 8` oversubscription trap, and reading `busbw` correctly.
+- **NCCL** — collective primitives, Ring vs. Tree topology selection, the `-g 1` vs `-g 8` trap (too many GPUs asked for, so it fails at start-up), and reading `busbw` correctly.
 - **Parallel Execution & Affinity** — the four-layer stack (SLURM → Launcher → Runtime → Hardware) that determines whether any of the numbers above can be trusted at all.
 
 > **Closing thought:** none of these benchmarks tell you if your cluster is "fast." They tell you, one precisely-scoped layer at a time, exactly *where* to look when it isn't.

@@ -101,7 +101,7 @@ Ensure workers are bound precisely to the CPU cores local to their respective GP
 ---
 ## 7. What would be different between: `mpirun -np 8 all_readuce - g 1` Vs. `mpirun -np 8 all_readuce - g 8`
 
-When launching the NCCL benchmark via mpirun, the difference between these two commands lies entirely in how many independent OS processes (MPI ranks) are created versus how many GPUs each individual process is told to manage. In short, the first command (-g 1) sets up a standard, production-like distributed environment, while the second command (-g 8) accidentally creates an oversubscribed, broken execution layout.</br>
+When launching the NCCL benchmark via mpirun, the difference between these two commands lies entirely in how many independent OS processes (MPI ranks) are created versus how many GPUs each individual process is told to manage. In short, the first command (-g 1) sets up a standard, production-like distributed environment, while the second command (-g 8) asks for 64 GPUs on an 8-GPU node and stops at start-up.</br>
 Here is the exact architectural breakdown of what happens under the hood for an 8-GPU node:</br>
 
 **1- `mpirun -np 8 ./all_reduce_perf -g 1` (The Correct, Standard Production Layout)**
@@ -111,20 +111,22 @@ Here is the exact architectural breakdown of what happens under the hood for an 
     - When the collective starts, NCCL initialises a communication ring/tree across these 8 separate processes.
 - Performance & Validation Use Case: This is the industry-standard way to benchmark NCCL. It perfectly mimics how real distributed deep learning frameworks (like PyTorch DDP, Megatron-LM, or DeepSpeed) execute workloads. Each GPU operates independently with its own dedicated host process memory space, utilizing the full bandwidth of your NVLink mesh fabric.
 
-**2- `mpirun -np 8 ./all_reduce_perf -g 8` (The Oversubscribed, Incorrect Layout)**
+**2- `mpirun -np 8 ./all_reduce_perf -g 8` (The Incorrect Layout: it fails at start-up)**
 - What it means: MPI spawns 8 separate OS processes (ranks). However, each of those 8 processes is instructed to target and run an internal 8-GPU test (-g 8).
 - Under the Hood: * MPI launches Rank 0 through Rank 7.
-    - Rank 0 starts up and allocates memory across all 8 GPUs on the node.
-    - Concurrently, Rank 1 starts up and also attempts to allocate memory across the exact same 8 GPUs.
-    - This happens for all 8 ranks. You end up with 8 separate processes blindly competing for the same physical hardware resources on the node.
+    - nccl-tests does not share GPUs between ranks. Each process takes the next block of device numbers: GPU = local rank × threads × GPUs per thread + i (`src/common.cu` in [nccl-tests](https://github.com/NVIDIA/nccl-tests)).
+    - Rank 0 (local rank 0) takes GPUs 0-7, which exist.
+    - Rank 1 (local rank 1) asks for GPUs 8-15, which don't exist on an 8-GPU node. So do ranks 2-7.
 - Result & Behavior:
-    - OOM (Out Of Memory): Because the max payload size scales up to gigabytes (e.g., -e 16G), multiplying that allocation 8 times across 8 competing ranks will instantly exhaust your HBM3e VRAM pool, throwing a cudaErrorMemoryAllocation or Out of memory crash.
-    - Severe Resource Contention: If the payload is small enough not to crash, the 8 ranks will fight violently over the GPU copy engines, hardware contexts, and CPU scheduling queues.
-    - Incorrect Matrix Tracking: NCCL will attempt to build an inner collective loop of 8 devices inside an outer loop of 8 MPI ranks, resulting in an aggregated, invalid test cluster size of 64 logical ranks mapped onto only 8 physical devices.
+    - Start-up failure: rank 1 stops at its first `cudaSetDevice(8)` with a line like `Test CUDA failure common.cu:<line> 'invalid device ordinal'`, and the job ends before any collective runs. It never gets far enough to run out of memory or fight over the GPUs.
+    - If it could start, the communicator would have 64 ranks (8 processes × 8 GPUs), so the test would describe a 64-GPU system, not this node.
+    - Memory is not the risk here either: when `-e` is larger than fits, nccl-tests shrinks the largest size and prints `Reducing maxBytes to ... due to memory limitation` instead of crashing.
 
 **| Summary Rule of Thumb**</br>
 When writing automation scripts or executing validations on a modern HGX/DGX baseboard, remember this mathematical invariant for nccl-tests:
 Total Physical GPUs Utilized=MPI Ranks (-np)×GPUs per Rank (-g)
+
+On each node, ranks on that node × `-g` (× `-t` threads, default 1) must not exceed the GPUs it has.
 
 - To test an 8-GPU node using the standard multi-process design:
     ```bash
@@ -177,15 +179,14 @@ This is where the distinction between Process Isolation and Total Aggregate Allo
 
 When you run -g 1, the block size you specify in the command line (e.g., -b 1M -e 16G) is the allocation per individual GPU, not a shared pool.
 
-    If you set -e 16G, Rank 0 allocates 16 GB on GPU 0, Rank 1 allocates 16 GB on GPU 1, and so on.
+    If you set -e 16G, each rank allocates its buffers at that largest size on its own GPU: a send buffer and a receive buffer (16 GiB each), plus a third 16 GiB buffer for the correctness check, which is on by default (`-c 1`). That is about 48 GiB on GPU 0, 48 GiB on GPU 1, and so on (32 GiB with `-c 0`).
 
-    The total memory consumed across the entire server node is 8×16 GB=128 GB.
+    The total memory consumed across the entire server node is 8×48 GiB = 384 GiB.
 
-Since a single NVIDIA H200 GPU features 141 GB of HBM3e memory, a 16 GB allocation easily fits inside each individual GPU's local memory bounds. There is no interference or memory crashing because each GPU has its own independent 141 GB pool.
+Since a single NVIDIA H200 GPU features 141 GB of HBM3e memory, a 48 GiB allocation fits inside each individual GPU's local memory bounds. There is no interference because each GPU has its own independent pool. And if the buffers did not fit, nccl-tests would lower the largest size itself (`Reducing maxBytes ... due to memory limitation`).
 Where it would interfere:
 
-If you had run the incorrect setup from earlier (mpirun -np 8 ./all_reduce_perf -g 8), Rank 0 would try to allocate 16 GB on all 8 GPUs (128 GB total). At the exact same time, Rank 1 would try to allocate another 16 GB on all 8 GPUs.
-By the time Rank 7 tries to do the same, the system would be asking each physical GPU to hold 8×16 GB=128 GB of active workspace. Along with NCCL's internal communication buffers, this would instantly push past the 141 GB physical limitation of the H200, throwing an immediate CUDA Out of Memory (OOM) crash.
+If you had run the incorrect setup from earlier (mpirun -np 8 ./all_reduce_perf -g 8), memory would never come into it: Rank 1 asks for GPU 8, which doesn't exist on an 8-GPU node, and stops with `invalid device ordinal` before allocating anything (see section 7).
 4. How do they stay synchronized if they aren't running "Rank-by-Rank"?
 
 If all 8 processes are running simultaneously, what happens if Rank 0 finishes its local CPU math a few microseconds faster than Rank 7? Doesn't that break communication?
@@ -200,10 +201,10 @@ NCCL handles this through Asynchronous Hardware Queues (CUDA Streams) and blocki
 ```
 [Launcher] -> srun / mpirun -np 8 ./all_reduce_perf -g 1
                  │
-                 ├──► Launches Process 0 (Rank 0) ──► Controls GPU 0 (Allocates 16GB) ──┐
-                 ├──► Launches Process 1 (Rank 1) ──► Controls GPU 1 (Allocates 16GB) ──┼──► Simultanous
+                 ├──► Launches Process 0 (Rank 0) ──► Controls GPU 0 (3 × 16 GiB)     ──┐
+                 ├──► Launches Process 1 (Rank 1) ──► Controls GPU 1 (3 × 16 GiB)     ──┼──► Simultanous
                  │                                                                      │    Execution
-                 └──► Launches Process 7 (Rank 7) ──► Controls GPU 7 (Allocates 16GB) ──┘
+                 └──► Launches Process 7 (Rank 7) ──► Controls GPU 7 (3 × 16 GiB)     ──┘
                                                                 │
                                                  [NVLink Interconnect Layer]
                                        Data flows simultaneously across parallel NV18 links
@@ -216,16 +217,16 @@ NCCL handles this through Asynchronous Hardware Queues (CUDA Streams) and blocki
 `mpirun -np 8 all_reduce_perf -g 1`
 
 1. Each rank controls a GPU: Yes. Rank 0 binds to GPU 0, Rank 1 to GPU 1, up to Rank 7 on GPU 7. They function as isolated workers.
-2. Each GPU allocates the block size set in the test: Yes. If you pass -e 16G, every single one of the 8 GPUs will allocate a separate 16 GB buffer inside its own HBM3e memory pool.
+2. Each GPU allocates the block size set in the test: Yes, and more than once. If you pass -e 16G, every single one of the 8 GPUs allocates its own send and receive buffers of 16 GiB each, plus a 16 GiB buffer for the correctness check when `-c` is on (the default), inside its own HBM3e memory pool.
 3. Each rank starts the NCCL test to do the work with other GPUs: Yes. The ranks work together to initialize the collective communication network (like establishing the NVLink mesh layout).
 4. So 8 NCCL tests start simultaneously: Correction on terminology. * It is more precise to say that 8 parallel workers launch a single, unified, distributed NCCL test session simultaneously. * They aren't running 8 isolated tests; they are running 8 tightly synchronized parts of one single global collective operation. They handshake at the hardware level to form a single communication topology (like a Ring or an NVLS Switch layout).
 5. The final result just collects the metric of the GPU communication (not average, nor per GPU): Yes, exactly. ### How to read that final result line:
 6. When the test finishes a specific message size step, it prints a single line of output. Because all 8 GPUs are working together synchronously over a balanced fabric, they all finish the transfer at essentially the exact same microsecond. The program takes that execution time, looks at the message size, and prints the shared performance of the entire fabric:
-   1. Time (us): The maximum time it took for the absolute last GPU to cross the finish line (the slowest worker dictates the time, though on a healthy node, they finish almost identically).
+   1. Time (us): The time of one operation, averaged over the timed iterations (`-n`) and then averaged across all ranks (the default `-a 1`; `-a 0` reports rank 0, `-a 2` the minimum, `-a 3` the maximum). On a healthy node the ranks finish almost identically, so the choice barely matters; when it does, `-a 3` shows the slowest worker.
    2. algbw (Algorithm Bandwidth): The raw size of the user data buffer divided by that execution time.
    3. busbw (Bus Bandwidth): The true hardware velocity calculated by multiplying the algbw by the collective’s scaling factor (e.g., 1.75× for an 8-GPU All-Reduce).
 
-It is not an average of the 8 GPUs added together, nor is it a breakdown of individual GPU speeds. It is a single, unified snapshot of how fast your entire 8-GPU interconnected cluster fabric moved that block of data from start to finish.
+It is not the 8 GPUs' speeds added together, nor is it a breakdown of individual GPU speeds. It is a single, unified snapshot of how fast your entire 8-GPU interconnected cluster fabric moved that block of data from start to finish, computed from the rank-averaged time.
 
 ---
 
@@ -314,9 +315,9 @@ Generate: `1M → 2M → 4M → ... → 16G`</br>
 -b 1M| Starting message payload size (Minimum Bytes).
 -e 16G| Ceiling message payload size (Maximum Bytes).
 -f 2| Step factor multiplier used to advance through sizes.
--g 8| Total count of active, participating GPU devices locally.
--w 5| Number of initial unmeasured warmup loops to stabilize memory addresses.
--i 50| Number of measurement iterations per buffer step to ensure statistical variance control.
+-g 8| GPUs per thread, so per process with the default `-t 1`. The total is processes × threads × `-g`.
+-w 5| Number of initial unmeasured warmup iterations per size (default 1).
+-i 50| Step in bytes between sizes (`--stepbytes`), used only when no `-f` factor is given; with `-f 2` it has no effect. It is **not** the iteration count: that is `-n` (default 20).
 
 Example: `-n 100` Means</br>
 - 100 repetitions per message size
@@ -324,7 +325,8 @@ Example: `-n 100` Means</br>
 - does NOT increase data size
 
 **| Total operations formula:**</br>
-total_calls = message_sizes × iterations
+total_calls = message_sizes × iterations × 2</br>
+Each size is timed twice, out-of-place and then in-place (the two column groups in the output); warmup (`-w`) and check (`-c`) runs come on top.
 
 ## 11. Performance interpretation (H200 NVLink)
 
