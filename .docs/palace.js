@@ -110,10 +110,10 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
   for(const word of txt.split(' ')){let ww=ctx2.measureText(word).width*1.06;while(ww>w){n+=line?1:0;line=0;ww-=w;n++}if(line&&line+sp+ww>w){n++;line=ww}else line+=(line?sp:0)+ww}return mc[key]=n};
  const ttl=j=>(isAnchor(j)?'★ ':'')+short(N[j].t);
  const flow=(o,sfc)=>{const hd=Math.min(a.h*sfc*0.3,nLines(a.name+' XX','800 Fpx '+FF,15,a.w*sfc-20)*17.5+26),pad=10,Wp=a.w*sfc-2*pad,Hp=a.h*sfc-hd-pad,CG=6;
-  const colW=(Wp-(o.C-1)*14)/o.C,cw=(colW-(o.k-1)*CG)/o.k;if(cw<o.f*8.5)return null;
+  const colW=(Wp-(o.C-1)*14)/o.C,cw=(colW-(o.k-1)*CG)/o.k;if(cw<o.f*8.5)return null;if(strict&&colW>bx.width-24)return null;   // a column never wider than the screen
   const cardH=j=>Math.min(o.lines,nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14))*o.f*1.22+10;
   if(strict&&a.shelves.some(([,ids])=>ids.some(j=>nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14)>o.lines)))return null;   // every title whole
-  const labH=key=>nLines((key?key.replace(/-/g,' '):'main shelf')+' (cont.)','italic 400 Fpx '+FF,12,colW)*15+8;
+  const labH=key=>nLines((key?key.replace(/-/g,' '):'main shelf')+' (cont.)','italic 400 Fpx '+FF,12,colW-12)*15+8;
   let col=0,y=0;const out=[];
   for(const [key,ids] of a.shelves){const rows=Math.ceil(ids.length/o.k),lh=labH(key);
    const rowHs=[];for(let r=0;r<rows;r++)rowHs.push(Math.max(...ids.slice(r*o.k,r*o.k+o.k).map(cardH)));
@@ -124,8 +124,9 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
   return col<o.C?{out,colW,cw,hd,pad,o,sfc}:null};
  let L=null,strict=true;
  const tryAt=(lines,sfc,fmin=10)=>{for(let f=14;f>=fmin;f--)for(const k of [1,2,3])for(let C=1;C<=5;C++){const r=flow({lines,f,k,C},sfc);if(r)return r}return null};
- // desktop: open a busy room closer (drag to see the rest) rather than shrink its titles below 13px
- if(bx.width>=700)for(const fmin of [13,12]){for(const lines of [4,3]){for(let z=1;!L&&z<3.2;z*=1.2)L=tryAt(lines,a.sf*z,fmin);if(L)break}if(L)break}
+ // open a busy room closer (drag to see the rest) rather than shrink its titles: 13px and up on both
+ // desktop and phone (a phone may go closer: its screen holds less)
+ {const zm=bx.width>=700?3.2:6;for(const fmin of [13,12]){for(const lines of [4,3]){for(let z=1;!L&&z<zm;z*=1.2)L=tryAt(lines,a.sf*z,fmin);if(L)break}if(L)break}}
  if(!L){const zmax=bx.width<700?4:2.5;for(const lines of (bx.width<700?[4,3,2]:[4,3])){for(let z=1;!L&&z<zmax;z*=1.25)L=tryAt(lines,a.sf*z);if(L)break}}
  if(!L)strict=false;
  for(let z=1;!L&&z<6;z*=1.25)for(const lines of [4,3,2,1]){L=tryAt(lines,a.sf*z);if(L)break}
@@ -310,7 +311,7 @@ function labels(){const m=svg.getScreenCTM(),sc=m.a,r=wrap.getBoundingClientRect
  AR.forEach((a,i)=>{const d=roomL[i];const vis=st.lv===0||st.a===i||(st.lv>=2&&roomR[i].classList.contains('dim')===false)||(st.lv===3&&!roomR[i].classList.contains('dim'));
   const wpx=a.w*sc,hpx=a.h*sc;d.style.fontSize=fitFont(a.name,wpx-34)+'px';const parts=[pl(a.c,'page')];if(wpx>150){parts.push(pl(a.shelves.length,'shelf','shelves'));if(st.lv===0&&a.far.length)parts.push(pl(a.far.reduce((s,f)=>s+f[1],0),'far link'))}if(visitedIn(i)&&wpx>150)parts.push(visitedIn(i)+' read');d.sub.textContent=parts.join(' · ');
   d.anc.textContent=st.lv===0&&a.anchor.length?'★ '+short(N[a.anchor[0]].t):'';
-  const fits=fitFont(a.name,wpx-34)>9;place(d,a.x+8,a.y+6,vis&&fits&&hpx>20,a.w);d.sub.style.display=d.anc.style.display='';
+  const fits=fitFont(a.name,wpx-34)>9;place(d,a.x+8/sc,a.y+6/sc,vis&&fits&&hpx>20,a.w);d.sub.style.display=d.anc.style.display='';
   if(d.style.display!=='none'){if(d.anc.scrollHeight>d.anc.clientHeight+1)d.anc.style.display='none';if(d.offsetHeight>hpx-8)d.anc.style.display='none';if(d.offsetHeight>hpx-8)d.sub.style.display='none';if(d.offsetHeight>hpx-8)d.style.display='none'}
   const pd=pillL[i];let lb=d.style.display==='none'?0:d.offsetHeight;pd.want=st.lv===0&&!lb&&vis;pd.style.display='none';
   const ms=Math.max(Math.min(64,Math.min(a.w,a.h)*sc*0.34),Math.min(18,Math.min(a.w,a.h)*sc*0.6));markL[i].style.fontSize=ms+'px';markL[i].sg.style.fontSize='';if(a.logo)markL[i].sg.style.height=(ms*0.95)+'px';place(markL[i],a.cx,Math.max(a.cy,a.y+(lb+ms*0.62+6)/sc),st.lv===0&&ms>=11&&lb+ms*1.1<hpx);});

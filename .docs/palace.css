@@ -25,7 +25,7 @@
 .palace .pl-map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; display: block; }
 .palace .pl-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .palace .lb { position: absolute; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; overflow: hidden; text-overflow: ellipsis; }
-.palace .lb.room { font-weight: 800; line-height: 1.15; white-space: normal; overflow: hidden; }
+.palace .lb.room { width: max-content; font-weight: 800; line-height: 1.15; white-space: normal; overflow: hidden; }
 .palace .lb.wing { font-size: 12px; font-weight: 600; letter-spacing: .02em; transform: translateY(-100%); padding-bottom: 3px; }
 .palace .lb.room small { display: block; font-weight: 400; font-size: 12px; color: var(--pl-mut); }
 .palace .lb.room em.anc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-style: normal; font-weight: 600; font-size: 12px; line-height: 1.25; color: #ffe7a3; margin-top: 2px; white-space: normal; overflow: hidden; }
@@ -33,7 +33,7 @@
 .palace .logo { display: inline-block; vertical-align: -2px; background: center / contain no-repeat; filter: drop-shadow(0 1px 2px #000); }
 .palace .lb.room .rs { height: 1em; width: 1em; }
 .palace .lb.mark { transform: translate(-50%, -50%); text-shadow: none; opacity: .85; line-height: 1; filter: saturate(.85); }
-.palace .lb.shelf { white-space: normal; line-height: 15px; font-size: 12px; font-style: italic; color: #b9d9d2; }
+.palace .lb.shelf { width: max-content; white-space: normal; line-height: 15px; font-size: 12px; font-style: italic; color: #b9d9d2; }
 .palace .lb.book { font-size: 13px; color: #fff6dc; transform: translate(-50%, -135%); background: rgba(10, 21, 24, .85); padding: 1px 6px; border-radius: 6px; max-width: 280px; }
 .palace .lb.book.on { font-weight: 700; color: #fff; }
 .palace .lb.card { overflow-wrap: anywhere; color: #17262a; text-shadow: none; white-space: normal; line-height: 1.22; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; }
@@ -94,6 +94,7 @@
 @media (prefers-reduced-motion: no-preference) { .palace svg .flow { animation: pl-flow 1.6s linear infinite; } }
 @keyframes pl-flow { to { stroke-dashoffset: -36; } }
 @media (prefers-reduced-motion: reduce) { .palace svg .b, .palace svg .r, .palace svg .door { transition: none; } }
+/* labels near the right edge keep their full width (max-content, capped by max-width) instead of wrapping early */
 /* Full screen: the map takes the window and one finger moves it */
 .palace.full .pl-head { position: fixed; top: 0; left: 0; right: 0; z-index: 1001; }
 .palace.full .pl-wrap { position: fixed; top: 57px; left: 0; right: 0; bottom: 0; height: auto; z-index: 1000; }
