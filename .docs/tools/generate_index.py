@@ -241,7 +241,8 @@ def palace(root, texts, objects):
     except (OSError, ValueError):
         previous = None
     chains = [[objects[i]["path"] for i in order] for order in learning_paths(objects)]
-    return palace_data.build(texts, objects, lambda a: folder_title(root, a), page_title, chains, previous)
+    return palace_data.build(texts, objects, lambda a: folder_title(root, a), page_title, chains, previous,
+                             lambda rel: os.path.isfile(os.path.join(root, rel)))
 
 
 def folder_title(root, folder):

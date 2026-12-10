@@ -22,6 +22,7 @@ build gives the rooms golden-angle hues in order; a new room later takes the
 hue farthest from all the others.
 """
 import math
+import re
 import os
 
 from backlinks import build as build_backlinks
@@ -191,10 +192,31 @@ def hues(keys, previous):
     return out
 
 
-def build(texts, objects, title_of, page_title, learning_paths, previous=None):
+PICTURE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)")
+FENCE_RE = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
+PICTURE_EXT = (".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif")
+
+
+def picture(path, text, exists):
+    """The repo path of the page's first picture of its own, or None (on a card it sits beside
+    the title, so it is decorative and carries no description).
+    A page-relative src is joined with the page's folder, a root-absolute one used as is;
+    remote pictures, pictures in code fences and site icons (.docs/) are skipped."""
+    for _alt, src in PICTURE_RE.findall(FENCE_RE.sub("", text)):
+        if "://" in src or src.startswith("data:") or not src.lower().endswith(PICTURE_EXT):
+            continue
+        rel = src.lstrip("/") if src.startswith("/") else os.path.normpath(os.path.join(os.path.dirname(path), src))
+        if rel.startswith((".docs/", "..")) or not exists(rel):
+            continue
+        return rel.replace(os.sep, "/")
+    return None
+
+
+def build(texts, objects, title_of, page_title, learning_paths, previous=None, exists=None):
     """The palace data. texts: {path: text} of every page; title_of(area) -> its name;
     page_title(path) -> a page's title; learning_paths: [[page path, ...], ...] in reading order;
-    previous: the palace.json committed before (its room order is kept where it still works)."""
+    previous: the palace.json committed before (its room order is kept where it still works);
+    exists(repo path) -> bool: given, each page carries its first picture (a 5th field, its path)."""
     pages = sorted(p for p in texts if area_of(p) and os.path.basename(p) != "README.md")
     counts = {}
     for p in pages:
@@ -244,7 +266,8 @@ def build(texts, objects, title_of, page_title, learning_paths, previous=None):
         "floor": floor,
         "order": orders,
         "links": [[a, b, c, kinds[(a, b)]] for (a, b), c in sorted(links.items())],
-        "pages": [[page_title(p), ix[area_of(p)], shelf(p), p[:-3]] for p in pages],
+        "pages": [[page_title(p), ix[area_of(p)], shelf(p), p[:-3]]
+                  + ([pic] if exists and (pic := picture(p, texts[p], exists)) else []) for p in pages],
         "edges": edges,
         "paths": [c for c in paths if len(c) > 1],
     }

@@ -110,6 +110,17 @@ class Palace(unittest.TestCase):
         new = hues["fields/new"]
         self.assertGreaterEqual(min(min(abs(new - h), 360 - abs(new - h)) for h in old.values()), 30)
 
+    def test_page_picture(self):
+        have = {"fields/hpc/images/a.svg", "fields/hpc/b.png", "pics/c.png"}.__contains__
+        page = "fields/hpc/p.md"
+        self.assertEqual(pd.picture(page, "![x](images/a.svg)", have), "fields/hpc/images/a.svg")
+        self.assertEqual(pd.picture(page, "![x](/pics/c.png ':size=10x10')", have), "pics/c.png")
+        self.assertIsNone(pd.picture(page, "![x](https://example.com/a.png)", have))     # remote
+        self.assertIsNone(pd.picture(page, "```\n![x](images/a.svg)\n```\n", have))    # in code
+        self.assertIsNone(pd.picture(page, "![x](images/missing.svg)", have))            # no file
+        self.assertIsNone(pd.picture(page, "![x](/.docs/icons/ari.svg)", lambda p: True))  # a site icon
+        self.assertEqual(pd.picture(page, "![x](images/missing.svg) ![y](b.png)", have), "fields/hpc/b.png")
+
     def test_seeded_generator_is_fixed(self):
         g = pd.Lcg(7)
         self.assertEqual([g.below(100) for _ in range(5)], [78, 31, 53, 73, 45])   # the same on every Python

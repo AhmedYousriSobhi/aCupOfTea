@@ -126,6 +126,7 @@
   /* Page header added when the site is built: breadcrumb above the title, a meta line and tag chips under it */
   .markdown-section .crumbs { margin: 0 0 0.3em; font-size: 0.8em; opacity: 0.8; }
   .markdown-section .crumbs a { font-weight: 400; }
+  .markdown-section .crumbs a.palace-pin { margin-left: 0.8em; white-space: nowrap; }
   .markdown-section .crumbs + h1 { margin-top: 0; }
   .markdown-section .reading-time { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin: -0.4em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
   .markdown-section .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1em; }

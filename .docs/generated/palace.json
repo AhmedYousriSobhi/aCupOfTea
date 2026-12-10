@@ -3476,19 +3476,22 @@
       "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree",
       0,
       "directory-services",
-      "fields/system-administration/directory-services/ldap"
+      "fields/system-administration/directory-services/ldap",
+      "fields/system-administration/directory-services/images/firewalld-two-lives.svg"
     ],
     [
       "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In",
       0,
       "directory-services",
-      "fields/system-administration/directory-services/active-directory"
+      "fields/system-administration/directory-services/active-directory",
+      "fields/system-administration/directory-services/images/ad-trench-coat.svg"
     ],
     [
       "Whose File Is This? Joining Linux and HPC Nodes to Active Directory",
       0,
       "directory-services",
-      "fields/system-administration/directory-services/join-linux-to-ad"
+      "fields/system-administration/directory-services/join-linux-to-ad",
+      "fields/system-administration/directory-services/images/id-mapping-two-uids.svg"
     ],
     [
       "Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory",
@@ -3536,13 +3539,15 @@
       "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions",
       0,
       "linux-basics",
-      "fields/system-administration/linux-basics/permissions/file-permissions"
+      "fields/system-administration/linux-basics/permissions/file-permissions",
+      "fields/system-administration/linux-basics/permissions/images/permission-door-sign.svg"
     ],
     [
       "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs",
       0,
       "linux-basics",
-      "fields/system-administration/linux-basics/permissions/special-permissions-and-acls"
+      "fields/system-administration/linux-basics/permissions/special-permissions-and-acls",
+      "fields/system-administration/linux-basics/permissions/images/special-bits.svg"
     ],
     [
       "Fix a File's Permissions and Set Up a Shared Team Folder",
@@ -3560,13 +3565,15 @@
       "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron",
       0,
       "linux-basics",
-      "fields/system-administration/linux-basics/bash-scripting"
+      "fields/system-administration/linux-basics/bash-scripting",
+      "fields/system-administration/linux-basics/images/cron-vs-login.svg"
     ],
     [
       "System Administration - Linux Administration",
       0,
       "linux-basics",
-      "fields/system-administration/linux-basics/linux-administration-i"
+      "fields/system-administration/linux-basics/linux-administration-i",
+      "fields/system-administration/linux-basics/images/linux-administration-i-01.png"
     ],
     [
       "System Administration - Questions & Answers",
@@ -3578,49 +3585,57 @@
       "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like",
       0,
       "linux-basics",
-      "fields/system-administration/linux-basics/under-the-hood"
+      "fields/system-administration/linux-basics/under-the-hood",
+      "fields/system-administration/linux-basics/images/scp-two-protocols.svg"
     ],
     [
       "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available"
+      "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available",
+      "fields/system-administration/linux-memory-pressure/images/snapshot-terminal.svg"
     ],
     [
       "How Linux Reclaims Memory: Cache, Swap and the Two Kinds of Stall",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory"
+      "fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory",
+      "fields/system-administration/linux-memory-pressure/images/library-reading-room.svg"
     ],
     [
       "Pressure Stall Information: Measuring Time Lost, Not Bytes Left",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/memory-pressure-psi"
+      "fields/system-administration/linux-memory-pressure/memory-pressure-psi",
+      "fields/system-administration/linux-memory-pressure/images/restaurant-pantry.svg"
     ],
     [
       "The OOM Killer: Who Gets Thrown Overboard, and Why So Late",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/the-oom-killer"
+      "fields/system-administration/linux-memory-pressure/the-oom-killer",
+      "fields/system-administration/linux-memory-pressure/images/ship-storm.svg"
     ],
     [
       "cgroup v2 Memory Control: The Levers Between Doing Nothing and Killing",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control"
+      "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control",
+      "fields/system-administration/linux-memory-pressure/images/hotel-booking.svg"
     ],
     [
       "Memory Locking: Keeping a Rescuer in RAM with mlockall",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/memory-locking-mlockall"
+      "fields/system-administration/linux-memory-pressure/memory-locking-mlockall",
+      "fields/system-administration/linux-memory-pressure/images/tow-lot.svg"
     ],
     [
       "Making a Rescuer Survive: CPU, Protection and a Checklist",
       0,
       "linux-memory-pressure",
-      "fields/system-administration/linux-memory-pressure/rescuer-checklist"
+      "fields/system-administration/linux-memory-pressure/rescuer-checklist",
+      "fields/system-administration/linux-memory-pressure/images/ambulance-jam.svg"
     ],
     [
       "Check a Node's Address, Mask and Route",
@@ -3722,13 +3737,15 @@
       "GPU Temperature in a Health Check: The Ceiling Rule",
       0,
       "node-health-check",
-      "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling"
+      "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling",
+      "fields/system-administration/node-health-check/gpu-temperature/images/temp-ceiling.svg"
     ],
     [
       "GPU Temperature in a Health Check: The Idle Timer",
       0,
       "node-health-check",
-      "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-idle-timer"
+      "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-idle-timer",
+      "fields/system-administration/node-health-check/gpu-temperature/images/util-snapshot.svg"
     ],
     [
       "Add GPU Temperature Rules to a Health Check",
@@ -3794,61 +3811,71 @@
       "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests",
       0,
       "virtualization",
-      "fields/system-administration/virtualization/virtual-machines"
+      "fields/system-administration/virtualization/virtual-machines",
+      "fields/system-administration/virtualization/images/rsync-one-way.svg"
     ],
     [
       "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks",
       1,
       "",
-      "fields/schedulers/slurm-intro"
+      "fields/schedulers/slurm-intro",
+      "fields/schedulers/images/in-what.svg"
     ],
     [
       "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them",
       1,
       "",
-      "fields/schedulers/slurm-accounting-multi-tenancy"
+      "fields/schedulers/slurm-accounting-multi-tenancy",
+      "fields/schedulers/images/ac1-modify.svg"
     ],
     [
       "Backfill Tuning: The Planner That Can Only See One Day Ahead",
       1,
       "",
-      "fields/schedulers/slurm-backfill-tuning"
+      "fields/schedulers/slurm-backfill-tuning",
+      "fields/schedulers/images/bf1-wait.svg"
     ],
     [
       "Autopsy of a Job: Reading sacct Like a Coroner",
       1,
       "",
-      "fields/schedulers/slurm-sacct-job-forensics"
+      "fields/schedulers/slurm-sacct-job-forensics",
+      "fields/schedulers/images/case-map.svg"
     ],
     [
       "Keep the Job on One Switch: Topology-Aware Placement in Slurm",
       1,
       "slurm-ai-clusters",
-      "fields/schedulers/slurm-ai-clusters/topology-aware-placement"
+      "fields/schedulers/slurm-ai-clusters/topology-aware-placement",
+      "fields/schedulers/slurm-ai-clusters/images/tp1-nights.svg"
     ],
     [
       "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract",
       1,
       "slurm-ai-clusters",
-      "fields/schedulers/slurm-ai-clusters/launching-distributed-training"
+      "fields/schedulers/slurm-ai-clusters/launching-distributed-training",
+      "fields/schedulers/slurm-ai-clusters/images/ld1-monitor.svg"
     ],
     [
       "Containers on Slurm with Pyxis and Enroot",
       1,
       "slurm-ai-clusters",
-      "fields/schedulers/slurm-ai-clusters/containers-with-pyxis"
+      "fields/schedulers/slurm-ai-clusters/containers-with-pyxis",
+      "fields/schedulers/slurm-ai-clusters/images/ct1-ranks.svg"
     ],
     [
       "When a GPU Falls Off the Bus: Health Checks That Drain the Node",
       1,
       "slurm-ai-clusters",
-      "fields/schedulers/slurm-ai-clusters/gpu-health-checks"
+      "fields/schedulers/slurm-ai-clusters/gpu-health-checks",
+      "fields/schedulers/slurm-ai-clusters/images/hc1-seven.svg"
     ],
     [
       "Slurm Metrics Without an Exporter: OpenMetrics into VictoriaMetrics",
       1,
       "slurm-ai-clusters",
-      "fields/schedulers/slurm-ai-clusters/metrics-openmetrics"
+      "fields/schedulers/slurm-ai-clusters/metrics-openmetrics",
+      "fields/schedulers/slurm-ai-clusters/images/mt1-dash.svg"
     ],
     [
       "Lab Build Cheatsheet: A Slurm AI Cluster in Containers",
@@ -3860,43 +3887,50 @@
       "Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance"
+      "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance",
+      "fields/schedulers/slurm-cluster-operations/images/rs1-wed.svg"
     ],
     [
       "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-reboot-order"
+      "fields/schedulers/slurm-cluster-operations/slurm-reboot-order",
+      "fields/schedulers/slurm-cluster-operations/images/rb1-ask.svg"
     ],
     [
       "Upgrading Slurm: The Order, the Window, and the Parts That Bite",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order"
+      "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order",
+      "fields/schedulers/slurm-cluster-operations/images/up1-skip.svg"
     ],
     [
       "The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-version-changes"
+      "fields/schedulers/slurm-cluster-operations/slurm-version-changes",
+      "fields/schedulers/slurm-cluster-operations/images/vc1-conf.svg"
     ],
     [
       "pam_slurm_adopt: Closing the Slurm SSH Backdoor",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access"
+      "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
+      "fields/schedulers/slurm-cluster-operations/images/pa-fiction.svg"
     ],
     [
       "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed"
+      "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed",
+      "fields/schedulers/slurm-cluster-operations/images/kt1-sinfo.svg"
     ],
     [
       "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full"
+      "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full",
+      "fields/schedulers/slurm-cluster-operations/images/sp1-six.svg"
     ],
     [
       "Run Slurm Cluster Operations Without Losing Jobs",
@@ -3908,61 +3942,71 @@
       "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise",
       1,
       "slurm-inside-a-job",
-      "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale"
+      "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale",
+      "fields/schedulers/slurm-inside-a-job/images/js-tale.svg"
     ],
     [
       "slurmstepd: The Small Daemon That Actually Runs Your Job",
       1,
       "slurm-inside-a-job",
-      "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd"
+      "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd",
+      "fields/schedulers/slurm-inside-a-job/images/sd-org.svg"
     ],
     [
       "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie",
       1,
       "slurm-inside-a-job",
-      "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice"
+      "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice",
+      "fields/schedulers/slurm-inside-a-job/images/cg-hint.svg"
     ],
     [
       "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking.",
       1,
       "slurm-inside-a-job",
-      "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie"
+      "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie",
+      "fields/schedulers/slurm-inside-a-job/images/ga-promise.svg"
     ],
     [
       "Four Ways to Ask Slurm for Mixed GPUs",
       1,
       "slurm-mixed-gpus",
-      "fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus"
+      "fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus",
+      "fields/schedulers/slurm-mixed-gpus/images/fw1-queue.svg"
     ],
     [
       "Why Mixed-GPU Training Disappoints",
       1,
       "slurm-mixed-gpus",
-      "fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints"
+      "fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints",
+      "fields/schedulers/slurm-mixed-gpus/images/wy1-proper.svg"
     ],
     [
       "Where Heterogeneous Jobs Shine",
       1,
       "slurm-mixed-gpus",
-      "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine"
+      "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine",
+      "fields/schedulers/slurm-mixed-gpus/images/wh1-boat.svg"
     ],
     [
       "Reading the Reason Column: Why Is My Slurm Job Pending?",
       1,
       "slurm-pending-jobs",
-      "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending"
+      "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending",
+      "fields/schedulers/slurm-pending-jobs/images/pj1-ticket.svg"
     ],
     [
       "Who Goes First: Slurm's Priority Number, Taken Apart",
       1,
       "slurm-pending-jobs",
-      "fields/schedulers/slurm-pending-jobs/who-goes-first"
+      "fields/schedulers/slurm-pending-jobs/who-goes-first",
+      "fields/schedulers/slurm-pending-jobs/images/pj2-order.svg"
     ],
     [
       "Limits That Wait Forever: QOS and Account Limits in Practice",
       1,
       "slurm-pending-jobs",
-      "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever"
+      "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever",
+      "fields/schedulers/slurm-pending-jobs/images/pj3-cap.svg"
     ],
     [
       "Find Out Why a Slurm Job Is Pending",
@@ -3974,25 +4018,29 @@
       "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores",
       1,
       "slurm-preemption",
-      "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals"
+      "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals",
+      "fields/schedulers/slurm-preemption/images/pe1-friday.svg"
     ],
     [
       "The Guest List: Setting Up QOS Preemption Without Starting a War",
       1,
       "slurm-preemption",
-      "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup"
+      "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup",
+      "fields/schedulers/slurm-preemption/images/pe2-thursday.svg"
     ],
     [
       "The Receptionist Who Rewrites Your Badge: job_submit.lua",
       1,
       "slurm-preemption",
-      "fields/schedulers/slurm-preemption/slurm-job-submit-lua"
+      "fields/schedulers/slurm-preemption/slurm-job-submit-lua",
+      "fields/schedulers/slurm-preemption/images/pe3-monday.svg"
     ],
     [
       "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It",
       1,
       "slurm-preemption",
-      "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet"
+      "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet",
+      "fields/schedulers/slurm-preemption/images/pe4-ana.svg"
     ],
     [
       "Set Up QOS Preemption and Make Jobs Survive It",
@@ -4004,37 +4052,43 @@
       "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane",
+      "fields/schedulers/slurm-smoke-tests/images/sm1-friday.svg"
     ],
     [
       "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change",
+      "fields/schedulers/slurm-smoke-tests/images/sm2-layla.svg"
     ],
     [
       "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade",
+      "fields/schedulers/slurm-smoke-tests/images/sm3-sat.svg"
     ],
     [
       "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy",
+      "fields/schedulers/slurm-smoke-tests/images/sm4-rule.svg"
     ],
     [
       "Back From the Repair Shop: Is This Node Fit to Return to Service?",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-node-readiness"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-node-readiness",
+      "fields/schedulers/slurm-smoke-tests/images/sm5-17.svg"
     ],
     [
       "When Smoke Becomes a Fire Drill: SchedMD's Test Suite, ReFrame and the Baseline Rule",
       1,
       "slurm-smoke-tests",
-      "fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites"
+      "fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites",
+      "fields/schedulers/slurm-smoke-tests/images/sm6-friday.svg"
     ],
     [
       "Check That Slurm Still Works After a Change",
@@ -4280,19 +4334,22 @@
       "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them",
       3,
       "operating-system",
-      "programming/operating-system/memory-bugs"
+      "programming/operating-system/memory-bugs",
+      "programming/operating-system/images/memory-bugs-hotel.svg"
     ],
     [
       "450 Times Slower Than Its Own Chip: Where Parallelism Lives",
       3,
       "parallel-programming",
-      "programming/parallel-programming/where-parallelism-lives"
+      "programming/parallel-programming/where-parallelism-lives",
+      "programming/parallel-programming/images/hw-chip-map.svg"
     ],
     [
       "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured",
       3,
       "parallel-programming",
-      "programming/parallel-programming/three-kinds-of-parallelism"
+      "programming/parallel-programming/three-kinds-of-parallelism",
+      "programming/parallel-programming/images/tk-chain.svg"
     ],
     [
       "MPI - Message Passing Interface",
@@ -4316,7 +4373,8 @@
       "The Library That Was Right There: Configuring a Build, and Why find_package Fails",
       3,
       "software-skills-and-tools",
-      "programming/software-skills-and-tools/build-process"
+      "programming/software-skills-and-tools/build-process",
+      "programming/software-skills-and-tools/images/cmake-phases.svg"
     ],
     [
       "Git - Case Study",
@@ -4442,7 +4500,8 @@
       "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
       5,
       "concept-in-machine-learning",
-      "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification"
+      "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification",
+      "fields/tabular-data/concept-in-machine-learning/images/ml-supervised-classification-01.png"
     ],
     [
       "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
@@ -4454,7 +4513,8 @@
       "Unsupervised Learning",
       5,
       "concept-in-machine-learning",
-      "fields/tabular-data/concept-in-machine-learning/ml-unsupervised"
+      "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
+      "fields/tabular-data/concept-in-machine-learning/images/ml-unsupervised-01.jpg"
     ],
     [
       "Time Series Analysis",
@@ -4484,7 +4544,8 @@
       "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
       5,
       "data-eda",
-      "fields/tabular-data/data-eda/visualization-graphs"
+      "fields/tabular-data/data-eda/visualization-graphs",
+      "fields/tabular-data/data-eda/images/visualization-graphs-01.png"
     ],
     [
       "Accuracy Paradox",
@@ -4496,13 +4557,15 @@
       "Bias and Variance Trade-Off",
       5,
       "data-evaluation",
-      "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off"
+      "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off",
+      "fields/tabular-data/data-evaluation/model-behavior/images/bias-variance-trade-off-01.png"
     ],
     [
       "Principal Component Analysis (PCA)",
       5,
       "data-feature-engineering",
-      "fields/tabular-data/data-feature-engineering/pca"
+      "fields/tabular-data/data-feature-engineering/pca",
+      "fields/tabular-data/data-feature-engineering/images/pca-01.jpg"
     ],
     [
       "Regression Imputing",
@@ -4670,7 +4733,8 @@
       "101 - Nvidia-smi",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-nvidia-smi"
+      "fields/libraries-frameworks-containers/101-nvidia-smi",
+      "fields/libraries-frameworks-containers/images/nvidia-smi-run.png"
     ],
     [
       "101 - Pandas",
@@ -4682,7 +4746,8 @@
       "Containers 101",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-containers"
+      "fields/libraries-frameworks-containers/101-containers",
+      "fields/libraries-frameworks-containers/images/gvisor-layers.png"
     ],
     [
       "CUDA 101",
@@ -4694,7 +4759,8 @@
       "Dask",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-dask"
+      "fields/libraries-frameworks-containers/101-dask",
+      "fields/libraries-frameworks-containers/images/dask-overview.svg"
     ],
     [
       "Packages - Conda",
@@ -4718,7 +4784,8 @@
       "Singularity",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-singularity"
+      "fields/libraries-frameworks-containers/101-singularity",
+      "fields/libraries-frameworks-containers/images/singularity-adder-sig.png"
     ],
     [
       "Food Delivery Service Company",
@@ -4772,13 +4839,15 @@
       "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure",
       10,
       "",
-      "fields/benchmarks/nccl"
+      "fields/benchmarks/nccl",
+      "fields/benchmarks/images/nc-ticket.svg"
     ],
     [
       "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms",
       10,
       "",
-      "fields/benchmarks/nccl-failure-symptoms"
+      "fields/benchmarks/nccl-failure-symptoms",
+      "fields/benchmarks/images/nf-802.svg"
     ],
     [
       "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)",
@@ -4862,13 +4931,15 @@
       "Deep Learning - Concepts -  State of Art",
       12,
       "concepts",
-      "fields/deep-learning/concepts/state-of-art"
+      "fields/deep-learning/concepts/state-of-art",
+      "fields/deep-learning/concepts/images/state-of-art-01.png"
     ],
     [
       "Deep Learning - Concepts - Convolution",
       12,
       "concepts",
-      "fields/deep-learning/concepts/convolution"
+      "fields/deep-learning/concepts/convolution",
+      "fields/deep-learning/concepts/images/convolution-01.png"
     ],
     [
       "Deep Learning - Concepts - History of AI",
@@ -4880,13 +4951,15 @@
       "Deep Learning Basics",
       12,
       "concepts",
-      "fields/deep-learning/concepts/basics"
+      "fields/deep-learning/concepts/basics",
+      "fields/deep-learning/concepts/images/basics-01.png"
     ],
     [
       "Sequence Models",
       12,
       "concepts",
-      "fields/deep-learning/concepts/sequence-models"
+      "fields/deep-learning/concepts/sequence-models",
+      "fields/deep-learning/concepts/images/sequence-models-01.png"
     ],
     [
       "Data Collection - Data Intelligence",
@@ -4898,7 +4971,8 @@
       "Reinforcement Learning Basics",
       14,
       "concepts-in-reinforcement-learning",
-      "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics"
+      "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics",
+      "fields/reinforcement-learning/concepts-in-reinforcement-learning/images/basics-01.png"
     ],
     [
       "Customer Segmentation",

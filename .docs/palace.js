@@ -24,11 +24,12 @@
     '<button class="pl-full" type="button">Full screen</button></div>' +
     '<div class="pl-wrap" tabindex="0" aria-label="Floor plan of the site. The list under it has the same content.">' +
     '<svg class="pl-map" role="img" aria-label="Floor plan of the site: rooms are areas, cards are pages."></svg>' +
-    '<div class="pl-labels"></div><div class="pl-stepbar" hidden></div></div><div class="pl-legend"></div>' +
+    '<div class="pl-labels"></div><div class="pl-stepbar" hidden></div><button class="pl-recallbtn" type="button" hidden></button></div><div class="pl-legend"></div>' +
     '<div class="pl-panel" aria-live="polite"></div>';
 
-  function mount(root) {
-    var ctl = { dead: false, gen: 0, ac: new AbortController() };
+  // opts.from: the route of the page the reader came from ("You are here"); the map opens in its room.
+  function mount(root, opts) {
+    var ctl = { dead: false, gen: 0, ac: new AbortController(), from: opts && opts.from };
     root.classList.add('palace');
     root.textContent = '';
     var wait = document.createElement('p');
@@ -71,10 +72,14 @@ fullBtn.onclick=()=>setFull(!full);
 const AR=D.areas.map((a,i)=>{const h=Number.isInteger(a.hue)?a.hue:Math.round((i*137.508)%360);   // the room's own colour, kept in palace.json
 return{i,name:a.name,key:a.key,c:a.pages,reg:a.wing,icon:ICON[a.name]||'◆',logo:LOGO[a.name]?[BASE+'.docs/icons/logos/'+LOGO[a.name][0]+'.svg',LOGO[a.name][1]]:null,hue:h,col:`hsl(${h} 55% 62%)`,fill:`hsl(${h} 32% 14%)`,lab:`hsl(${h} 70% 76%)`}});
 const sign=(a,px)=>{if(a.logo){const i=document.createElement('span');i.className='logo';i.setAttribute('role','img');i.setAttribute('aria-label',a.logo[1]+' logo');i.style.backgroundImage='url("'+a.logo[0]+'")';i.style.height=i.style.width=px+'px';return i}const s=document.createElement('span');s.textContent=a.icon;s.style.fontSize=px+'px';return s};
-const N=D.pages.map((n,i)=>({i,t:n[0],a:n[1],s:n[2],p:n[3],pre:[],nxt:[],rel:[],lnk:[],paths:[]}));
+const N=D.pages.map((n,i)=>({i,t:n[0],a:n[1],s:n[2],p:n[3],img:n[4]||null,pre:[],nxt:[],rel:[],lnk:[],paths:[]}));
 D.edges.forEach(([a,b,k])=>{if(k===2){N[b].pre.push(a);N[a].nxt.push(b)}else if(k===1){N[a].rel.push(b);N[b].rel.push(a)}else{N[a].lnk.push(b);N[b].lnk.push(a)}});
 N.forEach(n=>{n.rel=[...new Set(n.rel)].filter(j=>!n.pre.includes(j)&&!n.nxt.includes(j));n.lnk=[...new Set(n.lnk)].filter(j=>!n.pre.includes(j)&&!n.nxt.includes(j)&&!n.rel.includes(j))});
+// You are here: the page the reader came from (?from=<route>), marked in its room
+const norm=r=>String(r||'').replace(/^\/+/,'').replace(/\.md$/,'').replace(/(^|\/)README$/,'$1');
+const HERE=ctl.from?N.findIndex(n=>norm(n.p)===norm(ctl.from)):-1;
 const P=D.paths.map((ch,pi)=>({pi,ch,col:PC[pi%PC.length]}));P.forEach(p=>p.ch.forEach((j,k)=>N[j].paths.push([p.pi,k])));
+const PIC=2.4;   // picture band: card width / 2.4, the shape of the story sketches
 const ctx2=document.createElement('canvas').getContext('2d');const fitCache={};
 function fitFont(name,px){const key=name+'|'+Math.round(px);if(fitCache[key])return fitCache[key];let f=15;for(;f>9;f-=0.5){ctx2.font='800 '+f+'px '+FF;if(name.split(' ').every(w=>ctx2.measureText(w).width<=px))break}return fitCache[key]=f}
 const pl=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
@@ -111,8 +116,9 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
  const ttl=j=>(isAnchor(j)?'★ ':'')+short(N[j].t);
  const flow=(o,sfc)=>{const hd=Math.min(a.h*sfc*0.3,nLines(a.name+' XX','800 Fpx '+FF,15,a.w*sfc-20)*17.5+26),pad=10,Wp=a.w*sfc-2*pad,Hp=a.h*sfc-hd-pad,CG=6;
   const colW=(Wp-(o.C-1)*14)/o.C,cw=(colW-(o.k-1)*CG)/o.k;if(cw<o.f*8.5)return null;if(strict&&colW>bx.width-24)return null;   // a column never wider than the screen
-  const cardH=j=>Math.min(o.lines,nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14))*o.f*1.22+10;
+  const cardH=j=>Math.min(o.lines,nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14))*o.f*1.22+10+picH(j,cw);
   if(strict&&a.shelves.some(([,ids])=>ids.some(j=>nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14)>o.lines)))return null;   // every title whole
+  // a page with a picture of its own shows it in a band above its title (the picture is the cue you remember)
   const labH=key=>nLines((key?key.replace(/-/g,' '):'main shelf')+' (cont.)','italic 400 Fpx '+FF,12,colW-12)*15+8;
   let col=0,y=0;const out=[];
   for(const [key,ids] of a.shelves){const rows=Math.ceil(ids.length/o.k),lh=labH(key);
@@ -122,7 +128,7 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
     ids.slice(r*o.k,r*o.k+o.k).forEach((j,c)=>out.push({j,col,x:c*(cw+CG),y,h:rh}));y+=rh+CG}
    y+=8}
   return col<o.C?{out,colW,cw,hd,pad,o,sfc}:null};
- let L=null,strict=true;
+ let L=null,strict=true;const picH=(j,cw)=>N[j].img?Math.round(cw/PIC):0;
  const tryAt=(lines,sfc,fmin=10)=>{for(let f=14;f>=fmin;f--)for(const k of [1,2,3])for(let C=1;C<=5;C++){const r=flow({lines,f,k,C},sfc);if(r)return r}return null};
  // open a busy room closer (drag to see the rest) rather than shrink its titles: 13px and up on both
  // desktop and phone (a phone may go closer: its screen holds less)
@@ -133,7 +139,7 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
  const {sfc,colW,cw,hd,pad,o}=L,u=v=>v/sfc;a.sfc=sfc;a.hd=u(hd);
  L.out.forEach(it=>{const x0=a.x+u(pad)+it.col*u(colW+14),y0=a.y+u(hd)+u(it.y);
   if(it.lab!=null){const sh={a:a.i,label:(it.lab?it.lab.replace(/-/g,' '):'main shelf')+(it.cont?' (cont.)':''),x:x0,y:y0,w:u(colW),lh:u(it.lh),rows:[[x0,y0+u(it.lh)-u(4),x0+u(colW)]]};shelves.push(sh);return}
-  const n=N[it.j];n.x=x0+u(it.x);n.y=y0;n.w=u(cw);n.h=u(it.h);n.cx=n.x+n.w/2;n.cy=n.y+n.h/2;n.f=o.f;n.lines=o.lines;n.sfc=sfc})});
+  const n=N[it.j];n.x=x0+u(it.x);n.y=y0;n.w=u(cw);n.h=u(it.h);n.ih=u(picH(it.j,cw));n.cx=n.x+n.w/2;n.cy=n.y+n.h/2;n.f=o.f;n.lines=o.lines;n.sfc=sfc})});
 function edgePts(a,b){const dx=b.cx-a.cx,dy=b.cy-a.cy,L=Math.hypot(dx,dy)||1;const s=r=>Math.min((r.w/2)/Math.abs(dx/L||1e-9),(r.h/2)/Math.abs(dy/L||1e-9));const sa=s(a),sb=s(b);return[[a.cx+dx/L*sa,a.cy+dy/L*sa],[b.cx-dx/L*sb,b.cy-dy/L*sb]]}
 function segD(A,B){const [s1,s2]=edgePts(A,B),dx=s2[0]-s1[0],dy=s2[1]-s1[1],L=Math.hypot(dx,dy)||1,b=Math.min(60,L*0.22),c=[(s1[0]+s2[0])/2-dy/L*b,(s1[1]+s2[1])/2+dx/L*b];return{d:`M${s1} Q${c} ${s2}`,m:[(s1[0]+2*c[0]+s2[0])/4,(s1[1]+2*c[1]+s2[1])/4],ang:Math.atan2(dy,dx)*180/Math.PI}}
 function wall(A,B){const a=AR[A],b=AR[B],T=42;
@@ -221,10 +227,14 @@ mini.addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;i
 function miniUpd(){const on=st.lv>=1;mini.style.display=on?'block':'none';if(!on)return;const w=mini.getBoundingClientRect().width;mini.style.height=(w*(H+20)/(W+20))+'px';
  AR.forEach(a=>{a.mr.setAttribute('opacity',st.a===a.i?1:.45);a.mr.setAttribute('stroke',st.a===a.i?'#fff':a.col)});
  const x0=Math.max(-10,vb.x),y0=Math.max(-10,vb.y),x1=Math.min(W+10,vb.x+vb.w),y1=Math.min(H+10,vb.y+vb.h);mview.setAttribute('x',x0);mview.setAttribute('y',y0);mview.setAttribute('width',Math.max(0,x1-x0));mview.setAttribute('height',Math.max(0,y1-y0));
- if(st.b!=null){mdot.style.display='';mdot.setAttribute('cx',N[st.b].cx);mdot.setAttribute('cy',N[st.b].cy)}else mdot.style.display='none'}
+ const md=st.b!=null?st.b:HERE>=0&&st.lv===1&&N[HERE].a===st.a?HERE:null;if(md!=null){mdot.style.display='';mdot.setAttribute('cx',N[md].cx);mdot.setAttribute('cy',N[md].cy)}else mdot.style.display='none'}
 const legend=Q('.pl-legend');
-function recallMsg(){const m=panel.querySelector('.recallmsg');if(!m||!recall)return;const tot=N.filter(n=>n.a===st.a).length;m.textContent=recall.size<tot?'Picture each card and say its title, then tap it to check. '+recall.size+' of '+tot+' checked. The folder headings are your cues.':'All '+tot+' checked. Come back in a few days and try again: recalling it later is what makes it stick.'}
-function setLegend(){legend.replaceChildren();if(st.lv===1){legend.style.display='';const l=E('div');l.append(E('b',null,'Each card is a page'),' \u00b7 headings are folders \u00b7 \u2605 most linked \u00b7 gold = read, fading with time');legend.append(l);return}if(st.lv!==0){legend.style.display='none';return}legend.style.display='';const l1=E('div');l1.append(E('b',null,'Click or zoom into a room'),' to walk in. ',E('b',null,'Room size'),' = number of pages (rooms under 3 pages are drawn as 3).');const l2=E('div');const pn=E('span','pill','12');l2.append(pn,' doorway = links between neighbours; wider door, more links. Point at a room: arched bridges show its far links.');const l3=E('div');l3.append(E('b',null,'\u2605'),' = the room\u2019s most linked pages: good first stops.');legend.append(l1,l2,l3)}
+// Recall: in a room, titles turn to '?' (pictures and folder headings stay as cues); say each, tap to check.
+const rbtn=Q('.pl-recallbtn');
+function recallUI(){rbtn.hidden=st.lv!==1;if(st.lv!==1)return;const tot=N.filter(n=>n.a===st.a).length;rbtn.textContent=recall?(recall.size<tot?'Stop the test · '+recall.size+' of '+tot:'Done · '+tot+' of '+tot):'\ud83e\udde0 Test my memory';rbtn.setAttribute('aria-pressed',recall?'true':'false');const pb=panel.querySelector('button.recall');if(pb)pb.textContent=recall?'Stop the test':'Test my memory of this room';const m=panel.querySelector('.recallmsg');if(m)m.hidden=!recall}
+const toggleRecall=()=>{recall=recall?null:new Set();recallUI();recallMsg()};rbtn.onclick=toggleRecall;
+function recallMsg(){recallUI();const m=panel.querySelector('.recallmsg');if(!m||!recall)return;const tot=N.filter(n=>n.a===st.a).length;m.textContent=recall.size<tot?'Picture each card and say its title, then tap it to check. '+recall.size+' of '+tot+' checked. The folder headings are your cues.':'All '+tot+' checked. Come back in a few days and try again: recalling it later is what makes it stick.'}
+function setLegend(){recallUI();legend.replaceChildren();if(st.lv===1){legend.style.display='';const l=E('div');l.append(E('b',null,'Each card is a page'),' \u00b7 headings are folders \u00b7 \u2605 most linked \u00b7 gold = read, fading with time');legend.append(l);return}if(st.lv!==0){legend.style.display='none';return}legend.style.display='';const l1=E('div');l1.append(E('b',null,'Click or zoom into a room'),' to walk in. ',E('b',null,'Room size'),' = number of pages (rooms under 3 pages are drawn as 3).');const l2=E('div');const pn=E('span','pill','12');l2.append(pn,' doorway = links between neighbours; wider door, more links. Point at a room: arched bridges show its far links.');const l3=E('div');l3.append(E('b',null,'\u2605'),' = the room\u2019s most linked pages: good first stops.');legend.append(l1,l2,l3)}
 function goHome(stay){stay=stay===true;hideBar();st={lv:0,a:null,b:null,p:null};recall=null;setLegend();paint();crumbsSet();panel.replaceChildren();
  panel.appendChild(E('div','h2','The aCupOfTea palace'));
  panel.appendChild(E('p',null,'Every area of the site is a room; inside, every folder is a shelf and every page a book. Click a room, or zoom into it, to walk in; zoom out to step back.'));
@@ -236,12 +246,14 @@ function goHome(stay){stay=stay===true;hideBar();st={lv:0,a:null,b:null,p:null};
  if(!stay)fit(-12,-34,W+24,H+(tall?70:46),0.02)}
 function goRoom(ai,stay){stay=stay===true;hideBar();const a=AR[ai];st={lv:1,a:ai,b:null,p:null};recall=null;setLegend();hoverRoom=null;hoverPath=null;paint();crumbsSet();panel.replaceChildren();
  {const h=E('div','h2');const sg1=sign(a,22);sg1.style.marginRight='8px';sg1.style.verticalAlign='-3px';h.append(sg1,a.name);panel.appendChild(h)}const v=visitedIn(ai);panel.appendChild(E('p',null,pl(a.c,'page')+' on '+pl(a.shelves.length,'shelf','shelves')+(a.reg===0?' in fields/':' at the top level')+(v?' · '+v+' read':'')+'.'));
+ if(HERE>=0&&N[HERE].a===ai){const h=E('div','here');h.append(E('b',null,'\ud83d\udccd You are here: '),N[HERE].t+' ');const o=E('button',null,'Show its links');o.onclick=()=>goBook(HERE);h.appendChild(o);panel.appendChild(h)}
  panel.appendChild(E('p',null,'Each card is one page, with its title; cards under a heading share a folder. \u2605 marks the most linked page, a good first stop. Gold cards are pages you have read on this site in this browser; the gold fades over the days since.'));
- const rb=E('button','recall','Test my memory of this room');const rm=E('p','recallmsg');rm.hidden=true;rb.onclick=()=>{if(recall){recall=null;rb.textContent='Test my memory of this room';rm.hidden=true}else{recall=new Set();rb.textContent='Stop the test';rm.hidden=false;recallMsg()}};panel.append(rb,rm);
+ const rb=E('button','recall','Test my memory of this room');const rm=E('p','recallmsg');rm.hidden=true;rb.onclick=toggleRecall;panel.append(rb,rm);
  panel.appendChild(E('div','h3',nb[ai].length?'Linked rooms':'Not linked to another room yet'));const u=E('ul');nb[ai].forEach(([B,c])=>u.appendChild((()=>{const q=PAIRS.find(z=>(z.A===ai&&z.B===B)||(z.B===ai&&z.A===B));return item(AR[B].name,pl(c,'link')+' ('+kinds(q.k)+')'+(q.door?' · next door':' · far'),()=>goRoom(B))})()));panel.appendChild(u);
  const ps=P.filter(p=>p.ch.some(j=>N[j].a===ai));if(ps.length){panel.appendChild(E('div','h3','Learning paths through this room'));panel.appendChild(E('p',null,'Click one to walk it step by step.'));const u2=E('ul');ps.forEach(p=>{const l=item(pname(p),pl(p.ch.length,'stop'),()=>goPath(p.pi),p.col);u2.appendChild(l)});panel.appendChild(u2)}
  a.shelves.forEach(([k,ids])=>books(k?k.replace(/-/g,' '):'Main shelf',ids,null,8));
- if(stay){}else if(a.sfc>a.sf*1.01){const rr=wrap.getBoundingClientRect();panel.insertBefore(E('p',null,'The room is bigger than the screen at a readable size: drag the plan to see the rest, or pinch out for the whole room.'),panel.children[2]);const vw=rr.width/a.sfc,vh=rr.height/a.sfc;fit(a.w+16/a.sfc<vw?a.cx-vw/2:a.x-8/a.sfc,a.h+16/a.sfc<vh?a.cy-vh/2:a.y-8/a.sfc,vw,vh,0)}else fit(a.x,a.y,a.w,a.h,0.13)}
+ if(stay){}else if(a.sfc>a.sf*1.01){const rr=wrap.getBoundingClientRect();panel.insertBefore(E('p',null,'The room is bigger than the screen at a readable size: drag the plan to see the rest, or pinch out for the whole room.'),panel.children[2]);const vw=rr.width/a.sfc,vh=rr.height/a.sfc,m=8/a.sfc,h=HERE>=0&&N[HERE].a===ai?N[HERE]:null,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));   // a room bigger than the screen opens on the page you came from
+  fit(a.w+2*m<vw?a.cx-vw/2:h?cl(h.cx-vw/2,a.x-m,a.x+a.w+m-vw):a.x-m,a.h+2*m<vh?a.cy-vh/2:h?cl(h.cy-vh/2,a.y-m,a.y+a.h+m-vh):a.y-m,vw,vh,0)}else fit(a.x,a.y,a.w,a.h,0.13)}
 let bookW=W;function goBook(j){hideBar();const n=N[j];const was=seen.has(j)?ago(j):null;st={lv:2,a:n.a,b:j,p:null};recall=null;setLegend();paint();crumbsSet();panel.replaceChildren();
  panel.appendChild(E('div','h2',n.t));panel.appendChild(E('p',null,AR[n.a].name+' › '+(n.s?n.s.replace(/-/g,' '):'main shelf')+(was?' \u00b7 '+was:' \u00b7 not read yet')));
  const o=E('a','open','Open the page');o.href='#/'+n.p;panel.appendChild(o);
@@ -321,8 +333,9 @@ function labels(){const m=svg.getScreenCTM(),sc=m.a,r=wrap.getBoundingClientRect
  N.forEach(n=>{const d=cardL[n.i],k=sc/n.sfc,fs=n.f*k,p=new DOMPoint(n.x,n.y).matrixTransform(m),wpx=n.w*sc,hpx=n.h*sc;
   if(st.lv===0||fs<9.5||p.x>r.right||p.y>r.bottom||p.x+wpx<r.left||p.y+hpx<r.top){d.style.display='none';return}
   const f=Math.min(16,fs),padY=Math.min(6,5*k),padX=Math.min(9,7*k);
-  d.style.display='';d.style.left=(p.x-r.left)+'px';d.style.top=(p.y-r.top)+'px';const nl=Math.max(1,Math.min(n.lines,Math.floor((hpx-2*padY)/(f*1.22)+0.02)));d.style.width=wpx+'px';d.style.height=(padY+nl*f*1.22)+'px';d.style.fontSize=f+'px';d.style.padding=padY+'px '+padX+'px 0';
-  d.style.webkitLineClamp=String(nl);const hide=recall&&n.a===st.a&&!recall.has(n.i);const tx=hide?'?':(isAnchor(n.i)?'\u2605 ':'')+short(n.t);d.title=n.t;if(d._t!==tx){d.textContent=tx;d._t=tx}d.classList.toggle('q',!!hide);d.classList.toggle('dim',bookR[n.i].classList.contains('dim'));onCard.add(n.i)});
+  d.style.display='';d.style.left=(p.x-r.left)+'px';d.style.top=(p.y-r.top)+'px';const ih=n.ih*sc,nl=Math.max(1,Math.min(n.lines,Math.floor((hpx-ih-2*padY)/(f*1.22)+0.02)));d.style.width=wpx+'px';d.style.height=(ih+padY+nl*f*1.22)+'px';d.style.fontSize=f+'px';d.style.padding=(ih+padY)+'px '+padX+'px 0';
+  if(n.img&&!d._img){d._img=document.createElement('img');d._img.className='pic';d._img.alt='';d._img.decoding='async';d._img.src=BASE+n.img}if(d._img)d._img.style.height=Math.max(0,ih-Math.min(4,3*k))+'px';
+  d.style.webkitLineClamp=String(nl);const hide=recall&&n.a===st.a&&!recall.has(n.i);const tx=hide?'?':(isAnchor(n.i)?'\u2605 ':'')+short(n.t);d.title=n.t;if(d._t!==tx){d.textContent=tx;d._t=tx;if(d._img)d.prepend(d._img)}else if(d._img&&!d._img.isConnected)d.prepend(d._img);d.classList.toggle('q',!!hide);d.classList.toggle('here',n.i===HERE);d.classList.toggle('dim',bookR[n.i].classList.contains('dim'));onCard.add(n.i)});
  N.forEach(n=>{place(bookL[n.i],n.cx,n.y,show.has(n.i)&&!onCard.has(n.i));bookL[n.i].classList.toggle('on',n.i===st.b||n.i===hover)});
  extra.forEach(d=>{place(d,d.pos[0],d.pos[1],true);if(d.nrm&&d.style.display!=='none'){d.style.left=(parseFloat(d.style.left)+d.nrm[0]*(d.offsetWidth/2+8))+'px';d.style.top=(parseFloat(d.style.top)+d.nrm[1]*(d.offsetHeight/2+8))+'px'}});
  // name tags for rooms too small for their label: avoid door numbers, labels and each other
@@ -343,7 +356,7 @@ function tick(){if(isDead())return;if(goal){goal.f=Math.min(1,goal.f+0.045);cons
  setVB(vb);labels();miniUpd();requestAnimationFrame(tick)}
 on(window,'resize',()=>{const r=wrap.getBoundingClientRect();if(!r.width)return;if((r.height/r.width>1.1)!==tall||Math.abs(r.width-bx.width)>40)rebuild();else if(st.lv===0)goHome()});
 
-if(init&&init.b!=null)goBook(init.b);else if(init&&init.p!=null)goPath(init.p,init.k);else if(init&&init.a!=null)goRoom(init.a);else goHome();
+if(init&&init.b!=null)goBook(init.b);else if(init&&init.p!=null)goPath(init.p,init.k);else if(init&&init.a!=null)goRoom(init.a);else if(!init&&HERE>=0)goRoom(N[HERE].a);else goHome();
 if(goal){vb=goal.to;goal=null}tick();
   }
 

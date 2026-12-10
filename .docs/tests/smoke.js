@@ -242,11 +242,37 @@ async function run(browser, base, label, size, phone) {
   c('a click on a room in the palace walks into it', crumbs.includes(room[2]), crumbs);
   // the Map is one tap away from the top bar on every page, phones included
   await go('fields/benchmarks/stream');
-  const mapLink = page.locator('nav.app-nav > ul > li > p > a[href$="explore/map"]');
-  c('the top bar has a visible Map link', (await mapLink.count()) === 1 && await mapLink.isVisible());
+  c('a page on the map has "Find in the palace" in its breadcrumb',
+    (await page.locator('.markdown-section .crumbs a.palace-pin[href*="explore/map?from=fields/benchmarks/stream"]').count()) === 1);
+  const mapLink = page.locator('nav.app-nav > ul > li > p > a[href*="explore/map"]');
+  c('the top bar has a visible Map link that carries the page being read', (await mapLink.count()) === 1 && await mapLink.isVisible() && /from=fields%2Fbenchmarks%2Fstream/.test(await mapLink.getAttribute('href')), await mapLink.getAttribute('href'));
   await mapLink.click();
   await page.waitForTimeout(3000);
   c('the top bar Map link opens the palace', (await page.locator('.palace .pl-map rect.r').count()) > 0, page.url());
+  // "You are here": the Map opened from a page walks into that page's room with its card marked and in view
+  const here = await page.evaluate(() => {
+    const card = document.querySelector('.palace .lb.card.here'), w = document.querySelector('.palace .pl-wrap').getBoundingClientRect();
+    if (!card || card.style.display === 'none') return { card: false };
+    const q = card.getBoundingClientRect();
+    return { card: true, inView: q.left >= w.left - 1 && q.right <= w.right + 1 && q.top >= w.top - 1 && q.bottom <= w.bottom + 1,
+      crumbs: document.querySelector('.palace .pl-crumbs').textContent, title: card.title };
+  });
+  c('the Map opened from a page shows "You are here" on its card, in its room', here.card && here.inView && /Benchmarks/.test(here.crumbs), JSON.stringify(here));
+  // pictures on cards: a page's own picture loads in its card
+  const pic = await page.evaluate(async () => {
+    const im = [...document.querySelectorAll('.palace .lb.card img.pic')].find((i) => i.closest('.lb').style.display !== 'none');
+    if (!im) return 'no picture shown';
+    if (!im.complete) await new Promise((ok) => { im.onload = im.onerror = ok; });
+    return im.naturalWidth > 0 ? 'ok' : 'failed: ' + im.src;
+  });
+  c('a card shows its page\'s picture', pic === 'ok', pic);
+  // recall: the button on the map hides the room's titles
+  const recallBtn = page.locator('.palace .pl-recallbtn');
+  c('a room has a visible "Test my memory" button on the map', await recallBtn.isVisible());
+  await recallBtn.click();
+  await page.waitForTimeout(300);
+  c('the memory test turns the room\'s titles into question marks',
+    await page.evaluate(() => [...document.querySelectorAll('.palace .lb.card.q')].some((d) => d.style.display !== 'none')));
 
   for (const [kind, route] of [['script', 'programming/software-goals/robustness/script_RectangleClass.py'],
     ['notebook', 'programming/software-goals/robustness/nb_Robustness.ipynb']]) {

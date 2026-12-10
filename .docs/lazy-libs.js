@@ -4,6 +4,11 @@
 // Map page, which has a <div id="palace">. Versions stay pinned here, like in index.html.
 (function () {
   // [address, integrity hash]; `check_pins.py --sri --write` fills the hashes
+  // The Map page opened as map?from=<route> (top bar, "Find in the palace") opens in that page's room.
+  function fromRoute() {
+    var m = /[?&]from=([^&]*)/.exec(location.hash);
+    try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+  }
   var LIBS = {
     mermaid: {
       js: ['https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js', 'sha384-8xUhuLNMjW/cI2Dacg3DR4WliYznvIg0LVG1stctThKD/YVrJFI9TNCFxft5NYgp'],
@@ -61,7 +66,7 @@
       var palace = document.querySelector('.markdown-section #palace');
       if (palace) {
         load('palace').then(function () {
-          if (palace.isConnected && !stopPalace) stopPalace = window.palace.mount(palace);
+          if (palace.isConnected && !stopPalace) stopPalace = window.palace.mount(palace, { from: fromRoute() });
         }).catch(function (e) { console.warn(e.message); });
       }
       if (document.querySelector('.markdown-section .mermaid:not([data-processed])')) {
