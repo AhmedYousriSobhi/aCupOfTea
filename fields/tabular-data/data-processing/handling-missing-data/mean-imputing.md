@@ -1,5 +1,10 @@
 ---
+id: mean-imputing
 summary: How to fill missing values with a column mean, or with a mean per category, in pandas.
+type: guide
+domains: [machine-learning, statistics]
+relations:
+  prerequisites: [determine-missing-values]
 ---
 # Tabular Data - Data Processing - Handling Missing Data - Mean Imputing
 

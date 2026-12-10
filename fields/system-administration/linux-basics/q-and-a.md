@@ -1,5 +1,10 @@
 ---
+id: linux-admin-q-and-a
 summary: Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.
+type: note
+domains: [system-administration]
+relations:
+  related: [linux-administration-notes, linux-permissions-basics]
 ---
 # System Administration - Questions & Answers
 

@@ -6,6 +6,8 @@ level: intermediate
 type: [concept, guide]
 domains: [software-engineering, system-design]
 tags: [system-design, software, programming]
+relations:
+  related: [threat-model-and-first-launch, sign-in-hygiene]
 ---
 
 # Reviewing the Design: Where Would You Push Back?

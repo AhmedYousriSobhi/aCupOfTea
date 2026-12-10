@@ -1,11 +1,92 @@
 {
+  "business/food-delivery-service-company.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "real-estate-kpis",
+        "path": "business/real-estate-company.md",
+        "title": "Real-State Company"
+      },
+      {
+        "id": "used-cars-retailer-kpis",
+        "path": "business/used-cars-retailer.md",
+        "title": "Used Cars Retailer Company"
+      }
+    ],
+    "required_by": []
+  },
   "business/hpc-industry/101-hpc.md": {
     "prerequisites": [],
     "related": [
       {
+        "id": "hpc-interview-questions",
+        "path": "business/hpc-industry/hpc-interview-questions.md",
+        "title": "Business - HPC: Interview Questions"
+      },
+      {
+        "id": "ai-infrastructure-core-concepts",
+        "path": "business/hpc-industry/ai-infrastructure-core-concepts.md",
+        "title": "Core AI Infrastructure Concepts: A Map"
+      },
+      {
         "id": "hpc-workloads",
         "path": "business/hpc-industry/workloads.md",
         "title": "HPC Workloads"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "hpc-gentle-introduction",
+        "path": "business/hpc-industry/102-hpc.md",
+        "title": "102 - HPC - A More Gentle Introduction"
+      }
+    ]
+  },
+  "business/hpc-industry/102-hpc.md": {
+    "prerequisites": [
+      {
+        "id": "hpc-systems-overview",
+        "path": "business/hpc-industry/101-hpc.md",
+        "title": "HPC Systems"
+      }
+    ],
+    "related": [
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      }
+    ],
+    "required_by": []
+  },
+  "business/hpc-industry/ai-infrastructure-core-concepts.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "hpc-systems-overview",
+        "path": "business/hpc-industry/101-hpc.md",
+        "title": "HPC Systems"
+      }
+    ],
+    "required_by": []
+  },
+  "business/hpc-industry/hpc-interview-questions.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "hpc-systems-overview",
+        "path": "business/hpc-industry/101-hpc.md",
+        "title": "HPC Systems"
+      },
+      {
+        "id": "value-interview",
+        "path": "tips/value-interview.md",
+        "title": "Tips - Value Interview"
       }
     ],
     "required_by": []
@@ -21,6 +102,70 @@
     ],
     "required_by": []
   },
+  "business/real-estate-company.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "food-delivery-kpis",
+        "path": "business/food-delivery-service-company.md",
+        "title": "Food Delivery Service Company"
+      },
+      {
+        "id": "used-cars-retailer-kpis",
+        "path": "business/used-cars-retailer.md",
+        "title": "Used Cars Retailer Company"
+      }
+    ],
+    "required_by": []
+  },
+  "business/used-cars-retailer.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "food-delivery-kpis",
+        "path": "business/food-delivery-service-company.md",
+        "title": "Food Delivery Service Company"
+      },
+      {
+        "id": "real-estate-kpis",
+        "path": "business/real-estate-company.md",
+        "title": "Real-State Company"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/benchmarks/benchmarking-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "osu-benchmarks",
+        "path": "fields/benchmarks/osu.md",
+        "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM"
+      },
+      {
+        "id": "parallel-execution-and-affinity",
+        "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
+        "title": "Parallel Execution and Affinity"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/benchmarks/hpl-cpu-comparison.md": {
+    "prerequisites": [
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      }
+    ],
+    "related": [],
+    "required_by": []
+  },
   "fields/benchmarks/hpl.md": {
     "prerequisites": [
       {
@@ -29,8 +174,20 @@
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
-    "related": [],
-    "required_by": []
+    "related": [
+      {
+        "id": "hpc-benchmarking-guide",
+        "path": "fields/benchmarks/benchmarking-guide.md",
+        "title": "The HPC Benchmarking Landscape: A Field Guide"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "hpl-intel-vs-netlib",
+        "path": "fields/benchmarks/hpl-cpu-comparison.md",
+        "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?"
+      }
+    ]
   },
   "fields/benchmarks/nccl-failure-symptoms.md": {
     "prerequisites": [
@@ -53,6 +210,16 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "ai-infrastructure-core-concepts",
+        "path": "business/hpc-industry/ai-infrastructure-core-concepts.md",
+        "title": "Core AI Infrastructure Concepts: A Map"
+      },
+      {
+        "id": "osu-benchmarks",
+        "path": "fields/benchmarks/osu.md",
+        "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM"
+      },
+      {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
         "title": "PyTorch DDP"
@@ -65,6 +232,27 @@
         "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
       }
     ]
+  },
+  "fields/benchmarks/osu.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "stream",
+        "path": "fields/benchmarks/stream.md",
+        "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      },
+      {
+        "id": "hpc-benchmarking-guide",
+        "path": "fields/benchmarks/benchmarking-guide.md",
+        "title": "The HPC Benchmarking Landscape: A Field Guide"
+      }
+    ],
+    "required_by": []
   },
   "fields/benchmarks/parallel-execution-affinity-master-guide.md": {
     "prerequisites": [],
@@ -88,6 +276,11 @@
         "id": "openmp-open-mpi-name-mixup",
         "path": "fields/system-administration/openmp-and-open-mpi/the-name-mixup.md",
         "title": "Not Twins, Not Even Cousins: OpenMP, MPI and Open MPI"
+      },
+      {
+        "id": "hpc-benchmarking-guide",
+        "path": "fields/benchmarks/benchmarking-guide.md",
+        "title": "The HPC Benchmarking Landscape: A Field Guide"
       }
     ],
     "required_by": []
@@ -100,7 +293,13 @@
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "osu-benchmarks",
+        "path": "fields/benchmarks/osu.md",
+        "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM"
+      }
+    ],
     "required_by": []
   },
   "fields/data-science/probability-statistics/README.md": {
@@ -229,6 +428,16 @@
         "id": "spread-and-position",
         "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
+      },
+      {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+      },
+      {
+        "id": "eda-box-plots-and-error-bars",
+        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
       }
     ],
     "required_by": []
@@ -250,6 +459,11 @@
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
+      },
+      {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "the-map-of-leaf-and-kettle",
@@ -298,6 +512,11 @@
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
+      },
+      {
+        "id": "eda-box-plots-and-error-bars",
+        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
       },
       {
         "id": "the-bell-curve",
@@ -512,6 +731,16 @@
         "id": "spread-and-position",
         "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+      },
+      {
+        "id": "detect-multicollinearity",
+        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
       }
     ],
     "required_by": []
@@ -706,12 +935,46 @@
   },
   "fields/deep-learning/concepts/basics.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "reinforcement-learning-basics",
+        "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
+        "title": "Reinforcement Learning Basics"
+      }
+    ],
     "required_by": [
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Deep Learning - Concepts - Convolution"
+      },
       {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
         "title": "Sequence Models"
+      }
+    ]
+  },
+  "fields/deep-learning/concepts/convolution.md": {
+    "prerequisites": [
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      }
+    ],
+    "related": [
+      {
+        "id": "dip-spatial-filtering",
+        "path": "fields/digital-image-processing/spatial-filtering.md",
+        "title": "One Bad Pixel: Spatial Filtering"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "state-of-the-art-face-recognition",
+        "path": "fields/deep-learning/concepts/state-of-art.md",
+        "title": "Deep Learning - Concepts -  State of Art"
       }
     ]
   },
@@ -731,6 +994,17 @@
         "title": "Encoder-Decoder for Machine Translation"
       }
     ]
+  },
+  "fields/deep-learning/concepts/state-of-art.md": {
+    "prerequisites": [
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Deep Learning - Concepts - Convolution"
+      }
+    ],
+    "related": [],
+    "required_by": []
   },
   "fields/devops/ansible/cheatsheet.md": {
     "prerequisites": [],
@@ -1821,6 +2095,11 @@
     ],
     "related": [
       {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Deep Learning - Concepts - Convolution"
+      },
+      {
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
@@ -1973,9 +2252,30 @@
     "related": [],
     "required_by": []
   },
+  "fields/libraries-frameworks-containers/101-conda.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "docker-101",
+        "path": "fields/libraries-frameworks-containers/101-docker.md",
+        "title": "101 - Docker"
+      },
+      {
+        "id": "python-101",
+        "path": "programming/python/101-python.md",
+        "title": "101 - Python"
+      }
+    ],
+    "required_by": []
+  },
   "fields/libraries-frameworks-containers/101-containers.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "docker-101",
+        "path": "fields/libraries-frameworks-containers/101-docker.md",
+        "title": "101 - Docker"
+      },
       {
         "id": "gpu-allocation-vs-utilization",
         "path": "fields/devops/kubernetes/gpu-allocation-vs-utilization.md",
@@ -2015,9 +2315,100 @@
       }
     ]
   },
+  "fields/libraries-frameworks-containers/101-cuda.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nvidia-smi-101",
+        "path": "fields/libraries-frameworks-containers/101-nvidia-smi.md",
+        "title": "101 - Nvidia-smi"
+      },
+      {
+        "id": "memory-coalescing",
+        "path": "programming/operating-system/memory-coalescing.md",
+        "title": "Operating System - Memory Coalescing"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/libraries-frameworks-containers/101-dask.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "pandas-101",
+        "path": "fields/libraries-frameworks-containers/101-pandas.md",
+        "title": "101 - Pandas"
+      },
+      {
+        "id": "pytorch-ddp",
+        "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
+        "title": "PyTorch DDP"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/libraries-frameworks-containers/101-docker.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "containers-101",
+        "path": "fields/libraries-frameworks-containers/101-containers.md",
+        "title": "Containers 101"
+      },
+      {
+        "id": "conda-101",
+        "path": "fields/libraries-frameworks-containers/101-conda.md",
+        "title": "Packages - Conda"
+      },
+      {
+        "id": "singularity-containers",
+        "path": "fields/libraries-frameworks-containers/101-singularity.md",
+        "title": "Singularity"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/libraries-frameworks-containers/101-nvidia-smi.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "cuda-101",
+        "path": "fields/libraries-frameworks-containers/101-cuda.md",
+        "title": "CUDA 101"
+      },
+      {
+        "id": "ubuntu-nvidia-hdmi-audio",
+        "path": "tips/ubuntu-nvidia-hdmi-audio.md",
+        "title": "HDMI Audio Gone on an NVIDIA Workstation: One udev Rule"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/libraries-frameworks-containers/101-pandas.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "python-101",
+        "path": "programming/python/101-python.md",
+        "title": "101 - Python"
+      },
+      {
+        "id": "dask-101",
+        "path": "fields/libraries-frameworks-containers/101-dask.md",
+        "title": "Dask"
+      }
+    ],
+    "required_by": []
+  },
   "fields/libraries-frameworks-containers/101-pytorch.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "python-101",
+        "path": "programming/python/101-python.md",
+        "title": "101 - Python"
+      }
+    ],
     "required_by": [
       {
         "id": "pytorch-ddp",
@@ -2034,7 +2425,13 @@
         "title": "Containers 101"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "docker-101",
+        "path": "fields/libraries-frameworks-containers/101-docker.md",
+        "title": "101 - Docker"
+      }
+    ],
     "required_by": []
   },
   "fields/libraries-frameworks-containers/102-pytorch-ddp.md": {
@@ -2050,6 +2447,27 @@
         "id": "nccl-collective-communication",
         "path": "fields/benchmarks/nccl.md",
         "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "dask-101",
+        "path": "fields/libraries-frameworks-containers/101-dask.md",
+        "title": "Dask"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "Unsupervised Learning"
       }
     ],
     "required_by": []
@@ -2874,6 +3292,11 @@
   "fields/schedulers/slurm-intro.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "hpc-gentle-introduction",
+        "path": "business/hpc-industry/102-hpc.md",
+        "title": "102 - HPC - A More Gentle Introduction"
+      },
       {
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
@@ -3937,6 +4360,32 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/linux-basics/linux-administration-i.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-admin-q-and-a",
+        "path": "fields/system-administration/linux-basics/q-and-a.md",
+        "title": "System Administration - Questions & Answers"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "linux-daily-tricks",
+        "path": "tips/linux-daily-tricks.md",
+        "title": "Tips - Linux daily Tricks"
+      },
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions.md": {
     "prerequisites": [],
     "related": [
@@ -3944,6 +4393,16 @@
         "id": "linux-permissions-quick",
         "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
         "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
+      },
+      {
+        "id": "linux-administration-notes",
+        "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+        "title": "System Administration - Linux Administration"
+      },
+      {
+        "id": "linux-admin-q-and-a",
+        "path": "fields/system-administration/linux-basics/q-and-a.md",
+        "title": "System Administration - Questions & Answers"
       }
     ],
     "required_by": [
@@ -3992,6 +4451,22 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/linux-basics/q-and-a.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-administration-notes",
+        "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+        "title": "System Administration - Linux Administration"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/under-the-hood.md": {
     "prerequisites": [],
     "related": [
@@ -3999,6 +4474,11 @@
         "id": "ai-storage-parallel-filesystems",
         "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
         "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
+      },
+      {
+        "id": "linux-administration-notes",
+        "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+        "title": "System Administration - Linux Administration"
       }
     ],
     "required_by": []
@@ -4071,6 +4551,11 @@
   "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "memory-zero-filling",
+        "path": "programming/operating-system/memory-empty-zero-filling.md",
+        "title": "Empty Memory Fill with Zeros ?!"
+      },
       {
         "id": "linux-mem-reclaim",
         "path": "fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory.md",
@@ -4696,6 +5181,17 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/openmp-and-open-mpi/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "mpi-reading-list",
+        "path": "programming/parallel-programming/mpi.md",
+        "title": "MPI - Message Passing Interface"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md": {
     "prerequisites": [
       {
@@ -4890,9 +5386,88 @@
     ],
     "required_by": []
   },
+  "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "describing-data-quick-guide",
+        "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
+        "title": "Summarise a Data Set: Which Number, Which Picture"
+      },
+      {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Tabular Data - Data EDA - Feature Analysis"
+      },
+      {
+        "id": "time-series-analysis",
+        "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
+        "title": "Time Series Analysis"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+      },
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "Unsupervised Learning"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "regression-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
+        "title": "Regression Imputing"
+      },
+      {
+        "id": "supervised-classification",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification"
+      },
+      {
+        "id": "two-things-moving-together",
+        "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
+        "title": "Two Things Moving Together: Correlation and the Line"
+      }
+    ],
+    "required_by": []
+  },
   "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Principal Component Analysis (PCA)"
+      },
+      {
+        "id": "reinforcement-learning-basics",
+        "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
+        "title": "Reinforcement Learning Basics"
+      },
+      {
+        "id": "supervised-classification",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification"
+      }
+    ],
     "required_by": [
       {
         "id": "customer-segmentation-problem",
@@ -4900,6 +5475,82 @@
         "title": "Customer Segmentation"
       }
     ]
+  },
+  "fields/tabular-data/concept-in-time-series/timeseriesfield.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "two-things-moving-together",
+        "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
+        "title": "Two Things Moving Together: Correlation and the Line"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "extreme-correlation",
+        "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
+        "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+      }
+    ]
+  },
+  "fields/tabular-data/data-eda/correlation/extreme-correlation.md": {
+    "prerequisites": [
+      {
+        "id": "detect-multicollinearity",
+        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+      }
+    ],
+    "related": [],
+    "required_by": []
+  },
+  "fields/tabular-data/data-eda/feature-analysis.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Principal Component Analysis (PCA)"
+      },
+      {
+        "id": "samples-data-types-and-tables",
+        "path": "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md",
+        "title": "Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It"
+      },
+      {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-eda/visualization-graphs.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "spread-and-position",
+        "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
+        "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
+      },
+      {
+        "id": "describing-data-quick-guide",
+        "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
+        "title": "Summarise a Data Set: Which Number, Which Picture"
+      }
+    ],
+    "required_by": []
   },
   "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md": {
     "prerequisites": [],
@@ -4919,6 +5570,82 @@
         "id": "accuracy-paradox",
         "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
         "title": "Accuracy Paradox"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-feature-engineering/pca.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Tabular Data - Data EDA - Feature Analysis"
+      },
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "Unsupervised Learning"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md": {
+    "prerequisites": [],
+    "related": [],
+    "required_by": [
+      {
+        "id": "regression-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
+        "title": "Regression Imputing"
+      },
+      {
+        "id": "mean-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+      }
+    ]
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md": {
+    "prerequisites": [
+      {
+        "id": "determine-missing-values",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
+        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+      }
+    ],
+    "related": [
+      {
+        "id": "regression-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
+        "title": "Regression Imputing"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md": {
+    "prerequisites": [
+      {
+        "id": "determine-missing-values",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
+        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+      }
+    ],
+    "related": [
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+      },
+      {
+        "id": "mean-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
       }
     ],
     "required_by": []
@@ -4934,6 +5661,49 @@
     "related": [],
     "required_by": []
   },
+  "programming/local-app-accounts/lock-recovery-and-going-online.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "sign-in-hygiene",
+        "path": "programming/local-app-accounts/sign-in-hygiene.md",
+        "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
+      },
+      {
+        "id": "sessions-and-two-walls",
+        "path": "programming/local-app-accounts/sessions-and-two-walls.md",
+        "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/local-app-accounts/old-data-and-background-work.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "sessions-and-two-walls",
+        "path": "programming/local-app-accounts/sessions-and-two-walls.md",
+        "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/local-app-accounts/reviewing-the-design.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "sign-in-hygiene",
+        "path": "programming/local-app-accounts/sign-in-hygiene.md",
+        "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
+      },
+      {
+        "id": "threat-model-and-first-launch",
+        "path": "programming/local-app-accounts/threat-model-and-first-launch.md",
+        "title": "Two People, One Laptop: What Accounts Should (and Shouldn't) Promise"
+      }
+    ],
+    "required_by": []
+  },
   "programming/local-app-accounts/sessions-and-two-walls.md": {
     "prerequisites": [
       {
@@ -4942,7 +5712,18 @@
         "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "lock-recovery-and-going-online",
+        "path": "programming/local-app-accounts/lock-recovery-and-going-online.md",
+        "title": "The Curtain, the Locksmith and the Door Already Built"
+      },
+      {
+        "id": "old-data-and-background-work",
+        "path": "programming/local-app-accounts/old-data-and-background-work.md",
+        "title": "The Orphans Come Home: Old Data and Background Work"
+      }
+    ],
     "required_by": []
   },
   "programming/local-app-accounts/sign-in-hygiene.md": {
@@ -4953,7 +5734,18 @@
         "title": "Two People, One Laptop: What Accounts Should (and Shouldn't) Promise"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "reviewing-the-design",
+        "path": "programming/local-app-accounts/reviewing-the-design.md",
+        "title": "Reviewing the Design: Where Would You Push Back?"
+      },
+      {
+        "id": "lock-recovery-and-going-online",
+        "path": "programming/local-app-accounts/lock-recovery-and-going-online.md",
+        "title": "The Curtain, the Locksmith and the Door Already Built"
+      }
+    ],
     "required_by": [
       {
         "id": "sessions-and-two-walls",
@@ -4964,7 +5756,13 @@
   },
   "programming/local-app-accounts/threat-model-and-first-launch.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "reviewing-the-design",
+        "path": "programming/local-app-accounts/reviewing-the-design.md",
+        "title": "Reviewing the Design: Where Would You Push Back?"
+      }
+    ],
     "required_by": [
       {
         "id": "sign-in-hygiene",
@@ -4973,13 +5771,71 @@
       }
     ]
   },
+  "programming/operating-system/computer-architectures-technologies.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
+      },
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "hardware-concepts-cpld-pci",
+        "path": "tips/concepts.md",
+        "title": "Tips Concepts"
+      }
+    ],
+    "required_by": []
+  },
   "programming/operating-system/memory-bugs.md": {
     "prerequisites": [],
     "related": [
       {
+        "id": "memory-zero-filling",
+        "path": "programming/operating-system/memory-empty-zero-filling.md",
+        "title": "Empty Memory Fill with Zeros ?!"
+      },
+      {
         "id": "linux-mem-oom-killer",
         "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
         "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/operating-system/memory-coalescing.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
+      },
+      {
+        "id": "cuda-101",
+        "path": "fields/libraries-frameworks-containers/101-cuda.md",
+        "title": "CUDA 101"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/operating-system/memory-empty-zero-filling.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-memory-free-vs-available",
+        "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
+        "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "memory-bugs-and-tools",
+        "path": "programming/operating-system/memory-bugs.md",
+        "title": "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them"
       }
     ],
     "required_by": []
@@ -5001,6 +5857,17 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/parallel-programming/mpi.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "openmp-and-open-mpi-overview",
+        "path": "fields/system-administration/openmp-and-open-mpi/README.md",
+        "title": "OpenMP and Open MPI - Overview"
       }
     ],
     "required_by": []
@@ -5033,6 +5900,11 @@
         "id": "openmp-mpi-hybrid-binding-trap",
         "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
         "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
+      },
+      {
+        "id": "computer-architectures",
+        "path": "programming/operating-system/computer-architectures-technologies.md",
+        "title": "Technologies"
       }
     ],
     "required_by": [
@@ -5060,6 +5932,16 @@
         "id": "cpu-affinity",
         "path": "programming/operating-system/process-cpu-affinity.md",
         "title": "CPU Affinity"
+      },
+      {
+        "id": "memory-coalescing",
+        "path": "programming/operating-system/memory-coalescing.md",
+        "title": "Operating System - Memory Coalescing"
+      },
+      {
+        "id": "computer-architectures",
+        "path": "programming/operating-system/computer-architectures-technologies.md",
+        "title": "Technologies"
       }
     ],
     "required_by": [
@@ -5069,6 +5951,27 @@
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ]
+  },
+  "programming/python/101-python.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "pandas-101",
+        "path": "fields/libraries-frameworks-containers/101-pandas.md",
+        "title": "101 - Pandas"
+      },
+      {
+        "id": "conda-101",
+        "path": "fields/libraries-frameworks-containers/101-conda.md",
+        "title": "Packages - Conda"
+      },
+      {
+        "id": "pytorch-101",
+        "path": "fields/libraries-frameworks-containers/101-pytorch.md",
+        "title": "PyTorch 101"
+      }
+    ],
+    "required_by": []
   },
   "programming/software-skills-and-tools/build-process.md": {
     "prerequisites": [],
@@ -5088,6 +5991,188 @@
         "id": "build-process-cmake",
         "path": "programming/software-skills-and-tools/build-process.md",
         "title": "The Library That Was Right There: Configuring a Build, and Why find_package Fails"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/version-control/case-study.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "git-know-how",
+        "path": "programming/version-control/know-how.md",
+        "title": "Git - Know How?"
+      },
+      {
+        "id": "git-cli",
+        "path": "programming/version-control/git-cli.md",
+        "title": "Git CLI"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/version-control/git-cli.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "git-case-study",
+        "path": "programming/version-control/case-study.md",
+        "title": "Git - Case Study"
+      },
+      {
+        "id": "git-know-how",
+        "path": "programming/version-control/know-how.md",
+        "title": "Git - Know How?"
+      },
+      {
+        "id": "git-tips",
+        "path": "tips/version-control-git.md",
+        "title": "Tips - Version Control - Git"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/version-control/know-how.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "git-case-study",
+        "path": "programming/version-control/case-study.md",
+        "title": "Git - Case Study"
+      },
+      {
+        "id": "git-cli",
+        "path": "programming/version-control/git-cli.md",
+        "title": "Git CLI"
+      },
+      {
+        "id": "git-tips",
+        "path": "tips/version-control-git.md",
+        "title": "Tips - Version Control - Git"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/analytic-skill.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "interview-questions-to-ask",
+        "path": "tips/interview-technical-info.md",
+        "title": "Tips - Technical Info"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/concepts.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "computer-architectures",
+        "path": "programming/operating-system/computer-architectures-technologies.md",
+        "title": "Technologies"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/interview-technical-info.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "analytic-skill",
+        "path": "tips/analytic-skill.md",
+        "title": "Tips - Analytic Skill for a Data Scientist"
+      },
+      {
+        "id": "value-interview",
+        "path": "tips/value-interview.md",
+        "title": "Tips - Value Interview"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/linux-create-app-launcher.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-daily-tricks",
+        "path": "tips/linux-daily-tricks.md",
+        "title": "Tips - Linux daily Tricks"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/linux-daily-tricks.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-administration-notes",
+        "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+        "title": "System Administration - Linux Administration"
+      },
+      {
+        "id": "linux-app-launcher",
+        "path": "tips/linux-create-app-launcher.md",
+        "title": "Tips - Linux Create App Launcher"
+      },
+      {
+        "id": "ubuntu-deb-install",
+        "path": "tips/ubuntu-deb-file-install.md",
+        "title": "Tips - Ubuntu Debian File Installation"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/ubuntu-deb-file-install.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-daily-tricks",
+        "path": "tips/linux-daily-tricks.md",
+        "title": "Tips - Linux daily Tricks"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/ubuntu-nvidia-hdmi-audio.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nvidia-smi-101",
+        "path": "fields/libraries-frameworks-containers/101-nvidia-smi.md",
+        "title": "101 - Nvidia-smi"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/value-interview.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "hpc-interview-questions",
+        "path": "business/hpc-industry/hpc-interview-questions.md",
+        "title": "Business - HPC: Interview Questions"
+      },
+      {
+        "id": "interview-questions-to-ask",
+        "path": "tips/interview-technical-info.md",
+        "title": "Tips - Technical Info"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/version-control-git.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "git-know-how",
+        "path": "programming/version-control/know-how.md",
+        "title": "Git - Know How?"
+      },
+      {
+        "id": "git-cli",
+        "path": "programming/version-control/git-cli.md",
+        "title": "Git CLI"
       }
     ],
     "required_by": []

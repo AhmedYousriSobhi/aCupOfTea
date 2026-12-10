@@ -1,5 +1,10 @@
 ---
+id: extreme-correlation
 summary: Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any.
+type: concept
+domains: [statistics, machine-learning]
+relations:
+  prerequisites: [detect-multicollinearity]
 ---
 # Tabular Data - Data EDA - Correlation - Extreme Correlation
 

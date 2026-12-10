@@ -92,7 +92,10 @@
     "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "hpc-systems-overview",
+        "nccl-collective-communication"
+      ]
     },
     "status": "stable",
     "summary": "Six concepts every AI-infrastructure engineer gets asked about, each fact-checked with a 30-second answer and a pointer to where to go deeper.",
@@ -191,6 +194,30 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "analytic-skill": {
+    "domains": [
+      "business"
+    ],
+    "id": "analytic-skill",
+    "level": "",
+    "order": 1,
+    "path": "tips/analytic-skill.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "interview-questions-to-ask"
+      ]
+    },
+    "status": "stable",
+    "summary": "Steps to build analysis skills as a data scientist, and how to get into domain knowledge and approach a standalone analytic task in a new domain.",
+    "tags": [],
+    "title": "Tips - Analytic Skill for a Data Scientist",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "ansible-cheatsheet": {
@@ -632,6 +659,54 @@
       "reference"
     ]
   },
+  "computer-architectures": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "computer-architectures",
+    "level": "",
+    "path": "programming/operating-system/computer-architectures-technologies.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "parallelism-in-the-hardware",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "What an instruction set architecture is, how RISC, CISC and RISC-V differ, and how computing power compares.",
+    "tags": [],
+    "title": "Technologies",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "conda-101": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "conda-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-conda.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "docker-101",
+        "python-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Conda basics: creating, listing, removing and sharing environments, plus channels and the .condarc configuration file.",
+    "tags": [],
+    "title": "Packages - Conda",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "containers-101": {
     "domains": [
       "software-engineering",
@@ -651,6 +726,32 @@
       "containers"
     ],
     "title": "Containers 101",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "convolution": {
+    "domains": [
+      "deep-learning",
+      "image-processing"
+    ],
+    "id": "convolution",
+    "level": "",
+    "path": "fields/deep-learning/concepts/convolution.md",
+    "reading_time_min": 71,
+    "relations": {
+      "prerequisites": [
+        "deep-learning-basics"
+      ],
+      "related": [
+        "dip-spatial-filtering"
+      ]
+    },
+    "status": "stable",
+    "summary": "Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers.",
+    "tags": [],
+    "title": "Deep Learning - Concepts - Convolution",
     "type": "concept",
     "types": [
       "concept"
@@ -720,7 +821,10 @@
     "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "memory-coalescing",
+        "nvidia-smi-101"
+      ]
     },
     "status": "stable",
     "summary": "What CUDA is and why it is named that, what a thread really is, memory coalescing, and the path of code from CPU to GPU.",
@@ -757,6 +861,50 @@
     "type": "problem",
     "types": [
       "problem"
+    ]
+  },
+  "dask-101": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "dask-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-dask.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "pytorch-ddp"
+      ]
+    },
+    "status": "stable",
+    "summary": "What Dask is, how it compares with Spark, and how it scales Python data work with parallel and distributed computing, performance stages and scheduling.",
+    "tags": [],
+    "title": "Dask",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "data-intelligence-osint": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "data-intelligence-osint",
+    "level": "",
+    "path": "fields/data-collection/data-intelligence.md",
+    "reading_time_min": 21,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "What Open Data Intelligence and OSINT are, how they differ and overlap, when to use both, with code examples, advanced techniques and privacy points.",
+    "tags": [],
+    "title": "Data Collection - Data Intelligence",
+    "type": "concept",
+    "types": [
+      "concept"
     ]
   },
   "deep-learning-basics": {
@@ -843,6 +991,53 @@
     "type": "reference",
     "types": [
       "reference"
+    ]
+  },
+  "detect-multicollinearity": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "detect-multicollinearity",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "extreme-correlation",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "determine-missing-values": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "determine-missing-values",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to find missing data that is hidden as zeros instead of NaN, using the Pima Indians Diabetes dataset, and how to visualize missing values with missingno.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "digital-image-processing-overview": {
@@ -1205,6 +1400,31 @@
       "reference"
     ]
   },
+  "docker-101": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "docker-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-docker.md",
+    "reading_time_min": 21,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "singularity-containers"
+      ]
+    },
+    "status": "stable",
+    "summary": "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use.",
+    "tags": [],
+    "title": "101 - Docker",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "draining-a-gpu-node": {
     "domains": [
       "devops",
@@ -1240,6 +1460,30 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "eda-box-plots-and-error-bars": {
+    "domains": [
+      "statistics"
+    ],
+    "id": "eda-box-plots-and-error-bars",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "describing-data-quick-guide",
+        "spread-and-position"
+      ]
+    },
+    "status": "stable",
+    "summary": "What you can read from a box plot and from error bars in a bar plot, as short tables of insights.",
+    "tags": [],
+    "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+    "type": "reference",
+    "types": [
+      "reference"
     ]
   },
   "encoder-decoder-machine-translation": {
@@ -1299,6 +1543,30 @@
       "concept"
     ]
   },
+  "extreme-correlation": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "extreme-correlation",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [
+        "detect-multicollinearity"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "fake-gpus-in-kubernetes": {
     "domains": [
       "devops",
@@ -1332,6 +1600,149 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "feature-analysis": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "feature-analysis",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/feature-analysis.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "samples-data-types-and-tables"
+      ]
+    },
+    "status": "stable",
+    "summary": "What a single feature tells you about your data, from constant and binary columns to uniform and near-uniform distributions, and what to do about each.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Feature Analysis",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "food-delivery-kpis": {
+    "domains": [
+      "business"
+    ],
+    "id": "food-delivery-kpis",
+    "level": "",
+    "path": "business/food-delivery-service-company.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "real-estate-kpis",
+        "used-cars-retailer-kpis"
+      ]
+    },
+    "status": "stable",
+    "summary": "How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects.",
+    "tags": [],
+    "title": "Food Delivery Service Company",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "git-case-study": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-case-study",
+    "level": "",
+    "path": "programming/version-control/case-study.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli",
+        "git-know-how"
+      ]
+    },
+    "status": "stable",
+    "summary": "Two Git situations worked through, syncing a fork with an updated branch of another repo and reviewing a merged PR on your own commit.",
+    "tags": [],
+    "title": "Git - Case Study",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-cli": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-cli",
+    "level": "",
+    "path": "programming/version-control/git-cli.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-know-how"
+      ]
+    },
+    "status": "stable",
+    "summary": "Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit.",
+    "tags": [],
+    "title": "Git CLI",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-know-how": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-know-how",
+    "level": "",
+    "path": "programming/version-control/know-how.md",
+    "reading_time_min": 11,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli",
+        "git-tips"
+      ]
+    },
+    "status": "stable",
+    "summary": "How-to recipes for Git and GitHub, such as the fork, modify, pull request and merge workflow, managing multiple users, removing a pushed commit and branching from upstream.",
+    "tags": [],
+    "title": "Git - Know How?",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-tips": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-tips",
+    "level": "",
+    "order": 9,
+    "path": "tips/version-control-git.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli"
+      ]
+    },
+    "status": "stable",
+    "summary": "Git tips, including how to remove a commit from a repo and a ready-made .gitignore for Python, virtual environments, Conda and Jupyter.",
+    "tags": [],
+    "title": "Tips - Version Control - Git",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "glossary": {
@@ -1599,6 +2010,126 @@
       "concept"
     ]
   },
+  "hardware-concepts-cpld-pci": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "hardware-concepts-cpld-pci",
+    "level": "",
+    "order": 2,
+    "path": "tips/concepts.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "computer-architectures"
+      ]
+    },
+    "status": "stable",
+    "summary": "Short explanations of what a CPLD is and does on server boards, and why PCI is called a link.",
+    "tags": [],
+    "title": "Tips Concepts",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "history-of-ai": {
+    "domains": [
+      "deep-learning"
+    ],
+    "id": "history-of-ai",
+    "level": "",
+    "path": "fields/deep-learning/concepts/history-of-ai.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "A placeholder page for the history of AI; it has a title only and no content yet.",
+    "tags": [],
+    "title": "Deep Learning - Concepts - History of AI",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "hpc-benchmarking-guide": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-benchmarking-guide",
+    "level": "",
+    "path": "fields/benchmarks/benchmarking-guide.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpl",
+        "osu-benchmarks",
+        "parallel-execution-and-affinity"
+      ]
+    },
+    "status": "stable",
+    "summary": "A map of the HPC benchmarks (OSU, STREAM, HPL, NCCL, affinity), the ones not yet covered, a node validation walkthrough and a diagnostic flowchart.",
+    "tags": [],
+    "title": "The HPC Benchmarking Landscape: A Field Guide",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "hpc-gentle-introduction": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "hpc-gentle-introduction",
+    "level": "",
+    "path": "business/hpc-industry/102-hpc.md",
+    "reading_time_min": 17,
+    "relations": {
+      "prerequisites": [
+        "hpc-systems-overview"
+      ],
+      "related": [
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "A gentler HPC introduction from a Coursera course: filesystems, supercomputer architecture, modules, Slurm jobs, memory models, parallelism and high throughput computing.",
+    "tags": [],
+    "title": "102 - HPC - A More Gentle Introduction",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "hpc-interview-questions": {
+    "domains": [
+      "business",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-interview-questions",
+    "level": "",
+    "path": "business/hpc-industry/hpc-interview-questions.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpc-systems-overview"
+      ]
+    },
+    "status": "stable",
+    "summary": "Interview questions on HPC with answers: suitable data structures, operating systems for clusters, and the basic characteristics of an HPC solution.",
+    "tags": [],
+    "title": "Business - HPC: Interview Questions",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "hpc-systems-overview": {
     "domains": [
       "business",
@@ -1666,6 +2197,29 @@
       "note"
     ]
   },
+  "hpl-intel-vs-netlib": {
+    "domains": [
+      "benchmarks-and-performance"
+    ],
+    "id": "hpl-intel-vs-netlib",
+    "level": "",
+    "path": "fields/benchmarks/hpl-cpu-comparison.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [
+        "hpl"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why Intel's HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.",
+    "tags": [],
+    "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "inference-quick-guide": {
     "domains": [
       "statistics"
@@ -1725,6 +2279,30 @@
     "type": "reference",
     "types": [
       "reference"
+    ]
+  },
+  "interview-questions-to-ask": {
+    "domains": [
+      "business"
+    ],
+    "id": "interview-questions-to-ask",
+    "level": "",
+    "order": 4,
+    "path": "tips/interview-technical-info.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "value-interview"
+      ]
+    },
+    "status": "stable",
+    "summary": "Questions to ask the interviewer for a data scientist role, such as team structure, planning, deployed projects and tools, and what each answer tells you.",
+    "tags": [],
+    "title": "Tips - Technical Info",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "isolating-gpu-workloads": {
@@ -1822,6 +2400,28 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "kaggle-api-on-linux": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "kaggle-api-on-linux",
+    "level": "",
+    "order": 3,
+    "path": "tips/kaggle-tips.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to connect the Kaggle API on Linux.",
+    "tags": [],
+    "title": "Tips - Kaggle Tips & Tricks",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "kubectl-troubleshooting": {
@@ -1937,6 +2537,103 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "linux-admin-q-and-a": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-admin-q-and-a",
+    "level": "",
+    "path": "fields/system-administration/linux-basics/q-and-a.md",
+    "reading_time_min": 28,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-administration-notes",
+        "linux-permissions-basics"
+      ]
+    },
+    "status": "stable",
+    "summary": "Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.",
+    "tags": [],
+    "title": "System Administration - Questions & Answers",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-administration-notes": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-administration-notes",
+    "level": "",
+    "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+    "reading_time_min": 120,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-basics",
+        "linux-under-the-hood"
+      ]
+    },
+    "status": "stable",
+    "summary": "Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.",
+    "tags": [],
+    "title": "System Administration - Linux Administration",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-app-launcher": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-app-launcher",
+    "level": "",
+    "order": 7,
+    "path": "tips/linux-create-app-launcher.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-daily-tricks"
+      ]
+    },
+    "status": "stable",
+    "summary": "The steps to create an app launcher on Linux.",
+    "tags": [],
+    "title": "Tips - Linux Create App Launcher",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-daily-tricks": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-daily-tricks",
+    "level": "",
+    "order": 6,
+    "path": "tips/linux-daily-tricks.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-administration-notes",
+        "ubuntu-deb-install"
+      ]
+    },
+    "status": "stable",
+    "summary": "A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux.",
+    "tags": [],
+    "title": "Tips - Linux daily Tricks",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "linux-mem-cgroup-v2": {
@@ -2474,6 +3171,81 @@
       "concept"
     ]
   },
+  "lock-recovery-and-going-online": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "lock-recovery-and-going-online",
+    "level": "intermediate",
+    "path": "programming/local-app-accounts/lock-recovery-and-going-online.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "sessions-and-two-walls",
+        "sign-in-hygiene"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why a lock screen is not a sign-out, how to design a recovery path that destroys what is worth stealing, and how a local sign-in can leave room for an online one.",
+    "tags": [
+      "applications",
+      "design",
+      "programming"
+    ],
+    "title": "The Curtain, the Locksmith and the Door Already Built",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "markdown-tips": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "markdown-tips",
+    "level": "",
+    "order": 10,
+    "path": "tips/markdown.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Markdown tricks for adding an Open in Colab button and general buttons, and for converting Markdown to .rst or to PDF with math formulas.",
+    "tags": [],
+    "title": "Tips - Markdown",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "mean-imputing": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "mean-imputing",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [
+        "determine-missing-values"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to fill missing values with a column mean, or with a mean per category, in pandas.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "memory-bugs-and-tools": {
     "domains": [
       "software-engineering",
@@ -2499,6 +3271,102 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "memory-coalescing": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "memory-coalescing",
+    "level": "",
+    "path": "programming/operating-system/memory-coalescing.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101",
+        "parallelism-in-the-hardware"
+      ]
+    },
+    "status": "stable",
+    "summary": "What memory coalescing is in GPU computing, told as a story, and why threads fetch whole blocks of data instead of single values.",
+    "tags": [],
+    "title": "Operating System - Memory Coalescing",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "memory-zero-filling": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "memory-zero-filling",
+    "level": "",
+    "path": "programming/operating-system/memory-empty-zero-filling.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-memory-free-vs-available",
+        "memory-bugs-and-tools"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why an operating system fills new free memory with values, and why that value is zero.",
+    "tags": [],
+    "title": "Empty Memory Fill with Zeros ?!",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ml-workflow-and-eda": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "ml-workflow-and-eda",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+    "reading_time_min": 29,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "describing-data-quick-guide",
+        "feature-analysis"
+      ]
+    },
+    "status": "stable",
+    "summary": "The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "mpi-reading-list": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "mpi-reading-list",
+    "level": "",
+    "path": "programming/parallel-programming/mpi.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "openmp-and-open-mpi-overview"
+      ]
+    },
+    "status": "stable",
+    "summary": "A short list of reading links for learning MPI, the Message Passing Interface.",
+    "tags": [],
+    "title": "MPI - Message Passing Interface",
+    "type": "reference",
+    "types": [
+      "reference"
     ]
   },
   "nccl-collective-communication": {
@@ -3161,6 +4029,29 @@
       "note"
     ]
   },
+  "nvidia-smi-101": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "nvidia-smi-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-nvidia-smi.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to read nvidia-smi output to monitor GPU usage, covering what the tool is, where to get it, and the GPU state and processes tables.",
+    "tags": [],
+    "title": "101 - Nvidia-smi",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "old-data-and-background-work": {
     "domains": [
       "software-engineering",
@@ -3172,7 +4063,9 @@
     "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "sessions-and-two-walls"
+      ]
     },
     "status": "stable",
     "summary": "How to give pre-existing data an owner without surprises, and why background monitors and their cached readings must follow the signed-in person.",
@@ -3493,6 +4386,54 @@
       "concept"
     ]
   },
+  "osu-benchmarks": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "osu-benchmarks",
+    "level": "",
+    "path": "fields/benchmarks/osu.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "nccl-collective-communication",
+        "stream"
+      ]
+    },
+    "status": "stable",
+    "summary": "What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.",
+    "tags": [],
+    "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "pandas-101": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "pandas-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-pandas.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "dask-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Pandas basics: what a DataFrame is, ways to create one, display options, and reading CSV files with pd.read_csv.",
+    "tags": [],
+    "title": "101 - Pandas",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "parallel-execution-and-affinity": {
     "domains": [
       "software-engineering",
@@ -3622,7 +4563,10 @@
     "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "feature-analysis",
+        "unsupervised-learning"
+      ]
     },
     "status": "stable",
     "summary": "When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA.",
@@ -3728,6 +4672,30 @@
       "reference"
     ]
   },
+  "python-101": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-101",
+    "level": "",
+    "path": "programming/python/101-python.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "pandas-101",
+        "pytorch-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks.",
+    "tags": [],
+    "title": "101 - Python",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "pytorch-101": {
     "domains": [
       "deep-learning",
@@ -3810,6 +4778,29 @@
       "guide"
     ]
   },
+  "real-estate-kpis": {
+    "domains": [
+      "business"
+    ],
+    "id": "real-estate-kpis",
+    "level": "",
+    "path": "business/real-estate-company.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "used-cars-retailer-kpis"
+      ]
+    },
+    "status": "stable",
+    "summary": "What a real estate company does, the KPIs it tracks and how they are calculated, and data science projects that could fit it.",
+    "tags": [],
+    "title": "Real-State Company",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "regression-imputing": {
     "domains": [
       "machine-learning",
@@ -3820,8 +4811,13 @@
     "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
     "reading_time_min": 3,
     "relations": {
-      "prerequisites": [],
-      "related": []
+      "prerequisites": [
+        "determine-missing-values"
+      ],
+      "related": [
+        "mean-imputing",
+        "supervised-regression"
+      ]
     },
     "status": "stable",
     "summary": "How to fill missing values by predicting them with a regression model built on the other features.",
@@ -3843,7 +4839,10 @@
     "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "deep-learning-basics",
+        "unsupervised-learning"
+      ]
     },
     "status": "stable",
     "summary": "Reinforcement learning basics: how an agent learns by trial and error, its components, policies, exploration vs exploitation, Markov decision processes and early algorithms.",
@@ -3865,7 +4864,10 @@
     "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "sign-in-hygiene",
+        "threat-model-and-first-launch"
+      ]
     },
     "status": "stable",
     "summary": "Six review questions the design leaves open, a table of mistakes it avoids, the Designing Data-Intensive Applications chapters that explain why, and six exercises.",
@@ -5365,6 +6367,29 @@
       "concept"
     ]
   },
+  "state-of-the-art-face-recognition": {
+    "domains": [
+      "deep-learning"
+    ],
+    "id": "state-of-the-art-face-recognition",
+    "level": "",
+    "path": "fields/deep-learning/concepts/state-of-art.md",
+    "reading_time_min": 15,
+    "relations": {
+      "prerequisites": [
+        "convolution"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.",
+    "tags": [],
+    "title": "Deep Learning - Concepts -  State of Art",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "stream": {
     "domains": [],
     "id": "stream",
@@ -5384,6 +6409,55 @@
     "type": "note",
     "types": [
       "note"
+    ]
+  },
+  "supervised-classification": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "supervised-classification",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+    "reading_time_min": 47,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "supervised-regression",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "supervised-regression": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "supervised-regression",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+    "reading_time_min": 22,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bias-variance-trade-off",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "Supervised regression in context, covering interpretation versus prediction, the R2 metric, feature and target transformation, train-test split, cross validation and the bias-variance trade-off.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
+    "type": "concept",
+    "types": [
+      "concept"
     ]
   },
   "the-bell-curve": {
@@ -5547,7 +6621,9 @@
     "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "ml-workflow-and-eda"
+      ]
     },
     "status": "stable",
     "summary": "A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.",
@@ -5587,6 +6663,51 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "ubuntu-deb-install": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "ubuntu-deb-install",
+    "level": "",
+    "order": 8,
+    "path": "tips/ubuntu-deb-file-install.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to install a .deb file from the command line on Ubuntu and fix a dependencies error.",
+    "tags": [],
+    "title": "Tips - Ubuntu Debian File Installation",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "ubuntu-nvidia-hdmi-audio": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "ubuntu-nvidia-hdmi-audio",
+    "level": "",
+    "path": "tips/ubuntu-nvidia-hdmi-audio.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "nvidia-smi-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU's audio function down, and how to switch it off without editing a packaged file.",
+    "tags": [],
+    "title": "HDMI Audio Gone on an NVIDIA Workstation: One udev Rule",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "unsupervised-learning": {
@@ -5688,6 +6809,30 @@
     "types": [
       "guide",
       "concept"
+    ]
+  },
+  "value-interview": {
+    "domains": [
+      "business"
+    ],
+    "id": "value-interview",
+    "level": "",
+    "order": 5,
+    "path": "tips/value-interview.md",
+    "reading_time_min": 16,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpc-interview-questions"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to prepare for a value interview, including what the interviewer looks for, how to introduce yourself, and real questions to practise.",
+    "tags": [],
+    "title": "Tips - Value Interview",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "vm-cheatsheet": {
@@ -5871,6 +7016,28 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "words-similarity": {
+    "domains": [
+      "machine-learning",
+      "natural-language-processing"
+    ],
+    "id": "words-similarity",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-object-data/words-similarity.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "your-kubeconfig-is-a-house-key": {

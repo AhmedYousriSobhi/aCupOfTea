@@ -7,6 +7,9 @@ status: stable
 domains:
   - statistics
   - machine-learning
+relations:
+  prerequisites: [determine-missing-values]
+  related: [mean-imputing, supervised-regression]
 ---
 
 # Tabular Data - Data Processing - Handling Missing Data - Regression Imputing

@@ -1,5 +1,10 @@
 ---
+id: state-of-the-art-face-recognition
 summary: "What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings."
+type: concept
+domains: [deep-learning]
+relations:
+  prerequisites: [convolution]
 ---
 # Deep Learning - Concepts -  State of Art
 ![Title card reading State-of-Art under the heading AI Realm](images/state-of-art-01.png)

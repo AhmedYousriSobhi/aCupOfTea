@@ -7,6 +7,8 @@ status: stable
 domains:
   - statistics
   - machine-learning
+relations:
+  related: [ml-workflow-and-eda]
 ---
 
 # Tabular Data - Concepts in Time Series - Time Series Analysis

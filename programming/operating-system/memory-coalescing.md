@@ -1,5 +1,10 @@
 ---
+id: memory-coalescing
 summary: What memory coalescing is in GPU computing, told as a story, and why threads fetch whole blocks of data instead of single values.
+type: concept
+domains: [systems-and-hpc]
+relations:
+  related: [cuda-101, parallelism-in-the-hardware]
 ---
 # Operating System - Memory Coalescing
 

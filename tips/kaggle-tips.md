@@ -1,6 +1,9 @@
 ---
+id: kaggle-api-on-linux
 summary: How to connect the Kaggle API on Linux.
 order: 3
+type: note
+domains: [machine-learning]
 ---
 # Tips - Kaggle Tips & Tricks
 

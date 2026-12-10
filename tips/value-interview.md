@@ -1,6 +1,11 @@
 ---
+id: value-interview
 summary: How to prepare for a value interview, including what the interviewer looks for, how to introduce yourself, and real questions to practise.
 order: 5
+type: note
+domains: [business]
+relations:
+  related: [hpc-interview-questions]
 ---
 # Tips - Value Interview
 

@@ -1,5 +1,10 @@
 ---
+id: detect-multicollinearity
 summary: How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.
+type: guide
+domains: [statistics, machine-learning]
+relations:
+  related: [two-things-moving-together, extreme-correlation]
 ---
 # Tabular Data - Data EDA - Correlation - Detect Multicollinearity
 
