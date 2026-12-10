@@ -55,13 +55,13 @@ The single most important idea in this whole map: **compute, memory, and communi
 
 | # | Benchmark | One-line job | Full write-up |
 |---|---|---|---|
-| 1 | **OSU Micro-Benchmarks** | MPI point-to-point & collective latency/bandwidth over the network | *(see OSU deep-dive)* |
-| 2 | **STREAM / BabelStream / stream-gpu-test** | Raw memory bandwidth — CPU RAM or GPU HBM, before any real compute happens | [`stream-benchmarks-blog.md`](#) |
-| 3 | **HPL / HPL-GPU** | Dense linear algebra compute throughput — the TOP500 number | [`hpl-benchmarks-blog.md`](#) |
-| 4 | **NCCL / nccl-tests** | GPU-native collective communication — NVLink, NVSwitch, GPUDirect RDMA | [`nccl-benchmarks-blog.md`](#) |
-| 5 | **Parallel Execution & Affinity** | Not a benchmark itself — the placement/binding discipline that makes the other four *trustworthy* | [`parallel-execution-affinity-blog.md`](#) |
+| 1 | **OSU Micro-Benchmarks** | MPI point-to-point & collective latency/bandwidth over the network | [`osu.md`](/fields/benchmarks/osu.md) |
+| 2 | **STREAM / BabelStream / stream-gpu-test** | Raw memory bandwidth — CPU RAM or GPU HBM, before any real compute happens | [`stream.md`](/fields/benchmarks/stream.md) |
+| 3 | **HPL / HPL-GPU** | Dense linear algebra compute throughput — the TOP500 number | [`hpl.md`](/fields/benchmarks/hpl.md) |
+| 4 | **NCCL / nccl-tests** | GPU-native collective communication — NVLink, NVSwitch, GPUDirect RDMA | [`nccl.md`](/fields/benchmarks/nccl.md), [`nccl-failure-symptoms.md`](/fields/benchmarks/nccl-failure-symptoms.md) |
+| 5 | **Parallel Execution & Affinity** | Not a benchmark itself — the placement/binding discipline that makes the other four *trustworthy* | [`parallel-execution-affinity-master-guide.md`](/fields/benchmarks/parallel-execution-affinity-master-guide.md) |
 
-Plus the standalone **Intel vs. Netlib HPL comparison** — a worked example of why "same binary category, different vendor build" numbers aren't directly comparable without controlling for problem size. ([`hpl-cpu-comparison-blog.md`](#))
+Plus the standalone **Intel vs. Netlib HPL comparison** — a worked example of why "same binary category, different vendor build" numbers aren't directly comparable without controlling for problem size. ([`hpl-cpu-comparison.md`](/fields/benchmarks/hpl-cpu-comparison.md))
 
 ---
 
