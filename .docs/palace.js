@@ -66,7 +66,8 @@ const fullBtn=Q('.pl-full'),narrow=root.getBoundingClientRect().width<560;fullBt
 const rebuild=()=>{if(isDead())return;const s={a:st.a,b:st.b,p:st.p,k:st.k};ctl.ac.abort();ctl.ac=new AbortController();build(root,D,ctl,s)};
 const setFull=v=>{root.classList.toggle('full',v);rebuild()};
 fullBtn.onclick=()=>setFull(!full);
-const AR=D.areas.map((a,i)=>{const h=Math.round((i*137.508)%360);return{i,name:a.name,key:a.key,c:a.pages,reg:a.wing,icon:ICON[a.name]||'◆',logo:LOGO[a.name]?[BASE+'.docs/icons/logos/'+LOGO[a.name][0]+'.svg',LOGO[a.name][1]]:null,hue:h,col:`hsl(${h} 55% 62%)`,fill:`hsl(${h} 32% 14%)`,lab:`hsl(${h} 70% 76%)`}});
+const AR=D.areas.map((a,i)=>{const h=Number.isInteger(a.hue)?a.hue:Math.round((i*137.508)%360);   // the room's own colour, kept in palace.json
+return{i,name:a.name,key:a.key,c:a.pages,reg:a.wing,icon:ICON[a.name]||'◆',logo:LOGO[a.name]?[BASE+'.docs/icons/logos/'+LOGO[a.name][0]+'.svg',LOGO[a.name][1]]:null,hue:h,col:`hsl(${h} 55% 62%)`,fill:`hsl(${h} 32% 14%)`,lab:`hsl(${h} 70% 76%)`}});
 const sign=(a,px)=>{if(a.logo){const i=document.createElement('span');i.className='logo';i.setAttribute('role','img');i.setAttribute('aria-label',a.logo[1]+' logo');i.style.backgroundImage='url("'+a.logo[0]+'")';i.style.height=i.style.width=px+'px';return i}const s=document.createElement('span');s.textContent=a.icon;s.style.fontSize=px+'px';return s};
 const N=D.pages.map((n,i)=>({i,t:n[0],a:n[1],s:n[2],p:n[3],pre:[],nxt:[],rel:[],lnk:[],paths:[]}));
 D.edges.forEach(([a,b,k])=>{if(k===2){N[b].pre.push(a);N[a].nxt.push(b)}else if(k===1){N[a].rel.push(b);N[b].rel.push(a)}else{N[a].lnk.push(b);N[b].lnk.push(a)}});

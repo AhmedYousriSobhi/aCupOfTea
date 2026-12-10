@@ -1,102 +1,119 @@
 {
   "areas": [
     {
+      "hue": 0,
       "key": "fields/system-administration",
       "name": "System Administration",
       "pages": 56,
       "wing": 0
     },
     {
+      "hue": 138,
       "key": "fields/schedulers",
       "name": "Schedulers",
       "pages": 41,
       "wing": 0
     },
     {
+      "hue": 275,
       "key": "fields/devops",
       "name": "DevOps",
       "pages": 29,
       "wing": 0
     },
     {
+      "hue": 53,
       "key": "programming",
       "name": "Programming",
       "pages": 20,
       "wing": 1
     },
     {
+      "hue": 190,
       "key": "fields/data-science",
       "name": "Data Science",
       "pages": 16,
       "wing": 0
     },
     {
+      "hue": 328,
       "key": "fields/tabular-data",
       "name": "Tabular Data",
       "pages": 16,
       "wing": 0
     },
     {
+      "hue": 105,
       "key": "fields/digital-image-processing",
       "name": "Digital Image Processing",
       "pages": 11,
       "wing": 0
     },
     {
+      "hue": 243,
       "key": "tips",
       "name": "Tips",
       "pages": 11,
       "wing": 1
     },
     {
+      "hue": 20,
       "key": "fields/libraries-frameworks-containers",
       "name": "Libraries, Frameworks & Containers",
       "pages": 10,
       "wing": 0
     },
     {
+      "hue": 158,
       "key": "business",
       "name": "Business",
       "pages": 8,
       "wing": 1
     },
     {
+      "hue": 295,
       "key": "fields/benchmarks",
       "name": "Benchmarks",
       "pages": 8,
       "wing": 0
     },
     {
+      "hue": 73,
       "key": "fields/generative-ai",
       "name": "Generative AI",
       "pages": 7,
       "wing": 0
     },
     {
+      "hue": 210,
       "key": "fields/deep-learning",
       "name": "Deep Learning",
       "pages": 5,
       "wing": 0
     },
     {
+      "hue": 348,
       "key": "fields/data-collection",
       "name": "Data Collection",
       "pages": 1,
       "wing": 0
     },
     {
+      "hue": 125,
       "key": "fields/reinforcement-learning",
       "name": "Reinforcement Learning",
       "pages": 1,
       "wing": 0
     },
     {
+      "hue": 263,
       "key": "problems",
       "name": "Problems",
       "pages": 1,
       "wing": 1
     },
     {
+      "hue": 40,
       "key": "references",
       "name": "References",
       "pages": 1,

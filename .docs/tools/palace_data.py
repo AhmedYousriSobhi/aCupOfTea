@@ -15,6 +15,11 @@ run changes nothing). Without a committed order it starts from a few seeded
 shuffles (our own generator, not `random`, so every Python gives the same
 plan). Room links are the page pairs site_map.area_links counts, so a door
 shows the same number as the Areas table under the map.
+
+Each room keeps its colour (a hue, 0-359) for good: a hue once written to
+palace.json is read back and kept, whatever happens to page counts. The first
+build gives the rooms golden-angle hues in order; a new room later takes the
+hue farthest from all the others.
 """
 import math
 import os
@@ -170,6 +175,22 @@ def search(n, previous, value):
     return best[1]
 
 
+GOLDEN = 137.508
+
+
+def hues(keys, previous):
+    """{area: hue}: kept from the committed data, a new area gets the hue farthest from the rest."""
+    kept = {a["key"]: a["hue"] for a in (previous or {}).get("areas", []) if isinstance(a.get("hue"), int)}
+    if not kept:
+        return {a: round((i * GOLDEN) % 360) % 360 for i, a in enumerate(keys)}
+    out = {a: kept[a] for a in keys if a in kept}
+    for a in keys:
+        if a not in out:
+            used = list(out.values()) or [0]
+            out[a] = max(range(360), key=lambda h: (min(min(abs(h - u), 360 - abs(h - u)) for u in used), -h))
+    return out
+
+
 def build(texts, objects, title_of, page_title, learning_paths, previous=None):
     """The palace data. texts: {path: text} of every page; title_of(area) -> its name;
     page_title(path) -> a page's title; learning_paths: [[page path, ...], ...] in reading order;
@@ -216,9 +237,10 @@ def build(texts, objects, title_of, page_title, learning_paths, previous=None):
         if a in pix and b in pix:   # a prerequisite edge runs [read first, then]
             edges.append([pix[a], pix[b], kind])
     paths = [[pix[p] for p in chain if p in pix] for chain in learning_paths]
+    hue = hues(keys, previous)
     return {
-        "areas": [{"key": a, "name": title_of(a) or a.rsplit("/", 1)[-1], "pages": counts[a], "wing": wing[ix[a]]}
-                  for a in keys],
+        "areas": [{"key": a, "name": title_of(a) or a.rsplit("/", 1)[-1], "pages": counts[a], "wing": wing[ix[a]],
+                   "hue": hue[a]} for a in keys],
         "floor": floor,
         "order": orders,
         "links": [[a, b, c, kinds[(a, b)]] for (a, b), c in sorted(links.items())],

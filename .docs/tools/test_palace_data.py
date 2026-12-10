@@ -92,6 +92,24 @@ class Palace(unittest.TestCase):
         more = dict(TEXTS, **{"ops/v.md": "# V\n"})
         self.assertEqual(build(more, previous=self.d)["order"], self.d["order"])
 
+    def test_room_colours_never_follow_page_counts(self):
+        first = {a["key"]: a["hue"] for a in self.d["areas"]}
+        self.assertEqual(len(set(first.values())), len(first))
+        # tips grows past every other room: its rank changes, its colour does not
+        grown = dict(TEXTS, **{f"tips/n{i}.md": f"# N{i}\n" for i in range(9)})
+        later = build(grown, previous=self.d)
+        self.assertEqual(later["areas"][0]["key"], "tips")
+        self.assertEqual({a["key"]: a["hue"] for a in later["areas"]}, first)
+
+    def test_a_new_room_takes_a_free_colour(self):
+        more = dict(TEXTS, **{"fields/new/a.md": "# New\n"})
+        later = build(more, previous=self.d)
+        old = {a["key"]: a["hue"] for a in self.d["areas"]}
+        hues = {a["key"]: a["hue"] for a in later["areas"]}
+        self.assertEqual({k: hues[k] for k in old}, old)
+        new = hues["fields/new"]
+        self.assertGreaterEqual(min(min(abs(new - h), 360 - abs(new - h)) for h in old.values()), 30)
+
     def test_seeded_generator_is_fixed(self):
         g = pd.Lcg(7)
         self.assertEqual([g.below(100) for _ in range(5)], [78, 31, 53, 73, 45])   # the same on every Python
