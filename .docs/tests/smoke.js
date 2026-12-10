@@ -219,6 +219,27 @@ async function run(browser, base, label, size, phone) {
   c('diagrams render', (await page.locator('.mermaid svg').count()) >= 3);
   await go('fields/benchmarks/stream');
   c('alerts render', (await page.locator('.markdown-section .callout').count()) >= 1);
+  // The palace on Explore > Map (.docs/palace.js): every area a room, a click walks in, and a finger
+  // on the map still scrolls the page (one finger pans the page up and down until full screen)
+  await go('.docs/generated/explore/map', 4000);
+  const palace = await page.evaluate(async () => {
+    const want = (await (await fetch('.docs/generated/palace.json')).json()).areas.length;
+    const rooms = [...document.querySelectorAll('.palace .pl-map rect.r')];
+    const map = document.querySelector('.palace .pl-map');
+    return { want, rooms: rooms.length, cards: document.querySelectorAll('.palace .pl-map rect.b').length,
+      touch: map ? getComputedStyle(map).touchAction : '', headings: document.querySelectorAll('.palace h1, .palace h2, .palace h3').length };
+  });
+  c('the Map page draws every area as a room, and the map lets the page scroll', palace.want > 0 && palace.rooms === palace.want && palace.cards > 0 && palace.touch === 'pan-y' && palace.headings === 0, JSON.stringify(palace));
+  const room = await page.evaluate(() => {
+    const r = document.querySelector('.palace .pl-map rect.r');
+    r.scrollIntoView({ block: 'center' });
+    const b = r.getBoundingClientRect();
+    return [b.x + b.width / 2, b.y + b.height / 2, r.querySelector('title').textContent];
+  });
+  await page.mouse.click(room[0], room[1]);
+  await page.waitForTimeout(1200);
+  const crumbs = await page.evaluate(() => document.querySelector('.palace .pl-crumbs').textContent);
+  c('a click on a room in the palace walks into it', crumbs.includes(room[2]), crumbs);
 
   for (const [kind, route] of [['script', 'programming/software-goals/robustness/script_RectangleClass.py'],
     ['notebook', 'programming/software-goals/robustness/nb_Robustness.ipynb']]) {

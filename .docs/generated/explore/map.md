@@ -2,29 +2,9 @@
 
 # Map
 
-Every area of the site in one picture. A box is an area (a folder of pages); a line joins two areas whose pages link to each other, and its number is how many pairs of pages do. Lines with fewer than 3 links, and the glossary (it links to everything), are left out of the picture; the table under it lists every link.
+Every area of the site in one place. On the site, the palace below draws each area as a room (the bigger the room, the more pages) and each page as a card on a shelf; rooms whose pages link sit side by side, and the number on a door is how many pairs of pages link across. Click or zoom into a room to walk in, and click a card to see what to read first and next. The table under it lists every area and its links.
 
-```mermaid
-flowchart TB
-  a_fields_system_administration["System Administration · 56"]
-  a_fields_schedulers["Schedulers · 41"]
-  a_fields_devops["DevOps · 29"]
-  a_programming["Programming · 20"]
-  a_fields_libraries_frameworks_containers["Libraries, Frameworks & Containers · 10"]
-  a_fields_benchmarks["Benchmarks · 8"]
-  a_business["Business · 8"]
-  a_fields_generative_ai["Generative AI · 7"]
-  a_business ---|4| a_fields_devops
-  a_business ---|4| a_fields_generative_ai
-  a_business ---|3| a_fields_schedulers
-  a_fields_benchmarks ---|8| a_fields_system_administration
-  a_fields_benchmarks ---|9| a_programming
-  a_fields_devops ---|7| a_fields_libraries_frameworks_containers
-  a_fields_devops ---|17| a_fields_schedulers
-  a_fields_devops ---|9| a_fields_system_administration
-  a_fields_schedulers ---|6| a_fields_system_administration
-  a_fields_system_administration ---|4| a_programming
-```
+<div id="palace"></div>
 
 ## Areas
 

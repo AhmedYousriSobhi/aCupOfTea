@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tests for site_map.py (the Explore > Map page)."""
 import os
-import re
 import sys
 import unittest
 
@@ -48,13 +47,10 @@ class SiteMap(unittest.TestCase):
         self.assertEqual(links[("fields/hpc", "fields/lone")], 1)   # from prerequisites only
         self.assertEqual(links[("fields/hpc", "references")], 2)
 
-    def test_diagram_draws_strong_links_only_and_no_hub(self):
-        diagram = self.out.split("```mermaid", 1)[1].split("```", 1)[0]
-        self.assertIn("a_fields_hpc ---|3| a_ops", diagram)
-        self.assertNotIn("a_fields_lone", diagram)       # 1 link: below the threshold
-        self.assertNotIn("a_references", diagram)        # the glossary is a hub
-        for name in re.findall(r"\[(.*?)\]$", diagram, re.M):
-            self.assertTrue(name.startswith('"') and name.endswith('"'), name)
+    def test_page_holds_the_palace_then_the_table(self):
+        self.assertNotIn("```mermaid", self.out)
+        self.assertEqual(self.out.count('<div id="palace"></div>'), 1)
+        self.assertLess(self.out.index('<div id="palace">'), self.out.index("## Areas"))
 
     def test_table_lists_every_area_and_link(self):
         table = self.out.split("## Areas", 1)[1]
@@ -65,9 +61,6 @@ class SiteMap(unittest.TestCase):
     def test_an_area_without_links_says_so(self):
         out = sm.build({**TEXTS, "tips/b.md": "# B\n"}, OBJECTS, lambda a: NAMES.get(a, "Tips"))
         self.assertIn("| Tips | 1 | *not linked yet* |", out)   # no README: plain name
-
-    def test_label_quotes_and_escapes(self):
-        self.assertEqual(sm.label('A "b" <c>'), '"A \'b\' ‹c›"')
 
     def test_deterministic(self):
         self.assertEqual(self.out, sm.build(dict(reversed(list(TEXTS.items()))), OBJECTS, NAMES.get))

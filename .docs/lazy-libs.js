@@ -1,6 +1,7 @@
 // Heavy libraries load only on pages that need them: Mermaid (about 1.5 MB) for
 // a page with a ```mermaid block, KaTeX for a page with a $$ formula line
-// (.docs/math.js marks those). Versions stay pinned here, like in index.html.
+// (.docs/math.js marks those), and the palace (our own .docs/palace.js and .css) for the
+// Map page, which has a <div id="palace">. Versions stay pinned here, like in index.html.
 (function () {
   // [address, integrity hash]; `check_pins.py --sri --write` fills the hashes
   var LIBS = {
@@ -11,6 +12,7 @@
       css: ['https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.css', 'sha384-3rdsX6e5mueWyoweR9NIVmtEsUkokpBT/0ALqKKIBMr9j4qhHkaIkAcGgsE6uVlp'],
       js: ['https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.js', 'sha384-QFFtAGzvvj+bfgCGxXJlNZZR1nXEZgvG8tDLCCY1F19xl20WlfTYgguB4VcNdxYk'],
     },
+    palace: { css: ['.docs/palace.css'], js: ['.docs/palace.js'] },   // this site's own files: no hash
   };
   function attach(el, attr, pair) {
     el[attr] = pair[0];
@@ -53,7 +55,15 @@
       });
       next(box.innerHTML);
     });
+    var stopPalace = null;
     hook.doneEach(function () {
+      if (stopPalace) { stopPalace(); stopPalace = null; }   // left the Map page: drop its listeners
+      var palace = document.querySelector('.markdown-section #palace');
+      if (palace) {
+        load('palace').then(function () {
+          if (palace.isConnected && !stopPalace) stopPalace = window.palace.mount(palace);
+        }).catch(function (e) { console.warn(e.message); });
+      }
       if (document.querySelector('.markdown-section .mermaid:not([data-processed])')) {
         load('mermaid').then(function () {
           if (!window.__mermaidReady) { mermaid.initialize({ startOnLoad: false }); window.__mermaidReady = true; }
