@@ -41,6 +41,7 @@ class Home(unittest.TestCase):
 
     def test_search_button_after_quote(self):
         self.assertLess(self.out.index("Short pages."), self.out.index("home-search"))
+        self.assertIn('<a class="home-map" href="#/.docs/generated/explore/map">', self.out)
 
     def test_page_without_the_expected_shape_is_left_alone(self):
         self.assertEqual(ss.render_home("# Other\n\ntext\n", []), "# Other\n\ntext\n")

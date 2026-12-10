@@ -337,7 +337,7 @@ HOME_QUOTE_RE = re.compile(r"^> \*\*Knowledge, served in short sips\.\*\*[^\r\n]
 
 def render_home(text, pages):
     """The deployed homepage, built from README.md (the source is unchanged):
-    one H1 and the tagline under it, the logo from the repository, a Search button,
+    one H1 and the tagline under it, the logo from the repository, a Search button and a link to the Map,
     a place for 'Continue reading' (filled in the browser) and page counts in the menu table."""
     text = HOME_TOP_RE.sub(lambda m: f"# aCupOfTea\n\n*{m.group(1)}*\n", text, count=1)
     text = HOME_LOGO_RE.sub("(.docs/icons/logo.png)", text, count=1)
@@ -350,7 +350,8 @@ def render_home(text, pages):
         lambda m: f"{m.group(1)} <small>{counts[m.group(2)]} pages</small> |" if counts.get(m.group(2)) else m.group(0),
         text)
     extra = ('\n<div class="home-actions"><button type="button" class="home-search">'
-             '\U0001F50D Search pages and code</button></div>\n'
+             '\U0001F50D Search pages and code</button>'
+             '<a class="home-map" href="#/.docs/generated/explore/map">\U0001F5FA\uFE0F Open the map of the site</a></div>\n'
              '<div class="home-continue" hidden></div>\n')
     return HOME_QUOTE_RE.sub(lambda m: m.group(0) + extra, text, count=1)
 

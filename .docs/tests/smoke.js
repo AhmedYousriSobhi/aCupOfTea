@@ -240,6 +240,13 @@ async function run(browser, base, label, size, phone) {
   await page.waitForTimeout(1200);
   const crumbs = await page.evaluate(() => document.querySelector('.palace .pl-crumbs').textContent);
   c('a click on a room in the palace walks into it', crumbs.includes(room[2]), crumbs);
+  // the Map is one tap away from the top bar on every page, phones included
+  await go('fields/benchmarks/stream');
+  const mapLink = page.locator('nav.app-nav > ul > li > p > a[href$="explore/map"]');
+  c('the top bar has a visible Map link', (await mapLink.count()) === 1 && await mapLink.isVisible());
+  await mapLink.click();
+  await page.waitForTimeout(3000);
+  c('the top bar Map link opens the palace', (await page.locator('.palace .pl-map rect.r').count()) > 0, page.url());
 
   for (const [kind, route] of [['script', 'programming/software-goals/robustness/script_RectangleClass.py'],
     ['notebook', 'programming/software-goals/robustness/nb_Robustness.ipynb']]) {
