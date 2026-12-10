@@ -35,7 +35,9 @@
     wait.className = 'pl-loading';
     wait.textContent = 'Opening the palace…';
     root.appendChild(wait);
-    Promise.all([data(), document.fonts ? document.fonts.ready : null]).then(function (r) {
+    var ff = getComputedStyle(root).fontFamily;
+    var faces = document.fonts ? Promise.all(['600 14px ', '800 15px ', 'italic 400 12px '].map(function (f) { return document.fonts.load(f + ff); })).catch(function () {}) : null;
+    Promise.all([data(), faces]).then(function (r) {
       if (!ctl.dead) build(root, r[0], ctl, null);
     }).catch(function (e) {
       if (ctl.dead) return;
@@ -110,6 +112,7 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
  const flow=(o,sfc)=>{const hd=Math.min(a.h*sfc*0.3,nLines(a.name+' XX','800 Fpx '+FF,15,a.w*sfc-20)*17.5+26),pad=10,Wp=a.w*sfc-2*pad,Hp=a.h*sfc-hd-pad,CG=6;
   const colW=(Wp-(o.C-1)*14)/o.C,cw=(colW-(o.k-1)*CG)/o.k;if(cw<o.f*8.5)return null;
   const cardH=j=>Math.min(o.lines,nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14))*o.f*1.22+10;
+  if(strict&&a.shelves.some(([,ids])=>ids.some(j=>nLines(ttl(j),'600 Fpx '+FF,o.f,cw-14)>o.lines)))return null;   // every title whole
   const labH=key=>nLines((key?key.replace(/-/g,' '):'main shelf')+' (cont.)','italic 400 Fpx '+FF,12,colW)*15+8;
   let col=0,y=0;const out=[];
   for(const [key,ids] of a.shelves){const rows=Math.ceil(ids.length/o.k),lh=labH(key);
@@ -119,9 +122,12 @@ AR.forEach(a=>{const grp={};N.filter(n=>n.a===a.i).forEach(n=>(grp[n.s]=grp[n.s]
     ids.slice(r*o.k,r*o.k+o.k).forEach((j,c)=>out.push({j,col,x:c*(cw+CG),y,h:rh}));y+=rh+CG}
    y+=8}
   return col<o.C?{out,colW,cw,hd,pad,o,sfc}:null};
- let L=null;
- const tryAt=(lines,sfc)=>{for(let f=14;f>=10;f--)for(const k of [1,2,3])for(let C=1;C<=5;C++){const r=flow({lines,f,k,C},sfc);if(r)return r}return null};
- {const zmax=bx.width<700?4:2.5;for(const lines of (bx.width<700?[4,3,2]:[4,3])){for(let z=1;!L&&z<zmax;z*=1.25)L=tryAt(lines,a.sf*z);if(L)break}}
+ let L=null,strict=true;
+ const tryAt=(lines,sfc,fmin=10)=>{for(let f=14;f>=fmin;f--)for(const k of [1,2,3])for(let C=1;C<=5;C++){const r=flow({lines,f,k,C},sfc);if(r)return r}return null};
+ // desktop: open a busy room closer (drag to see the rest) rather than shrink its titles below 13px
+ if(bx.width>=700)for(const fmin of [13,12]){for(const lines of [4,3]){for(let z=1;!L&&z<3.2;z*=1.2)L=tryAt(lines,a.sf*z,fmin);if(L)break}if(L)break}
+ if(!L){const zmax=bx.width<700?4:2.5;for(const lines of (bx.width<700?[4,3,2]:[4,3])){for(let z=1;!L&&z<zmax;z*=1.25)L=tryAt(lines,a.sf*z);if(L)break}}
+ if(!L)strict=false;
  for(let z=1;!L&&z<6;z*=1.25)for(const lines of [4,3,2,1]){L=tryAt(lines,a.sf*z);if(L)break}
  const {sfc,colW,cw,hd,pad,o}=L,u=v=>v/sfc;a.sfc=sfc;a.hd=u(hd);
  L.out.forEach(it=>{const x0=a.x+u(pad)+it.col*u(colW+14),y0=a.y+u(hd)+u(it.y);
