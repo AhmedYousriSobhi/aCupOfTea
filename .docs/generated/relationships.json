@@ -1019,12 +1019,27 @@
     "related_by": []
   },
   "nccl-collective-communication": {
-    "prerequisite_of": [],
+    "prerequisite_of": [
+      "nccl-failure-symptoms"
+    ],
     "prerequisites": [],
     "related": [
+      "nccl-failure-symptoms",
       "pytorch-ddp"
     ],
     "related_by": []
+  },
+  "nccl-failure-symptoms": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "nccl-collective-communication"
+    ],
+    "related": [
+      "parallel-execution-and-affinity"
+    ],
+    "related_by": [
+      "nccl-collective-communication"
+    ]
   },
   "networking-ip-masks-vlans": {
     "prerequisite_of": [],
@@ -1381,6 +1396,7 @@
       "cpu-affinity"
     ],
     "related_by": [
+      "nccl-failure-symptoms",
       "openmp-mpi-hybrid-binding-trap",
       "openmp-open-mpi-name-mixup"
     ]

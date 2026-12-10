@@ -32,6 +32,23 @@
     "related": [],
     "required_by": []
   },
+  "fields/benchmarks/nccl-failure-symptoms.md": {
+    "prerequisites": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      }
+    ],
+    "related": [
+      {
+        "id": "parallel-execution-and-affinity",
+        "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
+        "title": "Parallel Execution and Affinity"
+      }
+    ],
+    "required_by": []
+  },
   "fields/benchmarks/nccl.md": {
     "prerequisites": [],
     "related": [
@@ -41,7 +58,13 @@
         "title": "PyTorch DDP"
       }
     ],
-    "required_by": []
+    "required_by": [
+      {
+        "id": "nccl-failure-symptoms",
+        "path": "fields/benchmarks/nccl-failure-symptoms.md",
+        "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
+      }
+    ]
   },
   "fields/benchmarks/parallel-execution-affinity-master-guide.md": {
     "prerequisites": [],
@@ -50,6 +73,11 @@
         "id": "cpu-affinity",
         "path": "programming/operating-system/process-cpu-affinity.md",
         "title": "CPU Affinity"
+      },
+      {
+        "id": "nccl-failure-symptoms",
+        "path": "fields/benchmarks/nccl-failure-symptoms.md",
+        "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
       },
       {
         "id": "openmp-mpi-hybrid-binding-trap",
@@ -2021,7 +2049,7 @@
       {
         "id": "nccl-collective-communication",
         "path": "fields/benchmarks/nccl.md",
-        "title": "NCCL"
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
       }
     ],
     "required_by": []

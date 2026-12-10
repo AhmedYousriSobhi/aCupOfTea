@@ -7,6 +7,19 @@
     "pos": 3,
     "total": 4
   },
+  "fields/benchmarks/nccl": {
+    "next": {
+      "path": "fields/benchmarks/nccl-failure-symptoms",
+      "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "fields/benchmarks/nccl-failure-symptoms": {
+    "next": null,
+    "pos": 2,
+    "total": 2
+  },
   "fields/benchmarks/stream": {
     "next": null,
     "pos": 4,

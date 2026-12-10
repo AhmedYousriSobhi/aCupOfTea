@@ -2509,23 +2509,53 @@
     "id": "nccl-collective-communication",
     "level": "",
     "path": "fields/benchmarks/nccl.md",
-    "reading_time_min": 21,
+    "reading_time_min": 16,
     "relations": {
       "prerequisites": [],
       "related": [
+        "nccl-failure-symptoms",
         "pytorch-ddp"
       ]
     },
     "status": "stable",
-    "summary": "What NCCL is, its collectives, ring and tree topologies, key environment variables and common failures, and how an all-reduce benchmark runs and is read.",
+    "summary": "Why an 8×H200 node that shows 481.88 GB/s on a 900 GB/s NVLink is healthy: what NCCL and all-reduce do, ring vs tree, how all_reduce_perf runs, and how to read time, algbw and busbw.",
     "tags": [
       "distributed-training",
       "gpu"
     ],
-    "title": "NCCL",
+    "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure",
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "nccl-failure-symptoms": {
+    "domains": [
+      "deep-learning",
+      "systems-and-hpc"
+    ],
+    "id": "nccl-failure-symptoms",
+    "level": "intermediate",
+    "path": "fields/benchmarks/nccl-failure-symptoms.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [
+        "nccl-collective-communication"
+      ],
+      "related": [
+        "parallel-execution-and-affinity"
+      ]
+    },
+    "status": "stable",
+    "summary": "NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCL_DEBUG log.",
+    "tags": [
+      "distributed-training",
+      "gpu"
+    ],
+    "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "networking-ip-masks-vlans": {

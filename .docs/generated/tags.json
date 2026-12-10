@@ -76,6 +76,7 @@
     "label": "Distributed Training",
     "objects": [
       "nccl-collective-communication",
+      "nccl-failure-symptoms",
       "pytorch-ddp",
       "slurm-distributed-training",
       "slurm-topology-placement"
@@ -134,6 +135,7 @@
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
       "nccl-collective-communication",
+      "nccl-failure-symptoms",
       "nhc-architecture-and-case-study-quick",
       "nhc-architecture-driven",
       "nhc-case-study",
