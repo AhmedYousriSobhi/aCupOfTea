@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate the metadata indexes under .docs/generated/ from page front matter.
 
-Writes objects/domains/tags/relationships/related JSON plus Explore pages.
+Writes objects/domains/tags/relationships/related JSON plus Explore pages (Start here, the
+Map of areas from site_map.py, domains and tags).
 Refuses to run if the validator reports errors. Output is deterministic
 (sorted keys, sorted lists, LF, trailing newline), so a second run is a no-op.
 
@@ -20,6 +21,7 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate  # noqa: E402
 from reading import reading_minutes  # noqa: E402
+import site_map  # noqa: E402
 from common import (DupKeyLoader, list_pages, load_taxonomy_full, read_text,  # noqa: E402
                     split_front_matter, submodule_paths)
 
@@ -337,6 +339,9 @@ def generate(root):
     tag_link = lambda t: explore_url("tags", t)  # noqa: E731
 
     write(root, f"{EXPLORE}/start-here.md", start_here(objects, tax, root))
+    pages = list_pages(root, set(submodule_paths(root)))
+    texts = {p: read_text(root, p) for p in pages}
+    write(root, f"{EXPLORE}/map.md", site_map.build(texts, objects, lambda a: folder_title(root, a)))
 
     # Domains
     lines = [HEADER, "# Domains\n", "Pages grouped by subject. Folders stay the primary location; "
