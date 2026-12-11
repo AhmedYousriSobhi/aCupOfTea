@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="580" viewBox="0 0 480 580" role="img" aria-label="The Kerberos login from the trace. The client sends an AS-REQ with no proof and the KDC replies that pre-authentication is required, with the salt and cipher. The client derives an AES key from the password and salt, encrypts the current time, and sends it. The KDC decrypts it, checks the time is fresh, and returns a TGT. The password itself never leaves the client.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 18s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 18s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 18s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 18s infinite}@keyframes key{0%,49%{opacity:0}50%,100%{opacity:1}}.key{animation:key 18s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2{animation:none;opacity:0}.c3,.key{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Getting a TGT, from the trace</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Ask with no proof at all</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. KDC: pre-auth required, here's the salt</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Lock the current time with your key</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. KDC opens it, time is fresh: TGT</text>
+<circle cx="390" cy="32" r="6" fill="var(--edge)"/><circle cx="390" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c2"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<g filter="url(#sh)"><rect x="16" y="88" width="148" height="66" rx="10" fill="var(--card)"/></g><text x="90" y="116" text-anchor="middle" class="big" style="font-size:16px">client</text><text x="90" y="138" text-anchor="middle" class="mono" style="font-size:12px">cn01</text>
+<g filter="url(#sh)"><rect x="316" y="88" width="148" height="66" rx="10" fill="var(--card)"/></g><text x="390" y="116" text-anchor="middle" class="big" style="font-size:16px">KDC</text><text x="390" y="138" text-anchor="middle" class="mono" style="font-size:12px">dc01:88</text>
+<path d="M90 158 V420" stroke="var(--edge)" stroke-width="3" stroke-dasharray="5 5"/><path d="M390 158 V420" stroke="var(--edge)" stroke-width="3" stroke-dasharray="5 5"/>
+<g><path d="M96 186 H382" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="240" y="176" text-anchor="middle" class="mono" style="font-size:12.5px;fill:var(--protd)">AS-REQ: ahmed, no proof</text><text x="240" y="206" text-anchor="middle" class="hint">179 bytes</text></g>
+<rect class="c0" x="94" y="156" width="292" height="58" rx="8" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<g><path d="M384 248 H98" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="240" y="238" text-anchor="middle" class="mono" style="font-size:12.5px;fill:var(--walld)">pre-auth required</text><text x="240" y="268" text-anchor="middle" class="hint">salt HPC.INTERNALahmed</text></g>
+<rect class="c1" x="94" y="218" width="292" height="58" rx="8" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<g><path d="M96 310 H382" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="240" y="300" text-anchor="middle" class="mono" style="font-size:12.5px;fill:var(--protd)">AS-REQ + PA-ENC-TIMESTAMP</text><text x="240" y="330" text-anchor="middle" class="hint">257 bytes</text></g>
+<rect class="c2" x="94" y="280" width="292" height="58" rx="8" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<g><path d="M384 372 H98" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="240" y="362" text-anchor="middle" class="mono" style="font-size:12.5px;fill:var(--ok)">AS-REP: TGT</text><text x="240" y="392" text-anchor="middle" class="hint">1616 bytes</text></g>
+<rect class="c3" x="94" y="342" width="292" height="58" rx="8" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<g class="key"><rect x="16" y="432" width="448" height="70" rx="10" fill="var(--chip)"/><g transform="translate(32,446)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--protd)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--protd)"/></g><text x="62" y="458" class="mono" style="font-size:12px">key = aes256(password + salt)</text><text x="62" y="482" class="mono" style="font-size:12px">proof = key locks "now" (21:55:42)</text></g>
+<text x="24" y="530" class="txt">The password never travels.</text><text x="24" y="566" class="hint">KRB5_TRACE of a real kinit, MIT krb5, Samba AD</text>
+</svg>

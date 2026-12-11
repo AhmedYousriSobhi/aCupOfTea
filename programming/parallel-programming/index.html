@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Parallel Programming - Overview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/">
+<meta name="description" content="One worker is slow. Ten workers could be faster, if they can split the job and talk to each other. That&#x27;s parallel programming. The ways to do it range from threads and processes on one machine to…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Parallel Programming - Overview">
+<meta property="og:description" content="One worker is slow. Ten workers could be faster, if they can split the job and talk to each other. That&#x27;s parallel programming. The ways to do it range from threads and processes on one machine to…">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/programming/parallel-programming/"></script>
+<main>
+<h1>Parallel Programming - Overview</h1>
+<p><em>One worker is slow. Ten workers could be faster, if they can split the job and talk to each other. That&#x27;s parallel programming. The ways to do it range from threads and processes on one machine to…</em></p>
+<blockquote><p>Techniques for concurrent and parallel execution in Python and other languages. By the end you&#x27;ll know which flavor of &quot;doing many things at once&quot; to reach for.</p></blockquote>
+<p>One worker is slow. Ten workers could be faster, if they can split the job and talk to each other. That&#x27;s parallel programming. The ways to do it range from threads and processes on one machine to many machines passing messages, and GPUs.</p>
+<hr>
+<h2>The route</h2>
+<table><thead><tr><th>Page</th><th>The question it answers</th></tr></thead><tbody><tr><td><a href="../../programming/parallel-programming/parallel-programmer-journey/">parallel-programmer-journey</a></td><td>The field told as a role: from one slow loop to thousands of GPUs, and where it branches</td></tr><tr><td><a href="../../programming/parallel-programming/where-parallelism-lives/">where-parallelism-lives</a></td><td>Where on a real chip do ILP, SIMD and threads happen, and why does every core wait on memory?</td></tr><tr><td><a href="../../programming/parallel-programming/three-kinds-of-parallelism/">three-kinds-of-parallelism</a></td><td>How do you measure each of them on your own machine?</td></tr><tr><td><a href="../../programming/parallel-programming/mpi/">mpi</a></td><td>How do separate processes, even on separate machines, send each other messages?</td></tr></tbody></table>
+<hr>
+<h2>Who this is for</h2>
+<p>Anyone whose job is too big or too slow for a single process.</p>
+<hr>
+<h2>Contents</h2>
+<table><thead><tr><th>File</th><th>Description</th></tr></thead><tbody><tr><td><a href="../../programming/parallel-programming/where-parallelism-lives/">where-parallelism-lives</a></td><td>Part 1, theory: one 8-core CPU drawn part by part, no code</td></tr><tr><td><a href="../../programming/parallel-programming/three-kinds-of-parallelism/">three-kinds-of-parallelism</a></td><td>Part 2, practice: ILP, SIMD and threads measured, with the peak-FLOPS formula</td></tr><tr><td><a href="../../programming/parallel-programming/mpi/">mpi</a></td><td>Message Passing Interface for distributed computing</td></tr></tbody></table>
+<table><thead><tr><th>Directory</th><th>Description</th></tr></thead><tbody><tr><td><a href="../../programming/parallel-programming/parallelism-code/build.sh">parallelism-code</a></td><td>The C programs and scripts behind both parts</td></tr><tr><td><a href="../../programming/parallel-programming/where-parallelism-lives.md%3Fid%3Dtry-it-how-many-cycles-does-one-addition-really-cost">labs</a></td><td>Interactive labs inside Part 1: one core cycle by cycle, vector lanes, and threads on 8 cores</td></tr></tbody></table>
+<p>So far this folder holds the CPU foundations page and the MPI references. Memory, placement and GPU parallelism are not written yet.</p>
+<p><a href="../../#/programming/parallel-programming/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

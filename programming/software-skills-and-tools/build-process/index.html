@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Library That Was Right There: Configuring a Build, and Why findpackage Fails</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/build-process/">
+<meta name="description" content="Why and how to configure the build of a Linux package, how CMake works in phases, why findpackage fails and how to read its search log, and how to clean a build safely.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Library That Was Right There: Configuring a Build, and Why findpackage Fails">
+<meta property="og:description" content="Why and how to configure the build of a Linux package, how CMake works in phases, why findpackage fails and how to read its search log, and how to clean a build safely.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/build-process/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/build-process/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/software-skills-and-tools/build-process"></script>
+<main>
+<h1>The Library That Was Right There: Configuring a Build, and Why findpackage Fails</h1>
+<p><em>Why and how to configure the build of a Linux package, how CMake works in phases, why findpackage fails and how to read its search log, and how to clean a build safely.</em></p>
+<blockquote><p>A library sits in <code>/opt/foo-1.2</code>, installed by the cluster admins yesterday. CMake says it cannot find it. Both statements are true, and the gap between them costs an afternoon.</p>
+<p>Lena, the solver and <code>Foo</code> are invented: a tiny fake package built for this page, so every CMake message below is real output from CMake 4.2.3 and GCC 15.2 on Ubuntu 26.04 (paths shortened).</p></blockquote>
+<hr>
+<h2>&quot;CMake did not find one&quot;</h2>
+<p>Lena&#x27;s solver needs the <code>Foo</code> library, version 1.2. The admins installed it under <code>/opt/foo-1.2</code>. Her <code>CMakeLists.txt</code> asks for it the standard way:</p>
+<pre><code class="language-cmake">find_package(Foo 1.2 REQUIRED)</code></pre>
+<pre><code class="language-text">CMake Error at CMakeLists.txt:3 (find_package):
+  By not providing &quot;FindFoo.cmake&quot; in CMAKE_MODULE_PATH this project has
+  asked CMake to find a package configuration file provided by &quot;Foo&quot;, but
+  CMake did not find one.
+
+  Could not find a package configuration file provided by &quot;Foo&quot; (requested
+  version 1.2) with any of the following names:
+
+    FooConfig.cmake
+    foo-config.cmake
+
+  Add the installation prefix of &quot;Foo&quot; to CMAKE_PREFIX_PATH or set &quot;Foo_DIR&quot;
+  to a directory containing one of the above files.</code></pre>
+<p>The library is right there. <code>ls /opt/foo-1.2/lib/cmake/Foo</code> shows <code>FooConfig.cmake</code>. So why can&#x27;t CMake see it?</p>
+<p>The error already contains the answer, if you read it like a log. But first: what CMake is doing when it says this.</p>
+<hr>
+<h2>Why configure a build at all</h2>
+<p>Configuring the build of an application or package on Linux matters for several reasons:</p>
+<ol><li><strong>Customization</strong>: enable or disable features, optimize for particular hardware, integrate with other software.</li><li><strong>Performance</strong>: compiler flags and options can make the application faster or leaner.</li><li><strong>Dependency management</strong>: every required library is found and linked, so nothing fails at runtime.</li><li><strong>Security</strong>: apply specific patches, enforce stricter policies, remove components you don&#x27;t need.</li><li><strong>Compatibility</strong>: match the operating system, library versions and hardware architecture.</li><li><strong>Automated deployment</strong>: consistent, reproducible builds for CI/CD pipelines.</li><li><strong>Debugging and testing</strong>: builds with debug symbols for effective debugging and testing.</li></ol>
+<p>The key steps, in order:</p>
+<ol><li><strong>Obtain the source</strong>, usually from a repository like GitHub, or a tarball.</li><li><strong>Prepare the build environment</strong>: compilers, build systems, dependencies.</li><li><strong>Configure the build options</strong> with <code>./configure</code>, CMake or Meson.</li><li><strong>Compile</strong> with <code>make</code> or another build command.</li><li><strong>Install</strong> with <code>make install</code> or equivalent.</li><li><strong>Post-install configuration</strong>: runtime settings, environment variables.</li></ol>
+<p>Common tools, which differ in design, usage and capabilities:</p>
+<ul><li><strong>Autoconf and Automake</strong>: generate <code>configure</code> scripts.</li><li><strong>CMake</strong>: a cross-platform tool for managing the build.</li><li><strong>Meson</strong>: a modern build system focused on speed and ease of use.</li><li><strong>make</strong>: build automation driven by Makefiles.</li></ul>
+<hr>
+<h2>How CMake thinks</h2>
+<p>CMake (from &quot;Cross-Platform Make&quot;) is an open-source tool, created by Kitware in 2000, that manages a build independently of the compiler. It doesn&#x27;t build anything itself: it <strong>generates</strong> native build files (Makefiles on Unix, Ninja files, or project files for IDEs like Visual Studio) from your <code>CMakeLists.txt</code>, the file where the build instructions live.</p>
+<p>It works in phases:</p>
+<p><img src="../../../programming/software-skills-and-tools/images/cmake-phases.svg" alt="CMake in three phases. Configure: read CMakeLists.txt, resolve dependencies with find_package, and write the answers into CMakeCache.txt. Generate: write the native build files, Makefiles or Ninja, with include directories, libraries and compiler options. Build: make or ninja runs the compiler. A failed find_package stops everything at the first phase, before anything is compiled." loading="lazy"></p>
+<p><em>Configure, generate, build. `find_package` runs in the first phase, so a missing library stops everything before a single file compiles.</em></p>
+<ol><li><strong>Configuration</strong>: parse <code>CMakeLists.txt</code>, resolve dependencies, store the results as cache entries in <strong>`CMakeCache.txt`</strong>.</li><li><strong>Generation</strong>: produce the native build files, with include directories, library dependencies and compile options.</li><li><strong>Build</strong>: run the generated files with the build tool, such as <code>make</code>.</li></ol>
+<h3>A CMakeLists.txt</h3>
+<pre><code class="language-cmake">cmake_minimum_required(VERSION 3.10)
+project(AdvancedProject)
+
+# Set project version
+set(PROJECT_VERSION_MAJOR 1)
+set(PROJECT_VERSION_MINOR 0)
+
+# Specify C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+
+# Add executable
+add_executable(AdvancedExecutable main.cpp)
+
+# Add include directories
+target_include_directories(AdvancedExecutable PUBLIC include)
+
+# Link libraries
+find_package(Boost 1.65 REQUIRED COMPONENTS system)
+target_link_libraries(AdvancedExecutable Boost::system)
+
+# Add custom build step
+add_custom_command(TARGET AdvancedExecutable POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy
+                &quot;${PROJECT_SOURCE_DIR}/config.cfg&quot;
+                $&lt;TARGET_FILE_DIR:AdvancedExecutable&gt;)</code></pre>
+<p>It sets the C++ standard, finds and links Boost, and adds a custom step that copies a config file next to the built program.</p>
+<h3>Running it</h3>
+<p>Two ways, the same result. With a build folder you create yourself:</p>
+<pre><code class="language-sh">mkdir build
+cd build
+cmake ..          # &#x27;..&#x27; is the SOURCE directory: the parent, where CMakeLists.txt lives
+make
+make install</code></pre>
+<p>Or without leaving the source folder:</p>
+<pre><code class="language-sh">cmake -S . -B build          # -S: source directory (&#x27;.&#x27;), -B: build directory, created if it doesn&#x27;t exist
+cmake --build build
+cmake --install build</code></pre>
+<blockquote><p>[!NOTE] Earlier notes wrote the source flag as <code>-s .</code>. It is a capital <code>-S</code>.</p></blockquote>
+<h3>Watch what it really runs</h3>
+<p><code>cmake --build build -v</code> prints every command the generated files run. From Lena&#x27;s working build:</p>
+<pre><code class="language-text">/usr/bin/cc    -MD -MT CMakeFiles/solver.dir/main.c.o -MF CMakeFiles/solver.dir/main.c.o.d -o CMakeFiles/solver.dir/main.c.o -c .../main.c
+[100%] Linking C executable solver
+/usr/bin/cc -Wl,--dependency-file=CMakeFiles/solver.dir/link.d CMakeFiles/solver.dir/main.c.o -o solver
+[100%] Built target solver</code></pre>
+<p>That is the whole &quot;build system&quot;: a compiler line per file, and a link line. Every option you pass at configure time ends up in lines like these.</p>
+<p>The parameters you can pass (install directories, compilers and flags, dependency paths, shared libraries) are in the <a href="../../../programming/software-skills-and-tools/cmake-cheat-sheet/">CMake cheat sheet</a>.</p>
+<hr>
+<h2>How find_package looks, and what the log says</h2>
+<p><code>find_package()</code> locates an external dependency. It tries two kinds of file:</p>
+<ul><li>a <strong>Find module</strong>, <code>Find&lt;Package&gt;.cmake</code>, shipped with CMake or your project and found on <code>CMAKE_MODULE_PATH</code>;</li><li>a <strong>package config file</strong>, <code>&lt;Package&gt;Config.cmake</code> or <code>&lt;package&gt;-config.cmake</code>, installed <strong>by the library itself</strong>. Prefer this one over writing your own find module.</li></ul>
+<p>Where does it look for the config file? Ask it:</p>
+<pre><code class="language-bash">cmake -S . -B build --debug-find-pkg=Foo</code></pre>
+<p>The interesting part of the log, in order:</p>
+<pre><code class="language-text">CMake Debug Log at CMakeLists.txt:3 (find_package):
+  find_package considered the following paths for FindFoo.cmake:
+    /usr/share/cmake-4.2/Modules/FindFoo.cmake
+  The internally managed CMAKE_FIND_PACKAGE_REDIRECTS_DIR.
+  CMAKE_PREFIX_PATH variable [CMAKE_FIND_USE_CMAKE_PATH].
+  Env variable Foo_DIR [CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH].
+  CMAKE_PREFIX_PATH env variable [CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH].
+  ...
+    /usr/local
+  ...
+  find_package considered the following locations for Foo&#x27;s Config module:
+    .../build/CMakeFiles/pkgRedirects/FooConfig.cmake
+    /home/lena/.local/FooConfig.cmake
+    ...</code></pre>
+<p><img src="../../../programming/software-skills-and-tools/images/find-package-search.svg" alt="find_package searching for FooConfig.cmake. It tries the Find module first, then a list of places: the CMAKE_PREFIX_PATH variable and environment variable, Foo_DIR, the PATH entries, and system prefixes like /usr/local and /usr. /opt/foo-1.2 is on none of those lists, so the search fails though the file exists. Adding -DCMAKE_PREFIX_PATH=/opt/foo-1.2 puts it on the list, and CMake records the answer as Foo_DIR in CMakeCache.txt." loading="lazy"></p>
+<p><em>CMake searches a list, not the disk. `/opt/foo-1.2` was never on the list.</em></p>
+<p>Two lines in that log are the whole story: CMake checked the <code>CMAKE_PREFIX_PATH</code> variable and the <code>CMAKE_PREFIX_PATH</code> <strong>environment</strong> variable, and both were empty. Everything after is system locations like <code>/usr/local</code>, and the user&#x27;s own folders. <code>/opt/foo-1.2</code> is not a place CMake looks on its own.</p>
+<hr>
+<h2>Back to the library that was right there</h2>
+<p>The error message had said it plainly: <em>&quot;Add the installation prefix of &quot;Foo&quot; to CMAKE_PREFIX_PATH or set &quot;Foo_DIR&quot;.&quot;</em></p>
+<pre><code class="language-bash">cmake -S . -B build -DCMAKE_PREFIX_PATH=/opt/foo-1.2</code></pre>
+<pre><code class="language-text">-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: .../build</code></pre>
+<p>And CMake wrote down what it found, so the next run doesn&#x27;t search again:</p>
+<pre><code class="language-text">$ grep Foo_DIR build/CMakeCache.txt
+Foo_DIR:PATH=/opt/foo-1.2/lib/cmake/Foo</code></pre>
+<p>On a cluster the cleaner fix is often the environment: many site modules add their install prefix to the <code>CMAKE_PREFIX_PATH</code> environment variable when you load them, which is the fourth line of the debug log. <code>echo $CMAKE_PREFIX_PATH</code> after <code>module load</code> tells you whether yours does.</p>
+<h3>The second message worth knowing: version mismatch</h3>
+<p>A week later the solver asked for <code>Foo 1.3</code>. Same prefix, different error:</p>
+<pre><code class="language-text">CMake Error at CMakeLists.txt:3 (find_package):
+  Could not find a configuration file for package &quot;Foo&quot; that is compatible
+  with requested version &quot;1.3&quot;.
+
+  The following configuration files were considered but not accepted:
+
+    /opt/foo-1.2/lib/cmake/Foo/FooConfig.cmake, version: 1.2
+      The version found is not compatible with the version requested.</code></pre>
+<p>This one is good news in disguise: CMake <strong>found</strong> the package and tells you exactly which file and which version it rejected. The fix is a newer install, or the version you really need in <code>find_package</code>. The eight usual <code>find_package</code> problems, with their fixes, are in the <a href="../../../programming/software-skills-and-tools/cmake-cheat-sheet/">cheat sheet</a>.</p>
+<hr>
+<h2>Cleaning a build, and one trap</h2>
+<p>Three ways, from gentle to total:</p>
+<pre><code class="language-sh">cmake --build build --target clean
+# This removes the files generated during the build process but does not clear the entire build directory.</code></pre>
+<p>Tested: the compiled program and object files go; <code>CMakeCache.txt</code>, <code>CMakeFiles</code> and <code>Makefile</code> stay, so the next <code>cmake --build build</code> just compiles again.</p>
+<pre><code class="language-sh">cmake -E rm -rf build
+# The -E rm command can be used to completely remove files or directories
+
+# Recreate the build directory and configure the project
+cmake -S . -B build
+
+# Build the project
+cmake --build build</code></pre>
+<p>The third is a custom target in your <code>CMakeLists.txt</code> that empties the build folder:</p>
+<pre><code class="language-cmake">add_custom_target(clean-all
+    COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_BINARY_DIR}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}
+    COMMENT &quot;Cleaning all build files&quot;
+)</code></pre>
+<pre><code class="language-sh">cmake --build build --target clean-all</code></pre>
+<p>Know what it does before you use it. Tested with CMake 4.2.3:</p>
+<pre><code class="language-text">[100%] Cleaning all build files
+sh: 0: getcwd() failed: No such file or directory
+Built target clean-all</code></pre>
+<p>and the next build:</p>
+<pre><code class="language-text">Error: not a CMake build directory (missing CMakeCache.txt)</code></pre>
+<p>It deletes the folder it is running in, cache included, so it is really &quot;delete and start over&quot;: you must run <code>cmake -S . -B build</code> again before building. If that is what you want, <code>cmake -E rm -rf build</code> says so more honestly.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Read a CMake error as a log.</strong> It names the files it wanted and the variables you can set.</li><li><strong>When a package &quot;isn&#x27;t found&quot;, ask where CMake looked:</strong> <code>--debug-find-pkg=&lt;Name&gt;</code> (or <code>--debug-find</code> for all of them).</li><li><strong>Point at the install prefix</strong> with <code>-DCMAKE_PREFIX_PATH</code>, or check that your site module sets the environment variable.</li><li><strong>Check `CMakeCache.txt`</strong> for <code>&lt;Name&gt;_DIR</code>: it is CMake&#x27;s memory of what it found, right or wrong.</li><li><strong>`-O2` is a letter O.</strong> <code>-02</code> is an error: <code>gcc: error: unrecognized command-line option &#x27;-02&#x27;</code>.</li><li><strong>Use `--target clean` for a rebuild,</strong> and a fresh folder for a fresh start.</li></ul>
+<p><strong>The reference:</strong> parameters, tips, presets and the <code>find_package</code> checklist are in the <a href="../../../programming/software-skills-and-tools/cmake-cheat-sheet/">CMake cheat sheet</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">configure (CMakeLists.txt -&gt; CMakeCache.txt) -&gt; generate (Makefiles/Ninja) -&gt; build (make/ninja)
+cmake -S . -B build ; cmake --build build ; cmake --install build
+cmake --build build -v           -&gt; the real compiler and link lines
+find_package: Find&lt;Name&gt;.cmake (module) or &lt;Name&gt;Config.cmake / &lt;name&gt;-config.cmake (config)
+not found: --debug-find-pkg=&lt;Name&gt; ; fix: -DCMAKE_PREFIX_PATH=&lt;prefix&gt; or -D&lt;Name&gt;_DIR=&lt;dir with Config&gt;
+&quot;considered but not accepted ... version: X&quot; = found, wrong version
+grep &lt;Name&gt;_DIR build/CMakeCache.txt  -&gt; what CMake remembered
+clean: --target clean (keeps cache) ; cmake -E rm -rf build (everything)
+-O2 not -02 ; -S not -s</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://cmake.org/cmake/help/latest/command/find_package.html">CMake: find_package (search procedure, config vs module mode)</a></li><li><a href="https://cmake.org/cmake/help/latest/manual/cmake.1.html">cmake(1): <code>-S</code>, <code>-B</code>, <code>--debug-find-pkg</code>, <code>--build -v</code></a></li><li><a href="https://cmake.org/cmake/help/latest/variable/CMAKE_PREFIX_PATH.html">CMAKE_PREFIX_PATH</a></li><li><a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">GCC: optimize options (<code>-O2</code>)</a></li></ul>
+<p><a href="../../../#/programming/software-skills-and-tools/build-process">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

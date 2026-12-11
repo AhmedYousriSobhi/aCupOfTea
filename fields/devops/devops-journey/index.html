@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/devops-journey/">
+<meta name="description" content="A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely">
+<meta property="og:description" content="A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/devops-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/devops-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/devops/devops-journey"></script>
+<main>
+<h1>The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely</h1>
+<p><em>A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is Ari&#x27;s second seat after <a href="../../../fields/system-administration/sysadmin-journey/">the sysadmin one</a>. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>The second time</h2>
+<p>The first time you fix something by hand, that is craft. The second time, a small voice asks whether there will be a third.</p>
+<p>That voice is the whole reason DevOps exists. One machine you can look after with your hands. Forty you cannot, not because the commands are harder, but because you will make a different typo on each one. DevOps is the habit of writing the fix down as something a machine can repeat, and then making that repeat safe.</p>
+<p>Ari heard the voice on a Tuesday, halfway down a list of nodes.</p>
+<hr>
+<h2>Stage 1: say it once, run it everywhere</h2>
+<p><em>How do I run one command on all of them?</em> The answer is an inventory (a list of machines, with groups) and a tool that talks to each. Ari&#x27;s first tool was Ansible, and the first surprise was not the commands, it was the setup: which Python, which SSH keys, which host keys. Everything starts by being exact about what runs where.</p>
+<ul><li>Install it so it stays installed: <a href="../../../fields/devops/ansible/getting-started/">The Laptop That Ran Ansible 2.16</a>.</li><li>Name the machines and send them one command: <a href="../../../fields/devops/ansible/inventory-and-ad-hoc/">Four Nodes Said &quot;Too Many Open Files&quot;</a>. It also covers the node that was down, which every fleet has.</li></ul>
+<h2>Stage 2: say it so it can run twice</h2>
+<p><em>What happens if I run it again?</em> A good playbook says <code>changed</code> only when it changed something. A bad one restarts a service every night &quot;just in case&quot;. This is the idea the whole field rests on, and it takes a while to feel: describe the state you want, not the steps you took.</p>
+<ul><li>Why running twice must be safe: <a href="../../../fields/devops/ansible/idempotence-and-handlers/">The Playbook That Restarted slurmd Every Night</a>.</li><li>Make one playbook fit many machines: <a href="../../../fields/devops/ansible/roles-and-variables/">The GPU Node That Thought It Had 1000 MB</a>.</li></ul>
+<p>Ari&#x27;s habit from this stage is the one that matters most: <strong>look at the change before it happens.</strong> <code>--check --diff</code>, one canary, a fresh login to see the result. Nothing touches the fleet that has not touched one machine first.</p>
+<h2>Stage 3: say it to machines that are busy</h2>
+<p><em>Can I do this while people are working?</em> A compute node is never idle for long, and &quot;just reboot it&quot; can end somebody&#x27;s week. So the change learns manners: drain first, wait for the jobs, do one node, stop at the first failure, check the node really came back.</p>
+<ul><li><a href="../../../fields/devops/ansible/rolling-maintenance/">The Reboot That Killed a Week of Jobs</a> is the full routine, with the rollback.</li></ul>
+<h2>Stage 4: say it without leaking it</h2>
+<p><em>Where do the passwords live?</em> Not in the repo, and then, one day, in the repo. Rotating a leaked key on every host at once is a DevOps skill nobody asks for until they need it: <a href="../../../fields/devops/ansible/secrets-and-vault/">The Munge Key in Git</a>.</p>
+<h2>Stage 5: watch what you changed</h2>
+<p><em>How would I know it broke?</em> Before users tell you. Ari&#x27;s first monitoring ate the head node, which is its own lesson: <a href="../../../fields/devops/victoriametrics/why-victoriametrics/">The Prometheus That Ate the Head Node</a>. From there, the same two questions keep coming back: what does the number really mean (<a href="../../../fields/devops/victoriametrics/metricsql-and-vmalert/">MetricsQL Surprises and Alerts You Can Test</a>), and what happens to the data when the network blips (<a href="../../../fields/devops/victoriametrics/vmagent-and-the-network-blip/">vmagent and the Network Blip</a>).</p>
+<h2>Stage 6: the other control plane</h2>
+<p>Then Kubernetes arrived, with its own words and the same instincts. Start with the vocabulary (<a href="../../../fields/devops/kubernetes/kubernetes-in-five-nouns/">Kubernetes in Five Nouns</a>), learn to read a sick pod (<a href="../../../fields/devops/kubernetes/broken-pods-rogues-gallery/">Broken Pods: A Rogues&#x27; Gallery</a>), and build a small one you can afford to break (<a href="../../../fields/devops/kubernetes/build-a-two-node-k3s-lab/">Build a Two-Node Kubernetes Lab</a>).</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Describing a state, not a list of steps</td><td>the second run must not break what the first one built</td></tr><tr><td>Changing one thing, then checking it</td><td>a mistake applied to forty machines is forty mistakes</td></tr><tr><td>Knowing what you may touch right now</td><td>a busy node is somebody&#x27;s work</td></tr><tr><td>Reading a number&#x27;s real meaning</td><td>a graph that looks fine can be answering the wrong question</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>what the machines actually do under your playbooks</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Security</td><td>secrets, keys and who may do what</td><td><a href="../../../fields/devops/kubernetes/your-kubeconfig-is-a-house-key/">Your kubeconfig Is a House Key</a>, <a href="../../../fields/devops/kubernetes/rbac-and-the-limited-viewer/">RBAC</a></td></tr><tr><td>Schedulers</td><td>drain means two different things in two systems</td><td><a href="../../../fields/devops/kubernetes/draining-a-gpu-node/">Draining a GPU Node With a Three-Day Run on It</a></td></tr><tr><td>GPUs and performance</td><td>booked is not the same as busy</td><td><a href="../../../fields/devops/kubernetes/gpu-allocation-vs-utilization/">Booked Is Not Busy</a></td></tr><tr><td>Scale</td><td>what changes when the work looks like a job array</td><td><a href="../../../fields/devops/kubernetes/kubernetes-at-hpc-scale/">Kubernetes at HPC Scale</a></td></tr><tr><td>Learning safely</td><td>testing a change without risking the real thing</td><td><a href="../../../fields/devops/kubernetes/k3s-vs-kubeadm/">k3s vs kubeadm</a>, <a href="../../../fields/devops/kubernetes/fake-gpus-in-kubernetes/">Fake GPUs in Kubernetes</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/devops/devops-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

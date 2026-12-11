@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Parallel Programmer&#x27;s Journey: From One Slow Loop to Thousands of GPUs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/parallel-programmer-journey/">
+<meta name="description" content="A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Parallel Programmer&#x27;s Journey: From One Slow Loop to Thousands of GPUs">
+<meta property="og:description" content="A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/parallel-programmer-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/parallel-programmer-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/parallel-programming/parallel-programmer-journey"></script>
+<main>
+<h1>The Parallel Programmer&#x27;s Journey: From One Slow Loop to Thousands of GPUs</h1>
+<p><em>A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who writes the code the cluster runs. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>One loop, three days</h2>
+<p>The simulation takes three days. Someone says &quot;just run it on more cores&quot;, and Ari finds out the hard way that this sentence hides four different questions: more of what, on which machine, started by whom, and talking over what.</p>
+<p>Parallel programming is the craft of answering those, in that order. Most of the surprises, like a job that gets slower with more workers, come from skipping one.</p>
+<hr>
+<h2>Stage 1: where the speed lives</h2>
+<p><em>What can a single chip actually do at once?</em> Before any new code, look at the chip. Speed hides in three places: instructions overlapping inside a core, one instruction working on many numbers (SIMD), and many cores. And all of them wait on memory.</p>
+<ul><li>Drawn part by part: <a href="../../../programming/parallel-programming/where-parallelism-lives/">Where Parallelism Lives</a>.</li><li>Measured on a real laptop: <a href="../../../programming/parallel-programming/three-kinds-of-parallelism/">The Benchmark That Beat Its Own Peak</a>.</li></ul>
+<p>Ari&#x27;s first habit: <strong>measure before you parallelize.</strong> Know what one core can do, then ask whether more cores are even the missing piece.</p>
+<h2>Stage 2: the names, then the model</h2>
+<p><em>Which of these tools is which?</em> OpenMP and Open MPI differ by one space and share almost nothing, and the 1990s story of how two tribes each solved one problem explains why both exist.</p>
+<ul><li><a href="../../../fields/system-administration/openmp-and-open-mpi/the-name-mixup/">Not Twins, Not Even Cousins</a>.</li><li><a href="../../../fields/system-administration/openmp-and-open-mpi/where-they-came-from/">Two Tribes, One Problem</a>.</li><li>The one mental model: <a href="../../../fields/system-administration/openmp-and-open-mpi/threads-and-ranks/">Cooks and Kitchens: Threads, Ranks</a>, where you run a tiny program of each kind and watch the difference, including a data race.</li><li>Reading links for learning MPI itself: <a href="../../../programming/parallel-programming/mpi/">MPI</a>.</li></ul>
+<h2>Stage 3: reading what you inherit</h2>
+<p><em>Is this code OpenMP, MPI, or both?</em> You will meet someone else&#x27;s program long before you write your own. <a href="../../../fields/system-administration/openmp-and-open-mpi/spotting-openmp-and-mpi-code/">Know It on Sight</a> is the 30-second field guide: include lines, pragmas, function prefixes, compile flags and job scripts.</p>
+<h2>Stage 4: both at once, and the trap</h2>
+<p><em>Why did adding threads make it slower?</em> Big jobs use MPI across nodes and OpenMP inside them, and the default pinning can quietly put every thread on one core. <a href="../../../fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap/">Kitchens With Cooks</a> shows the trap; the placement guide behind it is <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a>.</p>
+<h2>Stage 5: who starts the ranks?</h2>
+<p><em>How does my program actually get launched on a cluster?</em> Through a scheduler that decides where ranks land and how they find each other: <a href="../../../fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm/">Who Starts the Ranks?</a> for Slurm, and <a href="../../../fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes/">No Login Node, No Hostfile</a> for Kubernetes.</p>
+<h2>Stage 6: the GPU</h2>
+<p><em>What changes when the workers are thousands of small threads?</em> A different machine with a different habit, and the same measure-first rule.</p>
+<ul><li><a href="../../../fields/libraries-frameworks-containers/101-cuda/">CUDA 101</a>: what a thread really is, memory coalescing, and the path from CPU to GPU.</li><li><a href="../../../fields/libraries-frameworks-containers/101-pytorch/">PyTorch 101</a> and <a href="../../../fields/libraries-frameworks-containers/102-pytorch-ddp/">PyTorch DDP</a>, a short pointer page to a distributed-training tutorial.</li><li>Launching it for real: <a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a>.</li></ul>
+<p>And when the standards move, <a href="../../../fields/system-administration/openmp-and-open-mpi/where-they-are-going/">Two Tickets About the Future</a> says what to rewrite and what never expires.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Measuring a baseline</td><td>speedup only means something against a number you took first</td></tr><tr><td>Threads versus ranks</td><td>shared memory and separate memory break in different ways</td></tr><tr><td>Placement</td><td>the same code on the wrong cores is a different program</td></tr><tr><td>Asking who launches</td><td>a correct program can still start wrong</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Performance engineering</td><td>why the ceiling is where it is</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr><tr><td>Schedulers</td><td>the program meets the queue</td><td><a href="../../../fields/schedulers/slurm-admin-journey/">The Slurm Admin&#x27;s Journey</a></td></tr><tr><td>Kubernetes</td><td>MPI without a login node</td><td><a href="../../../fields/devops/kubernetes/kubernetes-journey/">The Kubernetes Journey</a></td></tr><tr><td>Machine learning</td><td>the jobs that want all those GPUs</td><td><a href="../../../fields/generative-ai/llm-engineer-journey/">The LLM Engineer&#x27;s Journey</a></td></tr><tr><td>The machines themselves</td><td>what the nodes are doing under your ranks</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/programming/parallel-programming/parallel-programmer-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

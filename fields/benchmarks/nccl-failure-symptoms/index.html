@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/nccl-failure-symptoms/">
+<meta name="description" content="NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCLDEBUG log.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms">
+<meta property="og:description" content="NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCLDEBUG log.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/nccl-failure-symptoms/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/nccl-failure-symptoms/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/nccl-failure-symptoms"></script>
+<main>
+<h1>Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms</h1>
+<p><em>NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCLDEBUG log.</em></p>
+<blockquote><p>Joon, the node <code>hgx07</code> and the evening are invented. The error messages, commands, environment variables and their meanings come from NVIDIA&#x27;s NCCL documentation (2.32), the nccl-tests source and the troubleshooting notes linked in the References. Nothing on this page was re-run for it. How a healthy run looks and how to read its numbers is on <a href="../../../fields/benchmarks/nccl/">the NCCL measurement page</a>.</p></blockquote>
+<hr>
+<h2>Three timestamps</h2>
+<ul><li><strong>21:40</strong> The driver update on <code>hgx07</code>, an 8-GPU HGX node, finishes. Joon reboots it and goes for tea.</li><li><strong>21:52</strong> <code>nvidia-smi</code> lists all eight GPUs, healthy, cool, idle.</li><li><strong>21:55</strong> The first training job on the node dies in two seconds. So does the second. So does an NCCL test.</li></ul>
+<pre><code class="language-text">$ mpirun -np 8 ./all_reduce_perf -b 1M -e 16G -f 2 -g 1
+hgx07: Test CUDA failure common.cu:&lt;line&gt; &#x27;system not yet initialized&#x27;</code></pre>
+<p><img src="../../../fields/benchmarks/images/nf-802.svg" alt="Terminal panel. nvidia-smi -L lists GPU 0 to GPU 7, all NVIDIA H200. Then all_reduce_perf stops at once with Test CUDA failure: system not yet initialized. A sticky note: eight GPUs listed, zero usable." loading="lazy"></p>
+<p><em>The driver sees eight GPUs. CUDA, the layer every job uses, sees a system that isn&#x27;t ready.</em></p>
+<p>A user posts in the GPU channel: <em>&quot;all my jobs on hgx07 die before step 1, nothing in my code changed&quot;</em>. Nothing in the user&#x27;s code did change. Something under it did.</p>
+<hr>
+<h2>The obvious move, twice</h2>
+<p>The update touched the driver, so Joon reinstalls the driver: same version, clean install, another reboot. <code>nvidia-smi</code> again lists eight GPUs. The test again prints <code>system not yet initialized</code>.</p>
+<p>That is a useful failure. A broken driver would not list eight healthy GPUs twice, so the driver is probably fine. What CUDA is waiting for is something the driver needs on this kind of board, and the reinstall didn&#x27;t touch it.</p>
+<hr>
+<h2>The fabric that has to exist before CUDA does</h2>
+<h3>Why an 8-GPU board needs a manager</h3>
+<p>On an HGX or DGX board, the eight GPUs don&#x27;t connect to each other directly. Each GPU&#x27;s NVLinks run into NVSwitch chips, and the switches connect everything to everything. Before any GPU can use that, the switches have to be set up: which ports go where, which GPUs form the fabric. A service does that at boot: <strong>NVIDIA Fabric Manager</strong> (<code>nvidia-fabricmanager</code>).</p>
+<p>Until the fabric is formed, CUDA refuses to initialize instead of running slowly. <code>nvidia-smi</code> still lists the GPUs (it talks to the driver, not through the fabric), but every CUDA program, nccl-tests included, fails with <strong>error 802</strong>, <code>system not yet initialized</code> (<a href="https://docs.nvidia.com/nim/large-language-models/latest/troubleshooting/cuda-driver.html">NVIDIA NIM troubleshooting</a>). Nothing runs slowly: nothing runs at all.</p>
+<p>Fabric Manager only applies to NVSwitch (SXM) systems, not to PCIe GPUs.</p>
+<p><strong>SXM</strong> GPUs are the board-mounted kind (not PCIe cards) whose NVLinks go through NVSwitch chips. <strong>HGX</strong> is NVIDIA&#x27;s 8-GPU SXM board that server makers build on; <strong>DGX</strong> is NVIDIA&#x27;s own server built around it.</p>
+<h3>Why it fails after a driver update</h3>
+<p>The usual cause is that the NVIDIA Fabric Manager system service (nvidia-fabricmanager) is down, misconfigured, or has a mismatched version relative to the base kernel driver: its version must match the driver&#x27;s. Update the driver alone, and the old Fabric Manager refuses to work with it.</p>
+<pre><code class="language-bash">systemctl status nvidia-fabricmanager        # running? errors about the driver version?
+nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv</code></pre>
+<p>The service being <code>active</code> is not enough. The second command must show the fabric as completed. A node with Fabric Manager up and the fabric stuck at <code>In Progress</code> hangs the same way, as the <a href="../../../fields/system-administration/node-health-check/architecture-and-case-study/case-study-build-me-an-nhc/">node health check case study</a> found on a DGX.</p>
+<p>On an NVSwitch node, update <code>nvidia-fabricmanager</code> to the driver&#x27;s exact version in the same change, then check <code>fabric.state</code> before giving the node back.</p>
+<p><strong>Holds so far:</strong> error 802 with all GPUs listed = the NVSwitch fabric isn&#x27;t formed; check Fabric Manager&#x27;s version and <code>fabric.state</code>.</p>
+<hr>
+<h2>A copy-paste that asks for 64 GPUs</h2>
+<p>A different failure with a similar feel: the test dies at start-up, but with another message.</p>
+<pre><code class="language-text">$ mpirun -np 8 ./all_reduce_perf -g 8
+hgx07: Test CUDA failure common.cu:&lt;line&gt; &#x27;invalid device ordinal&#x27;</code></pre>
+<p>The line looks reasonable: eight GPUs, <code>-g 8</code>. But nccl-tests doesn&#x27;t share GPUs between ranks. Each process takes the next block of device numbers (<a href="https://github.com/NVIDIA/nccl-tests">nccl-tests</a>, <code>src/common.cu</code>):</p>
+<pre><code class="language-text">GPU = local rank × threads × GPUs per thread + i</code></pre>
+<p><img src="../../../fields/benchmarks/images/nf-g8.svg" alt="Terminal sketch. Eight ranks with -g 8 each. Rank 0 takes GPUs 0 to 7, which exist, drawn green. Rank 1 asks for GPUs 8 to 15, drawn red with a cross: they don&#x27;t exist on an 8-GPU node. Ranks 2 to 7 ask for GPUs 16 to 63. A note: 8 processes times 8 GPUs is 64 GPUs." loading="lazy"></p>
+<p><em>Eight processes × eight GPUs each = 64 GPUs on a board that has 8.</em></p>
+<p>So rank 0 (local rank 0) takes GPUs 0-7, which exist. Rank 1 (local rank 1) asks for GPUs 8-15, which don&#x27;t exist on an 8-GPU node, and so do ranks 2-7. Rank 1 stops at its first <code>cudaSetDevice(8)</code>, and the job ends before any collective runs. It never gets far enough to run out of memory or fight over the GPUs.</p>
+<p>If it could start, the communicator would have 64 ranks (8 processes × 8 GPUs), so the test would describe a 64-GPU system, not this node. And memory is not the risk either: when <code>-e</code> is larger than fits, nccl-tests shrinks the largest size and prints <code>Reducing maxBytes to ... due to memory limitation</code> instead of crashing.</p>
+<p>The rule that keeps it right:</p>
+<pre><code class="language-text">Total Physical GPUs Utilized = MPI Ranks (-np) × GPUs per Rank (-g)</code></pre>
+<p>On each node, ranks on that node × <code>-g</code> (× <code>-t</code> threads, default 1) must not exceed the GPUs it has. The two correct ways to test one 8-GPU node:</p>
+<pre><code class="language-bash">mpirun -np 8 ./all_reduce_perf -g 1    # eight processes, one GPU each: how training runs
+mpirun -np 1 ./all_reduce_perf -g 8    # one process drives all eight GPUs</code></pre>
+<p><strong>Holds so far:</strong> <code>invalid device ordinal</code> at start-up = the launch asked for more GPUs than the node has; ranks × <code>-g</code> must equal the GPUs.</p>
+<hr>
+<h2>Fast inside the node, slow between nodes</h2>
+<p>Once single-node runs are healthy, the next surprise is often multi-node: inter-node latency high, bandwidth low, while every node alone looks fine.</p>
+<h3>The path a message should take</h3>
+<p><strong>RDMA</strong> (remote direct memory access) lets a network card read or write another machine&#x27;s memory without that machine&#x27;s CPU doing the copy. <strong>GPUDirect RDMA</strong> (GDR) extends that to GPU memory: the network card reads the GPU&#x27;s memory directly.</p>
+<p>Without GPUDirect RDMA, a message to another node takes the long way: GPU 0 VRAM → PCIe Switch → CPU RAM → InfiniBand NIC → Wire. With it, the network card reads straight from the GPU&#x27;s high-bandwidth memory over the local PCIe switch, which cuts latency and frees CPU cycles.</p>
+<p><img src="../../../fields/benchmarks/images/nf-gdr.svg" alt="Terminal sketch of two paths from GPU to wire. The long one, drawn amber: GPU 0 memory, PCIe switch, CPU RAM, InfiniBand NIC, wire. The short one, drawn green: GPU 0 memory, PCIe switch, NIC, wire. A note: GPUDirect RDMA needs nvidia-peermem or DMA-BUF." loading="lazy"></p>
+<p><em>If GPUDirect RDMA is off, NCCL still works: it just copies every message through host memory.</em></p>
+<h3>Two ways to turn it on</h3>
+<p>GPUDirect RDMA needs one of two paths (<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html">NCCL GPU troubleshooting</a>):</p>
+<ul><li><strong>The `nvidia-peermem` kernel module.</strong> It ships with the driver but must be loaded at each boot. If it isn&#x27;t loaded, NCCL falls back to copying buffers through host CPU memory.</li><li><strong>DMA-BUF.</strong> It needs a recent Linux kernel (5.12 or later) and NVIDIA&#x27;s open-source GPU kernel driver. NCCL detects it and turns it on by itself (<code>NCCL_DMABUF_ENABLE</code>, default 1, since NCCL 2.13), and then <code>nvidia-peermem</code> is not needed.</li></ul>
+<p>So a missing <code>nvidia_peermem</code> is only a problem when DMA-BUF is not available. Check both: <code>lsmod | grep nvidia_peermem</code>, and look for <code>GDR</code> / <code>DMA-BUF</code> in the <code>NCCL_DEBUG=INFO</code> log.</p>
+<h3>How far apart GPU and NIC may be</h3>
+<p><code>NCCL_NET_GDR_LEVEL</code> sets how far apart the GPU and the NIC may be for NCCL to still use GPUDirect RDMA (<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">NCCL environment variables</a>, NCCL 2.32):</p>
+<table><thead><tr><th>Value</th><th>Use GPUDirect RDMA when...</th></tr></thead><tbody><tr><td><code>LOC</code></td><td>never</td></tr><tr><td><code>PIX</code></td><td>GPU and NIC share a PCIe switch</td></tr><tr><td><code>PXB</code></td><td>they connect through several PCIe switches</td></tr><tr><td><code>PHB</code></td><td>they&#x27;re on the same NUMA node, through the CPU</td></tr><tr><td><code>SYS</code></td><td>always, even across the link between CPU sockets (QPI/UPI)</td></tr></tbody></table>
+<pre><code class="language-bash">export NCCL_NET_GDR_LEVEL=SYS</code></pre>
+<p>The old numbers still work (LOC 0, PIX 1, PXB 2, PHB 3, SYS 4; anything above 4 counts as SYS, so the old <code>5</code> means SYS), but NVIDIA discourages them because path types have changed between versions: <code>3</code> means PHB, not PIX. Use the names.</p>
+<p>To make sure InfiniBand is used and that each GPU&#x27;s traffic goes through its nearest network card, name the cards:</p>
+<pre><code class="language-bash">export NCCL_IB_DISABLE=0
+export NCCL_IB_HCA=mlx5_0,mlx5_1...</code></pre>
+<p><code>NCCL_IB_DISABLE=0</code> keeps InfiniBand on; <code>NCCL_IB_HCA</code> lists the host channel adapters to use, chosen to match the node&#x27;s NUMA and GPU layout.</p>
+<p><strong>Holds so far:</strong> slow between nodes but fine inside one = check GPUDirect RDMA (peermem or DMA-BUF) and how far GPU and NIC are allowed to be.</p>
+<hr>
+<h2>Fast one run, slow the next</h2>
+<p>Scaling across many nodes that is erratic, good on one run and poor on the next, often comes from CPU core affinity masking. If the MPI or Slurm launcher starts the NCCL rank processes without strict NUMA bindings matching where the GPUs sit, a rank can land on the CPU socket far from its GPU, and context switches across sockets bottleneck its memory access paths.</p>
+<p>The fix is to bind each worker precisely to the CPU cores local to its GPU&#x27;s socket. The <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">affinity guide</a> has the launcher flags.</p>
+<hr>
+<h2>Make NCCL say what it chose</h2>
+<p>Every case above is easier with NCCL&#x27;s own log. Don&#x27;t run NCCL blind: export these before launching a training script or <a href="https://github.com/NVIDIA/nccl-tests.git">nccl-tests</a>.</p>
+<pre><code class="language-bash">export NCCL_DEBUG=INFO
+export NCCL_DEBUG_SUBSYS=INIT,COLL,ENV,NET</code></pre>
+<p><code>NCCL_DEBUG=INFO</code> is the most important flag: NCCL prints its start-up decisions to stdout. It says whether it uses NVLink, PCIe or InfiniBand, how many rings and trees it built, and which network interfaces it bound to. <code>NCCL_DEBUG_SUBSYS=INIT,COLL,ENV,NET</code> narrows the tracing to start-up, the collective algorithms chosen, environment settings and network interface negotiation.</p>
+<p>If the log says &quot;PCIe&quot; on a node that should use NVLink, or names the wrong network card, the bandwidth numbers will follow it.</p>
+<hr>
+<h2>22:31, back in service</h2>
+<p>Joon looks at the one thing the driver reinstall never touched: <code>systemctl status nvidia-fabricmanager</code> shows the service failed at boot, complaining about the driver version. The update had moved the driver and left Fabric Manager behind.</p>
+<p>Joon installs the Fabric Manager package that matches the new driver, restarts the service, and checks:</p>
+<pre><code class="language-bash">systemctl status nvidia-fabricmanager
+nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv</code></pre>
+<p>The service is <code>active</code>, the fabric is complete on all eight GPUs, and the NCCL test runs its full sweep. The user&#x27;s job starts its first step at 22:31. Two reboots earlier, the driver had been fine all along; it was simply waiting for its other half.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Upgrade the driver and `nvidia-fabricmanager` together</strong>, to the same version, on every NVSwitch node.</li><li><strong>Check `fabric.state`, not just the service:</strong> <code>nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv</code>, in the node health check, before a node goes back into service.</li><li><strong>Size launches from the rule:</strong> ranks per node × <code>-g</code> (× <code>-t</code>) = GPUs per node.</li><li><strong>Confirm GPUDirect RDMA on multi-node runs:</strong> <code>nvidia_peermem</code> loaded or DMA-BUF in the <code>NCCL_DEBUG=INFO</code> log; set <code>NCCL_NET_GDR_LEVEL</code> by name.</li><li><strong>Bind ranks next to their GPUs</strong>, and keep <code>NCCL_DEBUG=INFO</code> in every validation run.</li></ul>
+<p><strong>Next:</strong> binding every rank to the cores next to its GPU is a whole layer of its own: <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">error 802 &quot;system not yet initialized&quot;, GPUs listed   -&gt; NVSwitch fabric not formed
+   systemctl status nvidia-fabricmanager               (same version as the driver)
+   nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv   (not &quot;In Progress&quot;)
+&#x27;invalid device ordinal&#x27; at start-up                  -&gt; ranks x -g &gt; GPUs on the node
+   mpirun -np 8 ./all_reduce_perf -g 1    or    mpirun -np 1 ./all_reduce_perf -g 8
+slow between nodes, fine inside                       -&gt; GPUDirect RDMA off
+   lsmod | grep nvidia_peermem   or DMA-BUF (kernel 5.12+, open driver, NCCL 2.13+)
+   NCCL_NET_GDR_LEVEL = LOC | PIX | PXB | PHB | SYS   (names; 3 = PHB)
+   NCCL_IB_DISABLE=0  NCCL_IB_HCA=mlx5_0,mlx5_1...
+erratic scaling                                       -&gt; ranks bound far from their GPU
+always                                                -&gt; NCCL_DEBUG=INFO
+                                                         NCCL_DEBUG_SUBSYS=INIT,COLL,ENV,NET</code></pre>
+<hr>
+<h2>References</h2>
+<ul><li><a href="https://docs.nvidia.com/nim/large-language-models/latest/troubleshooting/cuda-driver.html">NVIDIA NIM troubleshooting: CUDA driver initialization failures</a>: error 802 and Fabric Manager.</li><li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">NCCL environment variables</a> (NCCL 2.32): <code>NCCL_NET_GDR_LEVEL</code>, <code>NCCL_DMABUF_ENABLE</code>, <code>NCCL_DEBUG</code>.</li><li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html">NCCL GPU troubleshooting</a>: <code>nvidia-peermem</code> and DMA-BUF.</li><li><a href="https://github.com/NVIDIA/nccl-tests">NVIDIA/nccl-tests</a>: GPU selection per rank and the <code>maxBytes</code> limit (<code>src/common.cu</code>).</li><li><a href="../../../fields/system-administration/node-health-check/architecture-and-case-study/case-study-build-me-an-nhc/">Node health check case study</a>: a DGX with Fabric Manager up and the fabric stuck.</li></ul>
+<p><a href="../../../#/fields/benchmarks/nccl-failure-symptoms">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

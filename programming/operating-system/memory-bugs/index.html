@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/memory-bugs/">
+<meta name="description" content="Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them">
+<meta property="og:description" content="Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/memory-bugs/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/memory-bugs/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/operating-system/memory-bugs"></script>
+<main>
+<h1>Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them</h1>
+<p><em>Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output.</em></p>
+<blockquote><p>Four classic memory bugs, compiled and run for this page. One crashed. Three printed something, returned 0, and would have passed any test that only checks the exit code.</p>
+<p>The programs are the page&#x27;s own examples; every output below was run, with GCC 15.2 and AddressSanitizer on Ubuntu 26.04, and Clang 21.1 and Valgrind 3.26 in a throwaway Ubuntu 26.04 VM. The node agent in the story is a composite.</p></blockquote>
+<hr>
+<h2>The agent that died every nine days</h2>
+<p>A small C agent ran on every GPU node of a cluster, reading sensors and serving them to the monitoring system. It passed its tests. In production, every nine days or so, the kernel&#x27;s OOM killer removed it, the dashboards went blank for that node, and the agent restarted clean.</p>
+<p>Nobody had seen it crash. That was the clue: the bug wasn&#x27;t one that crashes. To see which kind it was, here are all four, run as written.</p>
+<hr>
+<h2>A program is a hotel guest</h2>
+<p>The <a href="../../../fields/system-administration/linux-memory-pressure/">memory series</a> pictured RAM as a hotel. A C program is a guest with its own rooms: it asks the desk for rooms (<code>malloc</code>), gives them back (<code>free</code>), and is trusted to stay inside the rooms it was given. Each memory bug is one way of breaking that trust.</p>
+<p><img src="../../../programming/operating-system/images/memory-bugs-hotel.svg" alt="Four memory bugs as a hotel guest misbehaving. A segfault is walking into a room that doesn&#x27;t exist or is locked: security escorts the guest out, SIGSEGV. A leak is never checking out of rooms no longer used: the guest&#x27;s bill grows until the hotel throws it out. A buffer overflow is putting furniture into the neighbour&#x27;s room. A use after free is using the key after checking out, into a room that may now be someone else&#x27;s." loading="lazy"></p>
+<p><em>Only the first one makes a noise. The other three are quiet until something else breaks.</em></p>
+<table><thead><tr><th>Bug</th><th>Hotel version</th><th>What the plain build did</th></tr></thead><tbody><tr><td>Segmentation fault</td><td>Walking into a room that doesn&#x27;t exist</td><td><code>Segmentation fault (core dumped)</code>, exit 139</td></tr><tr><td>Memory leak</td><td>Never checking out of rooms you no longer use</td><td>Nothing, exit 0</td></tr><tr><td>Buffer overflow</td><td>Putting furniture in the neighbour&#x27;s room</td><td>Printed <code>Buffer[5]: 15</code>, exit 0</td></tr><tr><td>Use after free</td><td>Using your key after checking out</td><td>Printed <code>-274608844</code>, exit 0</td></tr></tbody></table>
+<hr>
+<h2>The four bugs</h2>
+<p>The common memory issues in Linux applications:</p>
+<ol><li>Segmentation faults (segfaults).</li><li>Memory leaks.</li><li>Buffer overflow.</li><li>Use after free (dangling pointer dereference).</li></ol>
+<h3>Segmentation fault</h3>
+<p>A segfault happens when a program tries to access:</p>
+<ul><li>a virtual memory segment that doesn&#x27;t exist;</li><li>an existing segment in a way its attributes don&#x27;t allow, such as <strong>executing</strong> data in a non-executable segment or <strong>writing</strong> to a read-only one.</li></ul>
+<p>The kernel then delivers the <strong>`SIGSEGV`</strong> signal to the process, which usually terminates it.</p>
+<pre><code class="language-c">int *example_ptr = NULL;
+
+*example_ptr = 5; // Trying to store 5 in invalid memory location.</code></pre>
+<pre><code class="language-text">Segmentation fault (core dumped)          # exit status 139 = 128 + 11 (SIGSEGV)</code></pre>
+<p>The loud one. Annoying, but honest: you know something is wrong, and where.</p>
+<h3>Memory leak</h3>
+<p>A leak is memory a program no longer needs and never releases. Leaks consume memory gradually, degrading performance, and in a long-running process end in a crash or an OOM kill. Common causes:</p>
+<ul><li>not deallocating dynamically allocated memory;</li><li>losing the last reference to a block (the pointer is overwritten or goes out of scope);</li><li>failing to release other resources properly.</li></ul>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+int main(void) {
+    // Allocate memory for an integer array
+    int *arr = (int *)malloc(5 * sizeof(int));
+    // Initialize the array
+    for (int i = 0; i &lt; 5; i++) {
+        arr[i] = i;
+    }
+    // No explicit free() call to deallocate the memory.
+    return 0;
+}</code></pre>
+<p>Run as is: no output, exit 0. In this tiny program the kernel takes the memory back at exit, so nothing is lost. The same pattern inside a loop of a program that never exits, a daemon, a node agent, a training loop, grows without limit. That is the slow kind of failure that ends in the <a href="../../../fields/system-administration/linux-memory-pressure/the-oom-killer/">OOM killer</a>.</p>
+<h3>Buffer overflow</h3>
+<p>A buffer overflow writes more data into a buffer than it can hold, so the excess spills into adjacent memory. The two common kinds are <strong>stack-based</strong> and <strong>heap-based</strong>, depending on where the buffer lives. It can corrupt memory, crash the program, or give an attacker control, which makes it a serious security risk.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+int main(void) {
+    // Create an integer array with a size of 5 elements
+    int buffer[5];
+    // Writing to the 6th location of buffer will result in a buffer overflow.
+    buffer[5] = 15;
+    // Print the content of buffer[5]
+    printf(&quot;Buffer[%d]: %d\n&quot;, 5, buffer[5]);
+    return 0;
+}</code></pre>
+<pre><code class="language-text">Buffer[5]: 15</code></pre>
+<p>It &quot;worked&quot;. It wrote 4 bytes past the array into whatever the compiler put next to it, read them back, and exited 0. In C this is <strong>undefined behaviour</strong>: the program is allowed to do anything, including appear correct today.</p>
+<blockquote><p>[!NOTE] The original example called <code>print(...)</code> without a semicolon, so it didn&#x27;t compile. It is <code>printf(...);</code> above.</p></blockquote>
+<h3>Use after free</h3>
+<p>Using memory after <code>free</code> (a <strong>dangling pointer</strong>): the block may already belong to someone else.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(void) {
+    int *p = malloc(sizeof(int));
+    *p = 42;
+    free(p);
+    printf(&quot;%d\n&quot;, *p);   // use after free: p still points at the freed block
+    return 0;
+}</code></pre>
+<pre><code class="language-text">-274608844</code></pre>
+<p>Not 42, not a crash: the freed bytes had already been reused, most likely by the allocator for its own bookkeeping. In a bigger program the &quot;someone else&quot; is another object, and the bug shows up far away from its cause.</p>
+<hr>
+<h2>Who catches what</h2>
+<p>Two families of tools:</p>
+<ul><li><strong>Static analysis</strong> reads the source code without running it. It is cheap, fits in CI, and finds bugs on paths your tests never take, but it can only see what it can prove from the code.</li><li><strong>Dynamic analysis</strong> watches the program while it runs. It sees real addresses, so it is precise, but only for the paths you actually run.</li></ul>
+<p>Static analysis is especially useful in system-level programming (C/C++ under Linux), where memory management is manual and error-prone. The original note named one tool, the <strong>Clang Static Analyzer</strong>: built into the Clang/LLVM suite, it analyses C, C++ and Objective-C without running the code, which makes it useful early in development and in CI/CD pipelines. Here are four tools, each run on all four programs:</p>
+<p><img src="../../../programming/operating-system/images/memory-tools-matrix.svg" alt="Four tools against four bugs. GCC -fanalyzer flags the null dereference, the stack overflow and the use after free, and only a possible-NULL warning for the leak. Clang&#x27;s analyzer flags the null dereference and the use after free and misses the overflow and the leak. Valgrind catches the segfault, the leak and the use after free but reports zero errors for the stack overflow. AddressSanitizer catches all four." loading="lazy"></p>
+<p><em>No static tool caught everything. AddressSanitizer did, on these four programs.</em></p>
+<table><thead><tr><th>Tool</th><th>How to run</th><th>Segfault</th><th>Leak</th><th>Stack overflow</th><th>Use after free</th></tr></thead><tbody><tr><td>GCC analyzer</td><td><code>gcc -fanalyzer -c file.c</code></td><td>caught</td><td>only a possible-NULL warning</td><td>caught</td><td>caught</td></tr><tr><td>Clang analyzer</td><td><code>clang --analyze file.c</code> or <code>scan-build</code></td><td>caught</td><td>missed</td><td>missed</td><td>caught</td></tr><tr><td>Valgrind</td><td><code>valgrind --leak-check=full ./prog</code></td><td>caught</td><td>caught</td><td><strong>missed</strong></td><td>caught</td></tr><tr><td>AddressSanitizer</td><td><code>gcc -g -fsanitize=address ...</code></td><td>caught</td><td>caught</td><td>caught</td><td>caught</td></tr></tbody></table>
+<p>What they actually said, one line each:</p>
+<pre><code class="language-text">segv.c:4:18: warning: dereference of NULL &#x27;example_ptr&#x27; [CWE-476] [-Wanalyzer-null-dereference]   # gcc -fanalyzer
+overflow.c:6:15: warning: stack-based buffer overflow [CWE-121] [-Wanalyzer-out-of-bounds]           # gcc -fanalyzer
+uaf.c:7:20: warning: Use of memory after it is freed [unix.Malloc]                                     # clang --analyze
+==5121==    definitely lost: 20 bytes in 1 blocks                                                      # valgrind, leak
+==5137== Invalid read of size 4 ... Address 0x4a92040 is 0 bytes inside a block of size 4 free&#x27;d      # valgrind, uaf
+==5129== ERROR SUMMARY: 0 errors from 0 contexts                                                       # valgrind, overflow: missed
+ERROR: AddressSanitizer: stack-buffer-overflow ... WRITE of size 4                                     # ASan, overflow
+ERROR: AddressSanitizer: heap-use-after-free ... READ of size 4                                        # ASan, uaf
+SUMMARY: AddressSanitizer: 20 byte(s) leaked in 1 allocation(s).                                       # ASan, leak</code></pre>
+<p>Why did Valgrind miss the overflow? It tracks heap blocks it handed out, not the layout of each stack frame, so a write one slot past a local array lands in memory that is still &quot;valid&quot; to it. ASan works at compile time: the compiler puts guard zones around every array, so the same write hits a poisoned byte. Rule of thumb: <strong>ASan in your test builds, a static analyzer in CI, Valgrind when you can&#x27;t recompile.</strong></p>
+<hr>
+<h2>Back to the agent</h2>
+<p>A leak fits every clue: no crash, no error, memory that only goes up, and an OOM kill on a schedule set by how fast it leaked. One run of the agent&#x27;s test suite built with <code>-fsanitize=address</code> would have ended with a line like the one above, <code>SUMMARY: AddressSanitizer: ... byte(s) leaked in ... allocation(s)</code>, and a stack trace pointing at the <code>malloc</code> that was never freed. (The agent is a composite; the ASan output shape is from the real run on this page.)</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Exit code 0 proves nothing about memory.</strong> Three of these four bugs returned 0.</li><li><strong>Build tests with `-fsanitize=address`</strong> (and <code>-g -fno-omit-frame-pointer</code> for readable traces). It is the one tool here that caught all four.</li><li><strong>Add a static analyzer to CI</strong> (<code>gcc -fanalyzer</code> or <code>scan-build</code>): it finds bugs on paths tests never run.</li><li><strong>Watch long-running processes for growth.</strong> A leak is a slope, not an event: track RSS over days.</li><li><strong>Don&#x27;t trust a single tool.</strong> Valgrind missed the stack overflow; Clang&#x27;s analyzer missed two of four.</li></ul>
+<p><strong>Next:</strong> how the kernel treats a process that keeps growing: <a href="../../../fields/system-administration/linux-memory-pressure/the-oom-killer/">The OOM killer</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">segfault       SIGSEGV, exit 139 (128+11): bad address, or wrong access (write RO, exec data)
+leak           silent, exit 0; matters in long-running processes; ends in OOM kills
+overflow       silent, exit 0; undefined behaviour; stack- or heap-based; security risk
+use after free silent, exit 0; reads someone else&#x27;s bytes
+gcc -fanalyzer -c f.c          static, free with GCC
+clang --analyze f.c / scan-build make   static
+valgrind --leak-check=full ./p dynamic, no rebuild; misses stack overflows
+gcc -g -fsanitize=address -fno-omit-frame-pointer   dynamic; caught all four here</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://gcc.gnu.org/onlinedocs/gcc/Static-Analyzer-Options.html">GCC: <code>-fanalyzer</code> static analysis options</a></li><li><a href="https://clang-analyzer.llvm.org/">Clang Static Analyzer</a> and <a href="https://clang.llvm.org/docs/analyzer/user-docs/CommandLineUsage.html">scan-build</a></li><li><a href="https://github.com/google/sanitizers/wiki/AddressSanitizer">AddressSanitizer</a></li><li><a href="https://valgrind.org/docs/manual/mc-manual.html">Valgrind Memcheck manual</a></li><li><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7): SIGSEGV</a></li></ul>
+<p><a href="../../../#/programming/operating-system/memory-bugs">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

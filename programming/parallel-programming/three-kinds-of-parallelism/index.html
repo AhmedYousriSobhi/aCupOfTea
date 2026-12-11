@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/three-kinds-of-parallelism/">
+<meta name="description" content="Where a CPU&#x27;s FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured">
+<meta property="og:description" content="Where a CPU&#x27;s FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/three-kinds-of-parallelism/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/three-kinds-of-parallelism/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/parallel-programming/three-kinds-of-parallelism"></script>
+<main>
+<h1>The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured</h1>
+<p><em>Where a CPU&#x27;s FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.</em></p>
+<blockquote><p><strong>Part 2 of 2: measure it.</strong> Tomas and his report are invented; every command, output and number is real, measured on the author&#x27;s laptop. <a href="../../../programming/parallel-programming/where-parallelism-lives/">Part 1</a> drew the chip and showed where each kind of parallelism lives. This page runs a small program for each part of that map, finds it in the machine code, and measures it. Every benchmark page (HPL, STREAM, OSU, NCCL) builds on this one.</p></blockquote>
+<pre><code class="language-text">Peak test, i7-11800H, 8 threads:   513 GFLOP/s
+Theoretical peak:                  294 GFLOP/s
+Efficiency:                        174%</code></pre>
+<p>That&#x27;s the last table in Tomas&#x27;s report, and he has already pasted it into the team channel. A benchmark can&#x27;t beat the machine it runs on. One number in that table is wrong, and the obvious suspect is innocent.</p>
+<hr>
+<h2>A chip that is faster than itself</h2>
+<p>Tomas got the 294 the way everyone does. The spec sheet says 8 cores and a 2.3 GHz base clock; each core does 16 floating-point operations per cycle; 8 × 16 × 2.3 = 294. Then his peak test measured 513, and the report says 174%.</p>
+<p>The first reply in the channel takes four words:</p>
+<blockquote><p><strong>Lea:</strong> did you beat physics?</p></blockquote>
+<p>He hasn&#x27;t. Something in his arithmetic counts too much or too little, and he has a candidate.</p>
+<hr>
+<h2>The suspect: the FMA counted twice</h2>
+<p>The peak test runs fused multiply-adds (FMA), and an FMA is counted as 2 FLOPs. If the benchmark counts it as 2 but the &quot;16 per cycle&quot; already included that, the measured side is doubled. Halve it: 513 ÷ 2 = 256 GFLOP/s, against 294. <strong>87%.</strong></p>
+<p>That number looks perfect. 87% is exactly what a well-tuned peak test reports. Tomas has the corrected report half typed.</p>
+<p>The trouble with a plausible number is that nothing about it says whether it&#x27;s right. The only way to know which factor is wrong is to measure every factor on its own, one program each, on this laptop.</p>
+<hr>
+<h2>The bench: one laptop, five small programs</h2>
+<p>All numbers on this page were measured on this machine:</p>
+<table><thead><tr><th>What</th><th>Value</th></tr></thead><tbody><tr><td>CPU</td><td>Intel Core i7-11800H (Tiger Lake), 8 cores, 2 hardware threads each = 16 CPUs</td></tr><tr><td>Caches</td><td>L1 data 48 KiB per core, L2 1.25 MiB per core, L3 24 MiB shared</td></tr><tr><td>Memory</td><td>one NUMA node, 15 GB</td></tr><tr><td>Software</td><td>Ubuntu 26.04.1, Linux 7.0.0, GCC 15.2.0</td></tr><tr><td>Clock</td><td>2.3 GHz base, up to 4.6 GHz turbo, on AC power</td></tr></tbody></table>
+<p>The code lives next to this page in <a href="../../../programming/parallel-programming/parallelism-code/build.sh"><code>parallelism-code/</code></a>: <a href="../../../programming/parallel-programming/parallelism-code/ilp.c"><code>ilp.c</code></a>, <a href="../../../programming/parallel-programming/parallelism-code/daxpy.c"><code>daxpy.c</code></a>, <a href="../../../programming/parallel-programming/parallelism-code/peak.c"><code>peak.c</code></a>, <a href="../../../programming/parallel-programming/parallelism-code/tlp.c"><code>tlp.c</code></a>, plus <a href="../../../programming/parallel-programming/parallelism-code/build.sh"><code>build.sh</code></a> and <a href="../../../programming/parallel-programming/parallelism-code/run-pinned.sh"><code>run-pinned.sh</code></a>. It needs Linux on x86-64 and GCC:</p>
+<pre><code class="language-bash">git clone https://github.com/AhmedYousriSobhi/aCupOfTea.git
+cd aCupOfTea/programming/parallel-programming/parallelism-code
+./build.sh</code></pre>
+<p>A program the kernel moves between cores loses its warm caches and mixes two clocks into one timing. So <code>run-pinned.sh</code> runs a program on one CPU (CPU 2 unless <code>CPU=</code> says otherwise) and samples that CPU&#x27;s clock while it runs. Every single-core number below came from <code>./run-pinned.sh ./program</code>.</p>
+<p>Linux may move a running program to any CPU it likes. <code>taskset -c 2 ./ilp</code> tells the kernel this program may only run on CPU 2. That&#x27;s <strong>CPU affinity</strong>: <a href="../../../programming/operating-system/process-cpu-affinity/">process-cpu-affinity</a> has the long version.</p>
+<p>Before running anything, look at the machine with <code>lscpu</code>. The lines that matter here are <code>Model name</code>, <code>Core(s) per socket</code>, <code>Thread(s) per core</code>, <code>L1d cache</code> and the <code>Flags</code> line (look for <code>fma</code>, <code>avx2</code> and <code>avx512f</code>).</p>
+<hr>
+<h2>The loop the CPU actually sees</h2>
+<p><img src="../../../programming/parallel-programming/images/tk-chain.svg" alt="Terminal: objdump -d ilp shows the sum1 loop: addsd (%rax),%xmm0, add, addsd -0x8(%rax),%xmm0, cmp, jne. A red arrow links the two %xmm0 registers: the second add waits 4 cycles for the first. One chain runs at 0.886 ns per addition. A note says both adds write %xmm0 and each reads what the previous one wrote: a dependency chain." loading="lazy"></p>
+<p>A C loop is not what the CPU runs. The compiler turns it into <strong>instructions</strong>, and <code>objdump -d</code> shows them. This is the plain sum <code>for (i...) s += x[i];</code> from <code>ilp.c</code>, compiled with <code>gcc -O2</code>:</p>
+<pre><code class="language-text">13a0:  addsd  (%rax),%xmm0        # s = s + x[i]
+13a4:  add    $0x10,%rax          # move the pointer on by 16 bytes (2 doubles)
+13a8:  addsd  -0x8(%rax),%xmm0    # s = s + x[i+1]
+13ad:  cmp    %rdx,%rax           # reached the end?
+13b0:  jne    13a0                # if not, go round again</code></pre>
+<p><code>addsd</code> is &quot;add scalar double&quot;: one 64-bit floating-point addition. <code>%xmm0</code> is a <strong>register</strong>, a slot inside the core holding <code>s</code>. GCC unrolled the loop by two, but both adds write <code>%xmm0</code>, and each reads the <code>%xmm0</code> the one before it wrote.</p>
+<p>That&#x27;s a <strong>dependency chain</strong>: the second add can&#x27;t start until the first has finished. So this loop&#x27;s speed is decided by one question: how long does an <code>addsd</code> take to finish?</p>
+<p>Registers are the few dozen named slots the instructions work on directly (<code>%xmm0</code> to <code>%xmm31</code> here). The L1 data cache is the 48 KiB of fast memory closest to each core. The arrays in <code>ilp.c</code> and <code>daxpy.c</code> are 32 KiB, so they fit in L1 and memory speed stays out of these first tests.</p>
+<hr>
+<h2>Same additions, eight times faster</h2>
+<p><code>ilp.c</code> does the same 4096 additions four ways: one running sum, then 2, 4 and 8 sums that are combined only at the end. Each extra sum is one more independent chain. Two sums, as <code>objdump</code> shows them:</p>
+<pre><code class="language-text">13e0:  addsd  (%rax),%xmm0        # a += x[i]
+13e4:  addsd  0x8(%rax),%xmm1     # b += x[i+1]   (a different register: no waiting)
+13e9:  add    $0x10,%rax
+13ed:  cmp    %rdx,%rax
+13f0:  jne    13e0</code></pre>
+<p>Same instruction, same number of additions. The only change is that the two adds now write different registers, so neither waits for the other. Run it:</p>
+<pre><code class="language-bash">./run-pinned.sh ./ilp</code></pre>
+<pre><code class="language-text">1 chain(s): 0.886 ns per addition
+2 chain(s): 0.442 ns per addition
+4 chain(s): 0.223 ns per addition
+8 chain(s): 0.117 ns per addition
+   [cpu2 clock median 4.47 GHz over 14 samples, exit 0]</code></pre>
+<p>Each doubling of the chains halves the time, up to 8. The core thinks in clock cycles, so convert (clock about 4.4 GHz, one cycle about 0.23 ns):</p>
+<table><thead><tr><th>Chains</th><th>ns per add</th><th>Cycles per add</th><th>What it shows</th></tr></thead><tbody><tr><td>1</td><td>0.886</td><td>about 3.9</td><td>each add waits for the last one: the <strong>latency</strong> of <code>addsd</code> is 4 cycles</td></tr><tr><td>2</td><td>0.442</td><td>about 1.9</td><td>two adds in flight at once</td></tr><tr><td>4</td><td>0.223</td><td>about 1.0</td><td>four in flight</td></tr><tr><td>8</td><td>0.117</td><td>about 0.5</td><td>two adds <strong>finish every cycle</strong>: the core&#x27;s <strong>throughput</strong> limit</td></tr></tbody></table>
+<p><img src="../../../programming/parallel-programming/images/tk-ilp-cycles.svg" alt="Animated timeline of 16 clock cycles and the two floating-point units of one core. With 1 chain, unit 0 starts an add (s) only every 4th cycle and unit 1 stays empty: 4 adds in 16 cycles, 0.886 ns per add. With 8 chains a to h, both units start an add every cycle: 32 adds in 16 cycles, 0.117 ns per add. Ari&#x27;s tip: an add takes 4 cycles and 2 units start one each cycle, so 4 x 2 = 8 chains are needed." loading="lazy"></p>
+<p>Two facts fall out of the table. An <code>addsd</code> takes <strong>4 cycles</strong> from start to result, and the core has <strong>two</strong> floating-point units that can each start a new one every cycle. Both are measured here; Intel&#x27;s optimization manual and uops.info publish the same kind of table per core family for comparison.</p>
+<p>Nothing in the code says &quot;run these together&quot;. The out-of-order engine looks ahead in the instruction stream, finds instructions whose inputs are ready, and starts them: that&#x27;s <strong>instruction-level parallelism</strong>. All it needs is instructions that don&#x27;t depend on each other.</p>
+<p>How many is enough? A unit idles whenever the next add is still waiting for a result, and a result takes 4 cycles. <strong>4 cycles latency x 2 units = 8 independent operations in flight</strong>. That&#x27;s why 8 chains hit the limit and more wouldn&#x27;t help. The <a href="../../../programming/parallel-programming/where-parallelism-lives.md%3Fid%3Dtry-it-how-many-cycles-does-one-addition-really-cost">one-core lab</a> in Part 1 steps through exactly this, cycle by cycle.</p>
+<h3>Why the compiler didn&#x27;t do this</h3>
+<p>Compile the plain sum with <code>-O3</code> and look again: still one chain of <code>vaddsd</code>. The reason is the C rules for floating point: <code>(a + b) + c</code> can round differently from <code>a + (b + c)</code>, so the compiler may not reorder the additions. Splitting into 8 sums reorders them.</p>
+<p>Add <code>-ffast-math</code> (which allows reordering) and the loop changes, but not into 8 chains:</p>
+<pre><code class="language-text">vaddpd  (%rax),%ymm0,%ymm0        # 4 partial sums in one 256-bit register
+vaddpd  -0x20(%rax),%ymm0,%ymm0   # ...and the next add waits for %ymm0 again</code></pre>
+<p>Both adds still write <code>%ymm0</code>: one chain, now 4 doubles wide. It ran at <strong>0.209 ns per addition</strong>, 4 times the single chain but slower than the 0.117 of 8 scalar chains. The compiler reached for the next section&#x27;s idea (wide instructions), not for more independent chains.</p>
+<p>A compiler flag, a pragma or a library may or may not change the instructions. <code>objdump -d</code> tells you which. Every speedup on this page comes with the instruction that caused it.</p>
+<p><strong>Now known:</strong> the &quot;2 units&quot; in Tomas&#x27;s 16 FLOPs per cycle is real. One core runs at most 2 floating-point operations per cycle, reached only when at least 8 are independent.</p>
+<hr>
+<h2>Wider registers, fewer instructions</h2>
+<p><img src="../../../programming/parallel-programming/images/tk-simd-lanes.svg" alt="Terminal: one pass of the daxpy loop in three builds, drawn as 64-bit cells of the register. Scalar: mulsd plus addsd use 1 of the 2 cells of %xmm, pointer step +8 bytes, 5.1 GFLOP/s. AVX2: vfmadd213pd fills 4 cells of %ymm, step +32 bytes, 22.0 GFLOP/s. AVX-512: vfmadd213pd fills 8 cells of %zmm, step +64 bytes, 40.2 GFLOP/s. A note: read the suffix, sd is scalar double and pd is packed; the pointer step says how many." loading="lazy"></p>
+<p><code>%xmm0</code> is 128 bits wide, yet <code>addsd</code> uses only its low 64 bits: one double. The same core has 256-bit registers (<code>%ymm</code>) and 512-bit ones (<code>%zmm</code>). An instruction that works on all the doubles of one wide register is a <strong>SIMD</strong> instruction: single instruction, multiple data.</p>
+<p><code>daxpy.c</code> computes <code>y[i] = a*x[i] + y[i]</code> over 2048 doubles. <code>build.sh</code> builds it three ways; the inner loop of each:</p>
+<p><strong>Scalar, `gcc -O2 -fno-tree-vectorize`:</strong></p>
+<pre><code class="language-text">movsd  (%rax),%xmm0           # load x[i]
+add    $0x8,%rax              # next element: +8 bytes = 1 double
+add    $0x8,%rdx
+mulsd  %xmm1,%xmm0            # a * x[i]
+addsd  -0x8(%rdx),%xmm0       # + y[i]
+movsd  %xmm0,-0x8(%rdx)       # store y[i]</code></pre>
+<p><strong>AVX2, `gcc -O3 -mavx2 -mfma`:</strong></p>
+<pre><code class="language-text">vmovapd     (%rax),%ymm0           # load x[i..i+3]
+vfmadd213pd (%rdx),%ymm1,%ymm0     # a*x + y for 4 doubles, one instruction
+add         $0x20,%rax             # next: +32 bytes = 4 doubles
+add         $0x20,%rdx
+vmovapd     %ymm0,-0x20(%rdx)      # store y[i..i+3]</code></pre>
+<p><strong>AVX-512, `gcc -O3 -march=native -mprefer-vector-width=512`:</strong></p>
+<pre><code class="language-text">vmovapd     (%rax),%zmm0           # load x[i..i+7]
+add         $0x40,%rax             # next: +64 bytes = 8 doubles
+add         $0x40,%rdx
+vfmadd213pd -0x40(%rdx),%zmm1,%zmm0  # a*x + y for 8 doubles
+vmovapd     %zmm0,-0x40(%rdx)</code></pre>
+<p>The pointer steps give it away: 8 bytes, 32 bytes, 64 bytes, so each pass handles 1, 4 or 8 elements. The suffix says the same: <code>sd</code> is scalar double, <code>pd</code> is packed double, and <code>ymm</code>/<code>zmm</code> say how many are packed.</p>
+<p><strong>Fused multiply-add</strong>: <code>vfmadd</code> computes <code>a*b + c</code> in one instruction, with one rounding at the end. It counts as <strong>2 floating-point operations</strong> (FLOPs). The scalar build has no FMA because plain <code>gcc</code> targets the 2003 baseline x86-64 CPU, which doesn&#x27;t have it; <code>-mfma</code> or <code>-march=native</code> allows it.</p>
+<p>The times, each pinned to CPU 2:</p>
+<table><thead><tr><th>Build</th><th>Instruction</th><th>Doubles per instruction</th><th>ns per element</th><th>GFLOP/s</th></tr></thead><tbody><tr><td>scalar</td><td><code>mulsd</code> + <code>addsd</code></td><td>1</td><td>0.392</td><td>5.1</td></tr><tr><td>AVX2</td><td><code>vfmadd213pd %ymm</code></td><td>4</td><td>0.091</td><td>22.0</td></tr><tr><td>AVX-512</td><td><code>vfmadd213pd %zmm</code></td><td>8</td><td>0.050</td><td>40.2</td></tr></tbody></table>
+<p>Each pass of the loop costs about the same time whatever its width (two loads, an FMA, a store, the loop counter), so a pass that handles twice the doubles nearly doubles the speed. That&#x27;s a reading of the timings, not a hardware spec.</p>
+<p>It&#x27;s <strong>data-level parallelism</strong>, and unlike ILP it has to be asked for: the compiler emits wide instructions only when allowed (<code>-O3</code>, <code>-march</code>) and when it can prove the loop is safe to do 4 or 8 at a time.</p>
+<p>This loop also loads two values and stores one for every FMA. The next test drops the memory traffic, to see what the floating-point units do alone.</p>
+<hr>
+<h2>Where 512 bits stops paying</h2>
+<p><img src="../../../programming/parallel-programming/images/tk-peak-bars.svg" alt="Terminal bar chart of run-pinned.sh ./peak at each vector width on one core: 64 bit 17.7 GFLOP/s (4 FLOPs per cycle), 128 bit 34.9 (8), 256 bit 70.1 (16), 512 bit 69.3 (16), drawn in red. A note: 512 bits equals 256 bits here because this client core joins its two 256-bit FMA units to run one 512-bit FMA." loading="lazy"></p>
+<p><code>peak.c</code> keeps 16 independent FMA chains in registers: no loads, no stores, and more than the 8 independent operations ILP needs. Only the register width changes between builds. Check the instructions first:</p>
+<pre><code class="language-bash">objdump -d peak256 | grep -c &#x27;vfmadd...pd %ymm&#x27;    # 16: sixteen 256-bit FMAs per loop pass</code></pre>
+<pre><code class="language-bash">for w in 64 128 256 512; do ./run-pinned.sh ./peak$w; done</code></pre>
+<table><thead><tr><th>Width</th><th>Doubles per FMA</th><th>GFLOP/s</th><th>FLOPs per cycle (at about 4.4 GHz)</th></tr></thead><tbody><tr><td>64 (scalar <code>vfmadd...sd</code>)</td><td>1</td><td>17.7</td><td>4</td></tr><tr><td>128 (<code>%xmm</code>)</td><td>2</td><td>34.9</td><td>8</td></tr><tr><td>256 (<code>%ymm</code>)</td><td>4</td><td>70.1</td><td>16</td></tr><tr><td>512 (<code>%zmm</code>)</td><td>8</td><td>69.3</td><td><strong>16</strong></td></tr></tbody></table>
+<p>Up to 256 bits the rule is clean: double the width, double the work. Scalar gives 4 FLOPs per cycle: 2 FMAs per cycle times 2 FLOPs each, the same <strong>two units</strong> the ILP test found.</p>
+<p>Set that next to the plain sum at the start, <strong>1.1 billion additions a second</strong>: the same core, the same chip, does about 70 billion FLOPs a second here. That&#x27;s <strong>60 times more</strong>, with nothing added but the right instructions.</p>
+<p>At 512 bits the doubling stops: this core does 16 FP64 FLOPs per cycle with 256-bit or 512-bit instructions alike.</p>
+<p>Intel&#x27;s optimization manual gives the reason: on this client core the two 256-bit FMA units are joined to execute one 512-bit FMA. Many Xeon server cores have a second 512-bit FMA unit, and there AVX-512 does double the peak; some Xeon models have only one.</p>
+<p>So &quot;FMA units per core&quot; is a number to look up for each CPU, never to assume. Intel&#x27;s product pages (ark.intel.com) list &quot;# of AVX-512 FMA Units&quot; for Xeons; or measure it with <code>peak.c</code>. The <a href="../../../programming/parallel-programming/where-parallelism-lives.md%3Fid%3Dtry-it-how-much-work-does-one-instruction-do">lanes lab</a> in Part 1 draws both designs.</p>
+<p><strong>Now known:</strong> one core&#x27;s peak = FMA units x doubles per FMA x 2 FLOPs x clock. Here: 2 x 4 x 2 = <strong>16 FLOPs per cycle</strong>, and the FMA&#x27;s 2 FLOPs are genuinely there. Tomas&#x27;s suspect is innocent.</p>
+<hr>
+<h2>Eight cores, seven times the work</h2>
+<p>The third idea is the one most people mean by &quot;parallel&quot;: several cores at once. Each core has its own registers, its own FMA units and its own L1 cache. A <strong>thread</strong> is an instruction stream the kernel can put on a core, and OpenMP creates the threads and splits the loop.</p>
+<p><code>tlp.c</code> runs the 256-bit <code>peak.c</code> kernel on every thread, then one memory-bound loop over 768 MiB, and each thread prints the CPU it landed on. One thread per core, spread out:</p>
+<pre><code class="language-bash">for n in 1 2 4 8; do OMP_NUM_THREADS=$n OMP_PLACES=cores OMP_PROC_BIND=spread ./tlp | grep -v &#x27;   thread&#x27;; done</code></pre>
+<pre><code class="language-text">threads  1  compute:    72.2 GFLOP/s   memory triad:   18.0 GB/s
+threads  2  compute:   140.2 GFLOP/s   memory triad:   20.9 GB/s
+threads  4  compute:   263.1 GFLOP/s   memory triad:   18.8 GB/s
+threads  8  compute:   512.8 GFLOP/s   memory triad:   16.1 GB/s</code></pre>
+<p>Compute follows the cores, but 8 threads give 7.1 times one, not 8. The instructions are identical, so something else got slower, and the only thing left is the clock. Give <code>tlp</code> a longer run (<code>./tlp 2000000000</code>, about 4 seconds of compute) and read <code>/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq</code> while it runs:</p>
+<table><thead><tr><th>Threads</th><th>Clock of the busy cores (sampled)</th><th>Compute GFLOP/s</th><th>GFLOP/s ÷ (cores x 16 FLOPs per cycle)</th></tr></thead><tbody><tr><td>1</td><td>about 4.3 GHz</td><td>70.3</td><td>4.4 GHz</td></tr><tr><td>8</td><td>3.8 to 4.0 GHz</td><td>504.2</td><td>3.9 GHz</td></tr></tbody></table>
+<p>The sampled clock and the clock worked out from the FLOPs agree. Same instructions, lower clock. And neither is anywhere near 2.3 GHz.</p>
+<p><code>lscpu</code> says 16 CPUs, but this chip has 8 cores. Each core can hold 2 instruction streams at once (simultaneous multithreading, Intel calls it Hyper-Threading). Linux numbers both: here CPU 0 and CPU 8 are the two hardware threads of core 0. <code>lscpu -e=CPU,CORE</code> shows the pairs.</p>
+<h3>Two threads on one core don&#x27;t double anything</h3>
+<p><img src="../../../programming/parallel-programming/images/tk-placement.svg" alt="Terminal: lscpu -e=CPU,CORE drawn as 8 cores, each holding two CPU numbers (core 0 has CPU 0 and 8, core 1 has CPU 1 and 9, and so on). With OMP_PLACES=cores and spread, 8 threads light one CPU in each of the 8 cores: 512.8 GFLOP/s. With the list 0, 8, 1, 9 and so on both CPUs of cores 0 to 3 are lit and cores 4 to 7 sit idle: 258.5 GFLOP/s. Ari&#x27;s tip: the thread count said 8, the cores said 4; print where threads land." loading="lazy"></p>
+<p>The same program, two ways that look like more parallelism:</p>
+<pre><code class="language-bash">OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close ./tlp | grep -v &#x27;   thread&#x27;
+OMP_NUM_THREADS=8 OMP_PLACES=&quot;{0},{8},{1},{9},{2},{10},{3},{11}&quot; OMP_PROC_BIND=close ./tlp</code></pre>
+<table><thead><tr><th>Run</th><th>Cores in use</th><th>Compute GFLOP/s</th></tr></thead><tbody><tr><td>8 threads, one per core</td><td>8</td><td>512.8</td></tr><tr><td>16 threads, both hardware threads of every core</td><td>8</td><td>498.1</td></tr><tr><td>8 threads packed as pairs on cores 0 to 3</td><td>4</td><td>258.5</td></tr></tbody></table>
+<p>Sixteen threads gained nothing, because one thread already keeps both FMA units busy (16 chains) and the second hardware thread shares those same two units. Eight threads placed as pairs did exactly the work of 4, because they ran on 4 cores. The program printed where each landed (sorted here by thread; it prints them in arrival order):</p>
+<pre><code class="language-text">   thread 0 on cpu 0     core 0
+   thread 1 on cpu 8     core 0  &lt;- same core as thread 0
+   thread 2 on cpu 1     core 1
+   thread 3 on cpu 9     core 1
+   thread 4 on cpu 2     core 2
+   thread 5 on cpu 10    core 2
+   thread 6 on cpu 3     core 3
+   thread 7 on cpu 11    core 3</code></pre>
+<p>The CPU pairs in that <code>OMP_PLACES</code> list are this laptop&#x27;s. Many machines number the two hardware threads of core 0 as CPU 0 and CPU 1 instead, so build the list from <code>lscpu -e=CPU,CORE</code>: two CPUs that show the same <code>CORE</code>.</p>
+<p>The thread count said 8; the hardware said 4. That gap is the whole reason affinity and binding exist, and why every launcher (OpenMP, <code>mpirun</code>, <code>srun</code>) has options for it. <a href="../../../fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap/">The binding trap</a> shows the same thing with MPI ranks, and the <a href="../../../programming/parallel-programming/where-parallelism-lives.md%3Fid%3Dtry-it-what-do-eight-cores-buy">cores lab</a> in Part 1 lets you place the threads yourself.</p>
+<h3>The wall cores can&#x27;t climb</h3>
+<p><img src="../../../programming/parallel-programming/images/tk-memory-wall.svg" alt="Terminal bar chart of tlp at 1, 2, 4 and 8 threads. Compute rises 72.2, 140.2, 263.1, 512.8 GFLOP/s. Memory triad stays flat: 18.0, 20.9, 18.8, 16.1 GB/s. A note: the triad does 2 FLOPs per 24 bytes, so 18 GB/s gives 1.5 GFLOP/s on a chip that does 512." loading="lazy"></p>
+<p>Back to the memory column: 18.0 GB/s with one thread, 20.9 with two, then <strong>down</strong> to 16.1 with eight. Every core shares the same memory controller and the same memory chips, so cores multiply compute but not memory bandwidth.</p>
+<p>The triad <code>a[i] = b[i] + 3*c[i]</code> does 2 FLOPs for every 24 bytes it moves. At 18 GB/s that&#x27;s 1.5 GFLOP/s, on a chip that just did 512: the cores wait for data more than 99% of the time. Measuring that bandwidth properly is what <a href="../../../fields/benchmarks/stream/">STREAM</a> is for; <a href="../../../fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound/">compute-bound vs memory-bound</a> shows the same wall in LLM inference.</p>
+<p><strong>Now known:</strong> 8 cores are real, and they ran at 3.8 to 4.0 GHz, not 2.3.</p>
+<hr>
+<h2>The clock in the denominator</h2>
+<p><img src="../../../programming/parallel-programming/images/tk-formula.svg" alt="Terminal: peak = cores x FMA units x doubles x 2 x clock. 8 cores (tlp.c) x 2 FMA units (ilp.c) x 4 doubles (peak.c) x 2 for multiply plus add = 128 FLOPs per cycle. 128 x 3.9 GHz sampled = 500, and 504 to 513 was measured: a green tick. 128 x 2.3 GHz base = 294, which would make the result 174% of peak: a red cross. Ari&#x27;s tip: before any efficiency percentage, say which clock is in the formula." loading="lazy"></p>
+<p>Every factor is now measured, and they multiply into one line:</p>
+<table><thead><tr><th>Factor</th><th>Kind of parallelism</th><th>This machine</th><th>Measured by</th></tr></thead><tbody><tr><td>cores</td><td>TLP</td><td>8</td><td><code>tlp.c</code>: 72 to 513 GFLOP/s</td></tr><tr><td>FMA units per core</td><td>ILP</td><td>2</td><td><code>ilp.c</code>: 2 adds per cycle; <code>peak64</code>: 4 FLOPs per cycle</td></tr><tr><td>doubles per FMA</td><td>DLP</td><td>4 (256 bits; 512 bits gives no more here)</td><td><code>peak.c</code>: 17.7, 34.9, 70.1, 69.3</td></tr><tr><td>2</td><td>FMA = multiply + add</td><td>2</td><td>the definition of FMA</td></tr><tr><td>clock</td><td></td><td>3.8 to 4.0 GHz with all 8 cores busy</td><td>sampled from <code>scaling_cur_freq</code> during <code>tlp</code></td></tr></tbody></table>
+<p>So 8 x 2 x 4 x 2 = <strong>128 FLOPs per cycle</strong> for the whole chip. At about 3.9 GHz that&#x27;s about 500 GFLOP/s, which is what <code>tlp.c</code> got (504 to 513 across runs). The test ran at its peak, as a peak test should.</p>
+<p>Tomas&#x27;s arithmetic was right in every factor but one. With the clock on the box, 2.3 GHz base, the same line gives 128 x 2.3 = <strong>294 GFLOP/s</strong>, and 513 against 294 is the 174%. Not a miracle: the wrong clock in the formula.</p>
+<p>And his fix would have made it worse. Halving the FLOPs to 87% hides a wrong clock behind a wrong FLOP count: two errors that cancel into a number nobody questions. The <a href="../../../fields/benchmarks/hpl/">HPL page</a> runs into the same question with a Xeon: which clock is in the denominator? Keep the table above; that page is next.</p>
+<hr>
+<h2>Never again...</h2>
+<p>...trust a FLOPS number, or an efficiency, without the four factors behind it. Count the cores, look up or measure the FMA units, read the vector width in <code>objdump</code>, and say which clock you used: the box&#x27;s, or the one sampled during the run.</p>
+<p><strong>Next:</strong> which clock does a real HPL run on a server use, and what efficiency is honest there? The <a href="../../../fields/benchmarks/hpl/">HPL page</a> picks it up.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<table><thead><tr><th>Idea</th><th>What it is</th><th>Where you see it</th><th>Your command</th></tr></thead><tbody><tr><td>ILP</td><td>independent instructions in flight at once</td><td>different registers in <code>objdump</code>; 4-cycle latency, 2 units</td><td><code>./run-pinned.sh ./ilp</code></td></tr><tr><td>DLP / SIMD</td><td>one instruction, many doubles</td><td><code>sd</code> vs <code>pd</code>, <code>xmm</code>/<code>ymm</code>/<code>zmm</code>, pointer step 8/32/64</td><td><code>objdump -d daxpy_avx2 | grep vfmadd</code></td></tr><tr><td>TLP</td><td>threads on separate cores</td><td><code>sched_getcpu()</code> per thread, <code>lscpu -e=CPU,CORE</code></td><td><code>OMP_PLACES=cores OMP_PROC_BIND=spread ./tlp</code></td></tr><tr><td>Peak</td><td>cores x FMA units x doubles x 2 x clock</td><td>8 x 2 x 4 x 2 = 128 FLOPs/cycle here</td><td><code>./run-pinned.sh ./peak256</code></td></tr><tr><td>The wall</td><td>bandwidth doesn&#x27;t scale with cores</td><td>triad flat near 16-21 GB/s</td><td>the memory column of <code>tlp</code></td></tr></tbody></table>
+<ul><li>Fill the units: chains needed = latency x units (4 x 2 = 8 here).</li><li>Two hardware threads on one core share its FMA units.</li><li>Print where threads land. The count you asked for isn&#x27;t the cores you got.</li><li>Efficiency uses the clock the run had, not the one on the box.</li></ul>
+<h2>For the curious</h2>
+<p><strong>When the numbers differ on another machine:</strong></p>
+<ul><li><strong>No `avx512f` in `lscpu`:</strong> <code>build.sh</code> skips the 512-bit builds. Everything else runs.</li><li><strong>A Xeon with two 512-bit FMA units:</strong> <code>peak512</code> should come out about twice <code>peak256</code>. That&#x27;s the difference measured, not assumed.</li><li><strong>AMD Zen 4:</strong> it runs AVX-512 instructions as two 256-bit halves, so expect <code>peak512</code> about equal to <code>peak256</code>, like here (not measured on this page).</li><li><strong>On battery or a busy machine:</strong> clocks drop and wobble. Repeat runs on this laptop stayed within about 3%.</li><li><strong>Cycles instead of a sampled clock:</strong> <code>perf stat -e cycles,instructions ./ilp</code> counts real cycles. Here it was blocked (<code>kernel.perf_event_paranoid</code> is 4 on this Ubuntu, so this page uses the sampled clock); with permission to lower it, perf gives the exact cycle counts. Not run for this page.</li></ul>
+<p><strong>What comes next on this path.</strong> This page stayed inside one chip and out of memory on purpose. The next steps in the same style, each with code to run:</p>
+<ol><li><strong>Memory:</strong> caches, cache lines, why the triad stops at 18 GB/s, NUMA and first touch.</li><li><strong>Placement:</strong> the affinity options of OpenMP, <code>mpirun</code> and <code>srun</code>, read from the masks they really set.</li><li><strong>The GPU:</strong> the same three ideas in a different shape (warps, SIMT, thousands of threads), on the RTX 3050 in this laptop.</li><li><strong>The benchmarks:</strong> <a href="../../../fields/benchmarks/hpl/">HPL</a>, <a href="../../../fields/benchmarks/stream/">STREAM</a>, <a href="../../../fields/benchmarks/osu/">OSU</a> and <a href="../../../fields/benchmarks/nccl/">NCCL</a>, each one measuring one factor of what&#x27;s on this page.</li></ol>
+<h2>References</h2>
+<ul><li>Intel, <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel64-and-ia32-architectures-optimization.html">Intel 64 and IA-32 Architectures Optimization Reference Manual</a>: execution ports, latencies and FMA units per core family.</li><li><a href="https://uops.info/table.html">uops.info</a>: measured latency and throughput of each instruction per microarchitecture (<code>ADDSD</code>, <code>VFMADD213PD</code>).</li><li>GCC manual, <a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">Options That Control Optimization</a> (<code>-ffast-math</code>, <code>-ffp-contract</code>, <code>-fno-tree-vectorize</code>) and <a href="https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html">x86 Options</a> (<code>-march</code>, <code>-mprefer-vector-width</code>).</li><li>OpenMP Architecture Review Board, <a href="https://www.openmp.org/specifications/">OpenMP API specification</a>: <code>OMP_PLACES</code> and <code>OMP_PROC_BIND</code>.</li><li>J. Hennessy and D. Patterson, <em>Computer Architecture: A Quantitative Approach</em>, chapters on ILP and on data-level parallelism: the origin of the ILP / DLP / TLP split.</li></ul>
+<p><a href="../../../#/programming/parallel-programming/three-kinds-of-parallelism">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

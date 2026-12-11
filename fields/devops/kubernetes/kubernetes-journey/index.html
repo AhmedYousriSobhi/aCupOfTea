@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/kubernetes/kubernetes-journey/">
+<meta name="description" content="A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job&#x27;s whole life, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job">
+<meta property="og:description" content="A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job&#x27;s whole life, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/kubernetes/kubernetes-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/kubernetes/kubernetes-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/devops/kubernetes/kubernetes-journey"></script>
+<main>
+<h1>The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job</h1>
+<p><em>A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job&#x27;s whole life, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat after <a href="../../../../fields/devops/devops-journey/">the DevOps one</a>. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>A cluster on a Monday</h2>
+<p>Nobody chooses Kubernetes the way they choose a text editor. It arrives. A team stands up a cluster, someone leaves, and on a Monday it is yours: a hundred things running, a dashboard you did not build, and a word list that sounds like a foreign language.</p>
+<p>That is the real starting line, and the first page of this repo&#x27;s series is written for exactly it: <a href="../../../../fields/devops/kubernetes/kubernetes-in-five-nouns/">Kubernetes in Five Nouns</a>, for someone who just inherited a cluster. Ari&#x27;s first job was not to learn Kubernetes. It was to stop being afraid of it.</p>
+<hr>
+<h2>Stage 1: learn five nouns, not five hundred</h2>
+<p><em>What are the things I am looking at?</em> Node, pod, namespace, event and the API server. Five words are enough to read most of what a cluster says to you. Everything else hangs off them, and the page maps each one to an HPC idea you may already own.</p>
+<h2>Stage 2: a cluster you can afford to break</h2>
+<p><em>Where can I try this without hurting anyone?</em> On your own machine. Ari built a small one and broke it on purpose, which is the only way the vocabulary becomes habit.</p>
+<ul><li>The lab: <a href="../../../../fields/devops/kubernetes/build-a-two-node-k3s-lab/">Build a Two-Node Kubernetes Lab on Your Laptop</a>.</li><li>Which installer: <a href="../../../../fields/devops/kubernetes/k3s-vs-kubeadm/">k3s vs kubeadm</a>, the same Kubernetes delivered two ways.</li><li>No GPUs, still learn GPU scheduling: <a href="../../../../fields/devops/kubernetes/fake-gpus-in-kubernetes/">Fake GPUs in Kubernetes</a>.</li></ul>
+<h2>Stage 3: read what a sick pod is telling you</h2>
+<p><em>Why is it not running?</em> A pod always says. The status, the events and the previous logs hold the answer; the skill is knowing which to read first. Ari&#x27;s habit from this stage is the one that carries over to everything else: <strong>ask the cluster in order, before guessing.</strong> The cheat sheet is the short form: <a href="../../../../fields/devops/kubernetes/cheatsheet/">kubectl Troubleshooting Cheat Sheet</a>, five questions, in order.</p>
+<ul><li>The gallery of failures: <a href="../../../../fields/devops/kubernetes/broken-pods-rogues-gallery/">Broken Pods: A Rogues&#x27; Gallery</a>.</li><li>The one that fooled everyone: <a href="../../../../fields/devops/kubernetes/oomkilled-with-memory-to-spare/">The Pod Killed With Memory to Spare</a>.</li></ul>
+<h2>Stage 4: who may do what</h2>
+<p><em>Who has the keys?</em> A kubeconfig is more than a convenience, and a shared one is a shared house key. Ari learned to give each person a smaller key: <a href="../../../../fields/devops/kubernetes/your-kubeconfig-is-a-house-key/">Your kubeconfig Is a House Key</a> and <a href="../../../../fields/devops/kubernetes/rbac-and-the-limited-viewer/">RBAC: The Error Message Writes the Rule for You</a>.</p>
+<h2>Stage 5: the GPUs</h2>
+<p><em>Booked or busy?</em> Once the work is GPU work, the questions change. The scheduler knows who has booked a GPU, not whether it is busy, and that gap is where money leaks: <a href="../../../../fields/devops/kubernetes/gpu-allocation-vs-utilization/">Booked Is Not Busy</a>. Keeping workloads apart is its own craft: <a href="../../../../fields/devops/kubernetes/isolating-gpu-workloads/">Isolating GPU Workloads</a>. And before anything trusts the cluster, prove it is ready: <a href="../../../../fields/devops/kubernetes/nvidia-cluster-readiness-engine/">The Cluster That Passed Every Test Except the One That Mattered</a>.</p>
+<h2>Stage 6: the whole life of a job</h2>
+<p><em>What happens between my command and the first number?</em> A job goes from <code>kubectl apply</code> through the API server, the scheduler, the device plugin and the runtime before the GPUs start talking: <a href="../../../../fields/devops/kubernetes/job-execution-journey/">The Job Execution Journey</a>.</p>
+<p>At the other end of its life, a job must be moved off a node without losing days of work (<a href="../../../../fields/devops/kubernetes/draining-a-gpu-node/">Draining a GPU Node With a Three-Day Run on It</a>), and at scale the cluster itself feels the pressure (<a href="../../../../fields/devops/kubernetes/kubernetes-at-hpc-scale/">Kubernetes at HPC Scale</a>, <a href="../../../../fields/devops/kubernetes/polite-api-server-monitoring/">Polite API Server Monitoring</a>).</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Reading status before guessing</td><td>the cluster already wrote down what went wrong</td></tr><tr><td>Thinking in desired state</td><td>you ask for an end result and something keeps working toward it</td></tr><tr><td>Naming who may do what</td><td>access is a design choice, not a setting</td></tr><tr><td>Telling booked from busy</td><td>what the scheduler knows and what is really happening differ</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Schedulers</td><td>&quot;drain&quot; means the opposite in Slurm</td><td><a href="../../../../fields/devops/kubernetes/draining-a-gpu-node/">Draining a GPU Node With a Three-Day Run on It</a></td></tr><tr><td>Linux internals</td><td>the OOM kill is a cgroup story</td><td><a href="../../../../fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control/">cgroup v2 Memory Control</a></td></tr><tr><td>Containers underneath</td><td>what a pod really is</td><td><a href="../../../../fields/libraries-frameworks-containers/101-containers/">Containers 101</a></td></tr><tr><td>Parallel programs</td><td>MPI without a login node</td><td><a href="../../../../fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes/">OpenMP and MPI on Kubernetes</a></td></tr><tr><td>The wider DevOps craft</td><td>changing things safely</td><td><a href="../../../../fields/devops/devops-journey/">The DevOps Journey</a></td></tr><tr><td>The machine under the cluster</td><td>what the nodes actually do</td><td><a href="../../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving. For the series in order, start at the <a href="../../../../fields/devops/kubernetes/">Kubernetes README</a>.</p>
+<p><a href="../../../../#/fields/devops/kubernetes/kubernetes-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

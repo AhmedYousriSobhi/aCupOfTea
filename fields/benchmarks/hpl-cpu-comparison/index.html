@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Why Does Intel&#x27;s HPL Binary Beat Netlib by 60% — Then Suddenly Not?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl-cpu-comparison/">
+<meta name="description" content="Why Intel&#x27;s HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Why Does Intel&#x27;s HPL Binary Beat Netlib by 60% — Then Suddenly Not?">
+<meta property="og:description" content="Why Intel&#x27;s HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl-cpu-comparison/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl-cpu-comparison/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/hpl-cpu-comparison"></script>
+<main>
+<h1>Why Does Intel&#x27;s HPL Binary Beat Netlib by 60% — Then Suddenly Not?</h1>
+<p><em>Why Intel&#x27;s HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.</em></p>
+<blockquote><p><strong>The setup:</strong> same 94-core node, same fixed block size (NB=384), two different <code>xhpl</code> binaries — Intel&#x27;s optimized container vs. plain-vanilla Netlib. At small problem sizes Intel crushes it. At large problem sizes... it basically doesn&#x27;t matter. Here&#x27;s why.</p></blockquote>
+<hr>
+<h2>The headline numbers</h2>
+<p>At the smallest problem size tested, the Intel container wasn&#x27;t just a little ahead — it lapped Netlib:</p>
+<table><thead><tr><th>Metric</th><th>Result</th></tr></thead><tbody><tr><td><strong>N = 50,000</strong></td><td>Intel: <code>3,818.21</code> GFLOPS vs. Netlib: <code>2,364.87</code> GFLOPS → <strong>+61.5%</strong></td></tr><tr><td><strong>N = 200,000</strong></td><td>Intel: <code>5,616.45</code> GFLOPS vs. Netlib: <code>5,331.69</code> GFLOPS → <strong>+5.3%</strong></td></tr></tbody></table>
+<p>Same CPUs. Same core count. Same NB. That&#x27;s not a hardware story — that&#x27;s a <strong>software/runtime story</strong>, and it disappears almost entirely once the problem gets big enough.</p>
+<h2>The full curve</h2>
+<table><thead><tr><th>Problem Size (N)</th><th>Intel Container (GFLOPS)</th><th>Netlib <code>xhpl</code> (GFLOPS)</th><th>Advantage</th></tr></thead><tbody><tr><td>50,000</td><td><strong>3,818.21</strong></td><td>2,364.87</td><td>🟢 +61.45%</td></tr><tr><td>100,000</td><td><strong>5,438.80</strong></td><td>4,284.95</td><td>🟢 +26.93%</td></tr><tr><td>150,000</td><td><strong>5,648.35</strong></td><td>5,124.94</td><td>🟡 +10.21%</td></tr><tr><td>200,000</td><td><strong>5,616.45</strong></td><td>5,331.69</td><td>⚪ +5.34%</td></tr></tbody></table>
+<p>Notice the shape: Intel plateaus almost immediately (~5,600–5,650 GFLOPS from N=100k onward), while Netlib keeps climbing and closing the gap. That convergence pattern is the clue.</p>
+<hr>
+<h2>So what&#x27;s actually causing this?</h2>
+<h3>1. The non-DGEMM work — a race that only matters early</h3>
+<p>It&#x27;s tempting to blame startup: process-grid init, thread pinning, OpenMP binding, memory allocation. But HPL&#x27;s <code>Time</code> column doesn&#x27;t include any of that. Since HPL 2.1 the timer wraps only the solve (<code>HPL_pdgesv</code>), and GFLOPS is the solve&#x27;s operation count divided by that time. The page&#x27;s own numbers show it: at N=50,000 the solve is 2/3·N³ + 3/2·N² ≈ 8.33 × 10¹³ operations, and</p>
+<pre><code class="language-text">8.33e13 / 3,818.21 GFLOPS = 21.8 s   (Intel)
+8.33e13 / 2,364.87 GFLOPS = 35.2 s   (Netlib)</code></pre>
+<p>So <strong>21.8s vs. 35.2s</strong> is the timed solve itself, not setup. And the gap in seconds grows with N (about 13 s, 33 s, 41 s, 51 s from N=50k to 200k), which a fixed startup cost could not do.</p>
+<p>What does shrink, relative to the total, is the work around the big matrix multiply:</p>
+<pre><code>Time(N) ≈ panel factorization + pivoting + broadcasts   (grows about like N²)
+        + trailing-matrix update, DGEMM                 (grows like N³)
+
+Small N  →  the N² part is a big share   →  the binary that does it faster wins big
+Large N  →  DGEMM dominates              →  both binaries converge toward the same ceiling</code></pre>
+<p>That N² part (factoring each narrow panel, swapping rows, sending panels between ranks) is where two HPL builds differ most; the big DGEMM is the same idea in both. This is the page author&#x27;s reading of the curve, not a profile of the two binaries: to confirm it, compare where each run spends its time (HPL&#x27;s detailed timing output, or a profiler). Once N crosses ~150,000, DGEMM swamps the rest and Netlib naturally catches up.</p>
+<h3>2. Intel plays defense against a bad HPL.dat</h3>
+<p>This is the subtler one. Netlib&#x27;s <code>xhpl</code> is a <strong>literalist</strong> — it parses <code>HPL.dat</code> exactly as written. Feed it a malformed or conflicting entry (say, <code># of NBs = 1</code> but two values <code>192 256</code> on the line), and it just... ignores the extras. No optimization, no correction, no warning.</p>
+<p>Intel&#x27;s <code>xhpl_intel64_dynamic</code>, by contrast, is an <strong>adaptive runtime</strong>. It inspects the parsed config and, if it spots something suboptimal, can silently auto-tune block sizes, process-grid mappings, or BLAS call parameters underneath you — actively working around a bad config file to avoid leaving hardware on the table.</p>
+<blockquote><p>[!NOTE] This means Intel&#x27;s &quot;advantage&quot; at small N is partly <em>runtime intelligence covering for tuning you didn&#x27;t do</em>, not raw compute superiority. That&#x27;s important context when comparing the two.</p>
+<p>This auto-correction behaviour is not yet checked against Intel&#x27;s documentation; treat it as unverified.</p></blockquote>
+<hr>
+<h2>The takeaway</h2>
+<pre><code>Intel&#x27;s edge at small N  =  faster panel/communication work  +  auto-correction of a suboptimal HPL.dat (unverified)
+Intel&#x27;s edge at large N  ≈  basically gone, because compute dominates for both binaries</code></pre>
+<p><strong>Neither binary has more raw FLOP capability than the other at peak workload.</strong> The gap you see at small problem sizes is software: how each build handles the non-DGEMM part of the solve, and possibly auto-tuning — not silicon.</p>
+<h2>What to actually do about it</h2>
+<p>If you&#x27;re stuck on Netlib and want Intel-like numbers at smaller N, don&#x27;t just accept the gap — go tune it yourself:</p>
+<ul><li>[ ] Tune <code>PFACT</code> (panel factorization algorithm) in <code>HPL.dat</code></li><li>[ ] Tune <code>MAPS</code> / look-ahead depth to reduce synchronization stalls</li><li>[ ] Explicitly set thread-to-core affinity instead of relying on defaults</li><li>[ ] Double-check your <code>NB</code>, process grid (<code>P×Q</code>), and <code># of NBs</code> entries are internally consistent — don&#x27;t rely on any binary to save you from a sloppy config</li></ul>
+<p>And more broadly: <strong>never compare two HPL binaries at a single problem size.</strong> Run the full curve. A 61% gap at N=50,000 and a 5% gap at N=200,000 tell two completely different stories about the same hardware.</p>
+<p><a href="../../../#/fields/benchmarks/hpl-cpu-comparison">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

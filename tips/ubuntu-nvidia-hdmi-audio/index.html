@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HDMI Audio Gone on an NVIDIA Workstation: One udev Rule</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/ubuntu-nvidia-hdmi-audio/">
+<meta name="description" content="Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU&#x27;s audio function down, and how to switch it off without editing a packaged file.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="HDMI Audio Gone on an NVIDIA Workstation: One udev Rule">
+<meta property="og:description" content="Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU&#x27;s audio function down, and how to switch it off without editing a packaged file.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/ubuntu-nvidia-hdmi-audio/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/ubuntu-nvidia-hdmi-audio/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/tips/ubuntu-nvidia-hdmi-audio"></script>
+<main>
+<h1>HDMI Audio Gone on an NVIDIA Workstation: One udev Rule</h1>
+<p><em>Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU&#x27;s audio function down, and how to switch it off without editing a packaged file.</em></p>
+<blockquote><p>A tip, and a real file. The rule below is in <code>/lib/udev/rules.d/71-nvidia.rules</code> on an Ubuntu 26.04 workstation with the 580 driver, shipped by the package <code>nvidia-kernel-common-580</code>. The audio fix itself was not re-tested for this page.</p></blockquote>
+<p>The monitor shows the desktop, the sound settings list the HDMI output, and nothing plays. On machines with an NVIDIA card, a common cause is the card&#x27;s own audio function going to sleep.</p>
+<h2>The rule that puts it to sleep</h2>
+<p>The NVIDIA driver package ships udev rules that turn on runtime power management for parts of the GPU. One of them matches the card&#x27;s <strong>audio function</strong> (PCI vendor <code>0x10de</code> is NVIDIA, class <code>0x040300</code> is an HD Audio device) and sets its power control to <code>auto</code>, so the kernel may suspend it when idle:</p>
+<pre><code class="language-text">ACTION==&quot;add&quot;, SUBSYSTEM==&quot;pci&quot;, ATTR{vendor}==&quot;0x10de&quot;, ATTR{class}==&quot;0x040300&quot;, TEST==&quot;power/control&quot;, ATTR{power/control}=&quot;auto&quot;</code></pre>
+<p>If the HDMI audio never comes back from that sleep, the sound disappears. The fix in the original note was to comment out that line.</p>
+<h2>Switch it off without editing the packaged file</h2>
+<p>Editing <code>/lib/udev/rules.d/71-nvidia.rules</code> works until the next driver update replaces the file. udev reads a same-named file in <code>/etc/udev/rules.d/</code> <strong>instead of</strong> the one under <code>/lib</code> or <code>/usr/lib</code> (<a href="https://man7.org/linux/man-pages/man7/udev.7.html">udev(7)</a>), so make your own copy and comment the line there:</p>
+<pre><code class="language-bash">sudo cp /lib/udev/rules.d/71-nvidia.rules /etc/udev/rules.d/71-nvidia.rules
+sudo vi /etc/udev/rules.d/71-nvidia.rules        # comment the line above with a leading #
+sudo udevadm control --reload
+sudo reboot                                      # the rule acts when the device is added at boot</code></pre>
+<p>Check what is in force after the reboot: <code>cat /sys/bus/pci/devices/*/power/control</code> lists <code>on</code> or <code>auto</code> per device.</p>
+<blockquote><p>[!NOTE] The original note had the rule with curly quotes (“add”). udev needs straight quotes (<code>&quot;add&quot;</code>); a line pasted with curly ones would not match anything. And your copy in <code>/etc</code> now hides any fix NVIDIA ships in that file later: compare the two after driver upgrades.</p></blockquote>
+<h2>References</h2>
+<ul><li><a href="https://man7.org/linux/man-pages/man7/udev.7.html">udev(7): rules files, and /etc overriding the same name in /usr/lib</a></li><li><a href="https://man7.org/linux/man-pages/man8/udevadm.8.html">udevadm(8): <code>control --reload</code></a></li><li><a href="https://docs.kernel.org/power/runtime_pm.html">Linux kernel docs: runtime power management, <code>power/control</code></a></li></ul>
+<p><a href="../../#/tips/ubuntu-nvidia-hdmi-audio">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

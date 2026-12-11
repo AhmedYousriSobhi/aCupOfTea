@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>aCupOfTea</title>
+  <subtitle>Knowledge, served in short sips.</subtitle>
+  <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/"/>
+  <link rel="self" href="https://ahmedyousrisobhi.github.io/aCupOfTea/feed.xml"/>
+  <id>https://ahmedyousrisobhi.github.io/aCupOfTea/</id>
+  <updated>2026-12-11T00:00:00Z</updated>
+  <entry>
+    <title>The HPC Journey: From a Job Interview to Owning a Cluster</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/business/hpc-industry/hpc-career-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/business/hpc-industry/hpc-career-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>The HPC field told as a role, what an HPC systems team does, what workloads it serves and what AI infrastructure adds, as a front door to the journeys for each seat in the field.</summary>
+  </entry>
+  <entry>
+    <title>The Deep Learning Journey: From One Neuron to a Face in a Crowd</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/deep-learning-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/deep-learning-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.</summary>
+  </entry>
+  <entry>
+    <title>The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/digital-image-processing/image-processing-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/digital-image-processing/image-processing-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/machine-learning-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/machine-learning-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.</summary>
+  </entry>
+  <entry>
+    <title>The Systems Programmer&#x27;s Journey: From np.zeros to the Machine Underneath</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/systems-programmer-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/systems-programmer-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The Cluster Network Engineer&#x27;s Journey: From Half the Cluster Is Unreachable to Feeding Every GPU</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-network-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-network-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.</summary>
+  </entry>
+  <entry>
+    <title>The Reliability Engineer&#x27;s Journey: From One Sick Node to Catching Failures Early</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-reliability-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-reliability-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.</summary>
+  </entry>
+  <entry>
+    <title>The Parallel Programmer&#x27;s Journey: From One Slow Loop to Thousands of GPUs</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/parallel-programmer-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/parallel-programmer-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The Security Journey: From Who Can Open This File to Who Can Open This Cluster</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/security-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/security-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The Slurm Admin&#x27;s Journey: From Why Is My Job Pending to Changing a Live Cluster</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-admin-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-admin-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/kubernetes/kubernetes-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/kubernetes/kubernetes-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job&#x27;s whole life, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The LLM Engineer&#x27;s Journey: From a Demo That Works to One That Answers Fast</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/generative-ai/llm-engineer-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/generative-ai/llm-engineer-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.</summary>
+  </entry>
+  <entry>
+    <title>The Performance Engineer&#x27;s Journey: Is It Fast, and Compared to What?</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/performance-engineering-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/performance-engineering-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.</summary>
+  </entry>
+  <entry>
+    <title>The Data Scientist&#x27;s Journey: Could Plain Luck Have Done This?</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/data-scientist-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/data-scientist-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.</summary>
+  </entry>
+  <entry>
+    <title>The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/devops-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/devops/devops-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.</summary>
+  </entry>
+  <entry>
+    <title>The Sysadmin Journey: How You End Up Keeping the GPUs Busy</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/sysadmin-journey/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/sysadmin-journey/</id>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.</summary>
+  </entry>
+  <entry>
+    <title>Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/nccl-failure-symptoms/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/nccl-failure-symptoms/</id>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCLDEBUG log.</summary>
+  </entry>
+  <entry>
+    <title>450 Times Slower Than Its Own Chip: Where Parallelism Lives</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/where-parallelism-lives/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/where-parallelism-lives/</id>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.</summary>
+  </entry>
+  <entry>
+    <title>The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/three-kinds-of-parallelism/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/three-kinds-of-parallelism/</id>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>Where a CPU&#x27;s FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.</summary>
+  </entry>
+  <entry>
+    <title>Whose File Is This? Joining Linux and HPC Nodes to Active Directory</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/join-linux-to-ad/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/join-linux-to-ad/</id>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook.</summary>
+  </entry>
+  <entry>
+    <title>Bash Reference: Why Bash, Naming, Test Operators and cron Syntax</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-reference/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/bash-reference/</id>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>Bash at a glance: what it is good and bad at, variable naming rules, every file test operator, combining conditions, and cron&#x27;s five time fields.</summary>
+  </entry>
+  <entry>
+    <title>CMake Cheat Sheet: Parameters, Tips, Presets and findpackage Fixes</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/cmake-cheat-sheet/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/programming/software-skills-and-tools/cmake-cheat-sheet/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual findpackage problems with their fixes.</summary>
+  </entry>
+  <entry>
+    <title>Run Checks in a Throwaway Vagrant VM and Leave the Host Clean</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/quick-guide/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/quick-guide/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network.</summary>
+  </entry>
+  <entry>
+    <title>Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/quick-guide/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/quick-guide/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>Quick guide: install OpenLDAP&#x27;s slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node.</summary>
+  </entry>
+  <entry>
+    <title>The Checkpoint Nobody Else Could Overwrite: Linux File Permissions</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/file-permissions/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/file-permissions/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite.</summary>
+  </entry>
+  <entry>
+    <title>Fix a File&#x27;s Permissions and Set Up a Shared Team Folder</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/quick-guide/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/quick-guide/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable.</summary>
+  </entry>
+  <entry>
+    <title>A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/special-permissions-and-acls/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/special-permissions-and-acls/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server.</summary>
+  </entry>
+  <entry>
+    <title>Check a Node&#x27;s Address, Mask and Route</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask.</summary>
+  </entry>
+  <entry>
+    <title>Pick and Check an Image-Processing Step</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/digital-image-processing/quick-guide/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/digital-image-processing/quick-guide/</id>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <summary>A cheat sheet for parts 3, 4, 7, 8 and 9 - which transform or filter to pick, the number to check by hand, and five labs to try.</summary>
+  </entry>
+  <entry>
+    <title>Pictures and the Middle: Histogram, Polygon, Ogive, and What &#x27;Typical&#x27; Means</title>
+    <link href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/probability-statistics/describing-data/pictures-and-the-middle/"/>
+    <id>https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/probability-statistics/describing-data/pictures-and-the-middle/</id>
+    <updated>2026-11-24T00:00:00Z</updated>
+    <summary>Draw the table before you summarise it: histogram for amount, polygon for comparison, ogive for up to here. Then &quot;typical&quot; is three questions, mean, median and mode, and none answers two clumps.</summary>
+  </entry>
+</feed>

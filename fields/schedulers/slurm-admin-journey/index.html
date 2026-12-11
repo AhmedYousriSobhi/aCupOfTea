@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Slurm Admin&#x27;s Journey: From Why Is My Job Pending to Changing a Live Cluster</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-admin-journey/">
+<meta name="description" content="A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Slurm Admin&#x27;s Journey: From Why Is My Job Pending to Changing a Live Cluster">
+<meta property="og:description" content="A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-admin-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-admin-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/schedulers/slurm-admin-journey"></script>
+<main>
+<h1>The Slurm Admin&#x27;s Journey: From Why Is My Job Pending to Changing a Live Cluster</h1>
+<p><em>A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat where the machine meets forty people who all want it now. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>The question in the hallway</h2>
+<p><em>&quot;My job has been pending for three days. Is the cluster broken?&quot;</em></p>
+<p>It almost never is. The cluster is doing exactly what it was told, and what it was told is the real subject: forty people share a set of GPUs, and somebody has to decide who goes first, where each job lands, and what happens when one misbehaves. Slurm does that deciding. A Slurm administrator is the person who wrote the rules, and who has to explain them kindly when they surprise someone.</p>
+<p>Ari took the job the usual way: by being the person who knew where to look.</p>
+<hr>
+<h2>Stage 1: the queue, and who goes first</h2>
+<p><em>Why is my job pending?</em> The first skill is reading the scheduler&#x27;s own explanation. A pending job carries a reason, and each reason means something different: some fix themselves, some never will.</p>
+<ul><li>What a scheduler is, and where Slurm&#x27;s pieces sit: <a href="../../../fields/schedulers/slurm-intro/">Schedulers: The Traffic Controller Nobody Thanks</a>.</li><li>The reason column: <a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Reading the Reason Column: Why Is My Slurm Job Pending?</a>.</li><li>The order of the line: <a href="../../../fields/schedulers/slurm-pending-jobs/who-goes-first/">Who Goes First</a>, where every priority weight defaults to zero.</li><li>Why a long job can be invisible to the planner: <a href="../../../fields/schedulers/slurm-backfill-tuning/">Backfill Tuning</a>.</li></ul>
+<p>Ari&#x27;s habit from this stage is one the rest of the job leans on: <strong>let the system explain itself before you guess.</strong> <code>squeue</code>, the reason, <code>sdiag</code>. The answer is usually already written down.</p>
+<h2>Stage 2: rules for many people</h2>
+<p><em>Who may use how much?</em> Once there are many users, the rules need a home. Limits you set can silently do nothing if the wrong daemon enforces them, and a limit can make a job wait forever for a reason that is correct.</p>
+<ul><li>Who stores the rules and who enforces them: <a href="../../../fields/schedulers/slurm-accounting-multi-tenancy/">Slurm Multi-Tenancy</a>.</li><li>A limit that waits forever: <a href="../../../fields/schedulers/slurm-pending-jobs/limits-that-wait-forever/">Limits That Wait Forever</a>.</li></ul>
+<h2>Stage 3: look inside a job</h2>
+<p><em>What actually ran?</em> A job is more than a script. The script is frozen at submission, a small daemon runs it, and cgroups decide what it may touch. When a job is gone, there are still records to read.</p>
+<ul><li><a href="../../../fields/schedulers/slurm-inside-a-job/slurm-job-script-tale/">The Tale of a Slurm Job Script</a>: editing a script after <code>sbatch</code> changes nothing.</li><li><a href="../../../fields/schedulers/slurm-inside-a-job/slurm-slurmstepd/">slurmstepd</a>: the small daemon that actually runs your job.</li><li><a href="../../../fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice/">Slurm cgroups in Practice</a>: what really fences a job.</li><li><a href="../../../fields/schedulers/slurm-sacct-job-forensics/">Autopsy of a Job</a>: reading <code>sacct</code> like a coroner.</li></ul>
+<h2>Stage 4: jobs must sometimes die, politely</h2>
+<p><em>How do I make room without wrecking anyone&#x27;s work?</em> Preemption is where policy meets a three-day training run. The job has to be told, given time, and able to restart.</p>
+<ul><li>Setting it up: <a href="../../../fields/schedulers/slurm-preemption/slurm-qos-preemption-setup/">The Guest List</a>.</li><li>What a job is told, and when: <a href="../../../fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals/">Dying Politely</a>.</li><li>Routing at submit time: <a href="../../../fields/schedulers/slurm-preemption/slurm-job-submit-lua/">The Receptionist Who Rewrites Your Badge</a>.</li><li>When a job refuses to die: <a href="../../../fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed/">Kill Task Failed</a>.</li></ul>
+<h2>Stage 5: change a live cluster</h2>
+<p><em>How do I touch it without breaking anyone?</em> This is the stage where the job stops being reactive. Reservations block nodes ahead of time, reboots and upgrades have an order, and every change needs a way to prove it worked.</p>
+<ul><li><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance/">Calling Dibs on Nodes</a>: reservations and maintenance windows.</li><li><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-reboot-order/">Rebooting a Slurm Cluster Without Losing Your Job</a>.</li><li><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-upgrade-order/">Upgrading Slurm</a>: the order, the window and the parts that bite.</li><li>The proof: <a href="../../../fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane/">The Cluster That Worked Perfectly and Remembered Nothing</a> is a two-minute check, and <a href="../../../fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change/">Measure Twice, Reconfigure Once</a> covers a <code>slurm.conf</code> change.</li></ul>
+<p>The second habit lives here: <strong>take a baseline before you change anything.</strong> A result only means something against a baseline taken before the change (<a href="../../../fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites/">When Smoke Becomes a Fire Drill</a>).</p>
+<h2>Stage 6: the GPU cluster</h2>
+<p><em>Why is a good node a bad node?</em> GPUs bring their own failures and their own placement. A node can look idle and not be fit to run work, and a two-node job can run on one node.</p>
+<ul><li>Drain on failure: <a href="../../../fields/schedulers/slurm-ai-clusters/gpu-health-checks/">When a GPU Falls Off the Bus</a>.</li><li>Place jobs sensibly: <a href="../../../fields/schedulers/slurm-ai-clusters/topology-aware-placement/">Keep the Job on One Switch</a> and <a href="../../../fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie/">Your GPU Has Core Affinity. Slurm Has Socket Affinity.</a>.</li><li>Launch the real workload: <a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a>.</li></ul>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Reading the system&#x27;s own reason</td><td>the scheduler already wrote down why</td></tr><tr><td>Thinking in policy, not machines</td><td>the rules decide who runs, not the hardware</td></tr><tr><td>Ordering operations</td><td>a reboot or upgrade done in the wrong order costs somebody&#x27;s jobs</td></tr><tr><td>Proving a change</td><td>&quot;it seems fine&quot; is not a result, a before-and-after is</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>the node under the scheduler</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Kubernetes</td><td>&quot;drain&quot; means the opposite there</td><td><a href="../../../fields/devops/kubernetes/draining-a-gpu-node/">Draining a GPU Node With a Three-Day Run on It</a></td></tr><tr><td>Security</td><td>users escaping their job&#x27;s limits over SSH</td><td><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access/">pam_slurm_adopt</a></td></tr><tr><td>Performance</td><td>where the job lands matters as much as what it runs</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr><tr><td>Monitoring</td><td>seeing the queue as numbers</td><td><a href="../../../fields/schedulers/slurm-ai-clusters/metrics-openmetrics/">Slurm Metrics Without an Exporter</a></td></tr><tr><td>The people who submit</td><td>what their training jobs need</td><td><a href="../../../fields/generative-ai/llm-engineer-journey/">The LLM Engineer&#x27;s Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/schedulers/slurm-admin-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

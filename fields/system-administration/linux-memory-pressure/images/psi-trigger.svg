@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="520" viewBox="0 0 480 520" role="img" aria-label="A PSI trigger, some 150000 1000000: 150 ms of stall within any 1-second window. The rescuer sleeps in the kernel at zero cost while each one-second window stays under the 150 ms line. When a window crosses it, the rescuer is woken, and while the stall lasts it is woken again about once per window. Tested on a cgroup under steady pressure: 14 wake-ups in 15 seconds on Linux 5.15 and 15 on Linux 7.0. The bar heights show the idea, not measured values.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes sweep{0%{transform:translateX(0)}95%,100%{transform:translateX(396px)}}.sweep{animation:sweep 15s linear infinite}@keyframes bell4{0%,47%{opacity:0}48%,100%{opacity:1}}.bell4{animation:bell4 15s infinite}@keyframes bell5{0%,56%{opacity:0}57%,100%{opacity:1}}.bell5{animation:bell5 15s infinite}@keyframes bell6{0%,65%{opacity:0}66%,100%{opacity:1}}.bell6{animation:bell6 15s infinite}@keyframes bell7{0%,75%{opacity:0}76%,100%{opacity:1}}.bell7{animation:bell7 15s infinite}@keyframes bell8{0%,85%{opacity:0}86%,100%{opacity:1}}.bell8{animation:bell8 15s infinite}@keyframes bell9{0%,94%{opacity:0}95%,100%{opacity:1}}.bell9{animation:bell9 15s infinite}@keyframes zz{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.zz{animation:zz 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.zz{animation:none;opacity:0}.c2{animation:none;opacity:1}.sweep{animation:none;transform:translateX(396px)}.bell4{animation:none;opacity:1}.bell5{animation:none;opacity:1}.bell6{animation:none;opacity:1}.bell7{animation:none;opacity:1}.bell8{animation:none;opacity:1}.bell9{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Wake me when it hurts</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. The rescuer sleeps in the kernel: zero cost</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Stall passes 150 ms in a 1 s window: woken</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Still stalled: woken again, every window</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<rect x="16" y="84" width="448" height="52" rx="10" fill="var(--chip)"/><text x="32" y="116" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:15px">some 150000 1000000</text><text x="240" y="116" class="hint">150 ms in any 1 s</text>
+<rect x="40" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="40" y="330.0" width="36" height="0.0" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="80" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="80" y="325.6" width="36" height="4.4" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="120" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="120" y="312.4" width="36" height="17.6" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="160" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="160" y="277.2" width="36" height="52.800000000000004" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="200" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="200" y="242.0" width="36" height="88.0" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="240" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="240" y="215.6" width="36" height="114.4" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="280" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="280" y="198.0" width="36" height="132.0" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="320" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="320" y="206.79999999999998" width="36" height="123.20000000000002" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="360" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="360" y="193.6" width="36" height="136.4" rx="4" fill="var(--thrd)" opacity=".8"/>
+<rect x="400" y="180" width="36" height="150" rx="4" fill="var(--free)"/>
+<rect x="400" y="202.39999999999998" width="36" height="127.60000000000001" rx="4" fill="var(--thrd)" opacity=".8"/>
+<line x1="32" y1="264.0" x2="440" y2="264.0" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="7 4"/><text x="42" y="256.0" class="mono" style="font-size:15px;fill:var(--walld)">150 ms</text>
+<text x="40" y="354" class="hint" style="font-style:normal">one bar = one 1-second window</text>
+<g class="sweep"><line x1="38" y1="176" x2="38" y2="334" stroke="var(--needle)" stroke-width="3"/></g>
+<g class="bell4"><path d="M210.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="218.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="bell5"><path d="M250.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="258.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="bell6"><path d="M290.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="298.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="bell7"><path d="M330.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="338.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="bell8"><path d="M370.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="378.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="bell9"><path d="M410.0 170 q0 -14 8 -14 q8 0 8 14 z" fill="var(--walld)"/><circle cx="418.0" cy="172" r="2.5" fill="var(--walld)"/></g>
+<g class="zz"><text x="412" y="116" class="big" style="fill:var(--muted)">zzz</text></g>
+<rect x="16" y="380" width="448" height="120" rx="10" fill="var(--chip)"/>
+<text x="32" y="410" class="txt" style="font-weight:650">Tested on a cgroup under steady pressure:</text>
+<text x="32" y="438" class="mono" style="font-size:15px">14 wake-ups in 15 s on Linux 5.15</text><text x="32" y="462" class="mono" style="font-size:15px">15 wake-ups in 15 s on Linux 7.0</text>
+<text x="32" y="488" class="hint">about once per window: re-read the file after you act</text>
+</svg>

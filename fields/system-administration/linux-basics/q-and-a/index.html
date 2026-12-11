@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Administration - Questions &amp; Answers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/q-and-a/">
+<meta name="description" content="Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="System Administration - Questions &amp; Answers">
+<meta property="og:description" content="Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/q-and-a/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/q-and-a/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/linux-basics/q-and-a"></script>
+<main>
+<h1>System Administration - Questions &amp; Answers</h1>
+<p><em>Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.</em></p>
+<p>Practice questions of the kind that turn up in Linux admin interviews and exams. Each one has the short answer first, then a look under the hood: the real command, the real output, and often the system call or the bytes behind it.</p>
+<p>Everything marked as output was run on <strong>Ubuntu 26.04.1</strong> (kernel 7.0). Commands that need root, such as <code>useradd</code>, <code>rpm</code> and <code>tcpdump</code>, ran in a throwaway Ubuntu 26.04 VM that was destroyed afterwards. Where the original answer turned out to be wrong, the correction sits in a <code>[!NOTE]</code> box next to it; the original answer is left in place.</p>
+<h2>What is the location for subdirectories for local programs and executables for user and administrative commands?</h2>
+<p>Choose from [/mnt, /user, /opt, /tmp]</p>
+<p>Answer: The correct answer is <strong>/opt</strong>.</p>
+<p>The <strong>/opt</strong> directory is a standard location for installing locally compiled applications in Linux. It is typically used for software that is not packaged or distributed by the system&#x27;s package manager. This allows users to install and manage these applications independently of the system&#x27;s package management system.</p>
+<p>The other options are not correct:</p>
+<ul><li>/mnt is used for mounting removable media, such as USB drives and CD-ROMs.</li><li>/usr is a standard location for system-wide applications and data.</li><li>/tmp is a temporary directory that is used for storing temporary files.</li></ul>
+<h3>Under the hood: what the shell does with these directories</h3>
+<p>A directory is only &quot;where programs live&quot; if the shell looks there. The shell searches the directories in <code>$PATH</code>, left to right, and runs the first match. On this machine the system part of that list reads:</p>
+<pre><code class="language-text">/usr/local/sbin
+/usr/local/bin
+/usr/sbin
+/usr/bin
+/sbin
+/bin</code></pre>
+<p><code>/opt</code> is not in it. Whatever you install under <code>/opt</code> stays invisible by bare name until you add it (point 4 below).</p>
+<pre><code class="language-text">$ ls -ld /opt /usr/local /mnt /tmp
+drwxr-xr-x   2 root root 4096 Sep 11  2024 /mnt
+drwxr-xr-x   8 root root 4096 Sep 21 07:19 /opt
+drwxrwxrwt 311 root root 6280 Dec 11 10:25 /tmp
+drwxr-xr-x  13 root root 4096 Nov 30  2025 /usr/local</code></pre>
+<p><code>/mnt</code>, <code>/opt</code> and <code>/usr/local</code> are root-owned and <code>drwxr-xr-x</code>. <code>/tmp</code> is different: <code>drwxrwxrwt</code> means everyone can write, and the trailing <code>t</code> (the sticky bit) stops users deleting each other&#x27;s files.</p>
+<blockquote><p>[!NOTE] The wording of the question describes <code>/usr/local</code>, not <code>/opt</code>: the Filesystem Hierarchy Standard puts locally installed commands in <code>/usr/local/bin</code> and <code>/usr/local/sbin</code>, which are already on <code>$PATH</code> above. <code>/opt</code> is for self-contained add-on packages, each in its own <code>/opt/&lt;package&gt;</code> directory. The expected answer is <code>/opt</code> only because <code>/usr/local</code> is not among the four choices (<code>/user</code> is not a real path; the original treated it as <code>/usr</code>).</p></blockquote>
+<h3>Examples of how to use the /opt directory</h3>
+<p>1- To install a locally compiled program called my_program in the <strong>/opt</strong> directory, you would use the following command:</p>
+<pre><code class="language-bash">sudo cp my_program /opt/</code></pre>
+<p>2- To create a subdirectory for a specific program in the <strong>/opt</strong> directory, you would use the following command:</p>
+<pre><code class="language-bash">sudo mkdir /opt/my_program</code></pre>
+<p>3- To execute a program that is installed in the /opt directory, you would need to specify the full path to the executable file. For example, to execute the my_program program, you would use the following command:</p>
+<pre><code class="language-bash">/opt/my_program</code></pre>
+<p>4- You can also add the /opt/ directory to the system&#x27;s PATH environment variable. This will allow you to execute programs that are installed in the /opt directory from anywhere on the system.</p>
+<blockquote><p>[!NOTE] The original command in example 2 was written <code>sudo mkdir **/opt**/my_program</code>, with stray Markdown asterisks inside the code. Typed as it was, the shell treats <code>**/opt**/my_program</code> as a path that does not exist:</p>
+<pre><code class="language-text">$ mkdir **/opt**/my_program
+mkdir: No such file or directory</code></pre></blockquote>
+<h2>Which term refers to the operating system that is being virtualized?</h2>
+<p>Choose from [Guest OS, Hypervisor, Host OS, VMM]</p>
+<p>Answer: The correct answer is <strong>Guest OS</strong>.</p>
+<p>A <strong>Guest OS</strong> is an operating system that is running on a virtual machine. A Virtual Machine is a software program that creates a simulated computer environment. This allows multiple operating systems to run on the same physical computer.</p>
+<h3>What are Hypervisor, Host OS and VMM?</h3>
+<ul><li>A Hypervisor is a software layer that sits between the physical hardware and the guest OS. It is responsible for allocating and managing the physical resources to the guest OSs.</li><li>A Host OS is the operating system that is installed on the physical hardware. It is responsible for managing the physical hardware and providing services to the guest OSs.</li><li>A VMM (Virtual Machine Monitor) is another term for a hypervisor.</li></ul>
+<h3>Relationship diagram</h3>
+<p>Here is a diagram that shows the relationship between the different components of a virtualized environment:</p>
+<pre><code class="language-text">Physical Hardware
+|
+Hypervisor
+|
+Guest OS 1
+|
+Guest OS 2</code></pre>
+<blockquote><p>[!NOTE] The diagram stacks the guests as if Guest 2 ran on Guest 1. Both guests run directly on the hypervisor, side by side. And when the hypervisor is KVM, the &quot;Host OS&quot; and the hypervisor are the same Linux kernel: KVM is a kernel module, so Linux is both.</p></blockquote>
+<h3>Under the hood: how a guest can tell it is a guest</h3>
+<p>A guest does not need to be told. The CPU says so. Hypervisors set a bit in the result of the <code>CPUID</code> instruction, and Linux shows it as the <code>hypervisor</code> flag. This is the guest (the throwaway VM):</p>
+<pre><code class="language-text">$ systemd-detect-virt
+kvm
+$ lscpu | grep -iE &#x27;hypervisor|virtualization&#x27;
+Virtualization:                          VT-x
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+$ grep -o -m1 -w hypervisor /proc/cpuinfo
+hypervisor
+$ dmesg | grep &#x27;Hypervisor detected&#x27;
+[    0.000000] Hypervisor detected: KVM</code></pre>
+<p>The last line comes from the first moment of boot: the kernel asks the CPU before it sets up anything else. On the physical machine the same commands answer differently, and show what the hypervisor itself needs:</p>
+<pre><code class="language-text">$ systemd-detect-virt
+none
+$ grep -c -w -E &#x27;vmx|svm&#x27; /proc/cpuinfo      # one per CPU thread; vmx = Intel VT-x, svm = AMD-V
+32
+$ ls -l /dev/kvm
+crw-rw----+ 1 root kvm 10, 232 Dec 11 08:34 /dev/kvm</code></pre>
+<p><code>vmx</code> is the hardware feature that lets a guest run directly on the CPU. <code>/dev/kvm</code> is the character device through which programs such as QEMU ask the kernel to create a guest.</p>
+<h2>What is the command to set the execute permissions to all the files and subdirectories within the directory /home/user1/direct?</h2>
+<p>The command to set the execute permissions to all the files and subdirectories within the directory /home/user1/direct is:</p>
+<pre><code class="language-bash">chmod -R o+x /home/user1/direct</code></pre>
+<ul><li>The chmod command is used to change the file permissions of a file or directory.</li><li>The -R option tells chmod to recursively change the permissions of all the files and subdirectories within the specified directory.</li><li>The o+x option tells chmod to add the execute permission to the &quot;others&quot; group.</li></ul>
+<p>To run this command, you would need to have sudo privileges. You can do this by typing sudo before the command. For example:</p>
+<pre><code class="language-bash">sudo chmod -R o+x /home/user1/direct</code></pre>
+<p>Once you have run this command, all the files and subdirectories within the /home/user1/direct directory will have the execute permission set for the &quot;others&quot; group. This means that anyone will be able to execute these files and directories, even if they do not own them.</p>
+<p>Be careful when using this command, as it can give too much power to users who do not need it. It is generally best to only grant the execute permission to files and directories that need to be executed.</p>
+<h3>Under the hood: one system call per file</h3>
+<p>A small tree with the files at <code>640</code> and the directories at <code>750</code>:</p>
+<pre><code class="language-text">$ stat -c &#x27;%A %a %n&#x27; d d/f d/sub d/sub/g
+drwxr-x--- 750 d
+-rw-r----- 640 d/f
+drwxr-x--- 750 d/sub
+-rw-r----- 640 d/sub/g</code></pre>
+<p>Now run the command under <code>strace</code>, which prints every call the program makes to the kernel:</p>
+<pre><code class="language-text">$ strace -f -e trace=chmod,fchmodat,fchmodat2 chmod -R o+x d
+chmod(&quot;d&quot;, 0751)                        = 0
+fchmodat2(3, &quot;f&quot;, 0641, AT_SYMLINK_NOFOLLOW) = 0
+fchmodat2(3, &quot;sub&quot;, 0751, AT_SYMLINK_NOFOLLOW) = 0
+fchmodat2(4, &quot;g&quot;, 0641, AT_SYMLINK_NOFOLLOW) = 0
++++ exited with 0 +++
+$ stat -c &#x27;%A %a %n&#x27; d d/f d/sub d/sub/g
+drwxr-x--x 751 d
+-rw-r----x 641 d/f
+drwxr-x--x 751 d/sub
+-rw-r----x 641 d/sub/g</code></pre>
+<p>Two things are visible here that the explanation above cannot show:</p>
+<ul><li><strong>The kernel has no &quot;recursive chmod&quot;.</strong> <code>chmod -R</code> is a loop in the <code>chmod</code> program: it walks the tree and asks the kernel to change one file per call. A million files means a million calls.</li><li><strong>The last digit went from 0 to 1.</strong> Permissions are three octal digits, owner, group, others, and <code>x</code> is the value 1 in each. <code>o+x</code> touched only the last digit and left <code>75</code> and <code>64</code> alone.</li></ul>
+<blockquote><p>[!NOTE] The question asks for execute on <em>all</em> files, but <code>o+x</code> gives it to &quot;others&quot; only, and to every file, including plain data files such as <code>f</code> and <code>g</code> above. The owner and group parts stay as they were. If the aim is &quot;make directories enterable, leave data files alone&quot;, the capital <code>X</code> does that: <code>chmod -R o+X dir</code> adds execute to directories (and to files that already have an execute bit somewhere) and skips the rest.</p>
+<p><code>sudo</code> is also not required for your own files: the run above was by the owner. It is needed only when the files belong to someone else, as <code>/home/user1/...</code> does for any user except <code>user1</code>.</p></blockquote>
+<h2>Which of the following is a valid IPv4 address?</h2>
+<p>Choose from:</p>
+<ol><li>FE80::2E0:81FF:FE9C:EA58</li><li>192.168.1.1</li><li>2001:0bd8:85a3:0000:0000:8a2e:0370:7334</li><li>127.0.01</li></ol>
+<p>The only valid IPv4 address in the list is <strong>192.168.1.1.</strong></p>
+<p>IPv4 addresses are made up of four numbers, each of which is between 0 and 255. The numbers are separated by periods.</p>
+<p>The other addresses in the list are not valid IPv4 addresses:</p>
+<ul><li>FE80::2E0:81FF:FE9C:EA58 is an IPv6 address.</li><li>2001:0bd8:85a3:0000:0000:8a2e:0370:7334 is another IPv6 address.</li><li>127.0.01 is an invalid IPv4 address because the fourth number is not between 0 and 255.</li></ul>
+<h3>Under the hood: three parsers, three answers</h3>
+<p>Ask the C library and Python&#x27;s strict parser about the same four strings. <code>inet_pton</code> is the strict C parser; <code>inet_aton</code> is the old forgiving one that <code>ping</code> and <code>ssh</code> have always used:</p>
+<pre><code class="language-text">192.168.1.1          ipaddress=ok inet_pton=ok inet_aton-&gt;192.168.1.1
+127.0.01             ipaddress=no inet_pton=no inet_aton-&gt;127.0.0.1
+FE80::2E0:81FF:FE9C:EA58                  all no
+2001:0bd8:85a3:0000:0000:8a2e:0370:7334   all no</code></pre>
+<p>(The last two rows are trimmed to the verdict: every IPv4 parser says no.) The surprise is the second row. <code>inet_aton</code> accepts <code>127.0.01</code> and turns it into <code>127.0.0.1</code>, and the system agrees:</p>
+<pre><code class="language-text">$ ping -c1 127.0.01
+PING 127.0.01 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.037 ms</code></pre>
+<p>The old rule is that a short address like <code>a.b.c</code> makes the last number fill all the remaining bits: in <code>127.0.01</code>, the <code>01</code> is a 16-bit field, so it becomes <code>0.1</code>. And a leading <code>0</code> means octal.</p>
+<blockquote><p>[!NOTE] The reason the original gives, &quot;the fourth number is not between 0 and 255&quot;, is wrong: there is no fourth number. <code>127.0.01</code> has three parts. It is rejected as a standard dotted-quad address because of its shape and the leading zero, and some tools still read it as <code>127.0.0.1</code>. Treat it as &quot;invalid, and dangerous to accept&quot;: parsers that disagree about an address are a classic way to bypass an allow-list.</p></blockquote>
+<h3>Comparison between IPv4 &amp; IPv6</h3>
+<table><thead><tr><th>Feature</th><th>IPv4</th><th>IPv6</th></tr></thead><tbody><tr><td>Address space</td><td>4.3 billion addresses</td><td>340 undecillion addresses</td></tr><tr><td>Header size</td><td>20 bytes</td><td>40 bytes</td></tr><tr><td>Fragmentation</td><td>Yes</td><td>No</td></tr><tr><td>NAT (Network Address Translation)</td><td>Yes</td><td>No</td></tr><tr><td>Security</td><td>Built-in security features are limited</td><td>Built-in security features are more robust</td></tr><tr><td>Deployment status</td><td>Widely deployed</td><td>Still being deployed</td></tr></tbody></table>
+<p>Here are some additional key differences between IPv4 and IPv6:</p>
+<ul><li>IPv4 addresses are 32-bit, while IPv6 addresses are 128-bit. This means that IPv6 has a much larger address space than IPv4, which is important for supporting the growing number of devices connected to the Internet.</li><li>IPv4 headers are 20 bytes long, while IPv6 headers are 40 bytes long. This is because IPv6 includes additional fields, such as a flow label and an extension header field.</li><li>IPv4 supports fragmentation, while IPv6 does not. <strong>Fragmentation</strong> is the process of breaking down large packets into smaller packets so that they can be transmitted over networks with smaller packet sizes. IPv6 does not require fragmentation because it uses a larger packet size.</li><li>IPv4 uses NAT to translate private IP addresses to public IP addresses. NAT is necessary because there are not enough public IPv4 addresses for all of the devices connected to the Internet. IPv6 does not require NAT because it has a much larger address space.</li><li>IPv4 has built-in security features such as IP checksums and IP security (IPsec). However, these security features are limited. IPv6 has more robust built-in security features, such as IPsec and the use of stateless address autoconfiguration (SLAAC).</li><li>IPv4 is widely deployed, while IPv6 is still being deployed. However, IPv6 is becoming increasingly important as the number of devices connected to the Internet continues to grow.</li></ul>
+<h3>Under the hood: the two headers, byte by byte</h3>
+<p>A ping to itself over the loopback interface, captured with <code>tcpdump -XX</code> (which dumps the bytes of the whole frame). First IPv4. The 14 bytes before the IP header are the Ethernet header; its last two bytes, <code>0800</code>, say &quot;IPv4 follows&quot;:</p>
+<pre><code class="language-text">0x0000:  0000 0000 0000 0000 0000 0000 0800 4500
+0x0010:  001c cae6 4000 4001 71f8 7f00 0001 7f00
+0x0020:  0001 0800 fc86 fb77 0001</code></pre>
+<p>Start reading at <code>45</code>:</p>
+<table><thead><tr><th>Bytes</th><th>Meaning</th></tr></thead><tbody><tr><td><code>4</code> <code>5</code></td><td>version 4; header length 5 words of 4 bytes = <strong>20 bytes</strong></td></tr><tr><td><code>00</code></td><td>type of service</td></tr><tr><td><code>001c</code></td><td>total length: 28 bytes (20 of header + 8 of ICMP)</td></tr><tr><td><code>cae6</code></td><td>identification (used to put fragments back together)</td></tr><tr><td><code>4000</code></td><td>flags: <code>4</code> = &quot;Don&#x27;t Fragment&quot;; fragment offset 0</td></tr><tr><td><code>40</code></td><td>time to live: 64</td></tr><tr><td><code>01</code></td><td>protocol: ICMP</td></tr><tr><td><code>71f8</code></td><td>header <strong>checksum</strong></td></tr><tr><td><code>7f000001</code> <code>7f000001</code></td><td>source and destination: 127.0.0.1</td></tr></tbody></table>
+<p>The same ping over IPv6 (the Ethernet type is now <code>86dd</code>):</p>
+<pre><code class="language-text">0x0000:  0000 0000 0000 0000 0000 0000 86dd 6006
+0x0010:  4fd6 0008 3a40 0000 0000 0000 0000 0000
+0x0020:  0000 0000 0001 0000 0000 0000 0000 0000
+0x0030:  0000 0000 0001 8000 8441 fb78 0001</code></pre>
+<table><thead><tr><th>Bytes</th><th>Meaning</th></tr></thead><tbody><tr><td><code>6</code></td><td>version 6</td></tr><tr><td><code>00</code> <code>64fd6</code></td><td>traffic class, then a 20-bit <strong>flow label</strong></td></tr><tr><td><code>0008</code></td><td>payload length: 8</td></tr><tr><td><code>3a</code></td><td>next header: 58 = ICMPv6</td></tr><tr><td><code>40</code></td><td>hop limit: 64 (the old TTL)</td></tr><tr><td>16 bytes, 16 bytes</td><td>source <code>::1</code>, destination <code>::1</code></td></tr></tbody></table>
+<p>Total: 8 bytes of fixed fields plus two 16-byte addresses = <strong>40 bytes</strong>. The picture also shows something the table cannot: IPv6 has <strong>no header checksum</strong>. IPv4 has one (<code>71f8</code>) that every router must recompute because the TTL changes; IPv6 dropped it. The two 16-byte addresses are also why the header doubled while carrying fewer fields.</p>
+<blockquote><p>[!NOTE] Three of the claims above are looser than the table suggests:</p>
+<ul><li><strong>Fragmentation.</strong> The reason is not &quot;a larger packet size&quot;. In IPv6 the <em>routers</em> no longer fragment; the sending host finds the smallest packet size on the path (path MTU discovery) and, if it must, fragments itself with an extension header. Every IPv6 link must carry at least 1280-byte packets.</li><li><strong>IPsec.</strong> IPv6 originally required IPsec support; that requirement was relaxed to &quot;should&quot; (RFC 6434, later RFC 8504). IPsec works with IPv4 too, so it is not a difference in what is possible.</li><li><strong>NAT.</strong> IPv6 does not <em>need</em> NAT for address shortage; address translation for IPv6 does exist, but I did not test it. The header sizes and the address-space numbers (2^32 and 2^128) are correct.</li></ul></blockquote>
+<h2>When the real interval timer expires, which signal is generated?</h2>
+<p>When the real interval timer expires in Linux, the <strong>SIGALRM</strong> signal is generated. This signal is sent to the process that created the timer.</p>
+<p>The real interval timer is a timer that counts down in real time, also known as wall clock time. When the timer expires, the <strong>SIGALRM</strong> signal is generated and the timer is reset to the specified interval.</p>
+<p>The <strong>SIGALRM</strong> signal can be used to implement a variety of features, such as alarms, timeouts, and periodic tasks.</p>
+<h3>C Code Example for Real Interval Timer Alarm</h3>
+<p>Here is an example of how to use the real interval timer to set an alarm:</p>
+<pre><code class="language-c">#include &lt;signal.h&gt;
+
+void alarm_handler(int signum) {
+  // Do something when the alarm expires
+}
+
+int main() {
+  // Set the real interval timer to expire in 5 seconds
+  setitimer(ITIMER_REAL, &amp;(struct itimerval){ { 5, 0 }, { 5, 0 } }, NULL);
+
+  // Install a signal handler for the SIGALRM signal
+  signal(SIGALRM, alarm_handler);
+
+  // Do something while the alarm is running
+
+  // Wait for the alarm to expire
+  pause();
+
+  return 0;
+}</code></pre>
+<p>When the alarm expires, the alarm_handler() function will be called.</p>
+<blockquote><p>[!NOTE] This example does not compile as written: it lacks <code>#include &lt;sys/time.h&gt;</code> and <code>#include &lt;unistd.h&gt;</code> for <code>setitimer()</code> and <code>pause()</code>. It also starts the timer <em>before</em> the handler is installed, so a very short timer could fire while <code>SIGALRM</code> still has its default action, which is to kill the process.</p></blockquote>
+<h3>Under the hood: the same idea, compiled and traced</h3>
+<p>Here is a version that compiles. It installs the handler first, arms a 1-second repeating timer, and sleeps in <code>pause()</code> until three alarms have arrived:</p>
+<pre><code class="language-c">#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;unistd.h&gt;
+static volatile sig_atomic_t n;
+static void on_alarm(int s){ (void)s; n++; }
+int main(void){
+  struct sigaction sa={0}; sa.sa_handler=on_alarm; sigaction(SIGALRM,&amp;sa,NULL);
+  struct itimerval it={{1,0},{1,0}};           /* interval, first expiry */
+  setitimer(ITIMER_REAL,&amp;it,NULL);
+  while(n&lt;3) pause();
+  printf(&quot;got SIGALRM %d times\n&quot;,(int)n);
+  return 0; }</code></pre>
+<p>Under <code>strace -tt</code>, with the clock on the left:</p>
+<pre><code class="language-text">10:26:06.783391 rt_sigaction(SIGALRM, {sa_handler=0x5b3043d271c9, ...}, NULL, 8) = 0
+10:26:06.783447 setitimer(ITIMER_REAL, {it_interval={tv_sec=1, tv_usec=0}, it_value={tv_sec=1, tv_usec=0}}, NULL) = 0
+10:26:06.783484 pause()                 = ? ERESTARTNOHAND (To be restarted if no handler)
+10:26:07.783914 --- SIGALRM {si_signo=SIGALRM, si_code=SI_KERNEL} ---
+10:26:07.784134 rt_sigreturn({mask=[]}) = -1 EINTR (Interrupted system call)
+10:26:07.791373 pause()                 = ? ERESTARTNOHAND (To be restarted if no handler)
+10:26:08.783758 --- SIGALRM {si_signo=SIGALRM, si_code=SI_KERNEL} ---</code></pre>
+<p>Read it top to bottom:</p>
+<ol><li><code>rt_sigaction</code> registers the handler. <code>signal()</code> and <code>sigaction()</code> both end in this one system call.</li><li><code>setitimer</code> hands the timer to the <strong>kernel</strong>. The program does nothing more; there is no thread counting.</li><li><code>pause()</code> puts the process to sleep. It is not using the CPU.</li><li>A second later, the kernel&#x27;s timer fires and <strong>the kernel</strong> sends the signal (<code>si_code=SI_KERNEL</code>, not a process). <code>pause()</code> is interrupted, the handler runs, and <code>rt_sigreturn</code> returns from it.</li><li>The next alarm arrives at <code>07.78</code>, <code>08.78</code>: exactly one second apart, because <code>it_interval</code> re-armed the timer. That is the &quot;reset to the specified interval&quot; of the explanation.</li></ol>
+<p>How does the kernel know which signals a process handles? It keeps a bit mask per process, visible in <code>/proc</code>:</p>
+<pre><code class="language-text">$ grep -E &#x27;^SigCgt&#x27; /proc/&lt;pid&gt;/status
+SigCgt: 0000000000002000</code></pre>
+<p><code>0x2000</code> is bit 13 set (counting from 0), which is signal number <strong>14</strong>: <code>SIGALRM</code>.</p>
+<h3>Other Available Signals</h3>
+<table><thead><tr><th>Signal</th><th>Name</th><th>Description</th><th>Number</th><th>When to use</th></tr></thead><tbody><tr><td>SIGHUP</td><td>Hangup</td><td>Sent to a process when its controlling terminal is hung up.</td><td>1</td><td>To terminate a process gracefully when its controlling terminal is hung up.</td></tr><tr><td>SIGINT</td><td>Interrupt</td><td>Sent to a process when the user presses Ctrl+C.</td><td>2</td><td>To terminate a process immediately when the user presses Ctrl+C.</td></tr><tr><td>SIGTERM</td><td>Terminate</td><td>Sent to a process to terminate it gracefully.</td><td>15</td><td>To terminate a process gracefully, giving it a chance to clean up before exiting.</td></tr><tr><td>SIGKILL</td><td>Kill</td><td>Sent to a process to terminate it immediately.</td><td>9</td><td>To terminate a process immediately, even if it is not responding to signals.</td></tr><tr><td>SIGSTOP</td><td>Stop</td><td>Sent to a process to stop it.</td><td>19</td><td>To stop a process temporarily, so that it can be continued later.</td></tr><tr><td>SIGCONT</td><td>Continue</td><td>Sent to a stopped process to continue it.</td><td>18</td><td>To continue a process that has been stopped by a SIGSTOP signal.</td></tr><tr><td>SIGPIPE</td><td>Broken pipe</td><td>Sent to a process when it writes to a pipe without a process connected to the other end.</td><td>13</td><td>To notify a process that it has written to a pipe that has no readers.</td></tr><tr><td>SIGPOLL</td><td>Poll</td><td>Sent to a process when an event occurs on an explicitly watched file descriptor.</td><td>29</td><td>To notify a process that an event has occurred on a file descriptor that it has marked for polling.</td></tr><tr><td>SIGCHLD</td><td>Child</td><td>Sent to a process when one of its child processes terminates.</td><td>17</td><td>To notify a process that one of its child processes has terminated.</td></tr><tr><td>SIGUSR1 and SIGUSR2</td><td>User</td><td>User-defined signals that can be used for any purpose.</td><td>10 and 12</td><td>To implement custom functionality in a process.</td></tr></tbody></table>
+<blockquote><p>[!NOTE] The numbers in this table come from <code>kill -l</code> and Python&#x27;s <code>signal</code> module on x86-64 Linux. The original table listed SIGSTOP as <strong>17</strong>, which is SIGCHLD&#x27;s number; SIGSTOP is <strong>19</strong>. <code>SIGPOLL</code> is the old name for <code>SIGIO</code>: both are 29 (Python printed <code>SIGIO 29</code> twice). Signal numbers also differ between architectures, so scripts should use names: <code>kill -STOP</code>, not <code>kill -19</code>.</p></blockquote>
+<h3>Execute a signal: [kill, signal()]</h3>
+<p>There are two ways to execute each signal in Linux:</p>
+<ul><li>Using the kill command.</li><li>Using the signal() function.</li></ul>
+<p><strong>Using the kill command</strong></p>
+<p>The kill command is used to send signals to processes. To send a signal to a process, use the following syntax:</p>
+<pre><code class="language-bash">kill -&lt;signal number&gt; &lt;pid&gt;</code></pre>
+<p>Where:</p>
+<ul><li>-signal number is the number of the signal to send.</li><li>&lt;pid&gt; is the process ID of the process to send the signal to.</li></ul>
+<p>For example, to send the SIGINT signal to the process with the PID 1234, you would use the following command:</p>
+<pre><code class="language-bash">kill -2 1234</code></pre>
+<p>You can also use the killall command to send a signal to all processes that match a given name. For example, to send the SIGKILL signal to all processes named my_process, you would use the following command:</p>
+<pre><code class="language-bash">killall -9 my_process</code></pre>
+<p>Stop, continue and kill a real process, and read what the kernel says about it:</p>
+<pre><code class="language-text">$ sleep 100 &amp; P=$!
+$ kill -STOP $P; grep &#x27;^State&#x27; /proc/$P/status
+State:	T (stopped)
+$ kill -CONT $P; grep &#x27;^State&#x27; /proc/$P/status
+State:	S (sleeping)
+$ kill -KILL $P; wait $P; echo $?
+137</code></pre>
+<p><code>137</code> is <code>128 + 9</code>: the shell reports &quot;killed by signal 9&quot; as 128 plus the signal number. <code>kill</code> is not a way to &quot;kill&quot; anything in particular; it is a way to <strong>send</strong> any signal, and the kernel does the rest. <code>SIGSTOP</code> and <code>SIGKILL</code> are the two a program cannot catch or ignore, which is why they always work.</p>
+<p><strong>Using the signal() function</strong></p>
+<p>The signal() function is used to install a signal handler for a specific signal. When a signal is received, the signal handler will be called.</p>
+<p>To install a signal handler for a specific signal, use the following syntax:</p>
+<pre><code class="language-c">signal(&lt;signal number&gt;, &lt;signal handler&gt;)</code></pre>
+<p>Where:</p>
+<ul><li>&lt;signal number&gt; is the number of the signal to install a signal handler for.</li><li>&lt;signal handler&gt; is a function that will be called when the signal is received.</li></ul>
+<p>For example, to install a signal handler for the SIGINT signal, you would use the following code:</p>
+<pre><code class="language-c">#include &lt;signal.h&gt;
+
+void sigint_handler(int signal) {
+  // Do something when the SIGINT signal is received.
+}
+
+int main() {
+  signal(SIGINT, sigint_handler);
+
+  // ...
+
+  return 0;
+}</code></pre>
+<p>When the SIGINT signal is received, the sigint_handler() function will be called.</p>
+<h2>Which command is used to view the current IP address configuration for all network interfaces on a Linux system?</h2>
+<p>Choose from [netstat, ifconfig, route, ipconfig]</p>
+<p>The command to view the current IP address configuration for all network interfaces on a Linux system is <strong>ifconfig</strong>.</p>
+<p>The <strong>ifconfig</strong> command is a network administration tool that displays information about network interfaces and is used to configure them. It can be used to display the IP address, subnet mask, broadcast address, and MAC address for each network interface.</p>
+<p>To view the IP address configuration for all network interfaces, simply run the following command:</p>
+<pre><code class="language-bash">ifconfig</code></pre>
+<p>This will output a list of all network interfaces on the system, along with their current configuration.</p>
+<p>Here is an example of the output of the ifconfig command (illustrative output from the original page, not captured from a machine):</p>
+<pre><code class="language-text">eth0      Link encap:Ethernet  HWaddr 00:00:00:00:00:00
+          inet addr:192.168.1.100  Bcast:192.168.1.255  Mask:255.255.255.0
+          inet6 addr: fe80::200:ff:fe00:0/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:10000 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:10000 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:1000000 (976.6 KiB)  TX bytes:1000000 (976.6 KiB)
+
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)</code></pre>
+<p>This output shows that the system has two network interfaces: eth0 and lo. The eth0 interface is an Ethernet interface, and the lo interface is a loopback interface.</p>
+<p>The IP address for the eth0 interface is 192.168.1.100, and the subnet mask is 255.255.255.0. This means that the system is on the 192.168.1.0 subnet.</p>
+<blockquote><p>[!NOTE] <code>ifconfig</code> comes from the old <code>net-tools</code> package, which is <strong>not installed</strong> on Ubuntu 26.04: <code>command -v ifconfig</code> finds nothing. Its replacement is <code>ip</code> from <code>iproute2</code>, which is installed. The <code>Link encap:</code> style of output above is also from that old era.</p></blockquote>
+<h3>Under the hood: ip talks to the kernel over netlink</h3>
+<pre><code class="language-text">$ ip -4 -o addr show lo
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+$ ip -br -4 addr
+lo               UNKNOWN        127.0.0.1/8
+...</code></pre>
+<p><code>-br</code> is the brief one-line-per-interface form. Where does <code>ip</code> get this from? <code>strace</code> shows it does not read a file; it opens a <strong>netlink</strong> socket to the kernel and asks:</p>
+<pre><code class="language-text">socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC, NETLINK_ROUTE) = 3
+sendmsg(3, {... nlmsg_type=RTM_GETLINK, ... IFLA_IFNAME, &quot;lo&quot;} ...) = 40
+sendto(3, [[{nlmsg_len=24, nlmsg_type=RTM_GETADDR, nlmsg_flags=NLM_F_REQUEST|NLM_F_DUMP, ...</code></pre>
+<p><code>RTM_GETLINK</code> means &quot;tell me about this link&quot; and <code>RTM_GETADDR</code> &quot;dump all addresses&quot;. The numbers you see are the kernel&#x27;s own state, not a configuration file.</p>
+<h3>How to get the network address from the IP address &amp; subnet mask?</h3>
+<p>To know where the system is on a subnet, you can use the subnet mask. The subnet mask is a 32-bit number that is used to divide an IP address into two parts: the <strong>network address</strong> and the <strong>host address</strong>.</p>
+<p><strong>The network address</strong> is the portion of the IP address that identifies the subnet. The <strong>host address</strong> is the portion of the IP address that identifies the individual device on the subnet.</p>
+<p>To calculate the network address, you can use the following formula:</p>
+<p>Where:</p>
+<ul><li>IP address is the IP address of the system.</li><li>Subnet mask is the subnet mask of the subnet.</li></ul>
+<p>For example, if the IP address of the system is 192.168.1.100 and the subnet mask is 255.255.255.0, then the network address is calculated as follows:</p>
+<pre><code class="language-bash">Network address = 192.168.1.100 &amp; 255.255.255.0 = 192.168.1.0</code></pre>
+<p>Therefore, the system is on the 192.168.1.0 subnet.</p>
+<p>The <code>&amp;</code> is a plain bitwise AND on the 32 bits, which is what a router does for every packet. Here it is as bits:</p>
+<pre><code class="language-text">192.168.1.100   11000000 10101000 00000001 01100100
+255.255.255.0   11111111 11111111 11111111 00000000
+                -----------------------------------
+AND             11000000 10101000 00000001 00000000  = 192.168.1.0</code></pre>
+<p>Wherever the mask has a 1, the address bit is kept; wherever the mask has a 0, the bit is cleared. The same thing in the shell, one octet at a time:</p>
+<pre><code class="language-text">$ echo &quot;$((192&amp;255)).$((168&amp;255)).$((1&amp;255)).$((100&amp;0))&quot;
+192.168.1.0</code></pre>
+<p>The original also suggested <code>ifconfig eth0</code> to read the address and mask of one interface; that is <code>ip -4 addr show dev eth0</code> today, and the <code>inet</code> line carries both: <code>192.168.1.100/24</code>, where <code>/24</code> is the mask written as the count of 1 bits (<code>255.255.255.0</code> is 24 ones).</p>
+<h2>In Linux everything is stored as a [executables, file, directory, none of the above]</h2>
+<p>The correct answer is <strong>file</strong>.</p>
+<p>In Linux, everything is stored as a <strong>file</strong>. This includes programs, directories, and even hardware devices. This makes it easy to manage and access all data on the system using a consistent set of tools and commands.</p>
+<p>Here are some examples of <strong>files</strong> in Linux:</p>
+<ul><li>Programs: /bin/ls, /usr/bin/firefox, etc.</li><li>Directories: /home, /usr/share, etc.</li><li>Hardware devices: /dev/tty0, /dev/sda, etc.</li></ul>
+<p>Files in Linux are identified by their path, which is a string that represents the location of the file on the system.</p>
+<p>For example, the path to the ls command is /bin/ls. This means that the ls command is located in the /bin directory.</p>
+<p>Files in Linux can also have different permissions, which control who can read, write, and execute the file. For example, the ls command is executable by everyone, so anyone can run it.</p>
+<p>The concept of everything being a file is one of the core principles of Linux, and it makes the operating system very powerful and flexible.</p>
+<h3>Under the hood: what &quot;file&quot; means to the kernel</h3>
+<p>The <code>ls -l</code> first character tells you what kind of file it really is:</p>
+<pre><code class="language-text">$ ls -l /dev/null /dev/tty /dev/nvme0n1
+crw-rw-rw- 1 root root   1, 3 Dec 10 22:35 /dev/null
+crw-rw-rw- 1 root tty    5, 0 Dec 10 22:35 /dev/tty
+brw-rw---- 1 root disk 259, 0 Dec 10 22:35 /dev/nvme0n1
+$ stat -c &#x27;%F: %n&#x27; /bin/ls /home /dev/null /dev/log /proc/loadavg /dev/nvme0n1
+symbolic link: /bin/ls
+directory: /home
+character special file: /dev/null
+symbolic link: /dev/log
+regular empty file: /proc/loadavg
+block special file: /dev/nvme0n1</code></pre>
+<p><code>c</code> is a character device, <code>b</code> a block device, <code>d</code> a directory, <code>l</code> a symbolic link. The two numbers on a device (<code>1, 3</code>) are the <strong>major and minor number</strong>: the major picks the driver in the kernel, the minor a unit of it. A device file is not storage; it is a handle to a driver.</p>
+<p>The most surprising line is the file that is &quot;empty&quot;:</p>
+<pre><code class="language-text">$ stat -c &#x27;%s bytes&#x27; /proc/loadavg
+0 bytes
+$ cat /proc/loadavg
+0.15 0.11 0.18 4/1574 100193
+$ strace -e trace=openat,read cat /proc/loadavg
+openat(AT_FDCWD, &quot;/proc/loadavg&quot;, O_RDONLY|O_CLOEXEC) = 3
+0.15 0.11 0.18 1/1577 100198</code></pre>
+<p><code>stat</code> says size 0, <code>cat</code> prints a line, and running it again gives different numbers. The kernel writes the answer <em>at the moment you read</em>; nothing is stored. <code>cat</code> does not know the difference: <code>openat</code>, <code>read</code>, the same two calls as for a text file. That is the real content of &quot;everything is a file&quot;: one small set of calls (<code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>) works on disk files, devices and kernel state alike.</p>
+<blockquote><p>[!NOTE] &quot;Stored as a file&quot; is the quiz&#x27;s phrase; more exactly, much of what you reach by a path name is not stored at all (<code>/proc</code>, <code>/dev</code>, <code>/sys</code>). And not everything has a path: an unnamed pipe or a socket is reached by a <em>file descriptor</em> without any name in a directory. On this system <code>/bin/ls</code> is itself a symbolic link, to <code>/usr/bin/ls</code>, and that <code>ls</code> is a Rust reimplementation (<code>ls --version</code> prints <code>ls (uutils coreutils) 0.10.0</code>), not the GNU one.</p></blockquote>
+<h2>Which file contains the configuration for the rsyslogd daemon?</h2>
+<p>The configuration file for the rsyslogd daemon is <strong>/etc/rsyslog.conf</strong>. This file contains the rules that rsyslogd uses to filter and log messages.</p>
+<h3>What is rsyslogd?</h3>
+<p><strong>Rsyslogd</strong> is a powerful logging tool that can be used to collect and log messages from a variety of sources, including system logs, application logs, and custom logs. Rsyslogd can also be used to forward logs to remote servers, such as a central log server.</p>
+<p>The rsyslog.conf file is a text file that is divided into sections. Each section contains a set of rules for filtering and logging messages. The most important section is the global section, which contains global settings for rsyslogd.</p>
+<p>Here is an example of a simple rsyslog.conf file:</p>
+<pre><code class="language-text">global {
+  defaultModuleOutputRate = 100
+}
+
+*.*                  -/var/log/syslog</code></pre>
+<p>This file tells rsyslogd to log all messages to the /var/log/syslog file. The <em>.</em> rule matches all messages, and the -/var/log/syslog action tells rsyslogd to write the messages to the /var/log/syslog file.</p>
+<p>You can customize the rsyslog.conf file to meet your specific needs. For example, you can create different rules to filter and log messages from different sources, or you can configure rsyslogd to forward logs to remote servers.</p>
+<p>For more information on the rsyslog.conf file, please see the rsyslog documentation: https://www.rsyslog.com/doc/v8-stable/configuration/index.html</p>
+<h3>Under the hood: test the example, then follow a message</h3>
+<p><code>rsyslogd -N1</code> checks a configuration without starting the daemon. The example above, dropped into <code>/etc/rsyslog.d/</code> on the VM (rsyslog 8.2512):</p>
+<pre><code class="language-text">$ rsyslogd -N1
+rsyslogd: error during parsing file /etc/rsyslog.d/90-page.conf, on or before line 1: syntax error on token &#x27;{&#x27;
+rsyslogd: could not interpret master config file &#x27;/etc/rsyslog.conf&#x27;.</code></pre>
+<p>The <code>global { ... }</code> block is not valid rsyslog syntax, so rsyslog refuses to start with it. A single rule, the part that matters, is valid:</p>
+<pre><code class="language-text">$ cat /etc/rsyslog.d/90-page.conf
+*.*  -/var/log/qa-demo.log
+$ rsyslogd -N1
+rsyslogd: End of config validation run. Bye.
+$ systemctl restart rsyslog; logger -t qa &quot;to the rule&quot;
+$ cat /var/log/qa-demo.log
+2026-12-11T07:30:34.246408+00:00 qa-lab qa: to the rule</code></pre>
+<p>(The file also holds the daemon&#x27;s own start-up messages, which <code>*.*</code> catches too; only the last line is ours.) In a rule, <code>*.*</code> is <code>facility.priority</code>: all facilities, all priorities. The leading <code>-</code> on the file name tells rsyslog not to flush to disk after every line, which is faster and risks the last few lines in a crash.</p>
+<p>How does the message get from <code>logger</code> to the file? Not through a file:</p>
+<pre><code class="language-text">$ ls -l /dev/log
+lrwxrwxrwx 1 root root 28 Dec 11 07:27 /dev/log -&gt; /run/systemd/journal/dev-log</code></pre>
+<p><code>/dev/log</code> is a Unix socket owned by <strong>systemd-journald</strong>. Programs write to it, journald stores the message, and passes a copy to rsyslog; at start-up rsyslog reports <code>imuxsock: Acquired UNIX socket &#x27;/run/systemd/journal/syslog&#x27; (fd 3) from systemd</code>. The real work on Ubuntu is in the rules that ship in <code>/etc/rsyslog.d/50-default.conf</code>:</p>
+<pre><code class="language-text">auth,authpriv.*			/var/log/auth.log
+*.*;auth,authpriv.none		-/var/log/syslog
+kern.*				-/var/log/kern.log
+mail.*				-/var/log/mail.log</code></pre>
+<blockquote><p>[!NOTE] <code>/etc/rsyslog.conf</code> is the <em>main</em> file, but on Ubuntu it mostly loads modules and includes <code>/etc/rsyslog.d/*.conf</code>, where the rules are. The example&#x27;s <code>global { }</code> block is not current rsyslog syntax (the modern form is <code>global(...)</code>), and the example&#x27;s behaviour of logging everything to <code>/var/log/syslog</code> is already what the default rules do, with the <code>auth</code> messages sent to <code>auth.log</code> instead.</p></blockquote>
+<h2>What is the role of the Free Software Foundation?</h2>
+<p>Choose from:</p>
+<ol><li>to promote the use of free software.</li><li>to provide legal protection for Linux developers.</li><li>to develop the Linux kernel.</li><li>to promote the use of proprietary software.</li></ol>
+<p>The correct answer is <strong>1- to promote the use of free software</strong>.</p>
+<h3>Free Software Foundation (FSF)</h3>
+<p>The Free Software Foundation (FSF) is a non-profit organization that promotes the use of free software and defends the rights of software users. The FSF&#x27;s mission is to &quot;preserve, protect, and promote the freedom to use, study, distribute, and modify computer software.&quot;</p>
+<p>The other options are not correct:</p>
+<ul><li>2- to provide legal protection for Linux developers - The FSF does provide legal support to free software developers, but this is not its primary role.</li><li>3- to develop the Linux kernel - The Linux kernel is developed by a community of volunteers, and the FSF is not directly involved in its development.</li><li>4- to promote the use of proprietary software - The FSF is opposed to the use of proprietary software, which it believes restricts the freedom of software users.</li></ul>
+<p>The FSF plays an important role in the free software community by advocating for the use of free software, developing and distributing free software, and providing educational resources about free software. The FSF also works to protect the rights of software users by defending against software patents and digital restrictions management (DRM).</p>
+<p>The FSF works to promote free software through a variety of initiatives, including:</p>
+<ul><li>Developing and distributing free software, such as the GNU operating system.</li><li>Providing educational resources about free software.</li><li>Advocating for policies that support free software.</li><li>Defending the rights of software users.</li></ul>
+<p>The FSF is a leading voice in the fight against software patents and digital restrictions management (DRM). The FSF also works to promote the use of free software in government and education.</p>
+<p>Here are some of the FSF&#x27;s most notable contributions to the free software movement:</p>
+<ul><li>The GNU General Public License (GPL), which is the most widely used free software license.</li><li>The GNU Compiler Collection (GCC), which is the most widely used compiler suite in the world.</li><li>The GNU Emacs text editor.</li><li>The GNU Debugger (GDB).</li><li>The GNU Bash shell.</li></ul>
+<h3>Under the hood: the FSF&#x27;s name is in the tools you run</h3>
+<p>This one is about people and licences, not commands, but the work shows up on your own machine. Two tools from the list above, on Ubuntu 26.04:</p>
+<pre><code class="language-text">$ gcc --version | head -2
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+$ bash --version | sed -n &#x27;1p;3p&#x27;
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+License GPLv3+: GNU GPL version 3 or later &lt;http://gnu.org/licenses/gpl.html&gt;</code></pre>
+<p>The copyright line names the FSF, and the licence line is the GPL: the licence is what lets anyone study, change and share the program. The kernel is a separate project (also under the GPL, version 2), which is why the FSF is &quot;not directly involved&quot; in it. Not everything on the system is GNU any more: the <code>ls</code> and <code>env</code> here report <code>uutils coreutils 0.10.0</code>, a Rust rewrite under a different licence.</p>
+<h2>To create a user account ram, the mailbox of ram should lie in the directory /var/temp. What line will you add in the file /etc/login.defs?</h2>
+<p>To create a user account ram with a mailbox in the directory /var/temp, you would add the following line to the /etc/login.defs file:</p>
+<pre><code class="language-text">MAIL_DIR /var/temp</code></pre>
+<p>This will tell the user creation utilities to create the mailbox for the user ram in the directory /var/temp.</p>
+<p>Here is an example of the /etc/login.defs file with the line added:</p>
+<pre><code class="language-text">MAIL_DIR /var/temp
+
+# ... other configuration options ...</code></pre>
+<p>Once you have made this change, you can create the user account ram using the following command:</p>
+<pre><code class="language-bash">sudo useradd ram</code></pre>
+<p>This will create the user account ram with a mailbox in the directory /var/temp.</p>
+<p>Note: Be careful when changing the /etc/login.defs file, as it contains important configuration options for the user creation utilities. If you are not sure what you are doing, it is best to consult with a Linux system administrator.</p>
+<h3>Under the hood: the line is right, but it creates nothing by itself</h3>
+<p>On the VM, with <code>/var/temp</code> created and the line set (the stock value is <code>MAIL_DIR /var/mail</code>):</p>
+<pre><code class="language-text"># grep -n &#x27;^MAIL_DIR&#x27; /etc/login.defs
+27:MAIL_DIR /var/temp
+# useradd ram
+# ls -l /var/temp /var/mail
+/var/mail:
+total 0
+
+/var/temp:
+total 0</code></pre>
+<p>Both directories are empty: the account was created, and no mailbox appeared anywhere. <code>man login.defs</code> explains why. <code>MAIL_DIR</code> says <em>where</em> a mailbox lives, and the parameter that says <em>whether</em> to create one lives in a different file: <code>CREATE_MAIL_SPOOL</code> in <code>/etc/default/useradd</code>, where Ubuntu ships it commented out (<code># CREATE_MAIL_SPOOL=no</code>). Put it in <code>login.defs</code> and <code>useradd</code> refuses it: <code>configuration error - unknown item &#x27;CREATE_MAIL_SPOOL&#x27;</code>. Set it in the right file and try again:</p>
+<pre><code class="language-text"># echo &#x27;CREATE_MAIL_SPOOL=yes&#x27; &gt;&gt; /etc/default/useradd
+# useradd ram
+# ls -l /var/temp
+-rw-rw---- 1 ram mail 0 Dec 11 07:29 ram</code></pre>
+<p>The mailbox is a file owned by <code>ram</code>, group <code>mail</code>, in the directory the line named.</p>
+<p>That also answers who reads <code>login.defs</code>. It is not only the <code>login</code> program: <code>useradd</code>, <code>passwd</code> and the other shadow-utils tools read it when they run, which is why a bad item makes <code>useradd</code> complain immediately. The file is read at the moment of the action, so the change applies to accounts created after it, not to existing ones.</p>
+<blockquote><p>[!NOTE] <code>/var/temp</code> is not a standard directory: the real one is <code>/var/tmp</code>. I created <code>/var/temp</code> for the test because the question names it. A mailbox placed in a temporary directory is also a poor idea for real mail.</p></blockquote>
+<h3>What is /etc/login.defs?</h3>
+<p>The /etc/login.defs file is a configuration file that defines the default settings for the login process on Linux systems. It contains a number of settings, such as the maximum number of failed login attempts, the minimum password length, and the password expiration policy.</p>
+<p>The /etc/login.defs file is used by the login program, which is the program that is responsible for authenticating users and logging them into the system. When a user attempts to log in, the login program reads the /etc/login.defs file to determine the login settings.</p>
+<p>Here is a list of some of the important settings in the /etc/login.defs file:</p>
+<table><thead><tr><th>Setting</th><th>Description</th></tr></thead><tbody><tr><td>PASS_MAX_DAYS</td><td>This setting specifies the maximum number of days that a password can be used before it expires.</td></tr><tr><td>PASS_MIN_DAYS</td><td>This setting specifies the minimum number of days that a user must wait before changing their password.</td></tr><tr><td>PASS_MIN_LEN</td><td>This setting specifies the minimum password length.</td></tr><tr><td>PASS_WARN_AGE</td><td>This setting specifies the number of days before a password expires that the user will be warned.</td></tr><tr><td>FAILLOG_ENAB</td><td>This setting specifies whether or not to enable login failure logging.</td></tr><tr><td>CREATE_HOME</td><td>This setting specifies whether or not to create a home directory for a new user.</td></tr><tr><td>MAIL_DIR</td><td>This setting specifies the directory where user mailboxes are stored.</td></tr><tr><td>TMOUT</td><td>This setting specifies the maximum amount of time that a user is allowed to be inactive before they are automatically logged out.</td></tr></tbody></table>
+<p>The /etc/login.defs file is a very important file for controlling the login process on Linux systems. By editing the /etc/login.defs file, you can customize the login settings to meet your specific needs.</p>
+<p>For example, if you want to make the system more secure, you can increase the minimum password length and reduce the maximum number of failed login attempts. Conversely, if you want to make the system more convenient for users, you can increase the number of days that a password can be used before it expires and reduce the number of days before a user is warned about an expiring password.</p>
+<p>What the file really says on Ubuntu 26.04:</p>
+<pre><code class="language-text">$ grep -nE &#x27;^\s*(MAIL_DIR|PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE|LOGIN_RETRIES)&#x27; /etc/login.defs
+27:MAIL_DIR        /var/mail
+97:PASS_MAX_DAYS	99999
+98:PASS_MIN_DAYS	0
+99:PASS_WARN_AGE	7
+133:LOGIN_RETRIES		5</code></pre>
+<p><code>PASS_MAX_DAYS 99999</code> is &quot;never expires&quot; in practice (about 273 years). <code>LOGIN_RETRIES 5</code> is the number of password attempts per login.</p>
+<blockquote><p>[!NOTE] Of the eight settings in the table, <code>man login.defs</code> on 26.04 documents <code>MAIL_DIR</code> and <code>CREATE_HOME</code> (I did not check the others) and has <strong>no entry</strong> for <code>PASS_MIN_LEN</code>, <code>FAILLOG_ENAB</code> or <code>TMOUT</code> (the manual page has no match for any of the three). From general knowledge, not tested here: minimum password length and failed-login lockout are handled today by PAM modules (<code>pam_pwquality</code>, <code>pam_faillock</code>), and <code>TMOUT</code> is a shell variable, set in a profile script. The line &quot;the number of failed login attempts&quot; the explanation mentions is <code>LOGIN_RETRIES</code>, which is not in the table.</p></blockquote>
+<h2>The switch for displaying hashes during rpm installation is? [-i, -h, -x, -v]</h2>
+<p>The switch for displaying hashes during RPM installation is <strong>-h</strong>.</p>
+<p>The -h switch tells RPM to display a hash mark (#) for each file that is unpacked during the installation process. This can be useful for verifying that the files are being installed correctly and that they are not corrupted.</p>
+<p>To use the -h switch, simply run the following command:</p>
+<pre><code class="language-bash">rpm -ihv &lt;package_name&gt;</code></pre>
+<p>This will install the specified package (&lt;package_name&gt;) and display a hash mark for each file that is unpacked.</p>
+<p>Here is an example of the output of the rpm -ihv command with the -h switch:</p>
+<pre><code class="language-text"># Installing package vim-8.2.4027-1.el9.x86_64
+####################################</code></pre>
+<p>This output shows that the vim package is being installed and that all of the files have been successfully unpacked.</p>
+<h3>Under the hood: the real output</h3>
+<p>A small RPM was built on the VM (RPM 6.0.1, 20 files in <code>/opt/hello-qa</code>) and installed three ways:</p>
+<pre><code class="language-text">$ rpm --help | grep -E &#x27;^ +-(i|h|v)\b&#x27;
+  -h, --hash                         print hash marks as package installs
+  -i, --install                      install package(s)
+  -v, --verbose                      provide more detailed output
+$ rpm -x
+rpm: -x: unknown option
+$ rpm -i --nodeps hello-qa-1.0-1.noarch.rpm      # silent: no output, exit 0
+$ rpm -ihv --nodeps hello-qa-1.0-1.noarch.rpm
+Updating / installing...
+   1:hello-qa-1.0-1       ( 16%)#     ...        ( 39%)########     ...        ( 100%)######## [100%]</code></pre>
+<p>(The line is a progress bar redrawn in place; the final state is the full row of <code>#</code> ending in <code>[100%]</code>.) So <code>-i</code> installs and prints nothing, <code>-v</code> adds the package name, <code>-h</code> adds the progress bar. The original grew <code>-h</code> from &quot;a hash per file&quot;, but the bar is <strong>proportional to the bytes unpacked</strong>, not one mark per file.</p>
+<blockquote><p>[!NOTE] The example output in the original (<code># Installing package vim-...</code>) is not what rpm prints; the real output is the one above. <code>-x</code> is not an <code>rpm</code> option at all (<code>unknown option</code>). Also, <code>rpm -i</code> takes a package <strong>file</strong> (<code>hello-qa-1.0-1.noarch.rpm</code>), not just a name; <code>&lt;package_name&gt;</code> works only if the file is in the current directory under that name.</p></blockquote>
+<h3>Explaining the usage of switches [-i, -h, -x, -v]</h3>
+<p>The following are the usages of the switches -i, -h, -x, and -v:</p>
+<p>| Switch | Usage | |-|-| | <strong>-i</strong> | The -i switch is used to enable interactive mode. When interactive mode is enabled, the program will prompt the user for input before continuing. This is useful for programs that require the user to make decisions during execution. | | -h | The -h switch is used to display help for the program. This is useful for learning more about the program and its options. | | -x | The -x switch is used to enable debug mode. When debug mode is enabled, the program will print additional information about its execution. This can be useful for troubleshooting problems with the program. | | -v | The -v switch is used to enable verbose mode. When verbose mode is enabled, the program will print additional information about its execution. This can be useful for learning more about what the program is doing. |</p>
+<p>For example, the following command will start the nano text editor in interactive mode:</p>
+<pre><code class="language-bash">nano -i my_file.txt
+# This will allow the user to edit the file my_file.txt and then save it when they are finished.
+
+nano -h
+#This will display a list of all of the options that are available for the nano text editor.
+
+nano -x my_file.txt
+# This will print additional information to the console about the program&#x27;s execution, such as the functions that are being called and the variables that are being used.
+
+nano -v my_file.txt
+# This will print additional information to the console about the program&#x27;s execution, such as the key presses that are being detected and the files that are being read and written.</code></pre>
+<p>Ask the program itself. <code>nano 8.7.1</code> says:</p>
+<pre><code class="language-text">$ nano --help | grep -E &#x27;^ *-(i|h|v|x)[ ,]&#x27;
+ -h             --help                  Show this help text and exit
+ -i             --autoindent            Automatically indent new lines
+ -v             --view                  View mode (read-only)
+ -x             --nohelp                Don&#x27;t show the two help lines</code></pre>
+<blockquote><p>[!NOTE] The table describes what the letters <em>tend</em> to mean across tools, but there is no rule: each program defines its own. For <code>nano</code>, <code>-i</code> is <strong>auto-indent</strong> (not interactive mode), <code>-v</code> is <strong>view mode</strong> (read-only, not verbose), <code>-x</code> hides the help lines (not debug), and only <code>-h</code> is &quot;help&quot;. For <code>rpm</code>, <code>-i</code> is install, <code>-h</code> hash marks, <code>-v</code> verbose, and <code>-x</code> does not exist. Never guess a switch: <code>--help</code> or <code>man</code> first. (<code>bash -x script.sh</code> does print each command as it runs, which is perhaps where the &quot;debug&quot; reading comes from.)</p></blockquote>
+<h2>Single Unix Specification (SUS) version 2 provides enhanced support for?</h2>
+<p>Choose from:</p>
+<ol><li>8 bit unix</li><li>16 bit unix</li><li>32 bit unix</li><li>64 bit unix</li></ol>
+<p>The Single UNIX Specification (SUS) Version 2 provides enhanced support for 64-bit UNIX. This means that SUSv2-compliant operating systems must support 64-bit data types and addresses. This is in contrast to SUSv1, which only required support for 32-bit data types and addresses.</p>
+<h3>Importance of enhanced support</h3>
+<p>The enhanced support for 64-bit UNIX in SUSv2 is important because it allows applications to take advantage of the larger address space and processing power of modern 64-bit processors. This can lead to significant performance improvements for certain applications, such as scientific computing applications and large database applications.</p>
+<p>In addition to enhanced support for 64-bit UNIX, SUSv2 also includes a number of other improvements, such as:</p>
+<ul><li>Support for new programming languages, such as C++ and Python</li><li>Support for new system calls and libraries</li><li>Improved support for internationalization and localization</li><li>Enhanced security features</li></ul>
+<p>SUSv2 is the standard for UNIX operating systems, and it is used by a wide variety of vendors, including IBM, Oracle, and Red Hat. This means that SUSv2-compliant operating systems are compatible with a wide range of applications and hardware devices.</p>
+<blockquote><p>[!NOTE] Per the Open Group&#x27;s own material on the specification (<a href="https://unix.net/version2/whatsnew">What&#x27;s new in Version 2</a>, <a href="https://unix.net/version2/unix98.html">UNIX 98 overview</a>): SUSv2 was published in <strong>February 1997</strong> and is the basis of the <strong>UNIX 98</strong> brand. Its 64-bit content is <strong>large file support</strong> (file offsets that are not limited to 32 bits, new <code>fseeko()</code>/<code>ftello()</code> functions, requirements on 27 commands) and the <strong>LP64</strong> C data model. It also added POSIX threads and optional realtime extensions. I found no support in those sources for the claims about C++ and Python, which are not UNIX interfaces, nor for the list of vendors; treat those lines as unverified.</p></blockquote>
+<h3>Under the hood: what &quot;64-bit&quot; means to a program</h3>
+<p>Two numbers are involved, and they are different things: how big a <em>pointer</em> is (the address space) and how big a <em>file offset</em> is (<code>off_t</code>). On this x86-64 machine:</p>
+<pre><code class="language-text">$ getconf LONG_BIT
+64
+$ ./sz            # prints sizeof() for long, a pointer and off_t
+sizeof(long)=8 sizeof(void*)=8 sizeof(off_t)=8</code></pre>
+<p>LP64 is the model where <code>long</code> and pointers are 64 bits (and <code>int</code> stays 32). <code>off_t</code> is 8 bytes, so a file position is a 64-bit number and a file can be larger than 2 GiB. On a 32-bit system, the <em>large file support</em> of SUSv2 is what made the same 64-bit <code>off_t</code> available to programs. The 32-bit side was <strong>not run</strong>: the machine has no 32-bit C library installed.</p>
+<h2>Which command is used to create a new partition on a Linux system?</h2>
+<p>The command used to create a new partition on a Linux system is fdisk.</p>
+<p>Fdisk is a text-based program that allows you to manage disk partitions. It can be used to create, delete, and modify partitions.</p>
+<h3>How to create a new partition using fdisk</h3>
+<p>To create a new partition using fdisk, follow these steps:</p>
+<p>1- Open fdisk by typing the following command:</p>
+<pre><code class="language-bash">fdisk /dev/sda</code></pre>
+<p>Replace /dev/sda with the device name of the disk that you want to partition.</p>
+<p>2- Once fdisk is open, type the following command to create a new partition:</p>
+<pre><code class="language-text">n</code></pre>
+<p>3- Fdisk will prompt you to select the type of partition that you want to create. There are two main types of partitions: primary partitions and logical partitions. Primary partitions are directly accessible to the operating system. Logical partitions are created within extended partitions and are not directly accessible to the operating system.</p>
+<p>For most cases, you will want to create a primary partition. To create a primary partition, type the following command:</p>
+<pre><code class="language-text">p</code></pre>
+<p>4- Fdisk will prompt you to enter the partition number. Primary partitions can be numbered 1 to 4. Logical partitions can be numbered 5 and up.</p>
+<p>Enter the partition number that you want to use and press Enter.</p>
+<p>5- Fdisk will prompt you to enter the starting sector for the partition. Press Enter to use the default value.</p>
+<p>6- Fdisk will prompt you to enter the ending sector for the partition. Enter the last sector of the partition and press Enter.</p>
+<p>7- Fdisk will create the new partition.</p>
+<p>8- To write the changes to the disk, type the following command:</p>
+<pre><code class="language-text">w</code></pre>
+<p>9- Fdisk will quit.</p>
+<p>Once you have created the new partition, you can format it with a filesystem and mount it.</p>
+<h3>fdisk code example</h3>
+<p>Here is an example of how to use fdisk to create a new partition:</p>
+<pre><code class="language-text">fdisk /dev/sda
+
+n
+p
+1
+Enter partition size + cylinders or sectors (M or cyl): 1024M
+First sector (2048-20638884): 2048
+Last sector, + sectors or +size{K,M,G,T,P} (2048-20638884): 20638884
+
+w</code></pre>
+<p>This will create a new primary partition on the disk /dev/sda that is 1024MB in size.</p>
+<h3>Under the hood: do it on a file, read the bytes</h3>
+<p>You do not need a spare disk, or root, to try this: <code>fdisk</code> works on any file. A 64 MiB file stands in for a disk:</p>
+<pre><code class="language-bash">truncate -s 64M disk.img
+printf &#x27;o\nn\np\n1\n\n+16M\nw\n&#x27; | fdisk disk.img</code></pre>
+<p>The input is the keystrokes of the steps above: <code>o</code> new empty DOS table, <code>n</code> new, <code>p</code> primary, <code>1</code> number, empty line = default first sector, <code>+16M</code> size, <code>w</code> write. The prompts as fdisk printed them:</p>
+<pre><code class="language-text">Command (m for help): Created a new DOS (MBR) disklabel with disk identifier 0x...
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p): Partition number (1-4, default 1): First sector (2048-131071, default 2048): Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-131071, default 131071):
+Created a new partition 1 of type &#x27;Linux&#x27; and of size 16 MiB.</code></pre>
+<p>Note <code>First sector (2048-131071)</code>: the first free sector is 2048, not 0, so the first 1 MiB is kept free for the table and boot code. A partition is &quot;just&quot; a start sector and a length. Where are they stored? In the first 512 bytes of the disk, the <strong>MBR</strong>. After the write, look at those bytes (the partition table starts at byte 446):</p>
+<pre><code class="language-text">$ xxd -s 446 -l 66 disk.img
+000001be: 0020 2100 832a 2802 0008 0000 0080 0000  . !..*(.........
+000001ce: 002a 2902 8328 2008 0088 0000 0078 0100  .*)..( ......x..
+...
+000001fe: 55aa                                     U.</code></pre>
+<p>The first row is partition entry 1, 16 bytes (here from a run with two partitions; the second row is entry 2). Decoded by a short Python script:</p>
+<pre><code class="language-text">signature bytes 510-511: 55aa
+entry 1: boot=0x00 type=0x83 first_lba=2048 sectors=32768  -&gt; 16 MiB at byte 1048576</code></pre>
+<p><code>83</code> at byte 4 of the entry is the type &quot;Linux&quot;; <code>0008 0000</code> is <code>0x00000800</code> = 2048 in little-endian (the first sector); <code>0080 0000</code> is <code>0x8000</code> = 32768 sectors, 32768 × 512 bytes = 16 MiB. The last two bytes, <code>55 aa</code>, mark the sector as a valid MBR. The table has room for four entries of 16 bytes, which is why the original says primary partitions are numbered 1 to 4: it is the size of the space.</p>
+<blockquote><p>[!NOTE] The prompts in the original example (<code>Enter partition size + cylinders or sectors</code>) and the sector range (<code>2048-20638884</code>) are from an older fdisk and do not match each other (a 20638884-sector disk is about 9.8 GiB, not 1024 MB). The current prompt asks for <code>Last sector, +/-sectors or +/-size{K,M,G,T,P}</code>, so <code>+1024M</code> is the size form. Also, a logical partition lives inside an <em>extended</em> partition, which itself is a primary entry: that is how more than four fit. Logical partitions are &quot;not directly accessible&quot; only in the sense that they are reached through the extended partition&#x27;s table. And a modern disk (for example the VM&#x27;s, below) uses <strong>GPT</strong> instead of the MBR layout shown here; <code>fdisk</code> handles both.</p></blockquote>
+<h2>Which command is used to print a file?</h2>
+<p>The command to print a file in Linux is <strong>lp</strong>.</p>
+<p>The lp command sends a file to the print queue. The print queue is a list of files that are waiting to be printed. Once a file is in the print queue, it will be printed when it reaches the front of the queue.</p>
+<p>To use the lp command, simply type lp followed by the path to the file that you want to print. For example, to print the file myfile.txt, you would type the following command:</p>
+<pre><code class="language-bash">lp myfile.txt</code></pre>
+<p>You can also use the lp command to print multiple files at once. For example, to print the files myfile1.txt and myfile2.txt, you would type the following command:</p>
+<pre><code class="language-bash">lp myfile1.txt myfile2.txt</code></pre>
+<p>The lp command has a number of options that can be used to control how the file is printed. For example, you can use the -n option to specify the number of copies to print, and the -d option to specify the printer to print the file on.</p>
+<p>For more information on the lp command, please see the man page:</p>
+<pre><code class="language-bash">man lp</code></pre>
+<h3>Under the hood: lp does not print anything</h3>
+<p><code>lp</code> is a client. It hands the file to the CUPS scheduler, a daemon, and the daemon owns the queue. On a machine with the CUPS scheduler running but no printer set up:</p>
+<pre><code class="language-text">$ lpstat -r
+scheduler is running
+$ lp myfile.txt
+lp: Error - No default destination.
+$ lp -n 2 -d nosuch myfile.txt
+lp: Error - The printer or class does not exist.</code></pre>
+<p>Both options from the explanation work as written (<code>-n</code> copies, <code>-d</code> destination); the second error comes from the daemon, not from <code>lp</code>. Here is the conversation, as <code>strace</code> shows it:</p>
+<pre><code class="language-text">connect(3, {sa_family=AF_UNIX, sun_path=&quot;/run/cups/cups.sock&quot;}, 22) = 0</code></pre>
+<p><code>/run/cups/cups.sock</code> is a local Unix socket, and the protocol over it is IPP (the Internet Printing Protocol, the same as for a network printer). So &quot;the print queue&quot; is a data structure inside <code>cupsd</code>, not a directory you list.</p>
+<h2>Which of the following commands is used to change the working directory? [cd, chdir, cdir, changedir]</h2>
+<p>The correct answer is <strong>cd</strong>.</p>
+<p>The cd command is used to change the current working directory. The current working directory is the directory that the shell is currently in. When you run a command, the shell will execute it in the current working directory.</p>
+<p>To use the cd command, simply type cd followed by the path to the new working directory. For example, to change the current working directory to the /home directory, you would type the following command:</p>
+<pre><code class="language-bash">cd /home</code></pre>
+<p>You can also use the cd command to change the current working directory to a subdirectory. For example, to change the current working directory to the Documents subdirectory of the /home directory, you would type the following command:</p>
+<pre><code class="language-bash">cd /home/Documents</code></pre>
+<h3>Under the hood: why cd cannot be a separate program</h3>
+<p>The working directory belongs to the <strong>process</strong>, and a child process cannot change its parent&#x27;s. So <code>cd</code> has to run inside the shell itself. <code>strace</code> on a shell running <code>cd</code>:</p>
+<pre><code class="language-text">$ strace -f -e trace=chdir,getcwd bash -c &#x27;cd /tmp &amp;&amp; pwd&#x27;
+chdir(&quot;/tmp&quot;)                           = 0
+/tmp
++++ exited with 0 +++</code></pre>
+<p>The <code>chdir</code> system call is made by the <code>bash</code> process, with no child involved. (<code>chdir</code> is the name of the <em>system call</em>, and not a shell command, which is why it is not the right answer.) And <code>type</code> shows what the shell knows <code>cd</code> to be:</p>
+<pre><code class="language-text">$ type cd
+cd is a shell builtin</code></pre>
+<h2>Which of the following is not a BASH shell built-in command? [echo, rm, ls, cd]</h2>
+<p>The correct answer is <strong>rm</strong>.</p>
+<p>rm is a utility command, not a Bash shell built-in command. Utility commands are external programs that are separate from the Bash shell. Built-in commands, on the other hand, are implemented within the Bash shell itself.</p>
+<p>The other options are all Bash shell built-in commands:</p>
+<ul><li>echo - Prints the specified arguments to standard output.</li><li>ls - Lists the contents of the current directory or the specified directory.</li><li>cd - Changes the current working directory.</li></ul>
+<p>Here is an example of how to use each of these commands:</p>
+<pre><code class="language-bash"># Echo the message &quot;Hello, world!&quot; to standard output.
+echo &quot;Hello, world!&quot;
+
+# List the contents of the current directory.
+ls
+
+# Change the current working directory to the `/home` directory.
+cd /home</code></pre>
+<h3>Under the hood: ask the shell, not the quiz</h3>
+<pre><code class="language-text">$ type cd echo rm ls pwd
+cd is a shell builtin
+echo is a shell builtin
+rm is /usr/bin/rm
+ls is /usr/bin/ls
+pwd is a shell builtin
+$ type -a echo
+echo is a shell builtin
+echo is /usr/bin/echo
+echo is /bin/echo
+$ compgen -b | wc -l
+61</code></pre>
+<p><code>type</code> reports how bash would run the word: a builtin, or a file on <code>$PATH</code>. Bash 5.3.9 has 61 builtins.</p>
+<blockquote><p>[!NOTE] <code>ls</code> is <strong>not</strong> a builtin: bash finds it as <code>/usr/bin/ls</code>, exactly as it finds <code>rm</code>. So two of the four options are not builtins, and <code>rm</code> is the answer the quiz wanted; the original claim that &quot;ls ... [is] a Bash shell built-in command&quot; is wrong. <code>echo</code> is the interesting one: it is a builtin <em>and</em> a separate program (<code>/usr/bin/echo</code>), and the builtin is used first. On Ubuntu 26.04 that program is the Rust <code>uutils</code> one, not GNU&#x27;s.</p></blockquote>
+<h2>What is the maximum length of a Linux filename?</h2>
+<p>The maximum length of a Linux filename is 255 bytes. This limit is imposed by the <strong>VFS (Virtual File System)</strong> layer of the Linux kernel.</p>
+<p>However, it is important to note that some applications and file systems may have their own limits on filename length. For example, the NTFS file system used in Windows has a maximum filename length of 255 characters.</p>
+<p>It is therefore generally best to avoid using filenames that are longer than 255 characters, even if the Linux kernel supports them. This will help to ensure that your files are compatible with all applications and file systems.</p>
+<h3>Under the hood: bytes, not characters</h3>
+<pre><code class="language-text">$ getconf NAME_MAX /; getconf PATH_MAX /
+255
+4096
+$ touch &lt;255 letters a&gt;          # works
+$ touch &lt;256 letters a&gt;
+touch: setting times of &#x27;aaa…&#x27;: File name too long
+$ touch &lt;127 x é&gt;                # é is 2 bytes in UTF-8: 254 bytes, works
+$ touch &lt;128 x é&gt;                # 256 bytes
+touch: setting times of &#x27;é…&#x27;: File name too long</code></pre>
+<p>The limit is <strong>255 bytes</strong>, and in UTF-8 a character can take several. <code>strace</code> shows the kernel&#x27;s error code is <code>ENAMETOOLONG</code>. <code>PATH_MAX</code> (4096) is the limit for a whole path, a separate limit from the 255 for one name.</p>
+<h3>Tips for choosing filenames</h3>
+<p>Here are some tips for choosing filenames:</p>
+<ul><li>Use descriptive filenames that are easy to remember.</li><li>Avoid using spaces in filenames.</li><li>Use underscores and hyphens to separate words in filenames.</li><li>Avoid using special characters in filenames, such as !, @, and #.</li><li>Keep filenames short and to the point.</li></ul>
+<h3>What is the Virtual File System (VFS)?</h3>
+<p>A virtual file system (VFS) is an abstraction layer that sits on top of physical file systems and provides a uniform interface to user applications. This means that user applications do not need to know about the specific physical file system that is being used to store their data. Instead, they can simply interact with the VFS, which will take care of translating their requests into the appropriate calls to the physical file system.</p>
+<p>The VFS provides a number of advantages, including:</p>
+<ul><li>Transparency: User applications do not need to know about the specific physical file system that is being used to store their data. This makes it easier to port applications to different platforms.</li><li>Flexibility: The VFS can be used to support a variety of different physical file systems, including local file systems, network file systems, and remote file systems. This makes it easier to integrate different types of storage devices into a single system.</li><li>Performance: The VFS can improve the performance of file system operations by caching frequently accessed data and by optimizing file system operations.</li></ul>
+<p>The VFS is a critical component of modern operating systems. It provides a layer of abstraction that allows user applications to interact with the file system in a uniform way, regardless of the underlying physical file system.</p>
+<p>Here are some examples of VFS implementations:</p>
+<ul><li>Linux VFS</li><li>Unix System V File System (UFS)</li><li>NTFS</li><li>FAT</li><li>XFS</li><li>ZFS</li></ul>
+<p>VFS are used in a wide variety of applications, including operating systems, database management systems, and file sharing applications.</p>
+<h3>Under the hood: one interface, many file systems, each with its own limit</h3>
+<p>The kernel keeps a list of the file system types it can use. <code>nodev</code> marks the ones with no disk behind them:</p>
+<pre><code class="language-text">$ head -6 /proc/filesystems
+nodev	sysfs
+nodev	tmpfs
+nodev	proc
+nodev	cgroup
+nodev	cgroup2
+nodev	devtmpfs
+$ df -T / /proc /dev/shm
+Filesystem     Type    1K-blocks      Used Available Use% Mounted on
+/dev/nvme0n1p2 ext4    490617784 378519036  87103268  82% /
+proc           proc            0         0         0    - /proc
+tmpfs          tmpfs     7784748         8   7784740   1% /dev/shm</code></pre>
+<p>The root is ext4, <code>/proc</code> is <code>proc</code>, <code>/dev/shm</code> is memory (<code>tmpfs</code>): three different file systems, opened with the same <code>openat</code> (as in the <code>cat /proc/loadavg</code> trace earlier). That is the VFS at work. Each file system also reports its own name limit:</p>
+<pre><code class="language-text">$ stat -f -c &#x27;%T name_max=%l&#x27; /mnt/v /       # /mnt/v is a vfat image, / is ext4
+msdos name_max=1530
+ext2/ext3 name_max=255</code></pre>
+<p>(<code>stat -f</code> prints the file system&#x27;s magic number, not a clean name: ext4 shares one with ext2/ext3, and vfat shows as <code>msdos</code>.) The same test from the filename section, in a vfat image on the VM, shows the difference. 128 × <code>é</code> is 256 bytes, which ext4 refuses, and vfat accepts:</p>
+<pre><code class="language-text">vfat: 128 x é (=256 bytes) ok
+touch: setting times of &#x27;é…&#x27;: File name too long          # the same name on ext4</code></pre>
+<blockquote><p>[!NOTE] The 255 limit is not a property of the whole VFS: ext4 enforces 255 <em>bytes</em>, vfat keeps names as up to 255 <em>UTF-16 characters</em> (so the kernel reports a larger byte limit), and the Windows NTFS limit is also 255 UTF-16 characters, not bytes. The list of &quot;VFS implementations&quot; in the original mixes the layer with real file systems: UFS, NTFS, FAT, XFS and ZFS are <strong>file systems that plug into</strong> the VFS; the VFS itself is the one Linux layer.</p></blockquote>
+<h2>What is LLIO?</h2>
+<p>Choose from:</p>
+<ol><li>stands for linux loader.</li><li>all of these.</li><li>is the linux boot loader.</li><li>is a tool used to boot the kernel on x86 hardware.</li></ol>
+<p>Option 4 is the correct answer.</p>
+<p>LLIO stands for Linux Loader. It is a lightweight and efficient boot loader that is designed to be fast and reliable. LLIO is commonly used in embedded systems, such as routers and NAS devices, but it can also be used on personal computers.</p>
+<p>LLIO is a stage 1 boot loader, which means that it is responsible for loading the stage 2 boot loader, which is typically the Linux kernel. LLIO is able to load the Linux kernel from a variety of devices, including hard drives, solid state drives, and USB drives.</p>
+<p>LLIO is configured using the /etc/lilo.conf file. This file specifies the location of the Linux kernel and other boot loader options. LLIO is invoked by the BIOS or UEFI firmware when the system boots.</p>
+<p>LLIO is a tool used to boot the kernel on x86 hardware. It is a lightweight boot loader that is designed to be fast and efficient. LLIO is also very versatile and can be used to boot a variety of operating systems, including Linux, Windows, and FreeBSD.</p>
+<p>LLIO is a popular choice for use in embedded systems, such as routers and NAS devices. It is also used in some personal computers, such as the System76 Lemur Pro.</p>
+<p>Here are some of the advantages of using LLIO:</p>
+<ul><li>Fast and efficient boot times</li><li>Versatile and can boot a variety of operating systems</li><li>Lightweight and easy to use</li><li>Open source and freely distributable</li></ul>
+<blockquote><p>[!NOTE] There is no &quot;LLIO&quot;. The name in the question is a misspelling of <strong>LILO</strong>, the *Li*nux *Lo*ader, and everything the original says (<code>/etc/lilo.conf</code>, &quot;stage 1 boot loader&quot;, the x86 PC) describes LILO. Since the answers include &quot;all of these&quot;, the quiz&#x27;s choice of option 4 is the one this page keeps, but note that options 1, 3 and 4 are all true of LILO, so &quot;all of these&quot; would be the more exact answer. Also: <strong>UEFI is not supported</strong> by LILO (it boots from the BIOS and the MBR), so &quot;invoked by the BIOS or UEFI firmware&quot; is wrong; the stage-2 loader is not &quot;the Linux kernel&quot; (stage 1 loads a second stage, which loads the kernel); and LILO&#x27;s development ended in <strong>December 2015</strong> (<a href="https://en.wikipedia.org/wiki/LILO_(bootloader">Wikipedia: LILO</a>)), so the claims about embedded routers, NAS devices and the System76 Lemur Pro, and about it being used today on new systems, are unverified and likely out of date. Today&#x27;s default is GRUB.</p></blockquote>
+<h3>Under the hood: a boot loader is 446 bytes in sector 0</h3>
+<p>What does a boot loader look like physically? Read sector 0 of the VM&#x27;s disk (<code>/dev/vda</code>), the first 512 bytes the firmware loads:</p>
+<pre><code class="language-text">$ dd if=/dev/vda bs=512 count=1 | xxd | sed -n &#x27;1p;28,32p&#x27;
+00000000: eb63 9000 0000 0000 0000 0000 0000 0000  .c..............
+000001b0: cd10 ac3c 0075 f4c3 0000 0000 0000 0000  ...&lt;.u..........
+000001c0: 0200 eeff ffff 0100 0000 ffff 3f01 0000  ............?...
+000001d0: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+000001f0: 0000 0000 0000 0000 0000 0000 0000 55aa  ..............U.
+$ dd if=/dev/vda bs=446 count=1 | strings | tail -2
+GRUB
+Geom</code></pre>
+<p>The layout is the one from the fdisk section: bytes 0-445 are <strong>boot code</strong> (machine code; it starts with a jump, <code>eb 63</code>, and the loader&#x27;s own error messages are in there, hence the strings <code>GRUB</code> and <code>Geom</code>), bytes 446-509 are the partition table, and 510-511 are <code>55 aa</code>. Here the first table entry has type <code>ee</code>: the disk is <strong>GPT</strong>, and the MBR holds a &quot;protective&quot; entry that covers the disk so that old tools do not see free space. Whatever the loader is (LILO or GRUB), its first stage has to fit in 446 bytes, which is why it only finds and loads a bigger second stage.</p>
+<h2>Which is the earliest and most widely used shell that came with the Unix system? [C shell, Bourne shell, Korn shell, Smith shell]</h2>
+<p>The earliest and most widely used shell that came with the Unix system is the <strong>Bourne shell</strong>. It was developed by Stephen R. Bourne in the early 1970s and was the default shell on most Unix systems until the 1990s.</p>
+<p>The Bourne shell is a powerful and flexible shell that supports a wide range of features, including:</p>
+<ul><li>Variables</li><li>Functions</li><li>Control flow statements</li><li>I/O redirection</li><li>Job control</li><li>Shell scripts</li></ul>
+<p>The Bourne shell is still widely used today, and it is the basis for many other shells, such as the Korn shell and the Bash shell.</p>
+<p>The other options are incorrect:</p>
+<ul><li>C shell: The C shell was developed in the early 1980s and was inspired by the C programming language. It is a more powerful and flexible shell than the Bourne shell, but it is also more complex.</li><li>Korn shell: The Korn shell was developed in the mid-1980s and is based on the Bourne shell. It adds a number of features to the Bourne shell, such as support for job control and shell scripts.</li><li>Smith shell: The Smith shell is a relatively new shell that was developed in the early 2000s. It is a lightweight and efficient shell that is designed for use on embedded systems.</li></ul>
+<blockquote><p>[!NOTE] The history, from <a href="https://en.wikipedia.org/wiki/Thompson_shell">Wikipedia: Thompson shell</a> and <a href="https://en.wikipedia.org/wiki/Bourne_shell">Wikipedia: Bourne shell</a>: the first Unix shell was Ken Thompson&#x27;s, from the first version of Unix in <strong>1971</strong>, a plain command interpreter that was not meant for scripting. The Bourne shell was a rewrite by Stephen Bourne, shipped as the default shell of <strong>Version 7 Unix</strong> (usually dated <strong>1979</strong>), so &quot;the early 1970s&quot; in the original is wrong. &quot;Earliest&quot; in the question therefore fits the Thompson shell better, and &quot;earliest <em>and</em> most widely used&quot; is why the quiz picks the Bourne shell among the four. There is <strong>no &quot;Smith shell&quot;</strong> that I could find, and the original&#x27;s description of it (and the other shells&#x27; dates and feature claims, which I did not check) is unverified. Note also that job control is not a Bourne-shell feature: it came with later shells.</p></blockquote>
+<h3>Under the hood: what runs when you type <code>sh</code> today</h3>
+<p>The Bourne shell&#x27;s name lives on as a file name. On this system:</p>
+<pre><code class="language-text">$ readlink -f /bin/sh
+/usr/bin/dash
+$ grep -v &#x27;^#&#x27; /etc/shells
+/bin/sh
+/bin/bash
+/usr/bin/bash
+/bin/rbash
+/usr/bin/rbash
+/usr/bin/sh
+/bin/dash
+/usr/bin/dash
+/usr/bin/tmux
+/usr/bin/screen</code></pre>
+<p><code>/bin/sh</code> is a link to <code>dash</code>, a small POSIX shell, and not Bourne&#x27;s code; <code>bash</code> (the <em>Bourne-again</em> shell) is the login shell. <code>/etc/shells</code> is the list of programs the system accepts as a valid login shell (<code>chsh</code> checks it). The same words, &quot;sh&quot;, &quot;Bourne&quot;, mean a <em>language</em> more than a program now: the POSIX shell language, with the Bourne shell as its ancestor.</p>
+<h1>Credits</h1>
+<ul><li><a href="https://intellipaat.com/blog/interview-question/linux-interview-questions/#1">Intellipaat: Interview Questions</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/linux-basics/q-and-a">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

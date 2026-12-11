@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Checkpoint Nobody Else Could Overwrite: Linux File Permissions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/file-permissions/">
+<meta name="description" content="Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Checkpoint Nobody Else Could Overwrite: Linux File Permissions">
+<meta property="og:description" content="Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/file-permissions/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/permissions/file-permissions/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/permissions/file-permissions"></script>
+<main>
+<h1>The Checkpoint Nobody Else Could Overwrite: Linux File Permissions</h1>
+<p><em>Read, write and execute for owner, group and others, symbolic and numeric chmod, chown and chgrp, and what umask really does, told through a shared checkpoint a teammate could not overwrite.</em></p>
+<blockquote><p>Friday 23:40, Lena&#x27;s training job writes its checkpoint into the team&#x27;s shared project folder. Saturday 08:05, her teammate&#x27;s resume job dies on its first write. Monday 09:00, two days of GPU time are gone, and nobody touched a single setting.</p>
+<p>Lena, Sami, the cluster and the paths are invented: a composite of a mistake every shared cluster sees. Every command, mode and message below is real; the outputs were run on Ubuntu 26.04 (Linux 7.0) as an ordinary user, and anything not run is marked.</p></blockquote>
+<hr>
+<h2>A file the owner can write and the team cannot</h2>
+<p>The team shares one folder, <code>/proj/vision/ckpt</code>, on the cluster&#x27;s shared filesystem. Lena&#x27;s job saved <code>epoch-41.pt</code> there and finished. Sami&#x27;s job was meant to load it, train one more epoch and save over it.</p>
+<p>It loaded fine. Then it tried to save:</p>
+<pre><code class="language-text">PermissionError: [Errno 13] Permission denied: &#x27;/proj/vision/ckpt/epoch-41.pt&#x27;</code></pre>
+<pre><code class="language-text">$ ls -l /proj/vision/ckpt/epoch-41.pt
+-rw-r--r-- 1 lena lena 1.9G Nov 13 23:40 epoch-41.pt</code></pre>
+<p>The job had requeued itself four times before anyone looked. Each retry waited in the queue for its GPUs, read 1.9 GB, and died on the same line.</p>
+<hr>
+<h2>The obvious fix that wasn&#x27;t allowed</h2>
+<p>Sami did what most of us have done at least once in a panic:</p>
+<pre><code class="language-text">$ chmod 777 /proj/vision/ckpt/epoch-41.pt
+chmod: changing permissions of &#x27;/proj/vision/ckpt/epoch-41.pt&#x27;: Operation not permitted</code></pre>
+<p>Two lessons in one refusal. <code>777</code> is the wrong instinct (it hands the file to every account on the cluster). And Sami couldn&#x27;t even do the wrong thing, because only a file&#x27;s <strong>owner</strong> (or root) may change its permissions.</p>
+<p>So who decides, and what exactly did that <code>ls -l</code> line say? Everything follows from ten characters.</p>
+<hr>
+<h2>Ten characters on the door</h2>
+<p>Think of every file as a room with a sign on its door. The sign says who may do what, for three kinds of visitor.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/permission-door-sign.svg" alt="The permission string -rw-r--r-- decoded: the first character is the file type, then three triplets of read, write and execute for the owner, the group and others; each triplet also reads as a number from the bits 4, 2 and 1, so rw- r-- r-- is 644." loading="lazy"></p>
+<p><em>Type, then owner, group, others. Each triplet is three bits: read 4, write 2, execute 1.</em></p>
+<h3>Who: owner, group, others</h3>
+<p>Permissions are assigned to three categories:</p>
+<table><thead><tr><th>Assigned to</th><th>Details</th></tr></thead><tbody><tr><td>Owner (<code>u</code>)</td><td>These permissions apply to the user who owns the file or directory. It starts as the user who created it, and root can change it.</td></tr><tr><td>Group (<code>g</code>)</td><td>These permissions apply to the group associated with the file or directory. Files and directories can belong to a specific group, and all members of that group have these permissions.</td></tr><tr><td>Others (<code>o</code>)</td><td>These permissions apply to all users who are not the owner or in the group.</td></tr></tbody></table>
+<p>The kernel checks them in that order and stops at the first match. If you are the owner, only the owner triplet counts, even when the group triplet would give you more.</p>
+<h3>What: read, write, execute</h3>
+<table><thead><tr><th>Permission</th><th>On a file</th><th>On a directory</th></tr></thead><tbody><tr><td>Read (<code>r</code>)</td><td>View the contents of the file</td><td>List the names of the files and subdirectories inside</td></tr><tr><td>Write (<code>w</code>)</td><td>Modify the contents of the file</td><td>Create, delete and rename entries inside</td></tr><tr><td>Execute (<code>x</code>)</td><td>Run the file as a program or script</td><td>Enter the directory and access its contents. Without it, you can&#x27;t reach files or subdirectories inside</td></tr></tbody></table>
+<blockquote><p>[!NOTE] Earlier notes said write on a <strong>file</strong> lets you delete it. It doesn&#x27;t: deleting a file changes the directory, so it needs write (and execute) on the <strong>directory</strong>. Tested: a <code>444</code> file in a writable folder deleted fine, and a <code>777</code> file in a <code>555</code> folder gave <code>rm: cannot remove &#x27;box/ro2&#x27;: Permission denied</code>.</p></blockquote>
+<h3>Directories are hallways</h3>
+<p>This is the part that surprises people, so here it is on its own. A directory is a hallway full of doors, and its three bits mean different things than a file&#x27;s.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/directory-hallway.svg" alt="A directory as a hallway. With r but no x you can read the list of names on the doors but cannot open any of them. With x but no r you cannot list the names, but you can open a door whose name you already know. With w and x you can add and remove doors, which is how a file is deleted, whatever the file&#x27;s own permissions say." loading="lazy"></p>
+<p><em>`r` reads the list of names, `x` lets you walk in, `w` adds and removes doors. Deleting a file is a hallway job.</em></p>
+<p>Tested on a folder I owned, changing only my own bits:</p>
+<table><thead><tr><th>Folder mode</th><th><code>ls folder</code></th><th><code>cat folder/room/a</code></th></tr></thead><tbody><tr><td><code>r--</code> (400)</td><td>Lists <code>room</code></td><td><code>Permission denied</code></td></tr><tr><td><code>--x</code> (100)</td><td><code>ls: cannot open directory &#x27;hall&#x27;: Permission denied</code></td><td>Works, because I knew the name</td></tr></tbody></table>
+<hr>
+<h2>Two ways to write the sign</h2>
+<h3>Symbolic notation</h3>
+<p>Symbolic notation is the human-readable form: who (<code>u</code>, <code>g</code>, <code>o</code>, or <code>a</code> for all), an operator (<code>+</code> add, <code>-</code> remove, <code>=</code> set exactly), and which bits (<code>r</code>, <code>w</code>, <code>x</code>).</p>
+<table><thead><tr><th>Notation</th><th>Description</th></tr></thead><tbody><tr><td><code>u</code></td><td>stands for the user/owner</td></tr><tr><td><code>g</code></td><td>stands for the group</td></tr><tr><td><code>o</code></td><td>stands for others</td></tr></tbody></table>
+<p><code>rw-r--r--</code> means the owner can read and write, the group can only read, and others can only read:</p>
+<pre><code class="language-bash"># Create a sample file
+touch sample_file
+
+# Set permissions using symbolic notation
+chmod u=rw-,g=r--,o=r-- sample_file
+
+# Check the permissions
+ls -l sample_file</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/linux-administration-i-27.png" alt="Terminal session creating a directory and file, with ls -l before and after chmod changes permissions" loading="lazy"></p>
+<p><code>ls -l</code> shows the symbolic form, <code>-rw-r--r--</code>. The same notation adjusts one bit at a time:</p>
+<ul><li><code>chmod u+w sample_file</code> adds write permission for the owner.</li><li><code>chmod g-x sample_file</code> removes execute permission for the group.</li><li><code>chmod o+rwx sample_file</code> grants read, write and execute to others (rarely a good idea).</li></ul>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/linux-administration-i-28.png" alt="Terminal output of chmod o+w on a file, with ls -l showing rw-rw-rw- permissions" loading="lazy"></p>
+<h3>Numeric notation</h3>
+<p>Each bit has a value: read (4), write (2), execute (1). Add them per triplet. <code>rw-</code> is 4 + 2 = 6 and <code>r--</code> is 4, so <code>rw-r--r--</code> is <code>644</code>:</p>
+<pre><code class="language-bash"># Create a sample file
+touch sample_file
+
+# Set permissions using numeric notation
+chmod 644 sample_file
+
+# Check the permissions
+ls -l sample_file</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/linux-administration-i-29.png" alt="Terminal output of chmod 700 on a file, with ls -l showing rwx------ permissions" loading="lazy"></p>
+<p>Why 4, 2 and 1? They are the three bits of one octal digit, each a power of two: 2^0 = 1, 2^1 = 2, 2^2 = 4 (and 2^3 = 8 is already the next digit). Execute is the least significant bit (1), write the next (2, binary <code>10</code>), read the highest (4, binary <code>100</code>). So <code>111</code> is read, write and execute (4 + 2 + 1 = 7), and <code>101</code> is read and execute (4 + 1 = 5) without write. That is why every permission digit is 0 to 7.</p>
+<p>My rule of thumb: symbolic when you change one thing (<code>g+w</code>), numeric when you set the whole sign (<code>640</code>).</p>
+<hr>
+<h2>Who may change the sign</h2>
+<table><thead><tr><th>Command</th><th>Description</th><th>Who may run it</th></tr></thead><tbody><tr><td><code>chmod</code></td><td>Change file permissions</td><td>The file&#x27;s owner, or root</td></tr><tr><td><code>chown</code></td><td>Change file ownership</td><td>Root only (<a href="https://man7.org/linux/man-pages/man2/chown.2.html">chown(2)</a>: it needs <code>CAP_CHOWN</code>)</td></tr><tr><td><code>chgrp</code></td><td>Change group ownership</td><td>The owner, to a group they belong to; root to any group</td></tr></tbody></table>
+<p>For example, to give read and write to the owner: <code>chmod u+rw filename</code>. That is why Sami&#x27;s <code>chmod</code> failed and Lena&#x27;s would have worked: she owns the file, and she is in the <code>vision</code> group.</p>
+<p>Checked with three users in a throwaway Ubuntu 26.04 VM (details in <a href="../../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">part 2</a>): another user&#x27;s <code>chmod</code> gave <code>Operation not permitted</code>; the owner&#x27;s <code>chown</code> to someone else was refused; the owner&#x27;s <code>chgrp</code> to a group she was in worked, and to one she wasn&#x27;t was refused. On that release <code>chown</code> and <code>chgrp</code> end the message with <code>(os error 1)</code>.</p>
+<p>Two habits: use whichever notation fits the change, and think twice before changing ownership. A <code>chown</code> to the wrong user, or a <code>chgrp</code> to a group with hundreds of members, is a permission change too.</p>
+<hr>
+<h2>The stencil every new file goes through</h2>
+<p>So why was <code>epoch-41.pt</code> born <code>rw-r--r--</code>? Nobody chose that. The <strong>umask</strong> did.</p>
+<p>When a program creates a file it asks for a starting mode, usually <code>0666</code> for files and <code>0777</code> for directories (files don&#x27;t ask for execute). The kernel then turns off every bit that is set in the umask. It is a mask, not a subtraction: the result is <code>mode &amp; ~umask</code> (<a href="https://man7.org/linux/man-pages/man2/umask.2.html">umask(2)</a>).</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/umask-stencil.svg" alt="The umask as a stencil. A new file asks for 666 and a new directory for 777; the umask 022 turns off write for group and others, giving 644 and 755. The four digits of a umask such as 0002 are the special bits, owner, group and others, and the kernel ignores the special-bits digit." loading="lazy"></p>
+<p><em>The program asks, the umask removes. `0666` with umask `022` becomes `644`.</em></p>
+<pre><code class="language-bash">umask</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/permissions/images/linux-administration-i-30.png" alt="Terminal output of umask printing the value 0002" loading="lazy"></p>
+<p>The four digits of <code>0002</code>, left to right:</p>
+<table><thead><tr><th>Digit</th><th>Meaning in <code>0002</code></th></tr></thead><tbody><tr><td>First (<code>0</code>)</td><td>The special bits (setuid, setgid, sticky). The kernel uses only <code>mask &amp; 0777</code>, so this digit never removes anything</td></tr><tr><td>Second (<code>0</code>)</td><td>Owner: nothing removed</td></tr><tr><td>Third (<code>0</code>)</td><td>Group: nothing removed</td></tr><tr><td>Fourth (<code>2</code>)</td><td>Others: write removed</td></tr></tbody></table>
+<p>Each permission digit names the bits to remove:</p>
+<table><thead><tr><th>Value</th><th>Removed</th></tr></thead><tbody><tr><td>0</td><td>Nothing</td></tr><tr><td>1</td><td>Execute</td></tr><tr><td>2</td><td>Write</td></tr><tr><td>3</td><td>Write and execute (2 + 1)</td></tr><tr><td>4</td><td>Read</td></tr><tr><td>5</td><td>Read and execute (4 + 1)</td></tr><tr><td>6</td><td>Read and write (4 + 2)</td></tr><tr><td>7</td><td>Everything</td></tr></tbody></table>
+<p>Tested on Ubuntu 26.04 with <code>touch</code> and <code>mkdir</code>:</p>
+<table><thead><tr><th>umask</th><th>New file</th><th>New directory</th></tr></thead><tbody><tr><td><code>0002</code></td><td><code>664 -rw-rw-r--</code></td><td><code>775 drwxrwxr-x</code></td></tr><tr><td><code>0022</code></td><td><code>644 -rw-r--r--</code></td><td><code>755 drwxr-xr-x</code></td></tr><tr><td><code>0077</code></td><td><code>600 -rw-------</code></td><td><code>700 drwx------</code></td></tr></tbody></table>
+<blockquote><p>[!NOTE] Earlier notes read the umask digits in the opposite order and said the value is &quot;subtracted&quot; from 7. Both are corrected above: the first digit is the special bits, and the bits are masked off, so <code>0002</code> removes write from <strong>others only</strong>.</p></blockquote>
+<p>Use the umask to restrict defaults, and set it for what the folder is for: <code>077</code> for private work, <code>002</code> for a team folder where everyone shares a group.</p>
+<hr>
+<h2>Back to the checkpoint</h2>
+<p>Now read Lena&#x27;s line again: <code>-rw-r--r-- 1 lena lena</code>.</p>
+<ul><li><strong>Owner `lena`, `rw-`.</strong> Only Lena could write it.</li><li><strong>Group `lena`, `r--`.</strong> Not <code>vision</code>. On most distributions every user has a private group of the same name, and a new file takes its creator&#x27;s primary group. Sami isn&#x27;t in group <code>lena</code> (<code>id -Gn</code> lists the groups you are in).</li><li><strong>`rw-r--r--` itself.</strong> That is <code>0666</code> through Lena&#x27;s umask <code>022</code>.</li></ul>
+<p>Two independent reasons, and either one alone would have stopped Sami. The fix Lena ran on Monday, as the owner:</p>
+<pre><code class="language-bash">chgrp vision /proj/vision/ckpt/epoch-41.pt
+chmod g+w    /proj/vision/ckpt/epoch-41.pt
+ls -l        /proj/vision/ckpt/epoch-41.pt</code></pre>
+<pre><code class="language-text">-rw-rw-r-- 1 lena vision 1.9G Nov 13 23:40 epoch-41.pt</code></pre>
+<p>That repairs one file. Next Friday&#x27;s checkpoint would be born exactly the same way. The real fix belongs to the folder, not the file, and that is part 2.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Read the group, not just the bits.</strong> <code>rw-rw-r--</code> is useless to a team if the group is the creator&#x27;s private one.</li><li><strong>Never reach for `777`.</strong> If you think you need it, the group or the folder is wrong.</li><li><strong>Owner-only commands are a clue.</strong> <code>Operation not permitted</code> on <code>chmod</code> means you aren&#x27;t the owner; ask the owner, don&#x27;t escalate.</li><li><strong>Set the umask on purpose.</strong> <code>002</code> for shared group work, <code>077</code> for private data, and know which one your batch jobs inherit.</li><li><strong>Test a shared folder with a second account</strong> before a real job depends on it.</li><li><strong>Least privilege, reviewed.</strong> Grant only the access a user or group needs, and review permissions on shared data regularly: access that was right for last year&#x27;s team is often wrong for this year&#x27;s.</li></ul>
+<p><strong>Next:</strong> how do you make every new file in a folder land in the team&#x27;s group, writable by the team, without asking anyone to remember? <a href="../../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">Part 2: special bits and shared folders</a>.</p>
+<p><strong>Just the steps:</strong> <a href="../../../../../fields/system-administration/linux-basics/permissions/quick-guide/">quick guide</a>.</p>
+<hr>
+<h2>Check yourself</h2>
+<ol><li>What are the three basic permissions on files and directories? <strong>Read (r), write (w) and execute (x).</strong></li><li>How do owner, group and others differ? <strong>The owner is one user (the creator, unless root changed it), the group is a set of users who share the group&#x27;s permissions, and others is everyone else.</strong></li><li>What is the umask? <strong>A mask of bits the kernel turns off from the mode a program asks for when it creates a file or directory. It is masked, not subtracted.</strong></li><li>How do you change permissions with <code>chmod</code>? <strong>Symbolically (`chmod u+r file`) or numerically (`chmod 644 file`).</strong></li><li>The owner should read, write and execute; group and others only read. Which command? <strong>`chmod 744 filename`: owner 4 + 2 + 1 = 7, group and others 4.</strong></li></ol>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">ls -l: type | owner rwx | group rwx | others rwx      first match wins: owner, then group, then others
+r 4  w 2  x 1        rw- = 6   r-x = 5   rwx = 7       644 = rw-r--r--   755 = rwxr-xr-x
+dir r = list names   dir x = enter/open by name   dir w (+x) = create, delete, rename entries
+delete a file = write on the DIRECTORY, not the file
+chmod: owner or root   chown: root only   chgrp: owner, to a group they are in
+new file = 0666 &amp; ~umask   new dir = 0777 &amp; ~umask   (umask digits: special, owner, group, others)
+umask 002 team, 022 default, 077 private</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod(1)</a>, <a href="https://man7.org/linux/man-pages/man1/chown.1.html">chown(1)</a>, <a href="https://man7.org/linux/man-pages/man1/chgrp.1.html">chgrp(1)</a>, <a href="https://man7.org/linux/man-pages/man1/ls.1.html">ls(1)</a></li><li><a href="https://man7.org/linux/man-pages/man2/chown.2.html">chown(2): who may change owner and group</a></li><li><a href="https://man7.org/linux/man-pages/man2/umask.2.html">umask(2): <code>mask &amp; 0777</code> and the <code>0666 &amp; ~022 = 0644</code> example</a></li><li><a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">path_resolution(7): search (execute) permission on directories</a></li><li><a href="https://man7.org/linux/man-pages/man7/inode.7.html">inode(7): file type and mode bits</a></li></ul>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/permissions/file-permissions">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

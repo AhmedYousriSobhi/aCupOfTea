@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Systems Programmer&#x27;s Journey: From np.zeros to the Machine Underneath</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/systems-programmer-journey/">
+<meta name="description" content="A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Systems Programmer&#x27;s Journey: From np.zeros to the Machine Underneath">
+<meta property="og:description" content="A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/systems-programmer-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/operating-system/systems-programmer-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/operating-system/systems-programmer-journey"></script>
+<main>
+<h1>The Systems Programmer&#x27;s Journey: From np.zeros to the Machine Underneath</h1>
+<p><em>A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who asks what the operating system is doing under the code. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>One line of Python</h2>
+<p>You write <code>x = np.zeros(1000)</code> and move on. Underneath, the operating system finds memory, makes sure nobody can read what the last program left there, and decides which CPU core runs your process. (That is the opening of the <a href="../../../programming/operating-system/">Operating System overview</a>.)</p>
+<p>You do not need to build an OS to benefit. Knowing the basics tells you why code is slow and where to look. This journey is the order in which those layers show up.</p>
+<hr>
+<h2>Stage 1: the machine&#x27;s own language</h2>
+<p><em>What is the CPU actually running?</em> An instruction set, and the differences between RISC, CISC and RISC-V: <a href="../../../programming/operating-system/computer-architectures-technologies/">Technologies</a>.</p>
+<h2>Stage 2: memory, and why it starts as zeros</h2>
+<p><em>Where does a program&#x27;s memory come from?</em> The operating system hands it out, and fresh memory is filled with zeros: <a href="../../../programming/operating-system/memory-empty-zero-filling/">Empty Memory Fill with Zeros?!</a>. When a program misuses its memory, the symptoms are segfaults, leaks, overflows and use after free: <a href="../../../programming/operating-system/memory-bugs/">Three of Four Exited Zero</a> shows what each does when run and which tools catch which.</p>
+<p>Ari&#x27;s first habit: <strong>run the tool, not only the compiler.</strong> Three of the four bugs on that page exit with status zero.</p>
+<h2>Stage 3: which core runs it</h2>
+<p><em>Why is it slow on a fast machine?</em> Pinning processes to cores can help, and the page covers the challenges of multitasking: <a href="../../../programming/operating-system/process-cpu-affinity/">CPU Affinity</a>. For whole jobs, <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a> goes further.</p>
+<h2>Stage 4: memory on a GPU</h2>
+<p><em>Why does the order threads read memory matter?</em> Threads fetch whole blocks of data, not single values: <a href="../../../programming/operating-system/memory-coalescing/">Memory Coalescing</a>, and <a href="../../../fields/libraries-frameworks-containers/101-cuda/">CUDA 101</a> shows the path of code from CPU to GPU.</p>
+<h2>Stage 5: when memory runs short</h2>
+<p><em>What does the system do when RAM runs out?</em> Free memory near zero is normal (<a href="../../../fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available/">The Server That Looked Full</a>), and the better alarm is the time tasks lose: <a href="../../../fields/system-administration/linux-memory-pressure/memory-pressure-psi/">Pressure Stall Information</a>.</p>
+<h2>Stage 6: the box around the program</h2>
+<p><em>What is a container, below the name?</em> <a href="../../../fields/libraries-frameworks-containers/101-containers/">Containers 101</a> starts from boot, kernel and user space, then namespaces and cgroups.</p>
+<p>The second habit: <strong>ask what the kernel is doing for you.</strong> Most &quot;mysterious&quot; slowness has an answer in one of these layers.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Seeing the layer under the code</td><td>the slow part is rarely the line you are looking at</td></tr><tr><td>Using tools over trust</td><td>a program that exits zero can still be wrong</td></tr><tr><td>Memory as a shared resource</td><td>one program&#x27;s habit is another&#x27;s pressure</td></tr><tr><td>Placement</td><td>where a process runs changes how fast it is</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Parallel programming</td><td>more cores, more care</td><td><a href="../../../programming/parallel-programming/parallel-programmer-journey/">The Parallel Programmer&#x27;s Journey</a></td></tr><tr><td>Systems administration</td><td>the same layers, from the operator&#x27;s seat</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Reliability</td><td>what happens when memory really runs out</td><td><a href="../../../fields/system-administration/cluster-reliability-journey/">The Reliability Engineer&#x27;s Journey</a></td></tr><tr><td>Performance</td><td>measuring what the hardware can do</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/programming/operating-system/systems-programmer-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

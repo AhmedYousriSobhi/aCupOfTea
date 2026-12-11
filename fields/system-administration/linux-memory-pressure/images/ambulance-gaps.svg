@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560" role="img" aria-label="A rescuer as an ambulance that is already locked in its garage (mlockall) with keys in the ignition (pre-allocation), and still has three gaps. Stuck in traffic: real-time scheduling, CPUSchedulingPolicy=fifo with priority 50, lets it run the moment it is ready. Impounded: OOMScoreAdjust=-900 and MemoryLow=64M make it a victim of last resort, not exempt. Driver asleep: Restart=always and WatchdogSec=30 restart it when it goes silent. Most of these need privilege.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes go{0%,8%{transform:translateX(0)}28%,100%{transform:translateX(350px)}}.go{animation:go 15s ease-in-out infinite}@keyframes imp{0%,32%{opacity:0}33%,65%{opacity:1}66%,100%{opacity:0}}.imp{animation:imp 15s infinite}@keyframes disp{0%,65%{opacity:0}66%,100%{opacity:1}}.disp{animation:disp 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.imp{animation:none;opacity:0}.c2,.disp{animation:none;opacity:1}.go{animation:none;transform:translateX(350px)}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Locked in the garage is not enough</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Stuck in traffic: give it the CPU</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Impounded: shield it from the OOM killer</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Driver asleep: a dispatcher who checks</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<rect x="16" y="160" width="448" height="70" rx="8" fill="var(--free)"/><path d="M16 195 H464" stroke="var(--muted)" stroke-width="2" stroke-dasharray="14 10"/>
+<rect x="130" y="202" width="40" height="22" rx="6" fill="var(--cache)"/><circle cx="139" cy="225" r="4" fill="#333"/><circle cx="161" cy="225" r="4" fill="#333"/>
+<rect x="188" y="172" width="40" height="22" rx="6" fill="var(--anon)"/><circle cx="197" cy="195" r="4" fill="#333"/><circle cx="219" cy="195" r="4" fill="#333"/>
+<rect x="246" y="202" width="40" height="22" rx="6" fill="#9b6bd6"/><circle cx="255" cy="225" r="4" fill="#333"/><circle cx="277" cy="225" r="4" fill="#333"/>
+<rect x="304" y="172" width="40" height="22" rx="6" fill="var(--cache)"/><circle cx="313" cy="195" r="4" fill="#333"/><circle cx="335" cy="195" r="4" fill="#333"/>
+<g class="go"><g transform="translate(30,165) scale(1)"><rect x="0" y="6" width="74" height="34" rx="6" fill="#ffffff" stroke="#9aa3b5" stroke-width="2"/><rect x="52" y="12" width="16" height="12" rx="2" fill="#bcd4f2"/><path d="M22 14 h8 v-6 h6 v6 h8 v6 h-8 v6 h-6 v-6 h-8 z" fill="#d33"/><circle cx="16" cy="42" r="6" fill="#333"/><circle cx="58" cy="42" r="6" fill="#333"/></g><g class="c0"><circle cx="66" cy="166" r="5" fill="#3b82f6"/><circle cx="80" cy="166" r="5" fill="#d33"/></g></g>
+<g class="imp"><rect x="350" y="118" width="110" height="34" rx="6" fill="var(--prot)" stroke="var(--protd)" stroke-width="2"/><text x="405" y="140" text-anchor="middle" class="mono" style="font-size:15px;fill:var(--protd)">-900</text></g>
+<g class="disp"><g transform="translate(400,132) scale(1.6) translate(-400,-132)"><circle cx="400" cy="125" r="5" fill="var(--needle)"/><path d="M392 138 a8 8 0 0 1 16 0 z" fill="var(--needle)"/></g><text x="380" y="112" class="hint" text-anchor="end" style="font-style:normal">"still awake?"</text></g>
+<g class="c0"><rect x="16" y="256" width="448" height="120" rx="10" fill="var(--chip)"/><text x="32" y="290" class="mono">CPUSchedulingPolicy=fifo</text><text x="32" y="316" class="mono">CPUSchedulingPriority=50</text><text x="32" y="350" class="hint">real-time: runs the moment it is ready</text></g>
+<g class="c1"><rect x="16" y="256" width="448" height="120" rx="10" fill="var(--chip)"/><text x="32" y="290" class="mono">OOMScoreAdjust=-900</text><text x="32" y="316" class="mono">MemoryLow=64M</text><text x="32" y="350" class="hint">last resort, not exempt (-1000 would be)</text></g>
+<g class="c2"><rect x="16" y="256" width="448" height="120" rx="10" fill="var(--chip)"/><text x="32" y="290" class="mono">Restart=always</text><text x="32" y="316" class="mono">WatchdogSec=30</text><text x="32" y="350" class="hint">silent too long: restarted</text></g>
+<text x="24" y="412" class="txt" style="font-weight:650">Already done in earlier parts:</text>
+<g><g transform="translate(24,428)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--ok)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--ok)"/></g><text x="52" y="444" class="txt">the garage: mlockall (part 5)</text></g>
+<text x="24" y="476" class="txt">keys in the ignition: pre-allocation</text>
+<text x="24" y="512" class="hint">most of these lines need privilege; an unprivileged</text><text x="24" y="534" class="hint">rescuer is best effort</text>
+</svg>

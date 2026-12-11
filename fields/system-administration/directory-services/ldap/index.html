@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/ldap/">
+<meta name="description" content="Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree">
+<meta property="og:description" content="Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/ldap/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/ldap/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/directory-services/ldap"></script>
+<main>
+<h1>The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree</h1>
+<p><em>Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes.</em></p>
+<blockquote><p>Monday 08:00, forty new compute nodes boot and ask the new directory server who <code>alice</code> is. Nobody answers. By 08:20 no job in the new partition has started, and the server is up, healthy and listening.</p>
+<p>Nadia, the cluster and the host names are invented, a composite of a classic first-LDAP mistake. The commands are real; the firewall behaviour is from the firewalld documentation, and the outputs shown are the well-known messages, not re-run for this page.</p></blockquote>
+<hr>
+<h2>Up, healthy, and unreachable</h2>
+<p>Nadia set up the cluster&#x27;s first directory server, <code>ldap01</code>, on a Friday. On the server everything looked right: <code>slapd</code> running, port 389 listening, a test search answering. On a compute node, Monday morning:</p>
+<pre><code class="language-text">$ ldapsearch -x -H ldap://ldap01 -b dc=example,dc=org uid=alice
+ldap_sasl_bind(SIMPLE): Can&#x27;t contact LDAP server (-1)</code></pre>
+<p><code>id alice</code> on the node: <code>no such user</code>. Every job that needed <code>alice</code>&#x27;s files sat in the queue.</p>
+<hr>
+<h2>Checking the wrong half</h2>
+<p>She restarted <code>slapd</code>. Still fine on the server, still silent from the nodes. She checked that it was listening:</p>
+<pre><code class="language-bash">ss -ltnp | grep 389</code></pre>
+<p>It was, on all addresses. So the daemon was not the problem, and the network between them was. The server was answering everyone who asked from inside the server, and nobody else. That points at one thing standing in the doorway.</p>
+<hr>
+<h2>OpenLDAP in one server</h2>
+<p><strong>LDAP</strong> is a protocol for reading a directory: users, groups, hosts, anything stored as a tree of entries. <strong>OpenLDAP</strong> is the open-source implementation, and its server daemon is <strong>`slapd`</strong>.</p>
+<p>On Fedora (and on CentOS 7, which these notes were first written for), install it and start it:</p>
+<pre><code class="language-bash">yum install -y openldap openldap-servers      # the server package brings the slapd daemon
+systemctl start slapd
+systemctl enable slapd</code></pre>
+<blockquote><p>[!NOTE] Red Hat removed <code>openldap-servers</code> from RHEL 8 and later; its supported paths are Identity Management (IdM) or Red Hat Directory Server, built on 389 Directory Server (<a href="https://access.redhat.com/solutions/3816971">Red Hat KB 3816971</a>). On RHEL-family systems such as Rocky or Alma, plan for IdM/389 or a third-party OpenLDAP build. Fedora still ships <code>openldap-servers</code>.</p></blockquote>
+<h3>The port, and the firewall&#x27;s two lives</h3>
+<p>LDAP listens on <strong>389/tcp</strong> (LDAP over TLS on 636/tcp). With firewalld, open it:</p>
+<pre><code class="language-bash">firewall-cmd --permanent --add-port=389/tcp
+firewall-cmd --reload</code></pre>
+<p>firewalld keeps <strong>two configurations</strong>:</p>
+<table><thead><tr><th></th><th>Runtime</th><th>Permanent</th></tr></thead><tbody><tr><td>What it is</td><td>The rules active right now</td><td>The rules saved on disk</td></tr><tr><td>Changed by</td><td><code>firewall-cmd --add-port=...</code></td><td><code>firewall-cmd --permanent --add-port=...</code></td></tr><tr><td>Survives a reboot or reload</td><td>No</td><td>Yes</td></tr><tr><td>Takes effect</td><td>At once</td><td>Only after <code>--reload</code>, a restart or a reboot</td></tr></tbody></table>
+<p><img src="../../../../fields/system-administration/directory-services/images/firewalld-two-lives.svg" alt="firewalld&#x27;s two configurations. A rule added with --permanent is written to the saved configuration on disk but does not reach the running firewall, so clients are still refused. firewall-cmd --reload copies the permanent configuration into the runtime one, and port 389 opens." loading="lazy"></p>
+<p><em>`--permanent` saves the rule for later. `--reload` is what loads it now.</em></p>
+<p>So <code>--permanent</code> alone writes the rule down and changes nothing yet (<a href="https://firewalld.org/documentation/man-pages/firewall-cmd">firewall-cmd(1)</a>). Check what is really loaded with <code>firewall-cmd --list-ports</code>, and what is saved with <code>firewall-cmd --permanent --list-ports</code>.</p>
+<blockquote><p>[!NOTE] Earlier notes wrote the reload as <code>firewall-cmd reload</code>. The option is <code>--reload</code>.</p></blockquote>
+<h3>The tree</h3>
+<p>The directory is a tree of entries, the <strong>DIT</strong> (Directory Information Tree):</p>
+<pre><code class="language-text">Tree -&gt; Collection of Entries
+Entry -&gt; ObjectClass -&gt; Attribute -&gt; Name/Value
+Each Entry has a unique Identifier called *DN* (Distinguished Name)</code></pre>
+<ul><li>An <strong>entry</strong> is a collection of <strong>attributes</strong>; each attribute is a name/value pair, such as <code>uid: alice</code>.</li><li>Each entry&#x27;s attributes are defined by its <strong>objectClass</strong> (for example <code>posixAccount</code> for a Unix user, from <a href="https://www.rfc-editor.org/rfc/rfc2307">RFC 2307</a>).</li><li>The <strong>DN</strong> names an entry by its path from the leaf to the root, like a file path written backwards.</li></ul>
+<p><img src="../../../../fields/system-administration/directory-services/images/ldap-tree.svg" alt="A directory information tree. The root dc=example,dc=org has two branches, ou=people and ou=groups. Under ou=people sits the entry uid=alice, whose distinguished name is uid=alice,ou=people,dc=example,dc=org; the entry holds attribute name and value pairs such as uid alice and uidNumber, defined by its objectClass posixAccount." loading="lazy"></p>
+<p><em>Read a DN from left to right as leaf to root: `uid=alice,ou=people,dc=example,dc=org`.</em></p>
+<h3>Its own configuration is a tree too</h3>
+<p>Modern OpenLDAP stores its configuration inside a directory as well, the <code>cn=config</code> tree, kept on disk under:</p>
+<pre><code class="language-bash">ls /etc/openldap/slapd.d/cn\=config</code></pre>
+<p>Look, don&#x27;t edit. The OpenLDAP admin guide warns against editing those LDIF files by hand; change the configuration with <code>ldapmodify</code> against <code>cn=config</code> while <code>slapd</code> runs (<a href="https://www.openldap.org/doc/admin26/slapdconf2.html">OpenLDAP Admin Guide, slapd-config</a>).</p>
+<hr>
+<h2>One flag short</h2>
+<p>Nadia had typed the rule with <code>--permanent</code> and closed the window. The saved file was right; the running firewall had never heard of it. Her test search worked because it came from the server itself, which a host firewall does not block.</p>
+<pre><code class="language-bash">firewall-cmd --list-ports                 # empty: nothing open right now
+firewall-cmd --permanent --list-ports     # 389/tcp: saved, never loaded
+firewall-cmd --reload</code></pre>
+<p>The next <code>ldapsearch</code> from a compute node returned <code>alice</code>&#x27;s entry, and the queue started moving.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Every `--permanent` gets a `--reload`.</strong> Or add the rule twice, once with and once without <code>--permanent</code>.</li><li><strong>Test from a client, not from the server.</strong> A local test skips the firewall entirely.</li><li><strong>Compare runtime and permanent</strong> with the two <code>--list-ports</code> commands before you call it done.</li><li><strong>One directory server is one login for the whole cluster.</strong> Plan a replica, and client-side caching on the nodes (SSSD, see <a href="../../../../fields/system-administration/directory-services/active-directory/">Active Directory</a>) before forty nodes depend on it.</li><li><strong>On RHEL 8 and later, start from IdM or 389 Directory Server</strong>, not from a package that is no longer there.</li></ul>
+<p><strong>Next:</strong> the same ideas at enterprise scale, with Kerberos, PAM, NSS and SSSD on the nodes: <a href="../../../../fields/system-administration/directory-services/active-directory/">Four Protocols in a Trench Coat</a>.</p>
+<p><strong>Just the steps:</strong> <a href="../../../../fields/system-administration/directory-services/quick-guide/">quick guide</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">slapd = the OpenLDAP server daemon        yum install -y openldap openldap-servers
+systemctl start slapd; systemctl enable slapd
+LDAP 389/tcp, LDAPS 636/tcp
+firewall-cmd --permanent --add-port=389/tcp  then  firewall-cmd --reload
+--list-ports (runtime) vs --permanent --list-ports (saved)
+DIT: tree of entries; entry = attributes (name: value) defined by objectClass
+DN = leaf to root: uid=alice,ou=people,dc=example,dc=org
+cn=config lives in /etc/openldap/slapd.d: read it, change it with ldapmodify
+RHEL 8+: no openldap-servers; use IdM / 389 Directory Server
+test from a client: ldapsearch -x -H ldap://SERVER -b BASE uid=NAME</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.openldap.org/doc/admin26/">OpenLDAP Software Administrator&#x27;s Guide</a> and its <a href="https://www.openldap.org/doc/admin26/slapdconf2.html">slapd-config chapter</a></li><li><a href="https://firewalld.org/documentation/man-pages/firewall-cmd">firewall-cmd(1): runtime and permanent configuration, <code>--reload</code></a></li><li><a href="https://access.redhat.com/solutions/3816971">Red Hat: what to use instead of openldap-servers in RHEL 8 and later</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4511">RFC 4511: LDAP protocol</a>, <a href="https://www.rfc-editor.org/rfc/rfc4514">RFC 4514: string form of a DN</a>, <a href="https://www.rfc-editor.org/rfc/rfc2307">RFC 2307: posixAccount</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/directory-services/ldap">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>
