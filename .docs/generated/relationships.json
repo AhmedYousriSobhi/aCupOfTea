@@ -245,6 +245,22 @@
       "cmake-cheat-sheet"
     ]
   },
+  "cluster-reliability-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "gpu-pred-alert-to-drain",
+      "gpu-pred-what-fails",
+      "linux-mem-oom-killer",
+      "linux-mem-psi",
+      "nhc-auto-remediation",
+      "nhc-why-node-health-check",
+      "slurm-admin-journey",
+      "slurm-gpu-health-checks",
+      "sysadmin-journey"
+    ],
+    "related_by": []
+  },
   "cmake-cheat-sheet": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -627,6 +643,7 @@
       "nhc-auto-remediation"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "gpu-pred-runbook"
     ]
   },
@@ -682,7 +699,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "cluster-reliability-journey"
+    ]
   },
   "hpc-systems-overview": {
     "prerequisite_of": [],
@@ -907,6 +926,7 @@
       "linux-mem-psi"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "linux-mem-cgroup-v2",
       "linux-mem-psi",
       "linux-mem-rescuer-checklist",
@@ -922,6 +942,7 @@
       "linux-mem-oom-killer"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "linux-mem-cgroup-v2",
       "linux-mem-oom-killer",
       "linux-mem-reclaim",
@@ -1187,6 +1208,7 @@
     ],
     "related": [],
     "related_by": [
+      "cluster-reliability-journey",
       "gpu-failure-prediction-overview",
       "gpu-pred-alert-to-drain",
       "gpu-pred-runbook",
@@ -1348,6 +1370,7 @@
       "nhc-slurm-integration"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "sysadmin-journey"
     ]
   },
@@ -1816,7 +1839,9 @@
       "slurm-smoke-control-plane",
       "sysadmin-journey"
     ],
-    "related_by": []
+    "related_by": [
+      "cluster-reliability-journey"
+    ]
   },
   "slurm-backfill-tuning": {
     "prerequisite_of": [],
@@ -1915,6 +1940,7 @@
       "slurm-spool-dir-full"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "slurm-containers-pyxis",
       "slurm-lab-cheatsheet",
       "slurm-openmetrics",
@@ -2494,6 +2520,7 @@
       "slurm-intro"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "data-scientist-journey",
       "devops-journey",
       "llm-engineer-journey",

@@ -605,6 +605,38 @@
       "guide"
     ]
   },
+  "cluster-reliability-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-reliability-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-reliability-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "gpu-pred-alert-to-drain",
+        "gpu-pred-what-fails",
+        "linux-mem-oom-killer",
+        "linux-mem-psi",
+        "nhc-auto-remediation",
+        "nhc-why-node-health-check",
+        "slurm-admin-journey",
+        "slurm-gpu-health-checks",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.",
+    "tags": [],
+    "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "cmake-cheat-sheet": {
     "domains": [
       "software-engineering",

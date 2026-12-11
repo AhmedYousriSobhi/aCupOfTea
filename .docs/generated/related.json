@@ -2567,6 +2567,11 @@
         "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       },
       {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
@@ -2628,6 +2633,11 @@
         "id": "slurm-spool-dir-full",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
         "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       }
     ],
     "required_by": []
@@ -4193,6 +4203,57 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/cluster-reliability-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "gpu-pred-alert-to-drain",
+        "path": "fields/system-administration/gpu-failure-prediction/from-alert-to-drain.md",
+        "title": "Acting Without Making It Worse"
+      },
+      {
+        "id": "nhc-auto-remediation",
+        "path": "fields/system-administration/node-health-check/checks-and-remediation/auto-remediation.md",
+        "title": "Auto-Remediation: From Detected to Fixed, Safely"
+      },
+      {
+        "id": "gpu-pred-what-fails",
+        "path": "fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns.md",
+        "title": "How GPU Memory Fails, and Why You Can See It Coming"
+      },
+      {
+        "id": "linux-mem-psi",
+        "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
+        "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
+      },
+      {
+        "id": "linux-mem-oom-killer",
+        "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
+        "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "slurm-gpu-health-checks",
+        "path": "fields/schedulers/slurm-ai-clusters/gpu-health-checks.md",
+        "title": "When a GPU Falls Off the Bus: Health Checks That Drain the Node"
+      },
+      {
+        "id": "nhc-why-node-health-check",
+        "path": "fields/system-administration/node-health-check/getting-started/why-node-health-check.md",
+        "title": "Why Your Cluster Needs a Bouncer"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/directory-services/active-directory.md": {
     "prerequisites": [],
     "related": [
@@ -4320,6 +4381,11 @@
         "id": "gpu-pred-runbook",
         "path": "fields/system-administration/gpu-failure-prediction/runbook.md",
         "title": "Runbook: Deploying GPU Failure Prediction End to End"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       }
     ],
     "required_by": [
@@ -4404,7 +4470,13 @@
   },
   "fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      }
+    ],
     "required_by": [
       {
         "id": "gpu-pred-collecting-signals",
@@ -4670,6 +4742,11 @@
         "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
       },
       {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
         "id": "linux-memory-free-vs-available",
         "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
         "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
@@ -4727,6 +4804,11 @@
         "id": "linux-mem-psi",
         "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
         "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       },
       {
         "id": "memory-bugs-and-tools",
@@ -4873,6 +4955,11 @@
         "id": "gpu-pred-runbook",
         "path": "fields/system-administration/gpu-failure-prediction/runbook.md",
         "title": "Runbook: Deploying GPU Failure Prediction End to End"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       },
       {
         "id": "nhc-checks-and-remediation-quick",
@@ -5100,6 +5187,11 @@
         "id": "nhc-slurm-integration",
         "path": "fields/system-administration/node-health-check/getting-started/slurm-integration.md",
         "title": "Plugging NHC into Slurm (and Friends)"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       },
       {
         "id": "sysadmin-journey",
@@ -5499,6 +5591,11 @@
         "id": "performance-engineering-journey",
         "path": "fields/benchmarks/performance-engineering-journey.md",
         "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       },
       {
         "id": "security-journey",
