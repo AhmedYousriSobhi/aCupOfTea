@@ -1,6 +1,11 @@
 ---
+id: interview-questions-to-ask
 summary: Questions to ask the interviewer for a data scientist role, such as team structure, planning, deployed projects and tools, and what each answer tells you.
 order: 4
+type: note
+domains: [business]
+relations:
+  related: [value-interview]
 ---
 # Tips - Technical Info
 

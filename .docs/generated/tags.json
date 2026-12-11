@@ -23,7 +23,9 @@
   },
   "applications": {
     "label": "Applications",
-    "objects": []
+    "objects": [
+      "lock-recovery-and-going-online"
+    ]
   },
   "clustering": {
     "label": "Clustering",
@@ -55,6 +57,7 @@
   "design": {
     "label": "Design",
     "objects": [
+      "lock-recovery-and-going-online",
       "threat-model-and-first-launch"
     ]
   },
@@ -411,6 +414,7 @@
     "objects": [
       "build-process-cmake",
       "cmake-cheat-sheet",
+      "lock-recovery-and-going-online",
       "memory-bugs-and-tools",
       "old-data-and-background-work",
       "reviewing-the-design",

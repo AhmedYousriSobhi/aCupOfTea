@@ -4,6 +4,7 @@
 
 Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
 
+- [Deep Learning - Concepts - Convolution](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(71 min · long read)*
 - [Digital Image Processing - Overview](/fields/digital-image-processing/README.md) — The math of digital image processing, made friendly - a nine-part series from pixels as matrices to filters, Fourier, restoration, geometry and wavelets, for anyone coming back to the subject. *(beginner · 6 min)*  
   [`convolution`](/.docs/generated/explore/tags/convolution.md) [`fourier-transform`](/.docs/generated/explore/tags/fourier-transform.md)
 - [Meet Fourier](/fields/digital-image-processing/meet-fourier.md) — The story of Joseph Fourier, the prefect who drained swamps and studied heat, and why his idea that heat spreads as a sum of sine waves ended up inside every image filter. *(beginner · 7 min)*  

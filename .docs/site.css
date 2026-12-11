@@ -51,14 +51,13 @@
       display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 0 0 14px; z-index: 46;
     }
     body:not(:has(.sidebar.show)) .sidebar-toggle::after { content: "Menu"; font: 600 0.95rem/1 'Inter', sans-serif; color: var(--color-text); }
-    /* the phone bar holds Home and Categories; the side menu lists every category and ends with the GitHub link */
+    /* the phone bar holds Home and Map; the side menu lists every category and ends with the GitHub link */
     nav.app-nav > ul { display: flex; flex-wrap: nowrap; margin: 0; padding: 0; }
     nav.app-nav > ul > li { margin: 0 4px; }
     nav.app-nav > ul > li:nth-child(n+3) { display: none; }
     body:has(.sidebar.show) #theme-toggle, body:has(.sidebar.show) #theme-menu { display: none; }
     section.content { padding-top: 52px !important; }
   }
-  @media (max-width: 400px) { nav.app-nav > ul > li:nth-child(2) { display: none; } } /* narrow phones: Home only, Categories are in the menu */
   .markdown-section .math-block { overflow-x: auto; padding: 0.2em 0; }
   /* Ari's rule: <details class="callout tip hint ari">, the tip box with Ari's avatar instead of the bulb */
   .markdown-section details.ari::before { background: url(icons/ari.svg) center / cover no-repeat; border-radius: 50%; width: 30px; height: 30px; top: 9px; }
@@ -127,6 +126,7 @@
   /* Page header added when the site is built: breadcrumb above the title, a meta line and tag chips under it */
   .markdown-section .crumbs { margin: 0 0 0.3em; font-size: 0.8em; opacity: 0.8; }
   .markdown-section .crumbs a { font-weight: 400; }
+  .markdown-section .crumbs a.palace-pin { margin-left: 0.8em; white-space: nowrap; }
   .markdown-section .crumbs + h1 { margin-top: 0; }
   .markdown-section .reading-time { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin: -0.4em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
   .markdown-section .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1em; }
@@ -395,8 +395,10 @@
   .markdown-section .tag-chips a, .markdown-section .crumbs a { text-decoration: none !important; }
   :root { --sidebar-font-size: 15px; }
   /* Homepage actions (added when the site is built; .docs/reading-history.js) */
-  .markdown-section .home-actions { margin: 0.8em 0 0.4em; }
-  .markdown-section .home-search { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+  .markdown-section .home-actions { margin: 0.8em 0 0.4em; display: flex; flex-wrap: wrap; gap: 10px; }
+  .markdown-section .home-actions a.home-map { text-decoration: none !important; font-weight: inherit; line-height: 1.2 !important; box-sizing: border-box; height: 44px; }
+  .markdown-section .home-search { box-sizing: border-box; line-height: 1.2; margin: 0; }
+  .markdown-section .home-search, .markdown-section a.home-map { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
   .markdown-section .home-continue { margin: 0.4em 0 1em; }
   /* Learning paths: Next step at the end of a page, progress on Start here (.docs/reading-history.js) */
   .markdown-section .series-next { margin: 2em 0 1em; padding: 0.9em 1em; border: 1px solid var(--border-color); border-left: 4px solid var(--link); border-radius: 8px; }

@@ -7,6 +7,8 @@ level: intermediate
 type: concept
 domains: [systems-and-hpc]
 tags: [hpc, gpu, slurm, kubernetes, nvidia]
+relations:
+  related: [hpc-systems-overview, nccl-collective-communication]
 ---
 
 # Core AI Infrastructure Concepts: A Map

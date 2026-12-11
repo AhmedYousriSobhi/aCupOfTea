@@ -1,5 +1,10 @@
 ---
+id: conda-101
 summary: "Conda basics: creating, listing, removing and sharing environments, plus channels and the .condarc configuration file."
+type: guide
+domains: [software-engineering]
+relations:
+  related: [python-101, docker-101]
 ---
 # Packages - Conda
 

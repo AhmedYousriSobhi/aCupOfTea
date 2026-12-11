@@ -9,6 +9,8 @@ domains:
   - deep-learning
 tags:
   - gpu
+relations:
+  related: [memory-coalescing, nvidia-smi-101]
 ---
 
 # 101 - Cuda

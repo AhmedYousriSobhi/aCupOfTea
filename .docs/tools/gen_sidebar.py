@@ -147,6 +147,8 @@ def build(root=ROOT, docs=DOCS):
         out.append("* **Explore**")
         if os.path.isfile(os.path.join(gen, "start-here.md")):
             out.append("  * [Start here](.docs/generated/explore/start-here.md)")
+        if os.path.isfile(os.path.join(gen, "map.md")):
+            out.append("  * [Map](.docs/generated/explore/map.md)")
         out.append("  * [Domains](.docs/generated/explore/domains.md)")
         out.append("  * [Tags](.docs/generated/explore/tags.md)")
     walk(root, "", "", submodules(root), out)

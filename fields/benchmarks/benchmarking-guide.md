@@ -1,5 +1,10 @@
 ---
+id: hpc-benchmarking-guide
 summary: A map of the HPC benchmarks (OSU, STREAM, HPL, NCCL, affinity), the ones not yet covered, a node validation walkthrough and a diagnostic flowchart.
+type: guide
+domains: [benchmarks-and-performance, systems-and-hpc]
+relations:
+  related: [hpl, osu-benchmarks, parallel-execution-and-affinity]
 ---
 # The HPC Benchmarking Landscape: A Field Guide
 

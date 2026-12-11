@@ -1,5 +1,10 @@
 ---
+id: hpc-interview-questions
 summary: "Interview questions on HPC with answers: suitable data structures, operating systems for clusters, and the basic characteristics of an HPC solution."
+type: note
+domains: [systems-and-hpc, business]
+relations:
+  related: [hpc-systems-overview]
 ---
 # Business - HPC: Interview Questions
 

@@ -1,6 +1,7 @@
 * [Home](README.md)
 * **Explore**
   * [Start here](.docs/generated/explore/start-here.md)
+  * [Map](.docs/generated/explore/map.md)
   * [Domains](.docs/generated/explore/domains.md)
   * [Tags](.docs/generated/explore/tags.md)
 * [**Fields**](fields/README.md)

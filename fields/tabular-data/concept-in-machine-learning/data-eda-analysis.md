@@ -1,5 +1,10 @@
 ---
+id: ml-workflow-and-eda
 summary: The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation.
+type: concept
+domains: [machine-learning, statistics]
+relations:
+  related: [describing-data-quick-guide, feature-analysis]
 ---
 # Tabular Data - Concepts in Machine Learning - Data EDA and Analysis
 

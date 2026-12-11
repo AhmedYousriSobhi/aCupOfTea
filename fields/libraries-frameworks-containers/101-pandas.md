@@ -1,5 +1,10 @@
 ---
+id: pandas-101
 summary: "Pandas basics: what a DataFrame is, ways to create one, display options, and reading CSV files with pd.read_csv."
+type: guide
+domains: [machine-learning]
+relations:
+  related: [dask-101]
 ---
 # 101 - Pandas
 

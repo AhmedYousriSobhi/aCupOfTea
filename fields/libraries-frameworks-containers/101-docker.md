@@ -1,5 +1,10 @@
 ---
+id: docker-101
 summary: "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use."
+type: guide
+domains: [software-engineering, systems-and-hpc]
+relations:
+  related: [containers-101, singularity-containers]
 ---
 # 101 - Docker
 

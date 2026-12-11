@@ -1,5 +1,10 @@
 ---
+id: git-know-how
 summary: How-to recipes for Git and GitHub, such as the fork, modify, pull request and merge workflow, managing multiple users, removing a pushed commit and branching from upstream.
+type: guide
+domains: [software-engineering]
+relations:
+  related: [git-cli, git-tips]
 ---
 # Git - Know How?
 

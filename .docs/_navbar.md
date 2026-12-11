@@ -1,5 +1,7 @@
 * [🏠 Home](README.md)
 
+* [🗺️ Map](.docs/generated/explore/map.md)
+
 * 📂 Categories
   * [Business](business/README.md)
   * [Experiments](experiments/README.md)

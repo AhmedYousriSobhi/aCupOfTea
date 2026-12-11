@@ -4,6 +4,8 @@
 
 Engineering practice, patterns and tooling.
 
+- [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md) — A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use. *(21 min · long read)*
+- [101 - Python](/programming/python/101-python.md) — A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks. *(7 min)*
 - [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md) — CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [Containers 101](/fields/libraries-frameworks-containers/101-containers.md) — Containers from the ground up: what happens at boot, kernel and user space, virtual machines, then namespaces, cgroups and Linux containers. *(7 min)*  
@@ -12,6 +14,9 @@ Engineering practice, patterns and tooling.
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [CPU Affinity](/programming/operating-system/process-cpu-affinity.md) — What CPU affinity is, why pinning processes to cores helps and the challenges of multitasking, and how to set it. *(5 min)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md)
+- [Git - Case Study](/programming/version-control/case-study.md) — Two Git situations worked through, syncing a fork with an updated branch of another repo and reviewing a merged PR on your own commit. *(4 min)*
+- [Git - Know How?](/programming/version-control/know-how.md) — How-to recipes for Git and GitHub, such as the fork, modify, pull request and merge workflow, managing multiple users, removing a pushed commit and branching from upstream. *(11 min · long read)*
+- [Git CLI](/programming/version-control/git-cli.md) — Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit. *(6 min)*
 - [Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap](/fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md) — Why big jobs use MPI across nodes and OpenMP inside them, and the default - Open MPI pinning each rank to one core - that makes your threads queue on a single CPU. Tested, with the fix. *(intermediate · 7 min)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [Know It on Sight: Reading OpenMP and MPI Code, Builds and Job Scripts](/fields/system-administration/openmp-and-open-mpi/spotting-openmp-and-mpi-code.md) — A field guide to recognizing OpenMP, MPI or both in 30 seconds - the include lines, the pragmas, the function prefixes, the compile commands, the launch lines and the environment variables. *(beginner · 7 min)*  
@@ -19,6 +24,7 @@ Engineering practice, patterns and tooling.
 - [Not Twins, Not Even Cousins: OpenMP, MPI and Open MPI](/fields/system-administration/openmp-and-open-mpi/the-name-mixup.md) — OpenMP and Open MPI differ by one space and share almost nothing. Three names, three jobs - an API for threads, a standard for messages, and one program that implements the second. *(beginner · 6 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [OpenMP and Open MPI - Overview](/fields/system-administration/openmp-and-open-mpi/README.md) — An eight-part series that untangles OpenMP, MPI and Open MPI - what each is, where they came from, how to read their code, how to combine them and how Slurm and Kubernetes run them. *(beginner · 3 min)*
+- [Packages - Conda](/fields/libraries-frameworks-containers/101-conda.md) — Conda basics: creating, listing, removing and sharing environments, plus channels and the .condarc configuration file. *(9 min)*
 - [Parallel Execution and Affinity](/fields/benchmarks/parallel-execution-affinity-master-guide.md) — How to place processes, threads and GPUs on a node: srun vs mpirun, NUMA, CPU binding syntax and GPU mapping, with tuning advice for HPL and NCCL. *(5 min)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [PyTorch 101](/fields/libraries-frameworks-containers/101-pytorch.md) — Notes for starting with PyTorch: where to learn, data type precision, GPU properties, the training loop, making predictions, and saving and loading models. *(5 min)*  
@@ -29,6 +35,8 @@ Engineering practice, patterns and tooling.
   [`programming`](/.docs/generated/explore/tags/programming.md) [`software-engineering`](/.docs/generated/explore/tags/software-engineering.md) [`system-design`](/.docs/generated/explore/tags/system-design.md)
 - [Singularity](/fields/libraries-frameworks-containers/101-singularity.md) — Singularity (rootless containers for HPC): installing it, building SIF images, converting from Docker, bind mounts and definition-file variables. *(10 min)*  
   [`containers`](/.docs/generated/explore/tags/containers.md)
+- [The Curtain, the Locksmith and the Door Already Built](/programming/local-app-accounts/lock-recovery-and-going-online.md) — Why a lock screen is not a sign-out, how to design a recovery path that destroys what is worth stealing, and how a local sign-in can leave room for an online one. *(intermediate · 4 min)*  
+  [`applications`](/.docs/generated/explore/tags/applications.md) [`design`](/.docs/generated/explore/tags/design.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [The Library That Was Right There: Configuring a Build, and Why find_package Fails](/programming/software-skills-and-tools/build-process.md) — Why and how to configure the build of a Linux package, how CMake works in phases, why find_package fails and how to read its search log, and how to clean a build safely. *(intermediate · 6 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [The Orphans Come Home: Old Data and Background Work](/programming/local-app-accounts/old-data-and-background-work.md) — How to give pre-existing data an owner without surprises, and why background monitors and their cached readings must follow the signed-in person. *(intermediate · 6 min)*  
@@ -36,6 +44,8 @@ Engineering practice, patterns and tooling.
 - [The Systems Programmer's Journey: From np.zeros to the Machine Underneath](/programming/operating-system/systems-programmer-journey.md) — A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches. *(beginner · 4 min)*
 - [Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them](/programming/operating-system/memory-bugs.md) — Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output. *(intermediate · 7 min)*  
   [`programming`](/.docs/generated/explore/tags/programming.md)
+- [Tips - Markdown](/tips/markdown.md) — Markdown tricks for adding an Open in Colab button and general buttons, and for converting Markdown to .rst or to PDF with math formulas. *(2 min)*
+- [Tips - Version Control - Git](/tips/version-control-git.md) — Git tips, including how to remove a commit from a repo and a ready-made .gitignore for Python, virtual environments, Conda and Jupyter. *(2 min)*
 - [Two People, One Laptop: What Accounts Should (and Shouldn't) Promise](/programming/local-app-accounts/threat-model-and-first-launch.md) — Before writing any account code, state what accounts will and will not protect, then handle the very first sign-up gracefully. *(beginner · 4 min)*  
   [`design`](/.docs/generated/explore/tags/design.md) [`programming`](/.docs/generated/explore/tags/programming.md) [`software`](/.docs/generated/explore/tags/software.md)
 - [Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires](/fields/system-administration/openmp-and-open-mpi/where-they-are-going.md) — OpenMP 6.0 and MPI 5.0 are out. Do you have to rewrite everything? Two Monday tickets, the new GPU annex and the standard delivery box, and the ideas that will outlive every version number. *(beginner · 8 min)*  

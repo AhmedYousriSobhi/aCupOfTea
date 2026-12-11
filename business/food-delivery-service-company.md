@@ -1,5 +1,10 @@
 ---
+id: food-delivery-kpis
 summary: How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects.
+type: note
+domains: [business]
+relations:
+  related: [used-cars-retailer-kpis, real-estate-kpis]
 ---
 # Food Delivery Service Company
 

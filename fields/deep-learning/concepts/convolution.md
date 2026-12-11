@@ -1,5 +1,11 @@
 ---
+id: convolution
 summary: "Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers."
+type: concept
+domains: [deep-learning, image-processing]
+relations:
+  prerequisites: [deep-learning-basics]
+  related: [dip-spatial-filtering]
 ---
 # Deep Learning - Concepts - Convolution
 ![Title slide reading Convolution under the Deep Learning heading](images/convolution-01.png)

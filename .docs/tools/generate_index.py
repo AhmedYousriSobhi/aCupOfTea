@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate the metadata indexes under .docs/generated/ from page front matter.
 
-Writes objects/domains/tags/relationships/related JSON plus Explore pages.
+Writes objects/domains/tags/relationships/related JSON plus Explore pages (Start here, the
+Map of areas from site_map.py, domains and tags).
 Refuses to run if the validator reports errors. Output is deterministic
 (sorted keys, sorted lists, LF, trailing newline), so a second run is a no-op.
 
@@ -20,6 +21,8 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate  # noqa: E402
 from reading import reading_minutes  # noqa: E402
+import site_map  # noqa: E402
+import palace_data  # noqa: E402
 from common import (DupKeyLoader, list_pages, load_taxonomy_full, read_text,  # noqa: E402
                     split_front_matter, submodule_paths)
 
@@ -223,6 +226,25 @@ def build_paths(objects):
     return out
 
 
+def palace(root, texts, objects):
+    """The palace on Explore > Map (palace_data.py), keeping the committed room order."""
+    by_path = {o["path"]: o["title"] for o in objects.values()}
+
+    def page_title(p):
+        if p in by_path:
+            return by_path[p]
+        m = re.search(r"^# +(.+?)\s*#*\s*$", FENCE_RE.sub("", texts[p]), re.MULTILINE)
+        return m.group(1).strip() if m else os.path.basename(p)[:-3]
+    try:
+        with open(os.path.join(root, OUT_REL, "palace.json"), encoding="utf-8") as f:
+            previous = json.load(f)
+    except (OSError, ValueError):
+        previous = None
+    chains = [[objects[i]["path"] for i in order] for order in learning_paths(objects)]
+    return palace_data.build(texts, objects, lambda a: folder_title(root, a), page_title, chains, previous,
+                             lambda rel: os.path.isfile(os.path.join(root, rel)))
+
+
 def folder_title(root, folder):
     """A folder's series name from its README: sidebar_group, or the H1 before its last hyphen."""
     rel = f"{folder}/README.md" if folder else "README.md"
@@ -337,6 +359,10 @@ def generate(root):
     tag_link = lambda t: explore_url("tags", t)  # noqa: E731
 
     write(root, f"{EXPLORE}/start-here.md", start_here(objects, tax, root))
+    pages = list_pages(root, set(submodule_paths(root)))
+    texts = {p: read_text(root, p) for p in pages}
+    write(root, f"{EXPLORE}/map.md", site_map.build(texts, objects, lambda a: folder_title(root, a)))
+    write(root, "palace.json", dump(palace(root, texts, objects)))
 
     # Domains
     lines = [HEADER, "# Domains\n", "Pages grouped by subject. Folders stay the primary location; "

@@ -1,5 +1,10 @@
 ---
+id: git-case-study
 summary: Two Git situations worked through, syncing a fork with an updated branch of another repo and reviewing a merged PR on your own commit.
+type: guide
+domains: [software-engineering]
+relations:
+  related: [git-know-how, git-cli]
 ---
 # Git - Case Study
 

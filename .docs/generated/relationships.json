@@ -38,7 +38,10 @@
   "ai-infrastructure-core-concepts": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "hpc-systems-overview",
+      "nccl-collective-communication"
+    ],
     "related_by": [
       "hpc-career-journey"
     ]
@@ -71,6 +74,14 @@
       "cluster-network-journey",
       "job-execution-journey"
     ]
+  },
+  "analytic-skill": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "interview-questions-to-ask"
+    ],
+    "related_by": []
   },
   "ansible-cheatsheet": {
     "prerequisite_of": [],
@@ -206,7 +217,8 @@
     ],
     "related_by": [
       "data-scientist-journey",
-      "machine-learning-journey"
+      "machine-learning-journey",
+      "supervised-regression"
     ]
   },
   "broken-pods-rogues-gallery": {
@@ -292,6 +304,26 @@
       "build-process-cmake"
     ]
   },
+  "computer-architectures": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "parallelism-in-the-hardware",
+      "three-kinds-of-parallelism"
+    ],
+    "related_by": [
+      "hardware-concepts-cpld-pci"
+    ]
+  },
+  "conda-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "docker-101",
+      "python-101"
+    ],
+    "related_by": []
+  },
   "containers-101": {
     "prerequisite_of": [
       "kubernetes-in-five-nouns",
@@ -302,11 +334,24 @@
     "related_by": [
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "docker-101",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
       "nvidia-cluster-readiness-engine",
       "systems-programmer-journey"
     ]
+  },
+  "convolution": {
+    "prerequisite_of": [
+      "state-of-the-art-face-recognition"
+    ],
+    "prerequisites": [
+      "deep-learning-basics"
+    ],
+    "related": [
+      "dip-spatial-filtering"
+    ],
+    "related_by": []
   },
   "counting-and-conditioning": {
     "prerequisite_of": [
@@ -340,8 +385,13 @@
   "cuda-101": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "memory-coalescing",
+      "nvidia-smi-101"
+    ],
     "related_by": [
+      "memory-coalescing",
+      "nvidia-smi-101",
       "parallel-programmer-journey",
       "systems-programmer-journey"
     ]
@@ -351,6 +401,22 @@
     "prerequisites": [
       "unsupervised-learning"
     ],
+    "related": [],
+    "related_by": []
+  },
+  "dask-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "pytorch-ddp"
+    ],
+    "related_by": [
+      "pandas-101"
+    ]
+  },
+  "data-intelligence-osint": {
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
@@ -375,6 +441,7 @@
   },
   "deep-learning-basics": {
     "prerequisite_of": [
+      "convolution",
       "sequence-models"
     ],
     "prerequisites": [],
@@ -385,7 +452,8 @@
       "data-scientist-journey",
       "deep-learning-journey",
       "image-processing-journey",
-      "llm-engineer-journey"
+      "llm-engineer-journey",
+      "reinforcement-learning-basics"
     ]
   },
   "deep-learning-journey": {
@@ -414,7 +482,9 @@
       "spread-and-position"
     ],
     "related_by": [
-      "describing-data-technical-reference"
+      "describing-data-technical-reference",
+      "eda-box-plots-and-error-bars",
+      "ml-workflow-and-eda"
     ]
   },
   "describing-data-technical-reference": {
@@ -434,6 +504,26 @@
       "samples-data-types-and-tables",
       "spread-and-position"
     ]
+  },
+  "detect-multicollinearity": {
+    "prerequisite_of": [
+      "extreme-correlation"
+    ],
+    "prerequisites": [],
+    "related": [
+      "extreme-correlation",
+      "two-things-moving-together"
+    ],
+    "related_by": []
+  },
+  "determine-missing-values": {
+    "prerequisite_of": [
+      "mean-imputing",
+      "regression-imputing"
+    ],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "devops-journey": {
     "prerequisite_of": [],
@@ -572,6 +662,7 @@
       "dip-fourier-transform-images"
     ],
     "related_by": [
+      "convolution",
       "deep-learning-journey",
       "dip-quick-guide",
       "image-processing-journey"
@@ -599,6 +690,17 @@
     ],
     "related_by": []
   },
+  "docker-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "containers-101",
+      "singularity-containers"
+    ],
+    "related_by": [
+      "conda-101"
+    ]
+  },
   "draining-a-gpu-node": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -616,6 +718,15 @@
       "k3s-vs-kubeadm",
       "oomkilled-with-memory-to-spare"
     ]
+  },
+  "eda-box-plots-and-error-bars": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "describing-data-quick-guide",
+      "spread-and-position"
+    ],
+    "related_by": []
   },
   "encoder-decoder-machine-translation": {
     "prerequisite_of": [],
@@ -644,6 +755,16 @@
       "probability-technical-reference"
     ]
   },
+  "extreme-correlation": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "detect-multicollinearity"
+    ],
+    "related": [],
+    "related_by": [
+      "detect-multicollinearity"
+    ]
+  },
   "fake-gpus-in-kubernetes": {
     "prerequisite_of": [
       "isolating-gpu-workloads"
@@ -656,6 +777,69 @@
       "containers-101"
     ],
     "related_by": []
+  },
+  "feature-analysis": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "samples-data-types-and-tables"
+    ],
+    "related_by": [
+      "ml-workflow-and-eda",
+      "principal-component-analysis"
+    ]
+  },
+  "food-delivery-kpis": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "real-estate-kpis",
+      "used-cars-retailer-kpis"
+    ],
+    "related_by": []
+  },
+  "git-case-study": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "git-cli",
+      "git-know-how"
+    ],
+    "related_by": []
+  },
+  "git-cli": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "git-know-how"
+    ],
+    "related_by": [
+      "git-case-study",
+      "git-know-how",
+      "git-tips"
+    ]
+  },
+  "git-know-how": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "git-cli",
+      "git-tips"
+    ],
+    "related_by": [
+      "git-case-study",
+      "git-cli"
+    ]
+  },
+  "git-tips": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "git-cli"
+    ],
+    "related_by": [
+      "git-know-how"
+    ]
   },
   "glossary": {
     "prerequisite_of": [],
@@ -758,6 +942,30 @@
       "cluster-reliability-journey"
     ]
   },
+  "hardware-concepts-cpld-pci": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "computer-architectures"
+    ],
+    "related_by": []
+  },
+  "history-of-ai": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "hpc-benchmarking-guide": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpl",
+      "osu-benchmarks",
+      "parallel-execution-and-affinity"
+    ],
+    "related_by": []
+  },
   "hpc-career-journey": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -772,14 +980,38 @@
     ],
     "related_by": []
   },
-  "hpc-systems-overview": {
+  "hpc-gentle-introduction": {
     "prerequisite_of": [],
+    "prerequisites": [
+      "hpc-systems-overview"
+    ],
+    "related": [
+      "slurm-intro"
+    ],
+    "related_by": []
+  },
+  "hpc-interview-questions": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpc-systems-overview"
+    ],
+    "related_by": [
+      "value-interview"
+    ]
+  },
+  "hpc-systems-overview": {
+    "prerequisite_of": [
+      "hpc-gentle-introduction"
+    ],
     "prerequisites": [],
     "related": [
       "hpc-workloads"
     ],
     "related_by": [
-      "hpc-career-journey"
+      "ai-infrastructure-core-concepts",
+      "hpc-career-journey",
+      "hpc-interview-questions"
     ]
   },
   "hpc-workloads": {
@@ -792,15 +1024,26 @@
     ]
   },
   "hpl": {
-    "prerequisite_of": [],
+    "prerequisite_of": [
+      "hpl-intel-vs-netlib"
+    ],
     "prerequisites": [
       "three-kinds-of-parallelism"
     ],
     "related": [],
     "related_by": [
+      "hpc-benchmarking-guide",
       "performance-engineering-journey",
       "sysadmin-journey"
     ]
+  },
+  "hpl-intel-vs-netlib": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "hpl"
+    ],
+    "related": [],
+    "related_by": []
   },
   "image-processing-journey": {
     "prerequisite_of": [],
@@ -850,6 +1093,16 @@
       "two-things-moving-together"
     ]
   },
+  "interview-questions-to-ask": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "value-interview"
+    ],
+    "related_by": [
+      "analytic-skill"
+    ]
+  },
   "isolating-gpu-workloads": {
     "prerequisite_of": [
       "job-execution-journey"
@@ -895,6 +1148,12 @@
       "rbac-and-the-limited-viewer",
       "your-kubeconfig-is-a-house-key"
     ]
+  },
+  "kaggle-api-on-linux": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "kubectl-troubleshooting": {
     "prerequisite_of": [],
@@ -973,6 +1232,46 @@
       "active-directory-inside",
       "ad-join-linux-hpc",
       "directory-services-quick"
+    ]
+  },
+  "linux-admin-q-and-a": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-administration-notes",
+      "linux-permissions-basics"
+    ],
+    "related_by": []
+  },
+  "linux-administration-notes": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-basics",
+      "linux-under-the-hood"
+    ],
+    "related_by": [
+      "linux-admin-q-and-a",
+      "linux-daily-tricks"
+    ]
+  },
+  "linux-app-launcher": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-daily-tricks"
+    ],
+    "related_by": []
+  },
+  "linux-daily-tricks": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-administration-notes",
+      "ubuntu-deb-install"
+    ],
+    "related_by": [
+      "linux-app-launcher"
     ]
   },
   "linux-mem-cgroup-v2": {
@@ -1078,6 +1377,7 @@
       "slurm-cgroups-in-practice"
     ],
     "related_by": [
+      "memory-zero-filling",
       "oomkilled-with-memory-to-spare",
       "sysadmin-journey",
       "systems-programmer-journey"
@@ -1098,6 +1398,8 @@
       "linux-permissions-special-acl"
     ],
     "related_by": [
+      "linux-admin-q-and-a",
+      "linux-administration-notes",
       "linux-permissions-quick",
       "security-journey",
       "sysadmin-journey"
@@ -1131,7 +1433,9 @@
     "related": [
       "ai-storage-parallel-filesystems"
     ],
-    "related_by": []
+    "related_by": [
+      "linux-administration-notes"
+    ]
   },
   "llm-engineer-journey": {
     "prerequisite_of": [],
@@ -1220,6 +1524,15 @@
     "related": [],
     "related_by": []
   },
+  "lock-recovery-and-going-online": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "sessions-and-two-walls",
+      "sign-in-hygiene"
+    ],
+    "related_by": []
+  },
   "machine-learning-journey": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1235,6 +1548,22 @@
     ],
     "related_by": []
   },
+  "markdown-tips": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "mean-imputing": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "determine-missing-values"
+    ],
+    "related": [],
+    "related_by": [
+      "regression-imputing"
+    ]
+  },
   "memory-bugs-and-tools": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1242,8 +1571,48 @@
       "linux-mem-oom-killer"
     ],
     "related_by": [
+      "memory-zero-filling",
       "systems-programmer-journey"
     ]
+  },
+  "memory-coalescing": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cuda-101",
+      "parallelism-in-the-hardware"
+    ],
+    "related_by": [
+      "cuda-101"
+    ]
+  },
+  "memory-zero-filling": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-memory-free-vs-available",
+      "memory-bugs-and-tools"
+    ],
+    "related_by": []
+  },
+  "ml-workflow-and-eda": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "describing-data-quick-guide",
+      "feature-analysis"
+    ],
+    "related_by": [
+      "time-series-analysis"
+    ]
+  },
+  "mpi-reading-list": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "openmp-and-open-mpi-overview"
+    ],
+    "related_by": []
   },
   "nccl-collective-communication": {
     "prerequisite_of": [
@@ -1255,7 +1624,9 @@
       "pytorch-ddp"
     ],
     "related_by": [
+      "ai-infrastructure-core-concepts",
       "cluster-network-journey",
+      "osu-benchmarks",
       "performance-engineering-journey"
     ]
   },
@@ -1512,10 +1883,23 @@
     ],
     "related_by": []
   },
+  "nvidia-smi-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cuda-101"
+    ],
+    "related_by": [
+      "cuda-101",
+      "ubuntu-nvidia-hdmi-audio"
+    ]
+  },
   "old-data-and-background-work": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "sessions-and-two-walls"
+    ],
     "related_by": []
   },
   "oomkilled-with-memory-to-spare": {
@@ -1536,7 +1920,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "mpi-reading-list"
+    ]
   },
   "openmp-mpi-hybrid-binding-trap": {
     "prerequisite_of": [
@@ -1630,6 +2016,27 @@
     ],
     "related_by": []
   },
+  "osu-benchmarks": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "nccl-collective-communication",
+      "stream"
+    ],
+    "related_by": [
+      "hpc-benchmarking-guide"
+    ]
+  },
+  "pandas-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "dask-101"
+    ],
+    "related_by": [
+      "python-101"
+    ]
+  },
   "parallel-execution-and-affinity": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1637,6 +2044,7 @@
       "cpu-affinity"
     ],
     "related_by": [
+      "hpc-benchmarking-guide",
       "nccl-failure-symptoms",
       "openmp-mpi-hybrid-binding-trap",
       "openmp-open-mpi-name-mixup",
@@ -1671,6 +2079,8 @@
       "three-kinds-of-parallelism"
     ],
     "related_by": [
+      "computer-architectures",
+      "memory-coalescing",
       "parallel-programmer-journey"
     ]
   },
@@ -1730,7 +2140,10 @@
   "principal-component-analysis": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "feature-analysis",
+      "unsupervised-learning"
+    ],
     "related_by": [
       "machine-learning-journey"
     ]
@@ -1793,6 +2206,17 @@
       "probability-quick-guide"
     ]
   },
+  "python-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "pandas-101",
+      "pytorch-101"
+    ],
+    "related_by": [
+      "conda-101"
+    ]
+  },
   "pytorch-101": {
     "prerequisite_of": [
       "pytorch-ddp"
@@ -1800,7 +2224,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "deep-learning-journey"
+      "deep-learning-journey",
+      "python-101"
     ]
   },
   "pytorch-ddp": {
@@ -1810,6 +2235,7 @@
     ],
     "related": [],
     "related_by": [
+      "dask-101",
       "nccl-collective-communication"
     ]
   },
@@ -1828,10 +2254,25 @@
       "security-journey"
     ]
   },
-  "regression-imputing": {
+  "real-estate-kpis": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "used-cars-retailer-kpis"
+    ],
+    "related_by": [
+      "food-delivery-kpis"
+    ]
+  },
+  "regression-imputing": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "determine-missing-values"
+    ],
+    "related": [
+      "mean-imputing",
+      "supervised-regression"
+    ],
     "related_by": [
       "machine-learning-journey"
     ]
@@ -1839,13 +2280,19 @@
   "reinforcement-learning-basics": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "deep-learning-basics",
+      "unsupervised-learning"
+    ],
     "related_by": []
   },
   "reviewing-the-design": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "sign-in-hygiene",
+      "threat-model-and-first-launch"
+    ],
     "related_by": []
   },
   "samples-data-types-and-tables": {
@@ -1862,6 +2309,7 @@
       "averages-and-intervals",
       "describing-data-quick-guide",
       "describing-data-technical-reference",
+      "feature-analysis",
       "probability-statistics-series",
       "the-map-of-leaf-and-kettle"
     ]
@@ -1904,7 +2352,10 @@
       "sign-in-hygiene"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "lock-recovery-and-going-online",
+      "old-data-and-background-work"
+    ]
   },
   "sign-in-hygiene": {
     "prerequisite_of": [
@@ -1914,7 +2365,10 @@
       "threat-model-and-first-launch"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "lock-recovery-and-going-online",
+      "reviewing-the-design"
+    ]
   },
   "singularity-containers": {
     "prerequisite_of": [],
@@ -1922,7 +2376,9 @@
       "containers-101"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "docker-101"
+    ]
   },
   "slurm-accounting-multi-tenancy": {
     "prerequisite_of": [
@@ -2082,6 +2538,7 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
+      "hpc-gentle-introduction",
       "slurm-admin-journey",
       "sysadmin-journey"
     ]
@@ -2618,11 +3075,20 @@
       "averages-and-intervals",
       "describing-data-quick-guide",
       "describing-data-technical-reference",
+      "eda-box-plots-and-error-bars",
       "probability-statistics-series",
       "the-bell-curve",
       "the-map-of-leaf-and-kettle",
       "two-things-moving-together"
     ]
+  },
+  "state-of-the-art-face-recognition": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "convolution"
+    ],
+    "related": [],
+    "related_by": []
   },
   "stream": {
     "prerequisite_of": [],
@@ -2631,7 +3097,29 @@
     ],
     "related": [],
     "related_by": [
+      "osu-benchmarks",
       "performance-engineering-journey"
+    ]
+  },
+  "supervised-classification": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "supervised-regression",
+      "unsupervised-learning"
+    ],
+    "related_by": []
+  },
+  "supervised-regression": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bias-variance-trade-off",
+      "two-things-moving-together"
+    ],
+    "related_by": [
+      "regression-imputing",
+      "supervised-classification"
     ]
   },
   "sysadmin-journey": {
@@ -2728,7 +3216,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "reviewing-the-design"
+    ]
   },
   "three-kinds-of-parallelism": {
     "prerequisite_of": [
@@ -2745,6 +3235,7 @@
       "openmp-mpi-threads-and-ranks"
     ],
     "related_by": [
+      "computer-architectures",
       "parallel-programmer-journey",
       "parallelism-in-the-hardware"
     ]
@@ -2752,7 +3243,9 @@
   "time-series-analysis": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "ml-workflow-and-eda"
+    ],
     "related_by": [
       "machine-learning-journey"
     ]
@@ -2770,10 +3263,28 @@
     ],
     "related_by": [
       "data-scientist-journey",
+      "detect-multicollinearity",
       "inference-quick-guide",
       "inference-technical-reference",
-      "probability-statistics-series"
+      "probability-statistics-series",
+      "supervised-regression"
     ]
+  },
+  "ubuntu-deb-install": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "linux-daily-tricks"
+    ]
+  },
+  "ubuntu-nvidia-hdmi-audio": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "nvidia-smi-101"
+    ],
+    "related_by": []
   },
   "unsupervised-learning": {
     "prerequisite_of": [
@@ -2782,14 +3293,20 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "machine-learning-journey"
+      "machine-learning-journey",
+      "principal-component-analysis",
+      "reinforcement-learning-basics",
+      "supervised-classification"
     ]
   },
   "used-cars-retailer-kpis": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "food-delivery-kpis",
+      "real-estate-kpis"
+    ]
   },
   "vagrant-libvirt-quick": {
     "prerequisite_of": [],
@@ -2807,6 +3324,16 @@
     ],
     "related_by": [
       "vagrant-libvirt-quick"
+    ]
+  },
+  "value-interview": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpc-interview-questions"
+    ],
+    "related_by": [
+      "interview-questions-to-ask"
     ]
   },
   "vm-cheatsheet": {
@@ -2886,6 +3413,12 @@
     "related_by": [
       "devops-journey"
     ]
+  },
+  "words-similarity": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "your-kubeconfig-is-a-house-key": {
     "prerequisite_of": [],

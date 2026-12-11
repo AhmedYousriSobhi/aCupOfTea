@@ -1,11 +1,29 @@
 {
+  "business/hpc-industry/101-hpc": {
+    "next": {
+      "path": "business/hpc-industry/102-hpc",
+      "title": "102 - HPC - A More Gentle Introduction"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "business/hpc-industry/102-hpc": {
+    "next": null,
+    "pos": 2,
+    "total": 2
+  },
   "fields/benchmarks/hpl": {
     "next": {
       "path": "fields/benchmarks/stream",
       "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
     },
     "pos": 3,
-    "total": 4
+    "total": 5
+  },
+  "fields/benchmarks/hpl-cpu-comparison": {
+    "next": null,
+    "pos": 5,
+    "total": 5
   },
   "fields/benchmarks/nccl": {
     "next": {
@@ -21,9 +39,12 @@
     "total": 2
   },
   "fields/benchmarks/stream": {
-    "next": null,
+    "next": {
+      "path": "fields/benchmarks/hpl-cpu-comparison",
+      "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?"
+    },
     "pos": 4,
-    "total": 4
+    "total": 5
   },
   "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle": {
     "next": {
@@ -120,19 +141,35 @@
   },
   "fields/deep-learning/concepts/basics": {
     "next": {
-      "path": "fields/deep-learning/concepts/sequence-models",
-      "title": "Sequence Models"
+      "path": "fields/deep-learning/concepts/convolution",
+      "title": "Deep Learning - Concepts - Convolution"
     },
     "pos": 1,
-    "total": 3
+    "total": 5
+  },
+  "fields/deep-learning/concepts/convolution": {
+    "next": {
+      "path": "fields/deep-learning/concepts/state-of-art",
+      "title": "Deep Learning - Concepts -  State of Art"
+    },
+    "pos": 2,
+    "total": 5
   },
   "fields/deep-learning/concepts/sequence-models": {
     "next": {
       "path": "fields/generative-ai/machine-translator/encoder-decoder",
       "title": "Encoder-Decoder for Machine Translation"
     },
-    "pos": 2,
-    "total": 3
+    "pos": 4,
+    "total": 5
+  },
+  "fields/deep-learning/concepts/state-of-art": {
+    "next": {
+      "path": "fields/deep-learning/concepts/sequence-models",
+      "title": "Sequence Models"
+    },
+    "pos": 3,
+    "total": 5
   },
   "fields/devops/ansible/getting-started": {
     "next": {
@@ -463,8 +500,8 @@
   },
   "fields/generative-ai/machine-translator/encoder-decoder": {
     "next": null,
-    "pos": 3,
-    "total": 3
+    "pos": 5,
+    "total": 5
   },
   "fields/libraries-frameworks-containers/101-containers": {
     "next": {
@@ -925,6 +962,40 @@
     "pos": 1,
     "total": 2
   },
+  "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
+    "next": {
+      "path": "fields/tabular-data/data-eda/correlation/extreme-correlation",
+      "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+    },
+    "pos": 1,
+    "total": 2
+  },
+  "fields/tabular-data/data-eda/correlation/extreme-correlation": {
+    "next": null,
+    "pos": 2,
+    "total": 2
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
+    "next": {
+      "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
+      "title": "Regression Imputing"
+    },
+    "pos": 1,
+    "total": 3
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
+    "next": null,
+    "pos": 3,
+    "total": 3
+  },
+  "fields/tabular-data/data-processing/handling-missing-data/regression-imputing": {
+    "next": {
+      "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing",
+      "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+    },
+    "pos": 2,
+    "total": 3
+  },
   "problems/customer-segmentation": {
     "next": null,
     "pos": 2,
@@ -957,7 +1028,7 @@
       "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
     },
     "pos": 2,
-    "total": 4
+    "total": 5
   },
   "programming/parallel-programming/where-parallelism-lives": {
     "next": {
@@ -965,6 +1036,6 @@
       "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
     },
     "pos": 1,
-    "total": 4
+    "total": 5
   }
 }
