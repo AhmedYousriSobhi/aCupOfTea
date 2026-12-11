@@ -17,7 +17,17 @@
   function isContent(r) {
     return r && r !== '/' && r.indexOf('/.docs/') !== 0;
   }
+  // The top bar's Map link opens the palace at the page being read ("You are here"). Set on each page
+  // and again when the link is pressed (the top bar can be redrawn after a page loads).
+  function mapLink(a) {
+    var r = route();
+    a = a || document.querySelector('nav.app-nav a[href*="explore/map"]');
+    if (!a) return;
+    var base = a.getAttribute('href').split('?')[0];
+    a.setAttribute('href', isContent(r) ? base + '?from=' + encodeURIComponent(r.replace(/^\//, '')) : base);
+  }
   function record() {
+    mapLink();
     var r = route(), h1 = document.querySelector('.markdown-section h1');
     if (!isContent(r) || !h1) return;
     var read = load(KEY, {});
@@ -273,12 +283,21 @@
     menu.appendChild(row);
   }
 
+  document.addEventListener('pointerdown', function (e) {
+    var a = e.target.closest && e.target.closest('nav.app-nav a[href*="explore/map"]');
+    if (a) mapLink(a);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('nav.app-nav a[href*="explore/map"]');
+    if (a) mapLink(a);
+  }, true);
   var cfg = window.$docsify = window.$docsify || {};
   cfg.plugins = [].concat(cfg.plugins || [], function (hook) {
     hook.doneEach(function () {
       // the link shows the page read before this one, so refresh it first, then record this page
       resume();
       record();
+      setTimeout(function () { mapLink(); }, 300); // the top bar can be redrawn just after the page
       saveButton();
       savedList();
       home();
