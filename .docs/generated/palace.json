@@ -5,6 +5,17 @@
       "key": "fields/system-administration",
       "name": "System Administration",
       "pages": 56,
+      "shelves": {
+        "ai-storage-and-fabric": "Storage and Fabric for AI Clusters",
+        "directory-services": "Directory Services",
+        "gpu-failure-prediction": "Predicting GPU Node Failures",
+        "linux-basics": "Linux Basics",
+        "linux-memory-pressure": "Linux Memory Pressure",
+        "networking": "Networking",
+        "node-health-check": "Node Health Check",
+        "openmp-and-open-mpi": "OpenMP and Open MPI",
+        "virtualization": "Virtualization"
+      },
       "wing": 0
     },
     {
@@ -12,6 +23,15 @@
       "key": "fields/schedulers",
       "name": "Schedulers",
       "pages": 41,
+      "shelves": {
+        "slurm-ai-clusters": "Slurm for AI Clusters",
+        "slurm-cluster-operations": "Cluster Operations",
+        "slurm-inside-a-job": "Inside a Slurm Job",
+        "slurm-mixed-gpus": "Mixing GPU Types in Slurm",
+        "slurm-pending-jobs": "Why Is My Job Pending?",
+        "slurm-preemption": "Preemption and Signals",
+        "slurm-smoke-tests": "Smoke Tests"
+      },
       "wing": 0
     },
     {
@@ -19,6 +39,11 @@
       "key": "fields/devops",
       "name": "DevOps",
       "pages": 29,
+      "shelves": {
+        "ansible": "Ansible",
+        "kubernetes": "Kubernetes",
+        "victoriametrics": "VictoriaMetrics"
+      },
       "wing": 0
     },
     {
@@ -26,6 +51,14 @@
       "key": "programming",
       "name": "Programming",
       "pages": 20,
+      "shelves": {
+        "local-app-accounts": "Local App Accounts",
+        "operating-system": "Operating System",
+        "parallel-programming": "Parallel Programming",
+        "python": "Python",
+        "software-skills-and-tools": "Software Skills & Tools",
+        "version-control": "Version Control"
+      },
       "wing": 1
     },
     {
@@ -33,6 +66,9 @@
       "key": "fields/data-science",
       "name": "Data Science",
       "pages": 16,
+      "shelves": {
+        "probability-statistics": "Probability & Statistics, One Sip at a Time"
+      },
       "wing": 0
     },
     {
@@ -40,6 +76,14 @@
       "key": "fields/tabular-data",
       "name": "Tabular Data",
       "pages": 16,
+      "shelves": {
+        "concept-in-machine-learning": "Concept in Machine Learning",
+        "concept-in-time-series": "Concept in Time Series",
+        "data-eda": "Data EDA",
+        "data-evaluation": "Data Evaluation",
+        "data-feature-engineering": "Feature Engineering",
+        "data-processing": "Data Processing"
+      },
       "wing": 0
     },
     {
@@ -47,6 +91,7 @@
       "key": "fields/digital-image-processing",
       "name": "Digital Image Processing",
       "pages": 11,
+      "shelves": {},
       "wing": 0
     },
     {
@@ -54,6 +99,7 @@
       "key": "tips",
       "name": "Tips",
       "pages": 11,
+      "shelves": {},
       "wing": 1
     },
     {
@@ -61,6 +107,7 @@
       "key": "fields/libraries-frameworks-containers",
       "name": "Libraries, Frameworks & Containers",
       "pages": 10,
+      "shelves": {},
       "wing": 0
     },
     {
@@ -68,6 +115,9 @@
       "key": "business",
       "name": "Business",
       "pages": 8,
+      "shelves": {
+        "hpc-industry": "HPC Industry"
+      },
       "wing": 1
     },
     {
@@ -75,6 +125,7 @@
       "key": "fields/benchmarks",
       "name": "Benchmarks",
       "pages": 8,
+      "shelves": {},
       "wing": 0
     },
     {
@@ -82,6 +133,10 @@
       "key": "fields/generative-ai",
       "name": "Generative AI",
       "pages": 7,
+      "shelves": {
+        "llm-inference-performance": "LLM Inference Performance",
+        "machine-translator": "Machine Translator"
+      },
       "wing": 0
     },
     {
@@ -89,6 +144,9 @@
       "key": "fields/deep-learning",
       "name": "Deep Learning",
       "pages": 5,
+      "shelves": {
+        "concepts": "Concepts"
+      },
       "wing": 0
     },
     {
@@ -96,6 +154,7 @@
       "key": "fields/data-collection",
       "name": "Data Collection",
       "pages": 1,
+      "shelves": {},
       "wing": 0
     },
     {
@@ -103,6 +162,9 @@
       "key": "fields/reinforcement-learning",
       "name": "Reinforcement Learning",
       "pages": 1,
+      "shelves": {
+        "concepts-in-reinforcement-learning": "Concepts in Reinforcement Learning"
+      },
       "wing": 0
     },
     {
@@ -110,6 +172,7 @@
       "key": "problems",
       "name": "Problems",
       "pages": 1,
+      "shelves": {},
       "wing": 1
     },
     {
@@ -117,6 +180,7 @@
       "key": "references",
       "name": "References",
       "pages": 1,
+      "shelves": {},
       "wing": 1
     }
   ],

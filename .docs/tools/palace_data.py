@@ -260,9 +260,14 @@ def build(texts, objects, title_of, page_title, learning_paths, previous=None, e
             edges.append([pix[a], pix[b], kind])
     paths = [[pix[p] for p in chain if p in pix] for chain in learning_paths]
     hue = hues(keys, previous)
+    shelves = {a: {} for a in keys}
+    for p in pages:   # each folder under a room is a branch of its mind map, named like its sidebar group
+        k = shelf(p)
+        if k and k not in shelves[area_of(p)]:
+            shelves[area_of(p)][k] = title_of(f"{area_of(p)}/{k}") or k.replace("-", " ")
     return {
         "areas": [{"key": a, "name": title_of(a) or a.rsplit("/", 1)[-1], "pages": counts[a], "wing": wing[ix[a]],
-                   "hue": hue[a]} for a in keys],
+                   "hue": hue[a], "shelves": shelves[a]} for a in keys],
         "floor": floor,
         "order": orders,
         "links": [[a, b, c, kinds[(a, b)]] for (a, b), c in sorted(links.items())],

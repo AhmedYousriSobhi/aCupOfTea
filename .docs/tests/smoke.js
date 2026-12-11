@@ -266,6 +266,21 @@ async function run(browser, base, label, size, phone) {
     return im.naturalWidth > 0 ? 'ok' : 'failed: ' + im.src;
   });
   c('a card shows its page\'s picture', pic === 'ok', pic);
+  // a room is a mind map: its folders are named branches drawn as lines from the room, and every title is whole
+  const tree = await page.evaluate(() => {
+    const vis = (e) => e.style.display !== 'none';
+    return { lines: [...document.querySelectorAll('.palace .pl-map path.tw')].filter((p) => !p.classList.contains('dim')).length,
+      cut: [...document.querySelectorAll('.palace .lb.card .tx')].filter((t) => vis(t.parentElement) && t.scrollHeight > t.clientHeight + 1).map((t) => t.textContent) };
+  });
+  c('a room is drawn as a tree of its folders, with every title whole', tree.lines > 0 && tree.cut.length === 0, JSON.stringify(tree));
+  // a page in focus: each linked card says how it is linked
+  await page.locator('.palace .pl-panel .here button').click();
+  await page.waitForTimeout(1500);
+  const badges = await page.evaluate(() => [...[...document.querySelectorAll('.palace .lb.card .bdg')].filter((b) => !b.hidden && b.closest('.lb').style.display !== 'none').map((b) => b.textContent),
+    ...[...document.querySelectorAll('.palace .lb.book')].filter((d) => d.style.display !== 'none' && d.textContent.includes(' \u00b7 ')).map((d) => d.textContent.split(' \u00b7 ')[0])]);
+  c('a page in focus labels its linked pages (read first, read next, related, mentioned)', badges.length > 0 && badges.every((t) => /^(read first|read next|related|mentioned)$/.test(t)), JSON.stringify(badges));
+  await page.locator('.palace .pl-crumbs button').nth(1).click();
+  await page.waitForTimeout(1200);
   // recall: the button on the map hides the room's titles
   const recallBtn = page.locator('.palace .pl-recallbtn');
   c('a room has a visible "Test my memory" button on the map', await recallBtn.isVisible());

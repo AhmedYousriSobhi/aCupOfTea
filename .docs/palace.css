@@ -33,18 +33,30 @@
 .palace .logo { display: inline-block; vertical-align: -2px; background: center / contain no-repeat; filter: drop-shadow(0 1px 2px #000); }
 .palace .lb.room .rs { height: 1em; width: 1em; }
 .palace .lb.mark { transform: translate(-50%, -50%); text-shadow: none; opacity: .85; line-height: 1; filter: saturate(.85); }
-.palace .lb.shelf { width: max-content; white-space: normal; line-height: 15px; font-size: 12px; font-style: italic; color: #b9d9d2; }
+.palace .lb.shelf { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; font-weight: 700; color: #fff; background: #1d3135; border: 2px solid var(--c); text-shadow: none; }
+.palace .lb.shelf small { display: block; font-weight: 500; font-size: .85em; line-height: 1.3; color: var(--pl-mut); }
+.palace .lb.hub { transform: translate(-50%, -50%); white-space: normal; overflow-wrap: anywhere; text-align: center; font-weight: 800; line-height: 1.2; color: #0a1518; border-radius: 999px; text-shadow: none; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+.palace .lb.hub small { display: block; font-weight: 600; line-height: 1.3; color: rgba(10, 21, 24, .72); }
+.palace .lb.hub .logo { filter: none; }
 .palace .lb.book { font-size: 13px; color: #fff6dc; transform: translate(-50%, -135%); background: rgba(10, 21, 24, .85); padding: 1px 6px; border-radius: 6px; max-width: 280px; }
 .palace .lb.book.on { font-weight: 700; color: #fff; }
-.palace .lb.card { overflow-wrap: anywhere; color: #17262a; text-shadow: none; white-space: normal; line-height: 1.22; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; }
+.palace .lb.card { display: flex; align-items: center; color: #17262a; text-shadow: none; white-space: normal; line-height: 1.22; font-weight: 600; overflow: hidden; text-overflow: clip; border-left: 4px solid var(--c, transparent); }
+.palace .lb.card .tx { flex: 1; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.palace .lb.card .pic, .palace .lb.card .tile { flex: none; display: block; border-radius: 3px; pointer-events: none; }
+.palace .lb.card .pic { object-fit: cover; object-position: center top; background: #fff; }
+.palace .lb.card .tile { background: repeating-linear-gradient(135deg, rgba(23, 38, 42, .12) 0 5px, rgba(23, 38, 42, .03) 5px 10px); }
+.palace .lb.card .bdg { position: absolute; top: 50%; transform: translateY(-50%); text-align: center; font-weight: 800; line-height: 1.5; padding: 0 4px; border-radius: 8px; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.palace .lb.card .bdg.pre { background: var(--pl-pre); color: #0a1518; }
+.palace .lb.card .bdg.rel { background: var(--pl-rel); color: #1b1233; }
+.palace .lb.card .bdg.txt { background: #e8f1ee; color: #33403d; }
 .palace .lb.card.dim { opacity: .25; }
 .palace .pl-recallbtn { position: absolute; left: 10px; bottom: 10px; z-index: 6; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #ffd23f; background: #1b2a2c; color: #ffe9a8; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
 .palace .pl-recallbtn[aria-pressed="true"] { background: #ffd23f; color: #17262a; }
-.palace .lb.card .pic { position: absolute; top: 0; left: 0; width: 100%; object-fit: cover; object-position: center top; border-radius: 4px 4px 0 0; background: #fff; display: block; pointer-events: none; }
 .palace .lb.card.here { outline: 3px solid #ff5c8a; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(255, 92, 138, .35); }
 .palace .pl-panel .here { margin: .6em 0; padding: .5em .7em; border-left: 3px solid #ff5c8a; background: rgba(255, 92, 138, .1); border-radius: 6px; }
 .palace .pl-panel .here button { margin-left: .3em; }
 .palace .lb.card.q { color: #7a6f52; text-align: center; font-weight: 800; }
+.palace .lb.card.q .tx { text-align: center; }
 .palace .lb.door { pointer-events: auto; font-size: 12.5px; background: #13353a; border: 1px solid #2f6d70; border-radius: 999px; padding: 3px 10px; transform: translate(-50%, -50%); cursor: pointer; text-shadow: none; }
 .palace .lb.arrow { transform: translate(-50%, -50%) rotate(var(--r)); color: var(--c); font-size: 13px; line-height: 1; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .palace .lb.arrow.cur { color: #fff; font-size: 22px; }

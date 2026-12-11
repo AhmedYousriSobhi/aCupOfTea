@@ -26,7 +26,7 @@ OBJECTS = {
     "z": {"id": "z", "path": "fields/hpc/deep/z.md", "relations": {"prerequisites": [], "related": ["y"]}},
     "y": {"id": "y", "path": "fields/hpc/y.md", "relations": {"prerequisites": [], "related": []}},
 }
-NAMES = {"ops": "Ops", "fields/hpc": "HPC", "fields/lone": "Lone", "tips": "Tips"}
+NAMES = {"ops": "Ops", "fields/hpc": "HPC", "fields/hpc/deep": "Deep Dive", "fields/lone": "Lone", "tips": "Tips"}
 
 
 def title(p):
@@ -52,6 +52,12 @@ class Palace(unittest.TestCase):
         z = next(p for p in self.d["pages"] if p[3] == "fields/hpc/deep/z")
         self.assertEqual(z[2], "deep")
         self.assertEqual(self.d["areas"][z[1]]["key"], "fields/hpc")
+
+    def test_shelves_carry_their_folder_names(self):
+        hpc = next(a for a in self.d["areas"] if a["key"] == "fields/hpc")
+        self.assertEqual(hpc["shelves"], {"deep": "Deep Dive"})
+        lone = next(a for a in self.d["areas"] if a["key"] == "fields/lone")
+        self.assertEqual(lone["shelves"], {})
 
     def test_room_links_match_the_map_table(self):
         keys = [a["key"] for a in self.d["areas"]]

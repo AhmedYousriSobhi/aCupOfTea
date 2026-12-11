@@ -2,7 +2,7 @@
 
 # Map
 
-Every area of the site in one place. On the site, the palace below draws each area as a room (the bigger the room, the more pages) and each page as a card on a shelf; rooms whose pages link sit side by side, and the number on a door is how many pairs of pages link across. Click or zoom into a room to walk in, and click a card to see what to read first and next. The table under it lists every area and its links.
+Every area of the site in one place. On the site, the palace below draws each area as a room (the bigger the room, the more pages), and inside it a mind map: each folder a branch, each page a card on it; rooms whose pages link sit side by side, and the number on a door is how many pairs of pages link across. Click or zoom into a room to walk in, and click a card to see what to read first and next. The table under it lists every area and its links.
 
 <div id="palace"></div>
 
