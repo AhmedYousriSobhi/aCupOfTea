@@ -71,7 +71,7 @@ Eventually the questions collapse into one drawing, the roofline: is this work l
 | The machine learning side | the people whose jobs you measure | [Launching Distributed Training on Slurm](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) |
 | Storage and fabric | the GPUs are waiting for data or for each other | [RDMA, InfiniBand and GPUDirect](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) |
 | DevOps | booked is not busy | [Booked Is Not Busy](/fields/devops/kubernetes/gpu-allocation-vs-utilization.md) |
-| The business side | why anyone pays for the hardware | [HPC Systems](/business/hpc-industry/101-hpc.md) |
+| The business side | what an HPC team is for, and who it serves | [HPC Systems](/business/hpc-industry/101-hpc.md) |
 
 ## How to use this page
 

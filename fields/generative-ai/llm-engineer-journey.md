@@ -31,7 +31,7 @@ That is the moment an LLM engineer is made. Not when the model first answers, bu
 
 - The base: [Deep Learning Basics](/fields/deep-learning/concepts/basics.md).
 - The leap: [Sequence Models](/fields/deep-learning/concepts/sequence-models.md), from RNNs and LSTMs to transformers and LLMs.
-- An on-ramp with a small model you can follow end to end: [Encoder-Decoder for Machine Translation](/fields/generative-ai/machine-translator/encoder-decoder.md).
+- An on-ramp with a basic seq2seq model: [Encoder-Decoder for Machine Translation](/fields/generative-ai/machine-translator/encoder-decoder.md).
 
 ## Stage 2: make it run
 

@@ -26,7 +26,7 @@ HPC means many machines working together on one big problem. The odd thing about
 
 ## Stage 1: what an HPC systems team is
 
-*What do these people actually do?* [HPC Systems](/business/hpc-industry/101-hpc.md) covers what HPC systems are, what the team does, the skills the role needs, and how it compares with MLOps for someone coming from there.
+*What do these people actually do?* [HPC Systems](/business/hpc-industry/101-hpc.md) covers what HPC systems are, what the team does, the skills the role needs, and how it compares with MLOps for someone coming from data science.
 
 ## Stage 2: what runs on it
 

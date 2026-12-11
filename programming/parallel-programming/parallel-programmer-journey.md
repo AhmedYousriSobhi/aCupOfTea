@@ -40,7 +40,7 @@ Ari's first habit: **measure before you parallelize.** Know what one core can do
 - [Not Twins, Not Even Cousins](/fields/system-administration/openmp-and-open-mpi/the-name-mixup.md).
 - [Two Tribes, One Problem](/fields/system-administration/openmp-and-open-mpi/where-they-came-from.md).
 - The one mental model: [Cooks and Kitchens: Threads, Ranks](/fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md), where you run a tiny program of each kind and watch the difference, including a data race.
-- Sending messages by hand: [MPI](/programming/parallel-programming/mpi.md).
+- Reading links for learning MPI itself: [MPI](/programming/parallel-programming/mpi.md).
 
 ## Stage 3: reading what you inherit
 
@@ -59,7 +59,7 @@ Ari's first habit: **measure before you parallelize.** Know what one core can do
 *What changes when the workers are thousands of small threads?* A different machine with a different habit, and the same measure-first rule.
 
 - [CUDA 101](/fields/libraries-frameworks-containers/101-cuda.md): what a thread really is, memory coalescing, and the path from CPU to GPU.
-- [PyTorch 101](/fields/libraries-frameworks-containers/101-pytorch.md) and [PyTorch DDP](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) for training across GPUs.
+- [PyTorch 101](/fields/libraries-frameworks-containers/101-pytorch.md) and [PyTorch DDP](/fields/libraries-frameworks-containers/102-pytorch-ddp.md), a short pointer page to a distributed-training tutorial.
 - Launching it for real: [Launching Distributed Training on Slurm](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md).
 
 And when the standards move, [Two Tickets About the Future](/fields/system-administration/openmp-and-open-mpi/where-they-are-going.md) says what to rewrite and what never expires.

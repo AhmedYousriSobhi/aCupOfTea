@@ -82,7 +82,7 @@ Nobody stays inside one field. Each door below leads out of system administratio
 | Automation and DevOps | the second time you do something by hand | [Rolling Maintenance](/fields/devops/ansible/rolling-maintenance.md), [Kubernetes at HPC Scale](/fields/devops/kubernetes/kubernetes-at-hpc-scale.md) |
 | Performance engineering | the number that is lower than it should be | [Parallel Execution and Affinity](/fields/benchmarks/parallel-execution-affinity-master-guide.md) |
 | The machine learning side | the people your cluster serves, and what their jobs need | [Launching Distributed Training on Slurm](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md), [PyTorch DDP](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) |
-| The business side | why anyone pays for all this hardware | [HPC Systems](/business/hpc-industry/101-hpc.md), [Core AI Infrastructure Concepts](/business/hpc-industry/ai-infrastructure-core-concepts.md) |
+| The business side | what an HPC team is for, and what it is asked | [HPC Systems](/business/hpc-industry/101-hpc.md), [Core AI Infrastructure Concepts](/business/hpc-industry/ai-infrastructure-core-concepts.md) |
 | Virtualization | testing a change without risking the real machine | [Vagrant and libvirt for Throwaway VMs](/fields/system-administration/virtualization/virtual-machines.md) |
 
 ## How to use this page
