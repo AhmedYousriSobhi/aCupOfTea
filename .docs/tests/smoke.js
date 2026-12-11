@@ -222,6 +222,7 @@ async function run(browser, base, label, size, phone) {
   await page.waitForTimeout(2500);
   const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
   c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
+  await page.evaluate(() => { try { sessionStorage.removeItem('realm-from'); } catch (e) { /* storage blocked */ } }); // the way-back bar would sit above every later page
   const nxt = await page.evaluate(async () => {
     const a = document.querySelector('.pagination-item--next a');
     if (!a) return null;
