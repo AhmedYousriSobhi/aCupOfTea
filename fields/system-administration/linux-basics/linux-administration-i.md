@@ -1,5 +1,10 @@
 ---
+id: linux-administration-notes
 summary: Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.
+type: note
+domains: [system-administration]
+relations:
+  related: [linux-under-the-hood, linux-permissions-basics]
 ---
 # System Administration - Linux Administration
 

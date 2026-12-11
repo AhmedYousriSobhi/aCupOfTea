@@ -1,5 +1,10 @@
 ---
+id: dask-101
 summary: What Dask is, how it compares with Spark, and how it scales Python data work with parallel and distributed computing, performance stages and scheduling.
+type: guide
+domains: [systems-and-hpc]
+relations:
+  related: [pytorch-ddp]
 ---
 # Dask
 

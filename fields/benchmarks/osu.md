@@ -1,6 +1,11 @@
 ---
+id: osu-benchmarks
 summary: What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.
 sidebar_label: OSU Benchmarks
+type: guide
+domains: [benchmarks-and-performance, systems-and-hpc]
+relations:
+  related: [nccl-collective-communication, stream]
 ---
 # OSU Benchmarks, Explained Like You're Debugging Them at 2 AM
 

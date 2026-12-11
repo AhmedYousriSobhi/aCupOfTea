@@ -8,5 +8,6 @@ Text and language modelling, translation, sequence tasks.
   [`encoder-decoder`](/.docs/generated/explore/tags/encoder-decoder.md) [`rnn`](/.docs/generated/explore/tags/rnn.md)
 - [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 5 min)*  
   [`llm`](/.docs/generated/explore/tags/llm.md) [`rnn`](/.docs/generated/explore/tags/rnn.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
+- [Tabular Data - Data Processing - Handling Objects Data - Words Similarity](/fields/tabular-data/data-processing/handling-object-data/words-similarity.md) — How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy. *(2 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

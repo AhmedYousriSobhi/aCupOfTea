@@ -1,10 +1,13 @@
 ---
+id: lock-recovery-and-going-online
 sidebar_label: Lock, Recovery and Going Online
 summary: Why a lock screen is not a sign-out, how to design a recovery path that destroys what is worth stealing, and how a local sign-in can leave room for an online one.
 level: intermediate
 type: [concept, guide]
 domains: [software-engineering]
 tags: [programming, design, applications]
+relations:
+  related: [sign-in-hygiene, sessions-and-two-walls]
 ---
 
 # The Curtain, the Locksmith and the Door Already Built

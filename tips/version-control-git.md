@@ -1,6 +1,11 @@
 ---
+id: git-tips
 summary: Git tips, including how to remove a commit from a repo and a ready-made .gitignore for Python, virtual environments, Conda and Jupyter.
 order: 9
+type: note
+domains: [software-engineering]
+relations:
+  related: [git-cli]
 ---
 # Tips - Version Control - Git
 

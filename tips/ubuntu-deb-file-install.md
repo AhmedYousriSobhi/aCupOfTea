@@ -1,6 +1,9 @@
 ---
+id: ubuntu-deb-install
 summary: How to install a .deb file from the command line on Ubuntu and fix a dependencies error.
 order: 8
+type: note
+domains: [system-administration]
 ---
 # Tips - Ubuntu Debian File Installation
 
