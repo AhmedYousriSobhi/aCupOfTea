@@ -605,6 +605,37 @@
       "guide"
     ]
   },
+  "cluster-network-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-network-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-network-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "ai-storage-rdma-gpudirect",
+        "nccl-collective-communication",
+        "nccl-failure-symptoms",
+        "networking-ip-masks-vlans",
+        "performance-engineering-journey",
+        "slurm-topology-placement",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.",
+    "tags": [],
+    "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "cluster-reliability-journey": {
     "domains": [
       "system-administration",

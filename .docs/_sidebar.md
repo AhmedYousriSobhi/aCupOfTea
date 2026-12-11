@@ -181,6 +181,7 @@
     * [The sysadmin journey](fields/system-administration/sysadmin-journey.md)
     * [The security journey](fields/system-administration/security-journey.md)
     * [The reliability journey](fields/system-administration/cluster-reliability-journey.md)
+    * [The network and storage journey](fields/system-administration/cluster-network-journey.md)
     * [**Storage and Fabric for AI Clusters**](fields/system-administration/ai-storage-and-fabric/README.md)
       * [1. Parallel filesystems](fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md)
       * [2. RDMA and GPUDirect](fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md)

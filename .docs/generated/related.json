@@ -56,6 +56,11 @@
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       }
     ],
     "required_by": []
@@ -67,6 +72,11 @@
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
         "title": "PyTorch DDP"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       },
       {
         "id": "performance-engineering-journey",
@@ -140,6 +150,11 @@
         "id": "stream",
         "path": "fields/benchmarks/stream.md",
         "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       },
       {
         "id": "data-scientist-journey",
@@ -2765,6 +2780,11 @@
         "id": "slurm-lab-cheatsheet",
         "path": "fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md",
         "title": "Lab Build Cheatsheet: A Slurm AI Cluster in Containers"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       }
     ],
     "required_by": [
@@ -4168,6 +4188,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
         "id": "llm-engineer-journey",
         "path": "fields/generative-ai/llm-engineer-journey.md",
         "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
@@ -4196,9 +4221,60 @@
     ],
     "related": [
       {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
         "id": "job-execution-journey",
         "path": "fields/devops/kubernetes/job-execution-journey.md",
         "title": "The Job Execution Journey: From `kubectl apply` to the First All-Reduce"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/cluster-network-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "nccl-failure-symptoms",
+        "path": "fields/benchmarks/nccl-failure-symptoms.md",
+        "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
+      },
+      {
+        "id": "slurm-topology-placement",
+        "path": "fields/schedulers/slurm-ai-clusters/topology-aware-placement.md",
+        "title": "Keep the Job on One Switch: Topology-Aware Placement in Slurm"
+      },
+      {
+        "id": "ai-storage-parallel-filesystems",
+        "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
+        "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
+      },
+      {
+        "id": "ai-storage-rdma-gpudirect",
+        "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md",
+        "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
+      },
+      {
+        "id": "networking-ip-masks-vlans",
+        "path": "fields/system-administration/networking/network.md",
+        "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -4825,6 +4901,11 @@
         "id": "networking-ip-masks-vlans-quick",
         "path": "fields/system-administration/networking/quick-guide.md",
         "title": "Check a Node's Address, Mask and Route"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       },
       {
         "id": "sysadmin-journey",
@@ -5566,6 +5647,11 @@
         "id": "linux-permissions-basics",
         "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
         "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       },
       {
         "id": "data-scientist-journey",
