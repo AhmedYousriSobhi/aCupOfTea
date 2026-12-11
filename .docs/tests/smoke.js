@@ -187,6 +187,41 @@ async function run(browser, base, label, size, phone) {
       c('tapping an image opens the viewer', await page.evaluate(() => document.documentElement.style.overflow === 'hidden'));
     } catch (e) { c('tapping an image opens the viewer', false, e.message.split('\n')[0]); }
   }
+
+  // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
+  // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
+  // page" leaves a way back on the next page.
+  await go('fields/system-administration/sysadmin-journey', 4500);
+  const realm = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const q = (s) => document.querySelector(s);
+    const box = q('details.realm');
+    if (!box) return { panel: false };
+    box.open = true;
+    await wait(500);
+    const items = box.querySelectorAll('.realm-item').length;
+    const start = (q('.realm-card h3') || {}).textContent;
+    box.querySelector('.realm-col .realm-item').click();
+    await wait(200);
+    const moved = (q('.realm-card h3') || {}).textContent;
+    const trail = !!q('.realm-trail');
+    const stay = location.hash;
+    q('.realm-leave').click();
+    await wait(200);
+    const home = (q('.realm-card h3') || {}).textContent;
+    const wide = document.documentElement.scrollWidth <= window.innerWidth;
+    box.querySelector('.realm-col .realm-item').click();
+    await wait(200);
+    q('.realm-open').click();
+    return { panel: true, items, start, moved, trail, stay, home, wide };
+  });
+  c('realm panel lists the neighbours of a page', realm.panel && realm.items >= 3, JSON.stringify(realm));
+  c('peeking a neighbour moves the panel, not the page', realm.moved && realm.moved !== realm.start && realm.trail && /sysadmin-journey/.test(realm.stay), JSON.stringify(realm));
+  c('Leave realm returns to the start page', realm.home === realm.start, JSON.stringify(realm));
+  c('realm panel does not scroll the page sideways', realm.wide);
+  await page.waitForTimeout(2500);
+  const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
+  c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
   const nxt = await page.evaluate(async () => {
     const a = document.querySelector('.pagination-item--next a');
     if (!a) return null;
