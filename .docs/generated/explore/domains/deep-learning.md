@@ -24,6 +24,8 @@ Neural networks and deep architectures.
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`pytorch`](/.docs/generated/explore/tags/pytorch.md)
 - [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 5 min)*  
   [`llm`](/.docs/generated/explore/tags/llm.md) [`rnn`](/.docs/generated/explore/tags/rnn.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
+- [The Deep Learning Journey: From One Neuron to a Face in a Crowd](/fields/deep-learning/deep-learning-journey.md) — A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing. *(beginner · 3 min)*
+- [The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales](/fields/digital-image-processing/image-processing-journey.md) — A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches. *(beginner · 4 min)*
 - [The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast](/fields/generative-ai/llm-engineer-journey.md) — A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches. *(beginner · 5 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

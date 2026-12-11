@@ -5,7 +5,8 @@
     "related": [],
     "related_by": [
       "bias-variance-trade-off",
-      "data-scientist-journey"
+      "data-scientist-journey",
+      "machine-learning-journey"
     ]
   },
   "active-directory-inside": {
@@ -38,7 +39,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "hpc-career-journey"
+    ]
   },
   "ai-storage-and-fabric-overview": {
     "prerequisite_of": [],
@@ -202,7 +205,8 @@
       "accuracy-paradox"
     ],
     "related_by": [
-      "data-scientist-journey"
+      "data-scientist-journey",
+      "machine-learning-journey"
     ]
   },
   "broken-pods-rogues-gallery": {
@@ -300,7 +304,8 @@
       "build-a-two-node-k3s-lab",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
-      "nvidia-cluster-readiness-engine"
+      "nvidia-cluster-readiness-engine",
+      "systems-programmer-journey"
     ]
   },
   "counting-and-conditioning": {
@@ -328,6 +333,7 @@
     "related_by": [
       "parallel-execution-and-affinity",
       "parallelism-in-the-hardware",
+      "systems-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -336,7 +342,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "parallel-programmer-journey"
+      "parallel-programmer-journey",
+      "systems-programmer-journey"
     ]
   },
   "customer-segmentation-problem": {
@@ -360,7 +367,11 @@
       "the-courtroom-for-numbers",
       "two-things-moving-together"
     ],
-    "related_by": []
+    "related_by": [
+      "deep-learning-journey",
+      "image-processing-journey",
+      "machine-learning-journey"
+    ]
   },
   "deep-learning-basics": {
     "prerequisite_of": [
@@ -372,7 +383,25 @@
     ],
     "related_by": [
       "data-scientist-journey",
+      "deep-learning-journey",
+      "image-processing-journey",
       "llm-engineer-journey"
+    ]
+  },
+  "deep-learning-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "data-scientist-journey",
+      "deep-learning-basics",
+      "dip-spatial-filtering",
+      "image-processing-journey",
+      "llm-engineer-journey",
+      "pytorch-101",
+      "sequence-models"
+    ],
+    "related_by": [
+      "machine-learning-journey"
     ]
   },
   "describing-data-quick-guide": {
@@ -418,6 +447,7 @@
       "vm-why-victoriametrics"
     ],
     "related_by": [
+      "hpc-career-journey",
       "kubernetes-journey",
       "performance-engineering-journey"
     ]
@@ -460,7 +490,8 @@
     "related": [],
     "related_by": [
       "dip-geometric-transforms-interpolation",
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-geometric-transforms-interpolation": {
@@ -480,7 +511,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "image-processing-journey"
+    ]
   },
   "dip-intensity-transforms-histograms": {
     "prerequisite_of": [
@@ -491,7 +524,8 @@
     ],
     "related": [],
     "related_by": [
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-meet-fourier": {
@@ -510,7 +544,8 @@
     "related": [],
     "related_by": [
       "dip-quick-guide",
-      "dip-wavelets-multiresolution"
+      "dip-wavelets-multiresolution",
+      "image-processing-journey"
     ]
   },
   "dip-quick-guide": {
@@ -537,7 +572,9 @@
       "dip-fourier-transform-images"
     ],
     "related_by": [
-      "dip-quick-guide"
+      "deep-learning-journey",
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-wavelets-multiresolution": {
@@ -549,7 +586,8 @@
       "dip-noise-restoration"
     ],
     "related_by": [
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "directory-services-quick": {
@@ -720,19 +758,36 @@
       "cluster-reliability-journey"
     ]
   },
+  "hpc-career-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-infrastructure-core-concepts",
+      "devops-journey",
+      "hpc-systems-overview",
+      "hpc-workloads",
+      "performance-engineering-journey",
+      "slurm-admin-journey",
+      "sysadmin-journey"
+    ],
+    "related_by": []
+  },
   "hpc-systems-overview": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [
       "hpc-workloads"
     ],
-    "related_by": []
+    "related_by": [
+      "hpc-career-journey"
+    ]
   },
   "hpc-workloads": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "hpc-career-journey",
       "hpc-systems-overview"
     ]
   },
@@ -745,6 +800,23 @@
     "related_by": [
       "performance-engineering-journey",
       "sysadmin-journey"
+    ]
+  },
+  "image-processing-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "data-scientist-journey",
+      "deep-learning-basics",
+      "dip-frequency-filtering-aliasing",
+      "dip-images-are-matrices",
+      "dip-intensity-transforms-histograms",
+      "dip-noise-restoration",
+      "dip-spatial-filtering",
+      "dip-wavelets-multiresolution"
+    ],
+    "related_by": [
+      "deep-learning-journey"
     ]
   },
   "inference-quick-guide": {
@@ -964,7 +1036,8 @@
       "linux-mem-oom-killer",
       "linux-mem-reclaim",
       "linux-mem-rescuer-checklist",
-      "linux-memory-free-vs-available"
+      "linux-memory-free-vs-available",
+      "systems-programmer-journey"
     ]
   },
   "linux-mem-reclaim": {
@@ -1006,7 +1079,8 @@
     ],
     "related_by": [
       "oomkilled-with-memory-to-spare",
-      "sysadmin-journey"
+      "sysadmin-journey",
+      "systems-programmer-journey"
     ]
   },
   "linux-memory-pressure-overview": {
@@ -1072,7 +1146,9 @@
       "slurm-distributed-training",
       "sysadmin-journey"
     ],
-    "related_by": []
+    "related_by": [
+      "deep-learning-journey"
+    ]
   },
   "llm-inference-performance-overview": {
     "prerequisite_of": [],
@@ -1144,13 +1220,30 @@
     "related": [],
     "related_by": []
   },
+  "machine-learning-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "accuracy-paradox",
+      "bias-variance-trade-off",
+      "data-scientist-journey",
+      "deep-learning-journey",
+      "principal-component-analysis",
+      "regression-imputing",
+      "time-series-analysis",
+      "unsupervised-learning"
+    ],
+    "related_by": []
+  },
   "memory-bugs-and-tools": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [
       "linux-mem-oom-killer"
     ],
-    "related_by": []
+    "related_by": [
+      "systems-programmer-journey"
+    ]
   },
   "nccl-collective-communication": {
     "prerequisite_of": [
@@ -1563,7 +1656,9 @@
       "slurm-distributed-training",
       "three-kinds-of-parallelism"
     ],
-    "related_by": []
+    "related_by": [
+      "systems-programmer-journey"
+    ]
   },
   "parallelism-in-the-hardware": {
     "prerequisite_of": [
@@ -1594,6 +1689,7 @@
     "related_by": [
       "cluster-network-journey",
       "data-scientist-journey",
+      "hpc-career-journey",
       "llm-engineer-journey",
       "parallel-programmer-journey"
     ]
@@ -1635,7 +1731,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "probability-quick-guide": {
     "prerequisite_of": [],
@@ -1701,7 +1799,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "deep-learning-journey"
+    ]
   },
   "pytorch-ddp": {
     "prerequisite_of": [],
@@ -1732,7 +1832,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "reinforcement-learning-basics": {
     "prerequisite_of": [],
@@ -1792,6 +1894,7 @@
     "related_by": [
       "data-scientist-journey",
       "deep-learning-basics",
+      "deep-learning-journey",
       "llm-engineer-journey"
     ]
   },
@@ -1861,7 +1964,8 @@
       "sysadmin-journey"
     ],
     "related_by": [
-      "cluster-reliability-journey"
+      "cluster-reliability-journey",
+      "hpc-career-journey"
     ]
   },
   "slurm-backfill-tuning": {
@@ -2546,11 +2650,28 @@
       "cluster-reliability-journey",
       "data-scientist-journey",
       "devops-journey",
+      "hpc-career-journey",
       "llm-engineer-journey",
       "performance-engineering-journey",
       "security-journey",
-      "slurm-admin-journey"
+      "slurm-admin-journey",
+      "systems-programmer-journey"
     ]
+  },
+  "systems-programmer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "containers-101",
+      "cpu-affinity",
+      "cuda-101",
+      "linux-mem-psi",
+      "linux-memory-free-vs-available",
+      "memory-bugs-and-tools",
+      "parallel-programmer-journey",
+      "sysadmin-journey"
+    ],
+    "related_by": []
   },
   "the-bell-curve": {
     "prerequisite_of": [
@@ -2632,7 +2753,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "two-things-moving-together": {
     "prerequisite_of": [],
@@ -2658,7 +2781,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "used-cars-retailer-kpis": {
     "prerequisite_of": [],

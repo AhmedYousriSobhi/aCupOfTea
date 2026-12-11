@@ -21,6 +21,7 @@
     "label": "Business",
     "objects": [
       "customer-segmentation-problem",
+      "hpc-career-journey",
       "hpc-systems-overview",
       "hpc-workloads",
       "used-cars-retailer-kpis"
@@ -32,8 +33,10 @@
     "objects": [
       "cuda-101",
       "deep-learning-basics",
+      "deep-learning-journey",
       "dip-spatial-filtering",
       "encoder-decoder-machine-translation",
+      "image-processing-journey",
       "llm-engineer-journey",
       "nccl-collective-communication",
       "nccl-failure-symptoms",
@@ -113,7 +116,8 @@
       "dip-noise-restoration",
       "dip-quick-guide",
       "dip-spatial-filtering",
-      "dip-wavelets-multiresolution"
+      "dip-wavelets-multiresolution",
+      "image-processing-journey"
     ]
   },
   "kubernetes": {
@@ -136,7 +140,9 @@
       "bias-variance-trade-off",
       "customer-segmentation-problem",
       "data-scientist-journey",
+      "deep-learning-journey",
       "dip-geometric-transforms-interpolation",
+      "machine-learning-journey",
       "principal-component-analysis",
       "regression-imputing",
       "reinforcement-learning-basics",
@@ -230,6 +236,7 @@
       "sessions-and-two-walls",
       "sign-in-hygiene",
       "singularity-containers",
+      "systems-programmer-journey",
       "threat-model-and-first-launch"
     ]
   },
@@ -250,6 +257,7 @@
       "expectation-binomial-poisson",
       "inference-quick-guide",
       "inference-technical-reference",
+      "machine-learning-journey",
       "pictures-and-the-middle",
       "principal-component-analysis",
       "probability-quick-guide",
@@ -380,6 +388,7 @@
       "gpu-pred-rules",
       "gpu-pred-runbook",
       "gpu-pred-what-fails",
+      "hpc-career-journey",
       "hpc-systems-overview",
       "hpc-workloads",
       "isolating-gpu-workloads",
@@ -488,6 +497,7 @@
       "slurm-upgrade-order",
       "slurm-version-changes",
       "sysadmin-journey",
+      "systems-programmer-journey",
       "three-kinds-of-parallelism",
       "vm-metricsql-vmalert",
       "vm-retention-backups",

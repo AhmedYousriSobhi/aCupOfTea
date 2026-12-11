@@ -10,6 +10,7 @@ You write `x = np.zeros(1000)` and move on. Underneath, the operating system fin
 
 | Page | The question it answers |
 |---|---|
+| [systems-programmer-journey](/programming/operating-system/systems-programmer-journey.md) | The field told as a role: from one line of Python to the machine underneath, and where it branches |
 | [computer-architectures-technologies](/programming/operating-system/computer-architectures-technologies.md) | What are instruction sets and processors, and how do they compare? |
 | [memory-bugs](/programming/operating-system/memory-bugs.md) | Why does my program segfault or leak, and which tools find it? |
 | [memory-coalescing](/programming/operating-system/memory-coalescing.md) | Why does it matter how GPU threads read memory? |

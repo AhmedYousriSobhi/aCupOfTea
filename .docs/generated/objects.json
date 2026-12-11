@@ -879,6 +879,36 @@
       "concept"
     ]
   },
+  "deep-learning-journey": {
+    "domains": [
+      "deep-learning",
+      "machine-learning"
+    ],
+    "id": "deep-learning-journey",
+    "level": "beginner",
+    "path": "fields/deep-learning/deep-learning-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-spatial-filtering",
+        "image-processing-journey",
+        "llm-engineer-journey",
+        "pytorch-101",
+        "sequence-models"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.",
+    "tags": [],
+    "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "describing-data-quick-guide": {
     "domains": [
       "statistics"
@@ -1724,6 +1754,36 @@
       "concept"
     ]
   },
+  "hpc-career-journey": {
+    "domains": [
+      "business",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-career-journey",
+    "level": "beginner",
+    "path": "business/hpc-industry/hpc-career-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-infrastructure-core-concepts",
+        "devops-journey",
+        "hpc-systems-overview",
+        "hpc-workloads",
+        "performance-engineering-journey",
+        "slurm-admin-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "The HPC field told as a role, what an HPC systems team does, what workloads it serves and what AI infrastructure adds, as a front door to the journeys for each seat in the field.",
+    "tags": [],
+    "title": "The HPC Journey: From a Job Interview to Owning a Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "hpc-systems-overview": {
     "domains": [
       "business",
@@ -1789,6 +1849,37 @@
     "type": "note",
     "types": [
       "note"
+    ]
+  },
+  "image-processing-journey": {
+    "domains": [
+      "deep-learning",
+      "image-processing"
+    ],
+    "id": "image-processing-journey",
+    "level": "beginner",
+    "path": "fields/digital-image-processing/image-processing-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-frequency-filtering-aliasing",
+        "dip-images-are-matrices",
+        "dip-intensity-transforms-histograms",
+        "dip-noise-restoration",
+        "dip-spatial-filtering",
+        "dip-wavelets-multiresolution"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches.",
+    "tags": [],
+    "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "inference-quick-guide": {
@@ -2659,6 +2750,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "machine-learning-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "machine-learning-journey",
+    "level": "beginner",
+    "path": "fields/tabular-data/machine-learning-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "data-scientist-journey",
+        "deep-learning-journey",
+        "principal-component-analysis",
+        "regression-imputing",
+        "time-series-analysis",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.",
+    "tags": [],
+    "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "memory-bugs-and-tools": {
@@ -5722,6 +5844,37 @@
     "summary": "A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.",
     "tags": [],
     "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "systems-programmer-journey": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "systems-programmer-journey",
+    "level": "beginner",
+    "path": "programming/operating-system/systems-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "cpu-affinity",
+        "cuda-101",
+        "linux-mem-psi",
+        "linux-memory-free-vs-available",
+        "memory-bugs-and-tools",
+        "parallel-programmer-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.",
+    "tags": [],
+    "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath",
     "type": "journey",
     "types": [
       "journey"
