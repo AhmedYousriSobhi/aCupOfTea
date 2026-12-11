@@ -172,6 +172,7 @@
       * [6. Lab build cheatsheet](fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md)
   * [**Statistics**](fields/statistics/README.md)
   * [**System Administration**](fields/system-administration/README.md)
+    * [The sysadmin journey](fields/system-administration/sysadmin-journey.md)
     * [**Storage and Fabric for AI Clusters**](fields/system-administration/ai-storage-and-fabric/README.md)
       * [1. Parallel filesystems](fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md)
       * [2. RDMA and GPUDirect](fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md)

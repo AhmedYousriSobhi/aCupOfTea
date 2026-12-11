@@ -314,6 +314,7 @@
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
+      "sysadmin-journey",
       "vagrant-libvirt-quick",
       "vagrant-libvirt-throwaway-vms"
     ]
@@ -466,6 +467,7 @@
       "slurm-topology-placement",
       "slurm-upgrade-order",
       "slurm-version-changes",
+      "sysadmin-journey",
       "three-kinds-of-parallelism",
       "vm-metricsql-vmalert",
       "vm-retention-backups",

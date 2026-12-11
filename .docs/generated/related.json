@@ -29,7 +29,13 @@
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      }
+    ],
     "required_by": []
   },
   "fields/benchmarks/nccl-failure-symptoms.md": {
@@ -2878,6 +2884,11 @@
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
         "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -3944,6 +3955,11 @@
         "id": "linux-permissions-quick",
         "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
         "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -4090,6 +4106,11 @@
         "id": "oomkilled-with-memory-to-spare",
         "path": "fields/devops/kubernetes/oomkilled-with-memory-to-spare.md",
         "title": "The Pod Killed With Memory to Spare"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -4220,6 +4241,11 @@
         "id": "networking-ip-masks-vlans-quick",
         "path": "fields/system-administration/networking/quick-guide.md",
         "title": "Check a Node's Address, Mask and Route"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -4572,6 +4598,11 @@
         "id": "nhc-slurm-integration",
         "path": "fields/system-administration/node-health-check/getting-started/slurm-integration.md",
         "title": "Plugging NHC into Slurm (and Friends)"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -4862,6 +4893,42 @@
         "title": "Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires"
       }
     ]
+  },
+  "fields/system-administration/sysadmin-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "networking-ip-masks-vlans",
+        "path": "fields/system-administration/networking/network.md",
+        "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      },
+      {
+        "id": "linux-memory-free-vs-available",
+        "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
+        "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "nhc-why-node-health-check",
+        "path": "fields/system-administration/node-health-check/getting-started/why-node-health-check.md",
+        "title": "Why Your Cluster Needs a Bouncer"
+      }
+    ],
+    "required_by": []
   },
   "fields/system-administration/virtualization/quick-guide.md": {
     "prerequisites": [],

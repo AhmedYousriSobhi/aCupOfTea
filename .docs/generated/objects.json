@@ -5386,6 +5386,36 @@
       "note"
     ]
   },
+  "sysadmin-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "sysadmin-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/sysadmin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpl",
+        "linux-memory-free-vs-available",
+        "linux-permissions-basics",
+        "networking-ip-masks-vlans",
+        "nhc-why-node-health-check",
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.",
+    "tags": [],
+    "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "the-bell-curve": {
     "domains": [
       "statistics"

@@ -6,6 +6,10 @@ The training run died at 3 AM. Was it the node, the network, the memory or the f
 
 ## Contents
 
+| File | Description |
+|------|-------------|
+| [sysadmin-journey](/fields/system-administration/sysadmin-journey.md) | The field told as a role: why it exists, how you reach it, what you learn in what order and where it branches |
+
 | Directory | Description |
 |-----------|-------------|
 | [ai-storage-and-fabric](/fields/system-administration/ai-storage-and-fabric/README.md) | Series: parallel filesystems, RDMA, InfiniBand and GPUDirect for GPU clusters |

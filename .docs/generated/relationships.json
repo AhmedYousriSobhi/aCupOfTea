@@ -658,7 +658,9 @@
       "three-kinds-of-parallelism"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "sysadmin-journey"
+    ]
   },
   "inference-quick-guide": {
     "prerequisite_of": [],
@@ -895,7 +897,8 @@
       "slurm-cgroups-in-practice"
     ],
     "related_by": [
-      "oomkilled-with-memory-to-spare"
+      "oomkilled-with-memory-to-spare",
+      "sysadmin-journey"
     ]
   },
   "linux-memory-pressure-overview": {
@@ -913,7 +916,8 @@
       "linux-permissions-special-acl"
     ],
     "related_by": [
-      "linux-permissions-quick"
+      "linux-permissions-quick",
+      "sysadmin-journey"
     ]
   },
   "linux-permissions-quick": {
@@ -1046,7 +1050,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "networking-ip-masks-vlans-quick"
+      "networking-ip-masks-vlans-quick",
+      "sysadmin-journey"
     ]
   },
   "networking-ip-masks-vlans-quick": {
@@ -1248,7 +1253,9 @@
     "related": [
       "nhc-slurm-integration"
     ],
-    "related_by": []
+    "related_by": [
+      "sysadmin-journey"
+    ]
   },
   "nhc-writing-nhc-conf": {
     "prerequisite_of": [
@@ -1752,7 +1759,9 @@
       "slurm-job-script-tale",
       "slurm-slurmstepd"
     ],
-    "related_by": []
+    "related_by": [
+      "sysadmin-journey"
+    ]
   },
   "slurm-job-script-tale": {
     "prerequisite_of": [],
@@ -2292,6 +2301,19 @@
       "three-kinds-of-parallelism"
     ],
     "related": [],
+    "related_by": []
+  },
+  "sysadmin-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpl",
+      "linux-memory-free-vs-available",
+      "linux-permissions-basics",
+      "networking-ip-masks-vlans",
+      "nhc-why-node-health-check",
+      "slurm-intro"
+    ],
     "related_by": []
   },
   "the-bell-curve": {
