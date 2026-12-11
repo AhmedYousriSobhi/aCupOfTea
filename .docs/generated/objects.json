@@ -959,7 +959,9 @@
     "reading_time_min": 21,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "data-scientist-journey"
+      ]
     },
     "status": "stable",
     "summary": "What Open Data Intelligence and OSINT are, how they differ and overlap, when to use both, with code examples, advanced techniques and privacy points.",
@@ -2629,7 +2631,9 @@
     "reading_time_min": 1,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "data-scientist-journey"
+      ]
     },
     "status": "stable",
     "summary": "How to connect the Kaggle API on Linux.",

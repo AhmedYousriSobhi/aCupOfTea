@@ -149,6 +149,7 @@
   .markdown-section .realm-step { padding: 0.1em 0.55em; }
   .markdown-section .realm-here { font-weight: 600; }
   .markdown-section .realm-sep { opacity: 0.55; }
+  .markdown-section .realm-palace { display: inline-block; margin-top: 0.6em; font-size: 0.9em; }
   .markdown-section .realm-back, .markdown-section .realm-leave { padding: 0.1em 0.6em; margin-left: 0.2em; }
   .markdown-section .realm-leave { border-color: var(--theme-color); }
   .markdown-section .realm-card { margin: 0 0 1em; padding: 0.7em 0.9em; border-left: 3px solid var(--theme-color); background: color-mix(in srgb, var(--theme-color) 7%, transparent); border-radius: 0 8px 8px 0; }
