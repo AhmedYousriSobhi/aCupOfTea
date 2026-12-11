@@ -51,7 +51,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "linux-under-the-hood"
+      "linux-under-the-hood",
+      "llm-engineer-journey"
     ]
   },
   "ai-storage-rdma-gpudirect": {
@@ -211,7 +212,8 @@
     ],
     "related_by": [
       "draining-a-gpu-node",
-      "kubectl-troubleshooting"
+      "kubectl-troubleshooting",
+      "kubernetes-journey"
     ]
   },
   "build-a-two-node-k3s-lab": {
@@ -331,7 +333,8 @@
       "sequence-models"
     ],
     "related_by": [
-      "data-scientist-journey"
+      "data-scientist-journey",
+      "llm-engineer-journey"
     ]
   },
   "describing-data-quick-guide": {
@@ -377,6 +380,7 @@
       "vm-why-victoriametrics"
     ],
     "related_by": [
+      "kubernetes-journey",
       "performance-engineering-journey"
     ]
   },
@@ -595,6 +599,7 @@
       "containers-101"
     ],
     "related_by": [
+      "kubernetes-journey",
       "vm-why-victoriametrics"
     ]
   },
@@ -759,6 +764,7 @@
     "related_by": [
       "draining-a-gpu-node",
       "kubernetes-at-hpc-scale",
+      "kubernetes-journey",
       "openmp-mpi-on-kubernetes",
       "polite-api-server-monitoring"
     ]
@@ -787,7 +793,9 @@
       "kubernetes-at-hpc-scale",
       "oomkilled-with-memory-to-spare"
     ],
-    "related_by": []
+    "related_by": [
+      "kubernetes-journey"
+    ]
   },
   "kubernetes-at-hpc-scale": {
     "prerequisite_of": [],
@@ -824,8 +832,23 @@
     "related": [],
     "related_by": [
       "devops-journey",
+      "kubernetes-journey",
       "openmp-mpi-on-kubernetes"
     ]
+  },
+  "kubernetes-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "broken-pods-rogues-gallery",
+      "devops-journey",
+      "gpu-allocation-vs-utilization",
+      "job-execution-journey",
+      "kubectl-troubleshooting",
+      "kubernetes-in-five-nouns",
+      "rbac-and-the-limited-viewer"
+    ],
+    "related_by": []
   },
   "ldap-openldap-first-server": {
     "prerequisite_of": [],
@@ -989,6 +1012,21 @@
     ],
     "related_by": []
   },
+  "llm-engineer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-parallel-filesystems",
+      "deep-learning-basics",
+      "llm-perf-inference-roofline",
+      "llm-perf-sizing-70b",
+      "performance-engineering-journey",
+      "sequence-models",
+      "slurm-distributed-training",
+      "sysadmin-journey"
+    ],
+    "related_by": []
+  },
   "llm-inference-performance-overview": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1015,7 +1053,9 @@
       "llm-perf-compute-vs-memory-bound"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "llm-engineer-journey"
+    ]
   },
   "llm-perf-optimizations": {
     "prerequisite_of": [
@@ -1035,7 +1075,9 @@
       "llm-perf-inference-roofline"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "llm-engineer-journey"
+    ]
   },
   "llm-perf-sparsity-vs-quantization": {
     "prerequisite_of": [],
@@ -1477,7 +1519,8 @@
       "sysadmin-journey"
     ],
     "related_by": [
-      "data-scientist-journey"
+      "data-scientist-journey",
+      "llm-engineer-journey"
     ]
   },
   "pictures-and-the-middle": {
@@ -1605,6 +1648,7 @@
       "your-kubeconfig-is-a-house-key"
     ],
     "related_by": [
+      "kubernetes-journey",
       "polite-api-server-monitoring"
     ]
   },
@@ -1656,7 +1700,8 @@
     ],
     "related_by": [
       "data-scientist-journey",
-      "deep-learning-basics"
+      "deep-learning-basics",
+      "llm-engineer-journey"
     ]
   },
   "sessions-and-two-walls": {
@@ -1783,6 +1828,7 @@
       "slurm-job-script-tale"
     ],
     "related_by": [
+      "llm-engineer-journey",
       "slurm-lab-cheatsheet",
       "slurm-topology-placement"
     ]
@@ -2380,6 +2426,7 @@
     "related_by": [
       "data-scientist-journey",
       "devops-journey",
+      "llm-engineer-journey",
       "performance-engineering-journey"
     ]
   },

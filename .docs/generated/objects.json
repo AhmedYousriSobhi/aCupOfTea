@@ -1975,6 +1975,36 @@
       "guide"
     ]
   },
+  "kubernetes-journey": {
+    "domains": [
+      "devops",
+      "kubernetes"
+    ],
+    "id": "kubernetes-journey",
+    "level": "beginner",
+    "path": "fields/devops/kubernetes/kubernetes-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "broken-pods-rogues-gallery",
+        "devops-journey",
+        "gpu-allocation-vs-utilization",
+        "job-execution-journey",
+        "kubectl-troubleshooting",
+        "kubernetes-in-five-nouns",
+        "rbac-and-the-limited-viewer"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job's whole life, and where the work branches.",
+    "tags": [],
+    "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "ldap-openldap-first-server": {
     "domains": [
       "security",
@@ -2325,6 +2355,38 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "llm-engineer-journey": {
+    "domains": [
+      "deep-learning",
+      "generative-ai"
+    ],
+    "id": "llm-engineer-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/generative-ai/llm-engineer-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "deep-learning-basics",
+        "llm-perf-inference-roofline",
+        "llm-perf-sizing-70b",
+        "performance-engineering-journey",
+        "sequence-models",
+        "slurm-distributed-training",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.",
+    "tags": [],
+    "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "llm-inference-performance-overview": {

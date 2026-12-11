@@ -6,11 +6,11 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 
 - [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (10): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
 - [Business](/.docs/generated/explore/domains/business.md) (4): Business context, KPIs and domain knowledge around the technical work.
-- [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (10): Neural networks and deep architectures.
-- [Devops](/.docs/generated/explore/domains/devops.md) (32): Field
-- [Generative AI](/.docs/generated/explore/domains/generative-ai.md) (9): Generative models, LLMs and their tooling.
+- [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (11): Neural networks and deep architectures.
+- [Devops](/.docs/generated/explore/domains/devops.md) (33): Field
+- [Generative AI](/.docs/generated/explore/domains/generative-ai.md) (10): Generative models, LLMs and their tooling.
 - [Image Processing](/.docs/generated/explore/domains/image-processing.md) (12): Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
-- [Kubernetes](/.docs/generated/explore/domains/kubernetes.md) (5): Container orchestration
+- [Kubernetes](/.docs/generated/explore/domains/kubernetes.md) (6): Container orchestration
 - [Machine Learning](/.docs/generated/explore/domains/machine-learning.md) (11): Learning from data, general ML theory and practice.
 - [Natural Language Processing](/.docs/generated/explore/domains/natural-language-processing.md) (2): Text and language modelling, translation, sequence tasks.
 - [Reinforcement Learning](/.docs/generated/explore/domains/reinforcement-learning.md) (1): Agents learning through reward and interaction.

@@ -6,6 +6,10 @@ You have probably typed a question into ChatGPT. This section is about what sits
 
 ## Contents
 
+| File | Description |
+|------|-------------|
+| [llm-engineer-journey](/fields/generative-ai/llm-engineer-journey.md) | The field told as a role: from a demo that works to one that answers fast, and where it branches |
+
 | Directory | Description |
 |-----------|-------------|
 | [evaluation-and-debugging](/fields/generative-ai/evaluation-and-debugging/README.md) | Model evaluation and debugging with Weights & Biases (hands-on: [wandb-sklearn-project](/experiments/wandb-sklearn-project/README.md)) |

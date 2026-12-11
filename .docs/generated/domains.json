@@ -33,6 +33,7 @@
       "deep-learning-basics",
       "dip-spatial-filtering",
       "encoder-decoder-machine-translation",
+      "llm-engineer-journey",
       "nccl-collective-communication",
       "nccl-failure-symptoms",
       "pytorch-101",
@@ -63,6 +64,7 @@
       "k3s-vs-kubeadm",
       "kubectl-troubleshooting",
       "kubernetes-at-hpc-scale",
+      "kubernetes-journey",
       "nvidia-cluster-readiness-engine",
       "oomkilled-with-memory-to-spare",
       "openmp-mpi-on-kubernetes",
@@ -84,6 +86,7 @@
     "label": "Generative AI",
     "objects": [
       "encoder-decoder-machine-translation",
+      "llm-engineer-journey",
       "llm-inference-performance-overview",
       "llm-perf-compute-vs-memory-bound",
       "llm-perf-inference-roofline",
@@ -120,6 +123,7 @@
       "build-a-two-node-k3s-lab",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
+      "kubernetes-journey",
       "nvidia-cluster-readiness-engine"
     ]
   },
