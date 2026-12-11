@@ -1,5 +1,10 @@
 ---
+id: memory-zero-filling
 summary: Why an operating system fills new free memory with values, and why that value is zero.
+type: concept
+domains: [systems-and-hpc]
+relations:
+  related: [memory-bugs-and-tools, linux-memory-free-vs-available]
 ---
 # Empty Memory Fill with Zeros ?!
 

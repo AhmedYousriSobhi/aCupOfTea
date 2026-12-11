@@ -1,5 +1,10 @@
 ---
+id: nvidia-smi-101
 summary: How to read nvidia-smi output to monitor GPU usage, covering what the tool is, where to get it, and the GPU state and processes tables.
+type: guide
+domains: [systems-and-hpc]
+relations:
+  related: [cuda-101]
 ---
 # 101 - Nvidia-smi
 

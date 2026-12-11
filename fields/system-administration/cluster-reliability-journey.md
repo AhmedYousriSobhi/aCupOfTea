@@ -1,0 +1,91 @@
+---
+id: cluster-reliability-journey
+title: "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+sidebar_label: "The reliability journey"
+summary: A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.
+level: beginner
+type: journey
+status: stable
+domains: [system-administration, systems-and-hpc]
+relations:
+  related: [nhc-why-node-health-check, nhc-auto-remediation, linux-mem-psi, linux-mem-oom-killer, gpu-pred-what-fails, gpu-pred-alert-to-drain, slurm-gpu-health-checks, sysadmin-journey, slurm-admin-journey]
+---
+# The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early
+
+> One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who keeps a large cluster's machines honest. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.
+
+---
+
+## The node that ate the queue
+
+One node is quietly broken. It looks idle, so the scheduler keeps handing it jobs, and each one dies in seconds. Within an hour a whole queue has been burned through, and every user thinks the cluster is down. Nothing is down. One machine is, and nobody told the scheduler.
+
+That story is [Why Your Cluster Needs a Bouncer](/fields/system-administration/node-health-check/getting-started/why-node-health-check.md), and it is the field's reason to exist: at scale, something is always broken, and reliability is the work of finding out early, quietly and safely.
+
+---
+
+## Stage 1: a bouncer at the node
+
+*Is this node fit to take work?* A health check is a small script the scheduler runs on each node, and a failing one takes the node out of rotation. The craft is in the details: what to check, and how not to drain everything on a bad day.
+
+- Wiring it into the scheduler: [Plugging NHC into Slurm](/fields/system-administration/node-health-check/getting-started/slurm-integration.md).
+- Checks that fit your hardware: [Writing nhc.conf That Actually Fits Your Cluster](/fields/system-administration/node-health-check/getting-started/writing-nhc-conf.md) and [Writing Your Own NHC Checks](/fields/system-administration/node-health-check/checks-and-remediation/custom-checks.md).
+- Turning it on without a disaster: [Rolling NHC Out to a Fleet Without Draining Everything](/fields/system-administration/node-health-check/getting-started/rollout-at-scale.md), with dry run, canary and a circuit breaker.
+
+Ari's first habit: **a check that can drain the cluster needs its own safety.** Try it in dry-run first, then on a canary.
+
+## Stage 2: memory that looks full
+
+*Is the machine really out of memory?* Often the alarm is wrong before the machine is. Free memory near zero is normal, and the number that matters is time lost, not bytes.
+
+- [The Server That Looked Full](/fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md): free versus available.
+- [Pressure Stall Information](/fields/system-administration/linux-memory-pressure/memory-pressure-psi.md): the share of time tasks spend stalled, a better alarm than free bytes.
+- [The OOM Killer](/fields/system-administration/linux-memory-pressure/the-oom-killer.md): who gets thrown overboard, and why so late.
+
+## Stage 3: hardware that fails slowly
+
+*Can I see a GPU dying before it dies?* Often yes. GPU memory errors repeat and cluster, and the signals are there for anyone who reads them.
+
+- [How GPU Memory Fails, and Why You Can See It Coming](/fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns.md).
+- [Reading the GPU's Vital Signs](/fields/system-administration/gpu-failure-prediction/collecting-the-signals.md).
+- In a health check: [When a GPU Falls Off the Bus](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md), and [GPU Temperature in a Health Check: The Ceiling Rule](/fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling.md).
+
+## Stage 4: act, without making it worse
+
+*What may a machine do on its own?* Detecting a sick node is half the work. The other half is the response: drain, don't kill; restore, don't guess. [Acting Without Making It Worse](/fields/system-administration/gpu-failure-prediction/from-alert-to-drain.md) sets the principles, and [Auto-Remediation](/fields/system-administration/node-health-check/checks-and-remediation/auto-remediation.md) builds the escalation ladder. When a job refuses to die, [Kill Task Failed](/fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md) is the case.
+
+Ari's second habit: **prefer the reversible action.** Draining can be undone in a second; killing a three-day run cannot.
+
+## Stage 5: is the prediction any good?
+
+*Did that alert earn its place?* A rule that fires constantly is worse than none. [From Signals to Decisions](/fields/system-administration/gpu-failure-prediction/rules-that-predict.md) designs the rules, and [Is the Prediction Any Good?](/fields/system-administration/gpu-failure-prediction/scoring-and-backtesting.md) judges them with base rates, precision, recall and lead time. The hands-on version is the [Runbook](/fields/system-administration/gpu-failure-prediction/runbook.md).
+
+## Stage 6: the rescuer must survive
+
+*What if the emergency program itself gets starved?* A tool that rescues a machine under pressure has to stay alive when the machine does not: [Memory Locking](/fields/system-administration/linux-memory-pressure/memory-locking-mlockall.md) and [Making a Rescuer Survive](/fields/system-administration/linux-memory-pressure/rescuer-checklist.md).
+
+---
+
+## What the job quietly teaches you
+
+| You get fluent in | Because |
+|---|---|
+| Expecting failure | at scale, something is always broken, so the question is how fast you find out |
+| Reversible actions | the cheap mistake is the one you can undo |
+| Measuring alerts, not only machines | an alert nobody trusts is as bad as no alert |
+| Testing the safety net | a check that never ran is a hope |
+
+## From above: where this field branches
+
+| If you are pulled toward | What pulls you | Start with |
+|---|---|---|
+| Systems administration | the machine all of this protects | [The Sysadmin Journey](/fields/system-administration/sysadmin-journey.md) |
+| Schedulers | drain, reservations and how jobs react | [The Slurm Admin's Journey](/fields/schedulers/slurm-admin-journey.md) |
+| DevOps | rolling a change out safely | [The DevOps Journey](/fields/devops/devops-journey.md) |
+| Kubernetes | the same drain question in another system | [Draining a GPU Node With a Three-Day Run on It](/fields/devops/kubernetes/draining-a-gpu-node.md) |
+| Statistics | judging a prediction honestly | [The Data Scientist's Journey](/fields/data-science/data-scientist-journey.md) |
+| Containers | where the memory limit really lives | [The Pod Killed With Memory to Spare](/fields/devops/kubernetes/oomkilled-with-memory-to-spare.md) |
+
+## How to use this page
+
+Read it top to bottom once, like a tour. After that it is a map: the **Realm around this page** panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.

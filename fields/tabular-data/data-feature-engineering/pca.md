@@ -7,6 +7,8 @@ status: stable
 domains:
   - machine-learning
   - statistics
+relations:
+  related: [unsupervised-learning, feature-analysis]
 ---
 
 # Tabular Data - DATA FEATURE ENGINEERING - PCA

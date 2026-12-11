@@ -92,7 +92,10 @@
     "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "hpc-systems-overview",
+        "nccl-collective-communication"
+      ]
     },
     "status": "stable",
     "summary": "Six concepts every AI-infrastructure engineer gets asked about, each fact-checked with a 30-second answer and a pointer to where to go deeper.",
@@ -191,6 +194,30 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "analytic-skill": {
+    "domains": [
+      "business"
+    ],
+    "id": "analytic-skill",
+    "level": "",
+    "order": 1,
+    "path": "tips/analytic-skill.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "interview-questions-to-ask"
+      ]
+    },
+    "status": "stable",
+    "summary": "Steps to build analysis skills as a data scientist, and how to get into domain knowledge and approach a standalone analytic task in a new domain.",
+    "tags": [],
+    "title": "Tips - Analytic Skill for a Data Scientist",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "ansible-cheatsheet": {
@@ -605,6 +632,69 @@
       "guide"
     ]
   },
+  "cluster-network-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-network-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-network-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "ai-storage-rdma-gpudirect",
+        "nccl-collective-communication",
+        "nccl-failure-symptoms",
+        "networking-ip-masks-vlans",
+        "performance-engineering-journey",
+        "slurm-topology-placement",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.",
+    "tags": [],
+    "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "cluster-reliability-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-reliability-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-reliability-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "gpu-pred-alert-to-drain",
+        "gpu-pred-what-fails",
+        "linux-mem-oom-killer",
+        "linux-mem-psi",
+        "nhc-auto-remediation",
+        "nhc-why-node-health-check",
+        "slurm-admin-journey",
+        "slurm-gpu-health-checks",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.",
+    "tags": [],
+    "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "cmake-cheat-sheet": {
     "domains": [
       "software-engineering",
@@ -632,6 +722,54 @@
       "reference"
     ]
   },
+  "computer-architectures": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "computer-architectures",
+    "level": "",
+    "path": "programming/operating-system/computer-architectures-technologies.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "parallelism-in-the-hardware",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "What an instruction set architecture is, how RISC, CISC and RISC-V differ, and how computing power compares.",
+    "tags": [],
+    "title": "Technologies",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "conda-101": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "conda-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-conda.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "docker-101",
+        "python-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Conda basics: creating, listing, removing and sharing environments, plus channels and the .condarc configuration file.",
+    "tags": [],
+    "title": "Packages - Conda",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "containers-101": {
     "domains": [
       "software-engineering",
@@ -651,6 +789,32 @@
       "containers"
     ],
     "title": "Containers 101",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "convolution": {
+    "domains": [
+      "deep-learning",
+      "image-processing"
+    ],
+    "id": "convolution",
+    "level": "",
+    "path": "fields/deep-learning/concepts/convolution.md",
+    "reading_time_min": 71,
+    "relations": {
+      "prerequisites": [
+        "deep-learning-basics"
+      ],
+      "related": [
+        "dip-spatial-filtering"
+      ]
+    },
+    "status": "stable",
+    "summary": "Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers.",
+    "tags": [],
+    "title": "Deep Learning - Concepts - Convolution",
     "type": "concept",
     "types": [
       "concept"
@@ -720,7 +884,10 @@
     "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "memory-coalescing",
+        "nvidia-smi-101"
+      ]
     },
     "status": "stable",
     "summary": "What CUDA is and why it is named that, what a thread really is, memory coalescing, and the path of code from CPU to GPU.",
@@ -759,6 +926,84 @@
       "problem"
     ]
   },
+  "dask-101": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "dask-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-dask.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "pytorch-ddp"
+      ]
+    },
+    "status": "stable",
+    "summary": "What Dask is, how it compares with Spark, and how it scales Python data work with parallel and distributed computing, performance stages and scheduling.",
+    "tags": [],
+    "title": "Dask",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "data-intelligence-osint": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "data-intelligence-osint",
+    "level": "",
+    "path": "fields/data-collection/data-intelligence.md",
+    "reading_time_min": 21,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "What Open Data Intelligence and OSINT are, how they differ and overlap, when to use both, with code examples, advanced techniques and privacy points.",
+    "tags": [],
+    "title": "Data Collection - Data Intelligence",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "data-scientist-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "data-scientist-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/data-science/data-scientist-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "deep-learning-basics",
+        "performance-engineering-journey",
+        "sequence-models",
+        "sysadmin-journey",
+        "the-courtroom-for-numbers",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.",
+    "tags": [],
+    "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "deep-learning-basics": {
     "domains": [
       "deep-learning"
@@ -782,6 +1027,36 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "deep-learning-journey": {
+    "domains": [
+      "deep-learning",
+      "machine-learning"
+    ],
+    "id": "deep-learning-journey",
+    "level": "beginner",
+    "path": "fields/deep-learning/deep-learning-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-spatial-filtering",
+        "image-processing-journey",
+        "llm-engineer-journey",
+        "pytorch-101",
+        "sequence-models"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.",
+    "tags": [],
+    "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "describing-data-quick-guide": {
@@ -843,6 +1118,83 @@
     "type": "reference",
     "types": [
       "reference"
+    ]
+  },
+  "detect-multicollinearity": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "detect-multicollinearity",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "extreme-correlation",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "determine-missing-values": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "determine-missing-values",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to find missing data that is hidden as zeros instead of NaN, using the Pima Indians Diabetes dataset, and how to visualize missing values with missingno.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "devops-journey": {
+    "domains": [
+      "devops",
+      "systems-and-hpc"
+    ],
+    "id": "devops-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/devops/devops-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ansible-idempotence",
+        "ansible-rolling",
+        "ansible-vault",
+        "kubernetes-in-five-nouns",
+        "sysadmin-journey",
+        "vm-why-victoriametrics"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.",
+    "tags": [],
+    "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "digital-image-processing-overview": {
@@ -1205,6 +1557,31 @@
       "reference"
     ]
   },
+  "docker-101": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "docker-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-docker.md",
+    "reading_time_min": 21,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "singularity-containers"
+      ]
+    },
+    "status": "stable",
+    "summary": "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use.",
+    "tags": [],
+    "title": "101 - Docker",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "draining-a-gpu-node": {
     "domains": [
       "devops",
@@ -1240,6 +1617,30 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "eda-box-plots-and-error-bars": {
+    "domains": [
+      "statistics"
+    ],
+    "id": "eda-box-plots-and-error-bars",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "describing-data-quick-guide",
+        "spread-and-position"
+      ]
+    },
+    "status": "stable",
+    "summary": "What you can read from a box plot and from error bars in a bar plot, as short tables of insights.",
+    "tags": [],
+    "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+    "type": "reference",
+    "types": [
+      "reference"
     ]
   },
   "encoder-decoder-machine-translation": {
@@ -1299,6 +1700,30 @@
       "concept"
     ]
   },
+  "extreme-correlation": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "extreme-correlation",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [
+        "detect-multicollinearity"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "fake-gpus-in-kubernetes": {
     "domains": [
       "devops",
@@ -1334,6 +1759,149 @@
       "guide"
     ]
   },
+  "feature-analysis": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "feature-analysis",
+    "level": "",
+    "path": "fields/tabular-data/data-eda/feature-analysis.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "samples-data-types-and-tables"
+      ]
+    },
+    "status": "stable",
+    "summary": "What a single feature tells you about your data, from constant and binary columns to uniform and near-uniform distributions, and what to do about each.",
+    "tags": [],
+    "title": "Tabular Data - Data EDA - Feature Analysis",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "food-delivery-kpis": {
+    "domains": [
+      "business"
+    ],
+    "id": "food-delivery-kpis",
+    "level": "",
+    "path": "business/food-delivery-service-company.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "real-estate-kpis",
+        "used-cars-retailer-kpis"
+      ]
+    },
+    "status": "stable",
+    "summary": "How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects.",
+    "tags": [],
+    "title": "Food Delivery Service Company",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "git-case-study": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-case-study",
+    "level": "",
+    "path": "programming/version-control/case-study.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli",
+        "git-know-how"
+      ]
+    },
+    "status": "stable",
+    "summary": "Two Git situations worked through, syncing a fork with an updated branch of another repo and reviewing a merged PR on your own commit.",
+    "tags": [],
+    "title": "Git - Case Study",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-cli": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-cli",
+    "level": "",
+    "path": "programming/version-control/git-cli.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-know-how"
+      ]
+    },
+    "status": "stable",
+    "summary": "Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit.",
+    "tags": [],
+    "title": "Git CLI",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-know-how": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-know-how",
+    "level": "",
+    "path": "programming/version-control/know-how.md",
+    "reading_time_min": 11,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli",
+        "git-tips"
+      ]
+    },
+    "status": "stable",
+    "summary": "How-to recipes for Git and GitHub, such as the fork, modify, pull request and merge workflow, managing multiple users, removing a pushed commit and branching from upstream.",
+    "tags": [],
+    "title": "Git - Know How?",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "git-tips": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "git-tips",
+    "level": "",
+    "order": 9,
+    "path": "tips/version-control-git.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-cli"
+      ]
+    },
+    "status": "stable",
+    "summary": "Git tips, including how to remove a commit from a repo and a ready-made .gitignore for Python, virtual environments, Conda and Jupyter.",
+    "tags": [],
+    "title": "Tips - Version Control - Git",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "glossary": {
     "domains": [
       "systems-and-hpc"
@@ -1341,7 +1909,7 @@
     "id": "glossary",
     "level": "",
     "path": "references/glossary.md",
-    "reading_time_min": 3,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -1599,6 +2167,156 @@
       "concept"
     ]
   },
+  "hardware-concepts-cpld-pci": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "hardware-concepts-cpld-pci",
+    "level": "",
+    "order": 2,
+    "path": "tips/concepts.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "computer-architectures"
+      ]
+    },
+    "status": "stable",
+    "summary": "Short explanations of what a CPLD is and does on server boards, and why PCI is called a link.",
+    "tags": [],
+    "title": "Tips Concepts",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "history-of-ai": {
+    "domains": [
+      "deep-learning"
+    ],
+    "id": "history-of-ai",
+    "level": "",
+    "path": "fields/deep-learning/concepts/history-of-ai.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "A placeholder page for the history of AI; it has a title only and no content yet.",
+    "tags": [],
+    "title": "Deep Learning - Concepts - History of AI",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "hpc-benchmarking-guide": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-benchmarking-guide",
+    "level": "",
+    "path": "fields/benchmarks/benchmarking-guide.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpl",
+        "osu-benchmarks",
+        "parallel-execution-and-affinity"
+      ]
+    },
+    "status": "stable",
+    "summary": "A map of the HPC benchmarks (OSU, STREAM, HPL, NCCL, affinity), the ones not yet covered, a node validation walkthrough and a diagnostic flowchart.",
+    "tags": [],
+    "title": "The HPC Benchmarking Landscape: A Field Guide",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "hpc-career-journey": {
+    "domains": [
+      "business",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-career-journey",
+    "level": "beginner",
+    "path": "business/hpc-industry/hpc-career-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-infrastructure-core-concepts",
+        "devops-journey",
+        "hpc-systems-overview",
+        "hpc-workloads",
+        "performance-engineering-journey",
+        "slurm-admin-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "The HPC field told as a role, what an HPC systems team does, what workloads it serves and what AI infrastructure adds, as a front door to the journeys for each seat in the field.",
+    "tags": [],
+    "title": "The HPC Journey: From a Job Interview to Owning a Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "hpc-gentle-introduction": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "hpc-gentle-introduction",
+    "level": "",
+    "path": "business/hpc-industry/102-hpc.md",
+    "reading_time_min": 17,
+    "relations": {
+      "prerequisites": [
+        "hpc-systems-overview"
+      ],
+      "related": [
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "A gentler HPC introduction from a Coursera course: filesystems, supercomputer architecture, modules, Slurm jobs, memory models, parallelism and high throughput computing.",
+    "tags": [],
+    "title": "102 - HPC - A More Gentle Introduction",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "hpc-interview-questions": {
+    "domains": [
+      "business",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-interview-questions",
+    "level": "",
+    "path": "business/hpc-industry/hpc-interview-questions.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpc-systems-overview"
+      ]
+    },
+    "status": "stable",
+    "summary": "Interview questions on HPC with answers: suitable data structures, operating systems for clusters, and the basic characteristics of an HPC solution.",
+    "tags": [],
+    "title": "Business - HPC: Interview Questions",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "hpc-systems-overview": {
     "domains": [
       "business",
@@ -1643,6 +2361,81 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "hpl": {
+    "domains": [],
+    "id": "hpl",
+    "level": "",
+    "path": "fields/benchmarks/hpl.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs.",
+    "tags": [],
+    "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "hpl-intel-vs-netlib": {
+    "domains": [
+      "benchmarks-and-performance"
+    ],
+    "id": "hpl-intel-vs-netlib",
+    "level": "",
+    "path": "fields/benchmarks/hpl-cpu-comparison.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [
+        "hpl"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why Intel's HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.",
+    "tags": [],
+    "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "image-processing-journey": {
+    "domains": [
+      "deep-learning",
+      "image-processing"
+    ],
+    "id": "image-processing-journey",
+    "level": "beginner",
+    "path": "fields/digital-image-processing/image-processing-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-frequency-filtering-aliasing",
+        "dip-images-are-matrices",
+        "dip-intensity-transforms-histograms",
+        "dip-noise-restoration",
+        "dip-spatial-filtering",
+        "dip-wavelets-multiresolution"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches.",
+    "tags": [],
+    "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "inference-quick-guide": {
@@ -1704,6 +2497,30 @@
     "type": "reference",
     "types": [
       "reference"
+    ]
+  },
+  "interview-questions-to-ask": {
+    "domains": [
+      "business"
+    ],
+    "id": "interview-questions-to-ask",
+    "level": "",
+    "order": 4,
+    "path": "tips/interview-technical-info.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "value-interview"
+      ]
+    },
+    "status": "stable",
+    "summary": "Questions to ask the interviewer for a data scientist role, such as team structure, planning, deployed projects and tools, and what each answer tells you.",
+    "tags": [],
+    "title": "Tips - Technical Info",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "isolating-gpu-workloads": {
@@ -1803,6 +2620,30 @@
       "guide"
     ]
   },
+  "kaggle-api-on-linux": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "kaggle-api-on-linux",
+    "level": "",
+    "order": 3,
+    "path": "tips/kaggle-tips.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to connect the Kaggle API on Linux.",
+    "tags": [],
+    "title": "Tips - Kaggle Tips & Tricks",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "kubectl-troubleshooting": {
     "domains": [
       "devops",
@@ -1892,6 +2733,36 @@
       "guide"
     ]
   },
+  "kubernetes-journey": {
+    "domains": [
+      "devops",
+      "kubernetes"
+    ],
+    "id": "kubernetes-journey",
+    "level": "beginner",
+    "path": "fields/devops/kubernetes/kubernetes-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "broken-pods-rogues-gallery",
+        "devops-journey",
+        "gpu-allocation-vs-utilization",
+        "job-execution-journey",
+        "kubectl-troubleshooting",
+        "kubernetes-in-five-nouns",
+        "rbac-and-the-limited-viewer"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job's whole life, and where the work branches.",
+    "tags": [],
+    "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "ldap-openldap-first-server": {
     "domains": [
       "security",
@@ -1916,6 +2787,103 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "linux-admin-q-and-a": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-admin-q-and-a",
+    "level": "",
+    "path": "fields/system-administration/linux-basics/q-and-a.md",
+    "reading_time_min": 52,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-administration-notes",
+        "linux-permissions-basics"
+      ]
+    },
+    "status": "stable",
+    "summary": "Linux admin practice questions, each answered with an explanation, covering paths, permissions, IPv4, signals, logging, user accounts and rpm switches.",
+    "tags": [],
+    "title": "System Administration - Questions & Answers",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-administration-notes": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-administration-notes",
+    "level": "",
+    "path": "fields/system-administration/linux-basics/linux-administration-i.md",
+    "reading_time_min": 120,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-basics",
+        "linux-under-the-hood"
+      ]
+    },
+    "status": "stable",
+    "summary": "Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.",
+    "tags": [],
+    "title": "System Administration - Linux Administration",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-app-launcher": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-app-launcher",
+    "level": "",
+    "order": 7,
+    "path": "tips/linux-create-app-launcher.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-daily-tricks"
+      ]
+    },
+    "status": "stable",
+    "summary": "The steps to create an app launcher on Linux.",
+    "tags": [],
+    "title": "Tips - Linux Create App Launcher",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "linux-daily-tricks": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-daily-tricks",
+    "level": "",
+    "order": 6,
+    "path": "tips/linux-daily-tricks.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-administration-notes",
+        "ubuntu-deb-install"
+      ]
+    },
+    "status": "stable",
+    "summary": "A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux.",
+    "tags": [],
+    "title": "Tips - Linux daily Tricks",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "linux-mem-cgroup-v2": {
@@ -2244,6 +3212,38 @@
       "concept"
     ]
   },
+  "llm-engineer-journey": {
+    "domains": [
+      "deep-learning",
+      "generative-ai"
+    ],
+    "id": "llm-engineer-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/generative-ai/llm-engineer-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "deep-learning-basics",
+        "llm-perf-inference-roofline",
+        "llm-perf-sizing-70b",
+        "performance-engineering-journey",
+        "sequence-models",
+        "slurm-distributed-training",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.",
+    "tags": [],
+    "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "llm-inference-performance-overview": {
     "domains": [
       "benchmarks-and-performance",
@@ -2453,6 +3453,112 @@
       "concept"
     ]
   },
+  "lock-recovery-and-going-online": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "lock-recovery-and-going-online",
+    "level": "intermediate",
+    "path": "programming/local-app-accounts/lock-recovery-and-going-online.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "sessions-and-two-walls",
+        "sign-in-hygiene"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why a lock screen is not a sign-out, how to design a recovery path that destroys what is worth stealing, and how a local sign-in can leave room for an online one.",
+    "tags": [
+      "applications",
+      "design",
+      "programming"
+    ],
+    "title": "The Curtain, the Locksmith and the Door Already Built",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "machine-learning-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "machine-learning-journey",
+    "level": "beginner",
+    "path": "fields/tabular-data/machine-learning-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "data-scientist-journey",
+        "deep-learning-journey",
+        "principal-component-analysis",
+        "regression-imputing",
+        "time-series-analysis",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.",
+    "tags": [],
+    "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "markdown-tips": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "markdown-tips",
+    "level": "",
+    "order": 10,
+    "path": "tips/markdown.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Markdown tricks for adding an Open in Colab button and general buttons, and for converting Markdown to .rst or to PDF with math formulas.",
+    "tags": [],
+    "title": "Tips - Markdown",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "mean-imputing": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "mean-imputing",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [
+        "determine-missing-values"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to fill missing values with a column mean, or with a mean per category, in pandas.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "memory-bugs-and-tools": {
     "domains": [
       "software-engineering",
@@ -2480,6 +3586,102 @@
       "guide"
     ]
   },
+  "memory-coalescing": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "memory-coalescing",
+    "level": "",
+    "path": "programming/operating-system/memory-coalescing.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101",
+        "parallelism-in-the-hardware"
+      ]
+    },
+    "status": "stable",
+    "summary": "What memory coalescing is in GPU computing, told as a story, and why threads fetch whole blocks of data instead of single values.",
+    "tags": [],
+    "title": "Operating System - Memory Coalescing",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "memory-zero-filling": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "memory-zero-filling",
+    "level": "",
+    "path": "programming/operating-system/memory-empty-zero-filling.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-memory-free-vs-available",
+        "memory-bugs-and-tools"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why an operating system fills new free memory with values, and why that value is zero.",
+    "tags": [],
+    "title": "Empty Memory Fill with Zeros ?!",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ml-workflow-and-eda": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "ml-workflow-and-eda",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+    "reading_time_min": 29,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "describing-data-quick-guide",
+        "feature-analysis"
+      ]
+    },
+    "status": "stable",
+    "summary": "The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "mpi-reading-list": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "mpi-reading-list",
+    "level": "",
+    "path": "programming/parallel-programming/mpi.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "openmp-and-open-mpi-overview"
+      ]
+    },
+    "status": "stable",
+    "summary": "A short list of reading links for learning MPI, the Message Passing Interface.",
+    "tags": [],
+    "title": "MPI - Message Passing Interface",
+    "type": "reference",
+    "types": [
+      "reference"
+    ]
+  },
   "nccl-collective-communication": {
     "domains": [
       "deep-learning",
@@ -2488,23 +3690,53 @@
     "id": "nccl-collective-communication",
     "level": "",
     "path": "fields/benchmarks/nccl.md",
-    "reading_time_min": 19,
+    "reading_time_min": 16,
     "relations": {
       "prerequisites": [],
       "related": [
+        "nccl-failure-symptoms",
         "pytorch-ddp"
       ]
     },
     "status": "stable",
-    "summary": "What NCCL is, its collectives, ring and tree topologies, key environment variables and common failures, and how an all-reduce benchmark runs and is read.",
+    "summary": "Why an 8×H200 node that shows 481.88 GB/s on a 900 GB/s NVLink is healthy: what NCCL and all-reduce do, ring vs tree, how all_reduce_perf runs, and how to read time, algbw and busbw.",
     "tags": [
       "distributed-training",
       "gpu"
     ],
-    "title": "NCCL",
+    "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure",
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "nccl-failure-symptoms": {
+    "domains": [
+      "deep-learning",
+      "systems-and-hpc"
+    ],
+    "id": "nccl-failure-symptoms",
+    "level": "intermediate",
+    "path": "fields/benchmarks/nccl-failure-symptoms.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [
+        "nccl-collective-communication"
+      ],
+      "related": [
+        "parallel-execution-and-affinity"
+      ]
+    },
+    "status": "stable",
+    "summary": "NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCL_DEBUG log.",
+    "tags": [
+      "distributed-training",
+      "gpu"
+    ],
+    "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "networking-ip-masks-vlans": {
@@ -3110,6 +4342,29 @@
       "note"
     ]
   },
+  "nvidia-smi-101": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "nvidia-smi-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-nvidia-smi.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to read nvidia-smi output to monitor GPU usage, covering what the tool is, where to get it, and the GPU state and processes tables.",
+    "tags": [],
+    "title": "101 - Nvidia-smi",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "old-data-and-background-work": {
     "domains": [
       "software-engineering",
@@ -3121,7 +4376,9 @@
     "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "sessions-and-two-walls"
+      ]
     },
     "status": "stable",
     "summary": "How to give pre-existing data an owner without surprises, and why background monitors and their cached readings must follow the signed-in person.",
@@ -3442,6 +4699,54 @@
       "concept"
     ]
   },
+  "osu-benchmarks": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "osu-benchmarks",
+    "level": "",
+    "path": "fields/benchmarks/osu.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "nccl-collective-communication",
+        "stream"
+      ]
+    },
+    "status": "stable",
+    "summary": "What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.",
+    "tags": [],
+    "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "pandas-101": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "pandas-101",
+    "level": "",
+    "path": "fields/libraries-frameworks-containers/101-pandas.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "dask-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Pandas basics: what a DataFrame is, ways to create one, display options, and reading CSV files with pd.read_csv.",
+    "tags": [],
+    "title": "101 - Pandas",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "parallel-execution-and-affinity": {
     "domains": [
       "software-engineering",
@@ -3468,6 +4773,98 @@
     "type": "guide",
     "types": [
       "guide"
+    ]
+  },
+  "parallel-programmer-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "parallel-programmer-journey",
+    "level": "beginner",
+    "path": "programming/parallel-programming/parallel-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101",
+        "openmp-mpi-hybrid-binding-trap",
+        "openmp-mpi-threads-and-ranks",
+        "openmp-mpi-under-slurm",
+        "parallelism-in-the-hardware",
+        "performance-engineering-journey",
+        "slurm-distributed-training",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.",
+    "tags": [],
+    "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "parallelism-in-the-hardware": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "parallelism-in-the-hardware",
+    "level": "intermediate",
+    "order": 1,
+    "path": "programming/parallel-programming/where-parallelism-lives.md",
+    "reading_time_min": 15,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cpu-affinity",
+        "llm-perf-compute-vs-memory-bound",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.",
+    "tags": [
+      "affinity",
+      "hpc"
+    ],
+    "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "performance-engineering-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "performance-engineering-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/benchmarks/performance-engineering-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "devops-journey",
+        "hpl",
+        "llm-perf-compute-vs-memory-bound",
+        "nccl-collective-communication",
+        "parallel-execution-and-affinity",
+        "stream",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.",
+    "tags": [],
+    "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "pictures-and-the-middle": {
@@ -3541,7 +4938,10 @@
     "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "feature-analysis",
+        "unsupervised-learning"
+      ]
     },
     "status": "stable",
     "summary": "When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA.",
@@ -3647,6 +5047,30 @@
       "reference"
     ]
   },
+  "python-101": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-101",
+    "level": "",
+    "path": "programming/python/101-python.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "pandas-101",
+        "pytorch-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks.",
+    "tags": [],
+    "title": "101 - Python",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "pytorch-101": {
     "domains": [
       "deep-learning",
@@ -3729,6 +5153,29 @@
       "guide"
     ]
   },
+  "real-estate-kpis": {
+    "domains": [
+      "business"
+    ],
+    "id": "real-estate-kpis",
+    "level": "",
+    "path": "business/real-estate-company.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "used-cars-retailer-kpis"
+      ]
+    },
+    "status": "stable",
+    "summary": "What a real estate company does, the KPIs it tracks and how they are calculated, and data science projects that could fit it.",
+    "tags": [],
+    "title": "Real-State Company",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
   "regression-imputing": {
     "domains": [
       "machine-learning",
@@ -3739,8 +5186,13 @@
     "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
     "reading_time_min": 3,
     "relations": {
-      "prerequisites": [],
-      "related": []
+      "prerequisites": [
+        "determine-missing-values"
+      ],
+      "related": [
+        "mean-imputing",
+        "supervised-regression"
+      ]
     },
     "status": "stable",
     "summary": "How to fill missing values by predicting them with a regression model built on the other features.",
@@ -3762,7 +5214,10 @@
     "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "deep-learning-basics",
+        "unsupervised-learning"
+      ]
     },
     "status": "stable",
     "summary": "Reinforcement learning basics: how an agent learns by trial and error, its components, policies, exploration vs exploitation, Markov decision processes and early algorithms.",
@@ -3784,7 +5239,10 @@
     "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "sign-in-hygiene",
+        "threat-model-and-first-launch"
+      ]
     },
     "status": "stable",
     "summary": "Six review questions the design leaves open, a table of mistakes it avoids, the Designing Data-Intensive Applications chapters that explain why, and six exercises.",
@@ -3826,6 +5284,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "security-journey": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "security-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/security-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "active-directory-inside",
+        "ansible-vault",
+        "linux-permissions-basics",
+        "linux-permissions-special-acl",
+        "rbac-and-the-limited-viewer",
+        "slurm-pam-adopt-ssh-access",
+        "sysadmin-journey",
+        "your-kubeconfig-is-a-house-key"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.",
+    "tags": [],
+    "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "sequence-models": {
@@ -3973,6 +5462,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "slurm-admin-journey": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "slurm-admin-journey",
+    "level": "beginner",
+    "path": "fields/schedulers/slurm-admin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "kubernetes-journey",
+        "slurm-accounting-multi-tenancy",
+        "slurm-intro",
+        "slurm-pending-reasons",
+        "slurm-preemption-requeue-signals",
+        "slurm-reboot-order",
+        "slurm-smoke-control-plane",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.",
+    "tags": [],
+    "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "slurm-backfill-tuning": {
@@ -5284,6 +6804,160 @@
       "concept"
     ]
   },
+  "state-of-the-art-face-recognition": {
+    "domains": [
+      "deep-learning"
+    ],
+    "id": "state-of-the-art-face-recognition",
+    "level": "",
+    "path": "fields/deep-learning/concepts/state-of-art.md",
+    "reading_time_min": 15,
+    "relations": {
+      "prerequisites": [
+        "convolution"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.",
+    "tags": [],
+    "title": "Deep Learning - Concepts -  State of Art",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "stream": {
+    "domains": [],
+    "id": "stream",
+    "level": "",
+    "path": "fields/benchmarks/stream.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.",
+    "tags": [],
+    "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "supervised-classification": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "supervised-classification",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+    "reading_time_min": 47,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "supervised-regression",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "supervised-regression": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "supervised-regression",
+    "level": "",
+    "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+    "reading_time_min": 22,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bias-variance-trade-off",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "Supervised regression in context, covering interpretation versus prediction, the R2 metric, feature and target transformation, train-test split, cross validation and the bias-variance trade-off.",
+    "tags": [],
+    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "sysadmin-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "sysadmin-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/sysadmin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpl",
+        "linux-memory-free-vs-available",
+        "linux-permissions-basics",
+        "networking-ip-masks-vlans",
+        "nhc-why-node-health-check",
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.",
+    "tags": [],
+    "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "systems-programmer-journey": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "systems-programmer-journey",
+    "level": "beginner",
+    "path": "programming/operating-system/systems-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "cpu-affinity",
+        "cuda-101",
+        "linux-mem-psi",
+        "linux-memory-free-vs-available",
+        "memory-bugs-and-tools",
+        "parallel-programmer-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.",
+    "tags": [],
+    "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "the-bell-curve": {
     "domains": [
       "statistics"
@@ -5399,6 +7073,41 @@
       "guide"
     ]
   },
+  "three-kinds-of-parallelism": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "three-kinds-of-parallelism",
+    "level": "intermediate",
+    "order": 2,
+    "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+    "reading_time_min": 18,
+    "relations": {
+      "prerequisites": [
+        "parallelism-in-the-hardware"
+      ],
+      "related": [
+        "cpu-affinity",
+        "llm-perf-compute-vs-memory-bound",
+        "openmp-mpi-hybrid-binding-trap",
+        "openmp-mpi-threads-and-ranks"
+      ]
+    },
+    "status": "stable",
+    "summary": "Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself.",
+    "tags": [
+      "affinity",
+      "hpc",
+      "openmp"
+    ],
+    "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "time-series-analysis": {
     "domains": [
       "machine-learning",
@@ -5410,7 +7119,9 @@
     "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "ml-workflow-and-eda"
+      ]
     },
     "status": "stable",
     "summary": "A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.",
@@ -5450,6 +7161,51 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "ubuntu-deb-install": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "ubuntu-deb-install",
+    "level": "",
+    "order": 8,
+    "path": "tips/ubuntu-deb-file-install.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to install a .deb file from the command line on Ubuntu and fix a dependencies error.",
+    "tags": [],
+    "title": "Tips - Ubuntu Debian File Installation",
+    "type": "note",
+    "types": [
+      "note"
+    ]
+  },
+  "ubuntu-nvidia-hdmi-audio": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "ubuntu-nvidia-hdmi-audio",
+    "level": "",
+    "path": "tips/ubuntu-nvidia-hdmi-audio.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "nvidia-smi-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU's audio function down, and how to switch it off without editing a packaged file.",
+    "tags": [],
+    "title": "HDMI Audio Gone on an NVIDIA Workstation: One udev Rule",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "unsupervised-learning": {
@@ -5551,6 +7307,30 @@
     "types": [
       "guide",
       "concept"
+    ]
+  },
+  "value-interview": {
+    "domains": [
+      "business"
+    ],
+    "id": "value-interview",
+    "level": "",
+    "order": 5,
+    "path": "tips/value-interview.md",
+    "reading_time_min": 16,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpc-interview-questions"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to prepare for a value interview, including what the interviewer looks for, how to introduce yourself, and real questions to practise.",
+    "tags": [],
+    "title": "Tips - Value Interview",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "vm-cheatsheet": {
@@ -5734,6 +7514,28 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "words-similarity": {
+    "domains": [
+      "machine-learning",
+      "natural-language-processing"
+    ],
+    "id": "words-similarity",
+    "level": "",
+    "path": "fields/tabular-data/data-processing/handling-object-data/words-similarity.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.",
+    "tags": [],
+    "title": "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "your-kubeconfig-is-a-house-key": {

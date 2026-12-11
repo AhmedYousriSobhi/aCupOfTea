@@ -1,5 +1,8 @@
 ---
+id: determine-missing-values
 summary: How to find missing data that is hidden as zeros instead of NaN, using the Pima Indians Diabetes dataset, and how to visualize missing values with missingno.
+type: guide
+domains: [machine-learning, statistics]
 ---
 # Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data
 

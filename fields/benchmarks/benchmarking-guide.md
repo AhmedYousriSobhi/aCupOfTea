@@ -1,5 +1,10 @@
 ---
+id: hpc-benchmarking-guide
 summary: A map of the HPC benchmarks (OSU, STREAM, HPL, NCCL, affinity), the ones not yet covered, a node validation walkthrough and a diagnostic flowchart.
+type: guide
+domains: [benchmarks-and-performance, systems-and-hpc]
+relations:
+  related: [hpl, osu-benchmarks, parallel-execution-and-affinity]
 ---
 # The HPC Benchmarking Landscape: A Field Guide
 
@@ -55,13 +60,13 @@ The single most important idea in this whole map: **compute, memory, and communi
 
 | # | Benchmark | One-line job | Full write-up |
 |---|---|---|---|
-| 1 | **OSU Micro-Benchmarks** | MPI point-to-point & collective latency/bandwidth over the network | *(see OSU deep-dive)* |
-| 2 | **STREAM / BabelStream / stream-gpu-test** | Raw memory bandwidth — CPU RAM or GPU HBM, before any real compute happens | [`stream-benchmarks-blog.md`](#) |
-| 3 | **HPL / HPL-GPU** | Dense linear algebra compute throughput — the TOP500 number | [`hpl-benchmarks-blog.md`](#) |
-| 4 | **NCCL / nccl-tests** | GPU-native collective communication — NVLink, NVSwitch, GPUDirect RDMA | [`nccl-benchmarks-blog.md`](#) |
-| 5 | **Parallel Execution & Affinity** | Not a benchmark itself — the placement/binding discipline that makes the other four *trustworthy* | [`parallel-execution-affinity-blog.md`](#) |
+| 1 | **OSU Micro-Benchmarks** | MPI point-to-point & collective latency/bandwidth over the network | [`osu.md`](/fields/benchmarks/osu.md) |
+| 2 | **STREAM / BabelStream / stream-gpu-test** | Raw memory bandwidth — CPU RAM or GPU HBM, before any real compute happens | [`stream.md`](/fields/benchmarks/stream.md) |
+| 3 | **HPL / HPL-GPU** | Dense linear algebra compute throughput — the TOP500 number | [`hpl.md`](/fields/benchmarks/hpl.md) |
+| 4 | **NCCL / nccl-tests** | GPU-native collective communication — NVLink, NVSwitch, GPUDirect RDMA | [`nccl.md`](/fields/benchmarks/nccl.md), [`nccl-failure-symptoms.md`](/fields/benchmarks/nccl-failure-symptoms.md) |
+| 5 | **Parallel Execution & Affinity** | Not a benchmark itself — the placement/binding discipline that makes the other four *trustworthy* | [`parallel-execution-affinity-master-guide.md`](/fields/benchmarks/parallel-execution-affinity-master-guide.md) |
 
-Plus the standalone **Intel vs. Netlib HPL comparison** — a worked example of why "same binary category, different vendor build" numbers aren't directly comparable without controlling for problem size. ([`hpl-cpu-comparison-blog.md`](#))
+Plus the standalone **Intel vs. Netlib HPL comparison** — a worked example of why "same binary category, different vendor build" numbers aren't directly comparable without controlling for problem size. ([`hpl-cpu-comparison.md`](/fields/benchmarks/hpl-cpu-comparison.md))
 
 ---
 
@@ -189,7 +194,7 @@ If you remember nothing else from this series, remember this:
 | **Memory** | BabelStream / STREAM | DIMM/HBM config, NUMA placement, or first-touch policy is wrong | Nothing about compute or network — they're independent |
 | **Compute** | HPL / HPL-GPU | Wrong P×Q grid, bad thread affinity, wrong BLAS linkage, AVX throttling | Nothing about whether ranks can actually talk to each other |
 | **MPI network** | OSU | Wrong transport, bad rank placement, GDR misconfigured, NUMA/NIC mismatch | Nothing about NCCL's independent GPU-native path |
-| **GPU-native network** | NCCL / nccl-tests | Missing `nvidia_peermem`, dead `nvidia-fabricmanager`, bad GPU↔NIC topology | Nothing about your actual MPI application's communication pattern |
+| **GPU-native network** | NCCL / nccl-tests | GPUDirect RDMA off (no `nvidia_peermem` and no DMA-BUF), bad GPU↔NIC topology; a dead `nvidia-fabricmanager` gives no number at all (CUDA error 802 on NVSwitch nodes) | Nothing about your actual MPI application's communication pattern |
 | **Placement/orchestration** | *(no single benchmark — verify manually)* | Every layer above will report a "fine" number for the *wrong resource*, silently invalidating the test | This is the layer that makes all four other layers' results meaningful in the first place |
 
 ---
@@ -200,7 +205,7 @@ If you remember nothing else from this series, remember this:
 - **STREAM / BabelStream / stream-gpu-test** — memory bandwidth math, `arraysize` tuning for H200-class HBM, and picking the right variant per vendor comparison.
 - **HPL & HPL-GPU** — theoretical peak derivation (SIMD/AVX-512/FMA math), P×Q grid tuning, MPI rank-placement traps, and why HPL-GPU's core-count sensitivity looks nothing like HPL-CPU's.
 - **Intel vs. Netlib HPL** — a worked case study in why "binary A beats binary B" claims fall apart once you plot the full problem-size curve instead of one data point.
-- **NCCL** — collective primitives, Ring vs. Tree topology selection, the `-g 1` vs `-g 8` oversubscription trap, and reading `busbw` correctly.
+- **NCCL** — collective primitives, Ring vs. Tree topology selection, the `-g 1` vs `-g 8` trap (too many GPUs asked for, so it fails at start-up), and reading `busbw` correctly.
 - **Parallel Execution & Affinity** — the four-layer stack (SLURM → Launcher → Runtime → Hardware) that determines whether any of the numbers above can be trusted at all.
 
 > **Closing thought:** none of these benchmarks tell you if your cluster is "fast." They tell you, one precisely-scoped layer at a time, exactly *where* to look when it isn't.

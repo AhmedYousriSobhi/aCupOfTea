@@ -6,6 +6,13 @@ The training run died at 3 AM. Was it the node, the network, the memory or the f
 
 ## Contents
 
+| File | Description |
+|------|-------------|
+| [sysadmin-journey](/fields/system-administration/sysadmin-journey.md) | The field told as a role: why it exists, how you reach it, what you learn in what order and where it branches |
+| [security-journey](/fields/system-administration/security-journey.md) | The field told as a role: from "who can read this file" to who can open the cluster, and where it branches |
+| [cluster-reliability-journey](/fields/system-administration/cluster-reliability-journey.md) | The field told as a role: from one sick node to catching failures early, and where it branches |
+| [cluster-network-journey](/fields/system-administration/cluster-network-journey.md) | The field told as a role: from a node that sees half the cluster to feeding every GPU, and where it branches |
+
 | Directory | Description |
 |-----------|-------------|
 | [ai-storage-and-fabric](/fields/system-administration/ai-storage-and-fabric/README.md) | Series: parallel filesystems, RDMA, InfiniBand and GPUDirect for GPU clusters |

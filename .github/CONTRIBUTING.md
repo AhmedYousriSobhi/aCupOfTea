@@ -252,7 +252,7 @@ A `pre-commit` hook regenerates the sidebar, navbar and `.docs/generated` and ad
 | `check_all.py` | the whole suite: validate, links, generators up to date, tests (`--fix` applies them) |
 | `validate.py` | check front matter, subjects, tags and relations |
 | `check_links.py` | broken links, unsafe HTML, pictures without a description |
-| `generate_index.py` | rebuild the Explore and Start here pages in `.docs/generated` |
+| `generate_index.py` | rebuild the Explore, Start here and Map pages in `.docs/generated` |
 | `stage_site.py` | build the deployed copy of the site into `_site/` |
 | `update_recent.py` | the maintainer runs it before a release |
 | `check_pins.py` | site maintenance: compare pinned CDN versions with npm |

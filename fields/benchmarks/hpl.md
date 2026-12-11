@@ -1,6 +1,9 @@
 ---
 summary: "A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs."
 sidebar_label: HPL and the TOP500
+id: hpl
+relations:
+  prerequisites: [three-kinds-of-parallelism]
 ---
 # HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)
 
@@ -144,7 +147,7 @@ ldd ./xhpl | egrep "mkl|openblas|blis"
 
 ## Part 2 — Calculating Theoretical Peak (HPL-CPU)
 
-Worked example: **Intel Xeon Platinum 8568Y+ (Emerald Rapids)**, 2 sockets × 48 cores = 96 total cores, 4 NUMA nodes, max frequency 2.301 GHz, AVX-512 capable.
+Worked example: **Intel Xeon Platinum 8568Y+ (Emerald Rapids)**, 2 sockets × 48 cores = 96 total cores, 4 NUMA nodes, AVX-512 capable. Intel rates it at a **2.3 GHz base** and a **4.0 GHz max turbo** ([Intel's spec page](https://www.intel.com/content/www/us/en/products/sku/237248/intel-xeon-platinum-8568y-processor-300m-cache-2-3-ghz/specifications.html)). The OS may report **2.301 GHz** as the top frequency: that is the base clock plus 1 MHz, the firmware's marker for "turbo allowed", not the real maximum. The math below uses it, so it is a peak **at the base clock**.
 
 | NUMA Node | CPUs |
 |---|---|
@@ -204,18 +207,21 @@ That gap (≈20%) isn't a red flag by itself — it's expected. Real systems los
 
 ### The AVX frequency trap
 
-The formula above assumed the CPU sustains its **maximum advertised frequency (2.301 GHz)** — but sustained AVX-512 workloads routinely throttle lower under real thermal/power conditions:
+The formula above assumed the CPU runs at its **base clock (2.301 GHz as reported)** for the whole run. It doesn't have to. Heavy AVX-512 work under thermal and power limits can pull the clock below base, and with turbo enabled the cores can also run above it (up to 4.0 GHz on one core; Intel's spec page doesn't give the all-core AVX-512 clock). The same 5.59 TFLOPS then means very different things:
 
-| Sustained AVX Frequency | Theoretical Peak |
-|---:|---:|
-| 2.30 GHz | 7.07 TFLOPS |
-| 2.20 GHz | 6.76 TFLOPS |
-| 2.10 GHz | 6.45 TFLOPS |
-| 2.00 GHz | 6.14 TFLOPS |
-| 1.90 GHz | 5.84 TFLOPS |
+| Sustained AVX Frequency | Theoretical Peak | Efficiency of 5.59 TFLOPS |
+|---:|---:|---:|
+| 3.00 GHz | 9.22 TFLOPS | 60.6% |
+| 2.80 GHz | 8.60 TFLOPS | 65.0% |
+| 2.60 GHz | 7.99 TFLOPS | 70.0% |
+| 2.30 GHz | 7.07 TFLOPS | 79.1% |
+| 2.20 GHz | 6.76 TFLOPS | 82.7% |
+| 2.10 GHz | 6.45 TFLOPS | 86.7% |
+| 2.00 GHz | 6.14 TFLOPS | 91.0% |
+| 1.90 GHz | 5.84 TFLOPS | 95.8% |
 
 > [!IMPORTANT]
-> This is why "efficiency" numbers can be misleading in either direction. If this CPU actually sustained ~1.9–2.0 GHz under AVX-512 load (which is common), that same 5.59 TFLOPS result reflects **91–96% efficiency**, not 79–81%. Always know which denominator you're using before declaring a run "bad."
+> This is why "efficiency" numbers can be misleading in either direction. If this CPU sustained ~1.9–2.0 GHz under AVX-512 load, that same 5.59 TFLOPS result reflects **91–96% efficiency**; if turbo held it near 3.0 GHz, it reflects about **61%**. Nobody can tell which from the spec sheet. Measure the clock **during** the run instead of guessing it, for example `sudo turbostat --quiet --show Busy%,Bzy_MHz --interval 5` on the node while `xhpl` runs (`Bzy_MHz` is the average clock while busy), and put that clock in the denominator. [Part 2 of the parallelism foundations](/programming/parallel-programming/three-kinds-of-parallelism.md?id=the-clock-in-the-denominator) shows the same mistake on a laptop, where the base clock gave 174% of "peak".
 
 ### Quick reference
 
@@ -228,7 +234,7 @@ The formula above assumed the CPU sustains its **maximum advertised frequency (2
 | FLOPs per FMA | 16 |
 | FMA units/core | 2 |
 | FLOPs/cycle/core | 32 |
-| Frequency used | 2.301 GHz |
+| Frequency used | 2.301 GHz (base clock, as reported) |
 | Rpeak (96 cores) | 7.07 TFLOPS |
 | Rpeak (94 cores) | 6.92 TFLOPS |
 | Measured HPL | 5.59 TFLOPS |
@@ -240,7 +246,7 @@ The formula above assumed the CPU sustains its **maximum advertised frequency (2
 2. AVX-512 processes 8 FP64 values per instruction.
 3. FMA doubles throughput by fusing multiply + add.
 4. This CPU's ceiling: 32 FP64 FLOPs/cycle/core.
-5. 5.59 TFLOPS on this node is a solid, well-tuned CPU-only result — context (sustained frequency) determines whether it's "good" or "great."
+5. 5.59 TFLOPS on this node is 79% of the peak at the base clock. Whether that is mediocre or great depends on the clock the run actually had, so measure it.
 
 ---
 

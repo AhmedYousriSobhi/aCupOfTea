@@ -1,5 +1,10 @@
 ---
+id: ubuntu-nvidia-hdmi-audio
 summary: "Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU's audio function down, and how to switch it off without editing a packaged file."
+type: guide
+domains: [system-administration]
+relations:
+  related: [nvidia-smi-101]
 ---
 # HDMI Audio Gone on an NVIDIA Workstation: One udev Rule
 

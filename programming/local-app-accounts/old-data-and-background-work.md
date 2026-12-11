@@ -6,6 +6,8 @@ level: intermediate
 type: concept
 domains: [software-engineering, system-design]
 tags: [system-design, software-engineering, programming]
+relations:
+  related: [sessions-and-two-walls]
 ---
 
 # The Orphans Come Home: Old Data and Background Work

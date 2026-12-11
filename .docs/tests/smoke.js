@@ -187,6 +187,43 @@ async function run(browser, base, label, size, phone) {
       c('tapping an image opens the viewer', await page.evaluate(() => document.documentElement.style.overflow === 'hidden'));
     } catch (e) { c('tapping an image opens the viewer', false, e.message.split('\n')[0]); }
   }
+
+  // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
+  // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
+  // page" leaves a way back on the next page.
+  await go('fields/system-administration/sysadmin-journey', 4500);
+  const realm = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const q = (s) => document.querySelector(s);
+    const box = q('details.realm');
+    if (!box) return { panel: false };
+    box.open = true;
+    await wait(500);
+    const items = box.querySelectorAll('.realm-item').length;
+    const start = (q('.realm-card h3') || {}).textContent;
+    box.querySelector('.realm-col .realm-item').click();
+    await wait(200);
+    const moved = (q('.realm-card h3') || {}).textContent;
+    const trail = !!q('.realm-trail');
+    const stay = location.hash;
+    q('.realm-leave').click();
+    await wait(200);
+    const home = (q('.realm-card h3') || {}).textContent;
+    const wide = document.documentElement.scrollWidth <= window.innerWidth;
+    box.querySelector('.realm-col .realm-item').click();
+    await wait(200);
+    q('.realm-open').click();
+    return { panel: true, items, start, moved, trail, stay, home, wide };
+  });
+  c('realm panel lists the neighbours of a page', realm.panel && realm.items >= 3, JSON.stringify(realm));
+  c('peeking a neighbour moves the panel, not the page', realm.moved && realm.moved !== realm.start && realm.trail && /sysadmin-journey/.test(realm.stay), JSON.stringify(realm));
+  c('Leave realm returns to the start page', realm.home === realm.start, JSON.stringify(realm));
+  c('realm panel does not scroll the page sideways', realm.wide);
+  c('the realm panel links to the page in the palace', (await page.locator('details.realm a.realm-palace[href*="explore/map?from="]').count()) === 1);
+  await page.waitForTimeout(2500);
+  const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
+  c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
+  await page.evaluate(() => { try { sessionStorage.removeItem('realm-from'); } catch (e) { /* storage blocked */ } }); // the way-back bar would sit above every later page
   const nxt = await page.evaluate(async () => {
     const a = document.querySelector('.pagination-item--next a');
     if (!a) return null;
@@ -219,7 +256,79 @@ async function run(browser, base, label, size, phone) {
   c('diagrams render', (await page.locator('.mermaid svg').count()) >= 3);
   await go('fields/benchmarks/stream');
   c('alerts render', (await page.locator('.markdown-section .callout').count()) >= 1);
+  // The palace on Explore > Map (.docs/palace.js): every area a room, a click walks in, and a finger
+  // on the map still scrolls the page (one finger pans the page up and down until full screen)
+  await go('.docs/generated/explore/map', 4000);
+  const palace = await page.evaluate(async () => {
+    const want = (await (await fetch('.docs/generated/palace.json')).json()).areas.length;
+    const rooms = [...document.querySelectorAll('.palace .pl-map rect.r')];
+    const map = document.querySelector('.palace .pl-map');
+    return { want, rooms: rooms.length, cards: document.querySelectorAll('.palace .pl-map rect.b').length,
+      touch: map ? getComputedStyle(map).touchAction : '', headings: document.querySelectorAll('.palace h1, .palace h2, .palace h3').length };
+  });
+  c('the Map page draws every area as a room, and the map lets the page scroll', palace.want > 0 && palace.rooms === palace.want && palace.cards > 0 && palace.touch === 'pan-y' && palace.headings === 0, JSON.stringify(palace));
+  const room = await page.evaluate(() => {
+    const r = document.querySelector('.palace .pl-map rect.r');
+    r.scrollIntoView({ block: 'center' });
+    const b = r.getBoundingClientRect();
+    return [b.x + b.width / 2, b.y + b.height / 2, r.querySelector('title').textContent];
+  });
+  await page.mouse.click(room[0], room[1]);
+  await page.waitForTimeout(1200);
+  const crumbs = await page.evaluate(() => document.querySelector('.palace .pl-crumbs').textContent);
+  c('a click on a room in the palace walks into it', crumbs.includes(room[2]), crumbs);
+  // the Map is one tap away from the top bar on every page, phones included
+  await go('fields/benchmarks/stream');
+  c('a page on the map has "Find in the palace" in its breadcrumb',
+    (await page.locator('.markdown-section .crumbs a.palace-pin[href*="explore/map?from=fields/benchmarks/stream"]').count()) === 1);
+  const mapLink = page.locator('nav.app-nav > ul > li > p > a[href*="explore/map"]');
+  c('the top bar has a visible Map link that carries the page being read', (await mapLink.count()) === 1 && await mapLink.isVisible() && /from=fields%2Fbenchmarks%2Fstream/.test(await mapLink.getAttribute('href')), await mapLink.getAttribute('href'));
+  await mapLink.click();
+  await page.waitForTimeout(3000);
+  c('the top bar Map link opens the palace', (await page.locator('.palace .pl-map rect.r').count()) > 0, page.url());
+  // "You are here": the Map opened from a page walks into that page's room with its card marked and in view
+  const here = await page.evaluate(() => {
+    const card = document.querySelector('.palace .lb.card.here'), w = document.querySelector('.palace .pl-wrap').getBoundingClientRect();
+    if (!card || card.style.display === 'none') return { card: false };
+    const q = card.getBoundingClientRect();
+    return { card: true, inView: q.left >= w.left - 1 && q.right <= w.right + 1 && q.top >= w.top - 1 && q.bottom <= w.bottom + 1,
+      crumbs: document.querySelector('.palace .pl-crumbs').textContent, title: card.title };
+  });
+  c('the Map opened from a page shows "You are here" on its card, in its room', here.card && here.inView && /Benchmarks/.test(here.crumbs), JSON.stringify(here));
+  // pictures on cards: a page's own picture loads in its card
+  const pic = await page.evaluate(async () => {
+    const im = [...document.querySelectorAll('.palace .lb.card img.pic')].find((i) => i.closest('.lb').style.display !== 'none');
+    if (!im) return 'no picture shown';
+    if (!im.complete) await new Promise((ok) => { im.onload = im.onerror = ok; });
+    return im.naturalWidth > 0 ? 'ok' : 'failed: ' + im.src;
+  });
+  c('a card shows its page\'s picture', pic === 'ok', pic);
+  // a room is a mind map: its folders are named branches drawn as lines from the room, and every title is whole
+  const tree = await page.evaluate(() => {
+    const vis = (e) => e.style.display !== 'none';
+    return { lines: [...document.querySelectorAll('.palace .pl-map path.tw')].filter((p) => !p.classList.contains('dim')).length,
+      cut: [...document.querySelectorAll('.palace .lb.card .tx')].filter((t) => vis(t.parentElement) && t.scrollHeight > t.clientHeight + 1).map((t) => t.textContent) };
+  });
+  c('a room is drawn as a tree of its folders, with every title whole', tree.lines > 0 && tree.cut.length === 0, JSON.stringify(tree));
+  // a page in focus: each linked card says how it is linked
+  await page.locator('.palace .pl-panel .here button').click();
+  await page.waitForTimeout(1500);
+  const badges = await page.evaluate(() => [...[...document.querySelectorAll('.palace .lb.card .bdg')].filter((b) => !b.hidden && b.closest('.lb').style.display !== 'none').map((b) => b.textContent),
+    ...[...document.querySelectorAll('.palace .lb.book')].filter((d) => d.style.display !== 'none' && d.textContent.includes(' \u00b7 ')).map((d) => d.textContent.split(' \u00b7 ')[0])]);
+  c('a page in focus labels its linked pages (read first, read next, related, mentioned)', badges.length > 0 && badges.every((t) => /^(read first|read next|related|mentioned)$/.test(t)), JSON.stringify(badges));
+  await page.locator('.palace .pl-crumbs button').nth(1).click();
+  await page.waitForTimeout(1200);
+  // recall: the button on the map hides the room's titles
+  const recallBtn = page.locator('.palace .pl-recallbtn');
+  c('a room has a visible "Test my memory" button on the map', await recallBtn.isVisible());
+  await recallBtn.click();
+  await page.waitForTimeout(300);
+  c('the memory test turns the room\'s titles into question marks',
+    await page.evaluate(() => [...document.querySelectorAll('.palace .lb.card.q')].some((d) => d.style.display !== 'none')));
 
+  // a room with a journey opens with it as the door
+  const door = await page.evaluate(() => ({ door: (document.querySelector('.palace .pl-panel .door') || {}).textContent || '', crumbs: document.querySelector('.palace .pl-crumbs').textContent }));
+  c('a room that has a journey offers it as the first stop', /journey/i.test(door.door), JSON.stringify(door));
   for (const [kind, route] of [['script', 'programming/software-goals/robustness/script_RectangleClass.py'],
     ['notebook', 'programming/software-goals/robustness/nb_Robustness.ipynb']]) {
     await go(route);
@@ -423,8 +532,8 @@ async function run(browser, base, label, size, phone) {
     await go('fields/digital-image-processing/README', 1500); // click the README table link, as a reader does
     await page.locator('.markdown-section a', { hasText: 'Wavelets lab' }).first().click();
     await page.waitForTimeout(4000);
-    const labTop = await page.evaluate(() => { const h = document.getElementById('wavelets-lab'); return h ? Math.round(h.getBoundingClientRect().top) : null; });
-    c('a link to one lab lands on that lab, not on the first', labTop !== null && labTop >= 0 && labTop < 300, String(labTop));
+    const labAt = await page.evaluate(() => { const h = document.getElementById('wavelets-lab'); return { top: h ? Math.round(h.getBoundingClientRect().top) : null, bar: Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom) }; });
+    c('a link to one lab lands on that lab, not on the first, below the top menu', labAt.top !== null && labAt.top >= labAt.bar && labAt.top < 300, JSON.stringify(labAt));
     const opened = await page.evaluate(() => { let n = document.getElementById('wavelets-lab'); n = n && n.nextElementSibling; while (n && !(n.classList && n.classList.contains('lab-embed'))) n = n.nextElementSibling; return !!(n && n.querySelector('iframe')); });
     c('the link opens the lab it points at', opened);
     await go('fields/digital-image-processing/spatial-filtering', 2500);
@@ -472,8 +581,9 @@ async function run(browser, base, label, size, phone) {
       await page.goto(link.url);
       await page.waitForTimeout(2500);
       const id = decodeURIComponent(link.url.split('?id=')[1]);
-      const top = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top), id);
-      c('a copied section link opens with that section on screen', top >= 0 && top < 800, 'heading top ' + top);
+      const at = await page.evaluate((i) => ({ top: Math.round(document.getElementById(i).getBoundingClientRect().top),
+        bar: Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom) }), id);
+      c('a copied section link opens with that section on screen, below the top menu', at.top >= at.bar && at.top < 800, JSON.stringify(at));
     }
   c('"Surprise me" opens different real pages', landed.size >= 3, [...landed].join(' '));
   }

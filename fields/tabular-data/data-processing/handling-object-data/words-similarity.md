@@ -1,5 +1,8 @@
 ---
+id: words-similarity
 summary: How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.
+type: guide
+domains: [natural-language-processing, machine-learning]
 ---
 # Tabular Data - Data Processing - Handling Objects Data - Words Similarity
 

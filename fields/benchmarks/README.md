@@ -8,10 +8,12 @@ Someone hands you a node and says "how fast is it?". Fast at what? Arithmetic, m
 
 | File | Description |
 |------|-------------|
+| [performance-engineering-journey](/fields/benchmarks/performance-engineering-journey.md) | The field told as a role: is it fast, and compared to what, from peak FLOPS to the roofline |
 | [benchmarking-guide](/fields/benchmarks/benchmarking-guide.md) | The map: five questions about one node, five tools |
 | [hpl](/fields/benchmarks/hpl.md) | HPL and the TOP500, and what a GFLOPS number means |
 | [hpl-cpu-comparison](/fields/benchmarks/hpl-cpu-comparison.md) | Intel's HPL binary against Netlib |
 | [nccl](/fields/benchmarks/nccl.md) | NCCL collective communication between GPUs |
+| [nccl-failure-symptoms](/fields/benchmarks/nccl-failure-symptoms.md) | NCCL failures by their symptoms: error 802, invalid device ordinal, no GPUDirect RDMA |
 | [osu](/fields/benchmarks/osu.md) | OSU micro-benchmarks for MPI latency and bandwidth |
 | [parallel-execution-affinity-master-guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) | Ranks, threads, cores and affinity, layer by layer |
 | [stream](/fields/benchmarks/stream.md) | STREAM and BabelStream memory bandwidth |
@@ -26,4 +28,5 @@ Someone hands you a node and says "how fast is it?". Fast at what? Arithmetic, m
 | [stream](/fields/benchmarks/stream.md) | How much memory bandwidth do I have? |
 | [osu](/fields/benchmarks/osu.md) | What are my MPI latency and bandwidth? |
 | [nccl](/fields/benchmarks/nccl.md) | How fast do GPUs talk to each other? |
+| [nccl-failure-symptoms](/fields/benchmarks/nccl-failure-symptoms.md) | Why won't NCCL start, or why is it slow between nodes? |
 | [parallel-execution-affinity-master-guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) | How do ranks, threads, cores and affinity fit together? |

@@ -4,20 +4,20 @@
 
 Pages grouped by subject. Folders stay the primary location; this is an overlay.
 
-- [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (7): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
-- [Business](/.docs/generated/explore/domains/business.md) (4): Business context, KPIs and domain knowledge around the technical work.
-- [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (9): Neural networks and deep architectures.
-- [Devops](/.docs/generated/explore/domains/devops.md) (31): Field
-- [Generative AI](/.docs/generated/explore/domains/generative-ai.md) (9): Generative models, LLMs and their tooling.
-- [Image Processing](/.docs/generated/explore/domains/image-processing.md) (12): Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
-- [Kubernetes](/.docs/generated/explore/domains/kubernetes.md) (5): Container orchestration
-- [Machine Learning](/.docs/generated/explore/domains/machine-learning.md) (10): Learning from data, general ML theory and practice.
-- [Natural Language Processing](/.docs/generated/explore/domains/natural-language-processing.md) (2): Text and language modelling, translation, sequence tasks.
+- [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (14): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
+- [Business](/.docs/generated/explore/domains/business.md) (11): Business context, KPIs and domain knowledge around the technical work.
+- [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (16): Neural networks and deep architectures.
+- [Devops](/.docs/generated/explore/domains/devops.md) (33): Field
+- [Generative AI](/.docs/generated/explore/domains/generative-ai.md) (10): Generative models, LLMs and their tooling.
+- [Image Processing](/.docs/generated/explore/domains/image-processing.md) (14): Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
+- [Kubernetes](/.docs/generated/explore/domains/kubernetes.md) (6): Container orchestration
+- [Machine Learning](/.docs/generated/explore/domains/machine-learning.md) (25): Learning from data, general ML theory and practice.
+- [Natural Language Processing](/.docs/generated/explore/domains/natural-language-processing.md) (3): Text and language modelling, translation, sequence tasks.
 - [Reinforcement Learning](/.docs/generated/explore/domains/reinforcement-learning.md) (1): Agents learning through reward and interaction.
-- [Schedulers](/.docs/generated/explore/domains/schedulers.md) (20): Job scheduling and resource management on clusters, mostly Slurm.
-- [Security](/.docs/generated/explore/domains/security.md) (8): Access control, authentication and hardening.
-- [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (20): Engineering practice, patterns and tooling.
-- [Statistics](/.docs/generated/explore/domains/statistics.md) (26): Statistical methods and probability.
-- [System Administration](/.docs/generated/explore/domains/system-administration.md) (57): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
+- [Schedulers](/.docs/generated/explore/domains/schedulers.md) (21): Job scheduling and resource management on clusters, mostly Slurm.
+- [Security](/.docs/generated/explore/domains/security.md) (9): Access control, authentication and hardening.
+- [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (30): Engineering practice, patterns and tooling.
+- [Statistics](/.docs/generated/explore/domains/statistics.md) (36): Statistical methods and probability.
+- [System Administration](/.docs/generated/explore/domains/system-administration.md) (67): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
 - [System Design](/.docs/generated/explore/domains/system-design.md) (6): Software System Design
-- [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (136): Benchmarks, schedulers, system administration, high-performance computing.
+- [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (160): Benchmarks, schedulers, system administration, high-performance computing.

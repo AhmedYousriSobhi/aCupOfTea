@@ -1,5 +1,10 @@
 ---
+id: python-101
 summary: A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks.
+type: guide
+domains: [software-engineering]
+relations:
+  related: [pandas-101, pytorch-101]
 ---
 # 101 - Python
 

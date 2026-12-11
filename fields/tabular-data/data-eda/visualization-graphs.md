@@ -1,5 +1,10 @@
 ---
+id: eda-box-plots-and-error-bars
 summary: What you can read from a box plot and from error bars in a bar plot, as short tables of insights.
+type: reference
+domains: [statistics]
+relations:
+  related: [spread-and-position, describing-data-quick-guide]
 ---
 # Tabular Data - DATA EDA - VISUALIZATION GRAPHS
 

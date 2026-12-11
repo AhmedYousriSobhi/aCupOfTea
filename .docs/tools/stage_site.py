@@ -45,6 +45,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_search_index import build as build_search_index  # noqa: E402
@@ -127,8 +128,22 @@ def folder_name(root, folder):
     return h1.rsplit("-", 1)[-1].strip()
 
 
-def render_breadcrumb(path, root):
-    """'Fields / Schedulers' above the title, each part linking to its folder index."""
+PALACE = ".docs/generated/palace.json"
+MAP_ROUTE = ".docs/generated/explore/map"
+
+
+def palace_routes(root):
+    """The routes of the pages drawn in the palace on Explore > Map (empty if it is not built)."""
+    try:
+        with open(os.path.join(root, PALACE), encoding="utf-8") as f:
+            return {p[3] for p in json.load(f)["pages"]}
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return set()
+
+
+def render_breadcrumb(path, root, in_palace=False):
+    """'Fields / Schedulers' above the title, each part linking to its folder index, then
+    'Find in the palace' (the Map opened in this page's room, its card marked) for a page on the Map."""
     parts = path.split("/")[:-1]
     if path.endswith("/README.md"):
         parts = parts[:-1]
@@ -139,7 +154,12 @@ def render_breadcrumb(path, root):
         crumbs.append(f'<a href="#/{folder}/">{esc_html(name)}</a>')
     if not crumbs:
         return ""
-    return f'{RELATED_MARK}\n<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(crumbs)}</nav>\n'
+    pin = ""
+    if in_palace:
+        route = path[:-3]
+        pin = (f' <a class="palace-pin" href="#/{MAP_ROUTE}?from={urllib.parse.quote(route, safe="/")}">'
+               '\U0001F4CD Find in the palace</a>')
+    return f'{RELATED_MARK}\n<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(crumbs)}{pin}</nav>\n'
 
 
 LAB_LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*/labs/[a-z0-9-]+\.html#embed[^)]*\)")
@@ -337,7 +357,7 @@ HOME_QUOTE_RE = re.compile(r"^> \*\*Knowledge, served in short sips\.\*\*[^\r\n]
 
 def render_home(text, pages):
     """The deployed homepage, built from README.md (the source is unchanged):
-    one H1 and the tagline under it, the logo from the repository, a Search button,
+    one H1 and the tagline under it, the logo from the repository, a Search button and a link to the Map,
     a place for 'Continue reading' (filled in the browser) and page counts in the menu table."""
     text = HOME_TOP_RE.sub(lambda m: f"# aCupOfTea\n\n*{m.group(1)}*\n", text, count=1)
     text = HOME_LOGO_RE.sub("(.docs/icons/logo.png)", text, count=1)
@@ -350,7 +370,8 @@ def render_home(text, pages):
         lambda m: f"{m.group(1)} <small>{counts[m.group(2)]} pages</small> |" if counts.get(m.group(2)) else m.group(0),
         text)
     extra = ('\n<div class="home-actions"><button type="button" class="home-search">'
-             '\U0001F50D Search pages and code</button></div>\n'
+             '\U0001F50D Search pages and code</button>'
+             '<a class="home-map" href="#/.docs/generated/explore/map">\U0001F5FA\uFE0F Open the map of the site</a></div>\n'
              '<div class="home-continue" hidden></div>\n')
     return HOME_QUOTE_RE.sub(lambda m: m.group(0) + extra, text, count=1)
 
@@ -466,6 +487,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     mentions = backlinks.build(texts)
     glossary_terms = glossary_links.parse(texts.get(glossary_links.GLOSSARY, ""))
     term_links = 0
+    in_palace = palace_routes(out)
     page_titles = {}
     for path, text in texts.items():
         h1 = re.search(r"^# +(.+?)\s*#*\s*$", text, re.M)
@@ -485,7 +507,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
             fm_labs = re.search(r"^labs:\s*\[(.*?)\]\s*$", text[:split[1]], re.M)
             under_title += render_lab_line(path, new, [x for x in re.split(r"[,\s]+", fm_labs.group(1)) if x] if fm_labs else [])
         timed += bool(under_title)
-        crumbs = render_breadcrumb(path, out) if under_title else ""
+        crumbs = render_breadcrumb(path, out, path[:-3] in in_palace) if under_title else ""
         at_end = ""
         if path in related:
             under_title += render_related(related[path])

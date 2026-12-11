@@ -1,6 +1,11 @@
 ---
+id: hpl-intel-vs-netlib
 summary: Why Intel's HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it.
 sidebar_label: "HPL: Intel vs Netlib"
+type: guide
+domains: [benchmarks-and-performance]
+relations:
+  prerequisites: [hpl]
 ---
 # Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?
 
@@ -34,18 +39,28 @@ Notice the shape: Intel plateaus almost immediately (~5,600–5,650 GFLOPS from 
 
 ## So what's actually causing this?
 
-### 1. Overhead vs. compute — a race that only matters early
+### 1. The non-DGEMM work — a race that only matters early
 
-HPL's runtime is roughly: **fixed startup overhead + O(N³) compute time.** At small N, that fixed overhead — process-grid init, thread pinning, OpenMP binding, memory allocation — eats a *huge* percentage of total runtime. At large N, raw floating-point work dwarfs it completely.
+It's tempting to blame startup: process-grid init, thread pinning, OpenMP binding, memory allocation. But HPL's `Time` column doesn't include any of that. Since HPL 2.1 the timer wraps only the solve (`HPL_pdgesv`), and GFLOPS is the solve's operation count divided by that time. The page's own numbers show it: at N=50,000 the solve is 2/3·N³ + 3/2·N² ≈ 8.33 × 10¹³ operations, and
 
-```
-Runtime(N) ≈ startup_overhead + compute(N³)
-
-Small N  →  overhead dominates  →  the "faster startup" binary wins big
-Large N  →  compute dominates   →  both binaries converge toward the same ceiling
+```text
+8.33e13 / 3,818.21 GFLOPS = 21.8 s   (Intel)
+8.33e13 / 2,364.87 GFLOPS = 35.2 s   (Netlib)
 ```
 
-Concretely: at N=50,000 the runs finished in **21.8s (Intel) vs. 35.2s (Netlib)** — a gap that's mostly attributable to Intel's streamlined thread pinning, OpenMP binding, and memory-alignment wrappers doing their job *before the real math even starts*. Once N crosses ~150,000, compute time swamps that startup cost and Netlib naturally catches up as raw GEMM throughput takes over.
+So **21.8s vs. 35.2s** is the timed solve itself, not setup. And the gap in seconds grows with N (about 13 s, 33 s, 41 s, 51 s from N=50k to 200k), which a fixed startup cost could not do.
+
+What does shrink, relative to the total, is the work around the big matrix multiply:
+
+```
+Time(N) ≈ panel factorization + pivoting + broadcasts   (grows about like N²)
+        + trailing-matrix update, DGEMM                 (grows like N³)
+
+Small N  →  the N² part is a big share   →  the binary that does it faster wins big
+Large N  →  DGEMM dominates              →  both binaries converge toward the same ceiling
+```
+
+That N² part (factoring each narrow panel, swapping rows, sending panels between ranks) is where two HPL builds differ most; the big DGEMM is the same idea in both. This is the page author's reading of the curve, not a profile of the two binaries: to confirm it, compare where each run spends its time (HPL's detailed timing output, or a profiler). Once N crosses ~150,000, DGEMM swamps the rest and Netlib naturally catches up.
 
 ### 2. Intel plays defense against a bad HPL.dat
 
@@ -55,17 +70,19 @@ Intel's `xhpl_intel64_dynamic`, by contrast, is an **adaptive runtime**. It insp
 
 > [!NOTE]
 > This means Intel's "advantage" at small N is partly *runtime intelligence covering for tuning you didn't do*, not raw compute superiority. That's important context when comparing the two.
+>
+> This auto-correction behaviour is not yet checked against Intel's documentation; treat it as unverified.
 
 ---
 
 ## The takeaway
 
 ```
-Intel's edge at small N  =  faster startup/init  +  auto-correction of a suboptimal HPL.dat
+Intel's edge at small N  =  faster panel/communication work  +  auto-correction of a suboptimal HPL.dat (unverified)
 Intel's edge at large N  ≈  basically gone, because compute dominates for both binaries
 ```
 
-**Neither binary has more raw FLOP capability than the other at peak workload.** The gap you see at small problem sizes is architectural overhead mitigation and algorithmic auto-tuning — not silicon.
+**Neither binary has more raw FLOP capability than the other at peak workload.** The gap you see at small problem sizes is software: how each build handles the non-DGEMM part of the solve, and possibly auto-tuning — not silicon.
 
 ## What to actually do about it
 

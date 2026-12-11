@@ -1,6 +1,9 @@
 ---
 summary: Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.
 sidebar_label: STREAM and BabelStream
+id: stream
+relations:
+  prerequisites: [three-kinds-of-parallelism]
 ---
 # STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure
 
@@ -81,10 +84,10 @@ So a reasonable H200-sized test lands around:
 arraysize ≈ 5,000,000,000
 ```
 
-**Power-of-two cleanup:** since 5,000,000,000 ≈ 4792.32 × 1024², round to a clean multiple of 1024:
+**Power-of-two cleanup:** since N ≈ 5.025 × 10⁹ ≈ 4792.32 × 1024², round down to a power of two (2³²):
 
 ```
-4098 × 1024 × 1024 = 4,294,967,296 elements  →  ~96 GB total array storage per GPU
+4096 × 1024 × 1024 = 4,294,967,296 elements  →  ~96 GB total array storage per GPU
 ```
 
 > [!TIP]

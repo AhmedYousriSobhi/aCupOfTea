@@ -23,9 +23,17 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Data Center GPU Manager.** NVIDIA's tooling to monitor and diagnose GPUs in a data centre. Read more: [Custom checks for NHC](/fields/system-administration/node-health-check/checks-and-remediation/custom-checks.md).
 
+## DLP
+
+**Data-Level Parallelism.** One instruction working on several numbers at once (SIMD), such as one `vfmadd213pd` on 4 doubles. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
+
 ## ECC
 
 **Error-Correcting Code** memory. Memory that detects and corrects flipped bits; GPUs report corrected and uncorrected error counts, which health checks watch. Read more: [GPU failure prediction runbook](/fields/system-administration/gpu-failure-prediction/runbook.md).
+
+## FMA
+
+**Fused Multiply-Add.** One instruction that computes `a*b + c` with a single rounding; it counts as 2 floating-point operations. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
 
 ## GPU
 
@@ -42,6 +50,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 ## HPC
 
 **High-Performance Computing.** Using many machines together, usually through a scheduler such as Slurm, to solve problems one computer cannot. Read more: [HPC 101](/business/hpc-industry/101-hpc.md).
+
+## ILP
+
+**Instruction-Level Parallelism.** Independent instructions of one thread running at the same time inside one core. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
 
 ## MIG
 
@@ -79,9 +91,21 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Remote Direct Memory Access.** Lets one machine's network card read or write another machine's memory directly, without involving its CPU. Read more: [RDMA, InfiniBand and GPUDirect](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md).
 
+## SIMD
+
+**Single Instruction, Multiple Data.** An instruction that applies one operation to every value in a wide register (SSE, AVX2, AVX-512 on x86). See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
+
+## SMT
+
+**Simultaneous Multithreading.** One core holding two (or more) instruction streams at once, sharing its execution units; Intel calls it Hyper-Threading. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
+
 ## SSH
 
 **Secure Shell.** The encrypted protocol for logging in to a remote machine and running commands on it.
+
+## TLP
+
+**Thread-Level Parallelism.** Separate threads running on separate cores at the same time. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
 
 ## VM
 

@@ -1,6 +1,11 @@
 ---
+id: linux-app-launcher
 summary: The steps to create an app launcher on Linux.
 order: 7
+type: note
+domains: [system-administration]
+relations:
+  related: [linux-daily-tricks]
 ---
 # Tips - Linux Create App Launcher
 

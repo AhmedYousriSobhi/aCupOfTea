@@ -1,6 +1,11 @@
 ---
+id: real-estate-kpis
 summary: What a real estate company does, the KPIs it tracks and how they are calculated, and data science projects that could fit it.
 sidebar_label: Real Estate Company
+type: note
+domains: [business]
+relations:
+  related: [used-cars-retailer-kpis]
 ---
 # Real-State Company
 

@@ -11,6 +11,8 @@ A short series on Kubernetes, written by someone who runs GPU clusters for a liv
 ---
  
 ## Pages
+
+Want the whole picture first? Read [The Kubernetes Journey](/fields/devops/kubernetes/kubernetes-journey.md), a short tour of the field with every stage pointing at the pages below.
  
 | # | Page | What it covers | Time |
 | --- | --- | --- | --- |

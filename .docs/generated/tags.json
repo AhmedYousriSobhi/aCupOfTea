@@ -4,7 +4,9 @@
     "objects": [
       "cpu-affinity",
       "openmp-mpi-hybrid-binding-trap",
-      "parallel-execution-and-affinity"
+      "parallel-execution-and-affinity",
+      "parallelism-in-the-hardware",
+      "three-kinds-of-parallelism"
     ]
   },
   "ansible": {
@@ -21,7 +23,9 @@
   },
   "applications": {
     "label": "Applications",
-    "objects": []
+    "objects": [
+      "lock-recovery-and-going-online"
+    ]
   },
   "clustering": {
     "label": "Clustering",
@@ -53,6 +57,7 @@
   "design": {
     "label": "Design",
     "objects": [
+      "lock-recovery-and-going-online",
       "threat-model-and-first-launch"
     ]
   },
@@ -74,6 +79,7 @@
     "label": "Distributed Training",
     "objects": [
       "nccl-collective-communication",
+      "nccl-failure-symptoms",
       "pytorch-ddp",
       "slurm-distributed-training",
       "slurm-topology-placement"
@@ -132,6 +138,7 @@
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
       "nccl-collective-communication",
+      "nccl-failure-symptoms",
       "nhc-architecture-and-case-study-quick",
       "nhc-architecture-driven",
       "nhc-case-study",
@@ -214,6 +221,7 @@
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
+      "parallelism-in-the-hardware",
       "slurm-accounting-multi-tenancy",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
@@ -256,6 +264,7 @@
       "slurm-topology-placement",
       "slurm-upgrade-order",
       "slurm-version-changes",
+      "three-kinds-of-parallelism",
       "vagrant-libvirt-quick",
       "vagrant-libvirt-throwaway-vms"
     ]
@@ -396,7 +405,8 @@
       "openmp-mpi-under-slurm",
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
-      "openmp-open-mpi-name-mixup"
+      "openmp-open-mpi-name-mixup",
+      "three-kinds-of-parallelism"
     ]
   },
   "programming": {
@@ -404,6 +414,7 @@
     "objects": [
       "build-process-cmake",
       "cmake-cheat-sheet",
+      "lock-recovery-and-going-online",
       "memory-bugs-and-tools",
       "old-data-and-background-work",
       "reviewing-the-design",

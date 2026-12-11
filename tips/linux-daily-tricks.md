@@ -1,6 +1,11 @@
 ---
+id: linux-daily-tricks
 summary: A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux.
 order: 6
+type: note
+domains: [system-administration]
+relations:
+  related: [linux-administration-notes, ubuntu-deb-install]
 ---
 # Tips - Linux daily Tricks
 

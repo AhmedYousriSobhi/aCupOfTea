@@ -8,6 +8,7 @@ HPC (High-Performance Computing) means many machines working together on one big
 
 | File | Description |
 |------|-------------|
+| [hpc-career-journey](/business/hpc-industry/hpc-career-journey.md) | The field told as a role: the front door to every seat in HPC, from a job interview to owning a cluster |
 | [101-hpc](/business/hpc-industry/101-hpc.md) | HPC fundamentals (/Part 1) |
 | [102-hpc](/business/hpc-industry/102-hpc.md) | HPC fundamentals (/Part 2) |
 | [hpc-interview-questions](/business/hpc-industry/hpc-interview-questions.md) | Common HPC interview questions |

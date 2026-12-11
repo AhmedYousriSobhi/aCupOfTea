@@ -1,5 +1,10 @@
 ---
+id: supervised-regression
 summary: Supervised regression in context, covering interpretation versus prediction, the R2 metric, feature and target transformation, train-test split, cross validation and the bias-variance trade-off.
+type: concept
+domains: [machine-learning, statistics]
+relations:
+  related: [bias-variance-trade-off, two-things-moving-together]
 ---
 # Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression
 

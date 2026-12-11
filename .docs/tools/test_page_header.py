@@ -55,6 +55,21 @@ class Placement(unittest.TestCase):
         self.assertLess(t.index("STRIP"), t.index("Body."))
 
 
+class PalacePin(unittest.TestCase):
+    def test_page_on_the_map_links_to_its_room(self):
+        out = ss.render_breadcrumb("fields/schedulers/slurm-intro.md", ".", True)
+        self.assertIn('href="#/.docs/generated/explore/map?from=fields/schedulers/slurm-intro"', out)
+        self.assertIn("Find in the palace", out)
+
+    def test_page_not_on_the_map_has_no_link(self):
+        self.assertNotIn("palace-pin", ss.render_breadcrumb("fields/schedulers/slurm-intro.md", ".", False))
+
+    def test_routes_read_from_palace_json(self):
+        routes = ss.palace_routes(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        self.assertTrue(routes)
+        self.assertTrue(all(not r.endswith(".md") for r in routes))
+
+
 class Toc(unittest.TestCase):
     PAGE = "# T\n\nIntro.\n\n## Table of Contents\n- [A](#a)\n  - [B](#b)\n\n---\n\n## A\n\ntext\n\n## B\n\ntext\n"
 

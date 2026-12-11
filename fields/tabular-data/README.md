@@ -13,6 +13,10 @@ Start with the data, not the model. The folders below follow the order a real pr
 
 ## Contents
 
+| File | Description |
+|------|-------------|
+| [machine-learning-journey](/fields/tabular-data/machine-learning-journey.md) | The field told as a role: from a CSV and a deadline to a model you can trust, and where it branches |
+
 | Directory | Description |
 |-----------|-------------|
 | [concept-in-machine-learning](/fields/tabular-data/concept-in-machine-learning/README.md) | ML concepts for tabular data |

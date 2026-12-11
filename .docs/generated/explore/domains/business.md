@@ -4,10 +4,17 @@
 
 Business context, KPIs and domain knowledge around the technical work.
 
+- [Business - HPC: Interview Questions](/business/hpc-industry/hpc-interview-questions.md) — Interview questions on HPC with answers: suitable data structures, operating systems for clusters, and the basic characteristics of an HPC solution. *(4 min)*
 - [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
+- [Food Delivery Service Company](/business/food-delivery-service-company.md) — How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects. *(10 min)*
 - [HPC Systems](/business/hpc-industry/101-hpc.md) — What HPC systems are, what an HPC systems team does, the skills the role needs, and how it compares with MLOps for someone coming from data science. *(29 min · long read)*
 - [HPC Workloads](/business/hpc-industry/workloads.md) — What an HPC workload is, the common types, how Linux relates to them, and how RDMA and data science workloads fit in. *(10 min)*
+- [Real-State Company](/business/real-estate-company.md) — What a real estate company does, the KPIs it tracks and how they are calculated, and data science projects that could fit it. *(10 min)*
+- [The HPC Journey: From a Job Interview to Owning a Cluster](/business/hpc-industry/hpc-career-journey.md) — The HPC field told as a role, what an HPC systems team does, what workloads it serves and what AI infrastructure adds, as a front door to the journeys for each seat in the field. *(beginner · 3 min)*
+- [Tips - Analytic Skill for a Data Scientist](/tips/analytic-skill.md) — Steps to build analysis skills as a data scientist, and how to get into domain knowledge and approach a standalone analytic task in a new domain. *(8 min)*
+- [Tips - Technical Info](/tips/interview-technical-info.md) — Questions to ask the interviewer for a data scientist role, such as team structure, planning, deployed projects and tools, and what each answer tells you. *(3 min)*
+- [Tips - Value Interview](/tips/value-interview.md) — How to prepare for a value interview, including what the interviewer looks for, how to introduce yourself, and real questions to practise. *(16 min · long read)*
 - [Used Cars Retailer Company](/business/used-cars-retailer.md) — The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them. *(7 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

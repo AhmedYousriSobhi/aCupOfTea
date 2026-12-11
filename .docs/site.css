@@ -51,14 +51,13 @@
       display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 0 0 14px; z-index: 46;
     }
     body:not(:has(.sidebar.show)) .sidebar-toggle::after { content: "Menu"; font: 600 0.95rem/1 'Inter', sans-serif; color: var(--color-text); }
-    /* the phone bar holds Home and Categories; the side menu lists every category and ends with the GitHub link */
+    /* the phone bar holds Home and Map; the side menu lists every category and ends with the GitHub link */
     nav.app-nav > ul { display: flex; flex-wrap: nowrap; margin: 0; padding: 0; }
     nav.app-nav > ul > li { margin: 0 4px; }
     nav.app-nav > ul > li:nth-child(n+3) { display: none; }
     body:has(.sidebar.show) #theme-toggle, body:has(.sidebar.show) #theme-menu { display: none; }
     section.content { padding-top: 52px !important; }
   }
-  @media (max-width: 400px) { nav.app-nav > ul > li:nth-child(2) { display: none; } } /* narrow phones: Home only, Categories are in the menu */
   .markdown-section .math-block { overflow-x: auto; padding: 0.2em 0; }
   /* Ari's rule: <details class="callout tip hint ari">, the tip box with Ari's avatar instead of the bulb */
   .markdown-section details.ari::before { background: url(icons/ari.svg) center / cover no-repeat; border-radius: 50%; width: 30px; height: 30px; top: 9px; }
@@ -127,6 +126,7 @@
   /* Page header added when the site is built: breadcrumb above the title, a meta line and tag chips under it */
   .markdown-section .crumbs { margin: 0 0 0.3em; font-size: 0.8em; opacity: 0.8; }
   .markdown-section .crumbs a { font-weight: 400; }
+  .markdown-section .crumbs a.palace-pin { margin-left: 0.8em; white-space: nowrap; }
   .markdown-section .crumbs + h1 { margin-top: 0; }
   .markdown-section .reading-time { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin: -0.4em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
   .markdown-section .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1em; }
@@ -136,6 +136,44 @@
   .markdown-section .see-also p, .markdown-section .mentioned-in p { margin: 0 0 0.3em; }
   .markdown-section .see-also ul, .markdown-section .mentioned-in ul { margin: 0; }
   .markdown-section .see-also + .mentioned-in { margin-top: 1.2em; }
+  /* Realm around a page (.docs/realm.js): a folded wide-angle view of the page's neighbours */
+  .markdown-section details.realm { margin: 2.2em 0 1em; padding: 0.6em 0.9em; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.92em; }
+  .markdown-section details.realm > summary { cursor: pointer; font-weight: 600; }
+  .markdown-section .realm-inner { margin-top: 0.8em; }
+  .markdown-section .realm button { font: inherit; color: inherit; cursor: pointer; text-align: left; background: none; border: 1px solid var(--border-color); border-radius: 8px; }
+  .markdown-section .realm button:hover, .markdown-section .realm button:focus-visible { border-color: var(--theme-color); }
+  .markdown-section .realm h3, .markdown-section .realm h4 { margin: 0 0 0.3em; border: 0; padding: 0; font-size: 1em; }
+  .markdown-section .realm h4 { font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
+  .markdown-section .realm p { margin: 0 0 0.4em; }
+  .markdown-section .realm-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; margin: 0 0 0.8em; font-size: 0.88em; }
+  .markdown-section .realm-step { padding: 0.1em 0.55em; }
+  .markdown-section .realm-here { font-weight: 600; }
+  .markdown-section .realm-sep { opacity: 0.55; }
+  .markdown-section .realm-palace { display: inline-block; margin-top: 0.6em; font-size: 0.9em; }
+  .markdown-section .realm-back, .markdown-section .realm-leave { padding: 0.1em 0.6em; margin-left: 0.2em; }
+  .markdown-section .realm-leave { border-color: var(--theme-color); }
+  .markdown-section .realm-card { margin: 0 0 1em; padding: 0.7em 0.9em; border-left: 3px solid var(--theme-color); background: color-mix(in srgb, var(--theme-color) 7%, transparent); border-radius: 0 8px 8px 0; }
+  .markdown-section .realm-facts, .markdown-section .realm-hint, .markdown-section .realm-none, .markdown-section .realm-more { font-size: 0.85em; opacity: 0.75; }
+  .markdown-section .realm-worlds { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  .markdown-section .realm-worlds .chip { padding: 0.1em 0.6em; border: 1px solid var(--border-color); border-radius: 999px; font-size: 0.8em; font-weight: 400; text-decoration: none; }
+  .markdown-section .realm-open { display: inline-block; margin-top: 0.3em; font-weight: 600; }
+  .markdown-section .realm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9em; margin-bottom: 1em; }
+  .markdown-section .realm-col { display: flex; flex-direction: column; gap: 0.4em; }
+  .markdown-section .realm-col .realm-hint { margin: -0.2em 0 0.1em; }
+  .markdown-section .realm-item { box-sizing: border-box; display: flex; flex-direction: column; gap: 0.1em; width: 100%; padding: 0.4em 0.6em; line-height: 1.35; }
+  .markdown-section .realm-item-title { font-weight: 600; }
+  .markdown-section .realm-item-meta { font-size: 0.8em; opacity: 0.7; }
+  .markdown-section .realm-branch { display: grid; grid-template-columns: minmax(7em, 11em) repeat(auto-fill, minmax(11em, 1fr)); gap: 0.5em; align-items: start; margin: 0 0 0.6em; }
+  .markdown-section .realm-world { font-weight: 600; padding-top: 0.4em; }
+  .markdown-section .realm-more { align-self: center; }
+  .markdown-section .realm-return { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; margin: 0 0 1em; padding: 0.4em 0.8em; border: 1px solid var(--border-color); border-left: 3px solid var(--theme-color); border-radius: 8px; font-size: 0.88em; }
+  .markdown-section .realm-return a { font-weight: 600; }
+  .markdown-section .realm-return button { margin-left: auto; font: inherit; color: inherit; cursor: pointer; background: none; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.05em 0.6em; }
+  @media (max-width: 768px) {
+    .markdown-section .realm-cols { grid-template-columns: 1fr; }
+    .markdown-section .realm-branch { grid-template-columns: 1fr; }
+  }
+  @media print { .markdown-section details.realm { display: none; } }
   .markdown-section .related-strip { margin: 0.4em 0 1.4em; font-size: 0.92em; line-height: 1.7; color: var(--color-text); opacity: 0.95; }
   .markdown-section .related-strip p { margin: 0; padding: 0.35em 0.8em; border-left: 3px solid var(--border-color, #ccc); }
     /* Footer under each page: edit link and last-updated date */
@@ -247,6 +285,9 @@
   html, body { overflow-x: clip; }  /* clip, not hidden: hidden would make <body> the scroller and window scroll events would stop */
   /* the top menu and the GitHub corner stay on screen while the page scrolls */
   nav.app-nav, .github-corner { position: fixed; }
+  /* A section link (?id=) scrolls its heading to the top of the window; the fixed top menu ends at 68px on
+     desktop, so leave room for it (Docsify's default 1.2em put headings under the menu). Phones set 72px above. */
+  @media (min-width: 769px) { :root { --scroll-padding-top: 84px; } }
   /* The top menu stays on screen in Docsify 5; give it a background so text does not run through it */
   nav.app-nav { background: var(--color-bg); border-radius: 8px; padding: 2px 10px; }
   /* Copy button on code blocks (.docs/copy-code.js) */
@@ -355,8 +396,10 @@
   .markdown-section .tag-chips a, .markdown-section .crumbs a { text-decoration: none !important; }
   :root { --sidebar-font-size: 15px; }
   /* Homepage actions (added when the site is built; .docs/reading-history.js) */
-  .markdown-section .home-actions { margin: 0.8em 0 0.4em; }
-  .markdown-section .home-search { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+  .markdown-section .home-actions { margin: 0.8em 0 0.4em; display: flex; flex-wrap: wrap; gap: 10px; }
+  .markdown-section .home-actions a.home-map { text-decoration: none !important; font-weight: inherit; line-height: 1.2 !important; box-sizing: border-box; height: 44px; }
+  .markdown-section .home-search { box-sizing: border-box; line-height: 1.2; margin: 0; }
+  .markdown-section .home-search, .markdown-section a.home-map { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
   .markdown-section .home-continue { margin: 0.4em 0 1em; }
   /* Learning paths: Next step at the end of a page, progress on Start here (.docs/reading-history.js) */
   .markdown-section .series-next { margin: 2em 0 1em; padding: 0.9em 1em; border: 1px solid var(--border-color); border-left: 4px solid var(--link); border-radius: 8px; }

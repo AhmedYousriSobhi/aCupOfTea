@@ -79,10 +79,10 @@ $$\text{Active Workers per Node} = \text{Tasks per Node} \times \text{OMP\_NUM\_
 │  │  ┌─────────────────────┐  │   │  ┌─────────────────────┐   │      │
 │  │  │ MPI Rank 0 (Process) │  │   │  │ MPI Rank 1 (Process) │  │      │
 │  │  │  Private Heap        │  │   │  │  Private Heap        │  │      │
-│  │  │  Thread 0 → Core 0    │  │   │  │  Thread 0 → Core 24   │  │      │
-│  │  │  Thread 1 → Core 1    │  │   │  │  Thread 1 → Core 25   │  │      │
+│  │  │  Thread 0 → Core 0    │  │   │  │  Thread 0 → Core 48   │  │      │
+│  │  │  Thread 1 → Core 1    │  │   │  │  Thread 1 → Core 49   │  │      │
 │  │  │  ...                  │  │   │  │  ...                  │  │      │
-│  │  │  Thread 23 → Core 23  │  │   │  │  Thread 23 → Core 47  │  │      │
+│  │  │  Thread 23 → Core 23  │  │   │  │  Thread 23 → Core 71  │  │      │
 │  │  └─────────────────────┘  │   │  └─────────────────────┘   │      │
 │  └───────────────────────────┘   └───────────────────────────┘      │
 │                    Memory Interconnect: UPI / xGMI                   │
@@ -174,6 +174,9 @@ Modern chiplet-based CPUs (AMD EPYC Zen 4/5, Intel Xeon Emerald/Granite Rapids) 
 srun --cpu-bind=cores ./app
 
 # Bind ranks to NUMA domains (good for OpenMP apps spanning a NUMA node)
+srun --cpu-bind=ldoms ./app
+
+# Bind ranks to whole sockets (one rank per socket)
 srun --cpu-bind=sockets ./app
 
 # Print the actual core mask at launch — always do this once per new config
@@ -198,7 +201,7 @@ mpirun --map-by ppr:4:node:PE=16 --bind-to core ./app
 # Standard configuration
 export OMP_NUM_THREADS=16
 export OMP_PROC_BIND=spread    # spread threads across available cores
-export OMP_PLACES=cores        # pin each thread to a physical core (skip hyperthreads)
+export OMP_PLACES=cores        # one place per physical core, with all its hardware threads
 
 # Alternative — dense locality (share L3 cache)
 export OMP_PROC_BIND=close     # pack threads tightly
