@@ -3,6 +3,8 @@ id: data-intelligence-osint
 summary: What Open Data Intelligence and OSINT are, how they differ and overlap, when to use both, with code examples, advanced techniques and privacy points.
 type: concept
 domains: [machine-learning]
+relations:
+  related: [data-scientist-journey]
 ---
 # Data Collection - Data Intelligence
 # Understanding Open Data Inteligence (ODI) & Open-Source Intelligence (OSINT)

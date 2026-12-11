@@ -459,6 +459,17 @@
     ],
     "required_by": []
   },
+  "fields/data-collection/data-intelligence.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      }
+    ],
+    "required_by": []
+  },
   "fields/data-science/data-scientist-journey.md": {
     "prerequisites": [],
     "related": [
@@ -471,6 +482,11 @@
         "id": "bias-variance-trade-off",
         "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
         "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "data-intelligence-osint",
+        "path": "fields/data-collection/data-intelligence.md",
+        "title": "Data Collection - Data Intelligence"
       },
       {
         "id": "deep-learning-basics",
@@ -511,6 +527,11 @@
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "kaggle-api-on-linux",
+        "path": "tips/kaggle-tips.md",
+        "title": "Tips - Kaggle Tips & Tricks"
       },
       {
         "id": "two-things-moving-together",
@@ -7398,6 +7419,17 @@
         "id": "value-interview",
         "path": "tips/value-interview.md",
         "title": "Tips - Value Interview"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/kaggle-tips.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": []

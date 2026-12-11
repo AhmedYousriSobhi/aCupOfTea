@@ -417,7 +417,9 @@
   "data-intelligence-osint": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "data-scientist-journey"
+    ],
     "related_by": []
   },
   "data-scientist-journey": {
@@ -434,8 +436,10 @@
       "two-things-moving-together"
     ],
     "related_by": [
+      "data-intelligence-osint",
       "deep-learning-journey",
       "image-processing-journey",
+      "kaggle-api-on-linux",
       "machine-learning-journey"
     ]
   },
@@ -1152,7 +1156,9 @@
   "kaggle-api-on-linux": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "data-scientist-journey"
+    ],
     "related_by": []
   },
   "kubectl-troubleshooting": {

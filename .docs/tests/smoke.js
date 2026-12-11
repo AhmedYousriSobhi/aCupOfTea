@@ -219,6 +219,7 @@ async function run(browser, base, label, size, phone) {
   c('peeking a neighbour moves the panel, not the page', realm.moved && realm.moved !== realm.start && realm.trail && /sysadmin-journey/.test(realm.stay), JSON.stringify(realm));
   c('Leave realm returns to the start page', realm.home === realm.start, JSON.stringify(realm));
   c('realm panel does not scroll the page sideways', realm.wide);
+  c('the realm panel links to the page in the palace', (await page.locator('details.realm a.realm-palace[href*="explore/map?from="]').count()) === 1);
   await page.waitForTimeout(2500);
   const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
   c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
@@ -325,6 +326,9 @@ async function run(browser, base, label, size, phone) {
   c('the memory test turns the room\'s titles into question marks',
     await page.evaluate(() => [...document.querySelectorAll('.palace .lb.card.q')].some((d) => d.style.display !== 'none')));
 
+  // a room with a journey opens with it as the door
+  const door = await page.evaluate(() => ({ door: (document.querySelector('.palace .pl-panel .door') || {}).textContent || '', crumbs: document.querySelector('.palace .pl-crumbs').textContent }));
+  c('a room that has a journey offers it as the first stop', /journey/i.test(door.door), JSON.stringify(door));
   for (const [kind, route] of [['script', 'programming/software-goals/robustness/script_RectangleClass.py'],
     ['notebook', 'programming/software-goals/robustness/nb_Robustness.ipynb']]) {
     await go(route);

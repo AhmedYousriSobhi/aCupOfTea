@@ -263,7 +263,16 @@
       box.appendChild(inner);
       var built = false;
       box.addEventListener('toggle', function () {
-        if (box.open && !built) { built = true; build(d, id, inner); }
+        if (box.open && !built) {
+          built = true;
+          build(d, id, inner);
+          var nav = document.querySelector('nav.app-nav a[href*="explore/map"]');
+          if (nav) { // the palace opens in this page's room, with the page marked
+            var here = el('a', 'realm-palace', '\ud83d\uddfa Show this page in the palace');
+            here.href = nav.getAttribute('href').split('?')[0] + '?from=' + encodeURIComponent(file.replace(/^\//, '').replace(/\.md$/, ''));
+            inner.appendChild(here);
+          }
+        }
       });
       var anchor = section.querySelector('.see-also, .mentioned-in, .page-footer');
       section.insertBefore(box, anchor); // a null anchor appends
