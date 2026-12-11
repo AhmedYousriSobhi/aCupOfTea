@@ -41,6 +41,7 @@ Engineering practice, patterns and tooling.
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [The Orphans Come Home: Old Data and Background Work](/programming/local-app-accounts/old-data-and-background-work.md) — How to give pre-existing data an owner without surprises, and why background monitors and their cached readings must follow the signed-in person. *(intermediate · 6 min)*  
   [`programming`](/.docs/generated/explore/tags/programming.md) [`software-engineering`](/.docs/generated/explore/tags/software-engineering.md) [`system-design`](/.docs/generated/explore/tags/system-design.md)
+- [The Systems Programmer's Journey: From np.zeros to the Machine Underneath](/programming/operating-system/systems-programmer-journey.md) — A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches. *(beginner · 4 min)*
 - [Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them](/programming/operating-system/memory-bugs.md) — Segfaults, leaks, buffer overflows and use after free in C, what each does when run, and which of GCC, Clang, ASan and Valgrind catches it, with real output. *(intermediate · 7 min)*  
   [`programming`](/.docs/generated/explore/tags/programming.md)
 - [Tips - Markdown](/tips/markdown.md) — Markdown tricks for adding an Open in Colab button and general buttons, and for converting Markdown to .rst or to PDF with math formulas. *(2 min)*

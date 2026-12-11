@@ -12,7 +12,7 @@
 
   // document y of the first appended block (end of the page text), or null
   function endOfText() {
-    var el = document.querySelector('.markdown-section .see-also, .markdown-section .mentioned-in, .page-footer');
+    var el = document.querySelector('.markdown-section .realm, .markdown-section .see-also, .markdown-section .mentioned-in, .page-footer');
     return el ? el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop) : null;
   }
 

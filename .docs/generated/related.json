@@ -32,6 +32,11 @@
         "id": "hpc-workloads",
         "path": "business/hpc-industry/workloads.md",
         "title": "HPC Workloads"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
       }
     ],
     "required_by": [
@@ -71,6 +76,52 @@
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
         "title": "HPC Systems"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
+      }
+    ],
+    "required_by": []
+  },
+  "business/hpc-industry/hpc-career-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "ai-infrastructure-core-concepts",
+        "path": "business/hpc-industry/ai-infrastructure-core-concepts.md",
+        "title": "Core AI Infrastructure Concepts: A Map"
+      },
+      {
+        "id": "hpc-systems-overview",
+        "path": "business/hpc-industry/101-hpc.md",
+        "title": "HPC Systems"
+      },
+      {
+        "id": "hpc-workloads",
+        "path": "business/hpc-industry/workloads.md",
+        "title": "HPC Workloads"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -98,6 +149,11 @@
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
         "title": "HPC Systems"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
       }
     ],
     "required_by": []
@@ -179,6 +235,16 @@
         "id": "hpc-benchmarking-guide",
         "path": "fields/benchmarks/benchmarking-guide.md",
         "title": "The HPC Benchmarking Landscape: A Field Guide"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -202,6 +268,11 @@
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
         "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       }
     ],
     "required_by": []
@@ -223,6 +294,16 @@
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
         "title": "PyTorch DDP"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
       }
     ],
     "required_by": [
@@ -281,6 +362,77 @@
         "id": "hpc-benchmarking-guide",
         "path": "fields/benchmarks/benchmarking-guide.md",
         "title": "The HPC Benchmarking Landscape: A Field Guide"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/benchmarks/performance-engineering-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "llm-perf-compute-vs-memory-bound",
+        "path": "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md",
+        "title": "Compute-Bound vs Memory-Bandwidth-Bound"
+      },
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "parallel-execution-and-affinity",
+        "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
+        "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "stream",
+        "path": "fields/benchmarks/stream.md",
+        "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -298,6 +450,72 @@
         "id": "osu-benchmarks",
         "path": "fields/benchmarks/osu.md",
         "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/data-science/data-scientist-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "Accuracy Paradox"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "Sequence Models"
+      },
+      {
+        "id": "the-courtroom-for-numbers",
+        "path": "fields/data-science/probability-statistics/inference/the-courtroom-for-numbers.md",
+        "title": "The Courtroom for Numbers: Could Plain Luck Do This?"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "two-things-moving-together",
+        "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
+        "title": "Two Things Moving Together: Correlation and the Line"
       }
     ],
     "required_by": []
@@ -688,6 +906,11 @@
         "id": "probability-statistics-series",
         "path": "fields/data-science/probability-statistics/README.md",
         "title": "Probability & Statistics, One Sip at a Time"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": [
@@ -741,6 +964,11 @@
         "id": "detect-multicollinearity",
         "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
         "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": []
@@ -940,6 +1168,26 @@
         "id": "reinforcement-learning-basics",
         "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
         "title": "Reinforcement Learning Basics"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
       }
     ],
     "required_by": [
@@ -986,7 +1234,23 @@
         "title": "Deep Learning Basics"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      }
+    ],
     "required_by": [
       {
         "id": "encoder-decoder-machine-translation",
@@ -1004,6 +1268,52 @@
       }
     ],
     "related": [],
+    "required_by": []
+  },
+  "fields/deep-learning/deep-learning-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "dip-spatial-filtering",
+        "path": "fields/digital-image-processing/spatial-filtering.md",
+        "title": "One Bad Pixel: Spatial Filtering"
+      },
+      {
+        "id": "pytorch-101",
+        "path": "fields/libraries-frameworks-containers/101-pytorch.md",
+        "title": "PyTorch 101"
+      },
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "Sequence Models"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      }
+    ],
     "required_by": []
   },
   "fields/devops/ansible/cheatsheet.md": {
@@ -1072,6 +1382,11 @@
         "id": "ansible-cheatsheet",
         "path": "fields/devops/ansible/cheatsheet.md",
         "title": "Ansible Cheatsheet: Every Step from the Series"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": [
@@ -1151,6 +1466,11 @@
         "id": "nhc-build-and-install",
         "path": "fields/system-administration/node-health-check/getting-started/build-and-install.md",
         "title": "Build and Install NHC"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": []
@@ -1168,6 +1488,67 @@
         "id": "ansible-cheatsheet",
         "path": "fields/devops/ansible/cheatsheet.md",
         "title": "Ansible Cheatsheet: Every Step from the Series"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/devops/devops-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "kubernetes-in-five-nouns",
+        "path": "fields/devops/kubernetes/kubernetes-in-five-nouns.md",
+        "title": "Kubernetes in Five Nouns, Explained Like You Just Inherited the Cluster"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
+      },
+      {
+        "id": "ansible-vault",
+        "path": "fields/devops/ansible/secrets-and-vault.md",
+        "title": "The Munge Key in Git: Secrets, Vault and Rotation"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "ansible-idempotence",
+        "path": "fields/devops/ansible/idempotence-and-handlers.md",
+        "title": "The Playbook That Restarted slurmd Every Night: Idempotence and Handlers"
+      },
+      {
+        "id": "vm-why-victoriametrics",
+        "path": "fields/devops/victoriametrics/why-victoriametrics.md",
+        "title": "The Prometheus That Ate the Head Node: Why VictoriaMetrics"
+      },
+      {
+        "id": "ansible-rolling",
+        "path": "fields/devops/ansible/rolling-maintenance.md",
+        "title": "The Reboot That Killed a Week of Jobs: Rolling Maintenance with Slurm"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -1195,6 +1576,11 @@
         "id": "kubectl-troubleshooting",
         "path": "fields/devops/kubernetes/cheatsheet.md",
         "title": "kubectl Troubleshooting Cheat Sheet: Five Questions, in Order"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       }
     ],
     "required_by": [
@@ -1261,6 +1647,11 @@
         "id": "kubernetes-at-hpc-scale",
         "path": "fields/devops/kubernetes/kubernetes-at-hpc-scale.md",
         "title": "Kubernetes at HPC Scale: The Front Desk Meets a 100,000-Task Array"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       },
       {
         "id": "oomkilled-with-memory-to-spare",
@@ -1370,6 +1761,11 @@
         "title": "Containers 101"
       },
       {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
+      },
+      {
         "id": "vm-why-victoriametrics",
         "path": "fields/devops/victoriametrics/why-victoriametrics.md",
         "title": "The Prometheus That Ate the Head Node: Why VictoriaMetrics"
@@ -1454,6 +1850,11 @@
         "id": "ai-storage-rdma-gpudirect",
         "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md",
         "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       }
     ],
     "required_by": []
@@ -1535,6 +1936,16 @@
         "id": "openmp-mpi-on-kubernetes",
         "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes.md",
         "title": "No Login Node, No Hostfile: OpenMP and MPI on Kubernetes"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       }
     ],
     "required_by": [
@@ -1599,6 +2010,52 @@
         "title": "kubectl Troubleshooting Cheat Sheet: Five Questions, in Order"
       }
     ]
+  },
+  "fields/devops/kubernetes/kubernetes-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "gpu-allocation-vs-utilization",
+        "path": "fields/devops/kubernetes/gpu-allocation-vs-utilization.md",
+        "title": "Booked Is Not Busy: GPU Allocation vs Utilization"
+      },
+      {
+        "id": "broken-pods-rogues-gallery",
+        "path": "fields/devops/kubernetes/broken-pods-rogues-gallery.md",
+        "title": "Broken Pods: A Rogues' Gallery (and the One Command That Catches Them All)"
+      },
+      {
+        "id": "kubectl-troubleshooting",
+        "path": "fields/devops/kubernetes/cheatsheet.md",
+        "title": "kubectl Troubleshooting Cheat Sheet: Five Questions, in Order"
+      },
+      {
+        "id": "kubernetes-in-five-nouns",
+        "path": "fields/devops/kubernetes/kubernetes-in-five-nouns.md",
+        "title": "Kubernetes in Five Nouns, Explained Like You Just Inherited the Cluster"
+      },
+      {
+        "id": "rbac-and-the-limited-viewer",
+        "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
+        "title": "RBAC: The Error Message Writes the Rule for You"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "job-execution-journey",
+        "path": "fields/devops/kubernetes/job-execution-journey.md",
+        "title": "The Job Execution Journey: From `kubectl apply` to the First All-Reduce"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      }
+    ],
+    "required_by": []
   },
   "fields/devops/kubernetes/nvidia-cluster-readiness-engine.md": {
     "prerequisites": [
@@ -1696,6 +2153,16 @@
         "title": "Polite API Server Monitoring: Leave Your Number, Don't Knock Every Second"
       },
       {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
         "id": "your-kubeconfig-is-a-house-key",
         "path": "fields/devops/kubernetes/your-kubeconfig-is-a-house-key.md",
         "title": "Your kubeconfig Is a House Key"
@@ -1726,6 +2193,11 @@
         "id": "rbac-and-the-limited-viewer",
         "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
         "title": "RBAC: The Error Message Writes the Rule for You"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": []
@@ -1888,6 +2360,11 @@
         "id": "gpu-allocation-vs-utilization",
         "path": "fields/devops/kubernetes/gpu-allocation-vs-utilization.md",
         "title": "Booked Is Not Busy: GPU Allocation vs Utilization"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": [
@@ -1952,6 +2429,11 @@
         "title": "Pick and Check an Image-Processing Step"
       },
       {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
         "id": "dip-geometric-transforms-interpolation",
         "path": "fields/digital-image-processing/geometric-transforms-and-interpolation.md",
         "title": "The Jagged Scan: Geometric Transforms and Interpolation"
@@ -1982,9 +2464,66 @@
     ],
     "required_by": []
   },
+  "fields/digital-image-processing/image-processing-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "dip-spatial-filtering",
+        "path": "fields/digital-image-processing/spatial-filtering.md",
+        "title": "One Bad Pixel: Spatial Filtering"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "dip-noise-restoration",
+        "path": "fields/digital-image-processing/noise-and-restoration.md",
+        "title": "The Photo That Turned to Static: Noise and Restoration"
+      },
+      {
+        "id": "dip-images-are-matrices",
+        "path": "fields/digital-image-processing/images-are-just-matrices.md",
+        "title": "The Scan That Opened Black: Images Are Just Matrices"
+      },
+      {
+        "id": "dip-frequency-filtering-aliasing",
+        "path": "fields/digital-image-processing/frequency-filtering-and-aliasing.md",
+        "title": "The Shirt That Shimmers: Frequency Filtering and Aliasing"
+      },
+      {
+        "id": "dip-intensity-transforms-histograms",
+        "path": "fields/digital-image-processing/intensity-transforms-and-histograms.md",
+        "title": "The Unreadable X-ray: Intensity Transforms and Histograms"
+      },
+      {
+        "id": "dip-wavelets-multiresolution",
+        "path": "fields/digital-image-processing/wavelets-and-multiresolution-processing.md",
+        "title": "Wavelets and Multiresolution Processing"
+      }
+    ],
+    "required_by": []
+  },
   "fields/digital-image-processing/images-are-just-matrices.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      }
+    ],
     "required_by": [
       {
         "id": "dip-geometric-transforms-interpolation",
@@ -2011,6 +2550,11 @@
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
       }
     ],
     "required_by": [
@@ -2045,6 +2589,11 @@
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
       },
       {
         "id": "dip-wavelets-multiresolution",
@@ -2103,6 +2652,16 @@
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
       }
     ],
     "required_by": [
@@ -2133,9 +2692,65 @@
         "title": "Pick and Check an Image-Processing Step"
       },
       {
+        "id": "image-processing-journey",
+        "path": "fields/digital-image-processing/image-processing-journey.md",
+        "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
         "id": "dip-noise-restoration",
         "path": "fields/digital-image-processing/noise-and-restoration.md",
         "title": "The Photo That Turned to Static: Noise and Restoration"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/generative-ai/llm-engineer-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "slurm-distributed-training",
+        "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
+        "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      },
+      {
+        "id": "llm-perf-inference-roofline",
+        "path": "fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline.md",
+        "title": "LLM Inference on the Roofline"
+      },
+      {
+        "id": "ai-storage-parallel-filesystems",
+        "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
+        "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
+      },
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "Sequence Models"
+      },
+      {
+        "id": "llm-perf-sizing-70b",
+        "path": "fields/generative-ai/llm-inference-performance/sizing-a-70b-model.md",
+        "title": "Sizing a 70B Model with a Pencil"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -2152,6 +2767,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
       }
     ],
     "required_by": [
@@ -2170,7 +2790,13 @@
         "title": "Compute-Bound vs Memory-Bandwidth-Bound"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      }
+    ],
     "required_by": [
       {
         "id": "llm-perf-sizing-70b",
@@ -2204,7 +2830,13 @@
         "title": "LLM Inference on the Roofline"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      }
+    ],
     "required_by": [
       {
         "id": "llm-perf-optimizations",
@@ -2300,6 +2932,11 @@
         "id": "nvidia-cluster-readiness-engine",
         "path": "fields/devops/kubernetes/nvidia-cluster-readiness-engine.md",
         "title": "The Cluster That Passed Every Test Except the One That Mattered"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       }
     ],
     "required_by": [
@@ -2327,6 +2964,16 @@
         "id": "memory-coalescing",
         "path": "programming/operating-system/memory-coalescing.md",
         "title": "Operating System - Memory Coalescing"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       }
     ],
     "required_by": []
@@ -2407,6 +3054,11 @@
         "id": "python-101",
         "path": "programming/python/101-python.md",
         "title": "101 - Python"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
       }
     ],
     "required_by": [
@@ -2521,6 +3173,11 @@
         "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
       },
       {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
         "id": "slurm-upgrade-order",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md",
         "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
@@ -2543,6 +3200,62 @@
         "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
       }
     ]
+  },
+  "fields/schedulers/slurm-admin-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "slurm-preemption-requeue-signals",
+        "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
+        "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
+      },
+      {
+        "id": "slurm-pending-reasons",
+        "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md",
+        "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
+      },
+      {
+        "id": "slurm-reboot-order",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
+        "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
+      },
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "slurm-accounting-multi-tenancy",
+        "path": "fields/schedulers/slurm-accounting-multi-tenancy.md",
+        "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
+      },
+      {
+        "id": "slurm-smoke-control-plane",
+        "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md",
+        "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
+      },
+      {
+        "id": "kubernetes-journey",
+        "path": "fields/devops/kubernetes/kubernetes-journey.md",
+        "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      }
+    ],
+    "required_by": []
   },
   "fields/schedulers/slurm-ai-clusters/containers-with-pyxis.md": {
     "prerequisites": [
@@ -2598,6 +3311,11 @@
         "id": "slurm-spool-dir-full",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
         "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       }
     ],
     "required_by": []
@@ -2658,6 +3376,16 @@
         "title": "Lab Build Cheatsheet: A Slurm AI Cluster in Containers"
       },
       {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
         "id": "slurm-job-script-tale",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
         "title": "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise"
@@ -2715,6 +3443,11 @@
         "id": "slurm-lab-cheatsheet",
         "path": "fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md",
         "title": "Lab Build Cheatsheet: A Slurm AI Cluster in Containers"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
       }
     ],
     "required_by": [
@@ -2887,6 +3620,11 @@
         "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
       },
       {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
         "id": "slurm-upgrade-order",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md",
         "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
@@ -2941,6 +3679,11 @@
         "id": "slurm-smoke-after-upgrade",
         "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md",
         "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
       },
       {
         "id": "slurm-upgrade-order",
@@ -3301,6 +4044,16 @@
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
         "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -3484,6 +4237,11 @@
         "id": "slurm-smoke-control-plane",
         "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md",
         "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
       }
     ],
     "required_by": [
@@ -3638,6 +4396,11 @@
         "id": "slurm-job-submit-lua",
         "path": "fields/schedulers/slurm-preemption/slurm-job-submit-lua.md",
         "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
       },
       {
         "id": "slurm-upgrade-order",
@@ -3933,6 +4696,11 @@
         "id": "slurm-job-submit-lua",
         "path": "fields/schedulers/slurm-preemption/slurm-job-submit-lua.md",
         "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
       }
     ],
     "required_by": [
@@ -4088,6 +4856,16 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
         "id": "linux-under-the-hood",
         "path": "fields/system-administration/linux-basics/under-the-hood.md",
         "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
@@ -4111,9 +4889,111 @@
     ],
     "related": [
       {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
         "id": "job-execution-journey",
         "path": "fields/devops/kubernetes/job-execution-journey.md",
         "title": "The Job Execution Journey: From `kubectl apply` to the First All-Reduce"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/cluster-network-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "nccl-failure-symptoms",
+        "path": "fields/benchmarks/nccl-failure-symptoms.md",
+        "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
+      },
+      {
+        "id": "slurm-topology-placement",
+        "path": "fields/schedulers/slurm-ai-clusters/topology-aware-placement.md",
+        "title": "Keep the Job on One Switch: Topology-Aware Placement in Slurm"
+      },
+      {
+        "id": "ai-storage-parallel-filesystems",
+        "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
+        "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
+      },
+      {
+        "id": "ai-storage-rdma-gpudirect",
+        "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md",
+        "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
+      },
+      {
+        "id": "networking-ip-masks-vlans",
+        "path": "fields/system-administration/networking/network.md",
+        "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/cluster-reliability-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "gpu-pred-alert-to-drain",
+        "path": "fields/system-administration/gpu-failure-prediction/from-alert-to-drain.md",
+        "title": "Acting Without Making It Worse"
+      },
+      {
+        "id": "nhc-auto-remediation",
+        "path": "fields/system-administration/node-health-check/checks-and-remediation/auto-remediation.md",
+        "title": "Auto-Remediation: From Detected to Fixed, Safely"
+      },
+      {
+        "id": "gpu-pred-what-fails",
+        "path": "fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns.md",
+        "title": "How GPU Memory Fails, and Why You Can See It Coming"
+      },
+      {
+        "id": "linux-mem-psi",
+        "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
+        "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
+      },
+      {
+        "id": "linux-mem-oom-killer",
+        "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
+        "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "slurm-gpu-health-checks",
+        "path": "fields/schedulers/slurm-ai-clusters/gpu-health-checks.md",
+        "title": "When a GPU Falls Off the Bus: Health Checks That Drain the Node"
+      },
+      {
+        "id": "nhc-why-node-health-check",
+        "path": "fields/system-administration/node-health-check/getting-started/why-node-health-check.md",
+        "title": "Why Your Cluster Needs a Bouncer"
       }
     ],
     "required_by": []
@@ -4125,6 +5005,11 @@
         "id": "ldap-openldap-first-server",
         "path": "fields/system-administration/directory-services/ldap.md",
         "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": [
@@ -4240,6 +5125,11 @@
         "id": "gpu-pred-runbook",
         "path": "fields/system-administration/gpu-failure-prediction/runbook.md",
         "title": "Runbook: Deploying GPU Failure Prediction End to End"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       }
     ],
     "required_by": [
@@ -4324,7 +5214,13 @@
   },
   "fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      }
+    ],
     "required_by": [
       {
         "id": "gpu-pred-collecting-signals",
@@ -4403,6 +5299,16 @@
         "id": "linux-admin-q-and-a",
         "path": "fields/system-administration/linux-basics/q-and-a.md",
         "title": "System Administration - Questions & Answers"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -4447,6 +5353,11 @@
         "id": "vagrant-libvirt-throwaway-vms",
         "path": "fields/system-administration/virtualization/virtual-machines.md",
         "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": []
@@ -4575,6 +5486,16 @@
         "id": "oomkilled-with-memory-to-spare",
         "path": "fields/devops/kubernetes/oomkilled-with-memory-to-spare.md",
         "title": "The Pod Killed With Memory to Spare"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       }
     ],
     "required_by": []
@@ -4632,9 +5553,19 @@
         "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
       },
       {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
         "id": "linux-memory-free-vs-available",
         "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
         "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       }
     ],
     "required_by": []
@@ -4691,6 +5622,11 @@
         "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
       },
       {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
         "id": "memory-bugs-and-tools",
         "path": "programming/operating-system/memory-bugs.md",
         "title": "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them"
@@ -4705,6 +5641,16 @@
         "id": "networking-ip-masks-vlans-quick",
         "path": "fields/system-administration/networking/quick-guide.md",
         "title": "Check a Node's Address, Mask and Route"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -4830,6 +5776,11 @@
         "id": "gpu-pred-runbook",
         "path": "fields/system-administration/gpu-failure-prediction/runbook.md",
         "title": "Runbook: Deploying GPU Failure Prediction End to End"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
       },
       {
         "id": "nhc-checks-and-remediation-quick",
@@ -5057,6 +6008,16 @@
         "id": "nhc-slurm-integration",
         "path": "fields/system-administration/node-health-check/getting-started/slurm-integration.md",
         "title": "Plugging NHC into Slurm (and Friends)"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": [
@@ -5210,6 +6171,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5260,6 +6226,11 @@
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
         "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5316,6 +6287,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5358,6 +6334,138 @@
         "title": "Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires"
       }
     ]
+  },
+  "fields/system-administration/security-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-special-acl",
+        "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+        "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+      },
+      {
+        "id": "active-directory-inside",
+        "path": "fields/system-administration/directory-services/active-directory.md",
+        "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+      },
+      {
+        "id": "rbac-and-the-limited-viewer",
+        "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
+        "title": "RBAC: The Error Message Writes the Rule for You"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "ansible-vault",
+        "path": "fields/devops/ansible/secrets-and-vault.md",
+        "title": "The Munge Key in Git: Secrets, Vault and Rotation"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "your-kubeconfig-is-a-house-key",
+        "path": "fields/devops/kubernetes/your-kubeconfig-is-a-house-key.md",
+        "title": "Your kubeconfig Is a House Key"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/sysadmin-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "cluster-network-journey",
+        "path": "fields/system-administration/cluster-network-journey.md",
+        "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "hpc-career-journey",
+        "path": "business/hpc-industry/hpc-career-journey.md",
+        "title": "The HPC Journey: From a Job Interview to Owning a Cluster"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
+        "id": "networking-ip-masks-vlans",
+        "path": "fields/system-administration/networking/network.md",
+        "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "cluster-reliability-journey",
+        "path": "fields/system-administration/cluster-reliability-journey.md",
+        "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
+        "id": "linux-memory-free-vs-available",
+        "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
+        "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
+      },
+      {
+        "id": "nhc-why-node-health-check",
+        "path": "fields/system-administration/node-health-check/getting-started/why-node-health-check.md",
+        "title": "Why Your Cluster Needs a Bouncer"
+      }
+    ],
+    "required_by": []
   },
   "fields/system-administration/virtualization/quick-guide.md": {
     "prerequisites": [],
@@ -5466,6 +6574,11 @@
         "id": "supervised-classification",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
         "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       }
     ],
     "required_by": [
@@ -5483,6 +6596,11 @@
         "id": "ml-workflow-and-eda",
         "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
         "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       }
     ],
     "required_by": []
@@ -5559,6 +6677,16 @@
         "id": "bias-variance-trade-off",
         "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
         "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       }
     ],
     "required_by": []
@@ -5575,6 +6703,16 @@
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
         "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       }
     ],
     "required_by": []
@@ -5586,6 +6724,11 @@
         "id": "feature-analysis",
         "path": "fields/tabular-data/data-eda/feature-analysis.md",
         "title": "Tabular Data - Data EDA - Feature Analysis"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       },
       {
         "id": "unsupervised-learning",
@@ -5646,6 +6789,57 @@
         "id": "mean-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
         "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+      },
+      {
+        "id": "machine-learning-journey",
+        "path": "fields/tabular-data/machine-learning-journey.md",
+        "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/machine-learning-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "Accuracy Paradox"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Principal Component Analysis (PCA)"
+      },
+      {
+        "id": "regression-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
+        "title": "Regression Imputing"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "deep-learning-journey",
+        "path": "fields/deep-learning/deep-learning-journey.md",
+        "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
+      },
+      {
+        "id": "time-series-analysis",
+        "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
+        "title": "Time Series Analysis"
+      },
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "Unsupervised Learning"
       }
     ],
     "required_by": []
@@ -5804,6 +6998,11 @@
         "id": "linux-mem-oom-killer",
         "path": "fields/system-administration/linux-memory-pressure/the-oom-killer.md",
         "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       }
     ],
     "required_by": []
@@ -5857,6 +7056,57 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/operating-system/systems-programmer-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "containers-101",
+        "path": "fields/libraries-frameworks-containers/101-containers.md",
+        "title": "Containers 101"
+      },
+      {
+        "id": "cpu-affinity",
+        "path": "programming/operating-system/process-cpu-affinity.md",
+        "title": "CPU Affinity"
+      },
+      {
+        "id": "cuda-101",
+        "path": "fields/libraries-frameworks-containers/101-cuda.md",
+        "title": "CUDA 101"
+      },
+      {
+        "id": "linux-mem-psi",
+        "path": "fields/system-administration/linux-memory-pressure/memory-pressure-psi.md",
+        "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "linux-memory-free-vs-available",
+        "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
+        "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "memory-bugs-and-tools",
+        "path": "programming/operating-system/memory-bugs.md",
+        "title": "Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them"
       }
     ],
     "required_by": []
@@ -5868,6 +7118,57 @@
         "id": "openmp-and-open-mpi-overview",
         "path": "fields/system-administration/openmp-and-open-mpi/README.md",
         "title": "OpenMP and Open MPI - Overview"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/parallel-programming/parallel-programmer-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
+      },
+      {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
+        "id": "cuda-101",
+        "path": "fields/libraries-frameworks-containers/101-cuda.md",
+        "title": "CUDA 101"
+      },
+      {
+        "id": "openmp-mpi-hybrid-binding-trap",
+        "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
+        "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
+      },
+      {
+        "id": "slurm-distributed-training",
+        "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
+        "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      },
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "systems-programmer-journey",
+        "path": "programming/operating-system/systems-programmer-journey.md",
+        "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
+      },
+      {
+        "id": "openmp-mpi-under-slurm",
+        "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md",
+        "title": "Who Starts the Ranks? OpenMP and MPI Under Slurm"
       }
     ],
     "required_by": []
@@ -5905,6 +7206,11 @@
         "id": "computer-architectures",
         "path": "programming/operating-system/computer-architectures-technologies.md",
         "title": "Technologies"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5942,6 +7248,11 @@
         "id": "computer-architectures",
         "path": "programming/operating-system/computer-architectures-technologies.md",
         "title": "Technologies"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [

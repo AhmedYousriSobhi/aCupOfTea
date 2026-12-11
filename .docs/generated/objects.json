@@ -632,6 +632,69 @@
       "guide"
     ]
   },
+  "cluster-network-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-network-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-network-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "ai-storage-rdma-gpudirect",
+        "nccl-collective-communication",
+        "nccl-failure-symptoms",
+        "networking-ip-masks-vlans",
+        "performance-engineering-journey",
+        "slurm-topology-placement",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.",
+    "tags": [],
+    "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "cluster-reliability-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "cluster-reliability-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/cluster-reliability-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "gpu-pred-alert-to-drain",
+        "gpu-pred-what-fails",
+        "linux-mem-oom-killer",
+        "linux-mem-psi",
+        "nhc-auto-remediation",
+        "nhc-why-node-health-check",
+        "slurm-admin-journey",
+        "slurm-gpu-health-checks",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.",
+    "tags": [],
+    "title": "The Reliability Engineer's Journey: From One Sick Node to Catching Failures Early",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "cmake-cheat-sheet": {
     "domains": [
       "software-engineering",
@@ -907,6 +970,38 @@
       "concept"
     ]
   },
+  "data-scientist-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "data-scientist-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/data-science/data-scientist-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "deep-learning-basics",
+        "performance-engineering-journey",
+        "sequence-models",
+        "sysadmin-journey",
+        "the-courtroom-for-numbers",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.",
+    "tags": [],
+    "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "deep-learning-basics": {
     "domains": [
       "deep-learning"
@@ -930,6 +1025,36 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "deep-learning-journey": {
+    "domains": [
+      "deep-learning",
+      "machine-learning"
+    ],
+    "id": "deep-learning-journey",
+    "level": "beginner",
+    "path": "fields/deep-learning/deep-learning-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-spatial-filtering",
+        "image-processing-journey",
+        "llm-engineer-journey",
+        "pytorch-101",
+        "sequence-models"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.",
+    "tags": [],
+    "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "describing-data-quick-guide": {
@@ -1038,6 +1163,36 @@
     "type": "guide",
     "types": [
       "guide"
+    ]
+  },
+  "devops-journey": {
+    "domains": [
+      "devops",
+      "systems-and-hpc"
+    ],
+    "id": "devops-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/devops/devops-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ansible-idempotence",
+        "ansible-rolling",
+        "ansible-vault",
+        "kubernetes-in-five-nouns",
+        "sysadmin-journey",
+        "vm-why-victoriametrics"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.",
+    "tags": [],
+    "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "digital-image-processing-overview": {
@@ -2081,6 +2236,36 @@
       "guide"
     ]
   },
+  "hpc-career-journey": {
+    "domains": [
+      "business",
+      "systems-and-hpc"
+    ],
+    "id": "hpc-career-journey",
+    "level": "beginner",
+    "path": "business/hpc-industry/hpc-career-journey.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-infrastructure-core-concepts",
+        "devops-journey",
+        "hpc-systems-overview",
+        "hpc-workloads",
+        "performance-engineering-journey",
+        "slurm-admin-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "The HPC field told as a role, what an HPC systems team does, what workloads it serves and what AI infrastructure adds, as a front door to the journeys for each seat in the field.",
+    "tags": [],
+    "title": "The HPC Journey: From a Job Interview to Owning a Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "hpc-gentle-introduction": {
     "domains": [
       "systems-and-hpc"
@@ -2218,6 +2403,37 @@
     "type": "guide",
     "types": [
       "guide"
+    ]
+  },
+  "image-processing-journey": {
+    "domains": [
+      "deep-learning",
+      "image-processing"
+    ],
+    "id": "image-processing-journey",
+    "level": "beginner",
+    "path": "fields/digital-image-processing/image-processing-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "data-scientist-journey",
+        "deep-learning-basics",
+        "dip-frequency-filtering-aliasing",
+        "dip-images-are-matrices",
+        "dip-intensity-transforms-histograms",
+        "dip-noise-restoration",
+        "dip-spatial-filtering",
+        "dip-wavelets-multiresolution"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches.",
+    "tags": [],
+    "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "inference-quick-guide": {
@@ -2513,6 +2729,36 @@
       "guide"
     ]
   },
+  "kubernetes-journey": {
+    "domains": [
+      "devops",
+      "kubernetes"
+    ],
+    "id": "kubernetes-journey",
+    "level": "beginner",
+    "path": "fields/devops/kubernetes/kubernetes-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "broken-pods-rogues-gallery",
+        "devops-journey",
+        "gpu-allocation-vs-utilization",
+        "job-execution-journey",
+        "kubectl-troubleshooting",
+        "kubernetes-in-five-nouns",
+        "rbac-and-the-limited-viewer"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why Kubernetes lands on you before you chose it, the stages from the five nouns through reading sick pods, access and GPUs to a job's whole life, and where the work branches.",
+    "tags": [],
+    "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "ldap-openldap-first-server": {
     "domains": [
       "security",
@@ -2546,7 +2792,7 @@
     "id": "linux-admin-q-and-a",
     "level": "",
     "path": "fields/system-administration/linux-basics/q-and-a.md",
-    "reading_time_min": 28,
+    "reading_time_min": 52,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2962,6 +3208,38 @@
       "concept"
     ]
   },
+  "llm-engineer-journey": {
+    "domains": [
+      "deep-learning",
+      "generative-ai"
+    ],
+    "id": "llm-engineer-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/generative-ai/llm-engineer-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-parallel-filesystems",
+        "deep-learning-basics",
+        "llm-perf-inference-roofline",
+        "llm-perf-sizing-70b",
+        "performance-engineering-journey",
+        "sequence-models",
+        "slurm-distributed-training",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.",
+    "tags": [],
+    "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "llm-inference-performance-overview": {
     "domains": [
       "benchmarks-and-performance",
@@ -3198,6 +3476,37 @@
     "types": [
       "concept",
       "guide"
+    ]
+  },
+  "machine-learning-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "machine-learning-journey",
+    "level": "beginner",
+    "path": "fields/tabular-data/machine-learning-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "data-scientist-journey",
+        "deep-learning-journey",
+        "principal-component-analysis",
+        "regression-imputing",
+        "time-series-analysis",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.",
+    "tags": [],
+    "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "markdown-tips": {
@@ -4462,6 +4771,37 @@
       "guide"
     ]
   },
+  "parallel-programmer-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "parallel-programmer-journey",
+    "level": "beginner",
+    "path": "programming/parallel-programming/parallel-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101",
+        "openmp-mpi-hybrid-binding-trap",
+        "openmp-mpi-threads-and-ranks",
+        "openmp-mpi-under-slurm",
+        "parallelism-in-the-hardware",
+        "performance-engineering-journey",
+        "slurm-distributed-training",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.",
+    "tags": [],
+    "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "parallelism-in-the-hardware": {
     "domains": [
       "benchmarks-and-performance",
@@ -4490,6 +4830,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "performance-engineering-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "performance-engineering-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/benchmarks/performance-engineering-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "devops-journey",
+        "hpl",
+        "llm-perf-compute-vs-memory-bound",
+        "nccl-collective-communication",
+        "parallel-execution-and-affinity",
+        "stream",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.",
+    "tags": [],
+    "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "pictures-and-the-middle": {
@@ -4911,6 +5282,37 @@
       "concept"
     ]
   },
+  "security-journey": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "security-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/security-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "active-directory-inside",
+        "ansible-vault",
+        "linux-permissions-basics",
+        "linux-permissions-special-acl",
+        "rbac-and-the-limited-viewer",
+        "slurm-pam-adopt-ssh-access",
+        "sysadmin-journey",
+        "your-kubeconfig-is-a-house-key"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.",
+    "tags": [],
+    "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "sequence-models": {
     "domains": [
       "deep-learning",
@@ -5056,6 +5458,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "slurm-admin-journey": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "slurm-admin-journey",
+    "level": "beginner",
+    "path": "fields/schedulers/slurm-admin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "kubernetes-journey",
+        "slurm-accounting-multi-tenancy",
+        "slurm-intro",
+        "slurm-pending-reasons",
+        "slurm-preemption-requeue-signals",
+        "slurm-reboot-order",
+        "slurm-smoke-control-plane",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.",
+    "tags": [],
+    "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "slurm-backfill-tuning": {
@@ -6458,6 +6891,67 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "sysadmin-journey": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "sysadmin-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/sysadmin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpl",
+        "linux-memory-free-vs-available",
+        "linux-permissions-basics",
+        "networking-ip-masks-vlans",
+        "nhc-why-node-health-check",
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.",
+    "tags": [],
+    "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
+  "systems-programmer-journey": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "systems-programmer-journey",
+    "level": "beginner",
+    "path": "programming/operating-system/systems-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "cpu-affinity",
+        "cuda-101",
+        "linux-mem-psi",
+        "linux-memory-free-vs-available",
+        "memory-bugs-and-tools",
+        "parallel-programmer-journey",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one line of Python through memory, zeroed pages, bugs, core pinning and GPU access patterns to memory pressure and containers, and where the work branches.",
+    "tags": [],
+    "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "the-bell-curve": {

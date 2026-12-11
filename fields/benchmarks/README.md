@@ -8,6 +8,7 @@ Someone hands you a node and says "how fast is it?". Fast at what? Arithmetic, m
 
 | File | Description |
 |------|-------------|
+| [performance-engineering-journey](/fields/benchmarks/performance-engineering-journey.md) | The field told as a role: is it fast, and compared to what, from peak FLOPS to the roofline |
 | [benchmarking-guide](/fields/benchmarks/benchmarking-guide.md) | The map: five questions about one node, five tools |
 | [hpl](/fields/benchmarks/hpl.md) | HPL and the TOP500, and what a GFLOPS number means |
 | [hpl-cpu-comparison](/fields/benchmarks/hpl-cpu-comparison.md) | Intel's HPL binary against Netlib |

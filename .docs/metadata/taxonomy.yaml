@@ -15,6 +15,7 @@ types:
   guide: Shows how to do something; practical steps, setup or procedures.
   reference: Lookup material such as cheat sheets, terminology or command lists.
   note: Short informal write-up, summary or context that is not a full explanation.
+  journey: A field told as a role, why it exists, how someone reaches it, what it touches and where it branches; a wide-angle map with the story, not a lesson.
   problem: A reusable problem formulation, with or without a solution.
   project: A concrete implementation addressing a defined problem.
   experiment: Exploratory or temporary investigation.

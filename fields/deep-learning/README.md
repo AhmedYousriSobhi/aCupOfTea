@@ -6,6 +6,10 @@ Pick your mood. Want the ideas first? Read the concepts. Want to get your hands 
 
 ## Contents
 
+| File | Description |
+|------|-------------|
+| [deep-learning-journey](/fields/deep-learning/deep-learning-journey.md) | The field told as a role: from one neuron to a face in a crowd, and where it branches |
+
 | Directory | Description |
 |-----------|-------------|
 | [concepts](/fields/deep-learning/concepts/README.md) | Core deep learning concepts and theory |

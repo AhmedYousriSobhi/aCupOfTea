@@ -4,7 +4,9 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "bias-variance-trade-off"
+      "bias-variance-trade-off",
+      "data-scientist-journey",
+      "machine-learning-journey"
     ]
   },
   "active-directory-inside": {
@@ -16,7 +18,9 @@
       "ad-join-linux-hpc",
       "ldap-openldap-first-server"
     ],
-    "related_by": []
+    "related_by": [
+      "security-journey"
+    ]
   },
   "ad-join-linux-hpc": {
     "prerequisite_of": [],
@@ -38,7 +42,9 @@
       "hpc-systems-overview",
       "nccl-collective-communication"
     ],
-    "related_by": []
+    "related_by": [
+      "hpc-career-journey"
+    ]
   },
   "ai-storage-and-fabric-overview": {
     "prerequisite_of": [],
@@ -53,7 +59,9 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "linux-under-the-hood"
+      "cluster-network-journey",
+      "linux-under-the-hood",
+      "llm-engineer-journey"
     ]
   },
   "ai-storage-rdma-gpudirect": {
@@ -63,6 +71,7 @@
     ],
     "related": [],
     "related_by": [
+      "cluster-network-journey",
       "job-execution-journey"
     ]
   },
@@ -106,7 +115,8 @@
     ],
     "related": [],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey"
     ]
   },
   "ansible-inventory": {
@@ -143,7 +153,8 @@
       "nhc-build-and-install"
     ],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey"
     ]
   },
   "ansible-vault": {
@@ -153,7 +164,9 @@
     ],
     "related": [],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey",
+      "security-journey"
     ]
   },
   "averages-and-intervals": {
@@ -203,6 +216,8 @@
       "accuracy-paradox"
     ],
     "related_by": [
+      "data-scientist-journey",
+      "machine-learning-journey",
       "supervised-regression"
     ]
   },
@@ -218,7 +233,8 @@
     ],
     "related_by": [
       "draining-a-gpu-node",
-      "kubectl-troubleshooting"
+      "kubectl-troubleshooting",
+      "kubernetes-journey"
     ]
   },
   "build-a-two-node-k3s-lab": {
@@ -246,6 +262,37 @@
     "related_by": [
       "cmake-cheat-sheet"
     ]
+  },
+  "cluster-network-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-parallel-filesystems",
+      "ai-storage-rdma-gpudirect",
+      "nccl-collective-communication",
+      "nccl-failure-symptoms",
+      "networking-ip-masks-vlans",
+      "performance-engineering-journey",
+      "slurm-topology-placement",
+      "sysadmin-journey"
+    ],
+    "related_by": []
+  },
+  "cluster-reliability-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "gpu-pred-alert-to-drain",
+      "gpu-pred-what-fails",
+      "linux-mem-oom-killer",
+      "linux-mem-psi",
+      "nhc-auto-remediation",
+      "nhc-why-node-health-check",
+      "slurm-admin-journey",
+      "slurm-gpu-health-checks",
+      "sysadmin-journey"
+    ],
+    "related_by": []
   },
   "cmake-cheat-sheet": {
     "prerequisite_of": [],
@@ -290,7 +337,8 @@
       "docker-101",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
-      "nvidia-cluster-readiness-engine"
+      "nvidia-cluster-readiness-engine",
+      "systems-programmer-journey"
     ]
   },
   "convolution": {
@@ -330,6 +378,7 @@
     "related_by": [
       "parallel-execution-and-affinity",
       "parallelism-in-the-hardware",
+      "systems-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -342,7 +391,9 @@
     ],
     "related_by": [
       "memory-coalescing",
-      "nvidia-smi-101"
+      "nvidia-smi-101",
+      "parallel-programmer-journey",
+      "systems-programmer-journey"
     ]
   },
   "customer-segmentation-problem": {
@@ -369,6 +420,25 @@
     "related": [],
     "related_by": []
   },
+  "data-scientist-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "accuracy-paradox",
+      "bias-variance-trade-off",
+      "deep-learning-basics",
+      "performance-engineering-journey",
+      "sequence-models",
+      "sysadmin-journey",
+      "the-courtroom-for-numbers",
+      "two-things-moving-together"
+    ],
+    "related_by": [
+      "deep-learning-journey",
+      "image-processing-journey",
+      "machine-learning-journey"
+    ]
+  },
   "deep-learning-basics": {
     "prerequisite_of": [
       "convolution",
@@ -379,7 +449,27 @@
       "sequence-models"
     ],
     "related_by": [
+      "data-scientist-journey",
+      "deep-learning-journey",
+      "image-processing-journey",
+      "llm-engineer-journey",
       "reinforcement-learning-basics"
+    ]
+  },
+  "deep-learning-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "data-scientist-journey",
+      "deep-learning-basics",
+      "dip-spatial-filtering",
+      "image-processing-journey",
+      "llm-engineer-journey",
+      "pytorch-101",
+      "sequence-models"
+    ],
+    "related_by": [
+      "machine-learning-journey"
     ]
   },
   "describing-data-quick-guide": {
@@ -435,6 +525,23 @@
     "related": [],
     "related_by": []
   },
+  "devops-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ansible-idempotence",
+      "ansible-rolling",
+      "ansible-vault",
+      "kubernetes-in-five-nouns",
+      "sysadmin-journey",
+      "vm-why-victoriametrics"
+    ],
+    "related_by": [
+      "hpc-career-journey",
+      "kubernetes-journey",
+      "performance-engineering-journey"
+    ]
+  },
   "digital-image-processing-overview": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -473,7 +580,8 @@
     "related": [],
     "related_by": [
       "dip-geometric-transforms-interpolation",
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-geometric-transforms-interpolation": {
@@ -493,7 +601,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "image-processing-journey"
+    ]
   },
   "dip-intensity-transforms-histograms": {
     "prerequisite_of": [
@@ -504,7 +614,8 @@
     ],
     "related": [],
     "related_by": [
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-meet-fourier": {
@@ -523,7 +634,8 @@
     "related": [],
     "related_by": [
       "dip-quick-guide",
-      "dip-wavelets-multiresolution"
+      "dip-wavelets-multiresolution",
+      "image-processing-journey"
     ]
   },
   "dip-quick-guide": {
@@ -551,7 +663,9 @@
     ],
     "related_by": [
       "convolution",
-      "dip-quick-guide"
+      "deep-learning-journey",
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "dip-wavelets-multiresolution": {
@@ -563,7 +677,8 @@
       "dip-noise-restoration"
     ],
     "related_by": [
-      "dip-quick-guide"
+      "dip-quick-guide",
+      "image-processing-journey"
     ]
   },
   "directory-services-quick": {
@@ -744,6 +859,7 @@
       "containers-101"
     ],
     "related_by": [
+      "kubernetes-journey",
       "vm-why-victoriametrics"
     ]
   },
@@ -766,6 +882,7 @@
       "nhc-auto-remediation"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "gpu-pred-runbook"
     ]
   },
@@ -821,7 +938,9 @@
     ],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "cluster-reliability-journey"
+    ]
   },
   "hardware-concepts-cpld-pci": {
     "prerequisite_of": [],
@@ -844,6 +963,20 @@
       "hpl",
       "osu-benchmarks",
       "parallel-execution-and-affinity"
+    ],
+    "related_by": []
+  },
+  "hpc-career-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-infrastructure-core-concepts",
+      "devops-journey",
+      "hpc-systems-overview",
+      "hpc-workloads",
+      "performance-engineering-journey",
+      "slurm-admin-journey",
+      "sysadmin-journey"
     ],
     "related_by": []
   },
@@ -877,6 +1010,7 @@
     ],
     "related_by": [
       "ai-infrastructure-core-concepts",
+      "hpc-career-journey",
       "hpc-interview-questions"
     ]
   },
@@ -885,6 +1019,7 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "hpc-career-journey",
       "hpc-systems-overview"
     ]
   },
@@ -897,7 +1032,9 @@
     ],
     "related": [],
     "related_by": [
-      "hpc-benchmarking-guide"
+      "hpc-benchmarking-guide",
+      "performance-engineering-journey",
+      "sysadmin-journey"
     ]
   },
   "hpl-intel-vs-netlib": {
@@ -907,6 +1044,23 @@
     ],
     "related": [],
     "related_by": []
+  },
+  "image-processing-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "data-scientist-journey",
+      "deep-learning-basics",
+      "dip-frequency-filtering-aliasing",
+      "dip-images-are-matrices",
+      "dip-intensity-transforms-histograms",
+      "dip-noise-restoration",
+      "dip-spatial-filtering",
+      "dip-wavelets-multiresolution"
+    ],
+    "related_by": [
+      "deep-learning-journey"
+    ]
   },
   "inference-quick-guide": {
     "prerequisite_of": [],
@@ -976,6 +1130,7 @@
     "related_by": [
       "draining-a-gpu-node",
       "kubernetes-at-hpc-scale",
+      "kubernetes-journey",
       "openmp-mpi-on-kubernetes",
       "polite-api-server-monitoring"
     ]
@@ -1010,7 +1165,9 @@
       "kubernetes-at-hpc-scale",
       "oomkilled-with-memory-to-spare"
     ],
-    "related_by": []
+    "related_by": [
+      "kubernetes-journey"
+    ]
   },
   "kubernetes-at-hpc-scale": {
     "prerequisite_of": [],
@@ -1046,7 +1203,25 @@
     ],
     "related": [],
     "related_by": [
+      "devops-journey",
+      "kubernetes-journey",
       "openmp-mpi-on-kubernetes"
+    ]
+  },
+  "kubernetes-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "broken-pods-rogues-gallery",
+      "devops-journey",
+      "gpu-allocation-vs-utilization",
+      "job-execution-journey",
+      "kubectl-troubleshooting",
+      "kubernetes-in-five-nouns",
+      "rbac-and-the-limited-viewer"
+    ],
+    "related_by": [
+      "slurm-admin-journey"
     ]
   },
   "ldap-openldap-first-server": {
@@ -1139,6 +1314,7 @@
       "linux-mem-psi"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "linux-mem-cgroup-v2",
       "linux-mem-psi",
       "linux-mem-rescuer-checklist",
@@ -1154,11 +1330,13 @@
       "linux-mem-oom-killer"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "linux-mem-cgroup-v2",
       "linux-mem-oom-killer",
       "linux-mem-reclaim",
       "linux-mem-rescuer-checklist",
-      "linux-memory-free-vs-available"
+      "linux-memory-free-vs-available",
+      "systems-programmer-journey"
     ]
   },
   "linux-mem-reclaim": {
@@ -1200,7 +1378,9 @@
     ],
     "related_by": [
       "memory-zero-filling",
-      "oomkilled-with-memory-to-spare"
+      "oomkilled-with-memory-to-spare",
+      "sysadmin-journey",
+      "systems-programmer-journey"
     ]
   },
   "linux-memory-pressure-overview": {
@@ -1220,7 +1400,9 @@
     "related_by": [
       "linux-admin-q-and-a",
       "linux-administration-notes",
-      "linux-permissions-quick"
+      "linux-permissions-quick",
+      "security-journey",
+      "sysadmin-journey"
     ]
   },
   "linux-permissions-quick": {
@@ -1241,6 +1423,7 @@
     "related_by": [
       "linux-permissions-basics",
       "linux-permissions-quick",
+      "security-journey",
       "vagrant-libvirt-throwaway-vms"
     ]
   },
@@ -1252,6 +1435,23 @@
     ],
     "related_by": [
       "linux-administration-notes"
+    ]
+  },
+  "llm-engineer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-parallel-filesystems",
+      "deep-learning-basics",
+      "llm-perf-inference-roofline",
+      "llm-perf-sizing-70b",
+      "performance-engineering-journey",
+      "sequence-models",
+      "slurm-distributed-training",
+      "sysadmin-journey"
+    ],
+    "related_by": [
+      "deep-learning-journey"
     ]
   },
   "llm-inference-performance-overview": {
@@ -1268,6 +1468,7 @@
     "related": [],
     "related_by": [
       "parallelism-in-the-hardware",
+      "performance-engineering-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1279,7 +1480,9 @@
       "llm-perf-compute-vs-memory-bound"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "llm-engineer-journey"
+    ]
   },
   "llm-perf-optimizations": {
     "prerequisite_of": [
@@ -1299,7 +1502,9 @@
       "llm-perf-inference-roofline"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "llm-engineer-journey"
+    ]
   },
   "llm-perf-sparsity-vs-quantization": {
     "prerequisite_of": [],
@@ -1328,6 +1533,21 @@
     ],
     "related_by": []
   },
+  "machine-learning-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "accuracy-paradox",
+      "bias-variance-trade-off",
+      "data-scientist-journey",
+      "deep-learning-journey",
+      "principal-component-analysis",
+      "regression-imputing",
+      "time-series-analysis",
+      "unsupervised-learning"
+    ],
+    "related_by": []
+  },
   "markdown-tips": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1351,7 +1571,8 @@
       "linux-mem-oom-killer"
     ],
     "related_by": [
-      "memory-zero-filling"
+      "memory-zero-filling",
+      "systems-programmer-journey"
     ]
   },
   "memory-coalescing": {
@@ -1404,7 +1625,9 @@
     ],
     "related_by": [
       "ai-infrastructure-core-concepts",
-      "osu-benchmarks"
+      "cluster-network-journey",
+      "osu-benchmarks",
+      "performance-engineering-journey"
     ]
   },
   "nccl-failure-symptoms": {
@@ -1416,6 +1639,7 @@
       "parallel-execution-and-affinity"
     ],
     "related_by": [
+      "cluster-network-journey",
       "nccl-collective-communication"
     ]
   },
@@ -1424,7 +1648,9 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "networking-ip-masks-vlans-quick"
+      "cluster-network-journey",
+      "networking-ip-masks-vlans-quick",
+      "sysadmin-journey"
     ]
   },
   "networking-ip-masks-vlans-quick": {
@@ -1466,6 +1692,7 @@
     ],
     "related": [],
     "related_by": [
+      "cluster-reliability-journey",
       "gpu-failure-prediction-overview",
       "gpu-pred-alert-to-drain",
       "gpu-pred-runbook",
@@ -1626,7 +1853,10 @@
     "related": [
       "nhc-slurm-integration"
     ],
-    "related_by": []
+    "related_by": [
+      "cluster-reliability-journey",
+      "sysadmin-journey"
+    ]
   },
   "nhc-writing-nhc-conf": {
     "prerequisite_of": [
@@ -1705,6 +1935,7 @@
       "parallel-execution-and-affinity"
     ],
     "related_by": [
+      "parallel-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1737,6 +1968,7 @@
     ],
     "related": [],
     "related_by": [
+      "parallel-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1751,7 +1983,9 @@
       "slurm-pam-adopt-ssh-access",
       "slurm-slurmstepd"
     ],
-    "related_by": []
+    "related_by": [
+      "parallel-programmer-journey"
+    ]
   },
   "openmp-mpi-where-they-are-going": {
     "prerequisite_of": [],
@@ -1813,7 +2047,25 @@
       "hpc-benchmarking-guide",
       "nccl-failure-symptoms",
       "openmp-mpi-hybrid-binding-trap",
-      "openmp-open-mpi-name-mixup"
+      "openmp-open-mpi-name-mixup",
+      "performance-engineering-journey"
+    ]
+  },
+  "parallel-programmer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cuda-101",
+      "openmp-mpi-hybrid-binding-trap",
+      "openmp-mpi-threads-and-ranks",
+      "openmp-mpi-under-slurm",
+      "parallelism-in-the-hardware",
+      "performance-engineering-journey",
+      "slurm-distributed-training",
+      "three-kinds-of-parallelism"
+    ],
+    "related_by": [
+      "systems-programmer-journey"
     ]
   },
   "parallelism-in-the-hardware": {
@@ -1828,7 +2080,28 @@
     ],
     "related_by": [
       "computer-architectures",
-      "memory-coalescing"
+      "memory-coalescing",
+      "parallel-programmer-journey"
+    ]
+  },
+  "performance-engineering-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "devops-journey",
+      "hpl",
+      "llm-perf-compute-vs-memory-bound",
+      "nccl-collective-communication",
+      "parallel-execution-and-affinity",
+      "stream",
+      "sysadmin-journey"
+    ],
+    "related_by": [
+      "cluster-network-journey",
+      "data-scientist-journey",
+      "hpc-career-journey",
+      "llm-engineer-journey",
+      "parallel-programmer-journey"
     ]
   },
   "pictures-and-the-middle": {
@@ -1871,7 +2144,9 @@
       "feature-analysis",
       "unsupervised-learning"
     ],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "probability-quick-guide": {
     "prerequisite_of": [],
@@ -1949,6 +2224,7 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "deep-learning-journey",
       "python-101"
     ]
   },
@@ -1973,7 +2249,9 @@
       "your-kubeconfig-is-a-house-key"
     ],
     "related_by": [
-      "polite-api-server-monitoring"
+      "kubernetes-journey",
+      "polite-api-server-monitoring",
+      "security-journey"
     ]
   },
   "real-estate-kpis": {
@@ -1995,7 +2273,9 @@
       "mean-imputing",
       "supervised-regression"
     ],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "reinforcement-learning-basics": {
     "prerequisite_of": [],
@@ -2034,6 +2314,21 @@
       "the-map-of-leaf-and-kettle"
     ]
   },
+  "security-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "active-directory-inside",
+      "ansible-vault",
+      "linux-permissions-basics",
+      "linux-permissions-special-acl",
+      "rbac-and-the-limited-viewer",
+      "slurm-pam-adopt-ssh-access",
+      "sysadmin-journey",
+      "your-kubeconfig-is-a-house-key"
+    ],
+    "related_by": []
+  },
   "sequence-models": {
     "prerequisite_of": [
       "encoder-decoder-machine-translation"
@@ -2045,7 +2340,10 @@
       "encoder-decoder-machine-translation"
     ],
     "related_by": [
-      "deep-learning-basics"
+      "data-scientist-journey",
+      "deep-learning-basics",
+      "deep-learning-journey",
+      "llm-engineer-journey"
     ]
   },
   "sessions-and-two-walls": {
@@ -2096,6 +2394,7 @@
     ],
     "related_by": [
       "isolating-gpu-workloads",
+      "slurm-admin-journey",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
       "slurm-job-submit-lua",
@@ -2105,6 +2404,24 @@
       "slurm-priority-multifactor",
       "slurm-sacct-job-forensics",
       "slurm-upgrade-order"
+    ]
+  },
+  "slurm-admin-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "kubernetes-journey",
+      "slurm-accounting-multi-tenancy",
+      "slurm-intro",
+      "slurm-pending-reasons",
+      "slurm-preemption-requeue-signals",
+      "slurm-reboot-order",
+      "slurm-smoke-control-plane",
+      "sysadmin-journey"
+    ],
+    "related_by": [
+      "cluster-reliability-journey",
+      "hpc-career-journey"
     ]
   },
   "slurm-backfill-tuning": {
@@ -2180,6 +2497,8 @@
       "slurm-job-script-tale"
     ],
     "related_by": [
+      "llm-engineer-journey",
+      "parallel-programmer-journey",
       "slurm-lab-cheatsheet",
       "slurm-topology-placement"
     ]
@@ -2202,6 +2521,7 @@
       "slurm-spool-dir-full"
     ],
     "related_by": [
+      "cluster-reliability-journey",
       "slurm-containers-pyxis",
       "slurm-lab-cheatsheet",
       "slurm-openmetrics",
@@ -2218,7 +2538,9 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
-      "hpc-gentle-introduction"
+      "hpc-gentle-introduction",
+      "slurm-admin-journey",
+      "sysadmin-journey"
     ]
   },
   "slurm-job-script-tale": {
@@ -2349,6 +2671,7 @@
     ],
     "related_by": [
       "openmp-mpi-under-slurm",
+      "security-journey",
       "slurm-cgroups-in-practice",
       "slurm-cluster-operations-quick",
       "slurm-upgrade-order"
@@ -2375,6 +2698,7 @@
       "slurm-backfill-tuning"
     ],
     "related_by": [
+      "slurm-admin-journey",
       "slurm-lab-cheatsheet",
       "slurm-pending-jobs-quick",
       "slurm-reservations-and-maintenance",
@@ -2407,6 +2731,7 @@
     "related_by": [
       "draining-a-gpu-node",
       "slurm-accounting-multi-tenancy",
+      "slurm-admin-journey",
       "slurm-backfill-tuning",
       "slurm-job-submit-lua",
       "slurm-preemption-quick",
@@ -2476,6 +2801,7 @@
     ],
     "related_by": [
       "draining-a-gpu-node",
+      "slurm-admin-journey",
       "slurm-cluster-operations-quick",
       "slurm-pam-adopt-ssh-access",
       "slurm-reservations-and-maintenance",
@@ -2605,6 +2931,7 @@
       "slurm-smoke-config-change"
     ],
     "related_by": [
+      "slurm-admin-journey",
       "slurm-smoke-tests-quick"
     ]
   },
@@ -2695,6 +3022,7 @@
       "slurm-distributed-training"
     ],
     "related_by": [
+      "cluster-network-journey",
       "slurm-lab-cheatsheet"
     ]
   },
@@ -2769,7 +3097,8 @@
     ],
     "related": [],
     "related_by": [
-      "osu-benchmarks"
+      "osu-benchmarks",
+      "performance-engineering-journey"
     ]
   },
   "supervised-classification": {
@@ -2792,6 +3121,45 @@
       "regression-imputing",
       "supervised-classification"
     ]
+  },
+  "sysadmin-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpl",
+      "linux-memory-free-vs-available",
+      "linux-permissions-basics",
+      "networking-ip-masks-vlans",
+      "nhc-why-node-health-check",
+      "slurm-intro"
+    ],
+    "related_by": [
+      "cluster-network-journey",
+      "cluster-reliability-journey",
+      "data-scientist-journey",
+      "devops-journey",
+      "hpc-career-journey",
+      "llm-engineer-journey",
+      "performance-engineering-journey",
+      "security-journey",
+      "slurm-admin-journey",
+      "systems-programmer-journey"
+    ]
+  },
+  "systems-programmer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "containers-101",
+      "cpu-affinity",
+      "cuda-101",
+      "linux-mem-psi",
+      "linux-memory-free-vs-available",
+      "memory-bugs-and-tools",
+      "parallel-programmer-journey",
+      "sysadmin-journey"
+    ],
+    "related_by": []
   },
   "the-bell-curve": {
     "prerequisite_of": [
@@ -2823,6 +3191,7 @@
       "probability-statistics-series"
     ],
     "related_by": [
+      "data-scientist-journey",
       "inference-quick-guide",
       "inference-technical-reference",
       "probability-statistics-series"
@@ -2867,6 +3236,7 @@
     ],
     "related_by": [
       "computer-architectures",
+      "parallel-programmer-journey",
       "parallelism-in-the-hardware"
     ]
   },
@@ -2876,7 +3246,9 @@
     "related": [
       "ml-workflow-and-eda"
     ],
-    "related_by": []
+    "related_by": [
+      "machine-learning-journey"
+    ]
   },
   "two-things-moving-together": {
     "prerequisite_of": [],
@@ -2890,6 +3262,7 @@
       "spread-and-position"
     ],
     "related_by": [
+      "data-scientist-journey",
       "detect-multicollinearity",
       "inference-quick-guide",
       "inference-technical-reference",
@@ -2920,6 +3293,7 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "machine-learning-journey",
       "principal-component-analysis",
       "reinforcement-learning-basics",
       "supervised-classification"
@@ -3036,7 +3410,9 @@
     "related": [
       "gpu-allocation-vs-utilization"
     ],
-    "related_by": []
+    "related_by": [
+      "devops-journey"
+    ]
   },
   "words-similarity": {
     "prerequisite_of": [],
@@ -3054,7 +3430,8 @@
       "k3s-vs-kubeadm"
     ],
     "related_by": [
-      "rbac-and-the-limited-viewer"
+      "rbac-and-the-limited-viewer",
+      "security-journey"
     ]
   }
 }

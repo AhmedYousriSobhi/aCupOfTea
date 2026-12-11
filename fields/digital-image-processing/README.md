@@ -28,6 +28,8 @@ Same town, nine points of view. The math is only the language we use to describe
 
 ## The route
 
+Want the whole picture first? Read [The Image Processing Journey](/fields/digital-image-processing/image-processing-journey.md), a short tour of the field with every stage pointing at the pages below.
+
 | # | Page | The question it answers |
 |---|------|-------------------------|
 | 1 | [Images are just matrices](/fields/digital-image-processing/images-are-just-matrices.md) | Why does my 16-bit image look black, and what is a pixel anyway? |

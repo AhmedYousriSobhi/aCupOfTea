@@ -10,6 +10,7 @@ One worker is slow. Ten workers could be faster, if they can split the job and t
 
 | Page | The question it answers |
 |---|---|
+| [parallel-programmer-journey](/programming/parallel-programming/parallel-programmer-journey.md) | The field told as a role: from one slow loop to thousands of GPUs, and where it branches |
 | [where-parallelism-lives](/programming/parallel-programming/where-parallelism-lives.md) | Where on a real chip do ILP, SIMD and threads happen, and why does every core wait on memory? |
 | [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | How do you measure each of them on your own machine? |
 | [mpi](/programming/parallel-programming/mpi.md) | How do separate processes, even on separate machines, send each other messages? |

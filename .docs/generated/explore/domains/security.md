@@ -18,6 +18,7 @@ Access control, authentication and hardening.
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
 - [The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree](/fields/system-administration/directory-services/ldap.md) — Install OpenLDAP on Fedora or CentOS, start slapd, open port 389 so it really opens, and read the directory tree of entries, object classes and attributes. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
+- [The Security Journey: From Who Can Open This File to Who Can Open This Cluster](/fields/system-administration/security-journey.md) — A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches. *(beginner · 5 min)*
 - [Whose File Is This? Joining Linux and HPC Nodes to Active Directory](/fields/system-administration/directory-services/join-linux-to-ad.md) — Build a domain, join a Linux node with realm and SSSD, and keep UIDs the same on every node, with the real join log, the ID-mapping trap and a debug playbook. *(intermediate · 14 min · long read)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
 
