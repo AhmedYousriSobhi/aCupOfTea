@@ -1065,6 +1065,11 @@
         "id": "devops-journey",
         "path": "fields/devops/devops-journey.md",
         "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": []
@@ -1720,6 +1725,11 @@
         "title": "The Kubernetes Journey: From Inheriting a Cluster to Running an 8-GPU Job"
       },
       {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
         "id": "your-kubeconfig-is-a-house-key",
         "path": "fields/devops/kubernetes/your-kubeconfig-is-a-house-key.md",
         "title": "Your kubeconfig Is a House Key"
@@ -1750,6 +1760,11 @@
         "id": "rbac-and-the-limited-viewer",
         "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
         "title": "RBAC: The Error Message Writes the Rule for You"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": []
@@ -2889,6 +2904,11 @@
         "id": "slurm-cgroups-in-practice",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md",
         "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       },
       {
         "id": "slurm-upgrade-order",
@@ -4159,6 +4179,11 @@
         "id": "ldap-openldap-first-server",
         "path": "fields/system-administration/directory-services/ldap.md",
         "title": "The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": [
@@ -4403,6 +4428,11 @@
         "title": "Fix a File's Permissions and Set Up a Shared Team Folder"
       },
       {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
+      },
+      {
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
@@ -4450,6 +4480,11 @@
         "id": "vagrant-libvirt-throwaway-vms",
         "path": "fields/system-administration/virtualization/virtual-machines.md",
         "title": "The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       }
     ],
     "required_by": []
@@ -5340,6 +5375,52 @@
       }
     ]
   },
+  "fields/system-administration/security-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-special-acl",
+        "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md",
+        "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
+      },
+      {
+        "id": "active-directory-inside",
+        "path": "fields/system-administration/directory-services/active-directory.md",
+        "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+      },
+      {
+        "id": "rbac-and-the-limited-viewer",
+        "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
+        "title": "RBAC: The Error Message Writes the Rule for You"
+      },
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      },
+      {
+        "id": "ansible-vault",
+        "path": "fields/devops/ansible/secrets-and-vault.md",
+        "title": "The Munge Key in Git: Secrets, Vault and Rotation"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "your-kubeconfig-is-a-house-key",
+        "path": "fields/devops/kubernetes/your-kubeconfig-is-a-house-key.md",
+        "title": "Your kubeconfig Is a House Key"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/sysadmin-journey.md": {
     "prerequisites": [],
     "related": [
@@ -5382,6 +5463,11 @@
         "id": "performance-engineering-journey",
         "path": "fields/benchmarks/performance-engineering-journey.md",
         "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "security-journey",
+        "path": "fields/system-administration/security-journey.md",
+        "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster"
       },
       {
         "id": "linux-memory-free-vs-available",

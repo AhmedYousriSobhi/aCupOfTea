@@ -4064,6 +4064,37 @@
       "concept"
     ]
   },
+  "security-journey": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "security-journey",
+    "level": "beginner",
+    "path": "fields/system-administration/security-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "active-directory-inside",
+        "ansible-vault",
+        "linux-permissions-basics",
+        "linux-permissions-special-acl",
+        "rbac-and-the-limited-viewer",
+        "slurm-pam-adopt-ssh-access",
+        "sysadmin-journey",
+        "your-kubeconfig-is-a-house-key"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.",
+    "tags": [],
+    "title": "The Security Journey: From Who Can Open This File to Who Can Open This Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "sequence-models": {
     "domains": [
       "deep-learning",

@@ -17,7 +17,9 @@
       "ad-join-linux-hpc",
       "ldap-openldap-first-server"
     ],
-    "related_by": []
+    "related_by": [
+      "security-journey"
+    ]
   },
   "ad-join-linux-hpc": {
     "prerequisite_of": [],
@@ -147,7 +149,8 @@
     "related": [],
     "related_by": [
       "ansible-cheatsheet",
-      "devops-journey"
+      "devops-journey",
+      "security-journey"
     ]
   },
   "averages-and-intervals": {
@@ -982,6 +985,7 @@
     ],
     "related_by": [
       "linux-permissions-quick",
+      "security-journey",
       "sysadmin-journey"
     ]
   },
@@ -1003,6 +1007,7 @@
     "related_by": [
       "linux-permissions-basics",
       "linux-permissions-quick",
+      "security-journey",
       "vagrant-libvirt-throwaway-vms"
     ]
   },
@@ -1651,7 +1656,8 @@
     ],
     "related_by": [
       "kubernetes-journey",
-      "polite-api-server-monitoring"
+      "polite-api-server-monitoring",
+      "security-journey"
     ]
   },
   "regression-imputing": {
@@ -1689,6 +1695,21 @@
       "probability-statistics-series",
       "the-map-of-leaf-and-kettle"
     ]
+  },
+  "security-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "active-directory-inside",
+      "ansible-vault",
+      "linux-permissions-basics",
+      "linux-permissions-special-acl",
+      "rbac-and-the-limited-viewer",
+      "slurm-pam-adopt-ssh-access",
+      "sysadmin-journey",
+      "your-kubeconfig-is-a-house-key"
+    ],
+    "related_by": []
   },
   "sequence-models": {
     "prerequisite_of": [
@@ -2017,6 +2038,7 @@
     ],
     "related_by": [
       "openmp-mpi-under-slurm",
+      "security-journey",
       "slurm-cgroups-in-practice",
       "slurm-cluster-operations-quick",
       "slurm-upgrade-order"
@@ -2451,6 +2473,7 @@
       "devops-journey",
       "llm-engineer-journey",
       "performance-engineering-journey",
+      "security-journey",
       "slurm-admin-journey"
     ]
   },
@@ -2673,7 +2696,8 @@
       "k3s-vs-kubeadm"
     ],
     "related_by": [
-      "rbac-and-the-limited-viewer"
+      "rbac-and-the-limited-viewer",
+      "security-journey"
     ]
   }
 }

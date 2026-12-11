@@ -202,6 +202,7 @@
       "linux-permissions-basics",
       "linux-permissions-quick",
       "linux-permissions-special-acl",
+      "security-journey",
       "slurm-pam-adopt-ssh-access"
     ]
   },
@@ -323,6 +324,7 @@
       "openmp-mpi-where-they-are-going",
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
+      "security-journey",
       "sysadmin-journey",
       "vagrant-libvirt-quick",
       "vagrant-libvirt-throwaway-vms"
