@@ -22,5 +22,6 @@ Measuring and reasoning about performance: benchmarks, rooflines and inference s
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`llm`](/.docs/generated/explore/tags/llm.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
 - [The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured](/programming/parallel-programming/three-kinds-of-parallelism.md) — Where a CPU's FLOPS come from, measured on a real 8-core laptop - instruction-level parallelism, SIMD and threads - with the C code, the machine instructions and the commands to rerun it yourself. *(intermediate · 18 min · long read)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
+- [The Performance Engineer's Journey: Is It Fast, and Compared to What?](/fields/benchmarks/performance-engineering-journey.md) — A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches. *(beginner · 4 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

@@ -759,6 +759,38 @@
       "problem"
     ]
   },
+  "data-scientist-journey": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "data-scientist-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/data-science/data-scientist-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "accuracy-paradox",
+        "bias-variance-trade-off",
+        "deep-learning-basics",
+        "performance-engineering-journey",
+        "sequence-models",
+        "sysadmin-journey",
+        "the-courtroom-for-numbers",
+        "two-things-moving-together"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.",
+    "tags": [],
+    "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "deep-learning-basics": {
     "domains": [
       "deep-learning"
@@ -843,6 +875,36 @@
     "type": "reference",
     "types": [
       "reference"
+    ]
+  },
+  "devops-journey": {
+    "domains": [
+      "devops",
+      "systems-and-hpc"
+    ],
+    "id": "devops-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/devops/devops-journey.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ansible-idempotence",
+        "ansible-rolling",
+        "ansible-vault",
+        "kubernetes-in-five-nouns",
+        "sysadmin-journey",
+        "vm-why-victoriametrics"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why DevOps starts the second time you do something by hand, the stages from one command on many machines to safe changes, and where it branches.",
+    "tags": [],
+    "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "digital-image-processing-overview": {
@@ -3549,6 +3611,37 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "performance-engineering-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "performance-engineering-journey",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/benchmarks/performance-engineering-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "devops-journey",
+        "hpl",
+        "llm-perf-compute-vs-memory-bound",
+        "nccl-collective-communication",
+        "parallel-execution-and-affinity",
+        "stream",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.",
+    "tags": [],
+    "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?",
+    "type": "journey",
+    "types": [
+      "journey"
     ]
   },
   "pictures-and-the-middle": {

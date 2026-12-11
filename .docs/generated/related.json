@@ -31,6 +31,11 @@
     ],
     "related": [
       {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
@@ -62,6 +67,11 @@
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
         "title": "PyTorch DDP"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
       }
     ],
     "required_by": [
@@ -94,6 +104,57 @@
         "id": "openmp-open-mpi-name-mixup",
         "path": "fields/system-administration/openmp-and-open-mpi/the-name-mixup.md",
         "title": "Not Twins, Not Even Cousins: OpenMP, MPI and Open MPI"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/benchmarks/performance-engineering-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "nccl-collective-communication",
+        "path": "fields/benchmarks/nccl.md",
+        "title": "481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure"
+      },
+      {
+        "id": "llm-perf-compute-vs-memory-bound",
+        "path": "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md",
+        "title": "Compute-Bound vs Memory-Bandwidth-Bound"
+      },
+      {
+        "id": "hpl",
+        "path": "fields/benchmarks/hpl.md",
+        "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
+      },
+      {
+        "id": "parallel-execution-and-affinity",
+        "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
+        "title": "Parallel Execution and Affinity"
+      },
+      {
+        "id": "stream",
+        "path": "fields/benchmarks/stream.md",
+        "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -106,7 +167,59 @@
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/data-science/data-scientist-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "Accuracy Paradox"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "Deep Learning Basics"
+      },
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "Sequence Models"
+      },
+      {
+        "id": "the-courtroom-for-numbers",
+        "path": "fields/data-science/probability-statistics/inference/the-courtroom-for-numbers.md",
+        "title": "The Courtroom for Numbers: Could Plain Luck Do This?"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "two-things-moving-together",
+        "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
+        "title": "Two Things Moving Together: Correlation and the Line"
+      }
+    ],
     "required_by": []
   },
   "fields/data-science/probability-statistics/README.md": {
@@ -475,6 +588,11 @@
         "id": "probability-statistics-series",
         "path": "fields/data-science/probability-statistics/README.md",
         "title": "Probability & Statistics, One Sip at a Time"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": [
@@ -518,6 +636,11 @@
         "id": "spread-and-position",
         "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": []
@@ -712,7 +835,13 @@
   },
   "fields/deep-learning/concepts/basics.md": {
     "prerequisites": [],
-    "related": [],
+    "related": [
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      }
+    ],
     "required_by": [
       {
         "id": "sequence-models",
@@ -729,7 +858,13 @@
         "title": "Deep Learning Basics"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      }
+    ],
     "required_by": [
       {
         "id": "encoder-decoder-machine-translation",
@@ -804,6 +939,11 @@
         "id": "ansible-cheatsheet",
         "path": "fields/devops/ansible/cheatsheet.md",
         "title": "Ansible Cheatsheet: Every Step from the Series"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": [
@@ -883,6 +1023,11 @@
         "id": "nhc-build-and-install",
         "path": "fields/system-administration/node-health-check/getting-started/build-and-install.md",
         "title": "Build and Install NHC"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": []
@@ -900,6 +1045,52 @@
         "id": "ansible-cheatsheet",
         "path": "fields/devops/ansible/cheatsheet.md",
         "title": "Ansible Cheatsheet: Every Step from the Series"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/devops/devops-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "kubernetes-in-five-nouns",
+        "path": "fields/devops/kubernetes/kubernetes-in-five-nouns.md",
+        "title": "Kubernetes in Five Nouns, Explained Like You Just Inherited the Cluster"
+      },
+      {
+        "id": "ansible-vault",
+        "path": "fields/devops/ansible/secrets-and-vault.md",
+        "title": "The Munge Key in Git: Secrets, Vault and Rotation"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "ansible-idempotence",
+        "path": "fields/devops/ansible/idempotence-and-handlers.md",
+        "title": "The Playbook That Restarted slurmd Every Night: Idempotence and Handlers"
+      },
+      {
+        "id": "vm-why-victoriametrics",
+        "path": "fields/devops/victoriametrics/why-victoriametrics.md",
+        "title": "The Prometheus That Ate the Head Node: Why VictoriaMetrics"
+      },
+      {
+        "id": "ansible-rolling",
+        "path": "fields/devops/ansible/rolling-maintenance.md",
+        "title": "The Reboot That Killed a Week of Jobs: Rolling Maintenance with Slurm"
+      },
+      {
+        "id": "sysadmin-journey",
+        "path": "fields/system-administration/sysadmin-journey.md",
+        "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
       }
     ],
     "required_by": []
@@ -1267,6 +1458,11 @@
         "id": "openmp-mpi-on-kubernetes",
         "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes.md",
         "title": "No Login Node, No Hostfile: OpenMP and MPI on Kubernetes"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": [
@@ -1620,6 +1816,11 @@
         "id": "gpu-allocation-vs-utilization",
         "path": "fields/devops/kubernetes/gpu-allocation-vs-utilization.md",
         "title": "Booked Is Not Busy: GPU Allocation vs Utilization"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
       }
     ],
     "required_by": [
@@ -1879,6 +2080,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
       }
     ],
     "required_by": [
@@ -4913,9 +5119,24 @@
         "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
       },
       {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "devops-journey",
+        "path": "fields/devops/devops-journey.md",
+        "title": "The DevOps Journey: From Doing It by Hand to Changing a Fleet Safely"
+      },
+      {
         "id": "networking-ip-masks-vlans",
         "path": "fields/system-administration/networking/network.md",
         "title": "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
       },
       {
         "id": "linux-memory-free-vs-available",
@@ -4975,6 +5196,11 @@
         "id": "bias-variance-trade-off",
         "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
         "title": "Bias and Variance Trade-Off"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": []
@@ -4986,6 +5212,11 @@
         "id": "accuracy-paradox",
         "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
         "title": "Accuracy Paradox"
+      },
+      {
+        "id": "data-scientist-journey",
+        "path": "fields/data-science/data-scientist-journey.md",
+        "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
       }
     ],
     "required_by": []

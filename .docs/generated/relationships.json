@@ -4,7 +4,8 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "bias-variance-trade-off"
+      "bias-variance-trade-off",
+      "data-scientist-journey"
     ]
   },
   "active-directory-inside": {
@@ -95,7 +96,8 @@
     ],
     "related": [],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey"
     ]
   },
   "ansible-inventory": {
@@ -132,7 +134,8 @@
       "nhc-build-and-install"
     ],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey"
     ]
   },
   "ansible-vault": {
@@ -142,7 +145,8 @@
     ],
     "related": [],
     "related_by": [
-      "ansible-cheatsheet"
+      "ansible-cheatsheet",
+      "devops-journey"
     ]
   },
   "averages-and-intervals": {
@@ -191,7 +195,9 @@
     "related": [
       "accuracy-paradox"
     ],
-    "related_by": []
+    "related_by": [
+      "data-scientist-journey"
+    ]
   },
   "broken-pods-rogues-gallery": {
     "prerequisite_of": [
@@ -301,6 +307,21 @@
     "related": [],
     "related_by": []
   },
+  "data-scientist-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "accuracy-paradox",
+      "bias-variance-trade-off",
+      "deep-learning-basics",
+      "performance-engineering-journey",
+      "sequence-models",
+      "sysadmin-journey",
+      "the-courtroom-for-numbers",
+      "two-things-moving-together"
+    ],
+    "related_by": []
+  },
   "deep-learning-basics": {
     "prerequisite_of": [
       "sequence-models"
@@ -309,7 +330,9 @@
     "related": [
       "sequence-models"
     ],
-    "related_by": []
+    "related_by": [
+      "data-scientist-journey"
+    ]
   },
   "describing-data-quick-guide": {
     "prerequisite_of": [],
@@ -340,6 +363,21 @@
       "pictures-and-the-middle",
       "samples-data-types-and-tables",
       "spread-and-position"
+    ]
+  },
+  "devops-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ansible-idempotence",
+      "ansible-rolling",
+      "ansible-vault",
+      "kubernetes-in-five-nouns",
+      "sysadmin-journey",
+      "vm-why-victoriametrics"
+    ],
+    "related_by": [
+      "performance-engineering-journey"
     ]
   },
   "digital-image-processing-overview": {
@@ -659,6 +697,7 @@
     ],
     "related": [],
     "related_by": [
+      "performance-engineering-journey",
       "sysadmin-journey"
     ]
   },
@@ -784,6 +823,7 @@
     ],
     "related": [],
     "related_by": [
+      "devops-journey",
       "openmp-mpi-on-kubernetes"
     ]
   },
@@ -963,6 +1003,7 @@
     "related": [],
     "related_by": [
       "parallelism-in-the-hardware",
+      "performance-engineering-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1031,7 +1072,9 @@
       "nccl-failure-symptoms",
       "pytorch-ddp"
     ],
-    "related_by": []
+    "related_by": [
+      "performance-engineering-journey"
+    ]
   },
   "nccl-failure-symptoms": {
     "prerequisite_of": [],
@@ -1405,7 +1448,8 @@
     "related_by": [
       "nccl-failure-symptoms",
       "openmp-mpi-hybrid-binding-trap",
-      "openmp-open-mpi-name-mixup"
+      "openmp-open-mpi-name-mixup",
+      "performance-engineering-journey"
     ]
   },
   "parallelism-in-the-hardware": {
@@ -1419,6 +1463,22 @@
       "three-kinds-of-parallelism"
     ],
     "related_by": []
+  },
+  "performance-engineering-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "devops-journey",
+      "hpl",
+      "llm-perf-compute-vs-memory-bound",
+      "nccl-collective-communication",
+      "parallel-execution-and-affinity",
+      "stream",
+      "sysadmin-journey"
+    ],
+    "related_by": [
+      "data-scientist-journey"
+    ]
   },
   "pictures-and-the-middle": {
     "prerequisite_of": [
@@ -1595,6 +1655,7 @@
       "encoder-decoder-machine-translation"
     ],
     "related_by": [
+      "data-scientist-journey",
       "deep-learning-basics"
     ]
   },
@@ -2301,7 +2362,9 @@
       "three-kinds-of-parallelism"
     ],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "performance-engineering-journey"
+    ]
   },
   "sysadmin-journey": {
     "prerequisite_of": [],
@@ -2314,7 +2377,11 @@
       "nhc-why-node-health-check",
       "slurm-intro"
     ],
-    "related_by": []
+    "related_by": [
+      "data-scientist-journey",
+      "devops-journey",
+      "performance-engineering-journey"
+    ]
   },
   "the-bell-curve": {
     "prerequisite_of": [
@@ -2346,6 +2413,7 @@
       "probability-statistics-series"
     ],
     "related_by": [
+      "data-scientist-journey",
       "inference-quick-guide",
       "inference-technical-reference",
       "probability-statistics-series"
@@ -2408,6 +2476,7 @@
       "spread-and-position"
     ],
     "related_by": [
+      "data-scientist-journey",
       "inference-quick-guide",
       "inference-technical-reference",
       "probability-statistics-series"
@@ -2519,7 +2588,9 @@
     "related": [
       "gpu-allocation-vs-utilization"
     ],
-    "related_by": []
+    "related_by": [
+      "devops-journey"
+    ]
   },
   "your-kubeconfig-is-a-house-key": {
     "prerequisite_of": [],

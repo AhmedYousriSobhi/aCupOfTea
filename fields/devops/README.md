@@ -16,6 +16,7 @@ The focus is practical and HPC-flavoured. Examples lean on GPU clusters, Slurm-s
 
 | Section | What you'll find | Best with |
 | --- | --- | --- |
+| [The DevOps journey](/fields/devops/devops-journey.md) | The field told as a role: from the second time you do something by hand to safe changes across a fleet, and where it branches | A first sip |
 | [Kubernetes](/fields/devops/kubernetes/README.md) | Core concepts, a two-node lab you can break on purpose, RBAC, monitoring, and what changes at HPC scale | A strong builder's tea |
 | [Ansible](/fields/devops/ansible/README.md) | A six-part series for cluster admins: a pinned install, inventories, idempotent playbooks and handlers, roles, rolling Slurm maintenance with a canary, secrets with vault, and a cheatsheet | A long pot |
 | [VictoriaMetrics](/fields/devops/victoriametrics/README.md) | Why it exists, a locked-down single node, vmagent through outages, retention and tested backups, MetricsQL vs PromQL, alerts with tests that can fail, and a cheatsheet | A long pot |
