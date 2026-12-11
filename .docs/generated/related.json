@@ -157,6 +157,11 @@
         "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
       },
       {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
@@ -2396,6 +2401,17 @@
       }
     ]
   },
+  "fields/libraries-frameworks-containers/101-cuda.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      }
+    ],
+    "required_by": []
+  },
   "fields/libraries-frameworks-containers/101-pytorch.md": {
     "prerequisites": [],
     "related": [],
@@ -2675,6 +2691,11 @@
         "id": "llm-engineer-journey",
         "path": "fields/generative-ai/llm-engineer-journey.md",
         "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       },
       {
         "id": "slurm-job-script-tale",
@@ -5226,6 +5247,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5276,6 +5302,11 @@
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
         "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5332,6 +5363,11 @@
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
         "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5639,6 +5675,52 @@
     ],
     "required_by": []
   },
+  "programming/parallel-programming/parallel-programmer-journey.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
+      },
+      {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
+        "id": "cuda-101",
+        "path": "fields/libraries-frameworks-containers/101-cuda.md",
+        "title": "CUDA 101"
+      },
+      {
+        "id": "openmp-mpi-hybrid-binding-trap",
+        "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
+        "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
+      },
+      {
+        "id": "slurm-distributed-training",
+        "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
+        "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      },
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      },
+      {
+        "id": "performance-engineering-journey",
+        "path": "fields/benchmarks/performance-engineering-journey.md",
+        "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "openmp-mpi-under-slurm",
+        "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md",
+        "title": "Who Starts the Ranks? OpenMP and MPI Under Slurm"
+      }
+    ],
+    "required_by": []
+  },
   "programming/parallel-programming/three-kinds-of-parallelism.md": {
     "prerequisites": [
       {
@@ -5667,6 +5749,11 @@
         "id": "openmp-mpi-hybrid-binding-trap",
         "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
         "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [
@@ -5694,6 +5781,11 @@
         "id": "cpu-affinity",
         "path": "programming/operating-system/process-cpu-affinity.md",
         "title": "CPU Affinity"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": [

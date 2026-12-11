@@ -301,6 +301,7 @@
   * [**Parallel Programming**](programming/parallel-programming/README.md)
     * [1. Where parallelism lives](programming/parallel-programming/where-parallelism-lives.md)
     * [2. Measure it](programming/parallel-programming/three-kinds-of-parallelism.md)
+    * [The parallel programmer journey](programming/parallel-programming/parallel-programmer-journey.md)
     * [Message Passing Interface](programming/parallel-programming/mpi.md)
   * [**Python**](programming/python/README.md)
     * [Python](programming/python/101-python.md)

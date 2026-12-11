@@ -10,6 +10,7 @@
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
+      "parallel-programmer-journey",
       "parallelism-in-the-hardware",
       "performance-engineering-journey",
       "three-kinds-of-parallelism"
@@ -432,6 +433,7 @@
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
       "parallel-execution-and-affinity",
+      "parallel-programmer-journey",
       "parallelism-in-the-hardware",
       "performance-engineering-journey",
       "polite-api-server-monitoring",

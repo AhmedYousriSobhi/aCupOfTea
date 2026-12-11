@@ -4,7 +4,7 @@
 
 Pages grouped by subject. Folders stay the primary location; this is an overlay.
 
-- [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (10): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
+- [Benchmarks and Performance](/.docs/generated/explore/domains/benchmarks-and-performance.md) (11): Measuring and reasoning about performance: benchmarks, rooflines and inference speed.
 - [Business](/.docs/generated/explore/domains/business.md) (4): Business context, KPIs and domain knowledge around the technical work.
 - [Deep Learning](/.docs/generated/explore/domains/deep-learning.md) (11): Neural networks and deep architectures.
 - [Devops](/.docs/generated/explore/domains/devops.md) (33): Field
@@ -20,4 +20,4 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 - [Statistics](/.docs/generated/explore/domains/statistics.md) (27): Statistical methods and probability.
 - [System Administration](/.docs/generated/explore/domains/system-administration.md) (59): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
 - [System Design](/.docs/generated/explore/domains/system-design.md) (6): Software System Design
-- [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (143): Benchmarks, schedulers, system administration, high-performance computing.
+- [Systems and HPC](/.docs/generated/explore/domains/systems-and-hpc.md) (144): Benchmarks, schedulers, system administration, high-performance computing.

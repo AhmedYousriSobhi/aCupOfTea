@@ -3645,6 +3645,37 @@
       "guide"
     ]
   },
+  "parallel-programmer-journey": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "parallel-programmer-journey",
+    "level": "beginner",
+    "path": "programming/parallel-programming/parallel-programmer-journey.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "cuda-101",
+        "openmp-mpi-hybrid-binding-trap",
+        "openmp-mpi-threads-and-ranks",
+        "openmp-mpi-under-slurm",
+        "parallelism-in-the-hardware",
+        "performance-engineering-journey",
+        "slurm-distributed-training",
+        "three-kinds-of-parallelism"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches.",
+    "tags": [],
+    "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "parallelism-in-the-hardware": {
     "domains": [
       "benchmarks-and-performance",

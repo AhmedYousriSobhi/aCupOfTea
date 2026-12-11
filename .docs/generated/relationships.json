@@ -302,7 +302,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "parallel-programmer-journey"
+    ]
   },
   "customer-segmentation-problem": {
     "prerequisite_of": [],
@@ -1411,6 +1413,7 @@
       "parallel-execution-and-affinity"
     ],
     "related_by": [
+      "parallel-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1443,6 +1446,7 @@
     ],
     "related": [],
     "related_by": [
+      "parallel-programmer-journey",
       "three-kinds-of-parallelism"
     ]
   },
@@ -1457,7 +1461,9 @@
       "slurm-pam-adopt-ssh-access",
       "slurm-slurmstepd"
     ],
-    "related_by": []
+    "related_by": [
+      "parallel-programmer-journey"
+    ]
   },
   "openmp-mpi-where-they-are-going": {
     "prerequisite_of": [],
@@ -1501,6 +1507,21 @@
       "performance-engineering-journey"
     ]
   },
+  "parallel-programmer-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "cuda-101",
+      "openmp-mpi-hybrid-binding-trap",
+      "openmp-mpi-threads-and-ranks",
+      "openmp-mpi-under-slurm",
+      "parallelism-in-the-hardware",
+      "performance-engineering-journey",
+      "slurm-distributed-training",
+      "three-kinds-of-parallelism"
+    ],
+    "related_by": []
+  },
   "parallelism-in-the-hardware": {
     "prerequisite_of": [
       "three-kinds-of-parallelism"
@@ -1511,7 +1532,9 @@
       "llm-perf-compute-vs-memory-bound",
       "three-kinds-of-parallelism"
     ],
-    "related_by": []
+    "related_by": [
+      "parallel-programmer-journey"
+    ]
   },
   "performance-engineering-journey": {
     "prerequisite_of": [],
@@ -1527,7 +1550,8 @@
     ],
     "related_by": [
       "data-scientist-journey",
-      "llm-engineer-journey"
+      "llm-engineer-journey",
+      "parallel-programmer-journey"
     ]
   },
   "pictures-and-the-middle": {
@@ -1868,6 +1892,7 @@
     ],
     "related_by": [
       "llm-engineer-journey",
+      "parallel-programmer-journey",
       "slurm-lab-cheatsheet",
       "slurm-topology-placement"
     ]
@@ -2549,6 +2574,7 @@
       "openmp-mpi-threads-and-ranks"
     ],
     "related_by": [
+      "parallel-programmer-journey",
       "parallelism-in-the-hardware"
     ]
   },
