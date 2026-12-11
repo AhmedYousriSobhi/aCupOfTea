@@ -848,7 +848,9 @@
       "kubernetes-in-five-nouns",
       "rbac-and-the-limited-viewer"
     ],
-    "related_by": []
+    "related_by": [
+      "slurm-admin-journey"
+    ]
   },
   "ldap-openldap-first-server": {
     "prerequisite_of": [],
@@ -1744,6 +1746,7 @@
     ],
     "related_by": [
       "isolating-gpu-workloads",
+      "slurm-admin-journey",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
       "slurm-job-submit-lua",
@@ -1754,6 +1757,21 @@
       "slurm-sacct-job-forensics",
       "slurm-upgrade-order"
     ]
+  },
+  "slurm-admin-journey": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "kubernetes-journey",
+      "slurm-accounting-multi-tenancy",
+      "slurm-intro",
+      "slurm-pending-reasons",
+      "slurm-preemption-requeue-signals",
+      "slurm-reboot-order",
+      "slurm-smoke-control-plane",
+      "sysadmin-journey"
+    ],
+    "related_by": []
   },
   "slurm-backfill-tuning": {
     "prerequisite_of": [],
@@ -1867,6 +1885,7 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
+      "slurm-admin-journey",
       "sysadmin-journey"
     ]
   },
@@ -2024,6 +2043,7 @@
       "slurm-backfill-tuning"
     ],
     "related_by": [
+      "slurm-admin-journey",
       "slurm-lab-cheatsheet",
       "slurm-pending-jobs-quick",
       "slurm-reservations-and-maintenance",
@@ -2056,6 +2076,7 @@
     "related_by": [
       "draining-a-gpu-node",
       "slurm-accounting-multi-tenancy",
+      "slurm-admin-journey",
       "slurm-backfill-tuning",
       "slurm-job-submit-lua",
       "slurm-preemption-quick",
@@ -2125,6 +2146,7 @@
     ],
     "related_by": [
       "draining-a-gpu-node",
+      "slurm-admin-journey",
       "slurm-cluster-operations-quick",
       "slurm-pam-adopt-ssh-access",
       "slurm-reservations-and-maintenance",
@@ -2254,6 +2276,7 @@
       "slurm-smoke-config-change"
     ],
     "related_by": [
+      "slurm-admin-journey",
       "slurm-smoke-tests-quick"
     ]
   },
@@ -2427,7 +2450,8 @@
       "data-scientist-journey",
       "devops-journey",
       "llm-engineer-journey",
-      "performance-engineering-journey"
+      "performance-engineering-journey",
+      "slurm-admin-journey"
     ]
   },
   "the-bell-curve": {

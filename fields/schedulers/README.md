@@ -8,6 +8,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | File | Description |
 |------|-------------|
+| [slurm-admin-journey](/fields/schedulers/slurm-admin-journey.md) | The field told as a role: from "why is my job pending" to changing a live cluster, and where it branches |
 | [slurm-intro](/fields/schedulers/slurm-intro.md) | What a scheduler does and why it matters |
 | [slurm-accounting-multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) | Who stores and who enforces multi-tenant rules: slurmdbd, associations, QOS, fairshare |
 | [slurm-backfill-tuning](/fields/schedulers/slurm-backfill-tuning.md) | Why a short bf_window hides long jobs, and how to tune backfill with sdiag |

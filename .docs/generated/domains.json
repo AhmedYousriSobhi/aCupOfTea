@@ -169,6 +169,7 @@
     "label": "Schedulers",
     "objects": [
       "slurm-accounting-multi-tenancy",
+      "slurm-admin-journey",
       "slurm-cluster-operations-quick",
       "slurm-containers-pyxis",
       "slurm-distributed-training",
@@ -436,6 +437,7 @@
       "rbac-and-the-limited-viewer",
       "singularity-containers",
       "slurm-accounting-multi-tenancy",
+      "slurm-admin-journey",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
       "slurm-cluster-operations-quick",

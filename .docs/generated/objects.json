@@ -4211,6 +4211,37 @@
       "concept"
     ]
   },
+  "slurm-admin-journey": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "slurm-admin-journey",
+    "level": "beginner",
+    "path": "fields/schedulers/slurm-admin-journey.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "kubernetes-journey",
+        "slurm-accounting-multi-tenancy",
+        "slurm-intro",
+        "slurm-pending-reasons",
+        "slurm-preemption-requeue-signals",
+        "slurm-reboot-order",
+        "slurm-smoke-control-plane",
+        "sysadmin-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "A field told as a role, why a scheduler needs a human, the stages from the queue and its rules through jobs that must die politely to changing a live cluster, and where the work branches.",
+    "tags": [],
+    "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster",
+    "type": "journey",
+    "types": [
+      "journey"
+    ]
+  },
   "slurm-backfill-tuning": {
     "domains": [
       "systems-and-hpc"
