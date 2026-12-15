@@ -188,6 +188,24 @@ async function run(browser, base, label, size, phone) {
     } catch (e) { c('tapping an image opens the viewer', false, e.message.split('\n')[0]); }
   }
 
+  // Series bar and route (.docs/reading-history.js): a page in a series gets a bar above its title (Part N of M,
+  // one segment per step, the current one marked) and a route list; the first step opens the route; nothing scrolls sideways.
+  await go('fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance', 2500);
+  const ser = await page.evaluate(() => {
+    const q = (x) => document.querySelector('.markdown-section ' + x);
+    const bar = q('.series-bar'), h1 = q('h1');
+    return {
+      bar: !!bar, text: bar ? bar.textContent : '', segments: document.querySelectorAll('.series-dots li').length,
+      current: document.querySelectorAll('.series-dots li.current a[aria-current="page"]').length,
+      above: !!(bar && h1 && (bar.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      steps: document.querySelectorAll('.series-steps li').length, open: !!(q('.series-route') || {}).open,
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+  c('series bar sits above the title with one segment per step', ser.bar && ser.above && /Part 1 of 8/.test(ser.text) && ser.segments === 8 && ser.current === 1, JSON.stringify(ser));
+  c('the first step opens the route list with every step', ser.open && ser.steps === 8, JSON.stringify(ser));
+  c('series bar and route do not scroll the page sideways', !ser.wide);
+
   // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
   // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
   // page" leaves a way back on the next page.

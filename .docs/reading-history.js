@@ -193,6 +193,90 @@
       if (before) sec.insertBefore(box, before); else sec.appendChild(box);
     });
   }
+  // Series bar and route: pages in a series (a prerequisite chain, or a folder ordered with `order`)
+  // get a bar above the title ("Part 7 of 8", one segment per step, read ones filled, the current one
+  // fills as you scroll) and a "Your route" list of all steps, open on the first step.
+  // Data: the "@routes" list in .docs/generated/paths.json. Read state: the history above.
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function seriesBar() {
+    ['.series-bar', '.series-route'].forEach(function (q) {
+      var old = document.querySelector('.markdown-section ' + q);
+      if (old) old.remove();
+    });
+    var r = route();
+    if (!isContent(r)) return;
+    loadPaths().then(function (all) {
+      var e = all[r.replace(/^\//, '')], sec = document.querySelector('.markdown-section');
+      var h1 = sec && sec.querySelector('h1');
+      if (!e || e.route === undefined || !all['@routes'] || !h1 || route() !== r || sec.querySelector('.series-bar')) return;
+      var rt = all['@routes'][e.route], read = load(KEY, {}), here = '/' + r.replace(/^\//, '');
+      var state = function (s, n) { return n + 1 === e.pos ? 'current' : (read['/' + s.path] ? 'done' : 'todo'); };
+      var bar = el('nav', 'series-bar');
+      bar.setAttribute('aria-label', 'Progress in this series');
+      bar.appendChild(el('span', 'series-pos', (rt.name ? rt.name + ' \u00b7 ' : '') + 'Part ' + e.pos + ' of ' + e.total));
+      var dots = el('ol', 'series-dots');
+      rt.steps.forEach(function (s, n) {
+        var li = el('li', state(s, n)), a = el('a');
+        a.href = '#/' + s.path;
+        a.title = (n + 1) + '. ' + s.title;
+        a.setAttribute('aria-label', 'Part ' + (n + 1) + ': ' + s.title + (state(s, n) === 'current' ? ' (this page)' : ''));
+        if (state(s, n) === 'current') a.setAttribute('aria-current', 'page');
+        li.appendChild(a);
+        dots.appendChild(li);
+      });
+      bar.appendChild(dots);
+      var mins = rt.steps[e.pos - 1].min;
+      bar.appendChild(el('span', 'series-min', mins ? 'about ' + mins + ' min' : ''));
+      h1.parentNode.insertBefore(bar, h1);
+      var box = el('details', 'series-route');
+      var all_min = rt.steps.reduce(function (a, s) { return a + (s.min || 0); }, 0);
+      if (e.pos === 1 && e.total <= 8) box.open = true;
+      box.appendChild(el('summary', '', 'Your route through this series (' + e.total + ' steps' + (all_min ? ', about ' + (all_min >= 60 ? Math.floor(all_min / 60) + ' h ' + (all_min % 60) + ' min' : all_min + ' min') : '') + ')'));
+      var ol = el('ol', 'series-steps');
+      rt.steps.forEach(function (s, n) {
+        var li = el('li', state(s, n)), a = el('a');
+        a.href = '#/' + s.path;
+        if (state(s, n) === 'current') a.setAttribute('aria-current', 'page');
+        a.appendChild(el('span', 'series-num', String(n + 1)));
+        a.appendChild(el('span', 'series-title', s.title));
+        if (s.min) a.appendChild(el('span', 'series-time', s.min + ' min'));
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+      // below the title block (reading time, tags, "Read first / Read next"), so those stay right under the title
+      var strip = sec.querySelector('.related-strip'), anchor = strip && strip.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_PRECEDING ? strip : h1;
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      // every section heading says where it sits in the series: "Part 2 of 8 \u00b7 section 3 of 7" (CSS shows it)
+      var endEl = sec.querySelector('.realm, .series-next, .see-also, .mentioned-in'), heads = [];
+      Array.prototype.forEach.call(sec.querySelectorAll('h2'), function (h) {
+        if (!endEl || (h.compareDocumentPosition(endEl) & Node.DOCUMENT_POSITION_FOLLOWING)) heads.push(h);
+      });
+      heads.forEach(function (h, n) {
+        h.setAttribute('data-where', 'Part ' + e.pos + ' of ' + e.total + ' \u00b7 section ' + (n + 1) + ' of ' + heads.length);
+      });
+      // the bar and route were added after the page scrolled to a ?id= section: scroll there again
+      var id = decodeURIComponent((location.hash.split('?id=')[1] || '').split('&')[0]), target = id && document.getElementById(id);
+      if (target) target.scrollIntoView();
+      seriesFill();
+    });
+  }
+  // The current segment fills as the page is read (same end-of-text rule as the top bar).
+  function seriesFill() {
+    var cur = document.querySelector('.series-dots .current');
+    if (!cur) return;
+    var end = document.querySelector('.markdown-section .realm, .markdown-section .series-next, .markdown-section .see-also, .markdown-section .mentioned-in, .page-footer');
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var stop = end ? end.getBoundingClientRect().top + y - window.innerHeight : document.documentElement.scrollHeight - window.innerHeight;
+    cur.style.setProperty('--fill', Math.round(100 * Math.max(0, Math.min(1, stop > 0 ? y / stop : 1))) + '%');
+  }
+  window.addEventListener('scroll', seriesFill, { passive: true });
+  window.addEventListener('resize', seriesFill);
   function startProgress() {
     if (route() !== '/.docs/generated/explore/start-here') return;
     var read = load(KEY, {});
@@ -302,6 +386,7 @@
       savedList();
       home();
       seriesBlock();
+      seriesBar();
       startProgress();
       dataButtons();
       setTimeout(dataButtons, 300); // the theme menu is built just after the first page
