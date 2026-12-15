@@ -22,8 +22,6 @@ relations:
 
 Dana looks after a cluster that forty people share, and every one of them wants the nodes now.
 
-![Terminal panel. squeue shows job 1201 pending with the reason Resources and job 1202 running on node07. Forty people share one cluster.](images/in1-queue.svg ':class=story-sketch')
-
 <details class="callout note hint">
 <summary>Quick hint: What are a cluster, a node and a job?</summary>
 
@@ -31,11 +29,13 @@ A **cluster** is many computers wired together to work as one. Each computer in 
 
 </details>
 
+![Terminal panel. squeue shows job 1201 pending with the reason Resources and job 1202 running on node07. Forty people share one cluster.](images/in1-queue.svg ':class=story-sketch')
+
 You have jobs. You have people who want them to run. You have machines that can only hold so many at once. Somebody has to decide, and that somebody is the scheduler. Strip away the vendor jargon and every one of them, from a single CPU to a 10,000-node cluster, answers the same question:
 
-![Terminal panel. Limited resources and competing demands, so the scheduler decides who runs, where and when. That is the whole job of a scheduler.](images/in1-who.svg ':class=story-sketch')
-
 > **Given limited resources and competing demands for them, decide who runs, where, and when.**
+
+![Terminal panel. Limited resources and competing demands, so the scheduler decides who runs, where and when. That is the whole job of a scheduler.](images/in1-who.svg ':class=story-sketch')
 
 That's the whole job. It's why your job sits at `PD` and nothing is broken: the scheduler is telling you it isn't your turn, and the reason column says why. Priority queues, fairshare, backfilling, cgroups and reservations are the rules it uses to decide, so nobody has to babysit the queue by hand.
 
