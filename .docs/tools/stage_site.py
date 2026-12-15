@@ -63,7 +63,8 @@ MARKER = ".stage-site"
 # Pages of the local authoring tools: they only work next to the local server (new_page.py --gui),
 # so they stay out of the published site.
 # A local run also skips .claude (Claude Code settings, worktrees, local skills): not site content.
-LOCAL_ONLY = {".docs/tools/page_gui.html"}
+# .gitignore: the deploy action honours it, which silently dropped the generated search index files
+LOCAL_ONLY = {".docs/tools/page_gui.html", ".gitignore"}
 RELATED_MARK = "<!-- related-block -->"
 RECENT_RE = re.compile(r"<!-- recent:start -->.*?<!-- recent:end -->", re.S)
 RECENT_COUNT = 6
