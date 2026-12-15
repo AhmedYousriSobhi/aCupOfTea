@@ -1,6 +1,8 @@
 ---
 summary: Why accuracy can look high and still mislead on imbalanced classification, with the accuracy paradox explained.
 id: accuracy-paradox
+sidebar_label: "Accuracy Paradox"
+level: beginner
 title: Accuracy Paradox
 type: concept
 status: stable
@@ -11,9 +13,61 @@ tags:
   - model-evaluation
 ---
 
-# Tabular Data - Data Evaluation - Classification - Accuracy Paradox
+# The Fraud Model With the Best Score Was the One That Did Nothing
 
-## Table of Content
+> **Part of [classification evaluation](/fields/tabular-data/data-evaluation/classification/README.md).** Accuracy can reward a model for doing nothing. By the end you will know what the accuracy paradox is, how to recognise it from the class balance alone, and what to read instead. Ines and her fraud team are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).
+
+## Ines ranks three fraud models
+
+Ines has 10000 test transactions and `100` of them are fraud, the 1:100 imbalance of the text below. She ranks three models by accuracy and picks the winner. The winner never flags a single fraud.
+
+<details class="callout note hint">
+<summary>Quick hint: What are TP and FP?</summary>
+
+True positives: frauds the model flagged. False positives: normal transactions it flagged by mistake. Recall is TP divided by all the frauds (100 here).
+
+</details>
+
+```python
+import numpy as np                              # arrays
+
+n, minority = 10000, 100                        # 1:100 imbalance
+labels = np.zeros(n, int)                       # 9900 normal examples (class 0)
+labels[:minority] = 1                           # 100 abnormal ones (class 1)
+
+
+def score(name, tp, fp):                        # print one model's numbers
+    fn, tn = minority - tp, (n - minority) - fp  # the other two cells
+    acc = (tp + tn) / n                         # share of correct answers
+    rec = tp / minority                         # share of abnormal found
+    print(f"{name:<24} {acc:8.3f} {rec:7.2f} {tp:4d} {fp:5d}")  # one row
+
+
+print(f"{'model':<24} {'accuracy':>8} {'recall':>7} {'TP':>4} {'FP':>5}")
+score("always class 0", 0, 0)                   # the lazy model
+score("careful detector", 80, 495)  # finds 80 of 100, 5% false alarms
+score("loose detector", 95, 1980)  # finds 95 of 100, 20% false alarms
+```
+
+```text
+model                    accuracy  recall   TP    FP
+always class 0              0.990    0.00    0     0
+careful detector            0.949    0.80   80   495
+loose detector              0.801    0.95   95  1980
+```
+
+By accuracy: `always class 0` (`0.990`), then `careful detector` (`0.949`), then `loose detector` (`0.801`). By recall, the order is reversed: `0.00`, `0.80`, `0.95`. The best model by accuracy catches no fraud at all; the best detector pays for its recall with false alarms, and the false alarms are what pull accuracy down, because they are counted among `9900` normal transactions.
+
+> **Takeaway:** the accuracy paradox is not a bug in the number. Accuracy counts the many normal cases, and a model that ignores the rare case wins on them. Ask for recall and precision on the rare class.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: compare with the do-nothing model first</summary>
+
+Before reading any accuracy, compute the accuracy of always predicting the majority class. If your model does not beat it clearly, the score tells you nothing.
+
+</details>
+
+## Accuracy, the metric everybody starts with
 In a Classification machine learning problem, one of the common most-used evaluation metric is __Accuracy__.
 
 ```
@@ -51,6 +105,8 @@ Considering a user preference bias towards the minority (positive) class example
 
 On this problem, a model that predicts the majority class (class 0) for all examples in the test set will have a classification accuracy of 99 percent, mirroring the distribution of major and minor examples expected in the test set on average.
 
+In Ines's table (the script at the top): the model that says "normal" every time has accuracy `0.990` and recall `0.00`, and it is the best by accuracy.
+
 Many machine learning models are designed around the assumption of balanced class distribution, and often learn simple rules (explicit or otherwise) like always predict the majority class, causing them to achieve an accuracy of 99 percent, although in practice performing no better than an unskilled majority class classifier.
 
 A beginner will see the performance of a sophisticated model achieving 99 percent on an imbalanced dataset of this type and believe their work is done, when in fact, they have been misled.
@@ -64,3 +120,22 @@ Strictly speaking, accuracy does report a correct result; it is only the practit
 
 ## Credits
 - [Machine Learning Mastery](https://machinelearningmastery.com/failure-of-accuracy-for-imbalanced-class-distributions/).
+
+## Never again
+
+- Never report accuracy alone when one class is 1% or 5% of the data. Report the majority-class baseline next to it.
+- Never celebrate 99%. On a 1:100 problem it is what silence scores.
+- Never pick the winner by accuracy and then discover in production that it flags nothing.
+
+**Next:** the full set of metrics and what to do about rare classes is on the [supervised classification page](/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md).
+
+## 📜 The Scroll (keep this)
+
+```text
+accuracy       (TP+TN)/all; with 1:100 classes, "always normal" scores 0.990
+recall         TP/(TP+FN); what a fraud team actually needs
+the paradox    the model with the best accuracy (0.990) had recall 0.00
+baseline       compute the accuracy of "always the majority class" first
+```
+
+**Takeaway:** accuracy does not lie; it answers a question you did not ask.

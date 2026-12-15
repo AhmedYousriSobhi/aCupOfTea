@@ -1,6 +1,8 @@
 ---
 summary: How to fill missing values by predicting them with a regression model built on the other features.
 id: regression-imputing
+sidebar_label: "Regression Imputing"
+level: intermediate
 title: Regression Imputing
 type: concept
 status: stable
@@ -12,7 +14,70 @@ relations:
   related: [mean-imputing, supervised-regression]
 ---
 
-# Tabular Data - Data Processing - Handling Missing Data - Regression Imputing
+# Predicting the Gaps, and Making the Data Too Tidy
+
+> **Part of [handling missing data](/fields/tabular-data/data-processing/handling-missing-data/README.md).** Regression imputing fills a gap with a prediction instead of an average. By the end you will know why it beats the mean, and the one thing it quietly does to your data. Nadia and her patients are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).
+
+## Nadia's skinfold column
+
+Nadia has 2000 patients and `30%` of the skinfold thickness is missing, while BMI is complete and tied to it. The mean fill ignores BMI. A regression of skinfold on BMI uses it. She scores three fills on the rows she hid, where she knows the truth.
+
+<details class="callout note hint">
+<summary>Quick hint: Why does the fill change the correlation?</summary>
+
+A prediction lies exactly on the regression line, with none of the noise real values have. Fill 30% of a column with points on a line and the line looks tighter than it ever was.
+
+</details>
+
+```python
+import numpy as np                              # arrays and random numbers
+
+rng = np.random.default_rng(33)                 # seeded: every run matches
+n = 2000                                        # patients, invented
+bmi = rng.normal(32, 6, n)                      # a column that is complete
+skin = 0.9 * bmi + rng.normal(0, 4, n)          # tied to bmi, plus noise
+gone = rng.random(n) < 0.3                      # 30% of skin is missing
+known = ~gone                                   # rows we still have
+
+
+def report(name, filled):                       # score one way of filling
+    err = np.sqrt(np.mean((filled[gone] - skin[gone]) ** 2))   # RMSE
+    corr = np.corrcoef(bmi, filled)[0, 1]       # link to bmi after filling
+    print(f"{name:<12} {err:5.2f} {filled.std():5.2f} {corr:6.2f}")  # row
+
+
+print("fill with    RMSE   std   corr")         # header
+print(f"{'(truth)':<12} {'-':>5} {skin.std():5.2f} "
+      f"{np.corrcoef(bmi, skin)[0, 1]:6.2f}")   # what we want to recover
+mean_fill = np.where(gone, skin[known].mean(), skin)   # centre of the column
+report("mean", mean_fill)                       # fill with one value
+slope, icpt = np.polyfit(bmi[known], skin[known], 1)   # the regression line
+reg_fill = np.where(gone, slope * bmi + icpt, skin)    # points on the line
+report("regression", reg_fill)                  # fill with predictions
+noisy = reg_fill + gone * rng.normal(0, 4, n)   # put the noise back
+report("reg + noise", noisy)                    # the usual repair
+```
+
+```text
+fill with    RMSE   std   corr
+(truth)          -  6.57   0.80
+mean          6.39  5.54   0.68
+regression    3.93  6.24   0.85
+reg + noise   5.65  6.60   0.81
+```
+
+On the hidden rows, the mean is off by `6.39`; the regression by `3.93`. But look at the other two columns. The true spread of the column is `6.57`; the mean fill shrinks it to `5.54`, the regression fill is closer (`6.24`). And the true correlation with BMI is `0.80`: the mean fill cuts it to `0.68`, the regression fill raises it to `0.85`. Putting the noise back (`reg + noise`) lands at `0.81`, near the truth, at the cost of a bigger error per row (`5.65`).
+
+> **Takeaway:** regression imputing gives the best single guess for each gap, and a column that is a little too neat. If the next step looks at correlations or variance, add noise back or use multiple imputation.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: the best guess is not a typical value</summary>
+
+A prediction is the most likely value, not a sample of the possible ones. Use it to fill for a model, be careful using it to measure spread or correlation.
+
+</details>
+
+## The original guide
 
 It is recommened to read __determineMissingValues__ before starting.
 
@@ -77,6 +142,8 @@ for feature in missing_columns:
     mno.matrix(deter_data, figsize = (20,5))
 ```
 ### Disadvantage
+
+In Nadia's run (the script at the top): the mean fill has an error of `6.39`, the regression fill `3.93`; the regression fill keeps most of the spread (`6.24` against the true `6.57`) but makes the link with the other column stronger than it is (`0.85` against `0.80`).
 A major disadvantage in this method is that we reduce the inherent variability in the imputed variable. In other words, since we substitute the missing data with regression outputs, the predicted values lie along the regression hyperplane where the variable would have actually contained some noise/bias.
 
 Another point:
@@ -89,3 +156,22 @@ pd.concat([df[["Insulin", "SkinThickness"]], deter_data[["DetInsulin", "DetSkinT
 
 ### Conclusion
 Regression Imputation might not serve as the best method when a variable is missing majority of it's data, as in case of insulin. In these cases we have to use more powerful approaches as __Maximum Likelihood Imputation__ and __Multple Imputaton__.
+
+## Never again
+
+- Never impute a column with a regression and then report its standard deviation or correlations as if the filled values were measured.
+- Never fit the imputing regression on the whole table before the train-test split; the test rows would leak into the fill.
+- Never use it on a column that is mostly missing: the regression is then fitted on a handful of rows.
+
+**Next:** back to the simpler fill with [mean imputing](/fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md).
+
+## 📜 The Scroll (keep this)
+
+```text
+mean fill        one value; RMSE 6.39; spread 5.54; corr with BMI 0.68
+regression fill  points on a line; RMSE 3.93; spread 6.24; corr 0.85 (truth 0.80)
+reg + noise      spread 6.60; corr 0.81; RMSE 5.65
+catch-22         predictors with gaps: random-fill first, then regress, iterate
+```
+
+**Takeaway:** a regression fill is the best guess for each gap and too tidy for the whole column.

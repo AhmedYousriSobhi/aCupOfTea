@@ -141,8 +141,8 @@
   },
   "fields/deep-learning/concepts/basics": {
     "next": {
-      "path": "fields/deep-learning/concepts/convolution",
-      "title": "Deep Learning - Concepts - Convolution"
+      "path": "fields/deep-learning/concepts/sequence-models",
+      "title": "Sequence Models"
     },
     "pos": 1,
     "total": 5
@@ -152,7 +152,7 @@
       "path": "fields/deep-learning/concepts/state-of-art",
       "title": "Mira at the Bank Counter: Is This the Face on the ID?"
     },
-    "pos": 2,
+    "pos": 4,
     "total": 5
   },
   "fields/deep-learning/concepts/sequence-models": {
@@ -160,15 +160,12 @@
       "path": "fields/generative-ai/machine-translator/encoder-decoder",
       "title": "Encoder-Decoder for Machine Translation"
     },
-    "pos": 4,
+    "pos": 2,
     "total": 5
   },
   "fields/deep-learning/concepts/state-of-art": {
-    "next": {
-      "path": "fields/deep-learning/concepts/sequence-models",
-      "title": "Sequence Models"
-    },
-    "pos": 3,
+    "next": null,
+    "pos": 5,
     "total": 5
   },
   "fields/devops/ansible/getting-started": {
@@ -499,8 +496,11 @@
     "total": 6
   },
   "fields/generative-ai/machine-translator/encoder-decoder": {
-    "next": null,
-    "pos": 5,
+    "next": {
+      "path": "fields/deep-learning/concepts/convolution",
+      "title": "Three Billion Weights for One Photo"
+    },
+    "pos": 3,
     "total": 5
   },
   "fields/libraries-frameworks-containers/101-containers": {
@@ -965,7 +965,7 @@
   "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
     "next": {
       "path": "fields/tabular-data/data-eda/correlation/extreme-correlation",
-      "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+      "title": "The Feature That Looked Useless and the One That Looked Redundant"
     },
     "pos": 1,
     "total": 2
@@ -977,23 +977,23 @@
   },
   "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
     "next": {
-      "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-      "title": "Regression Imputing"
+      "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing",
+      "title": "One Average for Studios and Villas Is Wrong"
     },
     "pos": 1,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
-    "next": null,
-    "pos": 3,
+    "next": {
+      "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
+      "title": "Regression Imputing"
+    },
+    "pos": 2,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/regression-imputing": {
-    "next": {
-      "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing",
-      "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
-    },
-    "pos": 2,
+    "next": null,
+    "pos": 3,
     "total": 3
   },
   "problems/customer-segmentation": {

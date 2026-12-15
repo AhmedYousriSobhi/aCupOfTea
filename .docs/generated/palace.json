@@ -732,12 +732,12 @@
     ],
     [
       155,
-      251,
+      250,
       1
     ],
     [
       155,
-      253,
+      252,
       1
     ],
     [
@@ -797,7 +797,7 @@
     ],
     [
       155,
-      185,
+      187,
       0
     ],
     [
@@ -1012,7 +1012,7 @@
     ],
     [
       161,
-      179,
+      180,
       1
     ],
     [
@@ -1081,77 +1081,82 @@
       0
     ],
     [
-      251,
-      249,
-      2
-    ],
-    [
-      251,
+      250,
       253,
       2
     ],
     [
-      251,
+      250,
+      252,
+      2
+    ],
+    [
+      250,
       248,
       1
     ],
     [
-      251,
+      250,
       200,
       1
     ],
     [
-      251,
+      250,
       240,
       1
     ],
     [
-      251,
+      250,
       255,
       1
     ],
     [
-      249,
+      253,
       252,
+      0
+    ],
+    [
+      253,
+      251,
       2
     ],
     [
-      249,
+      253,
       248,
       0
     ],
     [
-      249,
+      253,
       192,
       1
     ],
     [
-      249,
+      253,
       198,
       0
     ],
     [
-      253,
       252,
+      251,
       0
     ],
     [
-      253,
+      252,
       248,
       1
     ],
     [
-      253,
+      252,
       240,
       1
     ],
     [
-      253,
+      252,
       247,
       2
     ],
     [
-      252,
+      251,
       248,
       0
     ],
@@ -4477,6 +4482,11 @@
     ],
     [
       173,
+      182,
+      0
+    ],
+    [
+      173,
       183,
       0
     ],
@@ -4492,7 +4502,7 @@
     ],
     [
       175,
-      185,
+      187,
       1
     ],
     [
@@ -4521,22 +4531,22 @@
       1
     ],
     [
-      179,
       180,
+      179,
       2
     ],
     [
-      179,
+      180,
       172,
       0
     ],
     [
-      180,
+      179,
       178,
       0
     ],
     [
-      180,
+      179,
       172,
       0
     ],
@@ -4576,32 +4586,32 @@
       1
     ],
     [
+      188,
       186,
+      2
+    ],
+    [
+      188,
       187,
       2
     ],
     [
-      186,
-      185,
-      2
-    ],
-    [
-      186,
+      188,
       172,
       0
     ],
     [
+      186,
       187,
-      185,
       1
     ],
     [
-      187,
+      186,
       172,
       0
     ],
     [
-      185,
+      187,
       172,
       1
     ],
@@ -6769,19 +6779,19 @@
       "fields/tabular-data/data-eda/feature-analysis"
     ],
     [
-      "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
-      5,
-      "data-eda",
-      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
-    ],
-    [
-      "Tabular Data - Data EDA - Correlation - Extreme Correlation",
+      "The Feature That Looked Useless and the One That Looked Redundant",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/correlation/extreme-correlation"
     ],
     [
-      "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+      "Two Columns That Said the Same Thing",
+      5,
+      "data-eda",
+      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
+    ],
+    [
+      "What a Box Plot Told Hugo Before He Read a Single Number",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/visualization-graphs",
@@ -6808,28 +6818,28 @@
       "fields/tabular-data/data-feature-engineering/images/pca-01.jpg"
     ],
     [
+      "Four Spellings of Air Conditioner",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
+    ],
+    [
+      "One Average for Studios and Villas Is Wrong",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
+    ],
+    [
       "Regression Imputing",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/regression-imputing"
     ],
     [
-      "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+      "The Missing Values That Were Typed as Zeros",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
     ],
     [
       "The Scan That Opened Black: Images Are Just Matrices",
@@ -7198,13 +7208,6 @@
       "fields/deep-learning/deep-learning-journey"
     ],
     [
-      "Deep Learning - Concepts - Convolution",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/convolution",
-      "fields/deep-learning/concepts/images/convolution-01.png"
-    ],
-    [
       "Deep Learning - Concepts - History of AI",
       12,
       "concepts",
@@ -7230,6 +7233,13 @@
       "concepts",
       "fields/deep-learning/concepts/sequence-models",
       "fields/deep-learning/concepts/images/sequence-models-01.png"
+    ],
+    [
+      "Three Billion Weights for One Photo",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/convolution",
+      "fields/deep-learning/concepts/images/convolution-01.png"
     ],
     [
       "Data Collection - Data Intelligence",
@@ -7298,11 +7308,11 @@
       221
     ],
     [
-      251,
-      249,
+      250,
       252,
+      247,
       253,
-      247
+      251
     ],
     [
       7,
@@ -7382,15 +7392,6 @@
       79
     ],
     [
-      179,
-      180
-    ],
-    [
-      186,
-      185,
-      187
-    ],
-    [
       16,
       17
     ],
@@ -7411,6 +7412,11 @@
       108
     ],
     [
+      188,
+      186,
+      187
+    ],
+    [
       127,
       128,
       129,
@@ -7428,6 +7434,10 @@
       196,
       197,
       198
+    ],
+    [
+      180,
+      179
     ],
     [
       137,

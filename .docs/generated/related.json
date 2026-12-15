@@ -676,7 +676,7 @@
       {
         "id": "eda-box-plots-and-error-bars",
         "path": "fields/tabular-data/data-eda/visualization-graphs.md",
-        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
+        "title": "What a Box Plot Told Hugo Before He Read a Single Number"
       }
     ],
     "required_by": []
@@ -753,11 +753,6 @@
         "title": "Summarise a Data Set: Which Number, Which Picture"
       },
       {
-        "id": "eda-box-plots-and-error-bars",
-        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
-        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
-      },
-      {
         "id": "the-bell-curve",
         "path": "fields/data-science/probability-statistics/probability/the-bell-curve.md",
         "title": "The Bell Curve: Probability as Area, and One Ruler for Every Bell"
@@ -771,6 +766,11 @@
         "id": "two-things-moving-together",
         "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
         "title": "Two Things Moving Together: Correlation and the Line"
+      },
+      {
+        "id": "eda-box-plots-and-error-bars",
+        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+        "title": "What a Box Plot Told Hugo Before He Read a Single Number"
       }
     ],
     "required_by": [
@@ -977,11 +977,6 @@
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
       },
       {
-        "id": "detect-multicollinearity",
-        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
-      },
-      {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
         "title": "The Column That Raised R² and Broke the Model"
@@ -990,6 +985,11 @@
         "id": "data-scientist-journey",
         "path": "fields/data-science/data-scientist-journey.md",
         "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "detect-multicollinearity",
+        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+        "title": "Two Columns That Said the Same Thing"
       }
     ],
     "required_by": []
@@ -1213,14 +1213,14 @@
     ],
     "required_by": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
         "title": "Sequence Models"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ]
   },
@@ -1285,7 +1285,7 @@
       {
         "id": "convolution",
         "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "related": [],
@@ -2665,11 +2665,6 @@
     ],
     "related": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
@@ -2683,6 +2678,11 @@
         "id": "image-processing-journey",
         "path": "fields/digital-image-processing/image-processing-journey.md",
         "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "required_by": [
@@ -6639,7 +6639,7 @@
       {
         "id": "extreme-correlation",
         "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
-        "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+        "title": "The Feature That Looked Useless and the One That Looked Redundant"
       }
     ]
   },
@@ -6648,7 +6648,7 @@
       {
         "id": "detect-multicollinearity",
         "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+        "title": "Two Columns That Said the Same Thing"
       }
     ],
     "related": [],
@@ -6764,14 +6764,14 @@
     "related": [],
     "required_by": [
       {
+        "id": "mean-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+        "title": "One Average for Studios and Villas Is Wrong"
+      },
+      {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
         "title": "Regression Imputing"
-      },
-      {
-        "id": "mean-imputing",
-        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
       }
     ]
   },
@@ -6780,7 +6780,7 @@
       {
         "id": "determine-missing-values",
         "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+        "title": "The Missing Values That Were Typed as Zeros"
       }
     ],
     "related": [
@@ -6797,14 +6797,14 @@
       {
         "id": "determine-missing-values",
         "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+        "title": "The Missing Values That Were Typed as Zeros"
       }
     ],
     "related": [
       {
         "id": "mean-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+        "title": "One Average for Studios and Villas Is Wrong"
       },
       {
         "id": "supervised-regression",
