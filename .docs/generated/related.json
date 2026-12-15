@@ -5,7 +5,7 @@
       {
         "id": "real-estate-kpis",
         "path": "business/real-estate-company.md",
-        "title": "Real-State Company"
+        "title": "The Report That Priced Every House Like a Palace"
       },
       {
         "id": "used-cars-retailer-kpis",
@@ -164,7 +164,7 @@
       {
         "id": "food-delivery-kpis",
         "path": "business/food-delivery-service-company.md",
-        "title": "Food Delivery Service Company"
+        "title": "An Estimated Time That Was Right on Average"
       },
       {
         "id": "used-cars-retailer-kpis",
@@ -180,12 +180,12 @@
       {
         "id": "food-delivery-kpis",
         "path": "business/food-delivery-service-company.md",
-        "title": "Food Delivery Service Company"
+        "title": "An Estimated Time That Was Right on Average"
       },
       {
         "id": "real-estate-kpis",
         "path": "business/real-estate-company.md",
-        "title": "Real-State Company"
+        "title": "The Report That Priced Every House Like a Palace"
       }
     ],
     "required_by": []
@@ -1243,7 +1243,7 @@
       {
         "id": "state-of-the-art-face-recognition",
         "path": "fields/deep-learning/concepts/state-of-art.md",
-        "title": "Deep Learning - Concepts -  State of Art"
+        "title": "Mira at the Bank Counter: Is This the Face on the ID?"
       }
     ]
   },

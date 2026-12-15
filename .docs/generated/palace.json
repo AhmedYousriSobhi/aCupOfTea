@@ -737,7 +737,7 @@
     ],
     [
       155,
-      251,
+      250,
       1
     ],
     [
@@ -1086,32 +1086,32 @@
       0
     ],
     [
-      251,
+      250,
       253,
       2
     ],
     [
-      251,
+      250,
       252,
       2
     ],
     [
-      251,
+      250,
       248,
       1
     ],
     [
-      251,
+      250,
       200,
       1
     ],
     [
-      251,
+      250,
       240,
       1
     ],
     [
-      251,
+      250,
       255,
       1
     ],
@@ -1122,7 +1122,7 @@
     ],
     [
       253,
-      249,
+      251,
       2
     ],
     [
@@ -1142,6 +1142,11 @@
     ],
     [
       252,
+      251,
+      0
+    ],
+    [
+      252,
       248,
       1
     ],
@@ -1156,7 +1161,7 @@
       2
     ],
     [
-      249,
+      251,
       248,
       0
     ],
@@ -7044,13 +7049,13 @@
       "fields/libraries-frameworks-containers/images/singularity-adder-sig.png"
     ],
     [
-      "Food Delivery Service Company",
+      "An Estimated Time That Was Right on Average",
       9,
       "",
       "business/food-delivery-service-company"
     ],
     [
-      "Real-State Company",
+      "The Report That Priced Every House Like a Palace",
       9,
       "",
       "business/real-estate-company"
@@ -7208,13 +7213,6 @@
       "fields/deep-learning/deep-learning-journey"
     ],
     [
-      "Deep Learning - Concepts -  State of Art",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/state-of-art",
-      "fields/deep-learning/concepts/images/state-of-art-01.png"
-    ],
-    [
       "Deep Learning - Concepts - History of AI",
       12,
       "concepts",
@@ -7226,6 +7224,13 @@
       "concepts",
       "fields/deep-learning/concepts/basics",
       "fields/deep-learning/concepts/images/basics-01.png"
+    ],
+    [
+      "Mira at the Bank Counter: Is This the Face on the ID?",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/state-of-art",
+      "fields/deep-learning/concepts/images/state-of-art-01.png"
     ],
     [
       "Sequence Models",
@@ -7308,11 +7313,11 @@
       221
     ],
     [
-      251,
+      250,
       252,
       247,
       253,
-      249
+      251
     ],
     [
       7,
