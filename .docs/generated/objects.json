@@ -5,9 +5,9 @@
       "statistics"
     ],
     "id": "accuracy-paradox",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
-    "reading_time_min": 4,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -1126,9 +1126,9 @@
       "statistics"
     ],
     "id": "detect-multicollinearity",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-    "reading_time_min": 2,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1139,7 +1139,7 @@
     "status": "stable",
     "summary": "How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.",
     "tags": [],
-    "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
+    "title": "Two Columns That Said the Same Thing",
     "type": "guide",
     "types": [
       "guide"
@@ -1151,9 +1151,9 @@
       "statistics"
     ],
     "id": "determine-missing-values",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
-    "reading_time_min": 2,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -1161,7 +1161,7 @@
     "status": "stable",
     "summary": "How to find missing data that is hidden as zeros instead of NaN, using the Pima Indians Diabetes dataset, and how to visualize missing values with missingno.",
     "tags": [],
-    "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+    "title": "The Missing Values That Were Typed as Zeros",
     "type": "guide",
     "types": [
       "guide"
@@ -1624,9 +1624,9 @@
       "statistics"
     ],
     "id": "eda-box-plots-and-error-bars",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-eda/visualization-graphs.md",
-    "reading_time_min": 2,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1637,7 +1637,7 @@
     "status": "stable",
     "summary": "What you can read from a box plot and from error bars in a bar plot, as short tables of insights.",
     "tags": [],
-    "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+    "title": "What a Box Plot Told Hugo Before He Read a Single Number",
     "type": "reference",
     "types": [
       "reference"
@@ -1706,9 +1706,9 @@
       "statistics"
     ],
     "id": "extreme-correlation",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
-    "reading_time_min": 5,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [
         "detect-multicollinearity"
@@ -1718,7 +1718,7 @@
     "status": "stable",
     "summary": "Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any.",
     "tags": [],
-    "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation",
+    "title": "The Feature That Looked Useless and the One That Looked Redundant",
     "type": "concept",
     "types": [
       "concept"
@@ -3541,9 +3541,9 @@
       "statistics"
     ],
     "id": "mean-imputing",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
-    "reading_time_min": 1,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [
         "determine-missing-values"
@@ -3553,7 +3553,7 @@
     "status": "stable",
     "summary": "How to fill missing values with a column mean, or with a mean per category, in pandas.",
     "tags": [],
-    "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
+    "title": "One Average for Studios and Villas Is Wrong",
     "type": "guide",
     "types": [
       "guide"
@@ -5182,9 +5182,9 @@
       "statistics"
     ],
     "id": "regression-imputing",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
-    "reading_time_min": 3,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [
         "determine-missing-values"
@@ -7522,9 +7522,9 @@
       "natural-language-processing"
     ],
     "id": "words-similarity",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-processing/handling-object-data/words-similarity.md",
-    "reading_time_min": 2,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -7532,7 +7532,7 @@
     "status": "stable",
     "summary": "How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.",
     "tags": [],
-    "title": "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
+    "title": "Four Spellings of Air Conditioner",
     "type": "guide",
     "types": [
       "guide"

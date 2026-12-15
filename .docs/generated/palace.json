@@ -797,7 +797,7 @@
     ],
     [
       155,
-      185,
+      187,
       0
     ],
     [
@@ -1012,7 +1012,7 @@
     ],
     [
       161,
-      179,
+      180,
       1
     ],
     [
@@ -4472,6 +4472,11 @@
     ],
     [
       173,
+      182,
+      0
+    ],
+    [
+      173,
       183,
       0
     ],
@@ -4487,7 +4492,7 @@
     ],
     [
       175,
-      185,
+      187,
       1
     ],
     [
@@ -4516,22 +4521,22 @@
       1
     ],
     [
-      179,
       180,
+      179,
       2
     ],
     [
-      179,
+      180,
       172,
       0
     ],
     [
-      180,
+      179,
       178,
       0
     ],
     [
-      180,
+      179,
       172,
       0
     ],
@@ -4571,32 +4576,32 @@
       1
     ],
     [
+      188,
       186,
+      2
+    ],
+    [
+      188,
       187,
       2
     ],
     [
-      186,
-      185,
-      2
-    ],
-    [
-      186,
+      188,
       172,
       0
     ],
     [
+      186,
       187,
-      185,
       1
     ],
     [
-      187,
+      186,
       172,
       0
     ],
     [
-      185,
+      187,
       172,
       1
     ],
@@ -6764,19 +6769,19 @@
       "fields/tabular-data/data-eda/feature-analysis"
     ],
     [
-      "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
-      5,
-      "data-eda",
-      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
-    ],
-    [
-      "Tabular Data - Data EDA - Correlation - Extreme Correlation",
+      "The Feature That Looked Useless and the One That Looked Redundant",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/correlation/extreme-correlation"
     ],
     [
-      "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+      "Two Columns That Said the Same Thing",
+      5,
+      "data-eda",
+      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
+    ],
+    [
+      "What a Box Plot Told Hugo Before He Read a Single Number",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/visualization-graphs",
@@ -6803,28 +6808,28 @@
       "fields/tabular-data/data-feature-engineering/images/pca-01.jpg"
     ],
     [
+      "Four Spellings of Air Conditioner",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
+    ],
+    [
+      "One Average for Studios and Villas Is Wrong",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
+    ],
+    [
       "Regression Imputing",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/regression-imputing"
     ],
     [
-      "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+      "The Missing Values That Were Typed as Zeros",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
     ],
     [
       "The Scan That Opened Black: Images Are Just Matrices",
@@ -7377,15 +7382,6 @@
       79
     ],
     [
-      179,
-      180
-    ],
-    [
-      186,
-      185,
-      187
-    ],
-    [
       16,
       17
     ],
@@ -7406,6 +7402,11 @@
       108
     ],
     [
+      188,
+      186,
+      187
+    ],
+    [
       127,
       128,
       129,
@@ -7423,6 +7424,10 @@
       196,
       197,
       198
+    ],
+    [
+      180,
+      179
     ],
     [
       137,
