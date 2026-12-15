@@ -32,14 +32,14 @@ relations:
 
 On Monday morning Dana, the admin, opens the queue and finds forty pending jobs, each one claiming a time limit of seven days. Nobody asked for seven days. The partition's `MaxTime` is seven days, and a job that does not say `--time` quietly inherits it.
 
-![Terminal panel. Nobody typed a time limit. The partition MaxTime is seven days, so each job inherited it. A week-long job gives backfill no gaps.](images/pe3-boulders.svg ':class=story-sketch')
-
 <details class="callout note hint">
 <summary>Quick hint: What is backfill?</summary>
 
 A pass of the scheduler that fits short jobs into gaps without delaying the jobs already planned. It plans from time limits, so a week-long limit leaves no gaps.
 
 </details>
+
+![Terminal panel. Nobody typed a time limit. The partition MaxTime is seven days, so each job inherited it. A week-long job gives backfill no gaps.](images/pe3-boulders.svg ':class=story-sketch')
 
 To the scheduler, every one of those jobs is a boulder. The [backfill page](/fields/schedulers/slurm-backfill-tuning.md) explains the consequence: backfill plans from time limits, so a queue full of week-long boulders leaves no gaps for the short jobs that could have run in minutes. The admin could send an email that says "please always set `--time`". Nobody reads that email. What the cluster needs is a doorman who checks the badge on the way in.
 

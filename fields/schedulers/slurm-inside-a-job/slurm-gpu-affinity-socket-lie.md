@@ -39,14 +39,14 @@ Name=gpu File=/dev/nvidia1 Cores=16-31
 
 It reads like a promise: GPU 0 gets cores 0 to 15, GPU 1 gets cores 16 to 31, and Slurm will keep jobs on matching pairs. It is a lovely picture of NUMA-aware scheduling.
 
-![Terminal panel. The GRES guide calls the idea a common misconception: the Cores field is not respected at core level during scheduling, and never has been.](images/ga1-docs.svg ':class=story-sketch')
-
 <details class="callout note hint">
 <summary>Quick hint: What is GRES?</summary>
 
 Generic RESource: Slurm's name for anything it hands out besides CPUs and memory, such as GPUs. `gres.conf` describes them.
 
 </details>
+
+![Terminal panel. The GRES guide calls the idea a common misconception: the Cores field is not respected at core level during scheduling, and never has been.](images/ga1-docs.svg ':class=story-sketch')
 
 SchedMD's GRES documentation has a polite name for what happens next. It calls it a **common misconception**.
 
