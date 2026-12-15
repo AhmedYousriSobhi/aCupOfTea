@@ -34,28 +34,30 @@ The highest power of `x` in the formula. Degree 1 is a straight line. Degree 3 c
 She scores each model twice: on the twelve months it trained on, and on fresh months it has never seen. Then, because one lucky draw proves nothing, she repeats the whole thing with 300 different noisy versions of the same year. Here is the script, so you can run it too:
 
 ```python
-import warnings
-import numpy as np
+import warnings                          # to silence a harmless warning
+import numpy as np                       # numbers and curve fitting
 
-warnings.simplefilter("ignore")   # polyfit warns on ill-conditioned fits
-rng = np.random.default_rng(7)
-truth = lambda x: np.sin(2 * np.pi * x)   # the hidden pattern
-noise = 0.3                       # unpredictable part (0.3**2 = 0.09)
-x = np.linspace(0, 1, 12)         # same 12 spots, only the noise changes
-x_new = np.linspace(0, 1, 500)    # fresh rows the model never saw
+warnings.simplefilter("ignore")          # polyfit warns on wild fits
+rng = np.random.default_rng(7)           # seeded, so every run matches
+truth = lambda x: np.sin(2 * np.pi * x)  # the hidden yearly wave
+noise = 0.3                              # unpredictable part: 0.3**2 = 0.09
+x = np.linspace(0, 1, 12)                # 12 months, scaled to 0..1
+x_new = np.linspace(0, 1, 500)           # fresh months, never trained on
 
-print("degree  train  new-data  answer  spread")
-for degree in [1, 3, 11]:
-    train, new, answers = [], [], []
-    for _ in range(300):          # 300 different training sets
-        y = truth(x) + rng.normal(0, noise, x.size)
-        fit = np.polyfit(x, y, degree)
-        train.append(np.mean((np.polyval(fit, x) - y) ** 2))
-        y_new = truth(x_new) + rng.normal(0, noise, x_new.size)
-        new.append(np.mean((np.polyval(fit, x_new) - y_new) ** 2))
-        answers.append(np.polyval(fit, 0.25))   # truth here is 1.00
-    print(f"{degree:>6}  {np.mean(train):5.3f}  {np.mean(new):8.3f}"
-          f"  {np.mean(answers):6.2f}  {np.std(answers):6.2f}")
+print("degree  train  new-data  answer  spread")   # the table header
+for degree in [1, 3, 11]:                # line, gentle curve, wiggly curve
+    train, new, answers = [], [], []     # one list per column to average
+    for _ in range(300):                 # 300 different noisy years
+        y = truth(x) + rng.normal(0, noise, x.size)  # this year's sales
+        fit = np.polyfit(x, y, degree)   # fit a curve of this degree
+        pred = np.polyval(fit, x)        # its predictions on trained months
+        train.append(np.mean((pred - y) ** 2))  # error on trained months
+        y_new = truth(x_new) + rng.normal(0, noise, x_new.size)  # new data
+        pred_new = np.polyval(fit, x_new)  # predictions on fresh months
+        new.append(np.mean((pred_new - y_new) ** 2))  # error on fresh months
+        answers.append(np.polyval(fit, 0.25))  # its answer at x=0.25 (truth 1.00)
+    print(f"{degree:>6}  {np.mean(train):5.3f}  {np.mean(new):8.3f}"  # row start
+          f"  {np.mean(answers):6.2f}  {np.std(answers):6.2f}")      # avg, spread
 ```
 
 And what it prints:
