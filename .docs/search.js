@@ -144,7 +144,11 @@
   }
 
   function notBuilt(box) {
-    box.innerHTML = '<p class="sp-none">The search index is not built. Run <code>python3 .docs/tools/build_search_index.py --local</code> and reload.</p>';
+    // The build command is for the author's local preview only; a reader on the live site gets plain words.
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    box.innerHTML = local
+      ? '<p class="sp-none">The search index is not built. Run <code>python3 .docs/tools/build_search_index.py --local</code> and reload.</p>'
+      : '<p class="sp-none">Search is not available right now. Reload the page to try again.</p>';
   }
   // Nothing typed: the page read last, recent and saved pages; with a filter set, the pages that match it.
   function readJSON(key, fb) { try { return JSON.parse(localStorage.getItem(key)) || fb; } catch (e) { return fb; } }
