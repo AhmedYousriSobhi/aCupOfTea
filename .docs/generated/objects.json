@@ -516,9 +516,9 @@
       "statistics"
     ],
     "id": "bias-variance-trade-off",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-    "reading_time_min": 7,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [

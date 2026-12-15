@@ -7,7 +7,7 @@ Learning from data, general ML theory and practice.
 - [101 - Pandas](/fields/libraries-frameworks-containers/101-pandas.md) — Pandas basics: what a DataFrame is, ways to create one, display options, and reading CSV files with pd.read_csv. *(6 min)*
 - [Accuracy Paradox](/fields/tabular-data/data-evaluation/classification/accuracy-paradox.md) — Why accuracy can look high and still mislead on imbalanced classification, with the accuracy paradox explained. *(4 min)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
-- [Bias and Variance Trade-Off](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(7 min)*  
+- [Bias and Variance Trade-Off](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(beginner · 12 min · long read)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 - [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
