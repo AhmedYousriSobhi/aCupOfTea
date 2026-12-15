@@ -37,35 +37,37 @@ She scores each model twice: on the twelve months it trained on, and on fresh mo
 import warnings
 import numpy as np
 
-warnings.simplefilter("ignore")          # polyfit warns when a fit is ill-conditioned
+warnings.simplefilter("ignore")   # polyfit warns on ill-conditioned fits
 rng = np.random.default_rng(7)
-truth = lambda x: np.sin(2 * np.pi * x)  # the pattern hiding in the data
-noise = 0.3                              # the part nobody can predict (noise**2 = 0.09)
-x = np.linspace(0, 1, 12)                # the same 12 spots every time, only the noise changes
-x_new = np.linspace(0, 1, 500)           # fresh rows the model never saw
+truth = lambda x: np.sin(2 * np.pi * x)   # the hidden pattern
+noise = 0.3                       # unpredictable part (0.3**2 = 0.09)
+x = np.linspace(0, 1, 12)         # same 12 spots, only the noise changes
+x_new = np.linspace(0, 1, 500)    # fresh rows the model never saw
 
-print("degree   train error   new-data error   answer at x=0.25 (truth 1.00)   spread of answers")
+print("degree  train  new-data  answer  spread")
 for degree in [1, 3, 11]:
     train, new, answers = [], [], []
-    for _ in range(300):                 # 300 different training sets, same recipe
+    for _ in range(300):          # 300 different training sets
         y = truth(x) + rng.normal(0, noise, x.size)
         fit = np.polyfit(x, y, degree)
         train.append(np.mean((np.polyval(fit, x) - y) ** 2))
         y_new = truth(x_new) + rng.normal(0, noise, x_new.size)
         new.append(np.mean((np.polyval(fit, x_new) - y_new) ** 2))
-        answers.append(np.polyval(fit, 0.25))
-    print(f"{degree:>6}   {np.mean(train):11.3f}   {np.mean(new):14.3f}   "
-          f"{np.mean(answers):29.2f}   {np.std(answers):17.2f}")
+        answers.append(np.polyval(fit, 0.25))   # truth here is 1.00
+    print(f"{degree:>6}  {np.mean(train):5.3f}  {np.mean(new):8.3f}"
+          f"  {np.mean(answers):6.2f}  {np.std(answers):6.2f}")
 ```
 
 And what it prints:
 
 ```text
-degree   train error   new-data error   answer at x=0.25 (truth 1.00)   spread of answers
-     1         0.332            0.316                            0.36                0.11
-     3         0.068            0.121                            0.97                0.15
-    11         0.000            3.267                            1.01                0.41
+degree  train  new-data  answer  spread
+     1  0.332     0.316    0.36    0.11
+     3  0.068     0.121    0.97    0.15
+    11  0.000     3.267    1.01    0.41
 ```
+
+The columns: `train` is the error on the twelve months the model trained on, and `new-data` the error on fresh months. `answer` is what the model predicts, on average, for `x = 0.25`, where the truth is `1.00`. `spread` is how much that prediction moves from one training set to the next.
 
 Read it one row at a time. The noise alone puts a floor of about `0.09` on any error (`0.3` squared), so nothing can score below that on new data.
 
