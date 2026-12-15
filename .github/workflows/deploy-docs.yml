@@ -75,6 +75,9 @@ jobs:
           rm -f _site/.stage-site
           touch _site/.nojekyll
 
+      - name: Check that every staged file would be published
+        run: python3 -I .docs/tools/check_publish.py _site
+
       - name: Deploy to gh-pages branch
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
