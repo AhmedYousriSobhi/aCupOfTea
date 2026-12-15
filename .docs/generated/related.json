@@ -690,6 +690,11 @@
         "title": "Averages and Intervals: Why Averages Behave and How Sure You Can Be"
       },
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "probability-statistics-series",
         "path": "fields/data-science/probability-statistics/README.md",
         "title": "Probability & Statistics, One Sip at a Time"
@@ -698,11 +703,6 @@
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "the-map-of-leaf-and-kettle",
@@ -977,14 +977,14 @@
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
       },
       {
-        "id": "supervised-regression",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
-      },
-      {
         "id": "detect-multicollinearity",
         "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
         "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "data-scientist-journey",
@@ -6519,14 +6519,14 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "time-series-analysis",
@@ -6542,7 +6542,7 @@
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "unsupervised-learning",
@@ -6723,7 +6723,7 @@
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "data-scientist-journey",
@@ -6744,7 +6744,7 @@
       {
         "id": "feature-analysis",
         "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
+        "title": "Four Columns, Four Verdicts"
       },
       {
         "id": "machine-learning-journey",
@@ -6802,14 +6802,14 @@
     ],
     "related": [
       {
-        "id": "supervised-regression",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
-      },
-      {
         "id": "mean-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
         "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "machine-learning-journey",
