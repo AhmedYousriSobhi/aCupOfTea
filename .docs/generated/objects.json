@@ -2273,9 +2273,9 @@
       "systems-and-hpc"
     ],
     "id": "hpc-gentle-introduction",
-    "level": "",
+    "level": "beginner",
     "path": "business/hpc-industry/102-hpc.md",
-    "reading_time_min": 17,
+    "reading_time_min": 21,
     "relations": {
       "prerequisites": [
         "hpc-systems-overview"
@@ -2287,7 +2287,7 @@
     "status": "stable",
     "summary": "A gentler HPC introduction from a Coursera course: filesystems, supercomputer architecture, modules, Slurm jobs, memory models, parallelism and high throughput computing.",
     "tags": [],
-    "title": "102 - HPC - A More Gentle Introduction",
+    "title": "Sixteen Workers, Four Times Faster",
     "type": "guide",
     "types": [
       "guide"
@@ -2323,9 +2323,9 @@
       "systems-and-hpc"
     ],
     "id": "hpc-systems-overview",
-    "level": "",
+    "level": "beginner",
     "path": "business/hpc-industry/101-hpc.md",
-    "reading_time_min": 29,
+    "reading_time_min": 31,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2347,9 +2347,9 @@
       "systems-and-hpc"
     ],
     "id": "hpc-workloads",
-    "level": "",
+    "level": "beginner",
     "path": "business/hpc-industry/workloads.md",
-    "reading_time_min": 10,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": []
