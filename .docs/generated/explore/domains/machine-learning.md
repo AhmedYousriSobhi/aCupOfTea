@@ -32,6 +32,6 @@ Learning from data, general ML theory and practice.
 - [Two Columns That Said the Same Thing](/fields/tabular-data/data-eda/correlation/detect-multicollinearity.md) — How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity. *(intermediate · 4 min)*
 - [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(intermediate · 26 min · long read)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
-- [Used Cars Retailer Company](/business/used-cars-retailer.md) — The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them. *(7 min)*
+- [Used Cars Retailer Company](/business/used-cars-retailer.md) — The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them. *(beginner · 9 min)*
 
 [All domains](/.docs/generated/explore/domains.md)
