@@ -51,13 +51,13 @@ Read each path in order; every step builds on the one before.
 17. [kubectl Troubleshooting Cheat Sheet: Five Questions, in Order](/fields/devops/kubernetes/cheatsheet.md) — A kubectl cheat sheet for a pod or Job that won't work: where is it, what does it say, what did the cluster say, why did it die, and how to look inside. Commands from the Kubernetes reference. *(intermediate · 8 min)*
 18. [Singularity](/fields/libraries-frameworks-containers/101-singularity.md) — Singularity (rootless containers for HPC): installing it, building SIF images, converting from Docker, bind mounts and definition-file variables. *(10 min)*
 
-### Concepts · Deep Learning · 5 steps · 133 min
+### Concepts · Deep Learning · 5 steps · 140 min
 
 1. [Deep Learning Basics](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 32 min · long read)*
-2. [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 5 min)*
+2. [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 8 min)*
 3. [Encoder-Decoder for Machine Translation](/fields/generative-ai/machine-translator/encoder-decoder.md) — The encoder-decoder idea behind neural machine translation, with a basic seq2seq model. *(intermediate · 3 min)*
 4. [Three Billion Weights for One Photo](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(intermediate · 78 min · long read)*
-5. [Deep Learning - Concepts -  State of Art](/fields/deep-learning/concepts/state-of-art.md) — What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings. *(15 min · long read)*
+5. [Mira at the Bank Counter: Is This the Face on the ID?](/fields/deep-learning/concepts/state-of-art.md) — What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings. *(intermediate · 19 min · long read)*
 
 ### Directory Services · Security · 2 steps · 28 min
 
@@ -288,7 +288,6 @@ Read each path in order; every step builds on the one before.
 - [Parallel Execution and Affinity](/fields/benchmarks/parallel-execution-affinity-master-guide.md) — How to place processes, threads and GPUs on a node: srun vs mpirun, NUMA, CPU binding syntax and GPU mapping, with tuning advice for HPL and NCCL. *(5 min)*
 - [PyTorch 101](/fields/libraries-frameworks-containers/101-pytorch.md) — Notes for starting with PyTorch: where to learn, data type precision, GPU properties, the training loop, making predictions, and saving and loading models. *(5 min)*
 - [Regression Imputing](/fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md) — How to fill missing values by predicting them with a regression model built on the other features. *(intermediate · 5 min)*
-- [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 5 min)*
 - [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 5 min)*
 - [Sign-In Hygiene: How the Clerk Says "No" Without Giving Anything Away](/programming/local-app-accounts/sign-in-hygiene.md) — Slow self-describing password hashes, a decoy check for unknown users, one identical error message, and throttling that cannot be used to lock someone out forever. *(intermediate · 5 min)*
 - [Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory](/fields/system-administration/directory-services/quick-guide.md) — Quick guide: install OpenLDAP's slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node. *(beginner · 5 min)*
@@ -369,6 +368,7 @@ Read each path in order; every step builds on the one before.
 - [Reading the Reason Column: Why Is My Slurm Job Pending?](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md) — What Slurm's common pending reasons mean, which ones fix themselves and which never will, what users can fix without an admin, and a small triage script tested against each reason. *(beginner · 8 min)*
 - [Reinforcement Learning Basics](/fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md) — Reinforcement learning basics: how an agent learns by trial and error, its components, policies, exploration vs exploitation, Markov decision processes and early algorithms. *(8 min)*
 - [Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) — Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access, each with the expected output. *(intermediate · 8 min)*
+- [Sequence Models](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 8 min)*
 - [Technologies](/programming/operating-system/computer-architectures-technologies.md) — What an instruction set architecture is, how RISC, CISC and RISC-V differ, and how computing power compares. *(8 min)*
 - [The Bell Curve: Probability as Area, and One Ruler for Every Bell](/fields/data-science/probability-statistics/probability/the-bell-curve.md) — Many small nudges add up to a bell. For continuous data probability is area, and the z-score makes every bell the same bell, so one table serves all of them, until the data are not a bell. *(intermediate · 8 min)*
 - [The Fourier Transform for Images](/fields/digital-image-processing/fourier-transform-for-images.md) — What the 2D DFT really says - an image as a sum of waves, magnitude versus phase, a 4-point DFT done by hand, and the convolution theorem that turns sliding windows into multiplication. *(intermediate · 8 min)*
