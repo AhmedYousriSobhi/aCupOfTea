@@ -516,9 +516,9 @@
       "statistics"
     ],
     "id": "bias-variance-trade-off",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-    "reading_time_min": 7,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4933,9 +4933,9 @@
       "statistics"
     ],
     "id": "principal-component-analysis",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-feature-engineering/pca.md",
-    "reading_time_min": 14,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5726,7 +5726,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-intro.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6878,9 +6878,9 @@
       "statistics"
     ],
     "id": "supervised-regression",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-    "reading_time_min": 22,
+    "reading_time_min": 26,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6891,7 +6891,7 @@
     "status": "stable",
     "summary": "Supervised regression in context, covering interpretation versus prediction, the R2 metric, feature and target transformation, train-test split, cross validation and the bias-variance trade-off.",
     "tags": [],
-    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
+    "title": "The Column That Raised R² and Broke the Model",
     "type": "concept",
     "types": [
       "concept"

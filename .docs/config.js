@@ -10,9 +10,9 @@ window.$docsify = Object.assign(window.$docsify || {}, {
   loadNavbar: './.docs/_navbar.md',
   notFoundPage: './.docs/_404.md',
   relativePath: false, // Use relative paths for sidebar and navbar links
-  // Below 1400px the right-hand outline is hidden, so list the page's
-  // sections (h2, h3) under it in the sidebar instead.
-  subMaxLevel: window.matchMedia('(max-width: 1399px)').matches ? 3 : 0,
+  // The page's sections are shown by .docs/page-outline.js (a rail, or a button and sheet on narrow
+  // screens), so the sidebar does not list them.
+  subMaxLevel: 0,
   auto2top: true,
   plugins: [window.themeToggle, function (hook) {
     // Docsify 5's auto2top leaves the window where it was (the window, not an

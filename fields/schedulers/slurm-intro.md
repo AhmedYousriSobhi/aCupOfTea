@@ -12,7 +12,7 @@ relations:
 ---
 # Schedulers: The Traffic Controller Nobody Thanks Until It Breaks
 
-> **Directory index for `schedulers/`.** Everything in here assumes you already know *what* a scheduler is in the abstract — this is the "here's the actual landscape, here's how the pieces fit, here's what to read next" primer.
+> **Directory index for `schedulers/`.** What a scheduler is, what it decides, who else does the job, and how Slurm is put together. **What to keep:** one question (who runs, where, when) and three daemons. Everything else on this page is a door to a deeper page.
 
 ---
 
@@ -31,25 +31,45 @@ A **cluster** is many computers wired together to work as one. Each computer in 
 
 </details>
 
-Strip away the vendor-specific jargon and every scheduler — whether it's managing a single CPU or a 10,000-node cluster — is solving the same problem:
+You have jobs. You have people who want them to run. You have machines that can only hold so many at once. Somebody has to decide, and that somebody is the scheduler. Strip away the vendor jargon and every one of them, from a single CPU to a 10,000-node cluster, answers the same question:
 
 ![Terminal panel. Limited resources and competing demands, so the scheduler decides who runs, where and when. That is the whole job of a scheduler.](images/in1-who.svg ':class=story-sketch')
 
 > **Given limited resources and competing demands for them, decide who runs, where, and when.**
 
-That's it. Everything else — priority queues, fairshare, backfilling, cgroups, reservations — exists to answer that one question well, fairly, and without anyone having to babysit it manually.
+That's the whole job. It's why your job sits at `PD` and nothing is broken: the scheduler is telling you it isn't your turn, and the reason column says why. Priority queues, fairshare, backfilling, cgroups and reservations are the rules it uses to decide, so nobody has to babysit the queue by hand.
 
 ## Two very different meanings of "scheduler"
 
 ![Terminal comparison. The OS scheduler runs threads for milliseconds inside the kernel and is invisible. The cluster scheduler runs jobs for minutes to days as a daemon over many nodes. This directory is about the second kind.](images/in-two.svg)
 
-This word gets overloaded constantly, and it's worth separating the two meanings cleanly before going further — because they operate at completely different timescales and solve completely different problems.
+The word means two different things, and mixing them up costs you an afternoon. Ask each one the same question, "who runs now?", and look at what comes back.
 
-- **Lives inside**: OS process scheduler: the Linux kernel (e.g. CFS — Completely Fair Scheduler). Cluster job scheduler: a separate daemon layered on top of many machines (Slurm, PBS, LSF...).
-- **Decides**: OS process scheduler: which thread runs on which CPU core, *right now*, for a few milliseconds at a time. Cluster job scheduler: which multi-hour/multi-day job runs on which set of nodes, potentially hours or days from now.
-- **Timescale**: OS process scheduler: microseconds–milliseconds. Cluster job scheduler: minutes–days.
-- **Unit of work**: OS process scheduler: a thread or process. Cluster job scheduler: a job (which itself spawns many processes/threads).
-- **Visibility**: OS process scheduler: invisible to the end user — it just happens. Cluster job scheduler: extremely visible — users wait in a queue and watch it happen.
+The first one, on the machine I'm typing on (Linux 7.0.0-48, my own run):
+
+```text
+$ ps -o pid,psr,cls,pri,comm -p $$
+    PID PSR CLS PRI COMMAND
+ 194642   7  TS  19 bash
+
+$ chrt -p $$
+pid 194642's current scheduling policy: SCHED_OTHER
+pid 194642's current scheduling priority: 0
+pid 194642's current runtime parameter: 2800000
+```
+
+The kernel put this shell on CPU core 7 (`PSR`), in the ordinary time-sharing class (`TS`, `SCHED_OTHER`). Nobody asked it to, and the runtime parameter is in nanoseconds: 2,800,000 is 2.8 milliseconds. That is the **OS process scheduler**. It lives inside the Linux kernel (e.g. CFS, the Completely Fair Scheduler), decides which thread runs on which core *right now* for a few milliseconds at a time, and its unit of work is a thread or process. You never see it work. It just happens, at microsecond to millisecond timescale.
+
+The second one, from the cluster side (an example in the format `squeue` documents, not a real cluster):
+
+```text
+$ squeue -u dana
+ JOBID PARTITION  NAME  USER ST   TIME NODES NODELIST(REASON)
+  1201       gpu train  dana PD   0:00     4 (Resources)
+  1202       gpu  eval  dana  R  13:02     1 node07
+```
+
+Here a person is *waiting*, and watching. This is the **cluster job scheduler**: a separate daemon layered on top of many machines (Slurm, PBS, LSF...), deciding which multi-hour or multi-day job runs on which set of nodes, potentially hours or days from now. Its unit of work is a job, and one job spawns many processes and threads. Timescale: minutes to days. Everyone can see it, because everyone is standing in its queue.
 
 **This directory is about the second kind** — cluster/workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today. The OS-level scheduler still matters (it's *why* CPU affinity and NUMA binding are worth caring about — see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
 
@@ -59,7 +79,7 @@ This word gets overloaded constantly, and it's worth separating the two meanings
 
 ![Terminal list of schedulers. Slurm, the closest thing to a default. PBS, mature and common in industry. LSF, enterprise with commercial support. Grid Engine, older academic clusters. Kubernetes, container-first workloads. HTCondor, many small loose jobs.](images/in-land.svg)
 
-Slurm isn't the only option, and it helps to know what else is out there — both to understand *why* Slurm won the default-choice war on most modern clusters, and because you'll inevitably run into the others on legacy systems, vendor documentation, or job-portability discussions.
+Slurm isn't the only option. You'll meet the others on legacy systems, in vendor documentation and in job-portability arguments, and knowing them makes it clear *why* Slurm became the default on most modern clusters.
 
 - **Slurm** (Open source, SchedMD): Plugin-based, scales to the largest systems on TOP500, the closest thing to a current default. Where you'll find it: most modern academic & national HPC centers, most GPU/AI training clusters.
 - **PBS / PBS Pro / OpenPBS** (Originally NASA-developed): Mature, well-documented, still common in industry HPC (aerospace, oil & gas). Where you'll find it: many legacy HPC centers, some commercial HPC.
@@ -77,7 +97,7 @@ Slurm isn't the only option, and it helps to know what else is out there — bot
 
 ![Terminal list of the concepts every scheduler shares: partition, job, fairshare, backfill, preemption and reservation, each in a few words.](images/in-core.svg)
 
-Regardless of which tool sits on top, these ideas show up everywhere — learn them once, and every scheduler's documentation gets easier to read:
+Whichever tool sits on top, the same ideas keep showing up. Learn them once and every scheduler's documentation gets easier to read:
 
 - **Queue / Partition** — a logical pool of nodes with shared limits (max walltime, max job size, which users can submit). Slurm calls these *partitions*; PBS and others usually call them *queues*.
 - **Job** — a request for resources (`N` nodes, `M` cores, `T` time) plus something to run once those resources are granted.
@@ -114,7 +134,7 @@ A few reasons Slurm has become the default choice for new HPC and AI-training cl
 
 ![Terminal diagram. slurmdbd is the memory: accounting and history. slurmctld is the brain: it decides what runs where. slurmd, one per compute node, is the muscle. sacctmgr, sacct and sreport are clients that go through slurmdbd.](images/in-arch.svg)
 
-Every post in this directory assumes familiarity with this shape — worth internalizing once:
+Three daemons and some clients. Every page in this directory uses this shape:
 
 ```
                     ┌─────────────────────┐

@@ -130,7 +130,7 @@ index.html           — Docsify entry point: page shell and Content-Security-Po
                          offline.js + sw-template.js (read offline; stage_site.py writes sw.js into the published copy)
                          theme-toggle.js (theme list: light, sepia, dark, midnight, black)
                          sidebar-groups.js (open/close menu folders)
-                         page-outline.js (On this page list, wide screens)
+                         page-outline.js (On this page: rail on wide screens, button and sheet on narrow ones)
                          icons/ (favicon.svg, PNG sizes, site.webmanifest)
                          tests/smoke.js (browser smoke test of the staged site, run in Chromium and WebKit)
                          metadata/ (schema.yaml, taxonomy.yaml)

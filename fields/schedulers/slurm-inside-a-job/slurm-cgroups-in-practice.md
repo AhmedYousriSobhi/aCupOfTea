@@ -125,10 +125,12 @@ The kernel's last resort when memory runs out: it picks a process and kills it t
 
 Slurm has two separate mechanisms that can kill a job for using too much memory, and they behave very differently.
 
-- **Who kills**: with the cgroup limit, the kernel OOM killer; with `OverMemoryKill`, slurm, after polling usage.
-- **What dies**: with the cgroup limit, one or more processes in the step; with `OverMemoryKill`, the whole step.
-- **When**: with the cgroup limit, as soon as the cgroup limit is hit; with `OverMemoryKill`, at the next sample.
-- **Step afterwards**: with the cgroup limit, marked OOM, but may keep running; with `OverMemoryKill`, killed or cancelled.
+| | The cgroup limit | `OverMemoryKill` |
+|---|---|---|
+| **Who kills** | the kernel OOM killer | slurm, after polling usage |
+| **What dies** | one or more processes in the step | the whole step |
+| **When** | as soon as the cgroup limit is hit | at the next sample |
+| **Step afterwards** | marked OOM, but may keep running | killed or cancelled |
 
 Per the man page, with cgroup enforcement the step is flagged as OOM but keeps running, and other processes in it may carry on. For a single-process job that is invisible. For a multi-rank job it can mean one rank dies while the rest sit waiting for it. Whether that shows up as a hang or a clean failure depends on your launcher, so check what your own stack does before the first big run.
 

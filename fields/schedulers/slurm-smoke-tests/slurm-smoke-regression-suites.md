@@ -50,13 +50,15 @@ A large set of tests that checks nothing which used to work has stopped working.
 
 ## Smoke test or regression suite
 
-- **Question**: smoke test: is it basically working? Regression suite: did anything that used to work stop working?
-- **Size**: smoke test: 6 to 10 checks. Regression suite: hundreds of tests.
-- **Time**: smoke test: seconds to minutes. Regression suite: minutes to hours.
-- **Runs**: smoke test: after every change. Regression suite: before and after the big ones: an upgrade, a new plugin.
-- **Where**: smoke test: production, as a user. Regression suite: a test cluster, or production only with a lot of care.
-- **Failures mean**: smoke test: something important is down. Regression suite: something *differs*. Often your own policy.
-- **Examples**: smoke test: The [control-plane script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md). Regression suite: SchedMD's suite, ReFrame.
+| | Smoke test | Regression suite |
+|---|---|---|
+| **Question** | Is it basically working? | Did anything that used to work stop working? |
+| **Size** | 6 to 10 checks | hundreds of tests |
+| **Time** | seconds to minutes | minutes to hours |
+| **Runs** | after every change | before and after the big ones: an upgrade, a new plugin |
+| **Where** | production, as a user | a test cluster, or production only with a lot of care |
+| **Failures mean** | something important is down | something *differs*. Often your own policy |
+| **Examples** | The [control-plane script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md) | SchedMD's suite, ReFrame |
 
 ---
 
