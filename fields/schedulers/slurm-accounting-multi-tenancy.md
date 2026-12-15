@@ -53,10 +53,12 @@ A program that runs in the background and waits for work. The `d` in `slurmctld`
 
 </details>
 
-- **`slurmctld`**: daemon (the controller). Runs on: head node, plus an optional backup. Its job: Holds the live state of nodes, partitions and jobs; makes every scheduling decision; **enforces** limits when enforcement is turned on.
-- **`slurmd`**: daemon (the node agent). Runs on: every compute node. Its job: Launches job steps, contains them with cgroups, reports back.
-- **`slurmdbd`**: daemon (the database front end). Runs on: a database host, often the head node or a dedicated server. Its job: **Stores** accounts, users, limits, QOS definitions and job history in MySQL/MariaDB; serves them to controllers and commands.
-- **`sacctmgr`**: command-line client. Runs on: anywhere with Slurm clients installed. Its job: Edits the accounting database **through** `slurmdbd`.
+| Piece | What it is | Runs on | Its job |
+|---|---|---|---|
+| `slurmctld` | daemon (the controller) | head node, plus an optional backup | Holds the live state of nodes, partitions and jobs; makes every scheduling decision; **enforces** limits when enforcement is turned on |
+| `slurmd` | daemon (the node agent) | every compute node | Launches job steps, contains them with cgroups, reports back |
+| `slurmdbd` | daemon (the database front end) | a database host, often the head node or a dedicated server | **Stores** accounts, users, limits, QOS definitions and job history in MySQL/MariaDB; serves them to controllers and commands |
+| `sacctmgr` | command-line client | anywhere with Slurm clients installed | Edits the accounting database **through** `slurmdbd` |
 
 <details class="callout note hint">
 <summary>Quick hint: What is MUNGE?</summary>
