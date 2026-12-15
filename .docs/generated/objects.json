@@ -1765,9 +1765,9 @@
       "statistics"
     ],
     "id": "feature-analysis",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-eda/feature-analysis.md",
-    "reading_time_min": 8,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1777,7 +1777,7 @@
     "status": "stable",
     "summary": "What a single feature tells you about your data, from constant and binary columns to uniform and near-uniform distributions, and what to do about each.",
     "tags": [],
-    "title": "Tabular Data - Data EDA - Feature Analysis",
+    "title": "Four Columns, Four Verdicts",
     "type": "concept",
     "types": [
       "concept"
