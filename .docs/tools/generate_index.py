@@ -211,18 +211,44 @@ def learning_paths(objects):
     return sorted(paths, key=lambda p: (objects[p[0]]["title"].lower(), p[0]))
 
 
-def build_paths(objects):
-    """Per page route (no .md): its place in a learning path, for the "Part 2 of 6 / Next" block
-    the site adds at the end of a page (.docs/reading-history.js)."""
-    out = {}
-    for order in learning_paths(objects):
+def folder_series(objects, taken):
+    """Folders whose pages carry `order` (3 or more, README excluded) and are not in a prerequisite chain."""
+    dirs = {}
+    for i, o in objects.items():
+        if i not in taken and "order" in o and not o["path"].endswith("README.md"):
+            dirs.setdefault(os.path.dirname(o["path"]), []).append(i)
+    return [(d, sorted(v, key=lambda i: (objects[i]["order"], objects[i]["title"].lower(), i)))
+            for d, v in sorted(dirs.items()) if len(v) >= 3]
+
+
+def build_paths(objects, root=None):
+    """Per page route (no .md): its place in a series, for the bar above the title, the route strip and
+    the "Part 2 of 6 / Next" block the site adds (.docs/reading-history.js).
+
+    A series is a chain of prerequisites or, failing that, a folder whose pages carry `order`. Each page
+    entry has pos, total, next and `route`, the index into the top-level "@routes" list, where every
+    series is written once: its name and its steps (path, title, minutes)."""
+    chains = learning_paths(objects)
+    names = [re.sub(r" \(from .*\)$", "", n) for n in path_names(objects, chains, None, root)]
+    # a chain that crosses folders has no one name; only a series within one folder is named
+    names = [n if len({os.path.dirname(objects[i]["path"]) for i in c}) == 1 else "" for n, c in zip(names, chains)]
+    series = list(zip(names, chains))
+    taken = {i for c in chains for i in c}
+    series += [(folder_title(root, d) if root else "", order) for d, order in folder_series(objects, taken)]
+    out, routes = {}, []
+    for name, order in series:
         total = len(order)
+        routes.append({"name": name, "steps": [
+            {"path": objects[i]["path"][:-3], "title": objects[i]["title"], "min": objects[i].get("reading_time_min", 0)}
+            for i in order]})
         for n, i in enumerate(order):
             nxt = objects[order[n + 1]] if n + 1 < total else None
             out[objects[i]["path"][:-3]] = {
-                "pos": n + 1, "total": total,
+                "pos": n + 1, "total": total, "route": len(routes) - 1,
                 "next": {"path": nxt["path"][:-3], "title": nxt["title"]} if nxt else None,
             }
+    if routes:
+        out["@routes"] = routes
     return out
 
 
@@ -347,7 +373,7 @@ def generate(root):
     write(root, "objects.json", dump(objects))
     write(root, "relationships.json", dump(rels))
     write(root, "related.json", dump(build_related(objects, rels)))
-    write(root, "paths.json", dump(build_paths(objects)))
+    write(root, "paths.json", dump(build_paths(objects, root)))
     write(root, "domains.json", dump({
         d: {"label": meta["label"], "description": meta.get("description", ""),
             "objects": by_domain.get(d, [])}

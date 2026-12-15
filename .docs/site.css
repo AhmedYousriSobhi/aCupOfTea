@@ -270,17 +270,53 @@
     /* last, so it wins over the general rule above: the first line of the page sits 16px under the bar */
     html body .markdown-section { margin-top: 0 !important; padding-top: 16px !important; }
   }
-  @media (min-width: 1400px) { section.content { padding-right: 240px; } }
-  /* Page outline (wide screens), see .docs/page-outline.js */
+  /* Page outline (1100px and wider): a minimal rail of ticks on the right edge, halfway down the window;
+     hover, focus or a tap opens it into a card of section names. See .docs/page-outline.js */
   aside.page-outline {
-    position: fixed; top: 110px; right: 24px; width: 200px; max-height: 70vh; overflow-y: auto;
-    font-size: 0.8rem; line-height: 1.4;
-    border-left: 1px solid var(--border-color, #ddd); padding-left: 12px;
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 20;
+    width: 34px; padding: 10px 0; outline: none;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
   }
-  aside.page-outline p { margin: 0 0 6px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
-  aside.page-outline a { display: block; padding: 2px 0; color: var(--color-text, inherit); opacity: 0.75; text-decoration: none; }
-  aside.page-outline a.sub { padding-left: 12px; }
-  aside.page-outline a.active { opacity: 1; color: var(--link); font-weight: 600; }
+  aside.page-outline .po-list { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-right: 10px; max-height: 70vh; overflow: hidden; }
+  aside.page-outline p { display: none; margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+  /* collapsed: each section is a short tick (the text is hidden but stays readable by screen readers) */
+  aside.page-outline a {
+    display: block; width: 12px; height: 2px; border-radius: 2px; overflow: hidden; white-space: nowrap; text-indent: -999px;
+    background: var(--border-color, #bbb); opacity: 0.9; transition: width .15s, background-color .15s;
+  }
+  aside.page-outline a.sub { width: 7px; }
+  aside.page-outline a.active { width: 20px; height: 3px; background: var(--link); opacity: 1; }
+  aside.page-outline a.sub.active { width: 14px; }
+  /* open: a small card, current section in green */
+  aside.page-outline:hover, aside.page-outline:focus-within { width: 250px; }
+  aside.page-outline:hover .po-list, aside.page-outline:focus-within .po-list {
+    align-items: stretch; gap: 0; padding: 10px 14px 10px 12px; margin-right: 10px; overflow-y: auto;
+    background: var(--color-bg, #fff); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: 0.8rem; line-height: 1.35;
+  }
+  aside.page-outline:hover p, aside.page-outline:focus-within p { display: block; }
+  aside.page-outline:hover a, aside.page-outline:focus-within a {
+    width: auto; height: auto; padding: 4px 0; border-radius: 0; background: none; text-indent: 0; overflow: visible; white-space: normal;
+    color: var(--color-text, inherit); opacity: 0.7; text-decoration: none;
+  }
+  aside.page-outline:hover a.sub, aside.page-outline:focus-within a.sub { padding-left: 12px; width: auto; }
+  aside.page-outline:hover a:hover, aside.page-outline:focus-within a:hover { opacity: 1; }
+  aside.page-outline:hover a.active, aside.page-outline:focus-within a.active { opacity: 1; color: var(--link); font-weight: 600; height: auto; }
+  @media (prefers-reduced-motion: reduce) { aside.page-outline a { transition: none; } }
+  /* Narrow screens: a round button above the back-to-top button opens a bottom sheet */
+  .po-fab { position: fixed; right: 16px; bottom: 76px; z-index: 55; width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-color, #ddd); background: var(--color-bg); color: var(--theme-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .po-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.4); display: none; }
+  aside.po-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 65vh; display: none;
+    background: var(--color-bg); border-top: 1px solid var(--border-color, #ddd); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px rgba(0,0,0,.25); }
+  aside.po-sheet .po-list { display: flex; flex-direction: column; max-height: 65vh; overflow-y: auto; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); font-size: 1rem; line-height: 1.35; }
+  aside.po-sheet p { margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
+  aside.po-sheet a { display: block; padding: 11px 0; border-bottom: 1px solid var(--border-color, #eee); color: var(--color-text, inherit); text-decoration: none; opacity: 0.85; }
+  aside.po-sheet a.sub { padding-left: 16px; font-size: 0.94rem; }
+  aside.po-sheet a.active { color: var(--link); font-weight: 600; opacity: 1; }
+  body.po-open .po-scrim, body.po-open aside.po-sheet { display: block; }
+  body.po-open .po-fab, body.po-open #back-to-top { display: none; }
+  body:has(.sidebar.show) .po-fab { display: none; }
   .markdown-section pre, .markdown-section table, .markdown-section .math-block { max-width: 100%; box-sizing: border-box; }
   html, body { overflow-x: clip; }  /* clip, not hidden: hidden would make <body> the scroller and window scroll events would stop */
   /* the top menu and the GitHub corner stay on screen while the page scrolls */
@@ -405,6 +441,36 @@
   .markdown-section .series-next { margin: 2em 0 1em; padding: 0.9em 1em; border: 1px solid var(--border-color); border-left: 4px solid var(--link); border-radius: 8px; }
   .markdown-section .series-next p { margin: 0 0 0.6em; font-size: 0.9em; opacity: 0.85; }
   .markdown-section .series-next a.next-btn { display: inline-block; padding: 0.55em 1em; border-radius: 8px; background: var(--link); color: var(--color-bg) !important; font-weight: 600; text-decoration: none !important; }
+  /* Series bar above the title and the route list under it (.docs/reading-history.js) */
+  .markdown-section .series-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 0.5em; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--link); }
+  .markdown-section .series-pos { white-space: nowrap; }
+  .markdown-section .series-min { opacity: 0.6; color: var(--color-text); white-space: nowrap; }
+  .markdown-section .series-dots { display: flex; flex: 1 1 140px; max-width: 360px; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .markdown-section .series-dots li { flex: 1 1 0; min-width: 6px; margin: 0; padding: 0; list-style: none; }
+  .markdown-section .series-dots li a:not(.anchor) { display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 22%, transparent) !important; text-decoration: none !important; position: relative; overflow: hidden; }
+  .markdown-section .series-dots .done a:not(.anchor) { background: var(--link) !important; }
+  .markdown-section .series-dots .current a:not(.anchor) { background: linear-gradient(90deg, var(--link) var(--fill, 0%), color-mix(in srgb, var(--color-text) 22%, transparent) var(--fill, 0%)) !important; outline: 2px solid var(--link); outline-offset: 1px; }
+  .markdown-section .series-dots a:focus-visible, .markdown-section .series-steps a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .markdown-section h2[data-where]::before { content: attr(data-where); display: block; margin-bottom: 0.25em; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: pre; color: var(--link); opacity: 0.85; }
+  .markdown-section .series-route { margin: 0.4em 0 1.2em; padding: 0.4em 1em; border: 1px solid var(--border-color); border-radius: 10px; }
+  .markdown-section .series-route summary { cursor: pointer; font-weight: 600; padding: 0.3em 0; }
+  .markdown-section .series-steps { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0.6em 0 0.4em; padding: 0; list-style: none; }
+  .markdown-section .series-steps li { flex: 0 0 25%; min-width: 120px; margin: 0; padding: 0 6px 0 0; list-style: none; position: relative; box-sizing: border-box; }
+  .markdown-section .series-steps a { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none !important; color: var(--color-text); font-size: 0.82rem; line-height: 1.25; }
+  .markdown-section .series-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); font-weight: 700; font-size: 0.85rem; background: var(--color-bg); position: relative; z-index: 1; }
+  .markdown-section .series-steps li::before { content: ''; position: absolute; top: 14px; left: 30px; right: 0; height: 2px; background: var(--border-color); }
+  .markdown-section .series-steps li:last-child::before { display: none; }
+  .markdown-section .series-steps .done .series-num { background: var(--link); border-color: var(--link); color: var(--color-bg); }
+  .markdown-section .series-steps .current .series-num { border-color: var(--link); color: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 25%, transparent); }
+  .markdown-section .series-steps .current .series-title { font-weight: 700; }
+  .markdown-section .series-time { opacity: 0.6; font-size: 0.75rem; }
+  @media (max-width: 768px) {
+    .markdown-section .series-steps { flex-direction: column; }
+    .markdown-section .series-steps li { flex: none; width: 100%; padding: 0 0 10px 0; }
+    .markdown-section .series-steps a { flex-direction: row; align-items: center; gap: 10px; }
+    .markdown-section .series-steps li::before { top: 30px; bottom: -4px; left: 14px; right: auto; width: 2px; height: auto; }
+    .markdown-section .series-dots { max-width: none; }
+  }
   .markdown-section .path-progress { margin: -0.3em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
   #theme-menu .data-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
   #theme-menu .data-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
@@ -418,7 +484,7 @@
   /* Print: only the page */
   @media print {
     nav.app-nav, .github-corner, aside.sidebar, button.sidebar-toggle, #theme-toggle, #theme-menu, aside.page-outline,
-    .save-page, .code-copy, .code-wrap, .section-link-copy, .page-footer, .pagination-item, #back-to-top, #read-progress { display: none !important; }
+    .save-page, .code-copy, .code-wrap, .section-link-copy, .page-footer, .pagination-item, #back-to-top, #read-progress, .po-fab, .po-sheet, .po-scrim { display: none !important; }
     section.content, .markdown-section { position: static !important; left: 0 !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
     html, body { background: #fff !important; color: #000 !important; }
     .markdown-section pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }

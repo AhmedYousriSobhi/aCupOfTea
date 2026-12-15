@@ -196,123 +196,128 @@
       1
     ],
     [
-      228,
-      225,
+      227,
+      229,
       2
     ],
     [
-      228,
       227,
-      1
-    ],
-    [
-      228,
-      230,
-      1
-    ],
-    [
-      228,
       226,
       1
     ],
     [
-      228,
-      229,
+      227,
+      230,
       1
     ],
     [
+      227,
+      225,
+      1
+    ],
+    [
+      227,
       228,
+      1
+    ],
+    [
+      227,
       231,
       0
     ],
     [
-      228,
+      227,
       0,
       0
     ],
     [
-      228,
+      227,
       257,
       0
     ],
     [
-      225,
+      229,
+      228,
+      0
+    ],
+    [
+      229,
       60,
       1
     ],
     [
-      227,
+      226,
       230,
       1
     ],
     [
-      227,
       226,
+      225,
       0
     ],
     [
-      227,
+      226,
       232,
       1
     ],
     [
-      227,
+      226,
       112,
       0
     ],
     [
-      227,
+      226,
       114,
       0
     ],
     [
-      227,
+      226,
       116,
       0
     ],
     [
-      227,
+      226,
       117,
       0
     ],
     [
-      227,
+      226,
       240,
       0
     ],
     [
-      227,
+      226,
       241,
       0
     ],
     [
-      227,
+      226,
       246,
       0
     ],
     [
-      227,
+      226,
       245,
       0
     ],
     [
-      227,
+      226,
       61,
       0
     ],
     [
-      227,
+      226,
       60,
       0
     ],
     [
-      227,
+      226,
       0,
       0
     ],
     [
       230,
-      229,
+      228,
       1
     ],
     [
@@ -361,7 +366,7 @@
       0
     ],
     [
-      226,
+      225,
       205,
       1
     ],
@@ -732,12 +737,12 @@
     ],
     [
       155,
-      252,
+      250,
       1
     ],
     [
       155,
-      253,
+      252,
       1
     ],
     [
@@ -797,7 +802,7 @@
     ],
     [
       155,
-      185,
+      187,
       0
     ],
     [
@@ -857,7 +862,7 @@
     ],
     [
       165,
-      173,
+      174,
       1
     ],
     [
@@ -887,7 +892,7 @@
     ],
     [
       157,
-      180,
+      178,
       1
     ],
     [
@@ -1012,7 +1017,7 @@
     ],
     [
       161,
-      178,
+      180,
       1
     ],
     [
@@ -1081,72 +1086,82 @@
       0
     ],
     [
-      252,
       250,
-      2
-    ],
-    [
-      252,
       253,
       2
     ],
     [
+      250,
       252,
+      2
+    ],
+    [
+      250,
       248,
       1
     ],
     [
-      252,
+      250,
       200,
       1
     ],
     [
-      252,
+      250,
       240,
       1
     ],
     [
-      252,
+      250,
       255,
       1
     ],
     [
-      250,
-      249,
+      253,
+      252,
+      0
+    ],
+    [
+      253,
+      251,
       2
     ],
     [
-      250,
+      253,
       248,
       0
     ],
     [
-      250,
+      253,
       192,
       1
     ],
     [
-      250,
+      253,
       198,
       0
     ],
     [
-      253,
+      252,
+      251,
+      0
+    ],
+    [
+      252,
       248,
       1
     ],
     [
-      253,
+      252,
       240,
       1
     ],
     [
-      253,
+      252,
       247,
       2
     ],
     [
-      249,
+      251,
       248,
       0
     ],
@@ -4446,32 +4461,42 @@
       1
     ],
     [
-      173,
+      174,
       177,
       1
     ],
     [
-      173,
-      180,
+      174,
+      178,
       1
     ],
     [
-      173,
+      174,
       172,
       0
     ],
     [
-      174,
+      173,
       175,
       1
     ],
     [
-      174,
+      173,
       176,
       1
     ],
     [
-      174,
+      173,
+      182,
+      0
+    ],
+    [
+      173,
+      183,
+      0
+    ],
+    [
+      173,
       172,
       0
     ],
@@ -4482,7 +4507,7 @@
     ],
     [
       175,
-      185,
+      187,
       1
     ],
     [
@@ -4511,13 +4536,18 @@
       1
     ],
     [
-      178,
+      180,
       179,
       2
     ],
     [
-      178,
+      180,
       172,
+      0
+    ],
+    [
+      179,
+      178,
       0
     ],
     [
@@ -4526,12 +4556,12 @@
       0
     ],
     [
-      180,
+      178,
       184,
       1
     ],
     [
-      180,
+      178,
       172,
       0
     ],
@@ -4561,32 +4591,32 @@
       1
     ],
     [
+      188,
       186,
+      2
+    ],
+    [
+      188,
       187,
       2
     ],
     [
-      186,
-      185,
-      2
-    ],
-    [
-      186,
+      188,
       172,
       0
     ],
     [
+      186,
       187,
-      185,
       1
     ],
     [
-      187,
+      186,
       172,
       0
     ],
     [
-      185,
+      187,
       172,
       1
     ],
@@ -6716,20 +6746,20 @@
       "fields/tabular-data/machine-learning-journey"
     ],
     [
-      "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis",
-      5,
-      "concept-in-machine-learning",
-      "fields/tabular-data/concept-in-machine-learning/data-eda-analysis"
-    ],
-    [
-      "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
+      "Ninety-Nine Percent Accurate, and It Found Nobody",
       5,
       "concept-in-machine-learning",
       "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification",
       "fields/tabular-data/concept-in-machine-learning/images/ml-supervised-classification-01.png"
     ],
     [
-      "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
+      "One Metric in Twenty Was \"Significant\"",
+      5,
+      "concept-in-machine-learning",
+      "fields/tabular-data/concept-in-machine-learning/data-eda-analysis"
+    ],
+    [
+      "The Column That Raised R² and Broke the Model",
       5,
       "concept-in-machine-learning",
       "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression"
@@ -6748,25 +6778,25 @@
       "fields/tabular-data/concept-in-time-series/timeseriesfield"
     ],
     [
-      "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
-      5,
-      "data-eda",
-      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
-    ],
-    [
-      "Tabular Data - Data EDA - Correlation - Extreme Correlation",
-      5,
-      "data-eda",
-      "fields/tabular-data/data-eda/correlation/extreme-correlation"
-    ],
-    [
-      "Tabular Data - Data EDA - Feature Analysis",
+      "Four Columns, Four Verdicts",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/feature-analysis"
     ],
     [
-      "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
+      "The Feature That Looked Useless and the One That Looked Redundant",
+      5,
+      "data-eda",
+      "fields/tabular-data/data-eda/correlation/extreme-correlation"
+    ],
+    [
+      "Two Columns That Said the Same Thing",
+      5,
+      "data-eda",
+      "fields/tabular-data/data-eda/correlation/detect-multicollinearity"
+    ],
+    [
+      "What a Box Plot Told Hugo Before He Read a Single Number",
       5,
       "data-eda",
       "fields/tabular-data/data-eda/visualization-graphs",
@@ -6793,28 +6823,28 @@
       "fields/tabular-data/data-feature-engineering/images/pca-01.jpg"
     ],
     [
+      "Four Spellings of Air Conditioner",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
+    ],
+    [
+      "One Average for Studios and Villas Is Wrong",
+      5,
+      "data-processing",
+      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
+    ],
+    [
       "Regression Imputing",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/regression-imputing"
     ],
     [
-      "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data",
+      "The Missing Values That Were Typed as Zeros",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
-    ],
-    [
-      "Tabular Data - Data Processing - Handling Objects Data - Words Similarity",
-      5,
-      "data-processing",
-      "fields/tabular-data/data-processing/handling-object-data/words-similarity"
     ],
     [
       "The Scan That Opened Black: Images Are Just Matrices",
@@ -7019,13 +7049,13 @@
       "fields/libraries-frameworks-containers/images/singularity-adder-sig.png"
     ],
     [
-      "Food Delivery Service Company",
+      "An Estimated Time That Was Right on Average",
       9,
       "",
       "business/food-delivery-service-company"
     ],
     [
-      "Real-State Company",
+      "The Report That Priced Every House Like a Palace",
       9,
       "",
       "business/real-estate-company"
@@ -7035,12 +7065,6 @@
       9,
       "",
       "business/used-cars-retailer"
-    ],
-    [
-      "102 - HPC - A More Gentle Introduction",
-      9,
-      "hpc-industry",
-      "business/hpc-industry/102-hpc"
     ],
     [
       "Business - HPC: Interview Questions",
@@ -7065,6 +7089,12 @@
       9,
       "hpc-industry",
       "business/hpc-industry/workloads"
+    ],
+    [
+      "Sixteen Workers, Four Times Faster",
+      9,
+      "hpc-industry",
+      "business/hpc-industry/102-hpc"
     ],
     [
       "The HPC Journey: From a Job Interview to Owning a Cluster",
@@ -7183,20 +7213,6 @@
       "fields/deep-learning/deep-learning-journey"
     ],
     [
-      "Deep Learning - Concepts -  State of Art",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/state-of-art",
-      "fields/deep-learning/concepts/images/state-of-art-01.png"
-    ],
-    [
-      "Deep Learning - Concepts - Convolution",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/convolution",
-      "fields/deep-learning/concepts/images/convolution-01.png"
-    ],
-    [
       "Deep Learning - Concepts - History of AI",
       12,
       "concepts",
@@ -7210,11 +7226,25 @@
       "fields/deep-learning/concepts/images/basics-01.png"
     ],
     [
+      "Mira at the Bank Counter: Is This the Face on the ID?",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/state-of-art",
+      "fields/deep-learning/concepts/images/state-of-art-01.png"
+    ],
+    [
       "Sequence Models",
       12,
       "concepts",
       "fields/deep-learning/concepts/sequence-models",
       "fields/deep-learning/concepts/images/sequence-models-01.png"
+    ],
+    [
+      "Three Billion Weights for One Photo",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/convolution",
+      "fields/deep-learning/concepts/images/convolution-01.png"
     ],
     [
       "Data Collection - Data Intelligence",
@@ -7283,11 +7313,11 @@
       221
     ],
     [
-      252,
       250,
-      249,
+      252,
+      247,
       253,
-      247
+      251
     ],
     [
       7,
@@ -7315,8 +7345,8 @@
       30
     ],
     [
-      228,
-      225
+      227,
+      229
     ],
     [
       65,
@@ -7367,15 +7397,6 @@
       79
     ],
     [
-      178,
-      179
-    ],
-    [
-      186,
-      185,
-      187
-    ],
-    [
       16,
       17
     ],
@@ -7396,6 +7417,11 @@
       108
     ],
     [
+      188,
+      186,
+      187
+    ],
+    [
       127,
       128,
       129,
@@ -7413,6 +7439,10 @@
       196,
       197,
       198
+    ],
+    [
+      180,
+      179
     ],
     [
       137,

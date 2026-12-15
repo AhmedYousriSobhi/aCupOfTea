@@ -1,36 +1,102 @@
 ---
 id: ml-workflow-and-eda
+sidebar_label: Data EDA and Analysis
+level: intermediate
 summary: The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation.
 type: concept
 domains: [machine-learning, statistics]
 relations:
   related: [describing-data-quick-guide, feature-analysis]
 ---
-# Tabular Data - Concepts in Machine Learning - Data EDA and Analysis
 
-# Table of Content
-# 1. Machine Learning Workflow
+# One Metric in Twenty Was "Significant"
+
+> **Part of [machine learning concepts](/fields/tabular-data/concept-in-machine-learning/README.md).** This page walks the whole workflow before the model: cleaning, exploring, transforming, then the statistics that tell you whether a result is real. By the end you'll know what to do about messy data, how to read a hypothesis test, and why testing many things at once fools you. Dina and her campaign are invented. The numbers are real, from scripts on this page (Python 3.14.4, numpy 2.5.5, no other library).
+
+## Dina's twenty metrics
+
+Dina runs a marketing campaign that, unknown to her, changed nothing. She checks twenty metrics (visits, orders, basket size...) and, as everyone is taught, calls a metric "significant" when its p-value is under `0.05`. One of the twenty is. She reports it. Next quarter it vanishes.
+
+<details class="callout note hint">
+<summary>Quick hint: What is a p-value?</summary>
+
+If the campaign really did nothing, the p-value is the chance of seeing a result at least as extreme as yours just by luck. A small p-value (under `0.05`, by convention) means "this would be unusual by luck alone".
+
+</details>
+
+To see how often that happens, the script below runs 4000 imaginary campaigns with no effect and counts how often at least one of twenty metrics looks significant. It also tries a stricter threshold (`0.05/20`, the Bonferroni correction, explained below), and measures how often each rule finds an effect that is really there (the "power"):
+
+```python
+import math                   # erf, for the normal curve
+import numpy as np            # random numbers and arrays
+
+rng = np.random.default_rng(12)  # seeded: every run matches
+runs, tests, n = 4000, 20, 50  # 4000 campaigns, 20 metrics, 50 rows
+
+
+def p_value(z):               # two-sided p for a z statistic
+    return 1 - math.erf(abs(z) / math.sqrt(2)) # tail area outside +-|z|
+
+
+def p_values(effect):         # p-values of one z-test per metric
+    x = rng.normal(effect, 1, size=(runs, tests, n))  # metric values, sd = 1
+    z = x.mean(axis=2) * math.sqrt(n)  # z = mean / (sd / sqrt(n))
+    return np.vectorize(p_value)(z)  # p-value for each metric
+
+
+null = p_values(0.0)          # campaign changed nothing
+real = p_values(0.4)          # every metric moved by 0.4 sd
+print("threshold   any false alarm in 20   power on a real effect")  # header
+for name, alpha in [("0.05", 0.05), ("0.05/20", 0.05 / tests)]:  # 2 rules
+    false_alarm = (null < alpha).any(axis=1).mean()  # >= 1 'significant' metric
+    power = (real[:, 0] < alpha).mean()  # one real effect, found or not
+    print(f"{name:<9}  {false_alarm:21.3f}  {power:24.3f}")  # one row per rule
+print("formula 1 - (1 - 0.05)**20 =", round(1 - (1 - 0.05) ** tests, 3))  # page
+```
+
+```text
+threshold   any false alarm in 20   power on a real effect
+0.05                       0.643                     0.806
+0.05/20                    0.051                     0.421
+formula 1 - (1 - 0.05)**20 = 0.642
+```
+
+With the usual threshold, `0.643` of campaigns that did nothing still produced a "significant" metric. That is close to the formula in the last line, `0.642`. Dina was not unlucky; she was almost certain to find one. The stricter threshold cuts false alarms to `0.051`, but it also cuts the chance of catching a real effect from `0.806` to `0.421`.
+
+> **Takeaway:** one test at `0.05` is a fair bet. Twenty tests at `0.05` is a lottery you win about two times in three. The rest of the page is the groundwork: how data gets clean, what a hypothesis test is, and what the p-value does and does not say.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: count your tests before you count your wins</summary>
+
+Decide how many comparisons you will make before looking at any p-value, and set the threshold for that number. A "significant" result found by scanning twenty metrics is a candidate, not a finding.
+
+</details>
+
+## The workflow, start to finish
 
 |Step|Description|
 |--|--|
-|Problem Statement|What problem are we trying to solve.</br></br>“A problem well-stated is a problem half-solved" by Charles Kettering, the head of research at General Motors 
-|Data Collection|What data do we need to solve that problem
-|Data Exploration and Preprocessing|Expolre and analysis the collected data.</br></br>How should we clean our data so our model can use it
-|Modeling|Build a model to solve our problem
-|Validation|Did that model solve the problem
-|Decision Making and Deployment|Putting the model into production
+|Problem Statement|What problem are we trying to solve.<br><br>“A problem well-stated is a problem half-solved" by Charles Kettering, the head of research at General Motors |
+|Data Collection|What data do we need to solve that problem |
+|Data Exploration and Preprocessing|Expolre and analysis the collected data.<br><br>How should we clean our data so our model can use it |
+|Modeling|Build a model to solve our problem |
+|Validation|Did that model solve the problem |
+|Decision Making and Deployment|Putting the model into production |
 
-# 2. Decisions in analytics are increasingly driven by data and models, and key aspects of our Machine Learning Workflow are getting depend on cleaning data
+## Why dirty data hurts every part of the workflow
+
+Decisions in analytics are increasingly driven by data and models, and key aspects of our Machine Learning Workflow are getting depend on cleaning data
 
 |Aspect|Description|
 |--|--|
-|Ovservations| An instance of the data (usually a row of the dataset), if a row "an obsevation" is not clean, we are misrepresenting, to our model, the relationship between our features and our targets.
-|Labels| They have to be labeled correctly.
-|Algorithms| Which is the computer programs that estimate models based on avaliable data, we need to recognize that our algorithms are going to be learned assuming the data accurately represents a real world.
-|Features| The information we have for each observation, if the recording of certain features are out, such as transaction amounts or locations with fraud, think about how easily that can throw off fraud detection.
-|Model| The hypothesized relationship between observations and data, the model itself is going to be assuming that this is actual data representing real world.
+|Ovservations| An instance of the data (usually a row of the dataset), if a row "an obsevation" is not clean, we are misrepresenting, to our model, the relationship between our features and our targets. |
+|Labels| They have to be labeled correctly. |
+|Algorithms| Which is the computer programs that estimate models based on avaliable data, we need to recognize that our algorithms are going to be learned assuming the data accurately represents a real world. |
+|Features| The information we have for each observation, if the recording of certain features are out, such as transaction amounts or locations with fraud, think about how easily that can throw off fraud detection. |
+|Model| The hypothesized relationship between observations and data, the model itself is going to be assuming that this is actual data representing real world. |
 
-# 3. How data can be messy:
+## How data gets messy
+
 __Duplicate or unnecessary data__
 - It bring extra weight to observations to our model or bring unnecessary noise.
 - Pay attention to duplicate values and research why there are multiple values, it's a good idea to look at the features you bringing in and filter the data as necessary; be carful not to filter too much if you may use features later.
@@ -49,7 +115,8 @@ __Data sourcing issues__
 - Different database types
 - Combining data from on-premises and on-the-cloud
 
-# 4- Dealing with missing data:
+## Missing data: remove it, impute it or mask it
+
 Remove the missing data, it'll quickly clean our data without having to guess an appropriate replacement value, on the other hand we may end up losing too much information, or biasing our dataset to some reason that the data is not collected for a particular field.
 
 We can impute our data, and that means that we would be replacing our null values with either the mean, or the median, or even a more complex estimation of the value, the pro to this is that we don't lose full rows or columns that may be important to our model, but on the other hand we add another level of uncertainty to our model as this is now based on estimates of what we think that true value for that missing value should have been, and reduce variability.
@@ -58,7 +125,8 @@ We can mask the data, so that all of our missing values are their own category, 
 
 Check markdown note regarding missing data in 'tabularData/dataProcessing/handlingMissingData'.
 
-# 5- Dealing with outliers
+## Outliers: residuals and four policies
+
 An outlier is an observation in data that is distinct from most other observations, typically these observations are aberrations, and do not accurately represent the phenomenon we are trying to explain through to our model.
 
 Residuals: differences between actual and predicted values given your model, and they are going to represent model failure approaches that we can use in order to leverage residuals (detecting outliers):
@@ -83,14 +151,16 @@ Polices for outliers (what should we do):
 
 Check markdown note regarding missing data in 'tabularData/dataProcessing/handlingOutliers'.
 
-# 6. Exploratory Data Analysis (EDA):
+## Exploratory data analysis: the first conversation with the data
+
 EDA is going to be the approach to analyzing datasets to summarize their main characteristics, often with visual methods and statistical summary as well.
 
 EDA is useful as it's like the initial conversation with data before getting started, this will determine if the data that we are looking at actually makes sense, or if we need further cleaning, or if more data is actually needed.
 
 EDA will help us identify patterns and trends in the actual dataset, sometimes this can be as important if not more important than the actual findings from the modeling.
 
-# 7- EDA techniques:
+## EDA techniques
+
 __Summary statistics__
 - Average, Mean, Median, Min, Max, Correlations, etc.
 
@@ -101,14 +171,16 @@ __EDA tools__
 - Pandas; data wrangling or summary statistics
 - Matplotlib, Seaborn for visualization
 
-# 8- Feature Engineering and Variable Transformation:
+## Feature engineering and variable transformation
+
 Before we move to modeling, we'll most likely need to adjust the raw data coming in, to optimize model performance.
 
 Models used in Machine Learning Workflows will often be based off of some assumptions about the data, a common example is a linear regression models where it's going to assume a linear relationship between the observations and the target (outcome) variable.
 
 The mathematical theory behind a linear regression is going to assume that our residuals from our model are going to be normally distributed Often the raw data that we get both the features and the target (outcome) variable can be negatively or positively skewed, and in real life that data can come in all shapes and sizes and data transformations can help the algorithm find a better solution that will end up having residuals that are actually normally distributed.
 
-# 9- Transformations 
+## Transformations: log and polynomial features
+
 __Log transformation__
 - Log transformation can be a useful way to find a linear relationship when the underlying raw data, which may not actually have a linear relationship. So the resulting algorithm will still be a linear regression, as the features now have been transformed, feature engineered, so that we can input those into the linear regression model.
 - ```python
@@ -118,7 +190,8 @@ __Log transformation__
 __Polynomial features__
 - We can estiamte higher-order relationships in this data by adding polynomial features, for example instead of only incorporating budget, we can incorporate budget squared as a feature and add more flexibility to our model and fit a linear model using these polynomial features, and again we will end up with a linear model even though we've included new features.
 
-# 10- Variable Selection: 
+## Variable selection: encoding and scaling
+
 Variable selection involves choosing the set of features to include in the model; variables must often transformed before they can be included in models, in addition to log and polynomial transformations, this can involve:
 
 - __Encoding__
@@ -140,7 +213,43 @@ Variable selection involves choosing the set of features to include in the model
     - __Robust Scale__: It's similar to min-max scaling, but instead maps the interquartile range (75th percentile - 25th percentile) to (0, 1). This means the variable itself takes values outside of the (0, 1) interval.
   - The appropiate method of scaling or encoding depends on the type of feature.
 
-# 11- Notes:
+> [!NOTE]
+> The Standard Scale bullet says "dividing by standard error". Standard scaling divides by the standard deviation, not the standard error (the standard error is the standard deviation divided by the square root of the sample size). See the scikit-learn page on standardization in the references. The bullet is kept as originally written.
+
+### The three scalers on one outlier
+
+Take one column of incomes (in thousands) with a single outlier, and rescale it each way. The robust scaler here centres on the median and divides by the interquartile range, which is how scikit-learn's `RobustScaler` works:
+
+```python
+import numpy as np            # arrays and percentiles
+
+income = np.array([38, 41, 43, 45, 47, 50, 52, 55, 400.0])  # one outlier
+print("mean", round(income.mean(), 1), "median", np.median(income))  # skew
+
+q1, q3 = np.percentile(income, [25, 75])  # quartiles for the robust scale
+scaled = {                    # three ways to rescale the column
+    "standard": (income - income.mean()) / income.std(),  # mean 0, spread 1
+    "min-max": (income - income.min()) / (income.max() - income.min()),  # 0..1
+    "robust": (income - np.median(income)) / (q3 - q1),  # centred, IQR = 1
+}
+print("scale      38    45    55   400")  # four of the nine values
+for name, col in scaled.items():  # one row per method
+    pick = col[[0, 3, 7, 8]]  # the first, middle, last normal, outlier
+    print(f"{name:<9}", "  ".join(f"{v:5.2f}" for v in pick))  # show the values
+```
+
+```text
+mean 85.7 median 47.0
+scale      38    45    55   400
+standard  -0.43  -0.37  -0.28   2.83
+min-max    0.00   0.02   0.05   1.00
+robust    -1.00  -0.22   0.89  39.22
+```
+
+The outlier (`400`) drags the mean to `85.7` while the median stays `47.0`. Min-max squeezes every normal value into `0.00` to `0.05`, because the outlier takes the whole top of the range. Standard scaling puts the normal values between `-0.43` and `-0.28`, close together, with the outlier at `2.83`. The robust scale keeps the normal values spread (`-1.00` to `0.89`) and lets the outlier sit far out at `39.22`, which is the point of it.
+
+## A few notes before modelling
+
 If you have a columns consists of all/mostly unique values eg: ID, that's not going to give us any predictive value for tying to run  a machine learning model, it can't learn anything if every single value for that column is a unique value.
 
 We want to ensure that there's not too heavy of a multi-collinearity between each one of our features, as that can throw off our interpretation of something like linear regression (use pair plot to see that).
@@ -148,19 +257,22 @@ We want to ensure that there's not too heavy of a multi-collinearity between eac
 A side note: It's ok to have 'some' multi-collinearity when your doing multiple regressions.
 - Check markdown note regarding missing data in 'tabularData/dataEda/correlation'.
 
-# 12- Estimation vs Inference:
+## Estimation vs inference
+
 __Estimation__: Is the application of an algorithm, for example taking the average; keep in mind that estimate is just going to give us an estimate of a certian parameter, such as the mean.
 
 __Inference__: Invovles putting an accuracy on the estimate, for example standard error of the average; when performing statistical inference, we are trying to understand the underlying distribution of the population including our estimate of the mean.
 
-# 13- Machine Learning and Statistical Inference:
+## Machine learning and statistical inference
+
 Machine Learning and Statistical Inference are similar, in both cases, we're using some sample data in order to infer qualities of the  actual underlying population distribution in the real world and the models that would have generated that data. When we say here our data-generating process, we can think of the linear model as an example of a data-generating process representing the actual joint distribution between our x and the y variable.
 
 We may care about the whole distribution when doing machine learning, or just some features of our distribution, such as just getting the point estimate of for example our mean.
 
 Machine Learning that focuses on understanding the underlying parameters and individual effects of all of our parameters require tools pulled from statistical inference. On the other hand, some machine learning models tend to only mildly focus on all these different parameters of the underlying parameters of our distribution, and just focus instead on prediction results, or just those estimates.
 
-# 14- Parametric vs. Non-parametric;
+## Parametric vs non-parametric
+
 A parametric model is a particular type of statistical model: it's also a set of distributions or regressions, but they have a finite number of parameters. 
 
 So we can think here with ordinary least squares (OLS) with our linear models, where what we saw is that we had to predefine the number of coefficients according to the features or transformed features, that we were working with, and we had to assume also a linear distribution.
@@ -181,7 +293,8 @@ Example non-parametric models:
 - Creating a distribution of the data (CDF; cumulative distribution function) using a histogram as the probability of where a certain value will fall according to the actual data, so we're not assuming a normal distribution or exponential distribution, but a distribution defined by the actual data that you've pulled from your sample.
 - In this case, we wouldn't be specifying any of the parameters that we need for let's say a normal distribution.
 
-# 15- Common Distributions:
+## Common distributions
+
 __Uniform Distribution__
 - Uniform because it is a uniformly equal chance that you'll get any value within our range, you can think here, the chances of rolling a dice where a 1 is equally likely to 6 versus 3 versus 4, every single value is equally likely.
 
@@ -196,7 +309,7 @@ __Gaussian/Normal Distribution__
 
 __Log Normal Distribution__
 - The idea being that if you took the log of this variable, then you have the normal distribution, we can see that in dealing with skewed data take the log transformation about data and end up with a more normally distributed dataset. Now if we see, the tighter we are around the mean values in regards to the standard deviation, the closer it looks to the normal curve.
-	  
+   
 - If you think about there being large outliers, then we'll have a larger tail, and we'll have a bigger standard deviation, because it's more spread out and therefore you'll be further away from normal.
 
 - A common place that you'll see this distribution in the real world is most times when dealing with money, such as household income where most people are averaging around, lets say the left side of the distribution (eg, 60000 of a median income) and then you have large outliers out to the right (billionaires and so on)
@@ -208,7 +321,8 @@ __Exponential Distribution__
 __Poisson Distribution__
 - A good way to think about this in the real-world is the number of events that happened during a certian amount of time, an example for it is how many people are going to watch a youtube video in the next 10 minutes? If the Lambda parameter is 1, then we'd say most of the time there's only 1 person that watches this video every 10 minutes, and it's tight around that 1, but if it's something like lambda = 10, then 10 people watch it every 10 minutes, and you'd probably have more of a spread of your standard deviation (covered under lambda) because it could be closer to 5 or 15 when you have a larger value of lambda.
 
-# 16- Frequentist vs. Bayesian Statistics:
+## Frequentist vs Bayesian statistics
+
 __Frequentist Statistics__
 - Frequentist statistics is concerned with repeated observations to the limit, for a frequentist statistics, the idea is that we start without any idea for the probabilities we're trying to estimate.
 - Let's start thinking about how it works in regards to queuing theory, queuing theory is an important concept to keep in mind for many businesses, and that idea is that it's the study of working with queues or lines and how many servers we need to match the size of that queue, so you can think about a grocery store and how many cashiers will need to check out customers in a timely fashion.
@@ -234,14 +348,16 @@ To summerize:
 - If you have certain beliefs or knowledge about your area of research, a Bayesian approach might be better.
 - Frequentist statiscs never uses or calculate the probability of the hypothesis, while Bayesian uses probabilities of data and probabilities of both hypothesis.
 
-# 17- Recap:
+## Recap
+
 Machine Learning may only focus on the estimation, whereas statistical inference will look to the underlying data generating process.
 
 Parametric modeling will rely on assumptions of distributions and number of parameters of that distribution.
 
 Non-parameteric models will not have as strong assumption as parametric.
 
-# 18- Hypothesis Testing:
+## Hypothesis testing
+
 Hypothesis is a statement about a population parameter such as mean of our Poisson Distribution and our estimate of the number of people that will come into the line for our grocery store example in the next hour.
 
 We create two hypotheses:
@@ -270,7 +386,8 @@ __Hypothesis Testing: Bayesian Approach__
 
 - The priors are multiplied by the likelihood ratio, which does not depend on the priors. The likelihood ratio tells us how we should update the priors in reaction to seeing a given set of data and that will give us our posterior distribution.
 
-# 19- Type1 and Type2 Errors:
+## Type 1 and Type 2 errors
+
 Let's think of an example; we're going to imagine we're tossing a coin, and our null hypothesis H0 is that we are working with a fair coin, and the alternative hypothesis H1 is that it's not a fair coin.
 
 __Type1 Error__ in this case is going to be incorectly rejecting the null H0, so this would mean we are indeed working with a fair coin, but we make the error given our sample data that we should decide to reject the null.
@@ -282,7 +399,8 @@ Power of a test = 1 - P(Type2 Error)
 			    = 1 - the probability of incorrectly accepting the null
 ```
 
-# 20- Hypothesis Terminologies:
+## Hypothesis terminology
+
 __The Likelihood Ratio__; is called a Test Statistic; we use it to decide wether to accept/reject the null hypothesis H0.
 
 __The Rejection Region__; is the set of values of the test statistic that lead to rejecting null hypothesis H0.
@@ -291,7 +409,8 @@ __The Acceptance Region__; is the set of values of the test statistic that lead 
 
 __The Null Distribution__; is the test statistic's distribution when the null hypothesis is true.
 
-# 21- Business Examples:
+## Business examples
+
 __Testing marketing intervention effectiveness__
 - For a new direct mail marketing compaign to existing customers, the null hypothesis (H0) would be that our campaign does not actually impact purchasing.
 The alternative hypothesis (H1) would suggest that it does indeed have an impact.
@@ -300,7 +419,8 @@ __Website Layout__
 - For a proposed change to a website layout, we may test the null hypothesis (H0) that the change had no impact on traffic.
 - Or we would look for evidence to reject the null hypothesis in favor of an alternative hypothesis (H1), that there is indeed an impact of the website layout on traffic.
 
-# 22- Significance Level and p-value:
+## Significance level and p-value
+
 We know the distribution of the null hypothesis, such as the odds the coin is fair or the distribution of marketing intervention effectiveness.
 
 To get a rejection reason, we have to calculate the test statistic. We will choose before testing the data, the level at which we're going to actually reject our null hypothesis.
@@ -325,7 +445,11 @@ __p-value__: The smallest significance level at which the null hypothesis would 
 
 __Confidence Interval__: the values for which we accept the null hypothesis, essentially the other side of the p-value.
 
-# 23- F-Statistic:
+> [!NOTE]
+> "If the p-value is greater than alpha, you accept the null hypothesis" disagrees with the sections before it, which say you can reject the null but never accept the alternative, and describe the other outcome as failing to reject the null. The safer wording is "fail to reject". The sentence is kept as originally written.
+
+## The F-statistic
+
 The null hypothesis (H0) for the F-Statistic, which is just a test statistic for regression, is that the data can be modeled by setting all (weights) to zero. So that you can ask yourself: does adding the features actually give us an extra indicator of what the target will actually be compared to just taking the mean of that target variable?
 
 You reject the null hypothesis, which means that you are not getting any better than the mean value if your p-value is small enough for your F-Statistic.
@@ -334,11 +458,15 @@ F-Statistic value is a number that relate to some probability, if that probabili
 
 In other words, the probability of just using the mean and coming up with values that you did is going to be very low, so you reject the null hypothesis and assume that those coefficients actually do have an effect on the target variable.
 
-# 24- Power and Sample size:
+## Power and sample size
+
 Probability of at least one Type1 Error is approximately:
 ```python
 probability = 1 - (1 - 0.05)^num_tests	 # for 5% significance p-value = 0.05
 ```
+
+> [!NOTE]
+> In Python, `^` is the bitwise XOR operator, not a power, so this line would not compute the formula as written (the power operator is `**`; see the Python reference in the references). The formula in words is `1 - (1 - 0.05)` raised to the number of tests. The line is kept as originally written, and the script at the top of the page uses `**`.
 
 __Bonferroni Correction__
 - The Bonferroni Correction says choose p_threshold so that the probability of making a Type1 Error (assuming no effect) is 5%
@@ -347,7 +475,10 @@ __Bonferroni Correction__
 - Effects either need to be larger or the tests need larger samples to be detected.
 - Best practice is to limit the number of comparisons done to a few well-motivated cases.
 
-# 25- Correlation vs Causation:
+In Dina's campaign (the script at the top): with 20 tests at `0.05`, a false alarm turned up in `0.643` of the simulated campaigns, and the formula says `0.642`. With the Bonferroni threshold `0.05/20`, false alarms fall to `0.051`, but power falls from `0.806` to `0.421`: the cost the bullets above describe.
+
+## Correlation vs causation
+
 __Does it rain more on cooler days?__
 
 Maybe it depend on where you are, some places have summer monsoons, so maybe as it gets warmer there it rains more.
@@ -370,5 +501,69 @@ We should be careful about changing X with the hope of changing Y, X and Y can b
 - X and Y are both caused by something else (confounding, external variable)
 - X and Y are not related at all, we just got unlucky in the sample (spurious)
 
-# Credits: 
+### The three ways it goes wrong, simulated
+
+Three tiny experiments on made-up data, the last two straight from the list above ("X and Y are both caused by something else", and "we just got unlucky in the sample"):
+
+```python
+import numpy as np            # random numbers and correlation
+
+rng = np.random.default_rng(6)  # seeded: every run matches
+temp = rng.uniform(5, 35, 365)  # daily temperature, one year
+ice = 10 * temp + rng.normal(0, 40, 365)  # ice cream sales rise with heat
+swim = 2 * temp + rng.normal(0, 8, 365)  # so do swimming accidents
+r = np.corrcoef(ice, swim)[0, 1]  # correlation of the two
+print("ice cream vs accidents, all days:", round(r, 2))  # looks like a link
+
+hot = (temp > 28) & (temp < 32)  # only days of about the same heat
+r_hot = np.corrcoef(ice[hot], swim[hot])[0, 1]  # heat held fixed
+print("days 28-32 degrees only:", round(r_hot, 2), f"({hot.sum()} days)")
+
+target = rng.normal(size=30)  # 30 rows of a pure-noise target
+cols = rng.normal(size=(30, 200))  # 200 columns of pure noise
+r = [abs(np.corrcoef(cols[:, j], target)[0, 1]) for j in range(200)]  # all
+best = max(r)  # the luckiest one
+print("best of 200 noise columns on 30 rows: |r| =", round(best, 2))  # unlucky
+```
+
+```text
+ice cream vs accidents, all days: 0.83
+days 28-32 degrees only: -0.05 (69 days)
+best of 200 noise columns on 30 rows: |r| = 0.47
+```
+
+Ice cream sales and swimming accidents correlate at `0.83` over the year, and it would be easy to blame the ice cream. Both are driven by temperature. Hold the temperature roughly fixed (days between 28 and 32 degrees) and the correlation drops to `-0.05`. The last line is the unlucky sample: among 200 columns of pure noise, on only 30 rows, the luckiest one correlates with the target at `0.47`.
+
+## Never again
+
+- Never report the one significant metric out of many without saying how many you tested. Count the tests and correct the threshold (or say you did not).
+- Never rescale a column with an outlier by min-max and assume the other values keep their spread. Check the scaled values.
+- Never read a correlation as a cause until you have asked what else moves both (temperature, season, size).
+- Never choose alpha after seeing the p-value.
+- Never drop rows or fill in missing values without writing down why: removing, imputing and masking each change what the model learns.
+
+**Next:** the model that uses these clean columns, and the penalties that guard against too many of them, is in [supervised regression](/fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md).
+
+## 📜 The Scroll (keep this)
+
+```text
+workflow        problem, data, explore and clean, model, validate, deploy
+messy data      duplicates, typos, missing values, outliers, many sources
+missing         remove (lose rows), impute (add uncertainty), mask (its own category)
+outliers        remove, assign, transform, predict, or keep with a robust model
+scaling         standard (affected by outliers), min-max (sensitive), robust (median and IQR)
+test            H0 vs H1; Type 1 = reject a true H0; Type 2 = keep a false H0; power = 1 - P(Type 2)
+many tests      P(at least one false alarm) = 1 - (1 - alpha)**tests; Bonferroni: alpha / tests, costs power
+correlation     X causes Y, Y causes X, a third thing causes both, or luck
+```
+
+**Takeaway:** clean the data, look at it, test one honest question, and count your tests.
+
+## References
+
+- [scikit-learn: standardization and scaling (StandardScaler, RobustScaler)](https://scikit-learn.org/stable/modules/preprocessing.html#standardization-or-mean-removal-and-variance-scaling)
+- [Python reference: the power operator](https://docs.python.org/3/reference/expressions.html#the-power-operator)
+
+## Credits
+
 - IBM Coursera Specialization

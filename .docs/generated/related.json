@@ -5,7 +5,7 @@
       {
         "id": "real-estate-kpis",
         "path": "business/real-estate-company.md",
-        "title": "Real-State Company"
+        "title": "The Report That Priced Every House Like a Palace"
       },
       {
         "id": "used-cars-retailer-kpis",
@@ -43,7 +43,7 @@
       {
         "id": "hpc-gentle-introduction",
         "path": "business/hpc-industry/102-hpc.md",
-        "title": "102 - HPC - A More Gentle Introduction"
+        "title": "Sixteen Workers, Four Times Faster"
       }
     ]
   },
@@ -164,7 +164,7 @@
       {
         "id": "food-delivery-kpis",
         "path": "business/food-delivery-service-company.md",
-        "title": "Food Delivery Service Company"
+        "title": "An Estimated Time That Was Right on Average"
       },
       {
         "id": "used-cars-retailer-kpis",
@@ -180,12 +180,12 @@
       {
         "id": "food-delivery-kpis",
         "path": "business/food-delivery-service-company.md",
-        "title": "Food Delivery Service Company"
+        "title": "An Estimated Time That Was Right on Average"
       },
       {
         "id": "real-estate-kpis",
         "path": "business/real-estate-company.md",
-        "title": "Real-State Company"
+        "title": "The Report That Priced Every House Like a Palace"
       }
     ],
     "required_by": []
@@ -654,6 +654,11 @@
         "title": "Describing Data, Technically: Definitions, Identities and Method Choices"
       },
       {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "One Metric in Twenty Was \"Significant\""
+      },
+      {
         "id": "pictures-and-the-middle",
         "path": "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle.md",
         "title": "Pictures and the Middle: Histogram, Polygon, Ogive, and What 'Typical' Means"
@@ -669,14 +674,9 @@
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
       },
       {
-        "id": "ml-workflow-and-eda",
-        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
-      },
-      {
         "id": "eda-box-plots-and-error-bars",
         "path": "fields/tabular-data/data-eda/visualization-graphs.md",
-        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
+        "title": "What a Box Plot Told Hugo Before He Read a Single Number"
       }
     ],
     "required_by": []
@@ -690,6 +690,11 @@
         "title": "Averages and Intervals: Why Averages Behave and How Sure You Can Be"
       },
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "probability-statistics-series",
         "path": "fields/data-science/probability-statistics/README.md",
         "title": "Probability & Statistics, One Sip at a Time"
@@ -698,11 +703,6 @@
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "the-map-of-leaf-and-kettle",
@@ -753,11 +753,6 @@
         "title": "Summarise a Data Set: Which Number, Which Picture"
       },
       {
-        "id": "eda-box-plots-and-error-bars",
-        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
-        "title": "Tabular Data - DATA EDA - VISUALIZATION GRAPHS"
-      },
-      {
         "id": "the-bell-curve",
         "path": "fields/data-science/probability-statistics/probability/the-bell-curve.md",
         "title": "The Bell Curve: Probability as Area, and One Ruler for Every Bell"
@@ -771,6 +766,11 @@
         "id": "two-things-moving-together",
         "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
         "title": "Two Things Moving Together: Correlation and the Line"
+      },
+      {
+        "id": "eda-box-plots-and-error-bars",
+        "path": "fields/tabular-data/data-eda/visualization-graphs.md",
+        "title": "What a Box Plot Told Hugo Before He Read a Single Number"
       }
     ],
     "required_by": [
@@ -979,17 +979,17 @@
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
-      },
-      {
-        "id": "detect-multicollinearity",
-        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "data-scientist-journey",
         "path": "fields/data-science/data-scientist-journey.md",
         "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "detect-multicollinearity",
+        "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
+        "title": "Two Columns That Said the Same Thing"
       }
     ],
     "required_by": []
@@ -1213,14 +1213,14 @@
     ],
     "required_by": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
         "title": "Sequence Models"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ]
   },
@@ -1243,7 +1243,7 @@
       {
         "id": "state-of-the-art-face-recognition",
         "path": "fields/deep-learning/concepts/state-of-art.md",
-        "title": "Deep Learning - Concepts -  State of Art"
+        "title": "Mira at the Bank Counter: Is This the Face on the ID?"
       }
     ]
   },
@@ -1285,7 +1285,7 @@
       {
         "id": "convolution",
         "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "related": [],
@@ -2665,11 +2665,6 @@
     ],
     "related": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
@@ -2683,6 +2678,11 @@
         "id": "image-processing-journey",
         "path": "fields/digital-image-processing/image-processing-journey.md",
         "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "required_by": [
@@ -4059,7 +4059,7 @@
       {
         "id": "hpc-gentle-introduction",
         "path": "business/hpc-industry/102-hpc.md",
-        "title": "102 - HPC - A More Gentle Introduction"
+        "title": "Sixteen Workers, Four Times Faster"
       },
       {
         "id": "slurm-slurmstepd",
@@ -6519,14 +6519,14 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "time-series-analysis",
@@ -6542,7 +6542,7 @@
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "unsupervised-learning",
@@ -6561,14 +6561,14 @@
         "title": "Bias and Variance Trade-Off"
       },
       {
+        "id": "supervised-classification",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+        "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
+      },
+      {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
         "title": "Regression Imputing"
-      },
-      {
-        "id": "supervised-classification",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification"
       },
       {
         "id": "two-things-moving-together",
@@ -6582,6 +6582,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "supervised-classification",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+        "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
+      },
+      {
         "id": "principal-component-analysis",
         "path": "fields/tabular-data/data-feature-engineering/pca.md",
         "title": "Principal Component Analysis (PCA)"
@@ -6590,11 +6595,6 @@
         "id": "reinforcement-learning-basics",
         "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
         "title": "Reinforcement Learning Basics"
-      },
-      {
-        "id": "supervised-classification",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification"
       },
       {
         "id": "machine-learning-journey",
@@ -6616,7 +6616,7 @@
       {
         "id": "ml-workflow-and-eda",
         "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+        "title": "One Metric in Twenty Was \"Significant\""
       },
       {
         "id": "machine-learning-journey",
@@ -6639,7 +6639,7 @@
       {
         "id": "extreme-correlation",
         "path": "fields/tabular-data/data-eda/correlation/extreme-correlation.md",
-        "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+        "title": "The Feature That Looked Useless and the One That Looked Redundant"
       }
     ]
   },
@@ -6648,7 +6648,7 @@
       {
         "id": "detect-multicollinearity",
         "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-        "title": "Tabular Data - Data EDA - Correlation - Detect Multicollinearity"
+        "title": "Two Columns That Said the Same Thing"
       }
     ],
     "related": [],
@@ -6658,6 +6658,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "One Metric in Twenty Was \"Significant\""
+      },
+      {
         "id": "principal-component-analysis",
         "path": "fields/tabular-data/data-feature-engineering/pca.md",
         "title": "Principal Component Analysis (PCA)"
@@ -6666,11 +6671,6 @@
         "id": "samples-data-types-and-tables",
         "path": "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md",
         "title": "Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It"
-      },
-      {
-        "id": "ml-workflow-and-eda",
-        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
       }
     ],
     "required_by": []
@@ -6723,7 +6723,7 @@
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "data-scientist-journey",
@@ -6744,7 +6744,7 @@
       {
         "id": "feature-analysis",
         "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
+        "title": "Four Columns, Four Verdicts"
       },
       {
         "id": "machine-learning-journey",
@@ -6764,14 +6764,14 @@
     "related": [],
     "required_by": [
       {
+        "id": "mean-imputing",
+        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
+        "title": "One Average for Studios and Villas Is Wrong"
+      },
+      {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
         "title": "Regression Imputing"
-      },
-      {
-        "id": "mean-imputing",
-        "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
       }
     ]
   },
@@ -6780,7 +6780,7 @@
       {
         "id": "determine-missing-values",
         "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+        "title": "The Missing Values That Were Typed as Zeros"
       }
     ],
     "related": [
@@ -6797,19 +6797,19 @@
       {
         "id": "determine-missing-values",
         "path": "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Determining Missing Data"
+        "title": "The Missing Values That Were Typed as Zeros"
       }
     ],
     "related": [
       {
-        "id": "supervised-regression",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression"
-      },
-      {
         "id": "mean-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md",
-        "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
+        "title": "One Average for Studios and Villas Is Wrong"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "The Column That Raised R² and Broke the Model"
       },
       {
         "id": "machine-learning-journey",
