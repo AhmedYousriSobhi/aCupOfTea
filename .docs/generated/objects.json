@@ -1788,9 +1788,9 @@
       "business"
     ],
     "id": "food-delivery-kpis",
-    "level": "",
+    "level": "beginner",
     "path": "business/food-delivery-service-company.md",
-    "reading_time_min": 10,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1801,7 +1801,7 @@
     "status": "stable",
     "summary": "How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects.",
     "tags": [],
-    "title": "Food Delivery Service Company",
+    "title": "An Estimated Time That Was Right on Average",
     "type": "note",
     "types": [
       "note"
@@ -5158,9 +5158,9 @@
       "business"
     ],
     "id": "real-estate-kpis",
-    "level": "",
+    "level": "beginner",
     "path": "business/real-estate-company.md",
-    "reading_time_min": 10,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5170,7 +5170,7 @@
     "status": "stable",
     "summary": "What a real estate company does, the KPIs it tracks and how they are calculated, and data science projects that could fit it.",
     "tags": [],
-    "title": "Real-State Company",
+    "title": "The Report That Priced Every House Like a Palace",
     "type": "note",
     "types": [
       "note"
@@ -7238,9 +7238,9 @@
       "machine-learning"
     ],
     "id": "used-cars-retailer-kpis",
-    "level": "",
+    "level": "beginner",
     "path": "business/used-cars-retailer.md",
-    "reading_time_min": 7,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": []
