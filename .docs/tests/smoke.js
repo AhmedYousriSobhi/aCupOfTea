@@ -188,6 +188,36 @@ async function run(browser, base, label, size, phone) {
     } catch (e) { c('tapping an image opens the viewer', false, e.message.split('\n')[0]); }
   }
 
+  // Series bar and route (.docs/reading-history.js): a page in a series gets a bar above its title (Part N of M,
+  // one segment per step, the current one marked) and a route list; the first step opens the route; nothing scrolls sideways.
+  await go('fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance', 2500);
+  const ser = await page.evaluate(() => {
+    const q = (x) => document.querySelector('.markdown-section ' + x);
+    const bar = q('.series-bar'), h1 = q('h1');
+    return {
+      bar: !!bar, text: bar ? bar.textContent : '', segments: document.querySelectorAll('.series-dots li').length,
+      current: document.querySelectorAll('.series-dots li.current a[aria-current="page"]').length,
+      above: !!(bar && h1 && (bar.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      steps: document.querySelectorAll('.series-steps li').length, open: !!(q('.series-route') || {}).open,
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+  c('series bar sits above the title with one segment per step', ser.bar && ser.above && /Part 1 of 8/.test(ser.text) && ser.segments === 8 && ser.current === 1, JSON.stringify(ser));
+  c('the first step opens the route list with every step', ser.open && ser.steps === 8, JSON.stringify(ser));
+  c('series bar and route do not scroll the page sideways', !ser.wide);
+
+  // A page is "read" only when its end was reached and it stayed 20 seconds; opening it is not enough. Each section
+  // heading of a page with 3 or more sections shows "Section k of n" with a ten-cell meter.
+  const where = await page.evaluate(() => [...document.querySelectorAll('.markdown-section h2[data-where]')].map((h) => h.getAttribute('data-where')));
+  c('section headings show where you are in the page', where.length >= 3 && /^Section 1 of \d+ +\u25b0\u25b1*/.test(where[0]) && /last section$/.test(where[where.length - 1]), JSON.stringify(where.slice(0, 2)));
+  const readKey = () => page.evaluate(() => { try { return !!(JSON.parse(localStorage.getItem('acot-read')) || {})['/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance']; } catch (e) { return null; } });
+  await page.evaluate(() => { try { localStorage.removeItem('acot-read'); } catch (e) { /* storage blocked */ } });
+  await go('fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance', 2500);
+  c('opening a page does not mark it read', (await readKey()) === false);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(22000);
+  c('reaching the end and staying 20 seconds marks it read', (await readKey()) === true);
+
   // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
   // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
   // page" leaves a way back on the next page.
@@ -210,16 +240,17 @@ async function run(browser, base, label, size, phone) {
     await wait(200);
     const home = (q('.realm-card h3') || {}).textContent;
     const wide = document.documentElement.scrollWidth <= window.innerWidth;
+    const palace = [...box.querySelectorAll('a.realm-palace')].map((a) => a.getAttribute('href')); // read before "Open this page" navigates away
     box.querySelector('.realm-col .realm-item').click();
     await wait(200);
     q('.realm-open').click();
-    return { panel: true, items, start, moved, trail, stay, home, wide };
+    return { panel: true, items, start, moved, trail, stay, home, wide, palace };
   });
   c('realm panel lists the neighbours of a page', realm.panel && realm.items >= 3, JSON.stringify(realm));
   c('peeking a neighbour moves the panel, not the page', realm.moved && realm.moved !== realm.start && realm.trail && /sysadmin-journey/.test(realm.stay), JSON.stringify(realm));
   c('Leave realm returns to the start page', realm.home === realm.start, JSON.stringify(realm));
   c('realm panel does not scroll the page sideways', realm.wide);
-  c('the realm panel links to the page in the palace', (await page.locator('details.realm a.realm-palace[href*="explore/map?from="]').count()) === 1);
+  c('the realm panel links to the page in the palace', realm.palace.length === 1 && /explore\/map\?from=/.test(realm.palace[0]), JSON.stringify(realm.palace));
   await page.waitForTimeout(2500);
   const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
   c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
@@ -604,6 +635,8 @@ async function run(browser, base, label, size, phone) {
   c('a folder heading and its index page are one menu entry, not two', twice === 0, twice + ' folders list their index twice');
   // reading history: a page read is dimmed in the menu, and "Continue" returns to it
   await go('tips/kaggle-tips', 1500);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); // read it: end reached, 20 s in front of you
+  await page.waitForTimeout(21500);
   await go('', 1500);
   const hist = await page.evaluate(() => {
     const cont = document.getElementById('continue-reading');
