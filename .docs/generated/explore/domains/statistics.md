@@ -24,7 +24,7 @@ Statistical methods and probability.
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Pictures and the Middle: Histogram, Polygon, Ogive, and What 'Typical' Means](/fields/data-science/probability-statistics/describing-data/pictures-and-the-middle.md) — Draw the table before you summarise it: histogram for amount, polygon for comparison, ogive for up to here. Then "typical" is three questions, mean, median and mode, and none answers two clumps. *(beginner · 15 min · long read)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
-- [Principal Component Analysis (PCA)](/fields/tabular-data/data-feature-engineering/pca.md) — When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA. *(14 min · long read)*
+- [Principal Component Analysis (PCA)](/fields/tabular-data/data-feature-engineering/pca.md) — When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA. *(intermediate · 17 min · long read)*
 - [Probability & Statistics, One Sip at a Time](/fields/data-science/probability-statistics/README.md) — A slow-brewed series on the ideas in probability and statistics that make people say "wait, why?", each one told as a small story in a tea shop. *(beginner · 6 min)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Probability, Technically: Definitions, Identities and Assumptions](/fields/data-science/probability-statistics/probability/technical-reference.md) — The formal layer under parts 7 to 11: axioms, Bayes in odds form, pmf, cdf and density, moment rules, the Poisson limit, the normal approximation and each model's assumptions. *(intermediate · 6 min)*  

@@ -4933,9 +4933,9 @@
       "statistics"
     ],
     "id": "principal-component-analysis",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-feature-engineering/pca.md",
-    "reading_time_min": 14,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [],
       "related": [
