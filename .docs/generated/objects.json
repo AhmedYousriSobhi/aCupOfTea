@@ -3640,9 +3640,9 @@
       "statistics"
     ],
     "id": "ml-workflow-and-eda",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-    "reading_time_min": 29,
+    "reading_time_min": 35,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -3653,7 +3653,7 @@
     "status": "stable",
     "summary": "The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation.",
     "tags": [],
-    "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis",
+    "title": "One Metric in Twenty Was \"Significant\"",
     "type": "concept",
     "types": [
       "concept"

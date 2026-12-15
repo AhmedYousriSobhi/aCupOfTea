@@ -654,6 +654,11 @@
         "title": "Describing Data, Technically: Definitions, Identities and Method Choices"
       },
       {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "One Metric in Twenty Was \"Significant\""
+      },
+      {
         "id": "pictures-and-the-middle",
         "path": "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle.md",
         "title": "Pictures and the Middle: Histogram, Polygon, Ogive, and What 'Typical' Means"
@@ -667,11 +672,6 @@
         "id": "spread-and-position",
         "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
-      },
-      {
-        "id": "ml-workflow-and-eda",
-        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
       },
       {
         "id": "eda-box-plots-and-error-bars",
@@ -6616,7 +6616,7 @@
       {
         "id": "ml-workflow-and-eda",
         "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
+        "title": "One Metric in Twenty Was \"Significant\""
       },
       {
         "id": "machine-learning-journey",
@@ -6658,6 +6658,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "ml-workflow-and-eda",
+        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
+        "title": "One Metric in Twenty Was \"Significant\""
+      },
+      {
         "id": "principal-component-analysis",
         "path": "fields/tabular-data/data-feature-engineering/pca.md",
         "title": "Principal Component Analysis (PCA)"
@@ -6666,11 +6671,6 @@
         "id": "samples-data-types-and-tables",
         "path": "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md",
         "title": "Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It"
-      },
-      {
-        "id": "ml-workflow-and-eda",
-        "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
-        "title": "Tabular Data - Concepts in Machine Learning - Data EDA and Analysis"
       }
     ],
     "required_by": []
