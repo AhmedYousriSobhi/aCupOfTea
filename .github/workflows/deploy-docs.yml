@@ -87,3 +87,15 @@ jobs:
           # The staging copy: sources in the repo are never rewritten
           publish_dir: _site
           force_orphan: true
+
+      - name: Check the live site serves the search index
+        # Only the live branch is served at the Pages address; a preview branch is not.
+        if: ${{ (inputs.target_branch || 'gh-pages') == 'gh-pages' }}
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/.docs/index-titles.json"
+          # GitHub Pages needs a minute or two to publish the new branch
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url?run=$GITHUB_RUN_ID") && [ "$code" = 200 ] && { echo "live: $url -> 200"; exit 0; }
+            echo "attempt $i: $url -> $code"; sleep 30
+          done
+          echo "::error::the live site does not serve the search index ($url)"; exit 1
