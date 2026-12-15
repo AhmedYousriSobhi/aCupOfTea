@@ -10,7 +10,7 @@ Neural networks and deep architectures.
   [`gpu`](/.docs/generated/explore/tags/gpu.md)
 - [Deep Learning - Concepts -  State of Art](/fields/deep-learning/concepts/state-of-art.md) — What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings. *(15 min · long read)*
 - [Deep Learning - Concepts - History of AI](/fields/deep-learning/concepts/history-of-ai.md) — A placeholder page for the history of AI; it has a title only and no content yet. *(1 min)*
-- [Deep Learning Basics](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 26 min · long read)*  
+- [Deep Learning Basics](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 32 min · long read)*  
   [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
 - [Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms](/fields/benchmarks/nccl-failure-symptoms.md) — NCCL failures by what you see: error 802 from a missing NVSwitch fabric, a launch asking for 64 GPUs, slow traffic between nodes without GPUDirect RDMA, and the NCCL_DEBUG log. *(intermediate · 10 min)*  
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`gpu`](/.docs/generated/explore/tags/gpu.md)
