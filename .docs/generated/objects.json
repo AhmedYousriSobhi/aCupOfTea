@@ -7114,9 +7114,9 @@
       "statistics"
     ],
     "id": "time-series-analysis",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
-    "reading_time_min": 7,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
