@@ -6853,9 +6853,9 @@
       "machine-learning"
     ],
     "id": "supervised-classification",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
-    "reading_time_min": 47,
+    "reading_time_min": 53,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6866,7 +6866,7 @@
     "status": "stable",
     "summary": "Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.",
     "tags": [],
-    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
+    "title": "Ninety-Nine Percent Accurate, and It Found Nobody",
     "type": "concept",
     "types": [
       "concept"
