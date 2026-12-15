@@ -270,17 +270,53 @@
     /* last, so it wins over the general rule above: the first line of the page sits 16px under the bar */
     html body .markdown-section { margin-top: 0 !important; padding-top: 16px !important; }
   }
-  @media (min-width: 1400px) { section.content { padding-right: 240px; } }
-  /* Page outline (wide screens), see .docs/page-outline.js */
+  /* Page outline (1100px and wider): a minimal rail of ticks on the right edge, halfway down the window;
+     hover, focus or a tap opens it into a card of section names. See .docs/page-outline.js */
   aside.page-outline {
-    position: fixed; top: 110px; right: 24px; width: 200px; max-height: 70vh; overflow-y: auto;
-    font-size: 0.8rem; line-height: 1.4;
-    border-left: 1px solid var(--border-color, #ddd); padding-left: 12px;
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 20;
+    width: 34px; padding: 10px 0; outline: none;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
   }
-  aside.page-outline p { margin: 0 0 6px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
-  aside.page-outline a { display: block; padding: 2px 0; color: var(--color-text, inherit); opacity: 0.75; text-decoration: none; }
-  aside.page-outline a.sub { padding-left: 12px; }
-  aside.page-outline a.active { opacity: 1; color: var(--link); font-weight: 600; }
+  aside.page-outline .po-list { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-right: 10px; max-height: 70vh; overflow: hidden; }
+  aside.page-outline p { display: none; margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+  /* collapsed: each section is a short tick (the text is hidden but stays readable by screen readers) */
+  aside.page-outline a {
+    display: block; width: 12px; height: 2px; border-radius: 2px; overflow: hidden; white-space: nowrap; text-indent: -999px;
+    background: var(--border-color, #bbb); opacity: 0.9; transition: width .15s, background-color .15s;
+  }
+  aside.page-outline a.sub { width: 7px; }
+  aside.page-outline a.active { width: 20px; height: 3px; background: var(--link); opacity: 1; }
+  aside.page-outline a.sub.active { width: 14px; }
+  /* open: a small card, current section in green */
+  aside.page-outline:hover, aside.page-outline:focus-within { width: 250px; }
+  aside.page-outline:hover .po-list, aside.page-outline:focus-within .po-list {
+    align-items: stretch; gap: 0; padding: 10px 14px 10px 12px; margin-right: 10px; overflow-y: auto;
+    background: var(--color-bg, #fff); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: 0.8rem; line-height: 1.35;
+  }
+  aside.page-outline:hover p, aside.page-outline:focus-within p { display: block; }
+  aside.page-outline:hover a, aside.page-outline:focus-within a {
+    width: auto; height: auto; padding: 4px 0; border-radius: 0; background: none; text-indent: 0; overflow: visible; white-space: normal;
+    color: var(--color-text, inherit); opacity: 0.7; text-decoration: none;
+  }
+  aside.page-outline:hover a.sub, aside.page-outline:focus-within a.sub { padding-left: 12px; width: auto; }
+  aside.page-outline:hover a:hover, aside.page-outline:focus-within a:hover { opacity: 1; }
+  aside.page-outline:hover a.active, aside.page-outline:focus-within a.active { opacity: 1; color: var(--link); font-weight: 600; height: auto; }
+  @media (prefers-reduced-motion: reduce) { aside.page-outline a { transition: none; } }
+  /* Narrow screens: a round button above the back-to-top button opens a bottom sheet */
+  .po-fab { position: fixed; right: 16px; bottom: 76px; z-index: 55; width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-color, #ddd); background: var(--color-bg); color: var(--theme-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .po-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.4); display: none; }
+  aside.po-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 65vh; display: none;
+    background: var(--color-bg); border-top: 1px solid var(--border-color, #ddd); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px rgba(0,0,0,.25); }
+  aside.po-sheet .po-list { display: flex; flex-direction: column; max-height: 65vh; overflow-y: auto; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); font-size: 1rem; line-height: 1.35; }
+  aside.po-sheet p { margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
+  aside.po-sheet a { display: block; padding: 11px 0; border-bottom: 1px solid var(--border-color, #eee); color: var(--color-text, inherit); text-decoration: none; opacity: 0.85; }
+  aside.po-sheet a.sub { padding-left: 16px; font-size: 0.94rem; }
+  aside.po-sheet a.active { color: var(--link); font-weight: 600; opacity: 1; }
+  body.po-open .po-scrim, body.po-open aside.po-sheet { display: block; }
+  body.po-open .po-fab, body.po-open #back-to-top { display: none; }
+  body:has(.sidebar.show) .po-fab { display: none; }
   .markdown-section pre, .markdown-section table, .markdown-section .math-block { max-width: 100%; box-sizing: border-box; }
   html, body { overflow-x: clip; }  /* clip, not hidden: hidden would make <body> the scroller and window scroll events would stop */
   /* the top menu and the GitHub corner stay on screen while the page scrolls */
@@ -418,7 +454,7 @@
   /* Print: only the page */
   @media print {
     nav.app-nav, .github-corner, aside.sidebar, button.sidebar-toggle, #theme-toggle, #theme-menu, aside.page-outline,
-    .save-page, .code-copy, .code-wrap, .section-link-copy, .page-footer, .pagination-item, #back-to-top, #read-progress { display: none !important; }
+    .save-page, .code-copy, .code-wrap, .section-link-copy, .page-footer, .pagination-item, #back-to-top, #read-progress, .po-fab, .po-sheet, .po-scrim { display: none !important; }
     section.content, .markdown-section { position: static !important; left: 0 !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
     html, body { background: #fff !important; color: #000 !important; }
     .markdown-section pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
