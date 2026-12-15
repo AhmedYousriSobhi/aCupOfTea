@@ -1213,14 +1213,14 @@
     ],
     "required_by": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
         "title": "Sequence Models"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ]
   },
@@ -1285,7 +1285,7 @@
       {
         "id": "convolution",
         "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "related": [],
@@ -2665,11 +2665,6 @@
     ],
     "related": [
       {
-        "id": "convolution",
-        "path": "fields/deep-learning/concepts/convolution.md",
-        "title": "Deep Learning - Concepts - Convolution"
-      },
-      {
         "id": "dip-quick-guide",
         "path": "fields/digital-image-processing/quick-guide.md",
         "title": "Pick and Check an Image-Processing Step"
@@ -2683,6 +2678,11 @@
         "id": "image-processing-journey",
         "path": "fields/digital-image-processing/image-processing-journey.md",
         "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
       }
     ],
     "required_by": [

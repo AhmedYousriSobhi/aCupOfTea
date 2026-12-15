@@ -4,7 +4,6 @@
 
 Digital images as signals - intensity, filtering, frequency domain, restoration and geometry.
 
-- [Deep Learning - Concepts - Convolution](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(71 min · long read)*
 - [Digital Image Processing - Overview](/fields/digital-image-processing/README.md) — The math of digital image processing, made friendly - a nine-part series from pixels as matrices to filters, Fourier, restoration, geometry and wavelets, for anyone coming back to the subject. *(beginner · 6 min)*  
   [`convolution`](/.docs/generated/explore/tags/convolution.md) [`fourier-transform`](/.docs/generated/explore/tags/fourier-transform.md)
 - [Meet Fourier](/fields/digital-image-processing/meet-fourier.md) — The story of Joseph Fourier, the prefect who drained swamps and studied heat, and why his idea that heat spreads as a sum of sine waves ended up inside every image filter. *(beginner · 7 min)*  
@@ -26,6 +25,7 @@ Digital images as signals - intensity, filtering, frequency domain, restoration 
 - [The Shirt That Shimmers: Frequency Filtering and Aliasing](/fields/digital-image-processing/frequency-filtering-and-aliasing.md) — Low-pass, high-pass and notch filters as masks on the spectrum, why the ideal filter rings, and how sampling too coarsely creates moire - with the Nyquist rule worked on one number. *(intermediate · 10 min)*  
   [`convolution`](/.docs/generated/explore/tags/convolution.md) [`filtering`](/.docs/generated/explore/tags/filtering.md) [`fourier-transform`](/.docs/generated/explore/tags/fourier-transform.md) [`sampling`](/.docs/generated/explore/tags/sampling.md)
 - [The Unreadable X-ray: Intensity Transforms and Histograms](/fields/digital-image-processing/intensity-transforms-and-histograms.md) — Rescue a dark image with one formula - negatives, log, gamma and histogram equalization, with the CDF worked out by hand on a tiny image. *(beginner · 10 min)*
+- [Three Billion Weights for One Photo](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(intermediate · 78 min · long read)*
 - [Wavelets and Multiresolution Processing](/fields/digital-image-processing/wavelets-and-multiresolution-processing.md) — Seeing an image at several scales at once - pyramids, a Haar wavelet transform by hand, the four 2D subbands, and why mostly-zero detail makes denoising and compression work. *(intermediate · 9 min)*  
   [`fourier-transform`](/.docs/generated/explore/tags/fourier-transform.md)
 

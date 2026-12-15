@@ -800,9 +800,9 @@
       "image-processing"
     ],
     "id": "convolution",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/deep-learning/concepts/convolution.md",
-    "reading_time_min": 71,
+    "reading_time_min": 78,
     "relations": {
       "prerequisites": [
         "deep-learning-basics"
@@ -814,7 +814,7 @@
     "status": "stable",
     "summary": "Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers.",
     "tags": [],
-    "title": "Deep Learning - Concepts - Convolution",
+    "title": "Three Billion Weights for One Photo",
     "type": "concept",
     "types": [
       "concept"
