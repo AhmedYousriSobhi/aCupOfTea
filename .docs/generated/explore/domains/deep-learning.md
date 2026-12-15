@@ -9,7 +9,6 @@ Neural networks and deep architectures.
 - [CUDA 101](/fields/libraries-frameworks-containers/101-cuda.md) — What CUDA is and why it is named that, what a thread really is, memory coalescing, and the path of code from CPU to GPU. *(7 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md)
 - [Deep Learning - Concepts -  State of Art](/fields/deep-learning/concepts/state-of-art.md) — What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings. *(15 min · long read)*
-- [Deep Learning - Concepts - Convolution](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(71 min · long read)*
 - [Deep Learning - Concepts - History of AI](/fields/deep-learning/concepts/history-of-ai.md) — A placeholder page for the history of AI; it has a title only and no content yet. *(1 min)*
 - [Deep Learning Basics](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 32 min · long read)*  
   [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
@@ -30,5 +29,6 @@ Neural networks and deep architectures.
 - [The Deep Learning Journey: From One Neuron to a Face in a Crowd](/fields/deep-learning/deep-learning-journey.md) — A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing. *(beginner · 3 min)*
 - [The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales](/fields/digital-image-processing/image-processing-journey.md) — A field told as a role, from an image that opened black through brightness, filters, edges, geometry and noise to the Fourier view and wavelets, and where the work branches. *(beginner · 4 min)*
 - [The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast](/fields/generative-ai/llm-engineer-journey.md) — A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches. *(beginner · 5 min)*
+- [Three Billion Weights for One Photo](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(intermediate · 78 min · long read)*
 
 [All domains](/.docs/generated/explore/domains.md)
