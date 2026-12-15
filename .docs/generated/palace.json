@@ -887,7 +887,7 @@
     ],
     [
       157,
-      180,
+      178,
       1
     ],
     [
@@ -1012,7 +1012,7 @@
     ],
     [
       161,
-      178,
+      179,
       1
     ],
     [
@@ -4452,7 +4452,7 @@
     ],
     [
       173,
-      180,
+      178,
       1
     ],
     [
@@ -4511,14 +4511,9 @@
       1
     ],
     [
-      178,
       179,
+      180,
       2
-    ],
-    [
-      178,
-      172,
-      0
     ],
     [
       179,
@@ -4527,11 +4522,21 @@
     ],
     [
       180,
+      178,
+      0
+    ],
+    [
+      180,
+      172,
+      0
+    ],
+    [
+      178,
       184,
       1
     ],
     [
-      180,
+      178,
       172,
       0
     ],
@@ -6748,6 +6753,12 @@
       "fields/tabular-data/concept-in-time-series/timeseriesfield"
     ],
     [
+      "Four Columns, Four Verdicts",
+      5,
+      "data-eda",
+      "fields/tabular-data/data-eda/feature-analysis"
+    ],
+    [
       "Tabular Data - Data EDA - Correlation - Detect Multicollinearity",
       5,
       "data-eda",
@@ -6758,12 +6769,6 @@
       5,
       "data-eda",
       "fields/tabular-data/data-eda/correlation/extreme-correlation"
-    ],
-    [
-      "Tabular Data - Data EDA - Feature Analysis",
-      5,
-      "data-eda",
-      "fields/tabular-data/data-eda/feature-analysis"
     ],
     [
       "Tabular Data - DATA EDA - VISUALIZATION GRAPHS",
@@ -7367,8 +7372,8 @@
       79
     ],
     [
-      178,
-      179
+      179,
+      180
     ],
     [
       186,

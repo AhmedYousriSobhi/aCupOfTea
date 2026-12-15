@@ -690,6 +690,11 @@
         "title": "Averages and Intervals: Why Averages Behave and How Sure You Can Be"
       },
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "probability-statistics-series",
         "path": "fields/data-science/probability-statistics/README.md",
         "title": "Probability & Statistics, One Sip at a Time"
@@ -698,11 +703,6 @@
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "the-map-of-leaf-and-kettle",
@@ -6519,14 +6519,14 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
         "id": "describing-data-quick-guide",
         "path": "fields/data-science/probability-statistics/describing-data/quick-guide.md",
         "title": "Summarise a Data Set: Which Number, Which Picture"
-      },
-      {
-        "id": "feature-analysis",
-        "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
       },
       {
         "id": "time-series-analysis",
@@ -6744,7 +6744,7 @@
       {
         "id": "feature-analysis",
         "path": "fields/tabular-data/data-eda/feature-analysis.md",
-        "title": "Tabular Data - Data EDA - Feature Analysis"
+        "title": "Four Columns, Four Verdicts"
       },
       {
         "id": "machine-learning-journey",
