@@ -240,16 +240,17 @@ async function run(browser, base, label, size, phone) {
     await wait(200);
     const home = (q('.realm-card h3') || {}).textContent;
     const wide = document.documentElement.scrollWidth <= window.innerWidth;
+    const palace = [...box.querySelectorAll('a.realm-palace')].map((a) => a.getAttribute('href')); // read before "Open this page" navigates away
     box.querySelector('.realm-col .realm-item').click();
     await wait(200);
     q('.realm-open').click();
-    return { panel: true, items, start, moved, trail, stay, home, wide };
+    return { panel: true, items, start, moved, trail, stay, home, wide, palace };
   });
   c('realm panel lists the neighbours of a page', realm.panel && realm.items >= 3, JSON.stringify(realm));
   c('peeking a neighbour moves the panel, not the page', realm.moved && realm.moved !== realm.start && realm.trail && /sysadmin-journey/.test(realm.stay), JSON.stringify(realm));
   c('Leave realm returns to the start page', realm.home === realm.start, JSON.stringify(realm));
   c('realm panel does not scroll the page sideways', realm.wide);
-  c('the realm panel links to the page in the palace', (await page.locator('details.realm a.realm-palace[href*="explore/map?from="]').count()) === 1);
+  c('the realm panel links to the page in the palace', realm.palace.length === 1 && /explore\/map\?from=/.test(realm.palace[0]), JSON.stringify(realm.palace));
   await page.waitForTimeout(2500);
   const back = await page.evaluate(() => ({ text: (document.querySelector('.realm-return') || {}).textContent, href: (document.querySelector('.realm-return a') || {}).getAttribute && document.querySelector('.realm-return a').getAttribute('href'), here: location.hash }));
   c('opening a neighbour leaves a way back to the start page', /sysadmin-journey/.test(back.href || '') && !/sysadmin-journey/.test(back.here), JSON.stringify(back));
