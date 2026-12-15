@@ -108,21 +108,25 @@ A named setting that a program reads from the shell around it, like `HOME` or `P
 
 </details>
 
-Here is the list:
+Here is what Slurm copies at submit, and what it leaves on disk:
 
-- **The script text**: frozen at submit. The `script` file above.
-- **Your `#SBATCH` options**: frozen at submit. Resolved into the job record.
-- **Your environment variables**: frozen at submit. The `environment` file. This includes loaded modules, because they live in variables.
-- **Your working directory**: frozen at submit. The job starts where you ran `sbatch`, unless `--chdir` says otherwise.
-- **`train.py`, helper scripts, configs, data**: not frozen at submit. Read at run time, from whatever is on disk then.
+| What | At submit | Where it lives or why |
+|---|---|---|
+| The script text | frozen | The `script` file above |
+| Your `#SBATCH` options | frozen | Resolved into the job record |
+| Your environment variables | frozen | The `environment` file. This includes loaded modules, because they live in variables |
+| Your working directory | frozen | The job starts where you ran `sbatch`, unless `--chdir` says otherwise |
+| `train.py`, helper scripts, configs, data | **not frozen** | Read at run time, from whatever is on disk then |
 
 The `sbatch` man page is explicit about the last row: other than the batch script itself, Slurm does no movement of user files. A cluster guide from VSC spells out the environment row: by default `sbatch` copies the environment it sees, so every module loaded when you submitted is loaded in the job.
 
-Now go back to Dana's two jobs, and suppose `job.sh` contains `python train.py`:
+Now go back to Dana's two jobs, and suppose `job.sh` contains `python train.py`. Dana edits things after submitting. What does each job see?
 
-- **`job.sh`**: job 1 (running): unchanged. Job 2 (pending): unchanged.
-- **`train.py`, before the job reaches it**: job 1 (running): sees the new code. Job 2 (pending): sees the new code.
-- **Your shell's loaded modules**: job 1 (running): unchanged. Job 2 (pending): unchanged.
+| Dana changed | Job 1 (running) | Job 2 (pending) |
+|---|---|---|
+| `job.sh` | unchanged | unchanged |
+| `train.py`, before the job reaches it | sees the new code | sees the new code |
+| her shell's loaded modules | unchanged | unchanged |
 
 That is the trap behind "the old script with the new code". A pending job that holds the old `--lr 1.0` and runs a freshly fixed `train.py` is a combination nobody tested. Even a running job can pick up a change, if the script later runs `source config.sh` or the Python process imports a module it has not loaded yet.
 
@@ -174,10 +178,12 @@ Admins have a second route, the same ticket notes: copy `<StateSaveLocation>/has
 
 So is cancelling always the answer? Cancel and resubmit is the only way to change the **script**. For some other changes, though, it is not the only option, and it costs you your place in the queue (the job's age restarts, which is my inference from how the age factor works rather than a documented statement).
 
-- **Time limit, partition, QOS, account, dependency, name**: while pending? Often. How: `scontrol update JobId=<id> ...`. The `sbatch` man page notes, for instance, that the account can be changed after submission. Which fields a regular user may change is site policy
-- **Pause a job without losing it**: while pending? Yes. How: `scontrol hold <id>`, then `scontrol release <id>`
-- **The script text**: while pending? **No**. How: Cancel, edit, resubmit
-- **The captured environment**: while pending? **No**. How: Resubmit from the right environment
+| You want to change | While pending? | How |
+|---|---|---|
+| Time limit, partition, QOS, account, dependency, name | Often | `scontrol update JobId=<id> ...`. The `sbatch` man page notes, for instance, that the account can be changed after submission. Which fields a regular user may change is site policy |
+| Pause a job without losing it | Yes | `scontrol hold <id>`, then `scontrol release <id>` |
+| The script text | **No** | Cancel, edit, resubmit |
+| The captured environment | **No** | Resubmit from the right environment |
 
 Two related cases:
 
