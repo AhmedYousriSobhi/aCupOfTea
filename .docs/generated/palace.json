@@ -732,7 +732,7 @@
     ],
     [
       155,
-      252,
+      251,
       1
     ],
     [
@@ -1081,53 +1081,58 @@
       0
     ],
     [
-      252,
-      250,
-      2
-    ],
-    [
-      252,
-      253,
-      2
-    ],
-    [
-      252,
-      248,
-      1
-    ],
-    [
-      252,
-      200,
-      1
-    ],
-    [
-      252,
-      240,
-      1
-    ],
-    [
-      252,
-      255,
-      1
-    ],
-    [
-      250,
+      251,
       249,
       2
     ],
     [
-      250,
+      251,
+      253,
+      2
+    ],
+    [
+      251,
+      248,
+      1
+    ],
+    [
+      251,
+      200,
+      1
+    ],
+    [
+      251,
+      240,
+      1
+    ],
+    [
+      251,
+      255,
+      1
+    ],
+    [
+      249,
+      252,
+      2
+    ],
+    [
+      249,
       248,
       0
     ],
     [
-      250,
+      249,
       192,
       1
     ],
     [
-      250,
+      249,
       198,
+      0
+    ],
+    [
+      253,
+      252,
       0
     ],
     [
@@ -1146,7 +1151,7 @@
       2
     ],
     [
-      249,
+      252,
       248,
       0
     ],
@@ -7193,13 +7198,6 @@
       "fields/deep-learning/deep-learning-journey"
     ],
     [
-      "Deep Learning - Concepts -  State of Art",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/state-of-art",
-      "fields/deep-learning/concepts/images/state-of-art-01.png"
-    ],
-    [
       "Deep Learning - Concepts - Convolution",
       12,
       "concepts",
@@ -7218,6 +7216,13 @@
       "concepts",
       "fields/deep-learning/concepts/basics",
       "fields/deep-learning/concepts/images/basics-01.png"
+    ],
+    [
+      "Mira at the Bank Counter: Is This the Face on the ID?",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/state-of-art",
+      "fields/deep-learning/concepts/images/state-of-art-01.png"
     ],
     [
       "Sequence Models",
@@ -7293,9 +7298,9 @@
       221
     ],
     [
-      252,
-      250,
+      251,
       249,
+      252,
       253,
       247
     ],

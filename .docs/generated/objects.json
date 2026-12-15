@@ -5326,7 +5326,7 @@
     "id": "sequence-models",
     "level": "intermediate",
     "path": "fields/deep-learning/concepts/sequence-models.md",
-    "reading_time_min": 5,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [
         "deep-learning-basics"
@@ -6809,9 +6809,9 @@
       "deep-learning"
     ],
     "id": "state-of-the-art-face-recognition",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/deep-learning/concepts/state-of-art.md",
-    "reading_time_min": 15,
+    "reading_time_min": 19,
     "relations": {
       "prerequisites": [
         "convolution"
@@ -6821,7 +6821,7 @@
     "status": "stable",
     "summary": "What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.",
     "tags": [],
-    "title": "Deep Learning - Concepts -  State of Art",
+    "title": "Mira at the Bank Counter: Is This the Face on the ID?",
     "type": "concept",
     "types": [
       "concept"
