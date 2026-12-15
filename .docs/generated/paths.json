@@ -965,7 +965,7 @@
   "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
     "next": {
       "path": "fields/tabular-data/data-eda/correlation/extreme-correlation",
-      "title": "Tabular Data - Data EDA - Correlation - Extreme Correlation"
+      "title": "The Feature That Looked Useless and the One That Looked Redundant"
     },
     "pos": 1,
     "total": 2
@@ -977,23 +977,23 @@
   },
   "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
     "next": {
-      "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-      "title": "Regression Imputing"
+      "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing",
+      "title": "One Average for Studios and Villas Is Wrong"
     },
     "pos": 1,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
-    "next": null,
-    "pos": 3,
+    "next": {
+      "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
+      "title": "Regression Imputing"
+    },
+    "pos": 2,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/regression-imputing": {
-    "next": {
-      "path": "fields/tabular-data/data-processing/handling-missing-data/mean-imputing",
-      "title": "Tabular Data - Data Processing - Handling Missing Data - Mean Imputing"
-    },
-    "pos": 2,
+    "next": null,
+    "pos": 3,
     "total": 3
   },
   "problems/customer-segmentation": {
