@@ -67,10 +67,12 @@ One command run inside a job. The batch script is a step, and each `srun` inside
 
 Per the guide, `slurmd` tests that the job was not cancelled since the credential was issued, then spawns a `slurmstepd` to manage the step. Every step type works this way:
 
-- **extern**: runs on every node of the job, if `PrologFlags=contain` is set. What it runs: nothing of yours. It exists to hold processes started outside Slurm, like `ssh` sessions adopted by [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md)
-- **batch**: runs on the first node of an `sbatch` job. What it runs: your batch script.
-- **interactive**: runs on the node with your shell, for `salloc` with `LaunchParameters=use_interactive_step`. What it runs: the shell or command.
-- **normal**: runs on every node of each `srun` inside the job, shown in `sacct` as `jobid.stepid`. What it runs: the command given to `srun`.
+| Step type | Where it runs | What it runs |
+|---|---|---|
+| **extern** | every node of the job, if `PrologFlags=contain` is set | Nothing of yours. It exists to hold processes started outside Slurm, like `ssh` sessions adopted by [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) |
+| **batch** | the first node of an `sbatch` job | Your batch script |
+| **interactive** | the node with your shell, for `salloc` with `LaunchParameters=use_interactive_step` | The shell or command |
+| **normal** | every node of each `srun` inside the job, shown in `sacct` as `jobid.stepid` | The command given to `srun` |
 
 A normal step has **one stepd per node** in that step, and each stepd can run several tasks.
 
