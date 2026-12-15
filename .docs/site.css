@@ -451,7 +451,7 @@
   .markdown-section .series-dots .done a:not(.anchor) { background: var(--link) !important; }
   .markdown-section .series-dots .current a:not(.anchor) { background: linear-gradient(90deg, var(--link) var(--fill, 0%), color-mix(in srgb, var(--color-text) 22%, transparent) var(--fill, 0%)) !important; outline: 2px solid var(--link); outline-offset: 1px; }
   .markdown-section .series-dots a:focus-visible, .markdown-section .series-steps a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-  .markdown-section h2[data-where]::before { content: attr(data-where); display: block; margin-bottom: 0.2em; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--link); opacity: 0.85; }
+  .markdown-section h2[data-where]::before { content: attr(data-where); display: block; margin-bottom: 0.25em; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: pre; color: var(--link); opacity: 0.85; }
   .markdown-section .series-route { margin: 0.4em 0 1.2em; padding: 0.4em 1em; border: 1px solid var(--border-color); border-radius: 10px; }
   .markdown-section .series-route summary { cursor: pointer; font-weight: 600; padding: 0.3em 0; }
   .markdown-section .series-steps { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0.6em 0 0.4em; padding: 0; list-style: none; }

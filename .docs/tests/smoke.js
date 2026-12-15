@@ -206,6 +206,18 @@ async function run(browser, base, label, size, phone) {
   c('the first step opens the route list with every step', ser.open && ser.steps === 8, JSON.stringify(ser));
   c('series bar and route do not scroll the page sideways', !ser.wide);
 
+  // A page is "read" only when its end was reached and it stayed 20 seconds; opening it is not enough. Each section
+  // heading of a page with 3 or more sections shows "Section k of n" with a ten-cell meter.
+  const where = await page.evaluate(() => [...document.querySelectorAll('.markdown-section h2[data-where]')].map((h) => h.getAttribute('data-where')));
+  c('section headings show where you are in the page', where.length >= 3 && /^Section 1 of \d+ +\u25b0\u25b1*/.test(where[0]) && /last section$/.test(where[where.length - 1]), JSON.stringify(where.slice(0, 2)));
+  const readKey = () => page.evaluate(() => { try { return !!(JSON.parse(localStorage.getItem('acot-read')) || {})['/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance']; } catch (e) { return null; } });
+  await page.evaluate(() => { try { localStorage.removeItem('acot-read'); } catch (e) { /* storage blocked */ } });
+  await go('fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance', 2500);
+  c('opening a page does not mark it read', (await readKey()) === false);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(22000);
+  c('reaching the end and staying 20 seconds marks it read', (await readKey()) === true);
+
   // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
   // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
   // page" leaves a way back on the next page.
@@ -622,6 +634,8 @@ async function run(browser, base, label, size, phone) {
   c('a folder heading and its index page are one menu entry, not two', twice === 0, twice + ' folders list their index twice');
   // reading history: a page read is dimmed in the menu, and "Continue" returns to it
   await go('tips/kaggle-tips', 1500);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); // read it: end reached, 20 s in front of you
+  await page.waitForTimeout(21500);
   await go('', 1500);
   const hist = await page.evaluate(() => {
     const cont = document.getElementById('continue-reading');

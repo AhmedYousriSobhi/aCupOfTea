@@ -30,10 +30,32 @@
     mapLink();
     var r = route(), h1 = document.querySelector('.markdown-section h1');
     if (!isContent(r) || !h1) return;
-    var read = load(KEY, {});
-    read[r] = Date.now();
-    save(KEY, read);
     save(LAST, { route: r, title: h1.textContent.trim() });
+  }
+  // A page counts as read only when it was really read: the end of its text was reached (90% of the way
+  // down, or no scrolling needed) and the page was in front of you for 20 seconds. Opening it is not enough.
+  var watching = null;
+  function textEnd() {
+    var end = document.querySelector('.markdown-section .realm, .markdown-section .series-next, .markdown-section .see-also, .markdown-section .mentioned-in, .page-footer');
+    var y = window.scrollY || document.documentElement.scrollTop;
+    return end ? end.getBoundingClientRect().top + y - window.innerHeight : document.documentElement.scrollHeight - window.innerHeight;
+  }
+  function watchReading() {
+    if (watching) clearInterval(watching);
+    var r = route(), secs = 0;
+    if (!isContent(r)) return;
+    watching = setInterval(function () {
+      if (route() !== r) { clearInterval(watching); return; }
+      if (document.visibilityState === 'visible') secs++;
+      var y = window.scrollY || document.documentElement.scrollTop, stop = textEnd();
+      if (secs >= 20 && (stop <= 0 || y >= 0.9 * stop)) {
+        clearInterval(watching);
+        var read = load(KEY, {});
+        read[r] = Date.now();
+        save(KEY, read);
+        mark();
+      }
+    }, 1000);
   }
   function mark() {
     var read = load(KEY, {});
@@ -252,14 +274,6 @@
       // below the title block (reading time, tags, "Read first / Read next"), so those stay right under the title
       var strip = sec.querySelector('.related-strip'), anchor = strip && strip.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_PRECEDING ? strip : h1;
       anchor.parentNode.insertBefore(box, anchor.nextSibling);
-      // every section heading says where it sits in the series: "Part 2 of 8 \u00b7 section 3 of 7" (CSS shows it)
-      var endEl = sec.querySelector('.realm, .series-next, .see-also, .mentioned-in'), heads = [];
-      Array.prototype.forEach.call(sec.querySelectorAll('h2'), function (h) {
-        if (!endEl || (h.compareDocumentPosition(endEl) & Node.DOCUMENT_POSITION_FOLLOWING)) heads.push(h);
-      });
-      heads.forEach(function (h, n) {
-        h.setAttribute('data-where', 'Part ' + e.pos + ' of ' + e.total + ' \u00b7 section ' + (n + 1) + ' of ' + heads.length);
-      });
       // the bar and route were added after the page scrolled to a ?id= section: scroll there again
       var id = decodeURIComponent((location.hash.split('?id=')[1] || '').split('&')[0]), target = id && document.getElementById(id);
       if (target) target.scrollIntoView();
@@ -277,6 +291,23 @@
   }
   window.addEventListener('scroll', seriesFill, { passive: true });
   window.addEventListener('resize', seriesFill);
+  // Section progress: each section heading of a page with 3 or more sections gets a line above it,
+  // "Section 3 of 7 ▰▰▰▱▱▱▱▱▱▱ · almost done" (drawn by CSS from data-where), so you know how far through the page you are.
+  function sectionTracks() {
+    var sec = document.querySelector('.markdown-section'), r = route();
+    if (!sec || !isContent(r) || /\/README$/.test(r)) return;
+    var endEl = sec.querySelector('.realm, .series-next, .see-also, .mentioned-in'), heads = [];
+    Array.prototype.forEach.call(sec.querySelectorAll('h2'), function (h) {
+      if (!endEl || (h.compareDocumentPosition(endEl) & Node.DOCUMENT_POSITION_FOLLOWING)) heads.push(h);
+    });
+    if (heads.length < 3) return;
+    heads.forEach(function (h, n) {
+      var cells = Math.max(1, Math.round(10 * (n + 1) / heads.length)), tag = '';
+      if (n + 1 === heads.length) tag = ' \u00b7 last section';
+      else if (heads.length >= 4 && n + 2 === heads.length) tag = ' \u00b7 almost done';
+      h.setAttribute('data-where', 'Section ' + (n + 1) + ' of ' + heads.length + '  ' + new Array(cells + 1).join('\u25b0') + new Array(11 - cells).join('\u25b1') + tag);
+    });
+  }
   function startProgress() {
     if (route() !== '/.docs/generated/explore/start-here') return;
     var read = load(KEY, {});
@@ -381,6 +412,8 @@
       // the link shows the page read before this one, so refresh it first, then record this page
       resume();
       record();
+      watchReading();
+      sectionTracks();
       setTimeout(function () { mapLink(); }, 300); // the top bar can be redrawn just after the page
       saveButton();
       savedList();
