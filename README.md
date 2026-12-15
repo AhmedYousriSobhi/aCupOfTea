@@ -5,18 +5,18 @@ summary: "Homepage of aCupOfTea, a personal knowledge base on AI, ML, software e
 # AI Tea Lounge: Sipping Knowledge in AI Domains
 ![aCupOfTea logo: a yellow Pac-Man shape beside a steaming cup of tea on a saucer](https://github.com/AhmedYousriSobhi/aCupOfTea/assets/66730765/4a033ba8-5aac-475d-9b27-ec13e68746ba)
 
-> **Knowledge, served in short sips.** Notes on AI, machine learning, software engineering and the business around them. Each page is short enough to finish before your tea goes cold.
+> **Knowledge, served in short sips.** AI, machine learning, software engineering and the business around them, told the way we'd tell you across a desk: what it is, what it does, and the night it broke. Most pages are one cup. A few are deep dives, and they say so up front.
 
 ## ☕ What's brewing
 
-aCupOfTea is a personal knowledge base built during day-to-day work in data science and engineering. It collects:
+We started aCupOfTea as a shared notebook: every concept we run into gets explained once, properly, in one place, so we can come back later and remember it. It grew into something worth sharing, and it kept the notebook's rules. It collects:
 
-- **Concepts**: the ideas behind ML, deep learning, statistics and generative AI.
+- **Concepts**: the ideas behind ML, deep learning, statistics and generative AI, built from the ground up.
 - **Engineering**: clean code, design patterns, version control, parallel programming and systems.
 - **Problems and projects**: reusable problem write-ups and the projects that solved them.
 - **Business context**: how the technical work connects to real decisions.
 
-It is written for practitioners who want the core of a topic quickly, and for anyone who likes to learn something new on a coffee break.
+Where we can, a page starts from something that actually happened (a crash, a job stuck in the queue, a number that lied) and works down to the cause, because that is how you remember it. If you know what you're looking for, jump in. If not, the short sips below make a good first cup.
 
 ## 🍵 The menu
 

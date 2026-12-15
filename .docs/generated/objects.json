@@ -516,9 +516,9 @@
       "statistics"
     ],
     "id": "bias-variance-trade-off",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-    "reading_time_min": 7,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1765,9 +1765,9 @@
       "statistics"
     ],
     "id": "feature-analysis",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/data-eda/feature-analysis.md",
-    "reading_time_min": 8,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1777,7 +1777,7 @@
     "status": "stable",
     "summary": "What a single feature tells you about your data, from constant and binary columns to uniform and near-uniform distributions, and what to do about each.",
     "tags": [],
-    "title": "Tabular Data - Data EDA - Feature Analysis",
+    "title": "Four Columns, Four Verdicts",
     "type": "concept",
     "types": [
       "concept"
@@ -4933,9 +4933,9 @@
       "statistics"
     ],
     "id": "principal-component-analysis",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/data-feature-engineering/pca.md",
-    "reading_time_min": 14,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5726,7 +5726,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-intro.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6853,9 +6853,9 @@
       "machine-learning"
     ],
     "id": "supervised-classification",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
-    "reading_time_min": 47,
+    "reading_time_min": 53,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6866,7 +6866,7 @@
     "status": "stable",
     "summary": "Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.",
     "tags": [],
-    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Classification",
+    "title": "Ninety-Nine Percent Accurate, and It Found Nobody",
     "type": "concept",
     "types": [
       "concept"
@@ -6878,9 +6878,9 @@
       "statistics"
     ],
     "id": "supervised-regression",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
-    "reading_time_min": 22,
+    "reading_time_min": 26,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6891,7 +6891,7 @@
     "status": "stable",
     "summary": "Supervised regression in context, covering interpretation versus prediction, the R2 metric, feature and target transformation, train-test split, cross validation and the bias-variance trade-off.",
     "tags": [],
-    "title": "Tabular Data - Concepts in Machine Learning - Supervised Learning: Regression",
+    "title": "The Column That Raised R² and Broke the Model",
     "type": "concept",
     "types": [
       "concept"
@@ -7114,9 +7114,9 @@
       "statistics"
     ],
     "id": "time-series-analysis",
-    "level": "",
+    "level": "beginner",
     "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
-    "reading_time_min": 7,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -7214,9 +7214,9 @@
       "statistics"
     ],
     "id": "unsupervised-learning",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-    "reading_time_min": 21,
+    "reading_time_min": 26,
     "relations": {
       "prerequisites": [],
       "related": []

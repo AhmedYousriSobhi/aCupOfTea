@@ -2,7 +2,7 @@
 
 > The subject areas of the knowledge base: AI, machine learning and data science, one folder per field. Pick a field, then follow its README.
 
-Each subdirectory focuses on a specific area, with in-depth knowledge, concepts and practical implementations.
+Pick a field by the problem in front of you. Each folder starts with its own README, and the tables below say what is inside and where to start.
 
 ## Contents
 
