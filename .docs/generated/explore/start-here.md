@@ -209,9 +209,9 @@ Read each path in order; every step builds on the one before.
 2. [Sign-In Hygiene: How the Clerk Says "No" Without Giving Anything Away](/programming/local-app-accounts/sign-in-hygiene.md) — Slow self-describing password hashes, a decoy check for unknown users, one identical error message, and throttling that cannot be used to lock someone out forever. *(intermediate · 5 min)*
 3. [Who's Home, and What May They Touch? Sessions and Two Walls](/programming/local-app-accounts/sessions-and-two-walls.md) — How an app remembers who is signed in, why remember-me stores a fingerprint instead of a token, and why authorization needs one check at the door and another at the data. *(intermediate · 6 min)*
 
-### Concept in Machine Learning · Machine Learning · 2 steps · 27 min
+### Concept in Machine Learning · Machine Learning · 2 steps · 32 min
 
-1. [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(21 min · long read)*
+1. [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(intermediate · 26 min · long read)*
 2. [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*
 
 ### Getting started · System Administration · 12 steps · 100 min

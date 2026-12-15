@@ -30,7 +30,7 @@ Learning from data, general ML theory and practice.
 - [The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust](/fields/tabular-data/machine-learning-journey.md) — A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning. *(beginner · 4 min)*
 - [Time Series Analysis](/fields/tabular-data/concept-in-time-series/timeseriesfield.md) — A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects. *(7 min)*
 - [Tips - Kaggle Tips & Tricks](/tips/kaggle-tips.md) — How to connect the Kaggle API on Linux. *(1 min)*
-- [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(21 min · long read)*  
+- [Unsupervised Learning](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(intermediate · 26 min · long read)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 - [Used Cars Retailer Company](/business/used-cars-retailer.md) — The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them. *(7 min)*
 
