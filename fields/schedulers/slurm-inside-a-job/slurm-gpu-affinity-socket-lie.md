@@ -22,6 +22,10 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory**, and the missing neighbor of the [mixed-GPU series](/fields/schedulers/slurm-mixed-gpus/README.md): that series is about *which* GPUs a job gets, this page is about *where* they sit. Everything below comes from SchedMD's GRES documentation for Slurm 26.05 and the `gres.conf` man page. None of it was run on a live cluster for this page.
 
+**Where this page goes.** It starts from one line Dana writes in `gres.conf` and what Slurm really does with it. Then how to make Slurm's idea of a socket match the hardware, the four names one GPU can have, what AutoDetect can and cannot see, a library that locks GPU settings, three ways to share a GPU, how job steps claim GPUs, and a routine for debugging a bad GPU node.
+
+**What to keep:** Slurm places GPUs by socket, not by core, so `Cores=` only helps once Slurm's sockets match the real hardware.
+
 * * *
 
 ## The comforting misconception
@@ -31,7 +35,9 @@ relations:
 Dana, the admin, writes this in `gres.conf`:
 
 ```
+# GPU 0 sits next to cores 0-15
 Name=gpu File=/dev/nvidia0 Cores=0-15
+# GPU 1 sits next to cores 16-31
 Name=gpu File=/dev/nvidia1 Cores=16-31
 ```
 
@@ -84,6 +90,8 @@ What `--gres-flags` changes, per the man page:
 
 So the setting is real, but it operates inside Slurm's socket-shaped view of the node, not on the physical layout you drew on the whiteboard.
 
+**So far:** `Cores=` is a preference inside Slurm's socket-shaped view of the node. The next question is how to change that view.
+
 * * *
 
 ## Making Slurm's sockets match the hardware
@@ -106,7 +114,7 @@ nvidia-smi topo -m
 If one of the options lines the socket count and cores per socket up with the GPU affinity you see in `nvidia-smi topo -m`, make it permanent. Per node is the recommended form when only some nodes need it:
 
 ```
-# slurm.conf, per node
+# slurm.conf, per node (each L3 cache group is declared as one socket)
 NodeName=node0 CPUs=32 Boards=1 SocketsPerBoard=8 CoresPerSocket=2 ThreadsPerCore=2 Parameters=l3cache_as_socket Gres=gpu:a100:2
 
 # or globally
@@ -118,12 +126,16 @@ Then let `AutoDetect=nvml` in `gres.conf` pick up the affinity. The socket count
 The manual alternative is to turn AutoDetect off for that node and write `Cores=` yourself, still aligned to socket boundaries or it gets rejected:
 
 ```
+# autodetect off on node0, GPU 0's cores written by hand
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia0 Cores=0-15
+# same for GPU 1
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia1 Cores=16-31
 ```
 
 > [!WARNING]
 > `Cores` in `gres.conf` uses Slurm's **logical** core index, not the physical one. A mismatch between the two is a quiet way to build a topology that validates and is still wrong.
+
+**So far:** once Slurm's sockets line up with the GPUs' own affinity, `Cores` means something; until then it does not. The rest of the page is what surprises people around that fix.
 
 * * *
 
@@ -226,10 +238,14 @@ A job allocation is one thing and a job step is another. By default a step is gi
 The consequence shows up when you launch parallel steps inside one allocation. The docs' own example is a batch script that starts several `srun` steps in the background, each asking for its own count:
 
 ```bash
+# the job: four GPUs, four tasks, one node
 #SBATCH --gres=gpu:4 -n4 -N1-1
+# step 1: two of the four GPUs, in the background
 srun --gres=gpu:2 -n2 --exclusive show_device.sh &
+# steps 2 and 3: one GPU each, also in the background
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
+# wait for all three steps to finish
 wait
 ```
 

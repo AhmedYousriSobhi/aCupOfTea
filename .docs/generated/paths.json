@@ -524,7 +524,7 @@
           "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
         },
         {
-          "min": 12,
+          "min": 13,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale",
           "title": "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise"
         }
@@ -884,17 +884,17 @@
       "name": "Inside a Slurm Job",
       "steps": [
         {
-          "min": 12,
+          "min": 13,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd",
           "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
         },
         {
-          "min": 12,
+          "min": 13,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice",
           "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie",
           "title": "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking."
         }

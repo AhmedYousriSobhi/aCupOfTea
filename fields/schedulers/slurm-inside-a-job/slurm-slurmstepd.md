@@ -22,6 +22,10 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
 
+**Where this page goes.** Dana is about to restart `slurmd` on a node full of running jobs, and wants to know what happens to them. We meet the process the usual diagram leaves out, count how many there are, see what it does before your code runs, and then answer Dana. The last section is a field guide for finding them on a node.
+
+**What to keep:** every step gets its own `slurmstepd` on each node it runs on, and it keeps running if `slurmd` restarts.
+
 * * *
 
 ## The middle manager nobody draws
@@ -80,6 +84,8 @@ An invented but typical case: a two-node `sbatch` job that calls `srun` twice. O
 
 That count matters when you hear a story about a node with a job count of 40 and a process list that looks like a small town.
 
+**So far:** each step gets one `slurmstepd` per node it runs on. The two-node job above already means seven of them.
+
 * * *
 
 ## What it does before your code runs
@@ -111,6 +117,8 @@ Three observations that explain things people find odd:
 - **The stepd owns the container.** Process tracking (and, with the cgroup plugins, the resource limits described on the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md)) is set up here, which is how "kill the job" later reaches every process.
 - **Output does not travel through `slurmd`.** The stepd sets up the I/O path itself, either writing to files or connecting back to `srun`.
 
+**So far:** `slurmd` forks and steps back. The stepd prepares everything (container, your user ID, I/O, environment) and only then starts your tasks. Now Dana's question.
+
 * * *
 
 ## Why restarting slurmd does not kill jobs
@@ -139,6 +147,7 @@ A special file that two programs on the same machine use to talk to each other. 
 How does a freshly restarted `slurmd` find a stepd it did not start? Through the filesystem. In the source I read, each stepd creates a Unix domain socket in `SlurmdSpoolDir` with a name built from the node name, job ID and step ID:
 
 ```
+# node name, job ID and step ID make up the socket's file name
 <SlurmdSpoolDir>/<nodename>_<jobid>.<stepid>
 ```
 
@@ -150,6 +159,8 @@ Two details from the source that matter in practice:
 - **A step cannot be created twice.** If a socket with the same name already exists, the stepd logs that the socket already exists and fails to start the step.
 
 The practical rule that follows is a simple one, and the [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) builds on it: **do not clean up `SlurmdSpoolDir` by hand while jobs are running.** The directory is where `slurmd` and its stepds find each other. That rule is my inference from the design rather than a sentence in the docs, so check with `ls` and a test node before you improvise.
+
+**So far:** a restarted `slurmd` finds the stepds it did not start by their sockets in `SlurmdSpoolDir`. That is the design reason to leave the directory alone while jobs run.
 
 * * *
 
@@ -202,6 +213,8 @@ I have only read the slides, not the release notes, so check your version's rele
 **Find stepds on a node.** Their process titles carry the step ID in brackets, such as `[12345.batch]`, `[12345.extern]` and `[12345.0]`:
 
 ```bash
+# list every process with its parent and age, keep the slurmstepd ones
+# ([s] stops grep from matching its own command line)
 ps -eo pid,ppid,etime,args | grep '[s]lurmstepd'
 ```
 
@@ -210,6 +223,8 @@ To see the independence for yourself on a test node, note a stepd's PID and pare
 **Count steps per job.**
 
 ```bash
+# take every command line, cut out the [jobid.step] tags,
+# count each tag and show the busiest ones first
 ps -eo args | grep -o '\[[0-9]*\.[a-z0-9]*\]' | sort | uniq -c | sort -rn | head
 ```
 
@@ -218,7 +233,9 @@ ps -eo args | grep -o '\[[0-9]*\.[a-z0-9]*\]' | sort | uniq -c | sort -rn | head
 **Look at the sockets.**
 
 ```bash
+# where this node keeps its spool directory
 scontrol show config | grep SlurmdSpoolDir
+# one socket per running step lives there
 ls -l <that directory> | head
 ```
 

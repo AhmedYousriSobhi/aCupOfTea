@@ -24,6 +24,10 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro says `slurmd` "enforces resource containment" with `task/cgroup`. This page opens that sentence up: what exactly is fenced, what is not, and how to check which one you have. Commands and option names come from SchedMD's documentation for Slurm 26.05. They were not run on a live cluster for this page, so try them on a test node first.
 
+**Where this page goes.** It starts with a job that asked for two GPUs and saw eight. Then the switches that decide what Slurm fences, whether your node runs cgroup v1 or v2, the two ways Slurm can kill a job for memory, and why the memory numbers in `sacct` can be wrong. It ends with four probes you can run in ten minutes.
+
+**What to keep:** loading the cgroup plugin fences nothing by itself. Each fence is its own switch, and each one defaults to off.
+
 * * *
 
 ## The eight-GPU job that could see eight GPUs
@@ -57,7 +61,7 @@ That is the whole theme of this page. **Slurm's containment is a set of independ
 
 ![Terminal list. slurm.conf loads the plugins and cgroup.conf switches the fences on. ConstrainCores, ConstrainDevices, ConstrainRAMSpace and ConstrainSwapSpace all default to no.](images/cg-switch.svg)
 
-Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce.
+Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce. Of the eight settings below, the four `Constrain*` ones are the fences the page is about. The other four are plumbing, so skim them.
 
 - `ProctrackType=proctrack/cgroup` (in `slurm.conf`): Tracks every process in a step, so a cancel reaches all of them. Default: n/a.
 - `TaskPlugin=task/cgroup,task/affinity` (in `slurm.conf`): Loads the plugin that applies the `Constrain*` switches below. Default: n/a.
@@ -74,6 +78,8 @@ Two small prerequisites trip people up:
 - SchedMD's example config pairs `task/cgroup` with `task/affinity`. The `ConstrainCores` entry notes that an old hwloc bug can make `task/affinity` necessary for cpuset binding to work properly.
 
 SchedMD's own example `cgroup.conf` turns on cores, devices, RAM and swap together. If your file is shorter than that, it is worth asking which of the four you decided to leave out and why.
+
+**So far:** the plugin being loaded and a fence being on are two different things, and every fence ships off.
 
 > [!NOTE]
 > The same example config says nodes should either set `MemSpecLimit` or declare `RealMemory` below the physical total, so the OS and daemons always have memory the jobs cannot take. Compare your node definitions with the output of `slurmd -C`.
@@ -146,6 +152,8 @@ Three details from the man page that save an afternoon:
 
 When an OOM kill does happen, the kernel logs it. `dmesg` or the journal on the node will say so, and `sacct` should report the state as `OUT_OF_MEMORY`.
 
+**So far:** the kernel kills the moment the limit is hit, Slurm's own `OverMemoryKill` kills at the next sample, and the docs advise picking one. So what does `sacct` show afterwards, and can you trust it?
+
 * * *
 
 ## Where the numbers lie
@@ -176,7 +184,9 @@ If you want a number you can trust, read it from the kernel while the job is ali
 # on the compute node, while the job runs
 # the job directory name depends on your version and CgroupJobIdPaths, so look first
 ls /sys/fs/cgroup/system.slice/slurmstepd.scope/
+# the kernel's own event counters for the job (look for oom_kill)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.events
+# the highest memory use the kernel saw (newer kernels)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.peak
 ```
 
@@ -225,6 +235,7 @@ srun --cpus-per-task=2 bash -c 'nproc; taskset -cp $$'
 
 # 4. Memory: should die and be reported as OUT_OF_MEMORY
 srun --mem=500M python3 -c "x = bytearray(2 * 1024**3); print('survived')"
+# the state, what you asked for, and the sampled peak
 sacct -j <jobid> -o JobID,State,ReqMem,MaxRSS
 ```
 
