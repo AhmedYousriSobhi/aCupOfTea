@@ -14,12 +14,12 @@
           "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
         },
         {
-          "min": 10,
+          "min": 14,
           "path": "fields/benchmarks/hpl",
           "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
         },
         {
-          "min": 4,
+          "min": 6,
           "path": "fields/benchmarks/stream",
           "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
         },

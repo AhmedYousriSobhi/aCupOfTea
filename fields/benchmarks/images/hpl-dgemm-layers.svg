@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 416" font-family="Source Sans 3, Arial, sans-serif" font-size="15">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#3a2f22"/></marker></defs>
+<rect width="480" height="416" rx="12" fill="#fbf7ee"/>
+<text x="240" y="26" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="17">What one DGEMM call does inside MKL</text>
+<rect x="12" y="44" width="220" height="158" rx="10" fill="#ffffff" stroke="#3a2f22" stroke-width="1.5"/>
+<text x="122" y="66" text-anchor="middle" fill="#3a2f22" font-weight="700">1 · Multithreaded</text>
+<rect x="248" y="44" width="220" height="158" rx="10" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.5"/>
+<text x="358" y="66" text-anchor="middle" fill="#3a2f22" font-weight="700">2 · Cache blocking</text>
+<rect x="12" y="214" width="220" height="158" rx="10" fill="#9fd3c7" stroke="#3a2f22" stroke-width="1.5"/>
+<text x="122" y="236" text-anchor="middle" fill="#3a2f22" font-weight="700">3 · SIMD vectors</text>
+<rect x="248" y="214" width="220" height="158" rx="10" fill="#a7b8e8" stroke="#3a2f22" stroke-width="1.5"/>
+<text x="358" y="236" text-anchor="middle" fill="#3a2f22" font-weight="700">4 · NUMA-aware</text>
+<rect x="72" y="78" width="50" height="38" rx="0" fill="#9fd3c7" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="97" y="102" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">core 1</text>
+<rect x="122" y="78" width="50" height="38" rx="0" fill="#e39a8f" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="147" y="102" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">core 2</text>
+<rect x="72" y="116" width="50" height="38" rx="0" fill="#a7b8e8" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="97" y="140" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">core 3</text>
+<rect x="122" y="116" width="50" height="38" rx="0" fill="#fbf7ee" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="147" y="140" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">core 4</text>
+<text x="122" y="172" text-anchor="middle" fill="#3a2f22" font-size="14">each core fills its own part</text>
+<text x="122" y="190" text-anchor="middle" fill="#3a2f22" font-size="14">of the result, at once</text>
+<rect x="268" y="78" width="100" height="76" rx="0" fill="#ffffff" stroke="#3a2f22" stroke-width="1"/>
+<path d="M293 78V154" stroke="#c9bda8"/><path d="M318 78V154" stroke="#c9bda8"/><path d="M343 78V154" stroke="#c9bda8"/><path d="M268 103.3H368" stroke="#c9bda8"/><path d="M268 128.6H368" stroke="#c9bda8"/><rect x="293" y="103" width="25" height="25" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="2"/>
+<path d="M372 116H396" stroke="#3a2f22" stroke-width="2" marker-end="url(#ar)"/><rect x="400" y="94" width="56" height="44" rx="6" fill="#9fd3c7" stroke="#3a2f22" stroke-width="1.5"/>
+<text x="428" y="120" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">cache</text>
+<text x="358" y="172" text-anchor="middle" fill="#3a2f22" font-size="14">work on one small tile</text>
+<text x="358" y="190" text-anchor="middle" fill="#3a2f22" font-size="14">that fits in the cache</text>
+<text x="26" y="268" text-anchor="start" fill="#6b5d4a" font-size="13">plain core</text>
+<rect x="26" y="274" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="58" y="289" text-anchor="start" fill="#3a2f22" font-size="13">1 number per step</text>
+<text x="26" y="312" text-anchor="start" fill="#6b5d4a" font-size="13">AVX-512</text>
+<rect x="26" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="50" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="74" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="98" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="122" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="146" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="170" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<rect x="194" y="318" width="24" height="20" rx="0" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.2"/>
+<text x="122" y="360" text-anchor="middle" fill="#3a2f22" font-size="14">8 numbers, one instruction</text>
+<rect x="264" y="248" width="88" height="32" rx="6" fill="#ffffff" stroke="#3a2f22" stroke-width="1.3"/>
+<text x="308" y="269" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">socket 0</text>
+<rect x="264" y="298" width="88" height="26" rx="5" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.3"/>
+<text x="308" y="316" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">memory</text>
+<path d="M308 280V298" stroke="#2f7d4f" stroke-width="4"/><rect x="372" y="248" width="88" height="32" rx="6" fill="#ffffff" stroke="#3a2f22" stroke-width="1.3"/>
+<text x="416" y="269" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">socket 1</text>
+<rect x="372" y="298" width="88" height="26" rx="5" fill="#f2c57c" stroke="#3a2f22" stroke-width="1.3"/>
+<text x="416" y="316" text-anchor="middle" fill="#3a2f22" font-weight="700" font-size="13">memory</text>
+<path d="M416 280V298" stroke="#2f7d4f" stroke-width="4"/><text x="358" y="342" text-anchor="middle" fill="#3a2f22" font-size="14">data stays on the side</text>
+<text x="358" y="360" text-anchor="middle" fill="#3a2f22" font-size="14">of the core using it</text>
+<text x="240" y="402" text-anchor="middle" fill="#3a2f22" font-weight="700">together: 95–99% of HPL's runtime</text>
+</svg>
