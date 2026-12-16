@@ -19,13 +19,21 @@ relations:
 
 # Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly
 
-> **Objective:** master topology-aware execution, process-to-core mapping, NUMA boundary alignment, and launcher behavior across SLURM, OpenMPI, and MPICH — because 90% of "mysterious" HPC performance problems are actually a misalignment between these layers, not a hardware fault.
+> Your job is slow, or it crashes, or it leaves half the node idle. Nine times out of ten the hardware is fine: the layers between your `sbatch` line and the cores don't agree with each other. This page walks those layers top to bottom (SLURM, the launcher, MPI and OpenMP, the kernel and the hardware), so you can see where they disagree: process-to-core mapping, NUMA alignment, and how `srun`, OpenMPI and MPICH behave. What to keep: four layers, three formulas, and one habit, which is to print the binding at launch and read it.
 
 ---
 
 ## 1. The mental model
 
-Every "why is my job slow / crashing / underutilizing the node" question traces back to one of four layers. Performance problems are almost always a **misalignment between adjacent layers**, not a broken layer in isolation:
+![A job request passing down through four layers, SLURM, the launcher, the runtime and the kernel with hardware, with red bars flashing at the seams between layers](images/affinity-sc-cake.svg ':class=scrolly')
+
+1. Layer 1, SLURM, maps cgroups, steps and the requested slots across nodes.
+2. Layer 2, the launcher (srun or mpirun), spawns the tasks and bootstraps PMI/PMIx.
+3. Layer 3, the runtime, allocates memory and spawns threads per OMP_NUM_THREADS.
+4. Layer 4, the kernel and hardware, enforces sched_setaffinity() and mbind() and routes PCIe/NVLink.
+5. A job that is slow, crashing or half idle is almost always two neighbouring layers that disagree, not one broken layer.
+
+Every "why is my job slow / crashing / underusing the node" question traces back to one of four layers. The problem is almost always a **misalignment between two neighbouring layers**, not one broken layer by itself:
 
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
@@ -130,6 +138,13 @@ mpiexec -bootstrap slurm -n $SLURM_NTASKS ./intel_app
 
 > [!WARNING]
 > **The Dual-Binding Trap.** If you use `mpirun` inside an `sbatch` allocation, do **not** pass aggressive binding flags to both SLURM (`--cpu-bind`) *and* `mpirun` (`--bind-to core`) at once. They can fight over bitmasks — the classic failure mode is every single MPI rank silently getting pinned to CPU core 0.
+
+![Four MPI ranks on eight cores: healthy binding gives each rank cores of its own, the dual-binding trap pins all four ranks to core 0 while the other cores idle](images/affinity-sc-bind.svg ':class=scrolly')
+
+1. Four ranks, eight cores. Who runs where?
+2. Healthy binding: each rank is bound to cores of its own.
+3. Set both Slurm's --cpu-bind and mpirun's --bind-to core, and the two masks fight.
+4. Every rank lands on core 0: one core works, the rest idle. That is why you print the binding at launch and read it.
 
 ---
 

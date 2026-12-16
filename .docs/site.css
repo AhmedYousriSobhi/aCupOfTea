@@ -69,6 +69,14 @@
     .markdown-section p:has(> img.story-sketch) { clear: right; margin: 0; } /* each story beat starts level with its own sketch */
     .markdown-section h2, .markdown-section h3, .markdown-section table, .markdown-section hr { clear: both; }
   }
+  /* Diagram beside its paragraph: ![alt](images/x.svg ':class=fig-side') right before the text it explains, so the reader keeps the words in view.
+     Wide screens: floated right at half width (click zooms); phones: one full-width figure above the text. */
+  .markdown-section img.fig-side { display: block; width: 100%; max-width: 340px; margin: 0.4em auto 0.8em; border-radius: 12px; }
+  @media (min-width: 900px) {
+    .markdown-section img.fig-side { float: right; width: 50%; max-width: 360px; margin: 0.2em 0 1em 1.5em; }
+    .markdown-section p:has(> img.fig-side) { clear: right; margin: 0; } /* each figure starts level with its own text */
+    .markdown-section h4, .markdown-section pre, .markdown-section blockquote, .markdown-section details, .markdown-section .math-block { clear: both; }
+  }
   /* Quick hints: <details class="callout note hint">, Docsify's own info callout (icon, colours, themes) folded to one line */
   .markdown-section details.hint { padding-block: 12px; }
   .markdown-section details.hint::before { top: 12px; }
@@ -553,3 +561,26 @@ html.sp-lock{overflow:hidden}
 .markdown-section figure.lab-embed .lab-full { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 .markdown-section figure.lab-embed iframe { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--color-bg); }
 @media (max-width: 480px) { .markdown-section figure.lab-embed .lab-open { flex: 1 1 100%; } }
+
+/* Scrolly figures (.docs/scrolly.js): the picture stays in view while the numbered steps scroll past it */
+.markdown-section .scrolly { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 1.4em 0; }
+.markdown-section .scrolly-fig { position: sticky; top: 62px; z-index: 5; margin: 0; padding: 6px 0 4px; background: var(--color-bg); }
+.markdown-section .scrolly-fig svg { display: block; width: 100%; height: auto; max-height: 36vh; border-radius: 12px; }
+.markdown-section .scrolly-dots { display: flex; justify-content: center; gap: 8px; padding-top: 6px; }
+.markdown-section .scrolly-dots button { width: 26px; height: 26px; padding: 0; border: 2px solid var(--theme-color); border-radius: 50%; background: transparent; color: var(--color-text); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.markdown-section .scrolly-dots button.on { background: var(--theme-color); color: var(--color-bg); }
+.markdown-section .scrolly-steps ol { list-style: none; counter-reset: sc; margin: 0; padding: 0; }
+.markdown-section .scrolly-steps ol > li { counter-increment: sc; position: relative; min-height: 30vh; margin: 0; padding: 0.3em 0 1em 2.5em; opacity: 0.38; transition: opacity 0.3s; }
+.markdown-section .scrolly-steps ol > li.on { opacity: 1; }
+.markdown-section .scrolly-steps ol > li::before { content: counter(sc); position: absolute; left: 0; top: 0.25em; width: 1.7em; height: 1.7em; border: 2px solid var(--theme-color); border-radius: 50%; text-align: center; font-weight: 700; font-size: 0.9em; line-height: 1.55em; }
+.markdown-section .scrolly-steps ol > li.on::before { background: var(--theme-color); color: var(--color-bg); }
+@media (min-width: 900px) {
+  .markdown-section .scrolly { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 30px; align-items: start; }
+  .markdown-section .scrolly-steps { grid-column: 1; grid-row: 1; }
+  .markdown-section .scrolly-fig { grid-column: 2; grid-row: 1; top: max(80px, 17vh); align-self: start; } /* pinned level with the step being read, not at the very top */
+  .markdown-section .scrolly-fig svg { max-height: 60vh; }
+  .markdown-section .scrolly-steps ol > li { min-height: 36vh; }
+}
+/* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
+.markdown-section .scrolly-steps ol > li:last-child { min-height: 50vh; }
+@media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li { transition: none; } }

@@ -7126,31 +7126,36 @@
       "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)",
       10,
       "",
-      "fields/benchmarks/hpl"
+      "fields/benchmarks/hpl",
+      "fields/benchmarks/images/hpl-sc-threads.svg"
     ],
     [
       "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM",
       10,
       "",
-      "fields/benchmarks/osu"
+      "fields/benchmarks/osu",
+      "fields/benchmarks/images/osu-sc-curve.svg"
     ],
     [
       "Parallel Execution and Affinity",
       10,
       "",
-      "fields/benchmarks/parallel-execution-affinity-master-guide"
+      "fields/benchmarks/parallel-execution-affinity-master-guide",
+      "fields/benchmarks/images/affinity-sc-cake.svg"
     ],
     [
       "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure",
       10,
       "",
-      "fields/benchmarks/stream"
+      "fields/benchmarks/stream",
+      "fields/benchmarks/images/stream-sc-array.svg"
     ],
     [
       "The HPC Benchmarking Landscape: A Field Guide",
       10,
       "",
-      "fields/benchmarks/benchmarking-guide"
+      "fields/benchmarks/benchmarking-guide",
+      "fields/benchmarks/images/benchmarks-sc-diag.svg"
     ],
     [
       "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?",

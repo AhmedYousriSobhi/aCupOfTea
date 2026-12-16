@@ -2220,7 +2220,7 @@
     "id": "hpc-benchmarking-guide",
     "level": "",
     "path": "fields/benchmarks/benchmarking-guide.md",
-    "reading_time_min": 7,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2368,7 +2368,7 @@
     "id": "hpl",
     "level": "",
     "path": "fields/benchmarks/hpl.md",
-    "reading_time_min": 10,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [
         "three-kinds-of-parallelism"
@@ -4755,7 +4755,7 @@
     "id": "parallel-execution-and-affinity",
     "level": "",
     "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-    "reading_time_min": 5,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6832,7 +6832,7 @@
     "id": "stream",
     "level": "",
     "path": "fields/benchmarks/stream.md",
-    "reading_time_min": 4,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [
         "three-kinds-of-parallelism"
