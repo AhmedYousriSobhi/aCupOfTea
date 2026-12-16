@@ -14,6 +14,8 @@ relations:
 
 > **Directory index for `schedulers/`.** What a scheduler is, what it decides, who else does the job, and how Slurm is put together. **What to keep:** one question (who runs, where, when) and three daemons. Everything else on this page is a door to a deeper page.
 
+**Where this page goes:** what a scheduler decides → the two things called "scheduler" → who else does the job → the ideas they share → why Slurm → its three daemons → where to read next.
+
 ---
 
 ## What a scheduler actually does
@@ -41,11 +43,16 @@ That's the whole job. It's why your job sits at `PD` and nothing is broken: the 
 
 ## Two very different meanings of "scheduler"
 
-![Terminal comparison. The OS scheduler runs threads for milliseconds inside the kernel and is invisible. The cluster scheduler runs jobs for minutes to days as a daemon over many nodes. This directory is about the second kind.](images/in-two.svg)
+![Two panels asked the same question, who runs now. The OS scheduler picks a thread for about 2.8 milliseconds on core 7; the cluster scheduler shows job 1201 pending with reason Resources and job 1202 running on node07 for 13 minutes.](images/in-sc-two.svg ':class=scrolly')
 
-The word means two different things, and mixing them up costs you an afternoon. Ask each one the same question, "who runs now?", and look at what comes back.
+1. Ask both schedulers the same question: who runs now?
+2. The one in the kernel put a shell on core 7 for 2.8 ms. A thread is its unit of work.
+3. The one over the cluster shows job 1201 waiting (Resources) and job 1202 running on node07.
+4. Milliseconds against minutes to days. You never see the first work; everyone can see the second.
 
-The first one, on the machine I'm typing on (Linux 7.0.0-48, my own run):
+The word means two different things, and mixing them up costs you an afternoon. Here is the real output of each.
+
+The first, on the machine I'm typing on (Linux 7.0.0-48, my own run):
 
 ```text
 $ ps -o pid,psr,cls,pri,comm -p $$
@@ -60,7 +67,7 @@ pid 194642's current runtime parameter: 2800000
 
 The kernel put this shell on CPU core 7 (`PSR`), in the ordinary time-sharing class (`TS`, `SCHED_OTHER`). Nobody asked it to, and the runtime parameter is in nanoseconds: 2,800,000 is 2.8 milliseconds. That is the **OS process scheduler**. It lives inside the Linux kernel (e.g. CFS, the Completely Fair Scheduler), decides which thread runs on which core *right now* for a few milliseconds at a time, and its unit of work is a thread or process. You never see it work. It just happens, at microsecond to millisecond timescale.
 
-The second one, from the cluster side (an example in the format `squeue` documents, not a real cluster):
+The second, from the cluster side (an example in the format `squeue` documents, not a real cluster):
 
 ```text
 $ squeue -u dana
@@ -71,11 +78,15 @@ $ squeue -u dana
 
 Here a person is *waiting*, and watching. This is the **cluster job scheduler**: a separate daemon layered on top of many machines (Slurm, PBS, LSF...), deciding which multi-hour or multi-day job runs on which set of nodes, potentially hours or days from now. Its unit of work is a job, and one job spawns many processes and threads. Timescale: minutes to days. Everyone can see it, because everyone is standing in its queue.
 
+**So far:** one word, two schedulers. The kernel's picks a thread for milliseconds; the cluster's picks a job for minutes to days.
+
 **This directory is about the second kind** — cluster/workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today. The OS-level scheduler still matters (it's *why* CPU affinity and NUMA binding are worth caring about — see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
 
 ---
 
 ## The job-scheduler landscape
+
+**You are here:** part 3 of 6. Slurm isn't alone, so first, who else does this job.
 
 ![Terminal list of schedulers. Slurm, the closest thing to a default. PBS, mature and common in industry. LSF, enterprise with commercial support. Grid Engine, older academic clusters. Kubernetes, container-first workloads. HTCondor, many small loose jobs.](images/in-land.svg)
 
@@ -95,6 +106,8 @@ Slurm isn't the only option. You'll meet the others on legacy systems, in vendor
 
 ## The core concepts every scheduler shares
 
+**You are here:** part 4 of 6. **What to keep:** these names; the rest of the directory is each one in depth.
+
 ![Terminal list of the concepts every scheduler shares: partition, job, fairshare, backfill, preemption and reservation, each in a few words.](images/in-core.svg)
 
 Whichever tool sits on top, the same ideas keep showing up. Learn them once and every scheduler's documentation gets easier to read:
@@ -111,6 +124,8 @@ Whichever tool sits on top, the same ideas keep showing up. Learn them once and 
 ---
 
 ## Why Slurm, specifically
+
+**You are here:** part 5 of 6.
 
 ![Terminal list of reasons Slurm became the default: open source with no licence cost, a plugin architecture, proven at the largest scale, and first-class GPU awareness. Listed in rough order of practical impact.](images/in-why.svg)
 
@@ -132,29 +147,17 @@ A few reasons Slurm has become the default choice for new HPC and AI-training cl
 
 ## The Slurm architecture, at a glance
 
-![Terminal diagram. slurmdbd is the memory: accounting and history. slurmctld is the brain: it decides what runs where. slurmd, one per compute node, is the muscle. sacctmgr, sacct and sreport are clients that go through slurmdbd.](images/in-arch.svg)
+**You are here:** part 6 of 6. **What to keep:** three daemons, one job each: the brain, the memory, the muscle.
 
-Three daemons and some clients. Every page in this directory uses this shape:
+![The Slurm daemons: slurmctld, the brain, decides what runs where and when; slurmd on every compute node launches job steps; slurmdbd, the memory, stores accounting; sacct, sacctmgr and sreport talk to slurmdbd; MUNGE signs every message.](images/in-sc-arch.svg ':class=scrolly')
 
-```
-                    ┌─────────────────────┐
-                    │      slurmdbd         │   ← accounting database daemon
-                    │  (talks to MariaDB)   │      (fairshare history, job records)
-                    └──────────┬────────────┘
-                               │
-                    ┌──────────▼────────────┐
-                    │      slurmctld         │   ← the controller / brain
-                    │  (scheduling decisions,│      one per cluster (+ optional
-                    │   partition state)     │      backup controller)
-                    └──────────┬────────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              ▼                ▼                 ▼
-      ┌───────────────┐ ┌───────────────┐ ┌───────────────┐
-      │    slurmd       │ │    slurmd       │ │    slurmd       │   ← one per compute
-      │  compute node 1 │ │  compute node 2 │ │  compute node N │      node; actually
-      └───────────────┘ └───────────────┘ └───────────────┘      launches/contains jobs
-```
+1. **slurmctld**, the brain: one per cluster, it decides what runs where and when.
+2. **slurmd**, the muscle: one on every compute node, it launches and contains the job steps.
+3. **slurmdbd**, the memory: it records who ran what, for how long.
+4. The clients **sacctmgr**, **sacct** and **sreport** are not daemons: they go through slurmdbd.
+5. **MUNGE** signs every message between all of them.
+
+Every page in this directory uses this shape. The same three, with the detail:
 
 <details class="callout note hint">
 <summary>Quick hint: What is MUNGE?</summary>
@@ -168,7 +171,7 @@ A small service that signs every message between Slurm's programs, so one progra
 - **`slurmd`** — the muscle. Runs on every compute node, actually launches job steps, and (with `task/cgroup` + `PrologFlags=contain` enabled) enforces resource containment — including adopting SSH sessions via `pam_slurm_adopt` (which also needs `pam_systemd` out of the way).
 - **`sacctmgr`** and friends (`sacct`, `sreport`) — not daemons, but command-line clients that read and write accounting data *through* `slurmdbd`. All of this traffic is authenticated with **MUNGE**.
 
-Every operational task you'll do — a rolling reboot, a security hardening pass, a Slurm version upgrade — ultimately comes down to safely coordinating these roles without letting them get out of sync with each other.
+**So far:** the brain decides, the muscle runs, the memory remembers. Every operational task you'll do — a rolling reboot, a security hardening pass, a Slurm version upgrade — ultimately comes down to safely coordinating these roles without letting them get out of sync with each other.
 
 > [!NOTE]
 > "`slurmdbd` stores the limits" and "`slurmdbd` enforces the limits" are different claims, and only the first is true. See [Slurm multi-tenancy: who stores the rules, who enforces them](/fields/schedulers/slurm-accounting-multi-tenancy.md).
@@ -176,6 +179,8 @@ Every operational task you'll do — a rolling reboot, a security hardening pass
 ---
 
 ## Where to go from here
+
+**You are here:** the end of the page, so this is the door list. **What to keep:** pick the line that matches your problem; ignore the rest for now.
 
 ![Terminal list of where to go next: a shared cluster leads to multi-tenancy, a job that will not start to pending jobs, a vanished job to sacct forensics, GPU training to AI clusters, and a maintenance window to the reboot order.](images/in-where.svg)
 

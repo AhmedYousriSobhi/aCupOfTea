@@ -519,7 +519,7 @@
       "name": "",
       "steps": [
         {
-          "min": 11,
+          "min": 12,
           "path": "fields/schedulers/slurm-intro",
           "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
         },

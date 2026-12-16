@@ -5726,7 +5726,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-intro.md",
-    "reading_time_min": 11,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [],
       "related": [
