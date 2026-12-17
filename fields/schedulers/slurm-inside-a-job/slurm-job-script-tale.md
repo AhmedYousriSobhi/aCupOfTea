@@ -196,7 +196,9 @@ diff job.sh held.sh                            # what did Slurm freeze?
 
 From a SchedMD ticket: the file defaults to `slurm-<job_id>.sh`, `-` writes to stdout, and only an admin, an operator or the job's owner can retrieve it.
 
-It works while the controller still holds the job. A finished job's record is purged after `MinJobAge` seconds, which the `sbatch` man page mentions when it explains dependencies on finished jobs. (`MinJobAge` is a `slurm.conf` setting, a road sign for now: it is how long a finished job's record stays around.)
+**It works on pending and running jobs, not on finished ones.** The command reads the job record the controller keeps in memory, so it needs a job the controller still holds. A finished job's record is purged `MinJobAge` seconds after it ends (the `slurm.conf` man page gives a default of 300 seconds). After that, `scontrol` has nothing to read. (`MinJobAge` is a road sign for now: it is how long a finished job's record stays around.)
+
+The man page does not list which job states work. The evidence is a slurm-users report: someone ran `scontrol write batch_script` on a job that `sacct` showed as COMPLETED and got `job script retrieval failed: Invalid job id specified`. If the script matters after the job is gone, the way back is `sacct -B -j <jobid>`, and only if the site stored scripts in the accounting database. The afterlife section below covers that.
 
 Admins have a second route, the same ticket notes: copy `<StateSaveLocation>/hash.N/job.<id>/script` directly.
 
@@ -328,7 +330,7 @@ That is the whole tale. The Scroll below puts it on one card.
 ```text
 sbatch freezes   script text + options + environment (two files in StateSaveLocation) + cwd
 sbatch ignores   code, configs, data: read live at run time, by running AND pending jobs
-read it back     scontrol write batch_script <id> [file|-]    (owner or admin, while the record exists)
+read it back     scontrol write batch_script <id> [file|-]    (owner or admin; pending and running jobs, not finished ones)
 change it        scontrol update (some fields) | hold/release | script change = cancel + resubmit
 precedence       command line > SBATCH_* env vars > #SBATCH lines (which stop at the first command)
 trace it         --job-name / --comment (job_comment flag) with a commit hash; Command= is only a path
@@ -355,4 +357,6 @@ afterwards       AccountingStoreFlags=job_script,job_env (21.08+) then sacct -B 
 - [Slurm 21.08 release notes (job_script and job_env flags)](https://github.com/SchedMD/slurm/blob/slurm-21-08-8-2/RELEASE_NOTES)
 - [Slurm: sacct man page (`--batch-script`, `--env-vars`)](https://manpages.ubuntu.com/manpages/kinetic/man1/sacct.1.html)
 - [Slurm: configuration tool (AccountingStoreFlags options)](https://slurm.schedmd.com/configurator.html)
+- [Slurm: slurm.conf man page (MinJobAge, default 300 seconds)](https://manpages.ubuntu.com/manpages/noble/man5/slurm.conf.5.html)
+- [slurm-users: Recover Batch Script Error (scontrol on a completed job: Invalid job id specified)](https://lists.schedmd.com/mailman3/hyperkitty/list/slurm-users@lists.schedmd.com/thread/KBRHGWVY54ZVXM4MNU6J44AJGIOQUTKC/)
 - [SchedMD SC21 BoF slides: storing batch scripts in SlurmDBD](https://Slurm.schedmd.com/SC21/BoF.pdf)
