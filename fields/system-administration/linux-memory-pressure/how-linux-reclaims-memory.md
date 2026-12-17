@@ -9,6 +9,10 @@ type: concept
 domains: [systems-and-hpc, system-administration]
 relations:
   related: [linux-mem-psi]
+echoes:
+  swap: "disk space set aside as a parking lot for anonymous pages, which have no file to be re-read from"
+  zram: "a swap device that lives in RAM and compresses what is put into it, so swapping costs CPU instead of a disk write"
+  zswap: "a compressed cache in front of a real swap device; pages reach disk only when the pool fills"
 ---
 
 # How Linux Reclaims Memory: Cache, Swap and the Two Kinds of Stall
@@ -225,8 +229,11 @@ Thrashing is also why the kernel's OOM killer, which only fires when it truly ca
 
 ```bash
 free -h                                           # the quick view; read the "available" column
+# Show only the /proc/meminfo lines that matter here.
 grep -E "MemTotal|MemFree|MemAvailable|^Cached|^Active|^Inactive|SwapTotal|SwapFree" /proc/meminfo
 sysctl vm.swappiness vm.min_free_kbytes           # the knob and the "min" watermark source
+# Page-scan counters: kswapd = background reclaim, direct and allocstall =
+# processes that had to reclaim memory themselves.
 grep -E "^(pgscan_kswapd|pgscan_direct|allocstall)" /proc/vmstat
 vmstat 1                                          # watch si/so (swap in/out per second) live
 ```

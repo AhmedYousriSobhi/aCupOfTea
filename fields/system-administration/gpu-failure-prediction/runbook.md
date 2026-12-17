@@ -124,9 +124,13 @@ From the `nvidia-smi` docs; confirm field names on your driver with `nvidia-smi 
 
 ```bash
 # Machine-readable remap state per GPU (Ampere and later)
+# remapped_rows.* : rows retired because of correctable / uncorrectable errors;
+# pending = a remap is queued and needs a GPU reset; failure = a remap failed.
+# --format=csv prints one comma-separated row per GPU.
 nvidia-smi --query-remapped-rows=gpu_bus_id,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.pending,remapped_rows.failure --format=csv
 
 # Human-readable, including bank availability buckets
+# -q = full query, -d ROW_REMAPPER = show only the row-remapper section
 nvidia-smi -q -d ROW_REMAPPER
 ```
 
@@ -135,6 +139,10 @@ Healthy: `pending` and `failure` read `No`/`0`, all banks in the top bucket. On 
 ### Xid summary for the last 24 hours
 
 ```bash
+# journalctl -k: kernel log only; --since: last 24 hours; -o short-iso: ISO
+# timestamps.
+# grep -oE keeps only the matching part (the NVRM Xid text and its code); sed
+# rewrites it as 'PCI:address xid=code'; sort | uniq -c counts identical lines.
 journalctl -k --since "24 hours ago" -o short-iso \
   | grep -oE 'NVRM: Xid \(PCI:[^)]*\): [0-9]+' \
   | sed -E 's/NVRM: Xid \((PCI:[^ )]*)[^)]*\): /\1 xid=/' \
@@ -155,6 +163,8 @@ No Xids: no output, exit 0. MIG lines (`PCI:0000:01:00 GPU-I:05`) collapse to th
 ### Prolog gate on fatal Xids
 
 ```bash
+# Fail (exit 1) if the kernel log shows Xid 64, 79 or 95 in the last 24 hours.
+# grep -q prints nothing and only sets the exit status.
 if journalctl -k --since "24 hours ago" -o short-iso \
      | grep -qE 'NVRM: Xid \(PCI:[^)]*\): (64|79|95),'; then
   echo "fatal Xid in the last 24h"; exit 1
@@ -196,6 +206,7 @@ Save as `gpu-health.rules.yml`:
 # Tested with promtool 3.15.1 (see gpu-health.rules.test.yml).
 # Knobs you are expected to tune from your own backtest are marked KNOB.
 groups:
+# A rule group: its rules are evaluated every 'interval'.
 - name: gpu-health-recording
   interval: 1m
   rules:
@@ -207,10 +218,14 @@ groups:
       increase(DCGM_EXP_XID_ERRORS_TOTAL[10m]) > 0
       or
       (DCGM_EXP_XID_ERRORS_TOTAL unless DCGM_EXP_XID_ERRORS_TOTAL offset 10m)
+  # Per-second rate of single-bit (correctable) ECC errors, averaged over the
+  # last hour and over the last 24 hours (the GPU's own baseline).
   - record: gpu:ecc_sbe:rate1h
     expr: rate(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL[1h])
   - record: gpu:ecc_sbe:rate24h
     expr: rate(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL[24h])
+  # How many single-bit ECC errors, and how many double-bit (uncorrectable)
+  # ones, were added in the last hour.
   - record: gpu:ecc_sbe:increase1h
     expr: increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL[1h])
   - record: gpu:ecc_dbe:increase1h
@@ -219,6 +234,9 @@ groups:
   - record: gpu:remap_banks_nearly_full
     expr: DCGM_FI_DEV_BANK_REMAP_AVAIL_LOW + DCGM_FI_DEV_BANK_REMAP_AVAIL_NONE
 
+# A second group: the alerts. Each alert has: expr = the condition; for = how
+# long it must stay true before firing; labels = tags used for routing;
+# annotations = the message text.
 - name: gpu-health-alerts
   interval: 1m
   rules:
@@ -230,6 +248,7 @@ groups:
     annotations:
       summary: "Row remap failure on {{ $labels.instance }} GPU {{ $labels.gpu }}: spare rows exhausted, RMA candidate"
   - alert: GpuFatalXid
+    # =~ is a regex match: only Xid codes 64, 79 or 95.
     expr: gpu:xid_new:10m{xid=~"64|79|95"}
     labels: {severity: critical, action: drain_now}
     annotations:
@@ -243,6 +262,7 @@ groups:
     annotations:
       summary: "Row remap pending on {{ $labels.instance }} GPU {{ $labels.gpu }}: needs a GPU reset to take effect"
   - alert: GpuUncorrectableMemoryError
+    # Fires on any new double-bit ECC error, or a new Xid 48 or 94.
     expr: gpu:ecc_dbe:increase1h > 0 or gpu:xid_new:10m{xid=~"48|94"}
     labels: {severity: warning, action: drain_and_reset}
     annotations:
@@ -250,6 +270,7 @@ groups:
 
   # Tier 3: early warning. Nothing is broken yet; this is the prediction.
   - alert: GpuSpareRowsNearlyExhausted
+    # Fires when any bank has one spare row left or none.
     expr: gpu:remap_banks_nearly_full > 0
     for: 1h
     labels: {severity: warning, action: plan_rma}
@@ -268,6 +289,7 @@ groups:
 
   # Silence is not health: no data means no prediction.
   - alert: GpuTelemetryMissing
+    # The up metric is 0 when Prometheus cannot scrape the exporter.
     expr: up{job="dcgm-exporter"} == 0
     for: 10m
     labels: {severity: warning, action: watch}
@@ -287,16 +309,24 @@ Save as `gpu-health.rules.test.yml` next to the rules. Ten cases: the first-Xid 
 
 ```yaml
 # promtool test rules gpu-health.rules.test.yml
+# rule_files: the rules these tests load; evaluation_interval: how often the
+# rules run in simulated time.
 rule_files: [gpu-health.rules.yml]
 evaluation_interval: 1m
 tests:
 
 # 1. The trap: the first Xid 79 since exporter start must still fire.
 - name: first-ever fatal Xid fires, then resolves
+  # interval: the time between two samples of the fake series below.
   interval: 1m
   input_series:
+  # input_series: fake metric samples fed to the rules.
   - series: 'DCGM_EXP_XID_ERRORS_TOTAL{instance="cn042:9400",gpu="3",UUID="GPU-0003",xid="79"}'
+    # Notation: '_' = no sample at that step; 'A+BxN' counts up by B each step;
+    # 'AxN' repeats A.
     values: '_x20 1x30'
+  # alert_rule_test: at each eval_time, the alerts that must (or must not) be
+  # firing.
   alert_rule_test:
   - eval_time: 25m
     alertname: GpuFatalXid
@@ -384,6 +414,8 @@ tests:
   interval: 1m
   input_series:
   - series: 'DCGM_FI_DEV_ECC_SBE_VOL_TOTAL{instance="cn042:9400",gpu="3",UUID="GPU-0003"}'
+    # 0+1x1500 = +1 per step for 1500 steps, then 1530+30x90 = +30 per step for
+    # 90 steps.
     values: '0+1x1500 1530+30x90'
   # Steady 1/min forever: a noisy but stable GPU. Must NOT fire.
   - series: 'DCGM_FI_DEV_ECC_SBE_VOL_TOTAL{instance="cn011:9400",gpu="5",UUID="GPU-1105"}'
@@ -527,22 +559,30 @@ Save as `alertmanager.yml` (or merge into yours):
 
 ```yaml
 route:
+  # Top-level receiver: where alerts go when no sub-route takes them. group_by:
+  # alerts sharing these labels are sent as one notification.
   receiver: ops-chat
   group_by: [alertname, instance]
   routes:
+  # matchers: select alerts by label; =~ is a regex match on the action label.
   - matchers: ['action=~"drain_now|drain_and_reset"']
     receiver: gpu-drain-hook
+    # group_wait: collect alerts of a group for this long before the first send;
+    # repeat_interval: re-send a still-firing alert after this long.
     group_wait: 30s
     repeat_interval: 1h
     continue: true          # keep matching: humans hear about every drain too
   - receiver: ops-chat      # catch-all sibling
 receivers:
+# receivers: named destinations; each one is a webhook (an HTTP POST with the
+# alert as JSON).
 - name: ops-chat
   webhook_configs:
   - url: http://chat-bridge.example.internal/alert
 - name: gpu-drain-hook
   webhook_configs:
   - url: http://127.0.0.1:9095/
+    # Do not send a message when the alert clears.
     send_resolved: false
 ```
 
@@ -586,48 +626,74 @@ Save as `/usr/local/sbin/gpu_drain_hook.py` on the Alertmanager host (which need
 import json, os, subprocess, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+# Settings come from environment variables (set in the systemd unit below).
 MODE = os.environ.get("MODE", "dryrun")             # dryrun | canary | enforce
+# Nodes allowed to be drained in canary mode, comma separated.
 CANARY = set(os.environ.get("CANARY_NODES", "").split(","))
 BUDGET = int(os.environ.get("MAX_DRAINED", "4"))    # nodes we may hold drained at once
+# Every drain reason starts with this tag, so we can find our own drains later.
 PREFIX = "GPUPRED:"
+# Only alerts whose action label is in this set make us drain.
 ACT_ON = {"drain_now", "drain_and_reset"}
 
+# List nodes that Slurm shows as drained and whose reason carries our tag.
 def drained_by_us():
+    # sinfo: -h no header, -N one row per node, -t drain only drained nodes, -o
+    # '%N|%E' prints node name and reason separated by |.
     out = subprocess.run(["sinfo", "-h", "-N", "-t", "drain", "-o", "%N|%E"],
                          capture_output=True, text=True, check=True).stdout
+    # Keep the node name (the text before |) of rows with our tag.
     return {l.split("|", 1)[0] for l in out.splitlines() if PREFIX in l}
 
+# Handle one Alertmanager message: look at each alert and drain when it
+# qualifies.
 def handle(payload):
+    # Nodes we already hold drained; they count against the budget.
     ours = drained_by_us()
     for a in payload.get("alerts", []):
         lab = a.get("labels", {})
+        # Skip resolved alerts and alerts that do not ask for a drain.
         if a.get("status") != "firing" or lab.get("action") not in ACT_ON:
             continue
+        # instance looks like cn042:9400 (host:port); keep only the host name.
         node = lab.get("instance", "").split(":")[0]
+        # Skip when there is no node name or we already drained it.
         if not node or node in ours:
             continue
+        # The text Slurm will show as the drain reason.
         reason = f'{PREFIX} {lab.get("alertname")} gpu{lab.get("gpu", "?")} {lab.get("action")}'
+        # scontrol update ... State=DRAIN: running jobs finish, no new jobs
+        # start on the node.
         cmd = ["scontrol", "update", f"NodeName={node}", "State=DRAIN", f"Reason={reason}"]
+        # Over budget: only report it, do nothing.
         if len(ours) >= BUDGET:
             print(f"BUDGET {len(ours)}/{BUDGET} reached, NOT draining {node}: {reason}", flush=True)
+        # Really drain only in enforce mode, or in canary mode for a canary
+        # node.
         elif MODE == "enforce" or (MODE == "canary" and node in CANARY):
             subprocess.run(cmd, check=True)
             ours.add(node)
             print(f"DRAINED {node}: {reason}", flush=True)
         else:
+            # Dry run (or a non-canary node): only say what would have happened.
             print(f"WOULD DRAIN ({MODE}) {node}: {reason}", flush=True)
 
+# A tiny web server: Alertmanager POSTs its JSON message here.
 class Hook(BaseHTTPRequestHandler):
     def do_POST(self):
+        # Read exactly Content-Length bytes: the request body.
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         handle(json.loads(body))
+        # Answer 200 OK so Alertmanager knows the message arrived.
         self.send_response(200); self.end_headers()
+    # Silence the default one-line log per request.
     def log_message(self, *a):
         pass
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:                            # offline test: drain_hook.py payload.json
         handle(json.load(open(sys.argv[1]))); sys.exit(0)
+    # Listen on localhost only, port 9095, until stopped.
     HTTPServer(("127.0.0.1", 9095), Hook).serve_forever()
 ```
 
@@ -644,17 +710,23 @@ An example systemd unit (standard systemd syntax; not run in our test environmen
 ```ini
 [Unit]
 Description=GPU failure prediction drain hook
+# Start after the network is up.
 After=network-online.target
 
 [Service]
+# Environment= sets the variables the script reads; dryrun only reports.
 Environment=MODE=dryrun
 Environment=MAX_DRAINED=4
 Environment=CANARY_NODES=
+# The command systemd runs.
 ExecStart=/usr/bin/python3 /usr/local/sbin/gpu_drain_hook.py
+# Restart the service if it exits with an error.
 Restart=on-failure
+# Run as this user, not root.
 User=slurmops
 
 [Install]
+# Start at boot once the unit is enabled.
 WantedBy=multi-user.target
 ```
 
@@ -673,6 +745,7 @@ Save this as `payload.json`: a fatal Xid on `cn042`, a `watch` alert on `cn011`,
 ```
 
 ```bash
+# Offline test: run the script on the sample file, without the web server.
 MODE=dryrun python3 /usr/local/sbin/gpu_drain_hook.py payload.json
 ```
 
@@ -713,6 +786,9 @@ scontrol update NodeName=cn042 State=DRAIN Reason=GPUPRED: GpuFatalXid gpu3 drai
 Undo every drain the hook made (tested against fake Slurm: it resumed only the `GPUPRED:` node and left others alone):
 
 ```bash
+# Find nodes drained with our tag, take their names, and set them back to
+# RESUME. awk -F'|' splits on |; sort -u keeps each name once; xargs -r -I{}
+# runs the command once per name (and not at all if there are none).
 sinfo -h -N -t drain -o '%N|%E' | awk -F'|' '/GPUPRED:/{print $1}' | sort -u \
   | xargs -r -I{} scontrol update NodeName={} State=RESUME
 ```
@@ -767,22 +843,32 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from statistics import median
 
+# How far ahead of a failure an alert may fire and still count as a hit: the 3rd
+# argument in hours, default 72.
 HORIZON = timedelta(hours=float(sys.argv[3]) if len(sys.argv) > 3 else 72)
 
+# Read a CSV file into a list of rows and parse the time column.
 def load(path):
     with open(path) as f:
         return [dict(r, t=datetime.fromisoformat(r["time"])) for r in csv.DictReader(f)]
 
+# Arguments: alerts.csv failures.csv [horizon in hours].
 alerts, failures = load(sys.argv[1]), load(sys.argv[2])
+# Failure times grouped per (node, gpu).
 fail_by_gpu = defaultdict(list)
 for f in failures:
     fail_by_gpu[(f["node"], f["gpu"])].append(f["t"])
 
+# Per rule: alerts fired, alerts followed by a failure, distinct failures
+# caught, lead times.
 stats = defaultdict(lambda: {"fired": 0, "hit": 0, "caught": set(), "leads": []})
 for a in alerts:
     s = stats[a["alertname"]]
     s["fired"] += 1
+    # Failures of the same GPU within the horizon after this alert.
     nxt = [t for t in fail_by_gpu[(a["node"], a["gpu"])] if a["t"] <= t <= a["t"] + HORIZON]
+    # A failure followed in time: count the alert as a hit and note the lead
+    # time.
     if nxt:
         s["hit"] += 1
         s["caught"].add((a["node"], a["gpu"], min(nxt)))
@@ -790,6 +876,8 @@ for a in alerts:
 
 print(f"{len(failures)} failures, horizon {HORIZON}")
 print(f"{'RULE':<30} {'FIRED':>5} {'PRECISION':>9} {'RECALL':>6} {'MEDIAN_LEAD_H':>13}")
+# precision = hits / alerts fired; recall = failures caught / all failures; lead
+# = alert to first failure, in hours.
 for rule, s in sorted(stats.items()):
     prec = s["hit"] / s["fired"]
     rec = len(s["caught"]) / len(failures) if failures else 0
@@ -800,6 +888,7 @@ for rule, s in sorted(stats.items()):
 Run with the horizon in hours as the last argument:
 
 ```bash
+# alerts file, failures file, horizon in hours
 python3 backtest.py alerts.csv failures.csv 72
 ```
 

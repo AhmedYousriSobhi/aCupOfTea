@@ -10,6 +10,9 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-psi, linux-mem-cgroup-v2]
+echoes:
+  overcommit: "the kernel promises memory and supplies a real page only when it is first touched, so malloc almost always succeeds"
+  last resort: "the OOM killer only fires after everything else, including all the reclaim, has failed"
 ---
 
 # The OOM Killer: Who Gets Thrown Overboard, and Why So Late
@@ -223,6 +226,7 @@ The kernel has no terminal of its own, so it writes its messages into a buffer i
 </details>
 
 ```bash
+# Search the kernel log for OOM killer messages (-i ignore case, -E regex).
 journalctl -k | grep -i -E "out of memory|oom-kill|killed process"
 dmesg -T | grep -i -E "out of memory|oom-kill|killed process"
 ```

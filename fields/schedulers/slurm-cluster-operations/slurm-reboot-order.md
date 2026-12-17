@@ -12,7 +12,7 @@ relations:
 ---
 # Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)
 
-> **Part of the `schedulers/` series.** Sourced and expanded from a [classic r/HPC thread](https://www.reddit.com/r/HPC/comments/ipij91/slurm_reboot_order/) that every cluster admin eventually rediscovers the hard way. The full-outage sequence is for when the control plane needs rebooting too; if only compute nodes do, [Slurm can do it for you](#when-only-the-compute-nodes-need-a-reboot) without an outage.
+> Sourced and expanded from a [classic r/HPC thread](https://www.reddit.com/r/HPC/comments/ipij91/slurm_reboot_order/) that every cluster admin eventually rediscovers the hard way. The full-outage sequence is for when the control plane needs rebooting too; if only compute nodes do, [Slurm can do it for you](#when-only-the-compute-nodes-need-a-reboot) without an outage.
 
 ---
 
@@ -23,6 +23,8 @@ relations:
 ![Terminal panel. A new admin asks what order to restart things in, whether to drain first or stop daemons first, and where the reservation goes. Everyone asks exactly once.](images/rb1-ask.svg ':class=story-sketch')
 
 This is a rite of passage — everyone runs into it the first time they need to patch a Slurm cluster without a) losing queued jobs, b) corrupting the accounting database, or c) getting paged at 2 AM because a node came back up in a weird state and started eating jobs it shouldn't have. Below is the order that actually works, assuming **you are not upgrading Slurm itself** — just patching/rebooting the underlying OS.
+
+So what has to be ready before the first command?
 
 ---
 
@@ -47,6 +49,8 @@ The node accepts no new jobs, and the jobs already running finish normally. Once
 
 > [!TIP]
 > If you have a test/lab system, dry-run the entire upgrade path there before day D. There is no substitute for having already seen the failure once.
+
+Ready? Here is the full sequence.
 
 ---
 
@@ -90,6 +94,8 @@ The node accepts no new jobs, and the jobs already running finish normally. Once
 15. **Flip your hidden root-only partition to `UP`** and submit your test job (that small `xhpl` instance from your prep checklist) there first.
 16. **If the test job runs clean — open the real partitions.** `State=UP`, and you're done.
 
+Sixteen steps are a lot. Here they are as one picture.
+
 ---
 
 ## The order, visualized
@@ -121,6 +127,8 @@ The node accepts no new jobs, and the jobs already running finish normally. Once
 
 ★ = the one irreversible step in the whole sequence — get your DB backup *before* touching MariaDB/MySQL, not after.
 
+Why this order and not another?
+
 ---
 
 ## Why this order and not another
@@ -142,6 +150,8 @@ Database  →  slurmdbd  →  slurmctld  →  front-ends  →  compute nodes
 
 Bring anything up out of order — say, compute nodes before the controller is confirmed healthy — and you risk exactly the failure mode this whole checklist exists to prevent: a node rejoining the pool in a bad state and silently swallowing jobs before you've verified anything.
 
+And if only the compute nodes need a reboot, there is a shorter way.
+
 ---
 
 ## When only the compute nodes need a reboot
@@ -151,13 +161,19 @@ Bring anything up out of order — say, compute nodes before the controller is c
 Most reboots aren't whole-cluster events. A kernel or driver update on the compute nodes doesn't need the controller, the database or the login nodes to go anywhere. For that, Slurm has a rolling reboot built in:
 
 ```bash
+# ASAP         = stop new jobs on these nodes, reboot each as it empties
+# nextstate=   = state to return to after the reboot (RESUME = back in service)
+# reason=      = note that shows up in sinfo -R, so others know why
+# cn[001-400]  = the 400 nodes, written as a Slurm node range
 scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 ```
 
-- `reboot`: Runs `RebootProgram` from `slurm.conf` on each node when it's idle. Nothing happens without `RebootProgram` set.
-- `ASAP`: Drains each node right away, so no new jobs land there; running jobs finish normally first.
-- `nextstate=RESUME`: Clears the drain and the reason once the node has rebooted and slurmd registered again. `nextstate=DOWN` leaves it down for you to check. With `ASAP` and no `nextstate`, newer man pages (26.11) say it defaults to `UNDRAIN`; the 23.11 page doesn't say, so set it explicitly.
-- `reason=`: What `sinfo -R` shows while it's out. Put the ticket there.
+| Part | What it does |
+| --- | --- |
+| `reboot` | Runs `RebootProgram` from `slurm.conf` on each node when it's idle. Nothing happens without `RebootProgram` set. |
+| `ASAP` | Drains each node right away, so no new jobs land there; running jobs finish normally first. |
+| `nextstate=RESUME` | Clears the drain and the reason once the node has rebooted and slurmd registered again. `nextstate=DOWN` leaves it down for you to check. With `ASAP` and no `nextstate`, newer man pages (26.11) say it defaults to `UNDRAIN`; the 23.11 page doesn't say, so set it explicitly. |
+| `reason=` | What `sinfo -R` shows while it's out. Put the ticket there. |
 
 We ran it on two lab nodes (Slurm 23.11.4, `RebootProgram=/usr/sbin/reboot`): cn001 was idle, cn002 had a 40-second job.
 
@@ -169,13 +185,17 @@ cn002    draining@ kernel CHG-2001
 
 cn001 went straight to reboot (`^` = reboot issued). cn002 drained (`@` = reboot pending) and waited; its job finished `COMPLETED 0:0`, and only then did the node reboot. No job was killed, and nobody ran a loop.
 
-The last step didn't complete in our lab, and the reason is worth knowing. Both containers did reboot, but stayed in `reboot^` until we resumed them by hand. The controller only accepts a reboot once the node reports a **boot time later than the reboot request** (`waiting_for_node_boot()` in `node_mgr.c`), and containers report their host's boot time, so it never moves. On real hardware the boot time changes and the node returns on its own. The same check is what catches a node that *didn't* reboot: after `ResumeTimeout` it's marked `DOWN` instead of quietly resuming.
+The last step didn't complete in our lab, and the reason is worth knowing. Both containers did reboot, but stayed in `reboot^` until we resumed them by hand. The controller only accepts a reboot once the node reports a **boot time later than the reboot request** (`waiting_for_node_boot()` in `node_mgr.c`), and containers report their host's boot time, so it never moves.
 
-When to use which:
+On real hardware the boot time changes and the node returns on its own. The same check is what catches a node that *didn't* reboot: after `ResumeTimeout` it's marked `DOWN` instead of quietly resuming.
 
-- Compute nodes only (kernel, driver, firmware): `scontrol reboot ASAP nextstate=RESUME`, maybe a few racks at a time.
-- You need a canary and a health check before resume: a rolling playbook, like [Rolling maintenance](/fields/devops/ansible/rolling-maintenance.md) in the Ansible series.
-- Controller, database or login nodes too: the full sequence on this page.
+Which one to use depends on what you are rebooting.
+
+| You need | Use |
+| --- | --- |
+| Compute nodes only (kernel, driver, firmware) | `scontrol reboot ASAP nextstate=RESUME`, maybe a few racks at a time. |
+| You need a canary and a health check before resume | a rolling playbook, like [Rolling maintenance](/fields/devops/ansible/rolling-maintenance.md) in the Ansible series. |
+| Controller, database or login nodes too | the full sequence on this page. |
 
 `nextstate=RESUME` puts the node back as soon as slurmd registers, but not blindly: the man page says slurmd runs `HealthCheckProgram` once after the reboot, *before* it registers. If that's [NHC](/fields/system-administration/node-health-check/README.md), a node that comes back without its mounts or GPUs is drained instead of resumed.
 
@@ -183,7 +203,9 @@ When to use which:
 
 ## The honest caveat
 
-This exact sequence scales down cleanly to a handful of nodes and a weekend maintenance window. On genuinely large systems, expect the process to stretch, and expect pressure from whoever's paying the bills — **every hour of downtime on a large cluster can cost thousands of euros**, and that pressure is real regardless of how careful you're being. Two things help more than anything else at that scale: a longer prep list than you think you need, and enough colleagues in the loop that the to-do list isn't resting on one person's memory at 3 AM.
+This exact sequence scales down cleanly to a handful of nodes and a weekend maintenance window. On genuinely large systems, expect the process to stretch, and expect pressure from whoever's paying the bills — **every hour of downtime on a large cluster can cost thousands of euros**, and that pressure is real regardless of how careful you're being.
+
+Two things help more than anything else at that scale: a longer prep list than you think you need, and enough colleagues in the loop that the to-do list isn't resting on one person's memory at 3 AM.
 
 **Takeaway:** for a whole-cluster outage, go database → slurmdbd → slurmctld → front-ends → compute with partitions held `DOWN`; for compute-only reboots, let `scontrol reboot ASAP nextstate=RESUME` drain and return each node for you.
 

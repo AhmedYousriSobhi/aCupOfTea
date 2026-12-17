@@ -10,11 +10,17 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc, gpu]
 relations:
   related: [slurm-mixed-gpus-overview, slurm-qos-preemption-setup, slurm-preemption-requeue-signals, slurm-sacct-job-forensics]
+echoes:
+  association: "the home of every rule: cluster, account, user and, optionally, partition"
+  fairshare: "priority adjusted by recent usage: heavy users are not blocked, they wait behind lighter ones"
+context:
+  limits-grp-versus-max: "Three labs share the cluster · vision is promised 16 GPUs · limits are stored in slurmdbd, enforced by slurmctld"
+  qos-and-fairshare-the-other-two-dials: "Three labs share the cluster · vision is promised 16 GPUs · limits only bite with AccountingStorageEnforce=limits"
 ---
 
 # Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The [intro](/fields/schedulers/slurm-intro.md#the-slurm-architecture-at-a-glance) sketched Slurm's three daemons. This page zooms in on the part that makes a shared cluster fair: accounts, limits and usage history. By the end you'll know which daemon stores the rules, which one enforces them, what `sacctmgr` actually is, and the one missing line in `slurm.conf` that makes every limit you set do nothing.
+> The [intro](/fields/schedulers/slurm-intro.md#the-slurm-architecture-at-a-glance) sketched Slurm's three daemons. This page zooms in on the part that makes a shared cluster fair: accounts, limits and usage history. By the end you'll know which daemon stores the rules, which one enforces them, what `sacctmgr` actually is, and the one missing line in `slurm.conf` that makes every limit you set do nothing.
 
 ---
 
@@ -39,6 +45,8 @@ Two weeks later, the NLP lab's PI sends an angry email with a screenshot: the vi
 Nothing is broken. Slurm's resource-limits docs say that to enforce scheduling policy you set `AccountingStorageEnforce` in `slurm.conf`, and its `limits` option is the one that enforces association limits. Leave it unset, the default, and the limits sit in the database doing nothing. Dana stored the rule. Nobody told the enforcer to read it.
 
 That gap, between where rules are **stored** and where they're **enforced**, is the whole story of this page.
+
+So who does what? Four programs, four jobs.
 
 ---
 
@@ -83,6 +91,8 @@ flowchart LR
     C --> N2["slurmd"]
 ```
 
+Which is why one common summary needs correcting.
+
 ---
 
 ## Correcting a common summary
@@ -99,6 +109,8 @@ You'll often see multi-tenancy summarized like this: *"accounting, resource limi
 | "Without `slurmdbd`, no accounting." | **Mostly true** for multi-tenant setups: Slurm's docs strongly recommend `slurmdbd` as the front end to the database for security and performance. |
 
 The precise version: **`slurmdbd` remembers, `slurmctld` decides.**
+
+Next: associations, the unit of fairness.
 
 ---
 
@@ -125,13 +137,19 @@ A user can belong to several accounts and choose one per job with `--account`. E
 A typical setup, using `sacctmgr`:
 
 ```bash
+# top-level account that holds every research group
 sacctmgr add account research Description="All research groups"
+# child account under it; its limits can differ from its siblings
 sacctmgr add account vision parent=research Description="Vision lab"
+# put the user alice into the vision account (her jobs now bill to it)
 sacctmgr add user alice account=vision
+# cap the whole account at 16 GPUs at once, all its jobs added together
 sacctmgr modify account vision set GrpTRES=gres/gpu=16
 ```
 
 These are standard `sacctmgr` operations from SchedMD's documentation; they weren't run on a live cluster for this page.
+
+Limits come in two kinds: `Grp` and `Max`.
 
 ---
 
@@ -141,8 +159,9 @@ These are standard `sacctmgr` operations from SchedMD's documentation; they were
 
 Slurm tracks resources as **TRES** (trackable resources): CPUs, memory, nodes, GPUs as `gres/gpu`, and more. Limits come in two families, and mixing them up is the most common policy bug:
 
-- **`Grp*`**: a ceiling on the **whole association and everything under it**, added up across all its running jobs. Example: `GrpTRES=gres/gpu=16` on `vision`: the lab's jobs together can't hold more than 16 GPUs. Use it for: lab or team quotas.
-- **`Max*`**: a ceiling on **each single job** (or each user, depending on the limit). Example: `MaxTRESPerJob=gres/gpu=8`: no single job above 8 GPUs. Use it for: stopping one job from swallowing the cluster.
+**`Grp*`**: a ceiling on the **whole association and everything under it**, added up across all its running jobs. Example: `GrpTRES=gres/gpu=16` on `vision`: the lab's jobs together can't hold more than 16 GPUs. Use it for: lab or team quotas.
+
+**`Max*`**: a ceiling on **each single job** (or each user, depending on the limit). Example: `MaxTRESPerJob=gres/gpu=8`: no single job above 8 GPUs. Use it for: stopping one job from swallowing the cluster.
 
 Grp limits are budgets for a group. Max limits are size caps for individuals. A lab quota written as a Max limit lets the lab run as many 16-GPU jobs as it likes.
 
@@ -153,6 +172,8 @@ Grp limits are budgets for a group. Max limits are size caps for individuals. A 
 ☕ The `vision` account has `GrpTRES=gres/gpu=16`. Alice submits two 8-GPU jobs; both run. Bob submits a 4-GPU job. `AccountingStorageEnforce=limits` is set. What happens to Bob's job?
 
 It **pends**. The account's running jobs already hold 16 GPUs, its group ceiling. Bob's job waits until one of Alice's finishes, even if half the cluster is idle. That's the point of a group limit, and also its cost: quotas can leave GPUs idle. That trade-off is why many sites pair hard limits with fairshare, below.
+
+Limits are one dial. QOS and fairshare are the other two.
 
 ---
 
@@ -166,9 +187,11 @@ Limits say **how much**. Two more mechanisms say **who goes first**.
 
 **Fairshare** adjusts priority by recent usage. An association that has consumed more than its share recently drops in priority; one that's been quiet rises. It's how a cluster stays fair *without* hard caps: heavy users aren't blocked, they just wait behind lighter ones. It needs usage history, which is exactly what the accounting database keeps.
 
-- Grp/Max limits: "How much may you hold?" Blocks jobs? Yes, hard.
-- QOS: "Under which policy does this job run?" Blocks jobs? Can, through its own limits.
-- Fairshare: "Who goes next?" Blocks jobs? No, it reorders.
+| Dial | The question it answers | Blocks jobs? |
+| --- | --- | --- |
+| Grp/Max limits | "How much may you hold?" | Yes, hard. |
+| QOS | "Under which policy does this job run?" | Can, through its own limits. |
+| Fairshare | "Who goes next?" | No, it reorders. |
 
 <details class="callout note hint">
 <summary>Quick hint: What is preemption?</summary>
@@ -180,13 +203,18 @@ Letting an urgent job evict a running, lower-priority one. The victim is cancell
 A preemption rule is just a field on a QOS. The preemptor lists the QOS it may evict, and the victim says how it is evicted:
 
 ```bash
+# -i = apply now, no "are you sure?" prompt
+# jobs in QOS "high" may preempt jobs in QOS "scavenger"
 sacctmgr -i modify qos high set Preempt=scavenger
+# a preempted scavenger job goes back in the queue instead of dying
 sacctmgr -i modify qos scavenger set PreemptMode=requeue
 ```
 
 It only takes effect once `PreemptType=preempt/qos` is set in `slurm.conf`. [The Guest List](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) walks through the whole setup with a drill, and [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md) shows how to read the result in `sacct`.
 
 The opinionated default for a shared GPU cluster: **fairshare for everyday fairness, Grp limits only for promises you've actually made** (like "the vision lab gets 16 GPUs"), and a preemptible QOS so idle GPUs don't stay idle.
+
+How to turn it on safely.
 
 ---
 
@@ -213,6 +241,8 @@ A safe rollout:
 2. **Enable `associations`** in a maintenance window. Watch for jobs rejected for invalid accounts; fix the gaps.
 3. **Add `limits`** (and `qos` if you use it). Verify a test account actually pends at its limit.
 4. **Keep the rollback ready:** remove the option and restart `slurmctld`.
+
+And what happens when `slurmdbd` goes down.
 
 ---
 

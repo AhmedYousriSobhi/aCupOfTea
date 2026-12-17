@@ -21,11 +21,13 @@ relations:
     - slurm-reservations-and-maintenance
     - slurm-sacct-job-forensics
     - slurm-cgroups-in-practice
+keep: "aim for the latest point release of a supported version, not for a particular major."
+forget: "which release changed which default; every entry names its version, so look it up when you plan the hop."
 ---
 
 # The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** This page was assembled from SchedMD's changelogs and release notes, read through a web fetch and summarized, so it quotes short lines and names the version each one belongs to. Nothing here was run: the tested pages in this directory ran on Slurm 23.11.4, and the [sources and coverage](#sources-and-coverage) section says exactly what was and was not read. For a real upgrade, read the official notes for every version you cross.
+> This page was assembled from SchedMD's changelogs and release notes, read through a web fetch and summarized, so it quotes short lines and names the version each one belongs to. Nothing here was run: the tested pages in this directory ran on Slurm 23.11.4, and the [sources and coverage](#sources-and-coverage) section says exactly what was and was not read. For a real upgrade, read the official notes for every version you cross.
 
 ## The config that survived three upgrades
 
@@ -74,7 +76,9 @@ A public number for a known security flaw, like CVE-2024-42511. The number lets 
 | CVE-2025-43904 | 24.05.8, 24.11.5, 23.11.11, 25.05.0 | A coordinator could add a user with elevated privileges |
 | Eight CVEs, including CVE-2026-65107 to 65109, 65138 to 65140, 65165 and 65168 | 26.05.4, 25.11.8, 25.05.9 | `sbcast` credential checks, a `slurmstepd` stack overflow, OCI cleanup deleting files outside its directory, a malformed-RPC heap over-read, unsafe cluster names reaching accounting queries, and an operator editing Administrator accounts |
 
-Two things follow. First, 23.11 did receive security releases, up to at least 23.11.11 for the privilege issue above. A cluster still on 23.11.4, like the test cluster behind these pages, is missing even those. Second, the 2026 batch was released for 26.05, 25.11 and 25.05. The announcement does not say whether 23.11 or 24.x are affected. It lists those three branches as fixed, so an older branch is not going to receive them, whether or not it is affected. Whichever version you run, take the latest point release of a supported branch.
+Two things follow. First, 23.11 did receive security releases, up to at least 23.11.11 for the privilege issue above. A cluster still on 23.11.4, like the test cluster behind these pages, is missing even those. Second, the 2026 batch was released for 26.05, 25.11 and 25.05.
+
+The announcement does not say whether 23.11 or 24.x are affected. It lists those three branches as fixed, so an older branch is not going to receive them, whether or not it is affected. Whichever version you run, take the latest point release of a supported branch.
 
 ---
 

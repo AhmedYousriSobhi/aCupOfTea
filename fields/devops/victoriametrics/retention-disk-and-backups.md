@@ -11,6 +11,12 @@ tags: [victoriametrics, monitoring, storage]
 relations:
   prerequisites: [vm-single-node]
   related: [vm-vmagent-buffering]
+echoes:
+  snapshot: "an instant read-only view of the data directory, made with hard links, so it is free to create"
+  vmbackup: "asks the database for a snapshot and copies it to the destination"
+  read-only mode: "queries still work but new data is refused; it starts when free disk space drops below the limit"
+context:
+  proving-the-backup: "VictoriaMetrics v1.156.0 · Ubuntu 24.04.5 sandbox · hourly vm-backup job as user victoriametrics"
 ---
 
 # Retention, Full Disks and Backups: Looking After the Data Once It Lands
@@ -59,6 +65,8 @@ The docs' method: run a test instance on the real workload for **a day**, measur
 Why a full day and not ten minutes? Our lab shows the trap. After a short run, here's what the database reported about itself:
 
 ```bash
+# read the metrics page and keep only the data-size and row-count lines for the
+# main storage and the index
 curl -s http://127.0.0.1:8431/metrics | grep -E '^vm_data_size_bytes\{type="(storage/small|indexdb/file)"|^vm_rows\{type="storage/small"'
 ```
 
@@ -91,6 +99,8 @@ When free space at `-storageDataPath` drops below `-storage.minFreeDiskSpaceByte
 We forced it without filling a disk, by setting the threshold to 100 TB on a disk with 30 GB free:
 
 ```bash
+# start a throwaway server; -storage.minFreeDiskSpaceBytes is the free space
+# below which it turns read-only
 victoria-metrics-prod -storageDataPath=./data -httpListenAddr=127.0.0.1:8428 \
   -storage.minFreeDiskSpaceBytes=100TB
 ```
@@ -104,6 +114,7 @@ cannot store metrics: the storage is in read-only mode; check -storage.minFreeDi
 And here's the trap:
 
 ```bash
+# ask the health endpoint; -w prints the HTTP status code after the answer
 curl -s -w ' http=%{http_code}\n' http://127.0.0.1:8428/health
 ```
 
@@ -161,13 +172,17 @@ This follows the docs' "smart backups" pattern: an hourly incremental into `late
 1. Install vmbackup and vmrestore from the `vmutils` tarball (verify it like in part 2), and make the backup folder:
 
 ```bash
+# copy the backup and restore tools into the PATH with mode 0755
 install -m 0755 vmbackup-prod vmrestore-prod /usr/local/bin/
+# backup folder owned by the service user, mode 0750
 install -d -o victoriametrics -g victoriametrics -m 0750 /backup/victoriametrics
 ```
 
 2. The script:
 
 ```bash
+# write the backup script: hourly incremental backup into latest/, once a day a
+# copy of it into a dated folder, and removal of old dated folders
 cat > /usr/local/sbin/vm-backup <<'EOF'
 #!/usr/bin/env bash
 # Hourly: incremental backup into latest/. Once a day: server-side copy of latest/ into YYYYMMDD/.
@@ -201,6 +216,7 @@ if [ "$(date +%H)" = "$DAILY_HOUR" ]; then
 fi
 echo "vm-backup: ok"
 EOF
+# make the script executable
 chmod 0755 /usr/local/sbin/vm-backup
 ```
 
@@ -209,6 +225,7 @@ The pruning loop uses `if`, not `[[ ]] && [ ] && rm`, on purpose: with `set -e`,
 3. Run it once by hand and check:
 
 ```bash
+# run it once as the victoriametrics user; echo prints its exit code
 runuser -u victoriametrics -- /usr/local/sbin/vm-backup; echo "exit=$?"
 ```
 
@@ -222,6 +239,8 @@ In the lab we also ran it with `DAILY_HOUR` set to the current hour. It made the
 4. The timer:
 
 ```bash
+# write the systemd service that runs the script once, then the timer that
+# starts it hourly at minute 5
 cat > /etc/systemd/system/vm-backup.service <<'EOF'
 [Unit]
 Description=VictoriaMetrics backup (hourly incremental, daily copy)
@@ -246,7 +265,9 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
+# make systemd read the new unit files
 systemctl daemon-reload
+# start the timer now and at every boot
 systemctl enable --now vm-backup.timer
 ```
 
@@ -262,9 +283,14 @@ Success: `systemctl list-timers vm-backup.timer` shows the next run at five past
 **A backup you haven't restored is a rumour.** Once a month, restore the latest dated backup somewhere harmless and compare it to the live database:
 
 ```bash
+# restore today daily copy into a test folder (vmrestore flags: -src source,
+# -storageDataPath target)
 vmrestore-prod -src=fs:///backup/victoriametrics/$(date +%Y%m%d) \
   -storageDataPath=/srv/restore-test -loggerLevel=ERROR
+# start a second server on the restored data on another port, in the background (&)
 victoria-metrics-prod -storageDataPath=/srv/restore-test -httpListenAddr=127.0.0.1:8435 &
+# ask it how many series had data in the last 2 hours (-s quiet,
+# --data-urlencode encodes the query)
 curl -s http://127.0.0.1:8435/api/v1/query \
   --data-urlencode 'query=count(count_over_time({job="node"}[2h]))'
 ```

@@ -38,6 +38,7 @@ This is a common situation when working with forks and multiple branches.
 
 1. Add upstream remote (it not already)
     ```bash
+    # add a second remote named upstream, pointing at the original repo
     git remote add upstream https://github.com/<owner-of-repo-a>/<repo-a>.git
     ```
   
@@ -45,30 +46,36 @@ This is a common situation when working with forks and multiple branches.
 
 2. Fetch all branches from upstream
     ```bash
+    # download upstream branches and commits, change nothing locally
     git fetch upstream
     ```
 3. Checkout your working branch
     ```bash
+    # switch to your working branch
     git checkout dev-updated
     ```
 4. [Best-Practice] Create a new branch for the sync, let's call it dev-updated-synched, and it's starting from the current commit of branch A.
     ```bash
+    # create a new branch from here and switch to it
     git checkout -b dev-updated-synched
     ```
 5. From this point, there are two options:
    1. Using Merge; this will keeps history.
         ```bash
+        # merge the upstream dev branch into this branch
         git merge upstream/dev
         ```
         - To undo, you can use: git reset --hard HEAD~1
    2. Using rebase; This will have cleaner history, and rewrite commits.
         ```bash
+        # replay your commits on top of upstream/dev
         git rebase upstream/dev
         ```
 > From Here, We will choose the Rebase Approach. Rebase is used to push your commits on a top of the target branch. So once you did a rebase, it will place your commits on a top of the current branch.
 > The issue you may face other than conflict, is that You will find all your commits (let's say 8) are a top of the synched branch. In this case we need to Squash them.
 6. Squash the commits; Manually get the numbers of commits you need to squash, from command *git log*, then do a soft reset:
     ```bash
+    # move the branch back 8 commits, keep their changes staged
     git reset --soft HEAD~8
     
     # Check the latest staged modified files from the latest commit.
@@ -76,8 +83,10 @@ This is a common situation when working with forks and multiple branches.
     ```
 7. Commit the changes, and push it to the target branch in the repo-b:
     ```bash
+    # record the staged changes as one commit
     git commit -m "Your message, latest update in the commit"
 
+    # upload the branch to your fork (origin)
     git push origin dev-updated-synched
     ```
 
@@ -87,23 +96,29 @@ A merge PR from another repo to my commit in a repo. I wanted to check the runni
 
 ### Solution - Best Practice
 ```bash
+# list the remotes and their URLs
 git remote -v
 # Add
+# add the other person's repo as a remote, with a name you pick
 git remote add <title> https://github.com/<username>/<repo-name>.git
 
 # To verify adding the repo
 git remote -v
 
 # Fetching the repo
+# download everything from that remote
 git fetch kadirc-docs 
 
 # To be safe, create a separate branch to merge with the fetched external repo
+# new branch to review on, so your own branch stays clean
 git checkout -b review-kadirc-image
 
 # Merge the external branch to the target branch
+# merge the fetched branch into the review branch
 git merge <title>/<branch-name> 
 
 # Check the changes
+# show which files changed
 git status
 ```
 

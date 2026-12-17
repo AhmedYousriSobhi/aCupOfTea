@@ -32,13 +32,20 @@ Different datatypes can be confusing to begin with. But think of it like this, t
 # GPU Properties
 It is important to know the information about current GPUs available on the system you are using. We can check it using the pre-defined methods in pytorch:
 ```python
+# PyTorch, the deep-learning library; all the checks below live inside it
 import torch
 
+# True if PyTorch can see an NVIDIA GPU it can compute on
 print('Is there a GPU?                                  ',torch.cuda.is_available())
+# number of GPUs visible to PyTorch
 print('How many GPUs do we have                         ',torch.cuda.device_count())
+# name, compute capability and memory of the currently selected GPU
 print('GPU properties                                   ',torch.cuda.get_device_properties(torch.cuda.current_device()))
+# list of GPU architectures (sm_XX) this PyTorch build was compiled for
 print('Supported GPU micro-architectures                ',torch.cuda.get_arch_list())
+# (major, minor) compute capability of the current GPU
 print('Which GPU micro-architecture is this?            ',torch.cuda.get_device_capability())
+# number of CPU threads PyTorch will use on this host
 print('Number of threads available on host              ',torch.get_num_threads())
 ```
 The output of running on Colab was:
@@ -132,46 +139,61 @@ In Classification problem:
 ## to Save the Model
 It is better to save trained parameters instead of saving the whole model.
 ```python
+# Path builds file paths that work on any OS
 from pathlib import Path
 
 # 1. Create models directory
+# a folder named "models" next to this notebook
 MODEL_PATH = Path("models")
+# create it, plus missing parents; no error if it already exists
 MODEL_PATH.mkdir(parents=True, exist_ok=True)
 
 # 2. Create model save path
+# file name; .pth is the usual extension for saved PyTorch weights
 MODEL_NAME = "01_pytorch_workflow_model_1.pth"
+# the / operator joins path pieces: models/01_pytorch_workflow_model_1.pth
 MODEL_SAVE_PATH = MODEL_PATH / MODEL_NAME
 
 # 3. Save the model state dict
+# print where the file will be written
 print(f"Saving model to: {MODEL_SAVE_PATH}")
+# save only the learned parameters (the state dict), not the whole model object
 torch.save(obj=model_1.state_dict(), # only saving the state_dict() only saves the models learned parameters
            f=MODEL_SAVE_PATH)
 ```
 ## to Load the Model
 ```python
 # Instantiate a fresh instance of LinearRegressionModelV2
+# empty model with the same structure; its weights are still random
 loaded_model_1 = LinearRegressionModelV2()
 
 # Load model state dict
+# read the saved weights from disk and copy them into the new model
 loaded_model_1.load_state_dict(torch.load(MODEL_SAVE_PATH))
 
 # Put model to target device (if your data is on GPU, model will have to be on GPU to make predictions)
+# move the model to the GPU/CPU held in "device"
 loaded_model_1.to(device)
 
+# print the model structure (layers)
 print(f"Loaded model:\n{loaded_model_1}")
+# print the device the first parameter lives on, i.e. where the model is
 print(f"Model on device:\n{next(loaded_model_1.parameters()).device}")
 ```
 # Print Model Summary
 Using torchinfo package that has a method to visualize a summary for the model.
 ```bash
 # Install torchinfo if it's not available, import it if it is
+# try to import the torchinfo package; install it if the import fails
 try:
     import torchinfo
 except:
     !pip install torchinfo
+    # "!" runs a shell command from a notebook cell
     import torchinfo
 
 from torchinfo import summary
+# print a layer-by-layer table of output shapes and parameter counts
 summary(model_0, input_size=[1, 3, 64, 64]) # do a test pass through of an example input size
 ```
 
@@ -211,34 +233,45 @@ Estimated Total Size (MB): 0.91
 # Download Script to your code
 Some cases, we need build-in in our code to download a python script and load it normally.
 ```python
+# requests downloads files over HTTP
 import requests
+# Path checks whether a file exists
 from pathlib import Path
 
 # Download helper functions from Learn PyTorch repo (if not already downloaded)
+# only download if the file is not already on disk
 if Path("helper_functions.py").is_file():
   print("helper_functions.py already exists, skipping download")
 else:
   print("Downloading helper_functions.py")
   # Note: you need the "raw" GitHub URL for this to work
+  # fetch the raw text of the helper file from GitHub
   request = requests.get("https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/helper_functions.py")
+  # save the downloaded bytes to a local file (wb = write binary)
   with open("helper_functions.py", "wb") as f:
     f.write(request.content)
 
+# now the function can be imported like any other module
 from helper_functions import accuracy_fn
 ```
 # Check for Specific Version
 In some codes, it requires some defined specific versions of the pacakges, so we need to first check if they are installed or not.
 ```python
 # For this notebook to run with updated APIs, we need torch 1.12+ and torchvision 0.13+
+# check that PyTorch and torchvision are recent enough
 try:
     import torch
     import torchvision
+    # split "1.12.0" on dots and compare the middle number (12) with 12
     assert int(torch.__version__.split(".")[1]) >= 12, "torch version should be 1.12+"
+    # same version check for torchvision (needs 13 or higher)
     assert int(torchvision.__version__.split(".")[1]) >= 13, "torchvision version should be 0.13+"
     print(f"torch version: {torch.__version__}")
     print(f"torchvision version: {torchvision.__version__}")
+# if the import or either check failed, install fresh versions
 except:
     print(f"[INFO] torch/torchvision versions not as required, installing nightly versions.")
+    # "!" runs a shell command; pip installs the three packages
     !pip3 install -U torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu113
     import torch
     import torchvision

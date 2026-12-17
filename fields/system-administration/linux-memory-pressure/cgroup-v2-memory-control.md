@@ -10,6 +10,10 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-oom-killer, linux-mem-psi]
+echoes:
+  cgroup: "a control group: a set of processes the kernel accounts for and limits together"
+  scope: "a group of processes started some other way than as a daemon, such as a container"
+  slice: "a folder that holds other groups"
 ---
 
 # cgroup v2 Memory Control: The Levers Between Doing Nothing and Killing
@@ -274,6 +278,8 @@ systemd-cgtop -m                                   # live memory per group, like
 To set a limit safely, let systemd do it on a throwaway group, which cleans up after itself:
 
 ```bash
+# Run a command in a temporary scope with limits: MemoryHigh = start throttling,
+# MemoryMax = hard limit, MemorySwapMax=0 = no swap.
 systemd-run --user --scope -p MemoryHigh=200M -p MemoryMax=300M -p MemorySwapMax=0 <command>
 ```
 

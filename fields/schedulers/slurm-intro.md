@@ -9,10 +9,17 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc]
 relations:
   related: [slurm-job-script-tale, slurm-slurmstepd]
+context:
+  the-core-concepts-every-scheduler-shares: "Partition = pool of nodes with shared limits · Backfill fills idle gaps · Preemption off by default"
+  the-slurm-architecture-at-a-glance: "slurmctld decides · slurmdbd remembers (accounting) · slurmd runs jobs, one per compute node"
+echoes:
+  partition: "a pool of nodes with its own limits: max walltime, max job size, who may submit"
+  fairshare: "the more of the cluster you used recently, the further back you stand in the queue"
+  slurmdbd: "the memory: keeps accounting data, accounts, limits and QOS in a database"
 ---
 # Schedulers: The Traffic Controller Nobody Thanks Until It Breaks
 
-> **Directory index for `schedulers/`.** What a scheduler is, what it decides, who else does the job, and how Slurm is put together. **What to keep:** one question (who runs, where, when) and three daemons. Everything else on this page is a door to a deeper page.
+> **Directory index for `schedulers/`.** What a scheduler is, what it decides, who else does the job, and how Slurm is put together. If you keep one thing from this page: one question (who runs, where, when) and three daemons. Everything else here is a door to a deeper page.
 
 ---
 
@@ -37,78 +44,111 @@ You have jobs. You have people who want them to run. You have machines that can 
 
 ![Terminal panel. Limited resources and competing demands, so the scheduler decides who runs, where and when. That is the whole job of a scheduler.](images/in1-who.svg ':class=story-sketch')
 
-That's the whole job. It's why your job sits at `PD` and nothing is broken: the scheduler is telling you it isn't your turn, and the reason column says why. Priority queues, fairshare, backfilling, cgroups and reservations are the rules it uses to decide, so nobody has to babysit the queue by hand.
+That's the whole job. It's why your job sits at `PD` and nothing is broken: the scheduler is telling you it isn't your turn, and the reason column says why.
+
+Priority queues, fairshare, backfilling, cgroups and reservations are the rules it uses to decide, so nobody has to babysit the queue by hand.
+
+If those five words flew past you, good: that is the intended speed. Each one gets a few lines further down this very page, and most get a whole page of their own later. For now just catch the keywords, like a tourist collecting postcards. (And `PD` is simply *pending*: waiting.)
+
+One catch before we go on: the word "scheduler" means two very different things, and one of them is running inside the machine you're reading this on.
 
 ## Two very different meanings of "scheduler"
 
-![Terminal comparison. The OS scheduler runs threads for milliseconds inside the kernel and is invisible. The cluster scheduler runs jobs for minutes to days as a daemon over many nodes. This directory is about the second kind.](images/in-two.svg)
+The word means two different things, and mixing them up costs you an afternoon. Here is the real output of each.
 
-The word means two different things, and mixing them up costs you an afternoon. Ask each one the same question, "who runs now?", and look at what comes back.
-
-The first one, on the machine I'm typing on (Linux 7.0.0-48, my own run):
+The first, on the machine I'm typing on (Linux 7.0.0-48, my own run):
 
 ```text
+# $$ is the process ID of this very shell; -o picks the columns:
+# PSR = the CPU it last ran on, CLS = scheduling class (TS = time-sharing)
 $ ps -o pid,psr,cls,pri,comm -p $$
     PID PSR CLS PRI COMMAND
  194642   7  TS  19 bash
 
+# chrt -p prints the scheduling policy of that process:
+# SCHED_OTHER is the normal time-sharing policy of Linux
 $ chrt -p $$
 pid 194642's current scheduling policy: SCHED_OTHER
 pid 194642's current scheduling priority: 0
 pid 194642's current runtime parameter: 2800000
 ```
 
-The kernel put this shell on CPU core 7 (`PSR`), in the ordinary time-sharing class (`TS`, `SCHED_OTHER`). Nobody asked it to, and the runtime parameter is in nanoseconds: 2,800,000 is 2.8 milliseconds. That is the **OS process scheduler**. It lives inside the Linux kernel (e.g. CFS, the Completely Fair Scheduler), decides which thread runs on which core *right now* for a few milliseconds at a time, and its unit of work is a thread or process. You never see it work. It just happens, at microsecond to millisecond timescale.
+The kernel put this shell on CPU core 7 (`PSR`), in the ordinary time-sharing class (`TS`, `SCHED_OTHER`). Nobody asked it to.
 
-The second one, from the cluster side (an example in the format `squeue` documents, not a real cluster):
+The runtime parameter is in nanoseconds: 2,800,000 is 2.8 milliseconds.
+
+That is the **OS process scheduler**. It lives inside the Linux kernel (e.g. CFS, the Completely Fair Scheduler) and decides which thread runs on which core *right now*, for a few milliseconds at a time. Its unit of work is a thread or process. You never see it work: it just happens, at microsecond to millisecond timescale.
+
+The second, from the cluster side (an example in the format `squeue` documents, not a real cluster):
 
 ```text
+# the queue, only dana's jobs (-u); ST: PD = pending, R = running;
+# for a pending job the reason is in brackets at the end
 $ squeue -u dana
  JOBID PARTITION  NAME  USER ST   TIME NODES NODELIST(REASON)
   1201       gpu train  dana PD   0:00     4 (Resources)
   1202       gpu  eval  dana  R  13:02     1 node07
 ```
 
-Here a person is *waiting*, and watching. This is the **cluster job scheduler**: a separate daemon layered on top of many machines (Slurm, PBS, LSF...), deciding which multi-hour or multi-day job runs on which set of nodes, potentially hours or days from now. Its unit of work is a job, and one job spawns many processes and threads. Timescale: minutes to days. Everyone can see it, because everyone is standing in its queue.
+Here a person is *waiting*, and watching.
 
-**This directory is about the second kind** — cluster/workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today. The OS-level scheduler still matters (it's *why* CPU affinity and NUMA binding are worth caring about — see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
+This is the **cluster job scheduler**: a separate daemon layered on top of many machines (Slurm, PBS, LSF...), deciding which multi-hour or multi-day job runs on which set of nodes, potentially hours or days from now.
 
----
+Its unit of work is a job, and one job spawns many processes and threads. Timescale: minutes to days. Everyone can see it, because everyone is standing in its queue.
+
+One word, two schedulers: the kernel's picks a thread for milliseconds, the cluster's picks a job for minutes to days.
+
+**This directory is about the second kind**: cluster and workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today.
+
+The OS-level scheduler still matters. It's *why* CPU affinity and NUMA binding are worth caring about (see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
+
+So Slurm runs the show here. Who else is in this business?
 
 ## The job-scheduler landscape
 
-![Terminal list of schedulers. Slurm, the closest thing to a default. PBS, mature and common in industry. LSF, enterprise with commercial support. Grid Engine, older academic clusters. Kubernetes, container-first workloads. HTCondor, many small loose jobs.](images/in-land.svg)
-
 Slurm isn't the only option. You'll meet the others on legacy systems, in vendor documentation and in job-portability arguments, and knowing them makes it clear *why* Slurm became the default on most modern clusters.
 
-- **Slurm** (Open source, SchedMD): Plugin-based, scales to the largest systems on TOP500, the closest thing to a current default. Where you'll find it: most modern academic & national HPC centers, most GPU/AI training clusters.
-- **PBS / PBS Pro / OpenPBS** (Originally NASA-developed): Mature, well-documented, still common in industry HPC (aerospace, oil & gas). Where you'll find it: many legacy HPC centers, some commercial HPC.
-- **LSF (Load Sharing Facility)** (IBM): Strong commercial support, heavy enterprise integration features. Where you'll find it: enterprise & pharma/life-sciences HPC.
-- **SGE / Grid Engine** (and descendants like UGE) (Sun Microsystems → various forks): Historically very common before Slurm's rise. Where you'll find it: older academic clusters, some bioinformatics shops.
-- **Kubernetes schedulers** (kube-scheduler, Volcano, Kueue) (Cloud-native ecosystem): Built for elastic, container-first workloads rather than batch HPC jobs — see [isolating GPU workloads](/fields/devops/kubernetes/isolating-gpu-workloads.md) for how the two compare. Where you'll find it: increasingly common for containerized ML training workloads.
-- **HTCondor** (University of Wisconsin–Madison): Optimized for opportunistic, loosely-coupled workloads rather than tightly-coupled MPI jobs. Where you'll find it: high-throughput (many small/independent jobs) computing, grid computing.
+| Scheduler | Comes from | What it is good at | Where you'll meet it |
+| --- | --- | --- | --- |
+| **Slurm** | Open source, SchedMD | Plugin-based, scales to the largest systems on the TOP500: the closest thing to a current default | Most modern academic and national HPC centers, most GPU and AI training clusters |
+| **PBS / PBS Pro / OpenPBS** | Originally NASA | Mature and well documented | Many legacy HPC centers, some commercial HPC, industry HPC (aerospace, oil and gas) |
+| **LSF** (Load Sharing Facility) | IBM | Strong commercial support, heavy enterprise integration | Enterprise and pharma or life-sciences HPC |
+| **SGE / Grid Engine** (and descendants like UGE) | Sun Microsystems, then various forks | Historically very common before Slurm's rise | Older academic clusters, some bioinformatics shops |
+| **Kubernetes schedulers** (kube-scheduler, Volcano, Kueue) | The cloud-native ecosystem | Elastic, container-first workloads rather than batch HPC jobs (see [isolating GPU workloads](/fields/devops/kubernetes/isolating-gpu-workloads.md) for how the two compare) | Increasingly, containerized ML training |
+| **HTCondor** | University of Wisconsin–Madison | Opportunistic, loosely coupled workloads rather than tightly coupled MPI jobs | High-throughput computing (many small, independent jobs) and grid computing |
 
-> [!TIP]
-> If you're moving between sites or reading someone else's job scripts, the *concepts* below translate almost directly across all of these — only the command names and config file syntax change (`sbatch` ↔ `qsub` ↔ `bsub`, `squeue` ↔ `qstat` ↔ `bjobs`, and so on).
+If you're moving between sites or reading someone else's job scripts, here is the good news: the *concepts* in the next section translate almost directly across all of these. Only the command names and config file syntax change.
 
----
+| | Slurm | PBS | LSF |
+| --- | --- | --- | --- |
+| Submit a job | `sbatch` | `qsub` | `bsub` |
+| Look at the queue | `squeue` | `qstat` | `bjobs` |
+
+Different command names, same ideas. Which ideas, exactly?
 
 ## The core concepts every scheduler shares
 
 ![Terminal list of the concepts every scheduler shares: partition, job, fairshare, backfill, preemption and reservation, each in a few words.](images/in-core.svg)
 
-Whichever tool sits on top, the same ideas keep showing up. Learn them once and every scheduler's documentation gets easier to read:
+Whichever tool sits on top, the same eight ideas keep showing up. Learn them once and every scheduler's documentation gets easier to read. Dana runs a cluster, so let's spend a Monday with her and meet them as they walk in.
 
-- **Queue / Partition** — a logical pool of nodes with shared limits (max walltime, max job size, which users can submit). Slurm calls these *partitions*; PBS and others usually call them *queues*.
-- **Job** — a request for resources (`N` nodes, `M` cores, `T` time) plus something to run once those resources are granted.
-- **Priority & Fairshare** — the algorithm deciding *whose* queued job runs next. Fairshare specifically balances priority against how much of the cluster a user/group has already consumed recently, so heavy recent users don't perpetually crowd out lighter ones.
-- **Backfill scheduling** — letting *smaller* jobs jump ahead in the queue and fill idle gaps, as long as doing so doesn't delay the start time already promised to a larger, higher-priority job waiting for enough nodes to free up. This is why a tiny job sometimes starts before a big one that's been queued longer — it's not favoritism, it's gap-filling.
-- **Preemption** — letting an urgent job evict a running, lower-priority one: the victim is cancelled, suspended, or put back in the queue (*requeued*) to start again later. It is off by default in Slurm. [Dying Politely](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) covers what the victim must do to survive it.
-- **Reservations** — blocking off nodes for a specific purpose (maintenance, a guaranteed-start job, a demo) ahead of time, bypassing normal queue ordering for that block. [Calling Dibs on Nodes](/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md) shows how it works in Slurm, including what happens to jobs that are running when the window opens.
-- **Node health checking** — automated pre/post-job verification that a node is actually healthy (memory, GPUs, filesystem mounts, network) before the scheduler trusts it with real work. NHC is the common open-source tool for this on Slurm clusters.
-- **Accounting / cgroup containment** — tracking and *enforcing* what a job actually consumes, not just what it requested — this is exactly the gap [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) closes for SSH sessions that would otherwise slip outside this accounting entirely.
+**9:00. Two groups, one set of nodes.** The genomics lab and the ML team both want the same machines, and each has its own rules. Dana splits the cluster into pools with their own limits (max walltime, max job size, who may submit). Slurm calls such a pool a **partition**; PBS and others usually say *queue*.
 
----
+**9:05. The first request lands.** Nobody asks for "some computer". They ask for `N` nodes, `M` cores and `T` time, plus a command to run once those are granted. That bundle is a **job**.
+
+**9:30. Dana's phone: "why did *their* job start first?"** Because the scheduler ranks the queue. **Priority** decides whose job is next, and **fairshare** bends it: the more of the cluster you used recently, the further back you stand, so one heavy user can't crowd out everybody else forever.
+
+**10:15. A tiny job starts ahead of a giant one that has waited longer.** Not favouritism. The giant is waiting for enough nodes to free up, the tiny one fits in the gap meanwhile, and **backfill** allows exactly that, as long as the giant's promised start time doesn't slip.
+
+**11:40. Someone urgent walks in.** **Preemption** lets their job evict a running, lower-priority one. The victim is cancelled, suspended, or put back in the queue (*requeued*) to start again later. Slurm ships with it off. [Dying Politely](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) covers what the victim must do to survive it.
+
+**14:00. A reminder: maintenance is Thursday.** Dana doesn't hope the nodes will be idle; she blocks them off ahead of time. A **reservation** holds nodes for a purpose (maintenance, a guaranteed-start job, a demo) and bypasses normal queue ordering for that block. [Calling Dibs on Nodes](/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md) shows how, including what happens to jobs still running when the window opens.
+
+**15:30. A node starts failing quietly.** If the scheduler keeps sending real work there, jobs die one by one. **Node health checking** runs automated checks before and after jobs (memory, GPUs, filesystem mounts, network) so the node is trusted only while it is healthy. NHC is the usual open-source tool on Slurm clusters.
+
+**17:45. Someone SSHes into a compute node to "just check something".** And their process quietly runs outside everything the scheduler tracks. That's why **accounting and cgroup containment** exists: tracking and *enforcing* what a job actually uses, not just what it asked for. [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) closes exactly that gap for SSH sessions.
+
+Plenty to juggle, then, and yet one tool became the default way to juggle it. Why that one?
 
 ## Why Slurm, specifically
 
@@ -121,40 +161,29 @@ A twice-yearly public ranking of the 500 fastest supercomputers in the world. It
 
 </details>
 
-A few reasons Slurm has become the default choice for new HPC and AI-training clusters, in rough order of practical impact:
+A few reasons Slurm has become the default choice for new HPC and AI-training clusters, in rough order of practical impact.
 
-1. **Open source, no licensing cost** — a real factor at scale, where commercial per-node licensing adds up fast.
-2. **Plugin architecture** — cgroups, PAM integration, accounting backends (like `slurmdbd` + MariaDB), health checks, and GPU/topology-aware scheduling are all pluggable rather than bolted on.
-3. **Proven at the largest scales** — it's what a large share of TOP500 systems run, which means the rough edges at extreme scale have mostly already been found and fixed by someone else.
-4. **First-class GPU/accelerator awareness** — `--gres`, `--gpu-bind`, and topology-aware placement make it a natural fit for the GPU-dense clusters most new HPC and AI infrastructure is built around today.
+First, it's open source with no licensing cost, a real factor at scale, where commercial per-node licensing adds up fast. Second, it has a plugin architecture: cgroups, PAM integration, accounting backends (like `slurmdbd` + MariaDB), health checks, and GPU and topology-aware scheduling are all pluggable rather than bolted on.
 
----
+Third, it's proven at the largest scales. It's what a large share of TOP500 systems run, which means the rough edges at extreme scale have mostly already been found and fixed by someone else.
+
+Fourth, it treats GPUs and accelerators as first-class: `--gres`, `--gpu-bind` and topology-aware placement make it a natural fit for the GPU-dense clusters most new HPC and AI infrastructure is built around today.
+
+(`--gres`, `--gpu-bind`: yes, they look like cat-on-keyboard flags. They arrive on the GPU pages, and nobody will quiz you before then.)
+
+Good reasons. But what is it actually made of? Three programs, it turns out, and each has one job.
 
 ## The Slurm architecture, at a glance
 
-![Terminal diagram. slurmdbd is the memory: accounting and history. slurmctld is the brain: it decides what runs where. slurmd, one per compute node, is the muscle. sacctmgr, sacct and sreport are clients that go through slurmdbd.](images/in-arch.svg)
+Read the amber tags as road signs: settings and PAM modules you haven't met yet. You pass them at speed and we stop at each one later.
 
-Three daemons and some clients. Every page in this directory uses this shape:
+![The Slurm daemons. slurmctld, the brain, tracks partition and node state, runs the scheduling algorithm and enforces account limits when AccountingStorageEnforce says so. slurmd runs on every compute node, launches job steps, contains them with task/cgroup and PrologFlags=contain and adopts SSH logins with pam_slurm_adopt, which needs pam_systemd out of the way. slurmdbd, the memory, keeps accounting data, accounts, limits and QOS in a database. sacctmgr, sacct and sreport go through slurmdbd. MUNGE signs every message. The amber tags are settings and PAM modules not met yet.](images/in-sc-arch.svg ':class=scrolly')
 
-```
-                    ┌─────────────────────┐
-                    │      slurmdbd         │   ← accounting database daemon
-                    │  (talks to MariaDB)   │      (fairshare history, job records)
-                    └──────────┬────────────┘
-                               │
-                    ┌──────────▼────────────┐
-                    │      slurmctld         │   ← the controller / brain
-                    │  (scheduling decisions,│      one per cluster (+ optional
-                    │   partition state)     │      backup controller)
-                    └──────────┬────────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              ▼                ▼                 ▼
-      ┌───────────────┐ ┌───────────────┐ ┌───────────────┐
-      │    slurmd       │ │    slurmd       │ │    slurmd       │   ← one per compute
-      │  compute node 1 │ │  compute node 2 │ │  compute node N │      node; actually
-      └───────────────┘ └───────────────┘ └───────────────┘      launches/contains jobs
-```
+1. **slurmctld**, the brain: one per cluster. It tracks partition and node state, runs the scheduling algorithm, decides what runs where and when, and *enforces* account limits when `AccountingStorageEnforce` tells it to.
+2. **slurmd**, the muscle: one on every compute node, it launches the job steps. With `task/cgroup` and `PrologFlags=contain` it also contains them, and `pam_slurm_adopt` (which needs `pam_systemd` out of the way) adopts SSH logins.
+3. **slurmdbd**, the memory: it keeps accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS in a database. Fairshare and usage reports draw from it.
+4. The clients **sacctmgr**, **sacct** and **sreport** are not daemons: they read and write that data *through* slurmdbd.
+5. **MUNGE** signs every message between all of them.
 
 <details class="callout note hint">
 <summary>Quick hint: What is MUNGE?</summary>
@@ -163,35 +192,34 @@ A small service that signs every message between Slurm's programs, so one progra
 
 </details>
 
-- **`slurmctld`** — the decision-maker. Tracks partition/node state, runs the scheduling algorithm, decides what runs where and when — and *enforces* account limits, when `AccountingStorageEnforce` tells it to.
-- **`slurmdbd`** — the memory. Persists accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS definitions to a database, which is what fairshare calculations and usage reporting draw from.
-- **`slurmd`** — the muscle. Runs on every compute node, actually launches job steps, and (with `task/cgroup` + `PrologFlags=contain` enabled) enforces resource containment — including adopting SSH sessions via `pam_slurm_adopt` (which also needs `pam_systemd` out of the way).
-- **`sacctmgr`** and friends (`sacct`, `sreport`) — not daemons, but command-line clients that read and write accounting data *through* `slurmdbd`. All of this traffic is authenticated with **MUNGE**.
-
-Every operational task you'll do — a rolling reboot, a security hardening pass, a Slurm version upgrade — ultimately comes down to safely coordinating these roles without letting them get out of sync with each other.
+The brain decides, the muscle runs, the memory remembers. Every operational task you'll do (a rolling reboot, a security hardening pass, a Slurm version upgrade) ultimately comes down to safely coordinating these roles without letting them get out of sync with each other.
 
 > [!NOTE]
 > "`slurmdbd` stores the limits" and "`slurmdbd` enforces the limits" are different claims, and only the first is true. See [Slurm multi-tenancy: who stores the rules, who enforces them](/fields/schedulers/slurm-accounting-multi-tenancy.md).
 
----
+That's the whole machine. The only question left is which door to open first.
 
 ## Where to go from here
 
 ![Terminal list of where to go next: a shared cluster leads to multi-tenancy, a job that will not start to pending jobs, a vanished job to sacct forensics, GPU training to AI clusters, and a maintenance window to the reboot order.](images/in-where.svg)
 
-- New to Slurm entirely? Start with the [official Slurm quickstart](https://slurm.schedmd.com/quickstart.html) for the user-facing side (`sbatch`, `srun`, `squeue`) before diving into the admin-focused posts here.
-- Sharing a cluster between teams? [Slurm multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) covers associations, limits, QOS and fairshare — and the one missing `slurm.conf` line that makes limits do nothing.
-- Running more than one GPU generation? [Mixing GPU types in Slurm](/fields/schedulers/slurm-mixed-gpus/README.md) explains heterogeneous jobs, the bare-`|` constraint trap, and why mixed training disappoints.
-- Users asking why their job won't start? [Why Is My Job Still Pending?](/fields/schedulers/slurm-pending-jobs/README.md) reads the reason column, opens up the priority number, and finds the limits that make jobs wait forever.
-- Running GPU training? [Slurm for AI Clusters](/fields/schedulers/slurm-ai-clusters/README.md) covers topology-aware placement, launching PyTorch across nodes, containers with Pyxis, GPU health checks and metrics, with a [lab cheatsheet](/fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md) to build your own test cluster.
-- Already running a cluster and hardening it? Start with [pam_slurm_adopt](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) — it's a small config change that closes a real, commonly-overlooked gap.
-- Planning your next maintenance window? [the reboot order](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md) is the checklist to have open in a second tab while you work.
-- Want urgent jobs to bump low-priority ones, and the bumped ones to restart? [The Guest List](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) sets up QOS preemption, [The Receptionist Who Rewrites Your Badge](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) adds a Lua submit script that routes jobs for you, and [Who Gets Told What](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md) lists every signal a job receives and who hears it.
-- Planning to upgrade from an older Slurm? [The Changelog Nobody Reads](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md) collects what changed between 23.11 and 26.05, with the security-fix timeline.
-- Want to know the cluster still works after a change? [Slurm Smoke Tests](/fields/schedulers/slurm-smoke-tests/README.md) is a six-part series of tested checks for the control plane, config changes, upgrades, policy and nodes.
-- A job vanished and nobody knows why? [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md) reads the record `sacct` keeps of how it ended.
-- Curious what a single job actually goes through? [The job-script tale](/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md) follows one script from `sbatch` to exit, and [slurmstepd](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md) explains the process that babysits it on the node.
-- Wondering how scheduler decisions (rank placement, node allocation) connect to the performance numbers you actually measure? That's where this directory hands off to the [benchmarks series](/fields/benchmarks/benchmarking-guide.md) — specifically the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md), which picks up exactly where Slurm's node allocation leaves off.
+Pick the line that matches your problem, and ignore the rest for now.
+
+| If you are... | Go here |
+| --- | --- |
+| New to Slurm entirely | The [official Slurm quickstart](https://slurm.schedmd.com/quickstart.html) for the user-facing side (`sbatch`, `srun`, `squeue`), before the admin-focused posts here |
+| Sharing a cluster between teams | [Slurm multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md): associations, limits, QOS and fairshare, and the one missing `slurm.conf` line that makes limits do nothing |
+| Running more than one GPU generation | [Mixing GPU types in Slurm](/fields/schedulers/slurm-mixed-gpus/README.md): heterogeneous jobs, the bare-pipe constraint trap, and why mixed training disappoints |
+| Answering users who ask why their job won't start | [Why Is My Job Still Pending?](/fields/schedulers/slurm-pending-jobs/README.md): the reason column, the priority number, and the limits that make jobs wait forever |
+| Running GPU training | [Slurm for AI Clusters](/fields/schedulers/slurm-ai-clusters/README.md): topology-aware placement, launching PyTorch across nodes, containers with Pyxis, GPU health checks and metrics, with a [lab cheatsheet](/fields/schedulers/slurm-ai-clusters/lab-build-cheatsheet.md) to build your own test cluster |
+| Running a cluster and hardening it | [pam_slurm_adopt](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md): a small config change that closes a real, commonly overlooked gap |
+| Planning your next maintenance window | [The reboot order](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md): the checklist to have open in a second tab while you work |
+| Wanting urgent jobs to bump low-priority ones, and the bumped ones to restart | [The Guest List](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) sets up QOS preemption, [The Receptionist Who Rewrites Your Badge](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) adds a Lua submit script that routes jobs for you, and [Who Gets Told What](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md) lists every signal a job receives and who hears it |
+| Planning to upgrade from an older Slurm | [The Changelog Nobody Reads](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md): what changed between 23.11 and 26.05, with the security-fix timeline |
+| Wanting to know the cluster still works after a change | [Slurm Smoke Tests](/fields/schedulers/slurm-smoke-tests/README.md): a six-part series of tested checks for the control plane, config changes, upgrades, policy and nodes |
+| Facing a job that vanished | [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md) reads the record `sacct` keeps of how it ended |
+| Curious what one job goes through | [The job-script tale](/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md) follows one script from `sbatch` to exit, and [slurmstepd](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md) explains the process that babysits it on the node |
+| Wondering how scheduler decisions connect to the performance numbers you measure | The [benchmarks series](/fields/benchmarks/benchmarking-guide.md), specifically the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md), which picks up exactly where Slurm's node allocation leaves off |
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: ask which of the three questions is stuck</summary>

@@ -22,7 +22,7 @@ relations:
 
 # Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** Every command and output here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine). The names, dates and the story are invented. Reservation flags have many options, so this page covers the maintenance and "hold it for me" cases and points to the man page for the rest.
+> Every command and output here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine). The names, dates and the story are invented. Reservation flags have many options, so this page covers the maintenance and "hold it for me" cases and points to the man page for the rest.
 
 ---
 
@@ -38,15 +38,19 @@ There are the usual three answers. Drain the nodes now, and the cluster sits hal
 
 There is a fourth answer, and it makes the cluster tidy itself. Tell the scheduler on Wednesday that the nodes are *already taken* from Saturday six o'clock. From that moment the scheduler plans around the window, and only starts jobs that will be finished before it opens.
 
+So how do you clear a node? Three ways.
+
 ---
 
 ## Three ways to clear a node
 
 ![Terminal strip. Draining leaves nodes idle from the last job to the window. Reserving lets jobs that fit still run. Reboot ASAP drains, reboots and returns nodes. Only a reservation uses the idle time.](images/rs-three.svg)
 
-- Drain the nodes (`scontrol update State=DRAIN`): No new jobs, now. Running ones finish. The catch: the nodes sit idle from the moment the last job ends, however long before the maintenance that is.
-- Reserve the nodes ahead of time: Jobs that fit before the window start as normal. Longer ones wait. The catch: needs honest time limits. Jobs without `--time` never fit.
-- Reboot on demand (`scontrol reboot ASAP`): Drains, reboots and returns each node for you. The catch: fine for a reboot; the [reboot order page](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md) covers when it is not enough.
+| Way | What happens | The catch |
+| --- | --- | --- |
+| Drain the nodes (`scontrol update State=DRAIN`) | No new jobs, now. Running ones finish. | the nodes sit idle from the moment the last job ends, however long before the maintenance that is. |
+| Reserve the nodes ahead of time | Jobs that fit before the window start as normal. Longer ones wait. | needs honest time limits. Jobs without `--time` never fit. |
+| Reboot on demand (`scontrol reboot ASAP`) | Drains, reboots and returns each node for you. | fine for a reboot; the [reboot order page](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md) covers when it is not enough. |
 
 <details class="callout note hint">
 <summary>Quick hint: What is a reservation?</summary>
@@ -57,6 +61,8 @@ A promise the scheduler keeps: these nodes are taken during this window. Nobody 
 
 A reservation is the only one of the three that uses the idle time before the window. The scheduler knows when the window opens, so it keeps filling the nodes with jobs that will end in time. This is the same trick [backfill](/fields/schedulers/slurm-backfill-tuning.md) plays with a reserved start for a big job: the short jobs slip into the gap.
 
+Here is how to create the reservation.
+
 ---
 
 ## Creating the reservation
@@ -66,6 +72,12 @@ A reservation is the only one of the three that uses the idle time before the wi
 On the test cluster, a one-hour maintenance window on `node2` that opens in ten minutes:
 
 ```bash
+# StartTime=now+10minutes  = the window opens in ten minutes
+# Duration=60              = and lasts 60 minutes
+# Nodes=node2              = only this node is held
+# Flags=MAINT              = mark it as maintenance, not ordinary work
+# Flags=IGNORE_JOBS        = create it even though jobs are running there
+# Users=root               = only root may run jobs inside it
 scontrol create reservation ReservationName=maint \
     StartTime=now+10minutes Duration=60 Nodes=node2 \
     Flags=MAINT,IGNORE_JOBS Users=root
@@ -87,7 +99,9 @@ Reservation created: maint
 Look at what you made:
 
 ```bash
+# full details of one reservation: nodes, start, end, flags, users
 scontrol show reservation maint
+# -T = list all reservations in a short table
 sinfo -T
 ```
 
@@ -102,6 +116,8 @@ maint      INACTIVE  2026-11-12T23:03:01  2026-11-13T00:03:01     01:00:00  node
 ```
 
 `State=INACTIVE` means the window has not opened yet. The reservation is a promise, and the scheduler already plans around it.
+
+Then, the job that fits and the job that does not.
 
 ---
 
@@ -124,6 +140,8 @@ That arithmetic uses the **time limit**, not how long the job really takes. A jo
 > [!NOTE]
 > The reason text does not say "maintenance". The pending reason in the test was `ReqNodeNotAvail, May be reserved for other job`, both before the window opened and while it was open. It is the same generic message you see for any reservation. When a user asks why their job waits, look at the reservation, not the reason: `sinfo -T` and `scontrol show reservation` give the real answer. The [pending reasons page](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md) covers the codes.
 
+What happens when the window opens?
+
 ---
 
 ## When the window opens
@@ -133,7 +151,9 @@ That arithmetic uses the **time limit**, not how long the job really takes. A jo
 At the start time the reservation becomes `ACTIVE`, and the node's own state shows it:
 
 ```bash
+# -N = one line per node; -o picks columns: %N node name, %T state
 sinfo -N -o "%N %T"
+# print only the State=... part (-o: matched text only, -E: regex)
 scontrol show node node2 | grep -oE 'State=[A-Z+]+'
 ```
 
@@ -149,7 +169,9 @@ That detail matters for planning. The reservation protects the window from *new*
 When the work is done, release the nodes. Either let the reservation expire at its end time, or delete it early:
 
 ```bash
+# remove the reservation; the node is schedulable again
 scontrol delete ReservationName=maint
+# check the node states once more
 sinfo -N -o "%N %T"
 ```
 
@@ -160,6 +182,8 @@ node2 idle
 
 The nodes went back to `idle` straight away. The order for a real maintenance (reserve, wait, reboot, resume, delete) fits with the [reboot order page](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md).
 
+Reservations are not only for maintenance.
+
 ---
 
 ## Reservations for people, not just for maintenance
@@ -169,6 +193,7 @@ The nodes went back to `idle` straight away. The order for a real maintenance (r
 The same command holds nodes for a person, which is useful for a demo, a class, or a deadline run. On the test cluster, a reservation for one user on `node1`, starting now:
 
 ```bash
+# a 10-minute reservation on node1 that starts right now, for user tester
 scontrol create reservation ReservationName=demo StartTime=now \
     Duration=10 Nodes=node1 Users=tester
 ```
@@ -176,6 +201,7 @@ scontrol create reservation ReservationName=demo StartTime=now \
 The user then asks for it explicitly:
 
 ```bash
+# run job.sh inside the reservation (-w = ask for that node by name)
 sbatch --reservation=demo -w node1 job.sh
 ```
 
@@ -189,17 +215,21 @@ JobID  State    Reason
 
 The node was held for the demo even against its own user, until the job said which reservation it was using. Other users are kept off it too, since that is what the `Users` list is for (a second user was not tested).
 
+And what goes wrong.
+
 ---
 
 ## Things that go wrong
 
 ![Terminal strip. A job with no time limit inherits MaxTime and never fits. A job without the reservation name never starts. The reason text never says maintenance. sinfo -T tells the truth.](images/rs-wrong.svg)
 
-- The window opens and the node is still full: Jobs that were already running overlap it. IGNORE_JOBS lets you create the reservation, not kill them. Check: `squeue -w <node> -o "%i %u %L"` before the window.
-- Nothing ever starts on the reserved nodes, even for the right user: The job did not name the reservation. Check: `--reservation=<name>`, and the user must be in `Users` or `Accounts`.
-- The short jobs do not slip in before the window: They have no `--time`, so they inherit the partition `MaxTime`. Check: A required `--time`, from the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md).
-- A user cannot tell why their job waits: The reason text does not mention the reservation. Check: `sinfo -T`.
-- The reservation is gone after a controller problem: Reservations are saved in the controller's state directory. Check: Back up `StateSaveLocation`, as the [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) notes.
+| Symptom | Cause | Check |
+| --- | --- | --- |
+| The window opens and the node is still full | Jobs that were already running overlap it. IGNORE_JOBS lets you create the reservation, not kill them. | `squeue -w <node> -o "%i %u %L"` before the window. |
+| Nothing ever starts on the reserved nodes, even for the right user | The job did not name the reservation. | `--reservation=<name>`, and the user must be in `Users` or `Accounts`. |
+| The short jobs do not slip in before the window | They have no `--time`, so they inherit the partition `MaxTime`. | A required `--time`, from the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md). |
+| A user cannot tell why their job waits | The reason text does not mention the reservation. | `sinfo -T`. |
+| The reservation is gone after a controller problem | Reservations are saved in the controller's state directory. | Back up `StateSaveLocation`, as the [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) notes. |
 
 ---
 

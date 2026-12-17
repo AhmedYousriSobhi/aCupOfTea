@@ -12,6 +12,12 @@ labs:
   - topology-placement
 relations:
   related: [slurm-distributed-training, slurm-backfill-tuning]
+echoes:
+  "leaf switch": "a switch that nodes plug into directly; two nodes under one leaf talk without crossing the spine"
+context:
+  topologytree-prefer-one-switch: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
+  --switches-wait-for-one-switch: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
+  topologyblock-never-straddle: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
 ---
 
 # Keep the Job on One Switch: Topology-Aware Placement in Slurm
@@ -40,6 +46,8 @@ A network switch that nodes plug into directly. A spine switch connects the leaf
 > [!NOTE]
 > Lab: Slurm **23.11.4**, four CPU nodes `cn001`–`cn004` with 2 CPUs each, plus `gpu001`. The "network" is invented: we declare `cn[001-002]` under one leaf and `cn[003-004]` under another. Containers share one real network, so these tests show **placement**, not speed. Slurm **26.05.6** on `s26a`–`s26c` for `topology.yaml`.
 
+Where does Slurm put a job by default?
+
 ---
 
 ## Where Slurm puts a job by default
@@ -56,8 +64,11 @@ A Slurm plugin that tells the scheduler how the nodes are wired together, so it 
 With no topology plugin, the scheduler treats nodes as a flat list. We filled `cn001` with a 2-CPU job, then asked for two nodes:
 
 ```bash
+# -w cn001: run on that node; -n2: two tasks; --wrap: run this string as the job
 sbatch -p cpu -w cn001 -n2 --wrap 'sleep 300'     # make cn001 busy
+# now ask for two nodes: where will Slurm put them?
 sbatch -p cpu -N2 --wrap 'sleep 30'
+# job id, name and the nodes it got
 squeue -o '%i %j %N'
 ```
 
@@ -66,6 +77,8 @@ TopologyPlugin=topology/default  job two -> cn[002-003] RUNNING None
 ```
 
 `cn002` and `cn003`: the first two free nodes in order. On our invented network, that's one node under each leaf. Exactly the slow nights.
+
+Tell it about the switches with `topology/tree`.
 
 ---
 
@@ -111,6 +124,8 @@ When no single leaf has room, `tree` still starts the job, spread across leaves.
 > [!WARNING]
 > Nodes on switches with **no common parent** never share a job (unless `TopologyParam=TopoOptional`). Forget the `spine` line and no job can ever span `leaf1` and `leaf2`. That's sometimes useful, usually a typo. And the docs note that node `Weight` overrides topology-based selection.
 
+Prefer is soft. `--switches` makes it wait.
+
 ---
 
 ## --switches: wait for one switch
@@ -120,6 +135,8 @@ When no single leaf has room, `tree` still starts the job, spread across leaves.
 A user who'd rather wait than straddle can say so:
 
 ```bash
+# two nodes under one switch; wait at most 1 minute for that, then take what
+# is free
 sbatch -p cpu -N2 --switches=1@00:01:00 --wrap 'sleep 30'
 ```
 
@@ -136,6 +153,8 @@ SubmitTime=2026-11-12T04:41:28 StartTime=2026-11-12T04:43:06 Switches=1@00:01:00
 It waited, then gave up and took the straddling pair, 98 seconds after submission (69 seconds in an earlier run). The wait is checked on scheduling passes, so it runs over the limit by however long the next pass takes.
 
 Without a time, the wait is capped by the cluster-wide `max_switch_wait` in `SchedulerParameters` (default 300 seconds, per `slurm.conf(5)`).
+
+Or never straddle at all: `topology/block`.
 
 ---
 
@@ -194,6 +213,8 @@ The docs list more limits of `block`: `-w/--nodelist` can conflict with block pl
 
 `--segment=<size>`, which builds a block job's allocation out of segments of that many nodes, isn't in 23.11 (`sbatch: unrecognized option '--segment=2'`). The 26.11 docs describe it for `block` and add a per-partition default, `DefSegmentSize`.
 
+You can even run two topologies in one cluster.
+
 ---
 
 ## Two topologies in one cluster (25.05+)
@@ -204,21 +225,21 @@ One cluster often has both: a switch tree for most nodes, and NVLink blocks for 
 
 ```yaml
 # /opt/slurm26/etc/topology.yaml
-- topology: fabric
-  cluster_default: true
+- topology: fabric            # a switch tree, named fabric
+  cluster_default: true      # used for the whole cluster unless a job picks another
   tree:
     switches:
-      - switch: leaf1
+      - switch: leaf1        # a leaf switch and the nodes under it
         nodes: s26a,s26b
       - switch: leaf2
         nodes: s26c
-      - switch: spine
+      - switch: spine        # the spine joins the two leaves
         children: leaf1,leaf2
-- topology: nvl
+- topology: nvl               # a second topology, in blocks
   block:
-    block_sizes: [2]
+    block_sizes: [2]         # block size, counted in nodes
     blocks:
-      - block: rack1
+      - block: rack1         # one block of two nodes
         nodes: s26a,s26b
 ```
 
@@ -255,6 +276,8 @@ A `-p nvl -N2` job ran on `s26a,s26b`. Same nodes, two placement policies, chose
 
 </details>
 
+So which one should you use?
+
 ---
 
 ## Which one to use
@@ -267,6 +290,8 @@ A `-p nvl -N2` job ran on `s26a,s26b`. Same nodes, two placement policies, chose
 - Both (25.05+): use `topology.yaml`, one topology per partition. Users get: the right policy per partition.
 
 Generate the switch list from the fabric rather than by hand. The Slurm docs point at community tools such as `slurmibtopology` for InfiniBand.
+
+Back to Tuesday.
 
 ---
 

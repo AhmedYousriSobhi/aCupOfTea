@@ -8,13 +8,13 @@ relations:
 ---
 # The HPC Benchmarking Landscape: A Field Guide
 
-> One node. Five different questions. Five different tools. This is the map that ties `OSU`, `STREAM/BabelStream`, `HPL`, `NCCL`, and the execution/affinity layer together — plus the benchmarks that haven't come up yet but will, the moment you validate your next node.
+> One node, five questions, five tools. This page is the map that ties OSU, STREAM/BabelStream, HPL, NCCL and the execution/affinity layer together, plus the benchmarks that haven't come up yet but will, the moment you validate your next node. What to keep: compute, memory and communication are separate, so you test them separately, in a fixed order.
 
 ---
 
 ## Why one benchmark is never enough
 
-Every HPC node is really four separate subsystems wearing a single hostname:
+Somebody says "the node feels slow". Slow at what? Every HPC node is four separate subsystems wearing a single hostname:
 
 ```
 Compute  →  how fast can it do math?
@@ -146,7 +146,17 @@ Steps 1–6 are diagnostic. Step 8 is the number that actually matters to your u
 
 ## The diagnostic flowchart
 
+![A walk down the diagnosis: memory bandwidth, then HPL, then OSU on CPU buffers, then GPU-to-GPU communication; each NO lights up what to check, and all YES points at the application](images/benchmarks-sc-diag.svg ':class=scrolly')
+
+1. Is memory bandwidth normal? If not: DIMM config, NUMA first-touch, channel population.
+2. Memory is fine. Is HPL near theoretical peak? If not: check affinity and binding before blaming the silicon.
+3. HPL is fine. Is OSU on CPU buffers normal? If not: MPI config, transport (UCX/OFI), rank placement, perftest.
+4. OSU is fine. Is GPU-to-GPU communication normal? If not: GPUDirect RDMA, nvidia-fabricmanager, NCCL_DEBUG=INFO logs, GPU↔NIC topology.
+5. Everything normal: the bottleneck is likely in the application, so profile the code.
+
 When something's slow and you don't know why yet, this is the actual decision tree:
+
+The same tree in text:
 
 ```
                     "The job is slower than expected"

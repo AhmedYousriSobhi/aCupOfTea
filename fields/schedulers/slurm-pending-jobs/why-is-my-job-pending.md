@@ -11,6 +11,12 @@ tags: [slurm, hpc]
 labs: [pending-fate]
 relations:
   related: [slurm-backfill-tuning, slurm-accounting-multi-tenancy]
+echoes:
+  partition: "a named group of nodes with its own rules, such as a maximum time limit; every job is submitted to one"
+  reason: "Slurm's best single explanation of why a pending job is not running right now"
+context:
+  the-common-reasons-produced-on-purpose: "Lab: Slurm 23.11.4 · four CPU nodes in partition cpu, 2 CPUs each, 2-day MaxTime · one node in partition gpu"
+  rejected-before-it-ever-queues: "Lab: Slurm 23.11.4 · four CPU nodes in partition cpu, 2 CPUs each, 2-day MaxTime · one node in partition gpu"
 ---
 
 # Reading the Reason Column: Why Is My Slurm Job Pending?
@@ -41,6 +47,8 @@ Most pending jobs are fine; they're just waiting. A few will wait forever. The r
 > [!NOTE]
 > Lab: Slurm **23.11.4** with slurmdbd, four CPU nodes in partition `cpu` (2 CPUs each, 2-day `MaxTime`) and one node in partition `gpu`. Every reason below was produced on purpose and copied from the terminal. Reason names come from `squeue(1)`, section JOB REASON CODES.
 
+Where does the reason live?
+
 ---
 
 ## Where the reason lives
@@ -51,11 +59,14 @@ Slurm records one **reason** for every pending job: its best single explanation 
 
 ```bash
 squeue -u $USER -t PD -o "%.8i %.12j %.8Q %.24r"     # id, name, priority, reason
+# the full job record, cut down to the Reason=... part
 scontrol show job <jobid> | grep -o 'Reason=[^ ]*'
 squeue --start -j <jobid>                              # estimated start, if Slurm has one
 ```
 
 The default `squeue` output puts the reason in the last column, in brackets, as `NODELIST(REASON)`. Easy to miss when you're looking for a node list.
+
+Is every pending job waiting for resources? Only one says `Resources`.
 
 ---
 
@@ -81,6 +92,8 @@ Only the top job in a partition shows `Resources`. Everyone behind it shows `Pri
 
 Smaller jobs behind the queue can still start early, through the backfill scheduler, if they fit in a gap without delaying the top job. See [backfill tuning](/fields/schedulers/slurm-backfill-tuning.md).
 
+Now the common reasons, produced on purpose.
+
 ---
 
 ## The common reasons, produced on purpose
@@ -91,16 +104,20 @@ Every reason below was produced on purpose. They fall into three groups by what 
 
 ### These start by themselves
 
-- `Resources`: the partition is full. Wait; `squeue --start` gives an estimate.
-- `Priority`: behind other jobs. Wait; [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order.
-- `Dependency`: `--dependency=afterok:12`, and job 12 is still pending. It starts when 12 succeeds. Wait.
-- `BeginTime`: `--begin=now+2hours`. It starts at that time. Do nothing, or `scontrol update jobid=<id> starttime=now`.
+| Reason | What it means and what to do |
+| --- | --- |
+| `Resources` | the partition is full. Wait; `squeue --start` gives an estimate. |
+| `Priority` | behind other jobs. Wait; [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order. |
+| `Dependency` | `--dependency=afterok:12`, and job 12 is still pending. It starts when 12 succeeds. Wait. |
+| `BeginTime` | `--begin=now+2hours`. It starts at that time. Do nothing, or `scontrol update jobid=<id> starttime=now`. |
 
 ### These never start without a fix
 
-- `DependencyNeverSatisfied`: `afterok` on a job that exited 3. Fix: `scancel` it and resubmit.
-- `JobHeldUser`: `sbatch -H`. Fix: `scontrol release <id>`.
-- `PartitionTimeLimit`: `-t 3-00:00:00` on a 2-day partition. Fix: lower the time limit.
+| Reason | What it means and what to do |
+| --- | --- |
+| `DependencyNeverSatisfied` | `afterok` on a job that exited 3. Fix: `scancel` it and resubmit. |
+| `JobHeldUser` | `sbatch -H`. Fix: `scontrol release <id>`. |
+| `PartitionTimeLimit` | `-t 3-00:00:00` on a 2-day partition. Fix: lower the time limit. |
 
 ### These depend on something else
 
@@ -111,9 +128,11 @@ A **QOS** (quality of service) is a named bundle of limits and priority that a j
 
 </details>
 
-- `ReqNodeNotAvail, Unavail`: `-w cn004` while cn004 was drained. It starts only when the node returns. Fix: drop the `-w`, or ask why it's drained: `sinfo -R`.
-- `QOSMaxGRESPerUser`: more GPUs than the QOS allows per user. It depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md). Fix: wait for your other jobs, or ask less.
-- `AssocGrpGRES`: the account's GPU limit was reached. It starts when the account's other jobs end. Fix: wait, or talk to your group.
+| Reason | What it means and what to do |
+| --- | --- |
+| `ReqNodeNotAvail, Unavail` | `-w cn004` while cn004 was drained. It starts only when the node returns. Fix: drop the `-w`, or ask why it's drained: `sinfo -R`. |
+| `QOSMaxGRESPerUser` | more GPUs than the QOS allows per user. It depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md). Fix: wait for your other jobs, or ask less. |
+| `AssocGrpGRES` | the account's GPU limit was reached. It starts when the account's other jobs end. Fix: wait, or talk to your group. |
 
 The three in the *never* group are the ones that generate tickets. Nothing about the cluster will change their fate. `PartitionTimeLimit` is the sneakiest: by default Slurm accepts the job and lets it wait. (`EnforcePartLimits` in `slurm.conf` makes it reject such jobs at submission instead.)
 
@@ -144,6 +163,8 @@ Check the reason first. If it is one of the three that never clear (`DependencyN
 
 </details>
 
+Some jobs are rejected before they ever queue.
+
 ---
 
 ## Rejected before it ever queues
@@ -159,6 +180,8 @@ The easiest tickets are the ones Dana never gets. Some mistakes never get as far
 | `--dependency=afternotok:999999` (no such job) | `Job dependency problem` |
 
 These are the good failures: immediate, specific, and impossible to miss.
+
+And some problems users can fix themselves.
 
 ---
 
@@ -176,11 +199,14 @@ scontrol release 18                              # their own hold: allowed
 Both ran as the job's owner in the lab, exit 0, and both jobs moved to `Priority`. Asking for *more* is refused:
 
 ```text
+# try to raise the limit of job 12 to 3 days as a normal user
 $ scontrol update jobid=12 timelimit=3-00:00:00
 Access/permission denied for job 12
 ```
 
 Only an operator or admin can raise a limit. That's on purpose: otherwise a user could submit a short job to get backfilled, then extend it.
+
+For admins: a triage script, and the bug we found in it.
 
 ---
 
@@ -193,14 +219,21 @@ Most of the tickets above have the same answer, so put the answer next to the qu
 ```bash
 #!/usr/bin/env bash
 # whypending JOBID - explain why a pending Slurm job is waiting, and what to try.
+# stop on any error, any unset variable and any failed pipe stage
 set -euo pipefail
+# the one argument is the job ID; print usage if it is missing
 job=${1:?usage: whypending JOBID}
+# ask squeue for: state | partition | priority | reason
 line=$(squeue -h -j "$job" -o "%T|%P|%Q|%r") || exit 1
+# split that line into four variables
 IFS='|' read -r state part prio reason <<<"$line"
+# nothing to explain if the job is not pending any more
 if [ "$state" != "PENDING" ]; then echo "job $job is $state, not pending"; exit 0; fi
 # Ahead = higher priority, or equal priority and submitted earlier (lower job ID).
 ahead=$(squeue -h -t PD -p "$part" -o "%Q %i" | awk -v p="$prio" -v j="$job" '$1 > p || ($1 == p && $2 < j)' | wc -l)
+# say where the job is and why it waits
 echo "job $job: pending in partition $part, priority $prio, reason: $reason"
+# then one line of advice per reason (squeue(1) lists them all)
 case "$reason" in
   Resources)                echo "First in line for $part. Waiting for nodes to free up. Estimate: squeue --start -j $job" ;;
   Priority)                 echo "$ahead pending job(s) in $part are ahead of it. Breakdown: sprio -j $job" ;;

@@ -65,6 +65,7 @@ sequenceDiagram
 ## OpenMP: one process, many threads
 
 ```c
+// OpenMP header: omp_get_thread_num and friends.
 #include <omp.h>
 #include <stdio.h>
 int main(void) {
@@ -82,7 +83,9 @@ int main(void) {
 `#pragma omp parallel` is the whole trick: the next block runs once **per thread**. `critical` lets only one thread print at a time so lines don't get mixed up.
 
 ```bash
+# -fopenmp enables OpenMP; -O2 optimises; -Wall shows all warnings.
 gcc -O2 -Wall -fopenmp omp_hello.c -o omp_hello
+# OMP_NUM_THREADS=4: use a team of 4 threads.
 OMP_NUM_THREADS=4 ./omp_hello
 ```
 
@@ -118,6 +121,7 @@ Hint: `+=` is not one step for a CPU. It is three: read the old value, add one, 
 Threads share memory, so two threads can touch the same variable at once. Count to 100 million with four threads, the wrong way and the right way:
 
 ```c
+// racy: a plain shared counter; safe: a reduction.
 long racy = 0, safe = 0;
 #pragma omp parallel for
 for (long i = 0; i < N; i++) racy += 1;           /* all threads write one variable */
@@ -146,6 +150,7 @@ That's the threads' signature bug. The other kitchens have their own way to go w
 #include <stdio.h>
 int main(int argc, char **argv) {
     MPI_Init(&argc, &argv);                       /* every MPI program starts here... */
+    // rank = my number, size = how many ranks, host = the machine name.
     int rank, size, len; char host[MPI_MAX_PROCESSOR_NAME];
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -168,7 +173,9 @@ Everything between `Init` and `Finalize` runs in **every** rank at once. That is
 - `MPI_Reduce` is a **collective**: every rank calls it, and rank 0 receives the sum of everyone's value.
 
 ```bash
+# mpicc: a compiler wrapper that adds the MPI include and library paths.
 mpicc -O2 -Wall mpi_hello.c -o mpi_hello
+# mpirun -np 4: start 4 ranks.
 mpirun -np 4 ./mpi_hello
 ```
 

@@ -19,7 +19,7 @@ relations:
 
 # The SSH Backdoor Every Slurm Cluster Has (Until You Close It)
 
-> **Part of the `schedulers/` series.** By the end you'll have SSH on compute nodes limited to users with a job there, their sessions inside the job's limits, and your admins still able to log in.
+> By the end you'll have SSH on compute nodes limited to users with a job there, their sessions inside the job's limits, and your admins still able to log in.
 >
 > Tested with Slurm **23.11.4** and `libpam-slurm-adopt` on Ubuntu 24.04 nodes (cgroup v1), against the pam_slurm_adopt documentation for Slurm 26.11.
 
@@ -40,6 +40,7 @@ A user submits a job through `sbatch`. Slurm dutifully allocates a slice of a co
 Then the same user, out of habit or curiosity, does this:
 
 ```bash
+# log in to a compute node directly, outside any Slurm job
 ssh compute-node-042
 ```
 
@@ -50,6 +51,8 @@ And... it just works. No job context, no cgroup, no resource accounting. That SS
 - 🔓 **Keep running long after the job that "owned" the node has ended**
 
 None of this requires malicious intent — it's usually just someone debugging or checking on a running job the easy way. But the effect is the same: your scheduler's accounting is now a polite fiction.
+
+There is a fix, and it is one PAM module.
 
 ## Enter `pam_slurm_adopt`
 
@@ -75,6 +78,8 @@ A Linux feature that puts a group of processes under shared limits on CPU, memor
 
 > [!NOTE]
 > Official reference: [Slurm documentation — pam_slurm_adopt](https://slurm.schedmd.com/pam_slurm_adopt.html)
+
+How does it decide who gets in?
 
 ## How it actually decides who gets in
 
@@ -107,6 +112,8 @@ The practical upshot:
 - ✅ Only users with a **currently running job** on that specific node can log in.
 - ✅ Whatever they do once they're in — spawn processes, run a quick `htop`, debug something — stays **inside the job's resource allocation.** No more phantom, unaccounted-for work.
 
+Installing it is the easy part.
+
 ---
 
 ## Installing it
@@ -114,6 +121,8 @@ The practical upshot:
 ![Terminal strip. Install the libpam-slurm-adopt package on Ubuntu, on one node first, with a root session still open. Then roll it out.](images/pa-install.svg)
 
 Nothing exotic here — follow Slurm's own [installation guide](https://slurm.schedmd.com/pam_slurm_adopt.html#INSTALLATION). It typically ships alongside your Slurm build/package, so if you're already building Slurm from source with the standard contribs enabled, you likely already have the module available.
+
+Configuring it takes three changes in three places.
 
 ---
 
@@ -171,6 +180,9 @@ Systemd's user session, not the job. `pam_systemd`, which runs later in the sess
 The docs say it plainly: `pam_systemd` conflicts with `pam_slurm_adopt` and must be disabled in every file included by sshd (`common-session` on Debian and Ubuntu, `password-auth` and `system-auth` on RHEL). On Ubuntu:
 
 ```bash
+# -i      = edit the file in place
+# s/A/B/  = replace A with B; here A is the line that loads pam_systemd.so
+# #&      = B is a "#" followed by the matched line, so the line is commented out
 sed -i 's/^session\toptional\tpam_systemd.so/#&/' /etc/pam.d/common-session
 ```
 
@@ -195,8 +207,13 @@ pam_slurm_adopt[423]: send_user_msg: Access denied by pam_slurm_adopt: you have 
 That's every playbook in the [Ansible series](/fields/devops/ansible/README.md) failing with `UNREACHABLE!` on that node. The docs' fix is to stack `pam_access` in front of it, for an admin group:
 
 ```bash
+# create the group (-f: no error if it already exists)
 groupadd -f hpcadmins
+# add user "admin" to it, keeping their other groups (-a append, -G groups)
 usermod -aG hpcadmins admin
+# access.conf rules, first match wins:
+#   +:(hpcadmins):ALL  = allow members of hpcadmins from anywhere
+#   -:ALL:ALL          = refuse everybody else
 printf '+:(hpcadmins):ALL\n-:ALL:ALL\n' >> /etc/security/access.conf
 ```
 
@@ -214,6 +231,8 @@ The two `action_..._failure=deny` options matter just as much. By default, if ad
 > [!CAUTION]
 > Test from a second session that's already open as root before you log out. A PAM mistake on sshd locks out everyone but root, and only if root SSH login is allowed.
 
+Then prove it on a node.
+
 ---
 
 ## Proving it on a node
@@ -222,11 +241,13 @@ The two `action_..._failure=deny` options matter just as much. By default, if ad
 
 With all five steps on one node, we ran the whole matrix:
 
-- admin (in `hpcadmins`), no job: logged in.
-- alice, job running on the node: logged in, inside `job_2/step_extern`.
-- alice, same job, just cancelled: denied.
-- bob, never had a job: denied.
-- Ansible (`admin`), `ansible cn001 -m ping`: `SUCCESS`.
+| Who, and when | Result |
+| --- | --- |
+| admin (in `hpcadmins`), no job | logged in. |
+| alice, job running on the node | logged in, inside `job_2/step_extern`. |
+| alice, same job, just cancelled | denied. |
+| bob, never had a job | denied. |
+| Ansible (`admin`), `ansible cn001 -m ping` | `SUCCESS`. |
 
 Roll it out like any risky change: one node first, this matrix, then the rest, with a root session open the whole time.
 

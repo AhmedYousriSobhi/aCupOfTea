@@ -34,6 +34,7 @@ nhc -a -v -l- MARK_OFFLINE=0
 nhc -l- -e 'check_fs_mount_rw -f /scratch' MARK_OFFLINE=0
 
 # Full bash trace into a file you can read (or attach to a GitHub issue)
+# -x bash trace, -d debug, -a all checks, -v verbose, -l- log to stdout.
 BASH_XTRACEFD=33 33>/tmp/nhc-trace.out nhc -xdavl- MARK_OFFLINE=0
 
 # Which files and paths is this NHC actually using? (1.5)

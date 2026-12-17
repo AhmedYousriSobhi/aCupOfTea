@@ -56,12 +56,16 @@ Repo B|github.com/your-username/projectA|Your **fork** -- a full copy of the Rep
 ### Step-2: Clone and Modify
 1. Clone the forked repo B locally, with:
     ```bash
+    # download your fork (Repo B) to this computer
     git clone https://github.com/your-username/projectA.git
     ```
 2. Make the changes, then commit and push:
     ```bash
+    # stage every changed file for the next commit
     git add .
+    # save the staged changes as a commit, with a message
     git commit -m "add feature X"
+    # upload your local main branch to your fork (origin)
     git push origin main
     ```
 - Diagram:
@@ -134,7 +138,9 @@ Before jumping to the steps, there are two main points should be understood firs
 ### 1. Who Makes the Commits ? (Global vs Local Git User)
 - When you run:
     ```bash
+    # set the commit author name for every repo of this user
     git config --global user.name "Alice"
+    # set the commit author email, same scope
     git config --global user.email "alice@example.com"
     ```
     - **--global user =** default identity for all repos for this system user.
@@ -142,8 +148,11 @@ Before jumping to the steps, there are two main points should be understood firs
     - If you don’t override it, Git will always use this identity for commits.
 - But Git also supports per-repository identity:
     ```bash
+    # go into the repo that needs its own identity
     cd /path/to/repo
+    # without --global: the name applies to this repo only
     git config user.name "Bob"
+    # the email, also for this repo only
     git config user.email "bob@example.com"
     ```
     - Local **user =** identity for this repo only.
@@ -161,6 +170,8 @@ So you need to handle two layers:
 ### 3. Steps to Manage Multiple Users
 1. Create an SSH-Key for the target username and email using *ssh-keygen* command:
     ```bash
+    # make a new SSH key pair; -t ed25519 picks the key type,
+    # -C adds a label (the email) to the key
     ssh-keygen -t ed25519 -C 'ahmedyousrisobhi@gmail.com'
 
     # Expected output:
@@ -181,6 +192,7 @@ So you need to handle two layers:
 
 2. For account #2: Let's create another key for work account:
     ```bash
+    # -f picks the file name of the new key pair
     ssh-keygen -f work_id_rsa
     ```
     - Same if you want to set passphrase you can do it, but using default here.
@@ -190,7 +202,9 @@ So you need to handle two layers:
 
 3. Add the ssh key to the ssh agent with:
     ```bash
+    # hand the private key to the ssh agent so it is used for logins
     ssh-add ~/.ssh/id_ed25519_ahmedyousrisobhi
+    # same for the work key
     ssh-add ~/.ssh/work_id_rsa
     ```
 
@@ -201,16 +215,25 @@ So you need to handle two layers:
 4. Add the ssh to the config file; This lets Git know which key to use per account:
     ```bash
     # GitHub account: AhmedYousriSobhi
+    # nickname you type in the git URL; picks this block of settings
     Host github.com-ahmedyousrisobhi
+        # the real server behind the nickname
         HostName github.com
+        # GitHub always logs in as the user named git
         User git
+        # the private key to use for this nickname
         IdentityFile ~/.ssh/id_ed25519_ahmedyousrisobhi
+        # use only the key named above, not every key in the agent
         IdentitiesOnly yes
     
     # my work account
+    # second nickname, for the work account
     Host github.com-work
+        # same server, different key
         HostName github.com
+        # the work private key
         IdentityFile ~/.ssh/work_id_rsa
+        # again: offer only this key
         IdentitiesOnly yes
     ```
     - Using of `IdentitiesOnly yes`: 
@@ -222,11 +245,13 @@ So you need to handle two layers:
 
 4. Copy the public key with to be added as a key in Github account:
     ```bash
+    # print the PUBLIC key, to paste into the GitHub account settings
     cat ~/.ssh/id_ed25519_ahmedyousrisobhi.pub
     ```
 
 5. To validate the connection, use:
     ```bash
+    # test the login; -T means do not open a shell
     ssh -T git@github.com-ahmedyousrisobhi
 
     # Expected output: Hi ahmedyousrisobhi! You've successfully authenticated, but GitHub does not provide shell access.
@@ -235,11 +260,13 @@ So you need to handle two layers:
 
 6. If you want to clone from personal, you use default ssh you copy from github
     ```bash
+    # clone over SSH using the personal nickname from the config
     git clone git@github.com-ahmedyousrisobhi:AhmedYousriSobhi/aCupOfTea.git
     ```
 
     - If you want to use your work then:
         ```bash
+        # same, with the work nickname (so the work key is used)
         git clone git@github.com-work:AhmedYousriSobhi/aCupOfTea.git
         ```
 
@@ -247,12 +274,15 @@ So you need to handle two layers:
 
 7. When you clone a repo for the first time using this method you need to set the name and email so it won't use the default name and email which here is personal
     ```bash
+    # set the author name for this clone only
     git config user.name "github account name"
+    # set the author email for this clone only
     git config user.email "github email"
     ```
 
 8. Change your Git remote to use this Host:
     ```bash
+    # point origin at the SSH nickname host
     git remote set-url origin git@github.com-ahmedyousrisobhi:ahmedyousrisobhi/<repo-name>.git
     ```
     - To validate using: git remote -v
@@ -284,14 +314,17 @@ git push origin HEAD --force
 ### Steps
 1. Make sure you have the latest refs from upstream; This updates your local knowledge of all upstream branches without modifying your working directory:
     ```bash
+    # download upstream branches without changing your files
     git fetch upstream
     ```
 2. Check which upstream branches exist:
     ```bash
+    # list the remote branches Git knows about
     git branch -r
     ```
 3. Create your new branch from the upstream branch:
     ```bash
+    # create branch feature-x starting at upstream/dev and switch to it
     git checkout -b feature-x upstream/dev
     ```
     - This means:
@@ -300,7 +333,9 @@ git push origin HEAD --force
 
 4. Verify:
     ```bash
+    # show the current branch and changed files
     git status
+    # list local branches with the remote branch each one tracks
     git branch -vv
     ```
 
@@ -346,6 +381,7 @@ So the current structure will be:
 1. mkdir the docs directory, where it will be keeps using: `mkdir docs`
 2. Initiate the Sphinx quick start using: `sphinx-quickstart`
     ```bash
+    # ask a few questions and create a docs skeleton
     sphinx-quickstart 
 
     # Expected output:
@@ -388,8 +424,10 @@ So the current structure will be:
     ```
 3. Add the `docs/build` to `.gitignore` to avoid committing the build html.
     ```bash
+    # create the file if it does not exist
     touch .gitignore
 
+    # open it in the vi editor
     vi .gitignore
 
     # Ignore Sphinx build output
@@ -400,58 +438,75 @@ So the current structure will be:
     ```
 4. Create the Github workflows directory for Github action definition:
     ```bash
+    # create the folder (and parents); no error if it exists
     mkdir -p .github/workflows
     ```
 5. Create the Github action using `deploy-docs.yml` file configuration:
     ```yml
+    # the workflow name shown in the Actions tab
     name: Deploy Docs to GitHub Pages
 
+    # when the workflow runs
     on:
     push:
         branches:
         - main
+    # also allow a manual Run button
     workflow_dispatch:
 
+    # what the workflow token may do
     permissions:
     contents: write
 
+    # the list of jobs
     jobs:
+    # one job, named deploy
     deploy:
+        # the kind of machine that runs it
         runs-on: ubuntu-latest
+        # the steps of the job, run in order
         steps:
+        # step 1: get the repo files
         - name: Checkout repository
             uses: actions/checkout@v4
 
+        # step 2: install Python
         - name: Set up Python
             uses: actions/setup-python@v5
             with:
             python-version: '3.11'
 
+        # step 3: install the doc tools
         - name: Install dependencies
             run: |
             python -m pip install --upgrade pip
             pip install sphinx sphinx-rtd-theme
 
+        # step 4: build the HTML
         - name: Build documentation
             run: |
             make html
 
+        # step 5: publish the HTML
         - name: Deploy to gh-pages branch
             uses: peaceiris/actions-gh-pages@v4
             with:
             github_token: ${{ secrets.GITHUB_TOKEN }}
             publish_branch: gh-pages
             publish_dir: ./docs/_build/html
+            # keep only one commit on gh-pages (no old history)
             force_orphan: true
 
     ```
 6. Add the abs path to the markdown documentation in the docs/source/conf.py file:
     ```py
     # Imports
+    # modules for paths and the import search path
     import os
     import sys
 
     # Add project root to sys.path so we can reference top-level folders
+    # put the project root first, so its folders can be imported
     sys.path.insert(0, os.path.abspath('../..'))
     ```
 7. To include a sample markdown in the webpage use:
@@ -462,8 +517,10 @@ So the current structure will be:
     ```
 8. Verify by local html build inside the docs directory
     ```bash
+    # go into the docs folder
     cd docs
 
+    # build the HTML documentation
     make html
     ```
     - Note: make sure that myst-parser package is installed with pip. (Best practice to build a conda env for Sphinx to use.)
@@ -493,9 +550,11 @@ So the current structure will be:
 ## Handy Commands
 - Visualize git branches, use:
     ```bash
+    # one line per commit, drawn as a graph of all branches, with names
     git log --oneline --graph --all --decorate
     ```
 - Reset a repo from the origin branch, use:
     ```bash
+    # make the local branch equal to the remote one, dropping local work
     git reset --hard origin/<branch-name>
     ```

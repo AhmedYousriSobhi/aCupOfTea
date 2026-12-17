@@ -46,6 +46,8 @@ It tells the running controller to read `slurm.conf` again. A controller that is
 
 </details>
 
+What does Slurm do with a bad file?
+
 ---
 
 ## What Slurm does with a bad file
@@ -80,6 +82,8 @@ fatal: Invalid node names in partition ghost
 
 **The same mistake that a reconfigure survives, a restart does not.** A failed reconfigure is a warning with a delay on it.
 
+Rung 1: look at the diff.
+
 ---
 
 ## Rung 1: look at the diff
@@ -108,6 +112,8 @@ The same diff also flagged the `node2` line as changed. The cause, once the full
 
 Keep the snapshots. When something misbehaves on Thursday, "what changed since Monday" is a `diff`.
 
+Rung 2: ask Slurm without running anything.
+
 ---
 
 ## Rung 2: ask Slurm without running anything
@@ -133,6 +139,8 @@ That makes it the right dry run for a policy change: a submit rule, a limit, a p
 
 There is no equivalent for the file itself on this version. The `slurmctld -h` output of 23.11 lists no option to check a configuration and exit. Do not assume newer versions are the same without reading their help.
 
+Rung 3: a canary lane.
+
 ---
 
 ## Rung 3: a canary lane
@@ -148,6 +156,8 @@ PartitionName=canary Nodes=node2 State=UP Hidden=YES MaxTime=10
 Users do not see a hidden partition in `sinfo`, but they can still submit to it by name, and so can your smoke test:
 
 ```bash
+# run the smoke script against the canary partition (the variable lives for
+# this command only)
 SMOKE_PARTITION=canary ./slurm-smoke.sh
 ```
 
@@ -160,6 +170,8 @@ ALL PASS
 ```
 
 A canary partition has a second use: it is the place for the scheduled smoke test from [part 1](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), so its jobs never queue behind real work and never turn into `WAIT`. For a change that needs to be tried on real nodes (a new QOS, a new limit), put the change on the canary partition first, with a small group of users, and widen it only after a day of green results.
+
+Rung 4: reconfigure, then check.
 
 ---
 

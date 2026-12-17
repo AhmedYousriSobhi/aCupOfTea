@@ -32,6 +32,8 @@ Users send screenshots of both side by side: "the cluster is half empty and my 1
 > [!NOTE]
 > Lab: Slurm **26.05.6** built from source on `s26a`–`s26c` (2 CPUs and `RealMemory=1000` each). VictoriaMetrics **v1.156.0** single-node, and `vmalert-tool` from the same release, as set up in the [VictoriaMetrics series](/fields/devops/victoriametrics/README.md). 23.11 doesn't have these endpoints; for older Slurm you need an external exporter.
 
+How do you turn the metrics on?
+
 ---
 
 ## Turning it on
@@ -54,6 +56,7 @@ MetricsType=metrics/openmetrics
 The metrics are served by `slurmctld` itself, on its normal port (default 6817). No exporter process, no extra port:
 
 ```text
+# fetch the metrics page of slurmctld (-s: no progress bar)
 $ curl -s http://s26a:6817/metrics
 slurmctld index of metrics endpoints:
   '/metrics/jobs': get job metrics
@@ -73,6 +76,8 @@ slurm_partition_jobs{partition="all"} 0
 slurm_bf_cycle_cnt 0
 ```
 
+Then scrape them.
+
 ---
 
 ## Scraping it
@@ -91,12 +96,12 @@ A database for numbers over time. It scrapes the metrics, stores them, and serve
 ```yaml
 # scrape.yml for victoria-metrics -promscrape.config=scrape.yml
 scrape_configs:
-  - job_name: slurm-jobs
-    metrics_path: /metrics/jobs
+  - job_name: slurm-jobs            # a label for this group of metrics
+    metrics_path: /metrics/jobs     # slurmctld's URL for job metrics
     static_configs:
-      - targets: ['s26a:6817']
+      - targets: ['s26a:6817']      # host:port of slurmctld to poll
   - job_name: slurm-nodes
-    metrics_path: /metrics/nodes
+    metrics_path: /metrics/nodes    # same server, node metrics
     static_configs:
       - targets: ['s26a:6817']
   - job_name: slurm-scheduler
@@ -113,6 +118,8 @@ count({__name__=~"slurm_.*"}) 146
 ```
 
 146 series for three nodes. We left out `/metrics/jobs-users-accts` on purpose: the Slurm docs warn that per-user and per-account endpoints are "unbounded entities" that can "dramatically increase the amount of data stored". Add it only with a plan for its cardinality. The same docs note that every scrape takes locks inside `slurmctld`, so don't scrape it every second; the default 30 s or slower is fine.
+
+Two numbers explained the idle CPUs.
 
 ---
 
@@ -135,6 +142,7 @@ slurm_node_memory_bytes{node="s26a"} 1000
 CPUs free, memory **fully allocated**. Each 1-CPU job had been given all of its node's memory. That's the default: with memory as a consumable resource (`CR_Core_Memory`) and no `DefMemPerCPU`, `DefMemPerGPU` or `DefMemPerNode`, a job that doesn't ask for memory gets the whole node's. `slurm.conf(5)` says `DefMemPerNode`'s default is `0 (unlimited)`, and the lab showed it:
 
 ```text
+# the running config, keeping only the default-memory settings
 $ scontrol show config | grep DefMemPer
 DefMemPerNode           = UNLIMITED
 ```
@@ -158,6 +166,8 @@ slurm_node_memory_alloc_bytes{node="s26a"} 800
 
 All three running, `s26c` left completely free for a bigger job. Pick the value from your nodes: `RealMemory` divided by CPUs (or by GPUs, for `DefMemPerGPU` on GPU partitions), minus some room for the OS.
 
+A trap hides in the units: `_bytes` that are MiB.
+
 ---
 
 ## _bytes that are MiB
@@ -173,9 +183,13 @@ A mebibyte: 1,048,576 bytes. Slurm's `RealMemory` is counted in MiB, which is wh
 
 Look at that sample again: `slurm_node_memory_bytes 1000`, on a node configured with `RealMemory=1000`, which is in MiB. In 26.05 the node memory metrics carry a `_bytes` name and a MiB value. `slurm_node_memory_free_bytes` read `4911`, the container host's free memory in MiB.
 
-The 26.11 release notes fix it: "Report node memory metrics in bytes in the openmetrics endpoint. They were in MiB." So on the upgrade from 26.05 to 26.11, every node memory series jumps by a factor of 1,048,576. A dashboard that shows them as "GB" by dividing by 1024 is wrong before the upgrade and wrong in a different way after. An alert like `slurm_node_memory_free_bytes < 1024` (meant as "less than 1 GiB free") fires on every node before 26.11 and never after.
+The 26.11 release notes fix it: "Report node memory metrics in bytes in the openmetrics endpoint. They were in MiB." So on the upgrade from 26.05 to 26.11, every node memory series jumps by a factor of 1,048,576.
+
+A dashboard that shows them as "GB" by dividing by 1024 is wrong before the upgrade and wrong in a different way after. An alert like `slurm_node_memory_free_bytes < 1024` (meant as "less than 1 GiB free") fires on every node before 26.11 and never after.
 
 Rule of thumb: **write rules as ratios of two memory metrics.** A ratio has no unit, so it's right on both versions. The alert below does that.
+
+With that known, here is an alert, and the bug its test caught.
 
 ---
 
@@ -188,14 +202,14 @@ The pattern from the story, as a rule: idle CPUs on a node whose memory is fully
 ```yaml
 # slurm-rules.yml
 groups:
-  - name: slurm-capacity
+  - name: slurm-capacity            # a named set of rules
     rules:
-      - alert: SlurmStrandedCPUs
+      - alert: SlurmStrandedCPUs    # the alert's name
         # Left side sets $value: idle CPUs on a node whose memory is fully allocated.
         expr: (slurm_node_cpus_idle > 0) and (slurm_node_memory_alloc_bytes >= slurm_node_memory_bytes)
-        for: 15m
-        labels: {severity: warning}
-        annotations:
+        for: 15m                    # must stay true 15 minutes before it fires
+        labels: {severity: warning} # tags used for routing
+        annotations:                # text shown in the notification
           summary: "{{ $labels.node }}: {{ $value }} CPUs idle, memory fully allocated"
 ```
 
@@ -203,29 +217,29 @@ And a unit test for `vmalert-tool`, with one node in the trap and one fixed:
 
 ```yaml
 # slurm-rules.test.yml
-rule_files: [slurm-rules.yml]
-evaluation_interval: 1m
+rule_files: [slurm-rules.yml]     # the rules under test
+evaluation_interval: 1m           # how often rules are checked
 tests:
-  - interval: 1m
-    input_series:
+  - interval: 1m                  # spacing of the fake samples below
+    input_series:                 # made-up data, one series per line
       - series: 'slurm_node_memory_bytes{node="s26a"}'
-        values: '1000x30'
+        values: '1000x30'           # 1000, repeated 30 times (30 minutes)
       - series: 'slurm_node_memory_alloc_bytes{node="s26a"}'
-        values: '1000x30'
+        values: '1000x30'           # all memory allocated...
       - series: 'slurm_node_cpus_idle{node="s26a"}'
-        values: '1x30'
+        values: '1x30'              # ...yet one CPU idle: the alert case
       - series: 'slurm_node_memory_bytes{node="s26b"}'
         values: '1000x30'
       - series: 'slurm_node_memory_alloc_bytes{node="s26b"}'
-        values: '800x30'
+        values: '800x30'            # s26b: memory not full, so no alert
       - series: 'slurm_node_cpus_idle{node="s26b"}'
         values: '0x30'
-    alert_rule_test:
-      - eval_time: 10m
+    alert_rule_test:                # what we expect to see, and when
+      - eval_time: 10m              # after 10 min the 15-min wait isn't over
         groupname: slurm-capacity
         alertname: SlurmStrandedCPUs
-        exp_alerts: []
-      - eval_time: 20m
+        exp_alerts: []              # expect: nothing firing yet
+      - eval_time: 20m              # after 20 min it has fired
         groupname: slurm-capacity
         alertname: SlurmStrandedCPUs
         exp_alerts:
@@ -234,6 +248,7 @@ tests:
 ```
 
 ```bash
+# run the tests: feeds the fake series to the rules, compares with the expectations
 vmalert-tool unittest --files slurm-rules.test.yml
 ```
 
@@ -252,6 +267,8 @@ Annotations:{summary="s26a: 1000 CPUs idle, memory fully allocated"}
 
 On the live data, the expression returned all three nodes at the minute of the trap, and nothing after the fix.
 
+And a note on who can read all this.
+
 ---
 
 ## Who can read it
@@ -267,6 +284,8 @@ In our lab, `curl` with no credentials got HTTP 200 from every endpoint. That's 
 | `MetricsAuthUsers=<users>` | Only those users (plus SlurmUser and root), with a JWT; overrides the other two |
 
 The guide also points out that the metrics reveal job patterns and user activity. Port 6817 has to be reachable by every node and every client anyway, so a firewall rule doesn't fix it; decide who may read the metrics, and set `MetricsAuthUsers` for the scraper's user if the answer isn't "everyone".
+
+Back to the half-empty cluster.
 
 ---
 

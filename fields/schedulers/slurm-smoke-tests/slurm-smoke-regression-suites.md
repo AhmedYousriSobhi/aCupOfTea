@@ -46,6 +46,8 @@ A large set of tests that checks nothing which used to work has stopped working.
 
 </details>
 
+Is that a smoke test or a regression suite?
+
 ---
 
 ## Smoke test or regression suite
@@ -68,8 +70,9 @@ A large set of tests that checks nothing which used to work has stopped working.
 
 The Slurm source tree has a `testsuite` directory. Its README describes three suites run through one command, `run-tests`: a **unit** suite, an **expect** suite of shell-style tests grouped by area, and a **python** suite run under pytest. The python suite has two modes:
 
-- **Local-config mode** is for an existing installation. It aims to avoid changing "your Slurm configuration, accounting database configuration and system environment", and tests that need a different configuration are skipped.
-- **Auto-config mode** reconfigures Slurm for each test, and is "intended to be used primarily within automated systems" such as containers.
+**Local-config mode** is for an existing installation. It aims to avoid changing "your Slurm configuration, accounting database configuration and system environment", and tests that need a different configuration are skipped.
+
+**Auto-config mode** reconfigures Slurm for each test, and is "intended to be used primarily within automated systems" such as containers.
 
 Local-config is the only sensible mode for a real cluster, and the testsuite README notes that several tests say to use a throwaway database. Only the python suite was run here.
 
@@ -78,8 +81,10 @@ Local-config is the only sensible mode for a real cluster, and the testsuite REA
 The source of the version in use was cloned (the tag for 23.11.4, so the tests match the daemons), given a four-line config, and run as an ordinary user:
 
 ```bash
+# fetch the Slurm source at the release you run (--depth 1: latest snapshot only)
 git clone --depth 1 --branch slurm-23-11-4-1 https://github.com/SchedMD/slurm.git
 cd slurm/testsuite
+# tell the test suite where Slurm's source, build, install and config live
 cat > testsuite.conf <<'EOF'
 SlurmSourceDir=/path/to/slurm
 SlurmBuildDir=/path/to/slurm
@@ -87,10 +92,13 @@ SlurmInstallDir=/usr
 SlurmConfigDir=/etc/slurm
 EOF
 cd python
+# run the suite; -q = quiet, one dot per test and a summary at the end
 ./run-tests-python -q
 ```
 
-Two things were not in the README's steps. The wrapper starts `pytest-3`, which this machine did not have, so a symlink named `pytest-3` pointing at `pytest` had to be put on the `PATH`. And the tests need the `pexpect` Python package. The README has you copy `testsuite.conf.sample`, which the build generates. The source was not built here, so the four keys were written by hand. The README also says that if the test user is the `SlurmUser`, you should name an unprivileged user in `SlurmTestUser`. Running as a normal user avoided that.
+Two things were not in the README's steps. The wrapper starts `pytest-3`, which this machine did not have, so a symlink named `pytest-3` pointing at `pytest` had to be put on the `PATH`. And the tests need the `pexpect` Python package.
+
+The README has you copy `testsuite.conf.sample`, which the build generates. The source was not built here, so the four keys were written by hand. The README also says that if the test user is the `SlurmUser`, you should name an unprivileged user in `SlurmTestUser`. Running as a normal user avoided that.
 
 ### A first try
 
@@ -117,13 +125,19 @@ The huge skip count is the local-config mode doing what the README says: most te
 The failing tests were saved to a file for each run, sorted, and compared:
 
 ```bash
+# failed test names from the log, the message after ' - ' cut off, sorted
 grep -E '^(FAILED|ERROR) tests/' run.log | sed -E 's/ - .*//' | sort > run.fails
+# comm compares two sorted files; -13 leaves the lines only the second has
 comm -13 baseline.fails after.fails      # the failures that are new
 ```
 
-The result: 14 failures in the baseline, 32 with the policy on, **18 present only with the policy on, and none present only in the baseline**. Those 18 included `test_116_22.py::test_chdir`, `test_116_41.py::test_job_name` and `test_122_1.py::test_submit_and_cancel`. Only some of the messages were read, and the one for `test_122_1` quoted `sbatch --wrap "sleep 60"` being refused for lacking a time limit. The 46 mentions of the rule in the log make it the likely cause of the rest, but each was not checked. The suite did not find 18 broken things. It most probably found one rule, many times.
+The result: 14 failures in the baseline, 32 with the policy on, **18 present only with the policy on, and none present only in the baseline**. Those 18 included `test_116_22.py::test_chdir`, `test_116_41.py::test_job_name` and `test_122_1.py::test_submit_and_cancel`. Only some of the messages were read, and the one for `test_122_1` quoted `sbatch --wrap "sleep 60"` being refused for lacking a time limit.
+
+The 46 mentions of the rule in the log make it the likely cause of the rest, but each was not checked. The suite did not find 18 broken things. It most probably found one rule, many times.
 
 The 14 that remained with the policy off were not investigated. Their names suggest causes specific to this setup: four `test_version` tests, a failing `sgather --usage`, and tests that need more CPUs than a 2-CPU machine has. That is a guess from the test names, not a finding. It is the point of a baseline: those 14 are noise on this cluster, and they stay noise until something changes.
+
+Another tool, built for your site: ReFrame.
 
 ---
 
@@ -134,15 +148,21 @@ The 14 that remained with the policy off were not investigated. Their names sugg
 Installed into a virtualenv with `pip install reframe-hpc` (version 4.11.0 here), it needs two files. A settings file tells it how to reach Slurm:
 
 ```python
+# ReFrame reads this dictionary to learn about your cluster
 site_configuration = {
     'systems': [{
+        # a system called 'smoke'; the hostname pattern '.*' matches any host
         'name': 'smoke', 'descr': 'two-node test cluster', 'hostnames': ['.*'],
         'partitions': [{
+            # tests run through Slurm: jobs are submitted with sbatch, launched with srun
             'name': 'gpu', 'scheduler': 'slurm', 'launcher': 'srun',
+            # 'access' adds -p gpu to every job; at most 4 jobs at once
             'access': ['-p gpu'], 'environs': ['builtin'], 'max_jobs': 4,
         }],
     }],
+    # a do-nothing environment: these tests compile no code
     'environments': [{'name': 'builtin', 'cc': 'cc', 'cxx': '', 'ftn': ''}],
+    # print messages to the screen
     'logging': [{'handlers': [{'type': 'stream', 'name': 'stdout', 'level': 'info', 'format': '%(message)s'}]}],
 }
 ```
@@ -155,17 +175,19 @@ import reframe.utility.sanity as sn
 from reframe.core.builtins import sanity_function
 
 
+# @simple_test registers the class as a test; RunOnly = no compile step, just run
 @rfm.simple_test
 class OneTaskPerNode(rfm.RunOnlyRegressionTest):
     """A task starts on both nodes and reports its Slurm node name."""
-    valid_systems = ['*']
-    valid_prog_environs = ['*']
-    num_tasks = 2
-    num_tasks_per_node = 1
-    time_limit = '2m'
-    executable = 'bash'
-    executable_opts = ['-c', "'echo node=$SLURMD_NODENAME'"]
+    valid_systems = ['*']          # any system
+    valid_prog_environs = ['*']    # any environment
+    num_tasks = 2                  # two tasks in total...
+    num_tasks_per_node = 1         # ...one per node, so two nodes
+    time_limit = '2m'              # the job's wall-clock limit
+    executable = 'bash'            # the program the job runs
+    executable_opts = ['-c', "'echo node=$SLURMD_NODENAME'"]   # each task prints its node name
 
+    # the sanity function decides pass or fail from the job's output
     @sanity_function
     def two_nodes_answered(self):
         # one task per node, two tasks: two matching lines mean two nodes answered
@@ -179,14 +201,17 @@ class ThisOneShouldFail(rfm.RunOnlyRegressionTest):
     valid_prog_environs = ['*']
     time_limit = '1m'
     executable = 'echo'
-    executable_opts = ['hello']
+    executable_opts = ['hello']      # the job prints "hello"...
 
     @sanity_function
     def never(self):
+        # ...but we demand "goodbye" in the output, so this must fail
         return sn.assert_found(r'goodbye', self.stdout)
 ```
 
 ```bash
+# -C the site configuration, -c the test file, -r run it,
+# --prefix where ReFrame keeps its stage and output folders
 reframe -C settings.py -c smoke_checks.py -r --prefix /shared/path/rf
 ```
 
@@ -218,6 +243,8 @@ Note the `--time` line: ReFrame set it from `time_limit`, which is why it worked
 
 Two practical points come from the ReFrame documentation and were not tested on a second setup. Its stage and output directories must live on storage shared with the compute nodes, so pass `--prefix` pointing there. And its Slurm backend gets job state from `sacct`, so it needs accounting enabled; with accounting off, its `squeue`-based backend is the alternative.
 
+So which tool answers which question?
+
 ---
 
 ## Which tool for which question
@@ -237,7 +264,9 @@ SchedMD's suite tests Slurm. It knows nothing about your filesystem, your contai
 
 ## Version notes
 
-The suite was run on 23.11.4 only, with that version's tests. Newer source trees have more tests, and the layout of `testsuite` may change, so read the README of the version you run. The unit and expect suites were not run at all. One thing worth knowing: the suite found the Lua policy in one run, and the [changelog](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md) lists 26.05 as logging a stack trace for runtime errors in a submit script, which makes a policy failure inside a test easier to read.
+The suite was run on 23.11.4 only, with that version's tests. Newer source trees have more tests, and the layout of `testsuite` may change, so read the README of the version you run. The unit and expect suites were not run at all.
+
+One thing worth knowing: the suite found the Lua policy in one run, and the [changelog](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md) lists 26.05 as logging a stack trace for runtime errors in a submit script, which makes a policy failure inside a test easier to read.
 
 ---
 

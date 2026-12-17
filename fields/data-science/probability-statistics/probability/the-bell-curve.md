@@ -120,10 +120,13 @@ flowchart LR
 `statistics.NormalDist` holds that table; `cdf(x)` is the area to the left of `x`, `P(X <= x)`:
 
 ```python
+# NormalDist is a bell curve; it can give areas (cdf) and cut-offs (inv_cdf)
 from statistics import NormalDist
 
 std = NormalDist()                      # mean 0, SD 1
+# for 1, 2 and 3 SDs on each side of the middle
 for k in (1, 2, 3):
+    # area between -k and +k = probability of landing within k SDs
     print(k, round(std.cdf(k) - std.cdf(-k), 4))
 ```
 
@@ -136,8 +139,11 @@ for k in (1, 2, 3):
 That is the **68-95-99.7 rule** with its exact decimals: 68.27% of a normal crowd lies within 1 SD, 95.45% within 2, 99.73% within 3 (the famous "95%" is 1.96 SD). Ravi's bag, bags being normal with mean 100 g and SD 4 g (invented):
 
 ```python
+# a bell curve with mean 100 and SD 4 (bag weights in grams)
 bag = NormalDist(100, 4)
+# z-score of 106: how many SDs it is above the mean
 z = bag.zscore(106)
+# cdf(x) is the area to the left of x, i.e. P(weight <= x)
 print(z, round(bag.cdf(106), 4))                     # z, then P(weight <= 106)
 print(round(bag.cdf(106) - bag.cdf(98), 4))          # P(98 <= weight <= 106)
 print(round(1 - bag.cdf(108), 4))                    # P(weight > 108): two SD above
@@ -158,6 +164,7 @@ A 106 g bag is z = 1.5, and 93.32% of bags weigh less. Between 98 and 106 g is t
 To ask "how heavy is a bag that beats 95% of bags?", run the ruler backwards. That is a **percentile** (part 6), and `inv_cdf` inverts `cdf`:
 
 ```python
+# cut-off with 95% of the area to its left: the bag, then the standard bell
 print(round(bag.inv_cdf(0.95), 2), round(std.inv_cdf(0.95), 4))
 ```
 
@@ -179,14 +186,21 @@ The 95th percentile is at z = 1.6449, so in grams `100 + 1.6449 × 4 = 106.58`. 
 The 20 tasting scores of the earlier parts have mean 75.2 and SD 17.67. Compare what a bell predicts with what is there:
 
 ```python
+# stdev is added here, so this block runs on its own
 from statistics import NormalDist, mean, stdev
 
 scores = [52,55,55,58,58,58,62,62,62,71,71,89,89,89,93,93,94,94,95,104]
+# the mean and the sample SD of the 20 scores
 m, sd = mean(scores), stdev(scores)
+# print them rounded
 print(round(m, 1), round(sd, 2))
+# check ranges of 0.5, 1 and 2 SDs around the mean
 for k in (0.5, 1, 2):
+    # how many of the 20 scores actually lie inside that range
     inside = sum(1 for x in scores if abs(x - m) <= k * sd)
+    # the share of a bell curve that lies inside it
     model = NormalDist().cdf(k) - NormalDist().cdf(-k)
+    # compare the bell's prediction (share x 20) with the real count
     print(k, "SD: model says", round(model * 20, 1), "of 20, actually", inside)
 ```
 

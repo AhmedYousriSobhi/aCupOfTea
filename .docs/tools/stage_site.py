@@ -56,6 +56,9 @@ from share_pages import DEFAULT_BASE, write_share_pages  # noqa: E402
 from optimize_images import optimize_tree  # noqa: E402
 import feeds  # noqa: E402
 import backlinks  # noqa: E402
+import echoes  # noqa: E402
+import keep_note  # noqa: E402
+import context_strip  # noqa: E402
 import glossary_links  # noqa: E402
 from webp_images import convert_tree  # noqa: E402
 
@@ -488,6 +491,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     mentions = backlinks.build(texts)
     glossary_terms = glossary_links.parse(texts.get(glossary_links.GLOSSARY, ""))
     term_links = 0
+    echo_marks = 0
     in_palace = palace_routes(out)
     page_titles = {}
     for path, text in texts.items():
@@ -507,6 +511,8 @@ def stage(src, out, base_url=DEFAULT_BASE):
         if under_title and split is not None:
             fm_labs = re.search(r"^labs:\s*\[(.*?)\]\s*$", text[:split[1]], re.M)
             under_title += render_lab_line(path, new, [x for x in re.split(r"[,\s]+", fm_labs.group(1)) if x] if fm_labs else [])
+        if under_title and split is not None:
+            under_title += keep_note.render(keep_note.from_front_matter(split[0]), RELATED_MARK)
         timed += bool(under_title)
         crumbs = render_breadcrumb(path, out, path[:-3] in in_palace) if under_title else ""
         at_end = ""
@@ -517,6 +523,10 @@ def stage(src, out, base_url=DEFAULT_BASE):
         at_end += backlinks.render(mentions.get(path), page_titles, summaries)
         body, n_terms = glossary_links.link_terms(path, drop_toc(path, new), glossary_terms)
         term_links += n_terms
+        if split is not None:
+            body, n_echo = echoes.apply(path, body, echoes.from_front_matter(split[0]))
+            echo_marks += n_echo
+            crumbs = context_strip.render(context_strip.from_front_matter(split[0]), body) + crumbs
         new = put_related(body, under_title, crumbs, at_end)
         if new != text:
             with open(full, "w", encoding="utf-8", newline="") as f:
@@ -554,7 +564,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     open(os.path.join(out, ".nojekyll"), "w").close()
     open(os.path.join(out, MARKER), "w").close()
     print(f"staged {out}: stripped front matter from {stripped} pages, "
-          f"reading time on {timed} pages, related strip on {appended} pages, "
+          f"{echo_marks} memory echoes, reading time on {timed} pages, related strip on {appended} pages, "
           f"{term_links} glossary links, {n_code} code and notebook pages, {n_share} share pages, sitemap of {n_sitemap} pages and a feed of {n_feed},  {len(recent)} recent pages, "
           f"last-updated dates for {len(dates)} pages, "
           f"{bundled} scripts bundled into site.js, "

@@ -15,11 +15,16 @@ relations:
   related:
     - slurm-accounting-multi-tenancy
     - slurm-pam-adopt-ssh-access
+context:
+  stage-1-slurmdbd-the-slow-one: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+  stage-2-slurmctld-with-the-timeouts-raised: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+  stage-3-slurmd-and-the-old-stepds: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+keep: "a tested backup is the only way back, and it erases whatever happened after it was taken."
 ---
 
 # Upgrading Slurm: The Order, the Window, and the Parts That Bite
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The [reboot-order page](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md) covers patching the OS underneath Slurm and says plainly that it assumes you are *not* upgrading Slurm itself. This is the other half. Everything here comes from SchedMD's Upgrade Guide and is not tested on a live cluster; read the guide for your exact target version before a real maintenance window. For what changed in the versions between 23.11 and 26.05, see [Version changes](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md).
+> The [reboot-order page](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md) covers patching the OS underneath Slurm and says plainly that it assumes you are *not* upgrading Slurm itself. This is the other half. Everything here comes from SchedMD's Upgrade Guide and is not tested on a live cluster; read the guide for your exact target version before a real maintenance window. For what changed in the versions between 23.11 and 26.05, see [Version changes](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md).
 
 * * *
 
@@ -50,10 +55,11 @@ The version number is the release month: 25.05 is May 2025. The first two number
 
 Slurm releases twice a year now. The version number is the release month: 25.05 is May 2025 and 25.11 is November 2025. Releases moved to this six-month cycle with 24.05, and each one gets roughly 18 months of support.
 
-How far back an upgrade may reach has changed, and plenty of older write-ups still carry the old rule:
+How far back an upgrade may reach has changed, and plenty of older write-ups still carry the old rule.
 
-- **Up to 24.05:** you could upgrade from the previous **two** major releases.
-- **From 24.11 on:** you can upgrade from the previous **three**, to keep a similar support duration with the faster cycle.
+**Up to 24.05:** you could upgrade from the previous **two** major releases.
+
+**From 24.11 on:** you can upgrade from the previous **three**, to keep a similar support duration with the faster cycle.
 
 The guide's table of compatible prior versions:
 
@@ -77,6 +83,8 @@ When your starting point is outside the window, you go in steps, and each step m
 
 Two hops, with a real validation between them. SchedMD recommends exactly this: upgrade everything to the intermediate version, verify it works, then continue. Skipping the verification defeats the purpose, since each hop is only supported if it starts from a healthy cluster.
 
+Inside the window, the order still matters. What is it?
+
 * * *
 
 ## The order, and why it is the order
@@ -99,22 +107,28 @@ The rule underneath it: **`slurmdbd` must be at the same or a higher major relea
 
 Everything below the database follows the same dependency logic as the [reboot order](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md): the thing others talk to goes first, the things that talk to it follow.
 
+Before touching any of them, back up three things.
+
 * * *
 
 ## Backups: three things, not one
 
 ![Terminal strip. Three backups: StateSaveLocation for jobs, nodes and reservations, the /etc/slurm directory for every conf file, and a mysqldump of slurm_acct_db for associations and history.](images/up-backup.svg)
 
-The reboot page backs up the SQL database, and that is the right instinct for a reboot. An upgrade needs more, because the daemons rewrite their own state files on first start. SchedMD's minimum:
+The reboot page backs up the SQL database, and that is the right instinct for a reboot. An upgrade needs more, because the daemons rewrite their own state files on first start. SchedMD's minimum is three backups.
 
-- `StateSaveLocation`: find it with `scontrol show config | grep StateSaveLocation`. Why: controller state: jobs, nodes, reservations.
-- The Slurm config directory: find it with Usually `/etc/slurm/`. Why: every `.conf` file, including `gres.conf` and `cgroup.conf`.
-- The accounting database: find it with `mysqldump --databases slurm_acct_db > backup.sql`. Why: associations, limits, QOS, job history.
+| Back up | Find it | Why |
+| --- | --- | --- |
+| `StateSaveLocation` | `scontrol show config \| grep StateSaveLocation` | Controller state: jobs, nodes, reservations |
+| The Slurm config directory | Usually `/etc/slurm/` | Every `.conf` file, including `gres.conf` and `cgroup.conf` |
+| The accounting database | `mysqldump --databases slurm_acct_db > backup.sql` | Associations, limits, QOS, job history |
 
 A note on the dump. The guide prefers taking it after `slurmdbd` is shut down, when nothing is writing. You can use `--single-transaction` to dump a live database, but the guide lists the catches: it can slow the database, the restore only has the state from when the dump began, and the dump may be incorrect or fail if certain operations overlap, such as upgrading the database, adding or removing a cluster, or archiving and purging accounting data.
 
 > [!TIP]
 > If you are about to upgrade, purge accounting records you no longer need first. SchedMD notes that a large database means a longer dump and a long, unresponsive schema update, so trimming it before the window can shorten the outage noticeably.
+
+First in line: `slurmdbd`, the slow one.
 
 * * *
 
@@ -140,6 +154,8 @@ The guide's procedure, condensed:
 5. Start it, and here is the part that surprises people: **the first start after an upgrade should be run by hand as the Slurm user**, not through systemd.
 
 ```bash
+# run slurmdbd as the slurm user (sudo -u slurm)
+# -D keeps it in the foreground so you watch the database conversion
 sudo -u slurm slurmdbd -D     # foreground; Ctrl+C when it finishes converting
 ```
 
@@ -148,10 +164,16 @@ The reason is a timeout. If you start the daemon with systemd and the conversion
 6. Start the backup `slurmdbd` if you have one.
 7. Check that `sacct` and `sacctmgr` return data.
 
-**What the rest of the cluster does meanwhile.** Scheduling continues. `slurmctld` queues accounting messages in its DBD Agent queue. While `slurmdbd` is down, `sacct`, `sacctmgr` and any `slurmrestd` paths containing `slurmdb` fail. Watch `slurmctld` memory and the agent queue size in `sdiag`, because the guide says the queue must not exceed the configured `MaxDBDMsgs`, and a long outage puts accounting records at risk. This is the same cache-while-down behavior described in the [multi-tenancy page](/fields/schedulers/slurm-accounting-multi-tenancy.md#when-slurmdbd-goes-down), now with a deadline attached.
+Two names in those steps are road signs for now: `innodb_buffer_pool_size` is a MariaDB memory setting, and the DBD Agent queue (next paragraph) is where `slurmctld` parks accounting messages. You only need them on upgrade day.
+
+**What the rest of the cluster does meanwhile.** Scheduling continues. `slurmctld` queues accounting messages in its DBD Agent queue. While `slurmdbd` is down, `sacct`, `sacctmgr` and any `slurmrestd` paths containing `slurmdb` fail.
+
+Watch `slurmctld` memory and the agent queue size in `sdiag`, because the guide says the queue must not exceed the configured `MaxDBDMsgs`, and a long outage puts accounting records at risk. This is the same cache-while-down behavior described in the [multi-tenancy page](/fields/schedulers/slurm-accounting-multi-tenancy.md#when-slurmdbd-goes-down), now with a deadline attached.
 
 > [!NOTE]
 > If you are also moving the accounting database to MariaDB 10.2.1 or later from an older MariaDB or from MySQL, the guide says to be on `slurmdbd` 22.05.7 or newer first, because those versions handle the changed MariaDB defaults.
+
+Next comes the controller, with its timeouts raised.
 
 * * *
 
@@ -176,6 +198,8 @@ The step that people skip is the first one:
 
 Step 8 is the one that gets forgotten. A cluster left with a very long `SlurmdTimeout` will take far longer than intended to notice a node that has genuinely died.
 
+Then the nodes, and the jobs that do not know about the upgrade yet.
+
 * * *
 
 ## Stage 3: slurmd, and the old stepds
@@ -193,11 +217,15 @@ The small process Slurm starts on a node for each job step. It stays alive as lo
 
 The point most guides skip is easy to state: **a job started before a node was upgraded keeps running with the old `slurmstepd`.** The upgrade guide says to wait for all jobs that were already running to finish before you consider the upgrade complete, because starting another upgrade, or relying on a new feature, while old stepds are still alive may cause problems.
 
-On a cluster with multi-day training jobs, that means "upgraded" is a state that arrives gradually. The practical consequences:
+On a cluster with multi-day training jobs, that means "upgraded" is a state that arrives gradually. Three practical consequences follow.
 
-- Do not schedule the *next* hop of a multi-step upgrade until the old jobs have drained.
-- Do not announce a new feature to users the moment the daemons restart.
-- This is one more reason to use the [`MAINT` reservation approach](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md#phase-0--scheduling) from the reboot page: an empty cluster has no old stepds.
+Do not schedule the *next* hop of a multi-step upgrade until the old jobs have drained.
+
+Do not announce a new feature to users the moment the daemons restart.
+
+This is one more reason to use the [`MAINT` reservation approach](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md#phase-0--scheduling) from the reboot page: an empty cluster has no old stepds.
+
+After the daemons, everything that links against Slurm.
 
 * * *
 
@@ -210,7 +238,9 @@ On a cluster with multi-day training jobs, that means "upgraded" is a state that
 **JSON and YAML output.** If you or your tools use `--json` or `--yaml` with Slurm commands, or run `slurmrestd`, the output format is produced by versioned `data_parser` plugins, and the default is the newest one, which may not match the previous format. Old plugins are removed on a schedule (the guide lists each release and the one that drops it). Pin the version in anything that parses the output:
 
 ```bash
+# ask for the JSON in a pinned format version, so your script keeps working
 sinfo --json=v0.0.41 | my_site_script       # explicit data_parser
+# save the same output to a file to diff against the new release's format
 sinfo --json=v0.0.41+spec_only > /tmp/v41.json   # compare formats before upgrading
 ```
 
@@ -219,10 +249,13 @@ sinfo --json=v0.0.41+spec_only > /tmp/v41.json   # compare formats before upgrad
 **Locally built plugins and applications.** `libslurm.so` gets a new version number with every major release, so anything linked against it must be recompiled, and locally written plugins usually need code changes as well. A quick check:
 
 ```bash
+# ldd lists the shared libraries a binary loads; keep the slurm ones
 ldd /path/to/binary | grep slurm     # a versioned libslurm.so.x.y.z means: recompile
 ```
 
 MPI stacks are mostly spared, because OpenMPI and MVAPICH2 link against Slurm's PMI-1 and PMI-2 libraries, which are meant to stay fixed. The documented exception is MPICH built with Slurm support and the Hydra process manager, which uses the Slurm API and needs a rebuild.
+
+And three traps that have nothing to do with Slurm itself.
 
 * * *
 
@@ -230,13 +263,17 @@ MPI stacks are mostly spared, because OpenMPI and MVAPICH2 link against Slurm's 
 
 ![Terminal strip. Three packaging traps: the EPEL Slurm package, daemons sharing a host that must be upgraded together, and distribution packages that couple the daemons. These traps are not Slurm itself.](images/up-pack.svg)
 
-Three that have nothing to do with Slurm itself:
+Three traps have nothing to do with Slurm itself.
 
-- **EPEL.** A Slurm package exists in EPEL that SchedMD does not provide or support, and a routine system update can pull it in and change your version outside a maintenance window. The guide recommends adding `exclude=slurm*` to the `[epel]` section of the repo file.
-- **Daemons sharing a host.** Slurm daemons on one machine may have to be upgraded together because of their dependencies on the common `slurm` package. Start them in the usual order afterwards. SchedMD says outright that this layout is not recommended for production and advises one core daemon per system.
-- **Distribution packages.** Some distro packaging couples `slurmdbd` and `slurmctld` so tightly that you cannot upgrade them one at a time the way the guide describes. If that is your situation, plan around it before the window opens, not during it.
+**EPEL.** A Slurm package exists in EPEL that SchedMD does not provide or support, and a routine system update can pull it in and change your version outside a maintenance window. The guide recommends adding `exclude=slurm*` to the `[epel]` section of the repo file.
+
+**Daemons sharing a host.** Slurm daemons on one machine may have to be upgraded together because of their dependencies on the common `slurm` package. Start them in the usual order afterwards. SchedMD says outright that this layout is not recommended for production and advises one core daemon per system.
+
+**Distribution packages.** Some distro packaging couples `slurmdbd` and `slurmctld` so tightly that you cannot upgrade them one at a time the way the guide describes. If that is your situation, plan around it before the window opens, not during it.
 
 For sites that build their own Slurm, the guide describes "seamless upgrades": install each version into its own directory and point a symlink in `PATH` at the active one. That lets you stage the new version ahead of the window and switch back with one command, and it avoids library conflicts from mixing versions in one directory.
+
+What if it goes wrong halfway?
 
 * * *
 
@@ -248,10 +285,13 @@ Reverting an upgrade is **not supported** once any Slurm daemon has been started
 
 The only way back is restoring from backups: `StateSaveLocation` and the accounting database, plus the config directory. That brings back the old state and also erases everything that happened after the backup was taken, including jobs submitted and finished in between.
 
-Two softer notes from the guide:
+Two softer notes from the guide.
 
-- **Minor releases** (the `.4` in 23.11.4) follow the same procedure, but it is faster and more forgiving of mixed versions and in-place downgrades. Keep current backups anyway.
-- **Pre-release versions** (release candidates, the master branch) can crash, change behavior and lose state. Run them on test machines, not production.
+**Minor releases** (the `.4` in 23.11.4) follow the same procedure, but it is faster and more forgiving of mixed versions and in-place downgrades. Keep current backups anyway.
+
+**Pre-release versions** (release candidates, the master branch) can crash, change behavior and lose state. Run them on test machines, not production.
+
+So before the window opens, tick the list.
 
 * * *
 

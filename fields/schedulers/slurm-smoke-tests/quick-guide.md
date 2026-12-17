@@ -28,6 +28,8 @@ relations:
 ## Part 1: After any change, a two-minute control-plane check
 
 ```bash
+# run the smoke script against the gpu partition (the variable lives for this
+# command only)
 SMOKE_PARTITION=gpu ./slurm-smoke.sh
 ```
 
@@ -41,6 +43,7 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 1. Save the state before.
 
    ```bash
+   # record the running setup as text files in /tmp/before
    ./slurm-snapshot.sh /tmp/before
    ```
 
@@ -50,6 +53,8 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 2. Dry-run a job against the new rules.
 
    ```bash
+   # ask whether Slurm would accept the job, and when it would start; nothing
+   # is queued
    sbatch --test-only job.sh
    ```
 
@@ -59,6 +64,8 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 3. Try the change on a hidden canary partition first.
 
    ```bash
+   # run the smoke script against the canary partition (the variable lives for
+   # this command only)
    SMOKE_PARTITION=canary ./slurm-smoke.sh
    ```
 
@@ -68,8 +75,11 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 4. Reconfigure, then check.
 
    ```bash
+   # tell the running daemons to re-read slurm.conf
    scontrol reconfigure
+   # record it again, after the change
    ./slurm-snapshot.sh /tmp/after
+   # compare the two snapshots (-r folders, -u unified format)
    diff -ru /tmp/before /tmp/after
    ```
 
@@ -88,7 +98,9 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 3. After the daemons are back, check every version.
 
    ```bash
+   # print the version of each program
    slurmctld -V; slurmdbd -V; slurmd -V; sinfo -V
+   # one line per node (-o); keep name and version; paste joins them in pairs
    scontrol show node -o | grep -o 'NodeName=[^ ]*\|Version=[^ ]*' | paste - -
    ```
 
@@ -103,6 +115,7 @@ SMOKE_PARTITION=gpu ./slurm-smoke.sh
 ## Part 4: After a rule, QOS or preemption change
 
 ```bash
+# the site's policy checks, run as one script
 slurm-policy-smoke.sh
 ```
 
@@ -124,7 +137,9 @@ slurm-policy-smoke.sh
 1. Compare the hardware with the promise.
 
    ```bash
+   # print this node's hardware as slurmd sees it, in slurm.conf format
    slurmd -C
+   # compare what the node really has with what slurm.conf says
    node-fit.sh
    ```
 
@@ -133,10 +148,15 @@ slurm-policy-smoke.sh
 2. Fence the node and probe it.
 
    ```bash
+   # take node2 out of service: no new jobs, with a reason
    scontrol update NodeName=node2 State=DRAIN Reason="returning from repair"
+   # a 10-minute maintenance reservation on node2, usable only by user tester
    scontrol create reservation ReservationName=probe StartTime=now Duration=10 \
        Nodes=node2 Users=tester Flags=MAINT
+   # put node2 back; the reservation below keeps ordinary jobs off it
    scontrol update NodeName=node2 State=RESUME
+   # -w node2: that node; -t 1: one-minute limit; --wrap: run this string as
+   # the job
    sbatch -w node2 --reservation=probe -t 1 --wrap='hostname; echo SLURMD_NODENAME=$SLURMD_NODENAME'
    ```
 
@@ -145,6 +165,7 @@ slurm-policy-smoke.sh
 3. Remove the fence.
 
    ```bash
+   # remove the probe reservation
    scontrol delete ReservationName=probe
    ```
 
@@ -155,7 +176,11 @@ slurm-policy-smoke.sh
 ## Part 6: Before and after a big change, a regression suite
 
 ```bash
+# failed test names from the log, message after ' - ' cut off, sorted into a
+# file
 grep -E '^(FAILED|ERROR) tests/' run.log | sed -E 's/ - .*//' | sort > run.fails
+# comm compares two sorted files; -13 leaves tests that fail only in the
+# second
 comm -13 baseline.fails after.fails
 ```
 

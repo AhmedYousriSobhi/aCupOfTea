@@ -8,6 +8,15 @@ level: intermediate
 type: concept
 domains: [systems-and-hpc, schedulers]
 tags: [slurm, gpu, hpc]
+echoes:
+  "heterogeneous job": "a job made of several components, each with its own full set of options such as partition, account and QOS"
+  "matching OR": "every node gets the same one of the listed features, but any of them is fine"
+  "plain OR": "can hand a multi-node job a blend of types: an accidental mixer"
+  feature: "lives on each node and is requested with a constraint; it answers which nodes"
+context:
+  way-2-constraints-and-the-trap-in-the-bar: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
+  way-3-heterogeneous-jobs-the-real-thing: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
+  the-four-ways-side-by-side: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
 ---
 
 # Four Ways to Ask Slurm for Mixed GPUs
@@ -23,8 +32,11 @@ tags: [slurm, gpu, hpc]
 Dana, a researcher, needs 16 GPUs for a training run. The H100 partition has a two-day queue. The A100 nodes are busy too. So she gets clever and writes:
 
 ```bash
+# four nodes
 #SBATCH --nodes=4
+# four GPUs on each node, of any type
 #SBATCH --gres=gpu:4
+# each node may be H100 or A100 (the | is OR)
 #SBATCH --constraint="h100|a100"
 ```
 
@@ -62,10 +74,11 @@ Slurm describes GPUs as **GRES** (generic resources). An admin can give each GPU
 
 Admins can also tag nodes with **features**, free-form labels like `h100` or `a100` that jobs match with `--constraint`.
 
-So there are two separate labeling systems:
+So there are two separate labeling systems.
 
-- **GRES type**: lives on each GPU, requested with `--gres=gpu:h100:4`, `--gpus=h100:8`. It answers: "Which GPUs inside the node?"
-- **Feature**: lives on each node, requested with `--constraint=h100`. It answers: "Which nodes?"
+**GRES type**: lives on each GPU, requested with `--gres=gpu:h100:4`, `--gpus=h100:8`. It answers: "Which GPUs inside the node?"
+
+**Feature**: lives on each node, requested with `--constraint=h100`. It answers: "Which nodes?"
 
 Every way of mixing GPUs uses one or both. Here they are, from the most common to the most deliberate.
 
@@ -97,21 +110,27 @@ So a single, uniform per-node request can't say "H100s on these nodes, A100s on 
 
 `--constraint` filters nodes by feature. The `sbatch` man page lists several operators, and the difference between two of them is the whole story of the researcher's lost afternoon.
 
-- **AND** (`--constraint="intel&gpu"`): every node has both features.
-- **OR** (`--constraint="h100|a100"`): every node has **at least one** of them. Different nodes can have different ones.
-- **Matching OR** (`--constraint="[h100|a100]"`): **All** nodes have the **same** one, but either is fine.
-- **Multiple counts** (`--constraint="[h100*2&a100*2]"`): exactly 2 nodes with `h100` and 2 with `a100`.
+| Operator | Example | What it means |
+| --- | --- | --- |
+| AND | `--constraint="intel&gpu"` | every node has both features. |
+| OR | `--constraint="h100|a100"` | every node has **at least one** of them. Different nodes can have different ones. |
+| Matching OR | `--constraint="[h100|a100]"` | **All** nodes have the **same** one, but either is fine. |
+| Multiple counts | `--constraint="[h100*2&a100*2]"` | exactly 2 nodes with `h100` and 2 with `a100`. |
 
 Read the second and third rows twice. They differ by a pair of square brackets.
 
-- **Plain OR** is an *accidental mixer*. In a multi-node job it can hand you a blend. That's what happened to the researcher.
-- **Matching OR** is what she meant: "give me whichever kind starts first, but don't mix." The man page's own example is `[rack1|rack2|rack3|rack4]`: all nodes on one rack, any rack.
-- **Multiple counts** is a *deliberate mixer*. You say exactly how many nodes of each feature you want. Combined with an untyped GPU request like `--gres=gpu:4`, every node gets 4 GPUs, of whatever kind that node has.
+**Plain OR** is an *accidental mixer*. In a multi-node job it can hand you a blend. That's what happened to the researcher.
+
+**Matching OR** is what she meant: "give me whichever kind starts first, but don't mix." The man page's own example is `[rack1|rack2|rack3|rack4]`: all nodes on one rack, any rack.
+
+**Multiple counts** is a *deliberate mixer*. You say exactly how many nodes of each feature you want. Combined with an untyped GPU request like `--gres=gpu:4`, every node gets 4 GPUs, of whatever kind that node has.
 
 A SchedMD engineer, discussing the feature-parsing code, described square-bracket counts as "essentially the same as a heterogeneous job." That's a good way to think of it: a lightweight version, where every node still gets the same per-node request.
 
 > [!WARNING]
 > **Audit your users' constraints.** On any cluster with more than one GPU generation, search job scripts for `--constraint` with a bare `|` and no brackets. Every multi-node job using it can land on mixed hardware, and the user probably doesn't know.
+
+Before moving on, a quick test of that bar.
 
 ---
 
@@ -137,23 +156,35 @@ A **heterogeneous job** is a job made of several **components**, each with its o
 
 ```bash
 #!/bin/bash
+# group 0: 2 nodes, 8 H100s each, from the h100 partition
 #SBATCH --nodes=2 --gres=gpu:h100:8 --partition=h100
+# separator: everything below describes the second group of the heterogeneous
+# job
 #SBATCH hetjob
+# group 1: 2 nodes, 8 A100s each, from the a100 partition
 #SBATCH --nodes=2 --gres=gpu:a100:8 --partition=a100
 
+# start the trainer on group 0, in the background (&)
 srun --het-group=0 ./trainer &
+# start the workers on group 1, at the same time
 srun --het-group=1 ./rollout_worker &
+# block until both finish, so the job doesn't end early
 wait
 ```
 
 Here's what you get, all from the heterogeneous-jobs documentation:
 
-- **Separate job IDs, one family.** Each component gets its own `job_id`; they share a `het_job_id` equal to the first component's ID. `squeue` shows them as `123+0`, `123+1`.
-- **Started together.** Components are scheduled at the same time or not at all.
-- **The script runs once,** on the first node of component 0.
-- **`srun` launches on component 0 by default.** `--het-group` chooses others.
-- **Per-component environment.** Variables get a `_HET_GROUP_<n>` suffix, like `SLURM_JOB_NODELIST_HET_GROUP_1`.
-- **One MPI world, if you want it.** `srun prog0 : prog1` puts both components in a single `MPI_COMM_WORLD` with non-overlapping ranks. Separate `srun` calls give separate worlds.
+**Separate job IDs, one family.** Each component gets its own `job_id`; they share a `het_job_id` equal to the first component's ID. `squeue` shows them as `123+0`, `123+1`.
+
+**Started together.** Components are scheduled at the same time or not at all.
+
+**The script runs once,** on the first node of component 0.
+
+**`srun` launches on component 0 by default.** `--het-group` chooses others.
+
+**Per-component environment.** Variables get a `_HET_GROUP_<n>` suffix, like `SLURM_JOB_NODELIST_HET_GROUP_1`.
+
+**One MPI world, if you want it.** `srun prog0 : prog1` puts both components in a single `MPI_COMM_WORLD` with non-overlapping ranks. Separate `srun` calls give separate worlds.
 
 <details class="callout note hint">
 <summary>Quick hint: What is MPI?</summary>
@@ -178,18 +209,22 @@ Two limits from the docs: the step components **must run on unique nodes**, and 
 
 Useful when the allocation is uniform but the work isn't, for example one process that wants a whole node's GPUs and several that want one each.
 
+Put the four side by side and the differences are easy to see.
+
 ---
 
 ## The four ways side by side
 
 ![Terminal list of which request does what. One specific kind: typed gres. Either kind, all the same: constraint in brackets. An exact split: counts. Different programs: a heterogeneous job. By accident: the bare bar.](images/fw-side.svg)
 
-- **Typed GRES** (`--gres=gpu:h100:4`): mixes types: only on nodes that contain both. On purpose: yes. Best for: asking for one specific kind.
-- **Constraint, plain OR** (`-C "h100|a100"`): mixes types: **Yes, possibly**. On purpose: usually **not**. Best for: single-node jobs only.
-- **Constraint, matching OR** (`-C "[h100|a100]"`): mixes types: no. On purpose: yes. Best for: "Either kind, whichever starts first".
-- **Constraint, counts** (`-C "[h100*2&a100*2]"`): mixes types: yes, exact node counts. On purpose: yes. Best for: simple splits with the same per-node request.
-- **Heterogeneous job** (`... : ...` / `#SBATCH hetjob`): mixes types: yes, fully independent parts. On purpose: yes. Best for: different programs on different hardware.
-- **Heterogeneous step** (`srun ... : ...` in one allocation): mixes types: layout only (same allocation). On purpose: yes. Best for: uneven work inside a uniform allocation.
+| Request | Example | Mixes types? | On purpose? | Best for |
+| --- | --- | --- | --- | --- |
+| Typed GRES | `--gres=gpu:h100:4` | only on nodes that contain both | yes | asking for one specific kind. |
+| Constraint, plain OR | `-C "h100|a100"` | **Yes, possibly** | usually **not** | single-node jobs only. |
+| Constraint, matching OR | `-C "[h100|a100]"` | no | yes | "Either kind, whichever starts first". |
+| Constraint, counts | `-C "[h100*2&a100*2]"` | yes, exact node counts | yes | simple splits with the same per-node request. |
+| Heterogeneous job | `... : ...` / `#SBATCH hetjob` | yes, fully independent parts | yes | different programs on different hardware. |
+| Heterogeneous step | `srun ... : ...` in one allocation | layout only (same allocation) | yes | uneven work inside a uniform allocation. |
 
 **Takeaway:** Slurm can absolutely give one job H100s and A100s, deliberately with heterogeneous jobs or constraint counts, and accidentally with a bare `|`, so learn the brackets and audit for the bar.
 

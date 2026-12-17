@@ -16,6 +16,11 @@ relations:
   related:
     - slurm-cgroups-in-practice
     - slurm-kill-task-failed
+echoes:
+  MIG: "cuts one GPU into hardware-separated slices that behave like small GPUs"
+  MPS: "lets several processes share one GPU's compute"
+  shards: "the loosest sharing: let several jobs share a GPU without fencing the processes on it"
+  socket: "Slurm tracks GRES affinity per socket, so the Cores field in gres.conf gives no core-level affinity when scheduling"
 ---
 
 # Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking.
@@ -31,7 +36,9 @@ relations:
 Dana, the admin, writes this in `gres.conf`:
 
 ```
+# GPU 0 sits next to cores 0-15
 Name=gpu File=/dev/nvidia0 Cores=0-15
+# GPU 1 sits next to cores 16-31
 Name=gpu File=/dev/nvidia1 Cores=16-31
 ```
 
@@ -49,6 +56,8 @@ Generic RESource: Slurm's name for anything it hands out besides CPUs and memory
 ![Terminal panel. The GRES guide calls the idea a common misconception: the Cores field is not respected at core level during scheduling, and never has been.](images/ga1-docs.svg ':class=story-sketch')
 
 SchedMD's GRES documentation has a polite name for what happens next. It calls it a **common misconception**.
+
+So what do the docs actually say?
 
 * * *
 
@@ -84,6 +93,8 @@ What `--gres-flags` changes, per the man page:
 
 So the setting is real, but it operates inside Slurm's socket-shaped view of the node, not on the physical layout you drew on the whiteboard.
 
+So how do you make Slurm's sockets match the hardware?
+
 * * *
 
 ## Making Slurm's sockets match the hardware
@@ -106,7 +117,7 @@ nvidia-smi topo -m
 If one of the options lines the socket count and cores per socket up with the GPU affinity you see in `nvidia-smi topo -m`, make it permanent. Per node is the recommended form when only some nodes need it:
 
 ```
-# slurm.conf, per node
+# slurm.conf, per node (each L3 cache group is declared as one socket)
 NodeName=node0 CPUs=32 Boards=1 SocketsPerBoard=8 CoresPerSocket=2 ThreadsPerCore=2 Parameters=l3cache_as_socket Gres=gpu:a100:2
 
 # or globally
@@ -118,12 +129,16 @@ Then let `AutoDetect=nvml` in `gres.conf` pick up the affinity. The socket count
 The manual alternative is to turn AutoDetect off for that node and write `Cores=` yourself, still aligned to socket boundaries or it gets rejected:
 
 ```
+# autodetect off on node0, GPU 0's cores written by hand
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia0 Cores=0-15
+# same for GPU 1
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia1 Cores=16-31
 ```
 
 > [!WARNING]
 > `Cores` in `gres.conf` uses Slurm's **logical** core index, not the physical one. A mismatch between the two is a quiet way to build a topology that validates and is still wrong.
+
+Even then, one GPU has four names.
 
 * * *
 
@@ -144,14 +159,18 @@ That last row has a consequence that trips up site scripts. If a job is allocate
 
 Two housekeeping rules from the docs: list `File=` entries in increasing numeric order, and do an after-boot check that each device file still belongs to the GPU you think it does. The docs describe the assignment as "fairly stable", which is a phrase worth remembering at 3 a.m.
 
+How does Slurm find the hardware at all? `AutoDetect`.
+
 * * *
 
 ## AutoDetect: nvml, nvidia, and what each can see
 
 ![Terminal comparison. AutoDetect nvml needs the NVML library and sees MIG and NVLink. AutoDetect nvidia needs no library but does not see MIG or NVLink. A node that finds fewer GPUs than configured is drained.](images/ga-auto.svg)
 
-- `AutoDetect=nvml`: needs the NVML library: yes; detects MIG and NVLink: yes.
-- `AutoDetect=nvidia` (added in 24.11): needs the NVML library: no; detects MIG and NVLink: **No**.
+| Setting | Needs the NVML library | Detects MIG and NVLink |
+| --- | --- | --- |
+| `AutoDetect=nvml` | yes | yes |
+| `AutoDetect=nvidia` (added in 24.11) | no | **No** |
 
 <details class="callout note hint">
 <summary>Quick hint: What are MIG and MPS?</summary>
@@ -171,6 +190,8 @@ slurmd -G    # the gres setup as configured, including autodetected devices bein
 
 If `gres.conf` specifies `Type` and `File` that match a real GPU, any `Cores` or `Links` you added become a **sanity check** against the detected values. A GPU that disagrees with its configuration is omitted from the node with an error. That is useful, because it turns a silent hardware change into a loud one.
 
+And one library will not let go.
+
 * * *
 
 ## The library that will not let go
@@ -188,12 +209,15 @@ Here is an interaction that few people see until it bites. With `AutoDetect=nvml
 
 That matters if your Prolog tries to change GPU settings (persistence mode, clocks and similar). The documented escape hatches:
 
-- Do not set `AcctGatherEnergyType=acct_gather_energy/gpu` if a Prolog needs to configure GPUs.
-- If jobs share GPUs on the node, you may also need `JobAcctGatherParams=DisableGPUAcct`.
+Do not set `AcctGatherEnergyType=acct_gather_energy/gpu` if a Prolog needs to configure GPUs.
+
+If jobs share GPUs on the node, you may also need `JobAcctGatherParams=DisableGPUAcct`.
 
 The library is also held when a job requests `--gpu-freq`.
 
 On the plus side, with `AccountingStorageTRES=gres/gpu` and `AutoDetect=nvml`, Slurm gathers `gres/gpumem` and `gres/gpuutil` per step, and `sacct` shows them in the `TRESUsageIn*` fields. For once the accounting has a view of GPU *utilization*, not just allocation. MIG devices are the exception, because NVML does not provide utilization metrics for them.
+
+What about sharing one GPU between jobs?
 
 * * *
 
@@ -201,19 +225,27 @@ On the plus side, with `AccountingStorageTRES=gres/gpu` and `AutoDetect=nvml`, S
 
 ![Terminal list of three ways to share a GPU. MIG gives hardware slices that are isolated. MPS gives each job a percentage and users are time-sliced. Shards give a share but no fence. The same GPU is allocated as gpu or as mps or shard, never both.](images/ga-share.svg)
 
-Three ways to put more than one job on a GPU, with very different guarantees.
+Three ways to put more than one job on a GPU. The real question is how much fence you want between the jobs.
 
-- **MIG**: Hardware-isolated GPU instances (up to seven on an A100), each treated as a GPU with cgroup isolation and task binding. The catch, per the docs: Partitions must already exist, because Slurm does not do dynamic MIG partitioning. No `gpumem`/`gpuutil` accounting for MIG.
-- **MPS**: Several jobs sharing a GPU, each given a percentage. The catch, per the docs: A request must fit on one GPU. A job cannot request both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
-- **Shards**: A generic way to let several jobs share a GPU. The catch, per the docs: Does **not** fence the processes on the GPU. Works best with homogeneous workloads.
+**MIG** gives the most. The hardware splits the GPU into isolated instances (up to seven on an A100), and Slurm treats each one as a GPU, with cgroup isolation and task binding. The catch, per the docs: the partitions must already exist, because Slurm does not do dynamic MIG partitioning, and MIG gets no `gpumem`/`gpuutil` accounting.
 
-A few notes that save debugging time:
+**MPS** shares one GPU between several jobs, each given a percentage. A request must fit on one GPU, and a job cannot ask for both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
 
-- A MIG `Type` must be a substring of the "MIG Profile" string in the `slurmd` log at `debug2` level, for example `nvidia_a100_3g.20gb`.
-- MPS needs a Prolog to start and stop the MPS servers. A sample ships in `etc/prolog.example` in the Slurm distribution.
-- `Count` for MPS is translated to a percentage, so it is normally a multiple of 100.
-- The same GPU can be allocated as `gpu` or as `mps`/`shard`, never both at once.
-- Shards and MPS both require the `select/cons_tres` plugin.
+**Shards** are the loosest: a generic way to let several jobs share a GPU. They do **not** fence the processes on it, and they work best with homogeneous workloads.
+
+A few notes save debugging time.
+
+A MIG `Type` must be a substring of the "MIG Profile" string in the `slurmd` log at `debug2` level, for example `nvidia_a100_3g.20gb`.
+
+MPS needs a Prolog to start and stop the MPS servers. A sample ships in `etc/prolog.example` in the Slurm distribution.
+
+`Count` for MPS is translated to a percentage, so it is normally a multiple of 100.
+
+The same GPU can be allocated as `gpu` or as `mps`/`shard`, never both at once.
+
+Shards and MPS both require the `select/cons_tres` plugin.
+
+One trap bites everyone once: steps want all your GPUs by default.
 
 * * *
 
@@ -226,14 +258,20 @@ A job allocation is one thing and a job step is another. By default a step is gi
 The consequence shows up when you launch parallel steps inside one allocation. The docs' own example is a batch script that starts several `srun` steps in the background, each asking for its own count:
 
 ```bash
+# the job: four GPUs, four tasks, one node
 #SBATCH --gres=gpu:4 -n4 -N1-1
+# step 1: two of the four GPUs, in the background
 srun --gres=gpu:2 -n2 --exclusive show_device.sh &
+# steps 2 and 3: one GPU each, also in the background
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
+# wait for all three steps to finish
 wait
 ```
 
 Leave the `--gres` off and each step claims everything. Also note the typing rule: a job requested as `gpu:2` cannot start a step requesting `gpu:tesla:2`, and the reverse holds too. Typed and untyped requests must be consistent within a job.
+
+When it all goes wrong, there is a debugging routine.
 
 * * *
 

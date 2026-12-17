@@ -11,6 +11,12 @@ tags: [slurm, hpc, containers, nvidia]
 relations:
   prerequisites: [slurm-distributed-training]
   related: [slurm-gpu-health-checks]
+echoes:
+  Enroot: "NVIDIA's tool that turns a container image into an unprivileged sandbox, no daemon"
+  Pyxis: "a Slurm SPANK plugin that adds the container options to srun and calls Enroot for each job step"
+context:
+  it-works-as-admin-fails-as-a-user: "Lab: Slurm 23.11.4 · Enroot v4.2.1, Pyxis v0.24.0 · cn001 and cn002 have them, cn003 does not, on purpose"
+  named-containers-outlive-the-job: "Lab: Slurm 23.11.4 · Enroot v4.2.1, Pyxis v0.24.0 · cn001 and cn002 have them, cn003 does not, on purpose"
 ---
 
 # Containers on Slurm with Pyxis and Enroot
@@ -30,6 +36,8 @@ Dana's 4-node job in a container crashes with a mismatch nobody can explain: ran
 We reproduced it. `cn003` has no Pyxis; the image's `/etc/os-release` says `acot lab image 1.0`:
 
 ```bash
+# -p cpu: partition; -w cn003: that node; --container-image: run inside this
+# image; grep prints the OS name
 srun -p cpu -w cn003 --container-image=/srv/labimg.sqsh grep PRETTY /etc/os-release
 ```
 
@@ -42,6 +50,8 @@ Exit 0, and it ran on the host. `srun` on the login node knew the `--container-i
 
 > [!NOTE]
 > Lab: Slurm **23.11.4**. Enroot built from the **v4.2.1** tag (it reports `4.2.0`), Pyxis **v0.24.0**, both from source. `head01`, `cn001` and `cn002` have them; `cn003` doesn't, on purpose. The lab can't reach a container registry, so the images are small squashfs files we built (busybox plus an `os-release`). Pulling from a registry is docs-only below.
+
+First, what are Pyxis and Enroot?
 
 ---
 
@@ -68,6 +78,8 @@ A kind of Slurm plugin that adds options to Slurm's own commands. Pyxis is one: 
 
 SPANK plugins are listed in `plugstack.conf` and loaded by `srun`, `salloc`, `sbatch` and `slurmstepd`. That's the trap from the story: the option is parsed where you type it, and acted on (or not) where the task runs.
 
+Installing them is where the dependencies hide.
+
 ---
 
 ## Installing, and the dependencies nobody lists
@@ -87,6 +99,8 @@ Enroot is mostly shell scripts, and it fails at run time, not install time, when
 One more from our own build: we built with the default `sysconfdir`, then installed with `sysconfdir=/etc`. The `enroot` script kept looking in `/usr/local/etc/enroot`, so none of the hooks in `/etc/enroot/hooks.d` ran. If the hooks seem to do nothing, check:
 
 ```bash
+# enroot is a script: find it on the PATH (command -v) and look for where it
+# reads its config
 grep ENROOT_SYSCONF_PATH "$(command -v enroot)"
 ```
 
@@ -98,6 +112,8 @@ required /usr/local/lib/slurm/spank_pyxis.so
 
 and restart `slurmd`. `required` means a node that can't load the plugin fails the step, instead of running it without.
 
+Then the first container step.
+
 ---
 
 ## The first container step
@@ -105,6 +121,7 @@ and restart `slurmd`. `required` means a node that can't load the plugin fails t
 ![Terminal strip. srun with a squashfs image path on two nodes prints the lab image name on both. A path to a squashfs file means no registry and no import.](images/ct-first.svg)
 
 ```bash
+# two nodes (-N2): each prints its host name and the image's OS name
 srun -p cpu -N2 --container-image=/srv/labimg.sqsh sh -c "hostname; grep PRETTY /etc/os-release"
 ```
 
@@ -135,6 +152,8 @@ Slurm's per-task variables reach the container unchanged:
 
 (`SLURM_PROCID`, `SLURM_LOCALID`, hostname, image name, from `srun -n4 ... sh -c 'echo $SLURM_PROCID $SLURM_LOCALID ...'`.) So both launch styles from [part 2](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) work unchanged inside a container.
 
+It worked as admin. Would it work as a user?
+
 ---
 
 ## It works as admin, fails as a user
@@ -160,12 +179,19 @@ ENROOT_DATA_PATH    /var/lib/enroot/data/user-$(id -u)
 ```
 
 ```bash
+# create the three folders enroot needs (-p: parents too, no error if present)
 mkdir -p /run/enroot /var/lib/enroot/cache /var/lib/enroot/data
+# everyone may write; the leading 1 (sticky bit) stops users deleting each
+# other's files
 chmod 1777 /run/enroot /var/lib/enroot/cache /var/lib/enroot/data
+# systemd-tmpfiles rule: /run is a RAM disk, so recreate the folder at every
+# boot
 echo "d /run/enroot 1777 root root -" > /etc/tmpfiles.d/enroot.conf   # /run is a tmpfs: recreate at boot
 ```
 
 After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` holds unpacked container filesystems, so put it on a local disk with room for them.
+
+Once it runs, what can a container touch? Read-only by default, plus mounts.
 
 ---
 
@@ -183,6 +209,8 @@ After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` hol
 
 Read-only is the right default: a training job shouldn't write into its image. Datasets and checkpoints come in through `--container-mounts`; give each mount `:ro` unless the job writes to it. In our lab the user's home directory was mounted by Enroot's home hook without asking; whether that happens on your cluster depends on `ENROOT_MOUNT_HOME` and the hooks installed, so check before users rely on it.
 
+Containers can also outlive the job.
+
 ---
 
 ## Named containers outlive the job
@@ -193,9 +221,12 @@ Unpacking a big image takes time. `--container-name` keeps the unpacked filesyst
 
 ```bash
 #!/bin/bash
+# partition cpu, node cn001, 5-minute limit
 #SBATCH -p cpu -w cn001 -t 5
 srun --container-image=/srv/labimg.sqsh --container-name=work --container-writable sh -c "echo step1 > /marker"
+# step 2: reuse that container by name: the file is still there
 srun --container-name=work cat /marker
+# step 3: a fresh container from the image: no such file
 srun --container-image=/srv/labimg.sqsh sh -c "cat /marker 2>&1"
 ```
 
@@ -217,6 +248,8 @@ With the default, every named container stays on the node's disk until someone r
 required /usr/local/lib/slurm/spank_pyxis.so container_scope=job
 ```
 
+And PyTorch gets its own hook.
+
 ---
 
 ## The PyTorch hook
@@ -226,7 +259,9 @@ required /usr/local/lib/slurm/spank_pyxis.so container_scope=job
 Enroot ships optional hooks in `/usr/local/share/enroot/hooks.d/`. One, `50-slurm-pytorch.sh`, sets PyTorch's variables from Slurm's. It only acts when the image's environment defines `PYTORCH_VERSION`, which NVIDIA's PyTorch images do. We enabled it on the nodes and built a test image with that variable:
 
 ```bash
+# enable the hook that sets RANK, WORLD_SIZE... from Slurm's variables
 cp /usr/local/share/enroot/hooks.d/50-slurm-pytorch.sh /etc/enroot/hooks.d/
+# 4 tasks over two nodes, each printing the variables the hook set
 srun -p cpu -w cn[001-002] -n4 --container-image=/srv/ptimg.sqsh \
   sh -c 'echo $(hostname) RANK=$RANK LOCAL_RANK=$LOCAL_RANK WORLD_SIZE=$WORLD_SIZE MASTER_ADDR=$MASTER_ADDR MASTER_PORT=$MASTER_PORT OMP_NUM_THREADS=$OMP_NUM_THREADS'
 ```
@@ -240,6 +275,8 @@ cn002 RANK=3 LOCAL_RANK=1 WORLD_SIZE=4 MASTER_ADDR=cn001 MASTER_PORT=61128 OMP_N
 
 Everything Way 1 of [part 2](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md#way-1-srun-starts-every-rank) needed a wrapper for. The port is `SLURM_JOB_ID % 4536 + 61000` (job 128 here), so two jobs sharing a node don't collide. The same `srun` with the plain image left `RANK` empty. The hook doesn't overwrite a variable the image already sets.
 
+Where do the images come from? A registry.
+
 ---
 
 ## Images from a registry
@@ -249,25 +286,34 @@ Everything Way 1 of [part 2](/fields/schedulers/slurm-ai-clusters/launching-dist
 Docs-only: the lab couldn't reach a registry. Pyxis also accepts registry images, as Enroot URIs:
 
 ```bash
+# pull the image from NVIDIA's registry and run train.py inside it
 srun --container-image=nvcr.io#nvidia/pytorch:<tag> python train.py
 ```
 
 Pyxis imports a registry image on each node where the step runs (its README shows the `pyxis: importing docker image` line per step), so a 64-node job pulls from the registry 64 times at once. Our recommendation, not tested here: import once to a squashfs file on shared storage with `enroot import -o`, then point jobs at the file:
 
 ```bash
+# download the image once and save it as a squashfs file on shared storage
 enroot import -o /shared/images/pytorch.sqsh docker://nvcr.io#nvidia/pytorch:<tag>
+# later runs start from the saved file, with no download
 srun --container-image=/shared/images/pytorch.sqsh python train.py
 ```
 
 Registry credentials go in `$ENROOT_CONFIG_PATH/.credentials`, in netrc format, per Enroot's `import` docs. Without `curl` on the node, the import fails as shown in the dependency table.
 
+Back to the two odd ranks.
+
 ---
 
 ## Back to the two odd ranks
 
-The new node gets `/etc/slurm/plugstack.conf` from the same Ansible role as the others, with `required`, so a node without Pyxis now fails container steps loudly instead of running them on the host. Enroot's paths point at node-local directories, so it works for users who never logged in. `container_scope=job` keeps named containers from filling the disks. And for a quick check that a node is ready, the [GPU health check in part 4](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md) can test for the plugin file too:
+The new node gets `/etc/slurm/plugstack.conf` from the same Ansible role as the others, with `required`, so a node without Pyxis now fails container steps loudly instead of running them on the host.
+
+Enroot's paths point at node-local directories, so it works for users who never logged in. `container_scope=job` keeps named containers from filling the disks. And for a quick check that a node is ready, the [GPU health check in part 4](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md) can test for the plugin file too:
 
 ```bash
+# if the Pyxis plugin file is missing (-e tests existence), drain this node
+# with a reason
 [ -e /usr/local/lib/slurm/spank_pyxis.so ] || scontrol update nodename="$(hostname -s)" state=drain reason="pyxis missing"
 ```
 

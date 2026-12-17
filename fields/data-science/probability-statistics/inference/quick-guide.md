@@ -34,13 +34,19 @@ relations:
 ## 2. Give a range
 
 ```python
+# math: square root; statistics: mean and SD
 import math, statistics as st
+# NormalDist: the bell curve
 from statistics import NormalDist
 
 z = NormalDist().inv_cdf(0.975)            # 1.96
+# interval(): estimate plus or minus z times the standard error
 def interval(sample):                      # estimate +/- z * standard error
+    # the sample mean
     m = st.fmean(sample)
+    # standard error = sample SD / sqrt(sample size)
     se = st.stdev(sample) / math.sqrt(len(sample))
+    # lower end, upper end of the interval
     return m - z * se, m + z * se
 ```
 
@@ -62,7 +68,9 @@ Many tests: `P(at least one false alarm) = 1 - 0.95^k` (`k = 20` gives 0.64). Re
 
 ```python
 import statistics as st
+# least-squares line through the points (temp and cups are lists from earlier)
 fit = st.linear_regression(temp, cups)    # slope, intercept
+# correlation r of the two lists
 r = st.correlation(temp, cups)
 ```
 

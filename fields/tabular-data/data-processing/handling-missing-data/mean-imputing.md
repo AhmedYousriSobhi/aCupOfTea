@@ -78,6 +78,7 @@ It is recommend to read __determineMissingValues__ before starting.
 The Idea here is to get the average value of certain column to fill the missing values with it.
 
 ```python
+# replace each missing value in column A with the mean of A
 df['A'] = df.A.fillna(df.A.mean())
 ```
 
@@ -123,8 +124,10 @@ The output should be like:
 > [!NOTE]
 > The lookup `fill_value.get(x)[0]` fails with a `TypeError` for any row whose category has no known value at all, or whose category is itself missing: `.get` returns `None`, and `None[0]` is an error. The `groupby` also leaves out rows with a missing category. The original code is kept as written.
 ```python
+# fill the gaps in A with the mean of that row's own category
 df['A'] = (
     df.A
+    # for every row, look up the mean of its category in B (the first item of the list)
     .fillna(
         df.B.apply(lambda x: fill_value.get(x)[0])
         )

@@ -30,6 +30,8 @@ That's what heterogeneous jobs were designed for. Look at the example in Slurm's
 
 Nobody in that example is rowing in sync.
 
+So when does mixing make sense? There is one rule.
+
 ---
 
 ## The rule: mix across roles, not within a role
@@ -40,9 +42,11 @@ Part 2's problem was that every GPU did the **same job**, in **lockstep**. Take 
 
 > **Mix hardware across roles, not within a role.**
 
-- Do the GPU types run *different programs* or roles? If yes: mixing can fit. If no: same role on different speeds: the rowing boat.
-- Are the parts connected by queues or occasional messages, rather than a per-step barrier? If yes: each part runs at its own pace. If no: everyone waits for the slowest.
-- Does each part have needs that suit one kind of hardware? If yes: put each part where it fits best. If no: no reason to mix.
+| Ask | If yes | If no |
+| --- | --- | --- |
+| Do the GPU types run *different programs* or roles? | mixing can fit. | same role on different speeds: the rowing boat. |
+| Are the parts connected by queues or occasional messages, rather than a per-step barrier? | each part runs at its own pace. | everyone waits for the slowest. |
+| Does each part have needs that suit one kind of hardware? | put each part where it fits best. | no reason to mix. |
 
 Three yeses is a heterogeneous job. Here are the patterns that pass.
 
@@ -61,8 +65,9 @@ Running the current model to produce sample answers (or episodes). The trainer t
 
 Reinforcement learning on language models often has two roles:
 
-- A **trainer** that updates the model's weights: big matrix math, compute-heavy, benefits from the fastest GPUs.
-- **Rollout workers** that run the current model to generate samples: mostly inference, and as the [LLM inference series](/fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline.md) explains, text generation is limited by memory bandwidth far more than by compute.
+A **trainer** that updates the model's weights: big matrix math, compute-heavy, benefits from the fastest GPUs.
+
+**Rollout workers** that run the current model to generate samples: mostly inference, and as the [LLM inference series](/fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline.md) explains, text generation is limited by memory bandwidth far more than by compute.
 
 The roles are connected by a queue of samples going one way and occasional weight updates going the other. They don't meet at every step.
 
@@ -70,16 +75,25 @@ That's a natural heterogeneous job: component 0 on H100s for the trainer, compon
 
 ```bash
 #!/bin/bash
+# group 0: 1 node, 8 H100s, from the h100 partition
 #SBATCH --nodes=1 --gres=gpu:h100:8 --partition=h100
+# separator: everything below describes the second group of the heterogeneous
+# job
 #SBATCH hetjob
+# group 1: 2 nodes, 8 A100s each, from the a100 partition
 #SBATCH --nodes=2 --gres=gpu:a100:8 --partition=a100
 
+# start the trainer on group 0, in the background (&)
 srun --het-group=0 ./trainer &
+# start the workers on group 1, at the same time
 srun --het-group=1 ./rollout_worker &
+# block until both finish, so the job doesn't end early
 wait
 ```
 
 Two `srun` calls, two separate worlds, one allocation that starts and ends together. The trainer can find its workers through the per-component variables such as `SLURM_JOB_NODELIST_HET_GROUP_1`.
+
+A second pattern: a server and its clients.
 
 ---
 
@@ -91,6 +105,8 @@ The documentation's own pattern, generalized: one component is a coordinator, a 
 
 Slurm gives each its own size, partition, account and QOS, and guarantees they start together, so workers never come up before the thing they connect to.
 
+A third: "either kind, never both".
+
 ---
 
 ## Pattern 3: "either kind, never both"
@@ -100,14 +116,19 @@ Slurm gives each its own size, partition, account and QOS, and guarantees they s
 This is what Dana wanted all along. Sometimes the honest need isn't mixing at all. It's flexibility: "I can run on H100s or A100s; give me whichever is free first." That's **matching OR** from [part 1](/fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus.md#way-2-constraints-and-the-trap-in-the-bar):
 
 ```bash
+# four nodes
 #SBATCH --nodes=4
+# four GPUs on each node, of any type
 #SBATCH --gres=gpu:4
+# brackets: all nodes must be the same type, either H100 or A100
 #SBATCH --constraint="[h100|a100]"
 ```
 
 All four nodes are the same kind, so the rowing boat stays matched. The job just starts sooner. For most researchers who think they want "mixed GPUs," this is the request they actually need.
 
 Make sure the job adapts to whichever kind it gets: for example, enable FP8 only when it lands on H100s.
+
+A fourth: uneven layouts inside one allocation.
 
 ---
 
@@ -129,6 +150,8 @@ When the allocation is uniform but the work inside it isn't, a **heterogeneous s
 4. "My simulation runs on CPU nodes and streams data to a GPU model."
 
 Answers: (1) please don't: same role in lockstep, the rowing boat; (2) heterogeneous job: different roles, loosely connected; (3) matching OR; (4) heterogeneous job: CPU and GPU components, connected by a stream.
+
+Now the admin's side: setting up a multi-generation cluster.
 
 ---
 
@@ -153,8 +176,10 @@ With `AutoDetect=nvml` in `gres.conf`, Slurm reads the GPUs from the driver, and
 
 ### Decide how partitions map to generations
 
-- **One partition per generation**: upside: simple; plain OR can't mix across partitions by accident. Downside: users must pick; idle capacity in one isn't visible from the other.
-- **One shared GPU partition, features to choose**: upside: flexible; matching OR lets jobs take whichever is free. Downside: a bare `|` can mix generations in multi-node jobs.
+| Approach | Upside | Downside |
+| --- | --- | --- |
+| One partition per generation | simple; plain OR can't mix across partitions by accident. | users must pick; idle capacity in one isn't visible from the other. |
+| One shared GPU partition, features to choose | flexible; matching OR lets jobs take whichever is free. | a bare `|` can mix generations in multi-node jobs. |
 
 If you choose the shared partition, guard it.
 
@@ -193,12 +218,14 @@ Most mixing problems are vocabulary problems. Put this in your user docs:
 
 ![Terminal decision list. One synchronous training run: one GPU type. Flexible but not mixing: matching constraint in brackets. Different programs: a heterogeneous job. Uniform allocation with uneven work: a heterogeneous step. Arrays and gang scheduling are not for heterogeneous jobs.](images/wh-decide.svg)
 
-- One training run, same role on every GPU: use **One GPU type**. Why: synchronous jobs run at the slowest GPU's pace.
-- Flexible about the type, but not mixing: use **Matching OR** `[h100|a100]`. Why: faster start, matched hardware.
-- Different programs that start together and talk loosely: use **Heterogeneous job**. Why: each part sized for its role.
-- Uniform allocation, uneven work inside: use **Heterogeneous step**. Why: no co-scheduling cost.
-- Need job arrays, gang scheduling or migration between federated clusters: use **Not a heterogeneous job**. Why: unsupported for heterogeneous jobs.
-- Fixed node split, same per-node request: use **Constraint counts** `[h100*2&a100*2]`. Why: lightweight, but you're mixing: be sure the workload tolerates it.
+| Your situation | Use | Why |
+| --- | --- | --- |
+| One training run, same role on every GPU | **One GPU type** | synchronous jobs run at the slowest GPU's pace. |
+| Flexible about the type, but not mixing | **Matching OR** `[h100|a100]` | faster start, matched hardware. |
+| Different programs that start together and talk loosely | **Heterogeneous job** | each part sized for its role. |
+| Uniform allocation, uneven work inside | **Heterogeneous step** | no co-scheduling cost. |
+| Need job arrays, gang scheduling or migration between federated clusters | **Not a heterogeneous job** | unsupported for heterogeneous jobs. |
+| Fixed node split, same per-node request | **Constraint counts** `[h100*2&a100*2]` | lightweight, but you're mixing: be sure the workload tolerates it. |
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: mix across roles, never within a role</summary>

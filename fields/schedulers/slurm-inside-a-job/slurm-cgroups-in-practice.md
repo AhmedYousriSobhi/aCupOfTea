@@ -22,7 +22,7 @@ relations:
 
 # Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro says `slurmd` "enforces resource containment" with `task/cgroup`. This page opens that sentence up: what exactly is fenced, what is not, and how to check which one you have. Commands and option names come from SchedMD's documentation for Slurm 26.05. They were not run on a live cluster for this page, so try them on a test node first.
+> The intro says `slurmd` "enforces resource containment" with `task/cgroup`. This page opens that sentence up: what exactly is fenced, what is not, and how to check which one you have. Commands and option names come from SchedMD's documentation for Slurm 26.05. They were not run on a live cluster for this page, so try them on a test node first.
 
 * * *
 
@@ -51,32 +51,39 @@ Nothing is misconfigured here, at least not by the usual definition. `CUDA_VISIB
 
 That is the whole theme of this page. **Slurm's containment is a set of independent opt-in switches, and the shipped default for each one is off.** A cluster can run `task/cgroup` for years and still leak GPUs, cores or memory, because the plugin being loaded and the constraint being applied are two different things.
 
+So where are the switches?
+
 * * *
 
 ## One switchboard, two files
 
 ![Terminal list. slurm.conf loads the plugins and cgroup.conf switches the fences on. ConstrainCores, ConstrainDevices, ConstrainRAMSpace and ConstrainSwapSpace all default to no.](images/cg-switch.svg)
 
-Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce.
+Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce. Of the eight settings below, the four `Constrain*` ones are the fences the page is about. The other four are plumbing, so skim them.
 
-- `ProctrackType=proctrack/cgroup` (in `slurm.conf`): Tracks every process in a step, so a cancel reaches all of them. Default: n/a.
-- `TaskPlugin=task/cgroup,task/affinity` (in `slurm.conf`): Loads the plugin that applies the `Constrain*` switches below. Default: n/a.
-- `PrologFlags=Contain` (in `slurm.conf`): Creates the "extern" step that [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) needs. Default: off.
-- `ConstrainCores` (in `cgroup.conf`): Limits a job to its allocated cores (cpuset). Default: `no`.
-- `ConstrainDevices` (in `cgroup.conf`): Limits access to GRES devices, meaning GPUs. Default: `no`.
-- `ConstrainRAMSpace` (in `cgroup.conf`): Sets soft and hard RAM limits from the allocation. Default: `no`.
-- `ConstrainSwapSpace` (in `cgroup.conf`): Limits swap on top of RAM. Default: `no`.
-- `SignalChildrenProcesses` (in `cgroup.conf`): Sends signals to all children, not just the parent process of a step. Default: `no`.
+| Setting | File | What it does | Default |
+| --- | --- | --- | --- |
+| `ProctrackType=proctrack/cgroup` | `slurm.conf` | Tracks every process in a step, so a cancel reaches all of them. | n/a |
+| `TaskPlugin=task/cgroup,task/affinity` | `slurm.conf` | Loads the plugin that applies the `Constrain*` switches below. | n/a |
+| `PrologFlags=Contain` | `slurm.conf` | Creates the "extern" step that [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) needs. | off |
+| `ConstrainCores` | `cgroup.conf` | Limits a job to its allocated cores (cpuset). | `no` |
+| `ConstrainDevices` | `cgroup.conf` | Limits access to GRES devices, meaning GPUs. | `no` |
+| `ConstrainRAMSpace` | `cgroup.conf` | Sets soft and hard RAM limits from the allocation. | `no` |
+| `ConstrainSwapSpace` | `cgroup.conf` | Limits swap on top of RAM. | `no` |
+| `SignalChildrenProcesses` | `cgroup.conf` | Sends signals to all children, not just the parent process of a step. | `no` |
 
-Two small prerequisites trip people up:
+Two small prerequisites trip people up.
 
-- Memory constraints do nothing unless `slurm.conf` selects a memory-aware consumable resource mode (a `CR_*_Memory` value in `SelectTypeParameters`).
-- SchedMD's example config pairs `task/cgroup` with `task/affinity`. The `ConstrainCores` entry notes that an old hwloc bug can make `task/affinity` necessary for cpuset binding to work properly.
+Memory constraints do nothing unless `slurm.conf` selects a memory-aware consumable resource mode (a `CR_*_Memory` value in `SelectTypeParameters`).
+
+SchedMD's example config pairs `task/cgroup` with `task/affinity`. The `ConstrainCores` entry notes that an old hwloc bug can make `task/affinity` necessary for cpuset binding to work properly.
 
 SchedMD's own example `cgroup.conf` turns on cores, devices, RAM and swap together. If your file is shorter than that, it is worth asking which of the four you decided to leave out and why.
 
 > [!NOTE]
 > The same example config says nodes should either set `MemSpecLimit` or declare `RealMemory` below the physical total, so the OS and daemons always have memory the jobs cannot take. Compare your node definitions with the output of `slurmd -C`.
+
+Before you debug any of them, check which cgroup version you are on.
 
 * * *
 
@@ -101,14 +108,19 @@ A way to give the kernel a tiny program that it runs on the spot. On cgroup v2, 
 
 </details>
 
-Differences that matter in practice:
+Four differences matter in practice.
 
-- **Devices are enforced with eBPF on v2.** The device controller of cgroup v2 is eBPF-based, which is why Slurm's v2 documentation tells you to read up on eBPF before debugging odd GPU-access behavior.
-- **Job paths changed in 26.05.** On v2 the job directories used to be named by job ID, as in `/sys/fs/cgroup/system.slice/slurmstepd.scope/job_123/`. In 26.05 they are named with an opaque ID unless you set `CgroupJobIdPaths=yes`. If you run exporters or scripts that find a job's cgroup by number, this is the first thing to check after an upgrade.
-- **Resource specialization behaves differently.** With v1, the cores and memory you reserve for the system are also used by `slurmstepd`. With v2, `slurmstepd` is not constrained by that reservation. SchedMD's example is an MPI job whose PMI setup makes `slurmstepd` grow.
-- **Debian and Ubuntu** historically ship without the memory and swap controllers enabled. The `cgroup.conf` man page still lists `cgroup_enable=memory swapaccount=1` on the kernel command line for those systems, so check your distro before assuming `ConstrainRAMSpace` is doing anything.
+**Devices are enforced with eBPF on v2.** The device controller of cgroup v2 is eBPF-based, which is why Slurm's v2 documentation tells you to read up on eBPF before debugging odd GPU-access behavior.
+
+**Job paths changed in 26.05.** On v2 the job directories used to be named by job ID, as in `/sys/fs/cgroup/system.slice/slurmstepd.scope/job_123/`. In 26.05 they are named with an opaque ID unless you set `CgroupJobIdPaths=yes`. If you run exporters or scripts that find a job's cgroup by number, this is the first thing to check after an upgrade.
+
+**Resource specialization behaves differently.** With v1, the cores and memory you reserve for the system are also used by `slurmstepd`. With v2, `slurmstepd` is not constrained by that reservation. SchedMD's example is an MPI job whose PMI setup makes `slurmstepd` grow.
+
+**Debian and Ubuntu** historically ship without the memory and swap controllers enabled. The `cgroup.conf` man page still lists `cgroup_enable=memory swapaccount=1` on the kernel command line for those systems, so check your distro before assuming `ConstrainRAMSpace` is doing anything.
 
 Moving a node from v1 to v2 is a boot-parameter change (the docs list `systemd.unified_cgroup_hierarchy=1 systemd.legacy_systemd_cgroup_controller=0 cgroup_no_v1=all`), but plan it like a maintenance task: it touches every job on the node.
+
+Now memory: two things can kill your job, and you pick one.
 
 * * *
 
@@ -134,17 +146,23 @@ Slurm has two separate mechanisms that can kill a job for using too much memory,
 
 Per the man page, with cgroup enforcement the step is flagged as OOM but keeps running, and other processes in it may carry on. For a single-process job that is invisible. For a multi-rank job it can mean one rank dies while the rest sit waiting for it. Whether that shows up as a hang or a clean failure depends on your launcher, so check what your own stack does before the first big run.
 
-There is a middle option for exactly this problem. `TaskPluginParam=OOMKillStep` in `slurm.conf` makes Slurm kill the whole step, on all nodes, when an OOM event hits any task in it. It does not apply to the extern step, and a user can override it. It requires the `task/cgroup` plugin, cgroup v2 and a kernel newer than 4.19. I found it in the Niflheim site documentation, which cites SchedMD ticket 25478, so read the current `slurm.conf` page for the exact wording before enabling it.
+There is a middle option for exactly this problem. `TaskPluginParam=OOMKillStep` in `slurm.conf` makes Slurm kill the whole step, on all nodes, when an OOM event hits any task in it. It does not apply to the extern step, and a user can override it.
+
+It requires the `task/cgroup` plugin, cgroup v2 and a kernel newer than 4.19. I found it in the Niflheim site documentation, which cites SchedMD ticket 25478, so read the current `slurm.conf` page for the exact wording before enabling it.
 
 SchedMD's release notes and support replies treat the two mechanisms as incompatible: since 18.08 the default is to enforce memory with neither, and the advice is not to combine cgroup enforcement with `OverMemoryKill`. Pick one deliberately.
 
-Three details from the man page that save an afternoon:
+Three details from the man page save an afternoon.
 
-- **Soft and hard limits.** `ConstrainRAMSpace` sets the soft limit at the allocation and the hard limit at the allocation times `AllowedRAMSpace` (default 100%). Setting it above 100 can cause system-wide OOM events, because jobs may then take more than the node has.
-- **`AllowedSwapSpace=0` does not forbid swapping.** It limits RAM plus swap to the RAM limit. How eagerly the kernel swaps is a separate knob, and `MemorySwappiness` applies only to v1.
-- **There is a throughput cost.** The docs warn that `ConstrainRAMSpace` can noticeably reduce per-node job throughput, so high-throughput sites have a real trade-off to weigh.
+**Soft and hard limits.** `ConstrainRAMSpace` sets the soft limit at the allocation and the hard limit at the allocation times `AllowedRAMSpace` (default 100%). Setting it above 100 can cause system-wide OOM events, because jobs may then take more than the node has.
+
+**`AllowedSwapSpace=0` does not forbid swapping.** It limits RAM plus swap to the RAM limit. How eagerly the kernel swaps is a separate knob, and `MemorySwappiness` applies only to v1.
+
+**There is a throughput cost.** The docs warn that `ConstrainRAMSpace` can noticeably reduce per-node job throughput, so high-throughput sites have a real trade-off to weigh.
 
 When an OOM kill does happen, the kernel logs it. `dmesg` or the journal on the node will say so, and `sacct` should report the state as `OUT_OF_MEMORY`.
+
+So the kernel kills the moment the limit is hit, Slurm kills at the next sample, and you pick one on purpose. But after a kill, what does `sacct` show, and can you trust it?
 
 * * *
 
@@ -163,12 +181,15 @@ The part of a process's memory that is really sitting in RAM right now. `MaxRSS`
 
 `MaxRSS` is a **sample**. The task-level gather plugin polls on a timer, and the default `JobAcctGatherFrequency` is 30 seconds. A process that allocates fast, spikes and dies between two polls leaves no trace in the accounting data. SchedMD staff say exactly this when users ask why a fast-growing task is under-reported.
 
-More ways the number can mislead:
+Four more ways the number can mislead.
 
-- **The plugin decides what "RSS" means.** `jobacct_gather/linux` reads RSS from `/proc`, with `UsePSS` and `NoShare` options that change the calculation. Two clusters with different settings can report different `MaxRSS` for the same job.
-- **`jobacct_gather/cgroup` on v2 has no virtual memory.** The `sstat` man page notes that combination reports 0 for the virtual-memory fields, because of what the kernel exposes.
-- **Sampling can be switched off.** With the task interval set to 0 (as in `JobAcctGatherFrequency=task=0`), data is collected only when the job ends.
-- **Gathering costs something.** SchedMD's large-cluster guidance calls `jobacct_gather/none` the best choice for throughput and, if you need job accounting, says to tune the sampling interval.
+**The plugin decides what "RSS" means.** `jobacct_gather/linux` reads RSS from `/proc`, with `UsePSS` and `NoShare` options that change the calculation. Two clusters with different settings can report different `MaxRSS` for the same job.
+
+**`jobacct_gather/cgroup` on v2 has no virtual memory.** The `sstat` man page notes that combination reports 0 for the virtual-memory fields, because of what the kernel exposes.
+
+**Sampling can be switched off.** With the task interval set to 0 (as in `JobAcctGatherFrequency=task=0`), data is collected only when the job ends.
+
+**Gathering costs something.** SchedMD's large-cluster guidance calls `jobacct_gather/none` the best choice for throughput and, if you need job accounting, says to tune the sampling interval.
 
 If you want a number you can trust, read it from the kernel while the job is alive. On cgroup v2 each job's cgroup has `memory.events` (look for `oom_kill`) and, on newer kernels, `memory.peak`. The cgroup is removed when the job ends, so this is a live-debugging tool, not a post-mortem one:
 
@@ -176,9 +197,13 @@ If you want a number you can trust, read it from the kernel while the job is ali
 # on the compute node, while the job runs
 # the job directory name depends on your version and CgroupJobIdPaths, so look first
 ls /sys/fs/cgroup/system.slice/slurmstepd.scope/
+# the kernel's own event counters for the job (look for oom_kill)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.events
+# the highest memory use the kernel saw (newer kernels)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.peak
 ```
+
+And one more place nobody looks: the scope systemd keeps for Slurm.
 
 * * *
 
@@ -195,14 +220,18 @@ The program that starts and supervises services on most Linux machines. A scope 
 
 On cgroup v2, Slurm cannot just build a directory tree and walk away, because systemd owns the hierarchy and will tidy up anything it did not create. Slurm's answer is a dedicated scope, `slurmstepd.scope`, delegated to Slurm. Step processes live there rather than under the `slurmd` service, so restarting `slurmd` does not take running jobs with it. A small `slurmstepd infinity` process sits in the scope to keep it alive.
 
-Knobs worth knowing:
+Four knobs are worth knowing.
 
-- **`CgroupSlice`** moves the scope out of the default `system.slice`.
-- **`SystemdTimeout`** is how long Slurm waits for the scope at `slurmd` start. It defaults to 1000 ms, which can be too short on a busy or virtualized node.
-- **`IgnoreSystemd`** exists for development. The docs call it dangerous on a systemd machine, because systemd may modify the cgroups under running jobs.
-- **`EnableControllers`** is for old kernels and old systemd (RHEL8 is the documented example) where not every controller is enabled down the tree.
+| Knob | What it does |
+| --- | --- |
+| `CgroupSlice` | moves the scope out of the default `system.slice`. |
+| `SystemdTimeout` | is how long Slurm waits for the scope at `slurmd` start. It defaults to 1000 ms, which can be too short on a busy or virtualized node. |
+| `IgnoreSystemd` | exists for development. The docs call it dangerous on a systemd machine, because systemd may modify the cgroups under running jobs. |
+| `EnableControllers` | is for old kernels and old systemd (RHEL8 is the documented example) where not every controller is enabled down the tree. |
 
 This is also where [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) plugs in. The `cgroup.conf` example says sites should configure it so users cannot escape the cgroups through `ssh`, and the cgroup v2 guide has its own section on running it there.
+
+Enough theory. Here is how to verify it in ten minutes.
 
 * * *
 
@@ -225,6 +254,7 @@ srun --cpus-per-task=2 bash -c 'nproc; taskset -cp $$'
 
 # 4. Memory: should die and be reported as OUT_OF_MEMORY
 srun --mem=500M python3 -c "x = bytearray(2 * 1024**3); print('survived')"
+# the state, what you asked for, and the sampled peak
 sacct -j <jobid> -o JobID,State,ReqMem,MaxRSS
 ```
 

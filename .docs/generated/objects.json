@@ -1128,7 +1128,7 @@
     "id": "detect-multicollinearity",
     "level": "intermediate",
     "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1861,7 +1861,7 @@
     "id": "git-know-how",
     "level": "",
     "path": "programming/version-control/know-how.md",
-    "reading_time_min": 11,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2220,7 +2220,7 @@
     "id": "hpc-benchmarking-guide",
     "level": "",
     "path": "fields/benchmarks/benchmarking-guide.md",
-    "reading_time_min": 7,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2368,7 +2368,7 @@
     "id": "hpl",
     "level": "",
     "path": "fields/benchmarks/hpl.md",
-    "reading_time_min": 10,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [
         "three-kinds-of-parallelism"
@@ -2820,7 +2820,7 @@
     "id": "linux-administration-notes",
     "level": "",
     "path": "fields/system-administration/linux-basics/linux-administration-i.md",
-    "reading_time_min": 120,
+    "reading_time_min": 122,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2845,7 +2845,7 @@
     "level": "",
     "order": 7,
     "path": "tips/linux-create-app-launcher.md",
-    "reading_time_min": 1,
+    "reading_time_min": 2,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -3137,7 +3137,7 @@
     "level": "beginner",
     "order": 3,
     "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4755,7 +4755,7 @@
     "id": "parallel-execution-and-affinity",
     "level": "",
     "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-    "reading_time_min": 5,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5441,7 +5441,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-accounting-multi-tenancy.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5503,7 +5503,7 @@
     "level": "advanced",
     "order": 3,
     "path": "fields/schedulers/slurm-backfill-tuning.md",
-    "reading_time_min": 22,
+    "reading_time_min": 23,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5531,7 +5531,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md",
-    "reading_time_min": 12,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5561,7 +5561,7 @@
     "level": "intermediate",
     "order": 8,
     "path": "fields/schedulers/slurm-cluster-operations/quick-guide.md",
-    "reading_time_min": 8,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5663,7 +5663,7 @@
     "level": "advanced",
     "order": 4,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5726,7 +5726,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-intro.md",
-    "reading_time_min": 11,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5754,7 +5754,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
-    "reading_time_min": 12,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [
         "slurm-intro"
@@ -5936,7 +5936,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-mixed-gpus-why-disappoints"
@@ -6060,7 +6060,7 @@
     "level": "beginner",
     "order": 4,
     "path": "fields/schedulers/slurm-pending-jobs/quick-guide.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6092,7 +6092,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6122,7 +6122,7 @@
     "level": "intermediate",
     "order": 5,
     "path": "fields/schedulers/slurm-preemption/quick-guide.md",
-    "reading_time_min": 5,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6154,7 +6154,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
-    "reading_time_min": 15,
+    "reading_time_min": 16,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6250,7 +6250,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-accounting-multi-tenancy"
@@ -6313,7 +6313,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6375,7 +6375,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6434,7 +6434,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6466,7 +6466,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6561,7 +6561,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy.md",
-    "reading_time_min": 7,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6627,7 +6627,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/schedulers/slurm-smoke-tests/quick-guide.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6661,7 +6661,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6832,7 +6832,7 @@
     "id": "stream",
     "level": "",
     "path": "fields/benchmarks/stream.md",
-    "reading_time_min": 4,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [
         "three-kinds-of-parallelism"

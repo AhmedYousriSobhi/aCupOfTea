@@ -30,6 +30,8 @@ PermissionError: [Errno 13] Permission denied: '/proj/vision/ckpt/epoch-41.pt'
 ```
 
 ```text
+# ls -l = long listing: type and permissions, links, owner, group, size, date,
+# name
 $ ls -l /proj/vision/ckpt/epoch-41.pt
 -rw-r--r-- 1 lena lena 1.9G Nov 13 23:40 epoch-41.pt
 ```
@@ -43,6 +45,8 @@ The job had requeued itself four times before anyone looked. Each retry waited i
 Sami did what most of us have done at least once in a panic:
 
 ```text
+# chmod 777 would give read, write and execute to everybody (octal digits:
+# owner, group, others)
 $ chmod 777 /proj/vision/ckpt/epoch-41.pt
 chmod: changing permissions of '/proj/vision/ckpt/epoch-41.pt': Operation not permitted
 ```
@@ -117,12 +121,16 @@ Symbolic notation is the human-readable form: who (`u`, `g`, `o`, or `a` for all
 
 ```bash
 # Create a sample file
+# touch creates an empty file if it does not exist
 touch sample_file
 
 # Set permissions using symbolic notation
+# u=owner, g=group, o=others; "=" sets exactly these bits: r read, w write, -
+# none
 chmod u=rw-,g=r--,o=r-- sample_file
 
 # Check the permissions
+# -l shows the permission string in the first column
 ls -l sample_file
 ```
 
@@ -142,12 +150,15 @@ Each bit has a value: read (4), write (2), execute (1). Add them per triplet. `r
 
 ```bash
 # Create a sample file
+# touch creates an empty file if it does not exist
 touch sample_file
 
 # Set permissions using numeric notation
+# numeric form: 6 = rw-, 4 = r--, so 644 = owner rw-, group r--, others r--
 chmod 644 sample_file
 
 # Check the permissions
+# -l shows the permission string in the first column
 ls -l sample_file
 ```
 
@@ -186,6 +197,8 @@ When a program creates a file it asks for a starting mode, usually `0666` for fi
 *The program asks, the umask removes. `0666` with umask `022` becomes `644`.*
 
 ```bash
+# umask prints the mask: permission bits that new files and directories do NOT
+# get
 umask
 ```
 
@@ -239,8 +252,11 @@ Now read Lena's line again: `-rw-r--r-- 1 lena lena`.
 Two independent reasons, and either one alone would have stopped Sami. The fix Lena ran on Monday, as the owner:
 
 ```bash
+# chgrp changes the group of the file to "vision"
 chgrp vision /proj/vision/ckpt/epoch-41.pt
+# g+w adds write permission for the group (g = group, + = add, w = write)
 chmod g+w    /proj/vision/ckpt/epoch-41.pt
+# ls -l shows the result: owner, group and permission string
 ls -l        /proj/vision/ckpt/epoch-41.pt
 ```
 
