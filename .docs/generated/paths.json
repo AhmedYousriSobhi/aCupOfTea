@@ -894,7 +894,7 @@
           "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie",
           "title": "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking."
         }

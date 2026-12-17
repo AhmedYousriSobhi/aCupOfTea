@@ -5663,7 +5663,7 @@
     "level": "advanced",
     "order": 4,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [

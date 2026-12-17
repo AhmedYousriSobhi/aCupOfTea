@@ -40,6 +40,8 @@ The job is gone. The queue moved on. `slurmctld` has nothing to say, because fro
 
 Where did the job go? That is the mystery. The honest answer is that it may not have gone anywhere. One of its processes might still be on that node, alive, deaf and dangerous.
 
+So how is a job supposed to die?
+
 * * *
 
 ## How a job is supposed to die
@@ -65,10 +67,12 @@ Two signals a program can receive. SIGTERM asks it to stop and lets it clean up.
 
 </details>
 
-Two timers, two different questions:
+Two timers answer two different questions.
 
-- `KillWait`: How long do we wait between the polite request and `SIGKILL`? Seen in practice: 30 seconds on the clusters in the threads I read.
-- `UnkillableStepTimeout`: After `SIGKILL`, how long before we decide a process is unkillable? Seen in practice: 60 seconds in older threads; one site on 25.05 shows 300.
+| Timer | The question it answers | Seen in practice |
+| --- | --- | --- |
+| `KillWait` | How long do we wait between the polite request and `SIGKILL`? | 30 seconds on the clusters in the threads I read. |
+| `UnkillableStepTimeout` | After `SIGKILL`, how long before we decide a process is unkillable? | 60 seconds in older threads; one site on 25.05 shows 300. |
 
 Defaults have moved between versions and many sites change them, so ask your own cluster:
 
@@ -79,6 +83,8 @@ scontrol show config | grep -Ei 'killwait|unkillable'
 ```
 
 The `slurmstepd` log line you are looking for says the step was terminated "due to job not ending with signals". That is the node reporting, in a slightly Victorian tone, that it sent the signals and nothing happened.
+
+Two suspects. The first is the process that cannot hear you.
 
 * * *
 
@@ -92,14 +98,18 @@ The usual accomplice is a network or parallel filesystem having a bad night. Adm
 
 One support ticket even includes the kernel's own confession in the node log, a line saying a task had been blocked for more than 362 seconds. That kind of message in `dmesg` or the journal is your best evidence that the suspect was stuck in a system call.
 
-A few things this implies:
+A few things follow from that.
 
-- **It is rarely the job's fault.** A user cancelling a healthy job on a sick filesystem is enough.
-- **Mass cancels amplify it.** One thread describes a workflow tool that stops a run by cancelling many jobs at once, and nodes drain in batches, presumably because they all hit the same stalled mount at the same moment.
-- **Not every case is storage.** One admin in the threads reports the same drain on a site with no Lustre at all. Treat "storage" as the leading suspect, not the only one.
+**It is rarely the job's fault.** A user cancelling a healthy job on a sick filesystem is enough.
+
+**Mass cancels amplify it.** One thread describes a workflow tool that stops a run by cancelling many jobs at once, and nodes drain in batches, presumably because they all hit the same stalled mount at the same moment.
+
+**Not every case is storage.** One admin in the threads reports the same drain on a site with no Lustre at all. Treat "storage" as the leading suspect, not the only one.
 
 > [!NOTE]
 > Slurm's own reasoning, as one list reply puts it, is a heuristic: if a process could not be killed, something is wrong with the node, so keep new jobs away until a human looks.
+
+The second suspect has a temper.
 
 * * *
 
@@ -109,13 +119,17 @@ A few things this implies:
 
 There is a second way to get a drained node after a job ends, and it looks similar from the outside. Slurm's Prolog and Epilog guide says that if the **Epilog exits with a non-zero code, the node is set to DRAIN**. A site epilog that checks for leftover GPU processes, full scratch space or stale mounts will drain a node the moment its check fails, which is its job.
 
-So when you see a drained node after a job, check which story it is:
+So when you see a drained node after a job, check which story it is.
 
-- Reason says "Kill task failed": a step process survived `SIGKILL` for `UnkillableStepTimeout` seconds.
-- `slurmd` log shows the epilog finishing with an error: your epilog returned non-zero.
-- `dmesg` shows hung-task warnings: the kernel was already unhappy before Slurm noticed.
+| You see | It means |
+| --- | --- |
+| Reason says "Kill task failed" | A step process survived `SIGKILL` for `UnkillableStepTimeout` seconds. |
+| `slurmd` log shows the epilog finishing with an error | Your epilog returned non-zero. |
+| `dmesg` shows hung-task warnings | The kernel was already unhappy before Slurm noticed. |
 
 The epilog also runs **outside** the job's cgroup, which matters if your check looks at device numbers. [The cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) and the [GPU affinity page](/fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie.md) explain how the same GPU can have different numbers inside and outside.
+
+The obvious fix is a longer timeout. It mostly delays the problem.
 
 * * *
 
@@ -125,13 +139,17 @@ The epilog also runs **outside** the job's cgroup, which matters if your check l
 
 The obvious fix is to raise `UnkillableStepTimeout`. SchedMD's own troubleshooting guide suggests it for nodes stuck in COMPLETING, so it is a legitimate tool. But admins report the limits of it:
 
-- One admin who tried it says it mostly prolonged the time before the failure.
-- A site with the timeout at 180 seconds still reports drains several times a day.
-- Another thread has a user cancelling a job at 120 seconds and still getting a drained node.
+One admin who tried it says it mostly prolonged the time before the failure.
+
+A site with the timeout at 180 seconds still reports drains several times a day.
+
+Another thread has a user cancelling a job at 120 seconds and still getting a drained node.
 
 The reasoning is simple. If the storage is down for ten minutes, a three-minute timeout drains the node and a nine-minute timeout does too, just later. A longer timeout helps only when the stall is shorter than the new value.
 
 Also, the drained node does not undrain itself. A list reply is explicit that even when the job finally terminates, the node is **not** resumed. Somebody has to do that.
+
+So what do you do instead? Build a detective kit.
 
 * * *
 
@@ -171,6 +189,8 @@ UnkillableStepProgram=/etc/slurm/unkillable.sh
 ```
 
 Two more habits from the threads: check core-file locations around the timestamp in the reason, and keep a cron job that emails you the `Reason` of every newly drained node, so the 3 a.m. discovery becomes a 9 a.m. one.
+
+Last, getting the node back.
 
 * * *
 
