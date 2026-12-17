@@ -10,6 +10,13 @@ tags: [kubernetes, nvidia, gpu, hpc]
 relations:
   prerequisites: [isolating-gpu-workloads]
   related: [ai-storage-rdma-gpudirect]
+echoes:
+  Kueue: "a job-level manager that decides when a job may be admitted to start and when it should stop"
+  suspended: "how Kueue's webhook marks a job before it is stored, so no pods are created yet"
+  kubelet: "on the chosen node it notices a pod bound to it and starts making it real"
+  device plugin: "registers with the kubelet and says how to expose the GPUs; Allocate is called during container creation"
+context:
+  stop-4-kube-scheduler-picks-nodes: "8-GPU TrainJob · Kueue admits all or nothing · pods created but still unscheduled"
 ---
 
 # The Job Execution Journey: From `kubectl apply` to the First All-Reduce
