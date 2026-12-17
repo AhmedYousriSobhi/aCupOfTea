@@ -270,6 +270,17 @@ async function run(browser, base, label, size, phone) {
     return { beats: beats.length, now: beats.findIndex((p) => p.classList.contains('tl-now')), done: beats.filter((p) => p.classList.contains('tl-done')).length };
   });
   c('timeline rail marks the beat being read and the ones already read', rail.beats >= 3 && rail.now === 2 && rail.done === 2, JSON.stringify(rail));
+  // scrolly track: a segment joins each pair of step circles and fills behind the step being read
+  const track = await page.evaluate(async () => {
+    const sc = document.querySelector('.markdown-section .scrolly');
+    if (!sc) return { scrolly: false };
+    const lis = Array.from(sc.querySelectorAll('.scrolly-steps ol > li'));
+    const total = sc.querySelectorAll('.scrolly-track').length;
+    lis[lis.length - 1].scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 700));
+    return { scrolly: true, steps: lis.length, total, done: sc.querySelectorAll('.scrolly-track.done').length };
+  });
+  c('scrolly steps have a track that fills as you read', track.scrolly && track.total === track.steps - 1 && track.done === track.steps - 1, JSON.stringify(track));
   const lpSel = '.markdown-section a[href*="slurm-preemption-requeue-signals"]';
   const lpLink = await page.$(lpSel);
   if (lpLink && !phone) {   // a phone has no hover: the previews are for a mouse
@@ -814,6 +825,9 @@ async function run(browser, base, label, size, phone) {
   // pinned context strip: inside a section with `context:` front matter the strip shows its facts; elsewhere it is hidden
   await go('fields/schedulers/slurm-intro', 1500);
   const ctxAt = () => page.evaluate(() => { const s = document.querySelector('.ctx-strip'); return s && { on: s.classList.contains('on') && getComputedStyle(s).visibility === 'visible', hidden: s.getAttribute('aria-hidden'), text: s.textContent }; });
+  // scroll memory puts a reader back where they left this page earlier in the run: start from the top
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(800);
   const ctxTop = await ctxAt();
   await page.evaluate(() => { const h = document.getElementById('the-slurm-architecture-at-a-glance'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200); });
   await page.waitForTimeout(600);
