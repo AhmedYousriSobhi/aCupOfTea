@@ -104,16 +104,23 @@ product:       -2.23 -0.88 -0.64 -0.04  0.00 -0.53 -1.06 -2.48
 Every product is zero or negative. Their average is **-0.982**: nearly perfect disagreement. Python's `statistics.correlation` should say the same, and it does:
 
 ```python
+# the statistics module: mean, SD, correlation, regression line
 import statistics as st
 
+# two paired lists: the first value of each belongs to the same day
 temp = [2, 4, 6, 8, 10, 12, 14, 16]          # degrees C at opening time
 cups = [58, 50, 52, 42, 40, 30, 28, 20]      # cups sold that day
 
+# mt, mc: the average of each list
 mt, mc = st.mean(temp), st.mean(cups)        # 9 and 40
+# sdt, sdc: the spread (SD) of each list
 sdt, sdc = st.pstdev(temp), st.pstdev(cups)  # the SD that divides by n, as in part 5
+# z-score: how many SDs a value sits from its average
 zt = [(x - mt) / sdt for x in temp]          # part 6: each day's z-score for temperature
 zc = [(y - mc) / sdc for y in cups]          # and for cups
+# multiply the paired z-scores, average them: that is r
 r = sum(a * b for a, b in zip(zt, zc)) / len(temp)   # average product of paired z-scores
+# print r from our formula, then from the built-in correlation
 print(round(r, 4), round(st.correlation(temp, cups), 4))
 ```
 
@@ -132,11 +139,17 @@ So `r = -0.98`. But Ravi wants to *predict*: how many cups tomorrow at 5 degrees
 You have met this problem in disguise. In [Spread and Position](/fields/data-science/probability-statistics/describing-data/spread-and-position.md), the mean was the spot that leaves the smallest total **squared** walk to the crowd. Now the crowd is eight dots and the thing we place is a **line**. The walk of each dot is the vertical gap between it and the line, called its **residual** (what is left over after the line has said its piece). The same rule applies: the line that leaves the smallest total squared residual wins. That is **least squares**, and it is the whole idea of regression.
 
 ```python
+# least-squares line: cups = slope * temperature + intercept
 fit = st.linear_regression(temp, cups)
+# print the slope and intercept rounded
 print(round(fit.slope, 3), round(fit.intercept, 2))
+# residuals: actual cups minus the cups the line predicts
 miss = [y - (fit.slope * x + fit.intercept) for x, y in zip(temp, cups)]
+# print each miss, their sum (about 0) and the sum of the squares
 print([round(m, 2) for m in miss], round(sum(miss), 6), round(sum(m * m for m in miss), 2))
+# the squared miss if we just guessed the average every day
 print(round(sum((y - mc) ** 2 for y in cups), 2))   # the miss if you ignore temperature
+# predictions at 5 and at 40 degrees (40 lies outside the data we saw)
 print(round(fit.slope * 5 + fit.intercept, 1), round(fit.slope * 40 + fit.intercept, 1))
 ```
 
@@ -184,14 +197,22 @@ Each trap below is a case where the numbers say one thing and the truth is anoth
 **2. Correlation is not causation.** Two columns can move together because a *third* thing drives both. Simulated, seed 7: 200 days, each with a hidden amount of sun; iced-tea cups follow the sun, and so do sunburns. Neither follows the other.
 
 ```python
+# random: simulated numbers
 import random
 
+# fixed seed, so the run is repeatable
 random.seed(7)
+# 200 days of sun hours, bell-shaped around 0 (gauss(mean, SD))
 sun = [random.gauss(0, 1) for _ in range(200)]             # hidden cause: hours of sun, standardised
+# iced-tea sales = sun plus a little random noise
 iced = [s + random.gauss(0, 0.5) for s in sun]             # iced-tea cups follow the sun
+# sunburns = sun plus separate noise
 burn = [s + random.gauss(0, 0.5) for s in sun]             # sunburns follow the sun; neither follows the other
+# correlation between iced tea and sunburns, which have no direct link
 print(round(st.correlation(iced, burn), 3))
+# keep only the days where sun was about the same (|sun| under 0.3)
 same = [(i, b) for s, i, b in zip(sun, iced, burn) if abs(s) < 0.3]   # only days with about the same sun
+# how many days are left, and the correlation among them
 print(len(same), round(st.correlation([i for i, b in same], [b for i, b in same]), 3))
 ```
 
@@ -207,6 +228,7 @@ Across all days, iced tea and sunburn correlate at **0.795**. Look only at days 
 **4. One outlier can move `r` a lot.** Add a ninth day to Ravi's book: a 30-degree heatwave festival, 60 cups.
 
 ```python
+# add one extra point (30 degrees, 60 cups) and recompute the correlation
 print(round(st.correlation(temp + [30], cups + [60]), 3))  # one heatwave festival day added
 ```
 
@@ -225,7 +247,9 @@ All four traps share a cure, and it is the one [Part 3](/fields/data-science/pro
 In 1973 the statistician Francis Anscombe built four small data sets, 11 points each, to make exactly this point. The data is copied from the table in his paper (checked value by value against the JSTOR scan), and every summary below was recomputed in Python. Sets I to III share the same x values.
 
 ```python
+# the shared x values of sets I to III
 x123 = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
+# four small datasets (Anscombe's quartet): name -> (x values, y values)
 sets = {
     "I":   (x123, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]),
     "II":  (x123, [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]),
@@ -233,8 +257,11 @@ sets = {
     "IV":  ([8] * 7 + [19] + [8] * 3,
             [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]),
 }
+# loop over the four sets
 for name, (xs, ys) in sets.items():
+    # fit a straight line to the set
     f = st.linear_regression(xs, ys)
+    # print name, mean and variance of x and y, correlation, intercept, slope
     print(name, st.mean(xs), st.variance(xs), round(st.mean(ys), 2), round(st.variance(ys), 2),
           round(st.correlation(xs, ys), 3), round(f.intercept, 2), round(f.slope, 3))
 ```
