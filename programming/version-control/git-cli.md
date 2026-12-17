@@ -124,7 +124,9 @@ For more information on the GitHub CLI, please refer to the official documentati
     - Delete both files using the rm command.
     - For example, to delete the id_rsa and id_rsa.pub files, you would run the following commands:
 ```
+# delete the private key file (rm = remove, no recycle bin)
 rm ~/.ssh/id_rsa
+# delete the matching public key file
 rm ~/.ssh/id_rsa.pub
 ```
 2. Remove the SSH key from your GitHub account:
@@ -135,6 +137,7 @@ rm ~/.ssh/id_rsa.pub
 3. Re-generate the SSH key:
     - Open a terminal window and run the following command:
 ```bash
+# generate a new SSH key pair; it asks where to save it
 ssh-keygen
 ```
 
@@ -156,6 +159,7 @@ ssh-keygen
     - Open a terminal window and run the following command:
 
 ```bash
+# make Git call ssh with this key file for all repos of this user
 git config --global core.sshCommand "ssh -o IdentityFile=$HOME/.ssh/yousri_per"
 ```
 - This will configure GitHub CLI to use the id_rsa key for SSH authentication.
