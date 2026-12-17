@@ -57,6 +57,7 @@ from optimize_images import optimize_tree  # noqa: E402
 import feeds  # noqa: E402
 import backlinks  # noqa: E402
 import echoes  # noqa: E402
+import keep_note  # noqa: E402
 import glossary_links  # noqa: E402
 from webp_images import convert_tree  # noqa: E402
 
@@ -509,6 +510,8 @@ def stage(src, out, base_url=DEFAULT_BASE):
         if under_title and split is not None:
             fm_labs = re.search(r"^labs:\s*\[(.*?)\]\s*$", text[:split[1]], re.M)
             under_title += render_lab_line(path, new, [x for x in re.split(r"[,\s]+", fm_labs.group(1)) if x] if fm_labs else [])
+        if under_title and split is not None:
+            under_title += keep_note.render(keep_note.from_front_matter(split[0]), RELATED_MARK)
         timed += bool(under_title)
         crumbs = render_breadcrumb(path, out, path[:-3] in in_palace) if under_title else ""
         at_end = ""
