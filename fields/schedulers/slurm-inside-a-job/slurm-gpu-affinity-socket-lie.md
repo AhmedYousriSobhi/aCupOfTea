@@ -22,10 +22,6 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory**, and the missing neighbor of the [mixed-GPU series](/fields/schedulers/slurm-mixed-gpus/README.md): that series is about *which* GPUs a job gets, this page is about *where* they sit. Everything below comes from SchedMD's GRES documentation for Slurm 26.05 and the `gres.conf` man page. None of it was run on a live cluster for this page.
 
-**Where this page goes.** It starts from one line Dana writes in `gres.conf` and what Slurm really does with it. Then how to make Slurm's idea of a socket match the hardware, the four names one GPU can have, what AutoDetect can and cannot see, a library that locks GPU settings, three ways to share a GPU, how job steps claim GPUs, and a routine for debugging a bad GPU node.
-
-**What to keep:** Slurm places GPUs by socket, not by core, so `Cores=` only helps once Slurm's sockets match the real hardware.
-
 * * *
 
 ## The comforting misconception
@@ -90,8 +86,6 @@ What `--gres-flags` changes, per the man page:
 
 So the setting is real, but it operates inside Slurm's socket-shaped view of the node, not on the physical layout you drew on the whiteboard.
 
-**So far:** `Cores=` is a preference inside Slurm's socket-shaped view of the node. The next question is how to change that view.
-
 * * *
 
 ## Making Slurm's sockets match the hardware
@@ -134,8 +128,6 @@ NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia1 Cores=16-31
 
 > [!WARNING]
 > `Cores` in `gres.conf` uses Slurm's **logical** core index, not the physical one. A mismatch between the two is a quiet way to build a topology that validates and is still wrong.
-
-**So far:** once Slurm's sockets line up with the GPUs' own affinity, `Cores` means something; until then it does not. The rest of the page is what surprises people around that fix.
 
 * * *
 
@@ -213,11 +205,13 @@ On the plus side, with `AccountingStorageTRES=gres/gpu` and `AutoDetect=nvml`, S
 
 ![Terminal list of three ways to share a GPU. MIG gives hardware slices that are isolated. MPS gives each job a percentage and users are time-sliced. Shards give a share but no fence. The same GPU is allocated as gpu or as mps or shard, never both.](images/ga-share.svg)
 
-Three ways to put more than one job on a GPU, with very different guarantees.
+Three ways to put more than one job on a GPU. The real question is how much fence you want between the jobs.
 
-- **MIG**: Hardware-isolated GPU instances (up to seven on an A100), each treated as a GPU with cgroup isolation and task binding. The catch, per the docs: Partitions must already exist, because Slurm does not do dynamic MIG partitioning. No `gpumem`/`gpuutil` accounting for MIG.
-- **MPS**: Several jobs sharing a GPU, each given a percentage. The catch, per the docs: A request must fit on one GPU. A job cannot request both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
-- **Shards**: A generic way to let several jobs share a GPU. The catch, per the docs: Does **not** fence the processes on the GPU. Works best with homogeneous workloads.
+**MIG** gives the most. The hardware splits the GPU into isolated instances (up to seven on an A100), and Slurm treats each one as a GPU, with cgroup isolation and task binding. The catch, per the docs: the partitions must already exist, because Slurm does not do dynamic MIG partitioning, and MIG gets no `gpumem`/`gpuutil` accounting.
+
+**MPS** shares one GPU between several jobs, each given a percentage. A request must fit on one GPU, and a job cannot ask for both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
+
+**Shards** are the loosest: a generic way to let several jobs share a GPU. They do **not** fence the processes on it, and they work best with homogeneous workloads.
 
 A few notes that save debugging time:
 

@@ -24,15 +24,9 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The story below is the original tale. The sections after it check its claims against the Slurm man pages, SchedMD support tickets and the slurm-users list, and add what the story leaves out. The commands were not run on a live cluster for this page, so try them with a short test job first. The sources date from 2019 to 2023, and the accounting flags in the last sections need Slurm 21.08 or newer.
 
-**Where this page goes.** First the tale: what happened to Dana. Then where Slurm keeps the copy, what exactly it froze and what it left alive, how to read the copy back, what you can still change, and how to keep runs traceable.
-
-**What to keep:** `sbatch` freezes the script and its environment at the moment you press Enter. Everything below hangs off that one sentence.
-
 * * *
 
 ## The tale
-
-![Terminal timeline. At 18:00 sbatch job.sh gives job 2 a copy of the script. At 18:02 the file is edited and the copy does not change. At 03:00 job 2 starts and runs the copy. Submission is a commitment, not a promise.](images/js-tale.svg)
 
 ![Terminal panel. Dana submits job.sh and gets batch job 2. At 18:02 she fixes the bug in job.sh. A comment says job 2 is still pending, so she thinks the fix will be picked up.](images/js1-edit.svg ':class=story-sketch')
 
@@ -60,7 +54,14 @@ So here's what's happening in Dana's case:
 
 Only for the next `sbatch job.sh` Dana runs. Any submission after your edit will pick up the new snapshot. That's it.
 
-**So far:** the copy is taken when you run `sbatch`, not when the job starts. The file you edit later is not the file that runs.
+![Your file job.sh on the left and the copies Slurm keeps on the right. At 18:00 sbatch copies the script, with the buggy line, into job 2's copy. At 18:02 the file gets the fixed line and the copy stays buggy. At 03:00 job 2 runs the buggy copy. Only a later sbatch makes job 3's copy with the fixed line.](images/js-sc-copy.svg ':class=scrolly')
+
+1. At 18:00, `sbatch job.sh` reads the script and copies it into the job record. From then on job 2 carries a private copy.
+2. At 18:02 Dana fixes the bug in `job.sh`. The file changes. The copy does not.
+3. At 03:00 job 2 starts and runs the copy it has held since 18:00, bug included.
+4. Only the next `sbatch job.sh` takes a new copy, and so picks up the fix.
+
+If you keep one thing from this page, keep this: the copy is taken when you press Enter on `sbatch`, not when the job starts.
 
 > [!NOTE]
 > The core of the tale checks out. The sections below make the picture more exact in four places: where the copy lives, what "frozen" covers, which options exist besides cancelling, and what the versioning advice can and cannot do.
@@ -136,8 +137,6 @@ Now go back to Dana's two jobs, and suppose `job.sh` contains `python train.py`.
 
 That is the trap behind "the old script with the new code". A pending job that holds the old `--lr 1.0` and runs a freshly fixed `train.py` is a combination nobody tested. Even a running job can pick up a change, if the script later runs `source config.sh` or the Python process imports a module it has not loaded yet.
 
-**So far:** the script text, its options, its environment and its working directory are frozen. The code, configs and data it points to are read live, when the job reaches them.
-
 * * *
 
 ## How sbatch reads the script
@@ -197,8 +196,6 @@ Two related cases:
 
 - **Requeue.** A requeued job returns to pending and runs again. Since the controller holds the script, I would expect the original text to run even if you have edited the file since, but I found no source that says so. Test it with a short job. The [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) covers writing scripts that survive requeue.
 - **Dependent jobs.** If `job2` was submitted with `--dependency=afterok:<job1>`, it carries its own snapshot taken when *it* was submitted. Fixing `job.sh` and resubmitting job 1 does not update job 2.
-
-**So far:** you can change some job fields while it waits, and you can hold it. The script text and the environment you only change by cancelling and resubmitting.
 
 * * *
 

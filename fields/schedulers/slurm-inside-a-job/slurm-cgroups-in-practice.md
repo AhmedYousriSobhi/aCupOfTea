@@ -24,10 +24,6 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro says `slurmd` "enforces resource containment" with `task/cgroup`. This page opens that sentence up: what exactly is fenced, what is not, and how to check which one you have. Commands and option names come from SchedMD's documentation for Slurm 26.05. They were not run on a live cluster for this page, so try them on a test node first.
 
-**Where this page goes.** It starts with a job that asked for two GPUs and saw eight. Then the switches that decide what Slurm fences, whether your node runs cgroup v1 or v2, the two ways Slurm can kill a job for memory, and why the memory numbers in `sacct` can be wrong. It ends with four probes you can run in ten minutes.
-
-**What to keep:** loading the cgroup plugin fences nothing by itself. Each fence is its own switch, and each one defaults to off.
-
 * * *
 
 ## The eight-GPU job that could see eight GPUs
@@ -78,8 +74,6 @@ Two small prerequisites trip people up:
 - SchedMD's example config pairs `task/cgroup` with `task/affinity`. The `ConstrainCores` entry notes that an old hwloc bug can make `task/affinity` necessary for cpuset binding to work properly.
 
 SchedMD's own example `cgroup.conf` turns on cores, devices, RAM and swap together. If your file is shorter than that, it is worth asking which of the four you decided to leave out and why.
-
-**So far:** the plugin being loaded and a fence being on are two different things, and every fence ships off.
 
 > [!NOTE]
 > The same example config says nodes should either set `MemSpecLimit` or declare `RealMemory` below the physical total, so the OS and daemons always have memory the jobs cannot take. Compare your node definitions with the output of `slurmd -C`.
@@ -152,7 +146,7 @@ Three details from the man page that save an afternoon:
 
 When an OOM kill does happen, the kernel logs it. `dmesg` or the journal on the node will say so, and `sacct` should report the state as `OUT_OF_MEMORY`.
 
-**So far:** the kernel kills the moment the limit is hit, Slurm's own `OverMemoryKill` kills at the next sample, and the docs advise picking one. So what does `sacct` show afterwards, and can you trust it?
+So the kernel kills the moment the limit is hit, Slurm kills at the next sample, and you pick one on purpose. But after a kill, what does `sacct` show, and can you trust it?
 
 * * *
 

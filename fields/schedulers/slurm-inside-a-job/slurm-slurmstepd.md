@@ -22,15 +22,9 @@ relations:
 
 > **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
 
-**Where this page goes.** Dana is about to restart `slurmd` on a node full of running jobs, and wants to know what happens to them. We meet the process the usual diagram leaves out, count how many there are, see what it does before your code runs, and then answer Dana. The last section is a field guide for finding them on a node.
-
-**What to keep:** every step gets its own `slurmstepd` on each node it runs on, and it keeps running if `slurmd` restarts.
-
 * * *
 
 ## The middle manager nobody draws
-
-![Terminal org chart. Executive: slurmctld decides who and when. Receptionist: slurmd checks and forks. Middle manager: slurmstepd runs one step. Staff: your tasks. slurmctld is kept out of task launch on purpose.](images/sd-org.svg)
 
 Dana, an admin, is about to restart `slurmd` on a node full of running jobs. What will happen to them? To answer, we need the part the usual diagram leaves out.
 
@@ -49,10 +43,12 @@ A program that runs in the background on a machine and waits for work, such as `
 
 A better org chart looks like this:
 
-- **Executive**, `slurmctld`: decides who gets what and when. Deliberately kept out of task launch to protect itself from load.
-- **Receptionist**, `slurmd`: accepts requests, validates credentials, and **forks** a stepd for each step.
-- **Middle manager**, `slurmstepd`: runs one step, start to finish, on one node.
-- **Staff**, your tasks: the reason anyone showed up.
+![An org chart built left to right. slurmctld, the executive, is on the head node. On the compute node slurmd, the receptionist, forks slurmstepd, the middle manager, which runs your tasks.](images/sd-sc-chart.svg ':class=scrolly')
+
+1. **Executive**, `slurmctld`: decides who gets what and when. Deliberately kept out of task launch to protect itself from load.
+2. **Receptionist**, `slurmd`: accepts requests, validates credentials, and **forks** a stepd for each step.
+3. **Middle manager**, `slurmstepd`: runs one step, start to finish, on one node.
+4. **Staff**, your tasks: the reason anyone showed up.
 
 The Job Launch Design Guide says it in one dry sentence: each `slurmstepd` program executes a single job step. That sentence has consequences, and the rest of this page unpacks them.
 
@@ -83,8 +79,6 @@ A normal step has **one stepd per node** in that step, and each stepd can run se
 An invented but typical case: a two-node `sbatch` job that calls `srun` twice. On the first node you can expect an extern stepd, a batch stepd and one stepd for each of the two `srun` steps. On the second node you can expect the extern stepd and the two step stepds. That makes four stepds on the first node and three on the second, seven small processes for one job, none of them yours.
 
 That count matters when you hear a story about a node with a job count of 40 and a process list that looks like a small town.
-
-**So far:** each step gets one `slurmstepd` per node it runs on. The two-node job above already means seven of them.
 
 * * *
 
@@ -117,15 +111,19 @@ Three observations that explain things people find odd:
 - **The stepd owns the container.** Process tracking (and, with the cgroup plugins, the resource limits described on the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md)) is set up here, which is how "kill the job" later reaches every process.
 - **Output does not travel through `slurmd`.** The stepd sets up the I/O path itself, either writing to files or connecting back to `srun`.
 
-**So far:** `slurmd` forks and steps back. The stepd prepares everything (container, your user ID, I/O, environment) and only then starts your tasks. Now Dana's question.
+That is the whole shape of it: `slurmd` forks and steps back, and the stepd does the preparing. Which brings us back to Dana and her restart.
 
 * * *
 
 ## Why restarting slurmd does not kill jobs
 
-![Terminal strip. The stepd for step 12345.batch has PID 4242 before and after slurmd is restarted. Same PID: the job never noticed. Try it on a test node first.](images/sd-restart.svg)
-
 Back to Dana's restart. An old SchedMD ticket answers the question she is asking, and every new admin eventually does: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there. And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
+
+![On the left the first slurmd forks the stepd for 12345.batch, which runs job.sh with PID 4242. When slurmd is restarted the old one is gone and a new one starts. The stepd is still there with the same PID, and the new slurmd finds it.](images/sd-sc-restart.svg ':class=scrolly')
+
+1. The stepd for `12345.batch` was forked by `slurmd`, and runs the job as PID 4242.
+2. Dana restarts `slurmd`. The old one goes away and a new one starts.
+3. The stepd is unaffected: same process, same PID. How the new `slurmd` finds it is the next section.
 
 The reply adds a caveat in the same breath: lose the stepd and you lose the job. It also says that in practice this almost never happens, because the stepd is small and stable. The ticket dates from 2014, so treat the folklore with some age in mind, but the design has not changed in shape.
 
@@ -159,8 +157,6 @@ Two details from the source that matter in practice:
 - **A step cannot be created twice.** If a socket with the same name already exists, the stepd logs that the socket already exists and fails to start the step.
 
 The practical rule that follows is a simple one, and the [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) builds on it: **do not clean up `SlurmdSpoolDir` by hand while jobs are running.** The directory is where `slurmd` and its stepds find each other. That rule is my inference from the design rather than a sentence in the docs, so check with `ls` and a test node before you improvise.
-
-**So far:** a restarted `slurmd` finds the stepds it did not start by their sockets in `SlurmdSpoolDir`. That is the design reason to leave the directory alone while jobs run.
 
 * * *
 

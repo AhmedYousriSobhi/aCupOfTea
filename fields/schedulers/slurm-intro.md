@@ -41,14 +41,11 @@ You have jobs. You have people who want them to run. You have machines that can 
 
 That's the whole job. It's why your job sits at `PD` and nothing is broken: the scheduler is telling you it isn't your turn, and the reason column says why. Priority queues, fairshare, backfilling, cgroups and reservations are the rules it uses to decide, so nobody has to babysit the queue by hand.
 
+If those five words flew past you, good: that is the intended speed. Each one gets a few lines further down this very page, and most get a whole page of their own later. For now just catch the keywords, like a tourist collecting postcards. (And `PD` is simply *pending*: waiting.)
+
+One catch before we go on: the word "scheduler" means two very different things, and one of them is running inside the machine you're reading this on.
+
 ## Two very different meanings of "scheduler"
-
-![Two panels asked the same question, who runs now. The OS scheduler picks a thread for about 2.8 milliseconds on core 7; the cluster scheduler shows job 1201 pending with reason Resources and job 1202 running on node07 for 13 minutes.](images/in-sc-two.svg ':class=scrolly')
-
-1. Ask both schedulers the same question: who runs now?
-2. The one in the kernel put a shell on core 7 for 2.8 ms. A thread is its unit of work.
-3. The one over the cluster shows job 1201 waiting (Resources) and job 1202 running on node07.
-4. Milliseconds against minutes to days. You never see the first work; everyone can see the second.
 
 The word means two different things, and mixing them up costs you an afternoon. Here is the real output of each.
 
@@ -82,6 +79,8 @@ Here a person is *waiting*, and watching. This is the **cluster job scheduler**:
 
 **This directory is about the second kind** — cluster/workload managers, with Slurm as the primary subject, since that's what the majority of production HPC and AI-training clusters run today. The OS-level scheduler still matters (it's *why* CPU affinity and NUMA binding are worth caring about — see the [parallel execution & affinity guide](/fields/benchmarks/parallel-execution-affinity-master-guide.md) in the benchmarks series), but it's not what `schedulers/` is documenting.
 
+So Slurm runs the show here. Who else is in this business?
+
 ---
 
 ## The job-scheduler landscape
@@ -102,6 +101,8 @@ Slurm isn't the only option. You'll meet the others on legacy systems, in vendor
 > [!TIP]
 > If you're moving between sites or reading someone else's job scripts, the *concepts* below translate almost directly across all of these — only the command names and config file syntax change (`sbatch` ↔ `qsub` ↔ `bsub`, `squeue` ↔ `qstat` ↔ `bjobs`, and so on).
 
+Different command names, same ideas. Which ideas, exactly?
+
 ---
 
 ## The core concepts every scheduler shares
@@ -120,6 +121,8 @@ Whichever tool sits on top, the same ideas keep showing up. Learn them once and 
 - **Reservations** — blocking off nodes for a specific purpose (maintenance, a guaranteed-start job, a demo) ahead of time, bypassing normal queue ordering for that block. [Calling Dibs on Nodes](/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md) shows how it works in Slurm, including what happens to jobs that are running when the window opens.
 - **Node health checking** — automated pre/post-job verification that a node is actually healthy (memory, GPUs, filesystem mounts, network) before the scheduler trusts it with real work. NHC is the common open-source tool for this on Slurm clusters.
 - **Accounting / cgroup containment** — tracking and *enforcing* what a job actually consumes, not just what it requested — this is exactly the gap [`pam_slurm_adopt`](/fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md) closes for SSH sessions that would otherwise slip outside this accounting entirely.
+
+Plenty to juggle, then, and yet one tool became the default way to juggle it. Why that one?
 
 ---
 
@@ -142,6 +145,10 @@ A few reasons Slurm has become the default choice for new HPC and AI-training cl
 2. **Plugin architecture** — cgroups, PAM integration, accounting backends (like `slurmdbd` + MariaDB), health checks, and GPU/topology-aware scheduling are all pluggable rather than bolted on.
 3. **Proven at the largest scales** — it's what a large share of TOP500 systems run, which means the rough edges at extreme scale have mostly already been found and fixed by someone else.
 4. **First-class GPU/accelerator awareness** — `--gres`, `--gpu-bind`, and topology-aware placement make it a natural fit for the GPU-dense clusters most new HPC and AI infrastructure is built around today.
+
+(`--gres`, `--gpu-bind`: yes, they look like cat-on-keyboard flags. They arrive on the GPU pages, and nobody will quiz you before then.)
+
+Good reasons. But what is it actually made of? Three programs, it turns out, and each has one job.
 
 ---
 
@@ -166,6 +173,8 @@ A small service that signs every message between Slurm's programs, so one progra
 
 </details>
 
+Fair warning: the list below name-drops config settings (`AccountingStorageEnforce`, `task/cgroup`, `PrologFlags=contain`) and two PAM modules (`pam_slurm_adopt`, `pam_systemd`) you haven't met. That's fine. Read them as road signs: you pass them at speed, and we stop at each one later.
+
 - **`slurmctld`** — the decision-maker. Tracks partition/node state, runs the scheduling algorithm, decides what runs where and when — and *enforces* account limits, when `AccountingStorageEnforce` tells it to.
 - **`slurmdbd`** — the memory. Persists accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS definitions to a database, which is what fairshare calculations and usage reporting draw from.
 - **`slurmd`** — the muscle. Runs on every compute node, actually launches job steps, and (with `task/cgroup` + `PrologFlags=contain` enabled) enforces resource containment — including adopting SSH sessions via `pam_slurm_adopt` (which also needs `pam_systemd` out of the way).
@@ -175,6 +184,8 @@ A small service that signs every message between Slurm's programs, so one progra
 
 > [!NOTE]
 > "`slurmdbd` stores the limits" and "`slurmdbd` enforces the limits" are different claims, and only the first is true. See [Slurm multi-tenancy: who stores the rules, who enforces them](/fields/schedulers/slurm-accounting-multi-tenancy.md).
+
+That's the whole machine. The only question left is which door to open first.
 
 ---
 

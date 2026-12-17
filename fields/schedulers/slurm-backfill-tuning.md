@@ -70,9 +70,9 @@ Backfill is the clever part. It lets lower-priority jobs start now if doing so d
 
 ## How backfill actually thinks
 
-![Terminal list of how backfill thinks. Work out when each running job ends. Walk the pending jobs in priority order. If a job can start now without harming anyone, start it. Otherwise reserve what it needs and mark the nodes Planned. Whole nodes are reserved, even for small jobs.](images/bf-think.svg)
-
 From the guide, in order:
+
+![A grid of four nodes over time. Two running jobs end at different times. Job A, first in line, gets a dashed earliest slot after they end. Small job B fits a gap before it and starts now. A's slot is then reserved and the nodes show as Planned.](images/bf-sc-think.svg ':class=scrolly')
 
 1. It considers every running job and works out when each will end.
 2. It walks the pending jobs in priority order and works out when and where each could start, taking preemption, gang scheduling, GRES and memory into account.
