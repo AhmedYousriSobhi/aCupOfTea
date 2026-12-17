@@ -9,6 +9,9 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc]
 relations:
   related: [slurm-job-script-tale, slurm-slurmstepd]
+context:
+  the-core-concepts-every-scheduler-shares: "Partition = pool of nodes with shared limits · Backfill fills idle gaps · Preemption off by default"
+  the-slurm-architecture-at-a-glance: "slurmctld decides · slurmdbd remembers (accounting) · slurmd runs jobs, one per compute node"
 ---
 # Schedulers: The Traffic Controller Nobody Thanks Until It Breaks
 

@@ -5,6 +5,8 @@ order: 3
 sidebar_label: Backfill tuning
 summary: Slurm backfill relies on accurate time limits. A 1-day bf_window hides 7-day jobs, causing squeue drift. Use sdiag to tune bf_window, bf_resolution, bf_max_job_test, and bf_max_time.
 level: advanced
+keep: "the window must reach your longest time limit, and you change one knob at a time"
+forget: "the exact defaults and the sdiag field names; the Scroll at the end lists them"
 type: guide
 domains:
   - systems-and-hpc

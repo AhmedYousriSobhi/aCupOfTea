@@ -11,6 +11,9 @@ tags: [slurm, hpc]
 relations:
   prerequisites: [slurm-pending-reasons]
   related: [slurm-accounting-multi-tenancy]
+echoes:
+  fairshare: "a score that favours users and accounts who used less of the cluster than their agreed share"
+  QOS: "a named bundle of limits and priority that a job can run under"
 ---
 
 # Who Goes First: Slurm's Priority Number, Taken Apart

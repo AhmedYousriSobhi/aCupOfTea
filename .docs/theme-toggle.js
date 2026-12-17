@@ -11,6 +11,7 @@
 (function () {
   var KEY = 'aCupOfTea-theme';
   var SIZE_KEY = 'aCupOfTea-size';
+  var FOCUS_KEY = 'aCupOfTea-focus';   // holds 'off' when the reader turned reading focus off
   var SIZES = [
     { id: 's', label: 'Small text', px: 13 },
     { id: 'm', label: 'Normal text', px: 15 },
@@ -41,6 +42,9 @@
     var s = stored(SIZE_KEY);
     return /^(s|l|xl)$/.test(s || '') ? s : 'm';
   }
+  function focusOn() {
+    return stored(FOCUS_KEY) !== 'off';
+  }
   function systemDark() {
     return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   }
@@ -57,12 +61,18 @@
     root.setAttribute('data-theme', theme.id);
     root.setAttribute('data-mode', theme.mode);
     if (size() === 'm') root.removeAttribute('data-size'); else root.setAttribute('data-size', size());
+    if (focusOn()) root.removeAttribute('data-focus'); else root.setAttribute('data-focus', 'off');
     var css = document.getElementById('dark-css');
     if (css) css.disabled = theme.mode !== 'dark';
     var items = document.querySelectorAll('#theme-menu [data-choice]');
     Array.prototype.forEach.call(items, function (el) {
       el.setAttribute('aria-checked', el.getAttribute('data-choice') === chosen() ? 'true' : 'false');
     });
+    var fb = document.querySelector('#theme-menu [data-focus-toggle]');
+    if (fb) {
+      fb.setAttribute('aria-checked', focusOn() ? 'true' : 'false');
+      fb.querySelector('.state').textContent = focusOn() ? 'On' : 'Off';
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#theme-menu [data-size]'), function (el) {
       el.setAttribute('aria-checked', el.getAttribute('data-size') === size() ? 'true' : 'false');
     });
@@ -128,6 +138,20 @@
       row.appendChild(b);
     });
     menu.appendChild(row);
+
+    // reading focus: dims the text around the paragraph you are reading (reading-focus.js)
+    var frow = document.createElement('div');
+    frow.className = 'focus-row';
+    var fb = document.createElement('button');
+    fb.type = 'button';
+    fb.setAttribute('role', 'menuitemcheckbox');
+    fb.setAttribute('data-focus-toggle', '');
+    fb.title = 'Dim the text around the paragraph you are reading';
+    fb.innerHTML = '<span>Reading focus</span><span class="state"></span>';
+    // stays open, so the effect can be tried while the menu is on screen
+    fb.addEventListener('click', function () { save(focusOn() ? 'off' : null, FOCUS_KEY); apply(); });
+    frow.appendChild(fb);
+    menu.appendChild(frow);
 
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
