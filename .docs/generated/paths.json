@@ -869,7 +869,7 @@
           "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full",
           "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
         },
@@ -889,7 +889,7 @@
           "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
         },
         {
-          "min": 12,
+          "min": 13,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice",
           "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
         },
