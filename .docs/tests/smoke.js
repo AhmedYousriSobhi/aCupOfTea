@@ -164,6 +164,19 @@ async function run(browser, base, label, size, phone) {
     return { before, bar: !bar.hidden && parseFloat(t) > 10, shown, icon, nav, back: Math.round(window.scrollY) };
   });
   c('progress bar and back-to-top work on a long page', !prog.before && prog.bar && prog.shown && prog.icon > 10 && prog.back < 20, JSON.stringify(prog));
+  // reading focus: on a long page the text around the block you read dims a little (never below 0.6), and the switch turns it off
+  const focus = await page.evaluate(async () => {
+    window.scrollTo(0, document.documentElement.scrollHeight * 0.3);
+    await new Promise((r) => setTimeout(r, 600));
+    const dimmed = document.querySelectorAll('.markdown-section > .rf-dim');
+    const op = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 1;
+    document.documentElement.setAttribute('data-focus', 'off');
+    const off = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 0;
+    document.documentElement.removeAttribute('data-focus');
+    window.scrollTo(0, 0);
+    return { dimmed: dimmed.length, op, off };
+  });
+  c('reading focus dims the text around the block you read, and the switch turns it off', focus.dimmed > 5 && focus.op < 1 && focus.op >= 0.6 && focus.off === 1, JSON.stringify(focus));
   c('top menu stays on screen while scrolling', prog.nav === 0, 'menu top ' + prog.nav);
   if (phone) {
     const bar = await page.evaluate(async () => {
