@@ -72,6 +72,7 @@ By using **Docker**, you can streamline the development process, reduce deployme
 Here's a basic example of using **Docker** to run a web server in a container:
 
 ```bash
+# start an nginx web server in the background, site on port 80 of this machine
 Docker run -d -p 80:80 nginx
 ```
 
@@ -230,11 +231,13 @@ Example Usage|docker --version: Check your Docker client version.</br>docker inf
 To start a new container from an image in detached mode (in the background), you can use:
 
 ```bash
+# start a container in the background (-d) and name it my_container
 docker run -d --name my_container ubuntu:20.04
 ```
 
 To access a running container's shell, you can use:
 ```bash
+# open an interactive (-it) bash shell inside the running container
 docker exec -it my_container /bin/bash
 ```
 
@@ -289,11 +292,13 @@ One of the fundamental concepts in Docker is the use of images. You can create y
 ### Pulling Docker Images
 **1- Search for an Image**: Before pulling an image, you can search for available Docker images using the docker search command. For example:
 ```bash
+# search Docker Hub for images whose name matches "ubuntu"
 docker search ubuntu
 ```
 
 **2- Pull an Image**: To pull an image from a Docker registry, use the docker pull command followed by the image name and optional tag (version). If you don't specify a tag, it will default to "latest." For example:
 ```bash
+# download the ubuntu image to this machine without running it
 docker pull ubuntu
 ```
 This command will download the official Ubuntu image from the Docker Hub.
@@ -305,6 +310,7 @@ Once you have the desired Docker image, you can run containers based on it.
 
 **1- Run a Container**: To start a new container from a pulled image, use the docker run command. Specify the image name and any additional options you need. For example:
 ```bash
+# start ubuntu and attach your terminal to it (-i keep input, -t terminal)
 docker run -it ubuntu
 ```
 This command creates an interactive (-it) Ubuntu container.
@@ -315,18 +321,22 @@ This command creates an interactive (-it) Ubuntu container.
 
 **4- Running in Detached Mode**: You can also run containers in detached mode (in the background) by adding the -d flag to the docker run command. For example:
 ```bash
+# detached run: the container has nothing to do, so it exits at once
 docker run -d ubuntu
 ```
 The container runs in the background, and you regain control of your terminal.
 
 **5- Listing Running Containers**: To see a list of running containers, you can use the docker ps command. To view all containers (including stopped ones), add the -a flag:
 ```bash
+# list running containers
 docker ps
+# list all containers, including stopped ones (-a)
 docker ps -a
 ```
 
 **6- Stopping a Container**: To stop a running container, you can use the docker stop command followed by the container's ID or name. For example:
 ```bash
+# ask the container to stop (sends it a stop signal, then kills it if slow)
 docker stop my_container
 ```
 
@@ -363,10 +373,12 @@ docker scout version
 ## How to Use?
 1. Make sure to login to Docker first:
     ```bash
+    # log in to Docker Hub (Scout needs an account)
     docker login
     ```
 2. Check the vulnerabilities for specific image:
     ```bash
+    # ask Scout for safer base-image suggestions (fill in your image name)
     docker scout recommendations <image-name>
     ```
 
@@ -378,6 +390,7 @@ An example output from recommendation for image: nvcr.io/nvidia/ai-workbench/pyt
 - And what’s changed (package count, size, OS version, etc.)
 
 ```bash
+# analyse this image and print recommended base-image fixes
 docker scout recommendations nvcr.io/nvidia/ai-workbench/python-basic:1.0.8
     ✓ Image stored for indexing
     ✓ Indexed 368 packages
@@ -545,6 +558,7 @@ The list displays new recommended tags in descending order...
 1. Verify that GPU is detected in your local machine with command: `nvidia-smi`
 2. Install Nvidia container tool kit:
     ```bash
+    # refresh the package list, then install the toolkit that lets Docker see GPUs
     sudo apt update
     sudo apt install -y nvidia-container-toolkit
     sudo systemctl restart docker
@@ -553,16 +567,20 @@ The list displays new recommended tags in descending order...
 3. Configure Docker:
     1. Configure the container runtime by using the nvidia-ctk command:
         ```bash
+        # write the NVIDIA runtime into Docker's config
         sudo nvidia-ctk runtime configure --runtime=docker
         ```
     2. Restart the Docker daemon:
         ```bash
+        # restart Docker so it picks up that config
         sudo systemctl restart docker
         ```
 4. Verify installation:
     ```bash
+    # run with all GPUs (--gpus all) and the host network, interactive, with bash
     docker run --gpus all --network=host -it <image>:<tag> bash
 
     # then run
+    # check from inside the container that the GPU is visible
     nvidia-smi
     ```
