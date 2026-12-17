@@ -69,8 +69,11 @@ A fourth, optional piece decides which tier a job *lands in* when the user doesn
 Preemption is **off by default** (`PreemptMode=OFF`). In `slurm.conf`:
 
 ```text
+# in slurm.conf: compare job QOS levels to decide who may preempt whom
 PreemptType=preempt/qos
+# a preempted job goes back in the queue
 PreemptMode=REQUEUE
+# enforce accounting limits and QOS rules
 AccountingStorageEnforce=associations,qos
 ```
 
@@ -106,11 +109,14 @@ One victim tier, and one high tier per account that is allowed to evict:
 ```bash
 # the tier that gets evicted
 sacctmgr -i add qos low Priority=10
+# requeue on preemption, 120 s grace, protected for the first 30 minutes
 sacctmgr -i modify qos low set PreemptMode=requeue GraceTime=120 PreemptExemptTime=00:30:00
 
 # one high tier per account, each allowed to evict "low"
 for acct in physics bio; do
+    # create high_physics, then high_bio, with a high priority
     sacctmgr -i add qos "high_${acct}" Priority=1000
+    # allow it to preempt jobs in low
     sacctmgr -i modify qos "high_${acct}" set Preempt=low
 done
 
@@ -154,6 +160,7 @@ Mixing up the two sides is the commonest mistake. `Preempt=low` goes on `high_bi
 A QOS nobody may submit to is a very tidy decoration. Add both tiers to each account, with `+=` so existing QOSs are kept:
 
 ```bash
+# let each account use low and its own high QOS (+= adds to the allowed list)
 for acct in physics bio; do
     sacctmgr -i modify account name="$acct" set qos+=low,"high_${acct}"
 done
@@ -201,6 +208,8 @@ Then two jobs on one node, `--exclusive` so they cannot share it:
 
 ```bash
 # 1. the victim: low QOS, requeueable, appends to its log
+# --parsable prints just the job ID; -w node1 pins to that node;
+# --exclusive takes the whole node; --wrap runs a one-line command
 L=$(sbatch --parsable -A physics --qos=low -w node1 --exclusive --requeue \
       --open-mode=append -o low.out --wrap='sleep 600')
 
@@ -208,7 +217,9 @@ L=$(sbatch --parsable -A physics --qos=low -w node1 --exclusive --requeue \
 H=$(sbatch --parsable -A physics --qos=high_physics -w node1 --exclusive --wrap='sleep 5')
 
 # 3. once the high job is COMPLETED (about a minute or two): what happened?
+# -X = one line per job; -D = include requeued runs; -P = pipe-separated
 sacct -X -D -j $L,$H -o JobID,QOS%12,State%12 -P
+# how many times the victim was requeued and restarted
 scontrol show job $L | grep -oE 'Requeue=[0-9]+ Restarts=[0-9]+'
 ```
 

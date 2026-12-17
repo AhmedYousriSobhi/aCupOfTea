@@ -235,12 +235,12 @@ Read each path in order; every step builds on the one before.
 - [MPI - Message Passing Interface](/programming/parallel-programming/mpi.md) — A short list of reading links for learning MPI, the Message Passing Interface. *(1 min)*
 - [PyTorch DDP](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) — A short pointer page on PyTorch Distributed Data Parallel: a recommended distributed training tutorial and a related read on the Python GIL. *(1 min)*
 - [Tips - Kaggle Tips & Tricks](/tips/kaggle-tips.md) — How to connect the Kaggle API on Linux. *(1 min)*
-- [Tips - Linux Create App Launcher](/tips/linux-create-app-launcher.md) — The steps to create an app launcher on Linux. *(1 min)*
 - [Tips - Ubuntu Debian File Installation](/tips/ubuntu-deb-file-install.md) — How to install a .deb file from the command line on Ubuntu and fix a dependencies error. *(1 min)*
 - [Empty Memory Fill with Zeros ?!](/programming/operating-system/memory-empty-zero-filling.md) — Why an operating system fills new free memory with values, and why that value is zero. *(2 min)*
 - [HDMI Audio Gone on an NVIDIA Workstation: One udev Rule](/tips/ubuntu-nvidia-hdmi-audio.md) — Missing HDMI audio on Ubuntu with an NVIDIA GPU: the udev rule that powers the GPU's audio function down, and how to switch it off without editing a packaged file. *(2 min)*
 - [Pick and Compute the Right Probability Model](/fields/data-science/probability-statistics/probability/quick-guide.md) — A cheat sheet for parts 7 to 11 - the method, the code and the expected output for counting outcomes, flipping a test result, expected value, binomial or Poisson, and the normal curve. *(beginner · 2 min)*
 - [Storage and Fabric for AI Clusters - Overview](/fields/system-administration/ai-storage-and-fabric/README.md) — A two-part series on keeping thousands of GPUs fed - parallel filesystems, small files and checkpoint storms, then RDMA, InfiniBand, RoCE and GPUDirect. *(intermediate · 2 min)*
+- [Tips - Linux Create App Launcher](/tips/linux-create-app-launcher.md) — The steps to create an app launcher on Linux. *(2 min)*
 - [Tips - Linux daily Tricks](/tips/linux-daily-tricks.md) — A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux. *(2 min)*
 - [Tips - Markdown](/tips/markdown.md) — Markdown tricks for adding an Open in Colab button and general buttons, and for converting Markdown to .rst or to PDF with math formulas. *(2 min)*
 - [Tips - Version Control - Git](/tips/version-control-git.md) — Git tips, including how to remove a commit from a repo and a ready-made .gitignore for Python, virtual environments, Conda and Jupyter. *(2 min)*
