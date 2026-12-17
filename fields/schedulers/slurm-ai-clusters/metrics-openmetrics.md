@@ -32,6 +32,8 @@ Users send screenshots of both side by side: "the cluster is half empty and my 1
 > [!NOTE]
 > Lab: Slurm **26.05.6** built from source on `s26a`–`s26c` (2 CPUs and `RealMemory=1000` each). VictoriaMetrics **v1.156.0** single-node, and `vmalert-tool` from the same release, as set up in the [VictoriaMetrics series](/fields/devops/victoriametrics/README.md). 23.11 doesn't have these endpoints; for older Slurm you need an external exporter.
 
+How do you turn the metrics on?
+
 ---
 
 ## Turning it on
@@ -74,6 +76,8 @@ slurm_partition_jobs{partition="all"} 0
 slurm_bf_cycle_cnt 0
 ```
 
+Then scrape them.
+
 ---
 
 ## Scraping it
@@ -114,6 +118,8 @@ count({__name__=~"slurm_.*"}) 146
 ```
 
 146 series for three nodes. We left out `/metrics/jobs-users-accts` on purpose: the Slurm docs warn that per-user and per-account endpoints are "unbounded entities" that can "dramatically increase the amount of data stored". Add it only with a plan for its cardinality. The same docs note that every scrape takes locks inside `slurmctld`, so don't scrape it every second; the default 30 s or slower is fine.
+
+Two numbers explained the idle CPUs.
 
 ---
 
@@ -160,6 +166,8 @@ slurm_node_memory_alloc_bytes{node="s26a"} 800
 
 All three running, `s26c` left completely free for a bigger job. Pick the value from your nodes: `RealMemory` divided by CPUs (or by GPUs, for `DefMemPerGPU` on GPU partitions), minus some room for the OS.
 
+A trap hides in the units: `_bytes` that are MiB.
+
 ---
 
 ## _bytes that are MiB
@@ -175,9 +183,13 @@ A mebibyte: 1,048,576 bytes. Slurm's `RealMemory` is counted in MiB, which is wh
 
 Look at that sample again: `slurm_node_memory_bytes 1000`, on a node configured with `RealMemory=1000`, which is in MiB. In 26.05 the node memory metrics carry a `_bytes` name and a MiB value. `slurm_node_memory_free_bytes` read `4911`, the container host's free memory in MiB.
 
-The 26.11 release notes fix it: "Report node memory metrics in bytes in the openmetrics endpoint. They were in MiB." So on the upgrade from 26.05 to 26.11, every node memory series jumps by a factor of 1,048,576. A dashboard that shows them as "GB" by dividing by 1024 is wrong before the upgrade and wrong in a different way after. An alert like `slurm_node_memory_free_bytes < 1024` (meant as "less than 1 GiB free") fires on every node before 26.11 and never after.
+The 26.11 release notes fix it: "Report node memory metrics in bytes in the openmetrics endpoint. They were in MiB." So on the upgrade from 26.05 to 26.11, every node memory series jumps by a factor of 1,048,576.
+
+A dashboard that shows them as "GB" by dividing by 1024 is wrong before the upgrade and wrong in a different way after. An alert like `slurm_node_memory_free_bytes < 1024` (meant as "less than 1 GiB free") fires on every node before 26.11 and never after.
 
 Rule of thumb: **write rules as ratios of two memory metrics.** A ratio has no unit, so it's right on both versions. The alert below does that.
+
+With that known, here is an alert, and the bug its test caught.
 
 ---
 
@@ -255,6 +267,8 @@ Annotations:{summary="s26a: 1000 CPUs idle, memory fully allocated"}
 
 On the live data, the expression returned all three nodes at the minute of the trap, and nothing after the fix.
 
+And a note on who can read all this.
+
 ---
 
 ## Who can read it
@@ -270,6 +284,8 @@ In our lab, `curl` with no credentials got HTTP 200 from every endpoint. That's 
 | `MetricsAuthUsers=<users>` | Only those users (plus SlurmUser and root), with a JWT; overrides the other two |
 
 The guide also points out that the metrics reveal job patterns and user activity. Port 6817 has to be reachable by every node and every client anyway, so a firewall rule doesn't fix it; decide who may read the metrics, and set `MetricsAuthUsers` for the scraper's user if the answer isn't "everyone".
+
+Back to the half-empty cluster.
 
 ---
 

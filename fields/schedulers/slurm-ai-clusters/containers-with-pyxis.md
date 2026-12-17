@@ -51,6 +51,8 @@ Exit 0, and it ran on the host. `srun` on the login node knew the `--container-i
 > [!NOTE]
 > Lab: Slurm **23.11.4**. Enroot built from the **v4.2.1** tag (it reports `4.2.0`), Pyxis **v0.24.0**, both from source. `head01`, `cn001` and `cn002` have them; `cn003` doesn't, on purpose. The lab can't reach a container registry, so the images are small squashfs files we built (busybox plus an `os-release`). Pulling from a registry is docs-only below.
 
+First, what are Pyxis and Enroot?
+
 ---
 
 ## What Pyxis and Enroot are
@@ -75,6 +77,8 @@ A kind of Slurm plugin that adds options to Slurm's own commands. Pyxis is one: 
 </details>
 
 SPANK plugins are listed in `plugstack.conf` and loaded by `srun`, `salloc`, `sbatch` and `slurmstepd`. That's the trap from the story: the option is parsed where you type it, and acted on (or not) where the task runs.
+
+Installing them is where the dependencies hide.
 
 ---
 
@@ -107,6 +111,8 @@ required /usr/local/lib/slurm/spank_pyxis.so
 ```
 
 and restart `slurmd`. `required` means a node that can't load the plugin fails the step, instead of running it without.
+
+Then the first container step.
 
 ---
 
@@ -146,6 +152,8 @@ Slurm's per-task variables reach the container unchanged:
 
 (`SLURM_PROCID`, `SLURM_LOCALID`, hostname, image name, from `srun -n4 ... sh -c 'echo $SLURM_PROCID $SLURM_LOCALID ...'`.) So both launch styles from [part 2](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) work unchanged inside a container.
 
+It worked as admin. Would it work as a user?
+
 ---
 
 ## It works as admin, fails as a user
@@ -183,6 +191,8 @@ echo "d /run/enroot 1777 root root -" > /etc/tmpfiles.d/enroot.conf   # /run is 
 
 After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` holds unpacked container filesystems, so put it on a local disk with room for them.
 
+Once it runs, what can a container touch? Read-only by default, plus mounts.
+
 ---
 
 ## Read-only by default, and mounts
@@ -198,6 +208,8 @@ After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` hol
 | `--container-remap-root`, then `id` | `uid=0 gid=0 groups=0` (Pyxis's help: "Does not grant elevated system permissions, despite appearances") |
 
 Read-only is the right default: a training job shouldn't write into its image. Datasets and checkpoints come in through `--container-mounts`; give each mount `:ro` unless the job writes to it. In our lab the user's home directory was mounted by Enroot's home hook without asking; whether that happens on your cluster depends on `ENROOT_MOUNT_HOME` and the hooks installed, so check before users rely on it.
+
+Containers can also outlive the job.
 
 ---
 
@@ -236,6 +248,8 @@ With the default, every named container stays on the node's disk until someone r
 required /usr/local/lib/slurm/spank_pyxis.so container_scope=job
 ```
 
+And PyTorch gets its own hook.
+
 ---
 
 ## The PyTorch hook
@@ -261,6 +275,8 @@ cn002 RANK=3 LOCAL_RANK=1 WORLD_SIZE=4 MASTER_ADDR=cn001 MASTER_PORT=61128 OMP_N
 
 Everything Way 1 of [part 2](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md#way-1-srun-starts-every-rank) needed a wrapper for. The port is `SLURM_JOB_ID % 4536 + 61000` (job 128 here), so two jobs sharing a node don't collide. The same `srun` with the plain image left `RANK` empty. The hook doesn't overwrite a variable the image already sets.
 
+Where do the images come from? A registry.
+
 ---
 
 ## Images from a registry
@@ -285,11 +301,15 @@ srun --container-image=/shared/images/pytorch.sqsh python train.py
 
 Registry credentials go in `$ENROOT_CONFIG_PATH/.credentials`, in netrc format, per Enroot's `import` docs. Without `curl` on the node, the import fails as shown in the dependency table.
 
+Back to the two odd ranks.
+
 ---
 
 ## Back to the two odd ranks
 
-The new node gets `/etc/slurm/plugstack.conf` from the same Ansible role as the others, with `required`, so a node without Pyxis now fails container steps loudly instead of running them on the host. Enroot's paths point at node-local directories, so it works for users who never logged in. `container_scope=job` keeps named containers from filling the disks. And for a quick check that a node is ready, the [GPU health check in part 4](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md) can test for the plugin file too:
+The new node gets `/etc/slurm/plugstack.conf` from the same Ansible role as the others, with `required`, so a node without Pyxis now fails container steps loudly instead of running them on the host.
+
+Enroot's paths point at node-local directories, so it works for users who never logged in. `container_scope=job` keeps named containers from filling the disks. And for a quick check that a node is ready, the [GPU health check in part 4](/fields/schedulers/slurm-ai-clusters/gpu-health-checks.md) can test for the plugin file too:
 
 ```bash
 # if the Pyxis plugin file is missing (-e tests existence), drain this node

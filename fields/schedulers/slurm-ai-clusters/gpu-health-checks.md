@@ -27,7 +27,9 @@ context:
 
 ![Terminal panel. After a GPU drops off the PCIe bus, the driver sees 7 GPUs while Slurm still thinks 8, because it read gres.conf when slurmd started and never looked again.](images/hc1-seven.svg ':class=story-sketch')
 
-One GPU in an 8-GPU node drops off the PCIe bus overnight. The driver now sees seven. Slurm still thinks there are eight, because it read `gres.conf` when `slurmd` started. Every job that lands there with `--gpus-per-node=8` dies in its first minute with a CUDA error. Each failure frees the node, so the scheduler gives it to the next job in the queue. By morning, forty jobs have failed on one node, and to the scheduler it looks like the healthiest node in the cluster, because it's always free.
+One GPU in an 8-GPU node drops off the PCIe bus overnight. The driver now sees seven. Slurm still thinks there are eight, because it read `gres.conf` when `slurmd` started. Every job that lands there with `--gpus-per-node=8` dies in its first minute with a CUDA error.
+
+Each failure frees the node, so the scheduler gives it to the next job in the queue. By morning, forty jobs have failed on one node, and to the scheduler it looks like the healthiest node in the cluster, because it's always free.
 
 ![Terminal panel. Every job with 8 GPUs per node that lands on gpu014 dies in its first minute, forty jobs in a row. Nothing checked the GPUs between job starts.](images/hc1-jobs.svg ':class=story-sketch')
 
@@ -42,6 +44,8 @@ The wiring inside a machine that connects the GPUs to the rest of it. A GPU that
 
 > [!NOTE]
 > Lab: Slurm **23.11.4**, `gpu001` with four GPUs that are **fake device files** (`/dev/nvidia0`–`3`). "A GPU falls off" is simulated by deleting one device file. On a real node you'd count GPUs with `nvidia-smi`; the Slurm behaviour (drain, reasons, states) is the same and is what we tested.
+
+What does Slurm do on its own?
 
 ---
 
@@ -58,15 +62,21 @@ fatal: can't stat gres.conf file /dev/nvidia1: No such file or directory
 
 `slurmd` refused to start, and the node showed `idle*` (not responding) until it would be marked `DOWN`. So Slurm notices a missing device **at `slurmd` start**. While `slurmd` keeps running, it doesn't look again. A GPU that disappears between restarts is invisible to it, which is the story above.
 
+Not much. So we use `HealthCheckProgram`.
+
 ---
 
 ## HealthCheckProgram in one paragraph
 
 ![Terminal strip. HealthCheckProgram points at a script and HealthCheckInterval sets how often it runs, as root on every responding node. Drain lets running jobs finish and takes no new ones; down would kill them.](images/hc-prog.svg)
 
-`slurm.conf` can name a **`HealthCheckProgram`**: a script that `slurmd` runs as root, every `HealthCheckInterval` seconds, on every node that is responding. The script decides what "healthy" means and takes any action itself, usually `scontrol update ... state=drain`. From `slurm.conf(5)`: it runs at the same time on all nodes, it's killed if it doesn't finish within 60 seconds, and it also runs when `slurmd` starts, before the node registers. `HealthCheckNodeState` limits which node states run it; the default is `ANY`.
+`slurm.conf` can name a **`HealthCheckProgram`**: a script that `slurmd` runs as root, every `HealthCheckInterval` seconds, on every node that is responding. The script decides what "healthy" means and takes any action itself, usually `scontrol update ... state=drain`.
+
+From `slurm.conf(5)`: it runs at the same time on all nodes, it's killed if it doesn't finish within 60 seconds, and it also runs when `slurmd` starts, before the node registers. `HealthCheckNodeState` limits which node states run it; the default is `ANY`.
 
 **Drain**, not down: a draining node finishes its running jobs and takes no new ones. Setting a node `DOWN` kills its jobs.
+
+Here is a GPU health check.
 
 ---
 
@@ -111,6 +121,8 @@ HealthCheckProgram      = /usr/local/sbin/gpu-health
 
 30 seconds is a lab value to keep the test short. Production clusters usually check every few minutes; a check that runs `nvidia-smi` on 8 GPUs isn't free.
 
+Now pull a GPU out and watch.
+
 ---
 
 ## Pulling a GPU out
@@ -135,6 +147,8 @@ JOBID USER STATE NODELIST REASON
 Then we put the device back. Forty seconds later the node was still `drng` with the same reason: the check drains, it never undrains. That's deliberate. A GPU that fell off once will fall off again; a person should look at it and run `scontrol update nodename=gpu001 state=resume`. After that, bob's job started.
 
 Notice that bob asked for **one** GPU, and three healthy ones sat idle the whole time. Drain works on whole nodes. That's what 26.11 changes, [below](#2611-drain-one-gpu-not-the-node).
+
+The first version had a bug.
 
 ---
 
@@ -167,6 +181,8 @@ The admin's reason survives. When the admin resumed the node with the GPU still 
 > [!TIP]
 > If you run several checks (GPUs, disks, Pyxis, mounts), have one `HealthCheckProgram` call them all and drain once with the first failure as the reason. Several scripts racing to set a reason produce the same overwrite problem.
 
+What should a real check test?
+
 ---
 
 ## What a real check should test
@@ -190,6 +206,8 @@ The device count catches "the GPU is gone". It doesn't catch a GPU that's presen
 | Everything else (mounts, disk, daemons) | LBNL Node Health Check (NHC), a framework built for `HealthCheckProgram` |
 
 Keep the periodic check short (it's killed after 60 seconds) and run the slow diagnostics from a prolog or epilog, or on demand.
+
+One more thing arrives in 26.11: drain one GPU, not the node.
 
 ---
 
@@ -220,6 +238,8 @@ What changes for the story above:
 - Return to service: through 26.05: `state=resume`. In 26.11: `TresName=... Action=Resume`; `state=RESUME_KEEP_TRES` returns the node but keeps drained GPUs drained.
 
 `MaxDrainedTres` on a `NodeName` line drains the whole node once too many of its parts are drained. With these, the check above would drain the missing index instead of the node, and bob's 1-GPU job would have run on one of the three good GPUs.
+
+Back to the queue that got eaten.
 
 ---
 

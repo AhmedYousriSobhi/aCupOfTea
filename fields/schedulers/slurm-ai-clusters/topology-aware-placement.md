@@ -46,6 +46,8 @@ A network switch that nodes plug into directly. A spine switch connects the leaf
 > [!NOTE]
 > Lab: Slurm **23.11.4**, four CPU nodes `cn001`–`cn004` with 2 CPUs each, plus `gpu001`. The "network" is invented: we declare `cn[001-002]` under one leaf and `cn[003-004]` under another. Containers share one real network, so these tests show **placement**, not speed. Slurm **26.05.6** on `s26a`–`s26c` for `topology.yaml`.
 
+Where does Slurm put a job by default?
+
 ---
 
 ## Where Slurm puts a job by default
@@ -75,6 +77,8 @@ TopologyPlugin=topology/default  job two -> cn[002-003] RUNNING None
 ```
 
 `cn002` and `cn003`: the first two free nodes in order. On our invented network, that's one node under each leaf. Exactly the slow nights.
+
+Tell it about the switches with `topology/tree`.
 
 ---
 
@@ -120,6 +124,8 @@ When no single leaf has room, `tree` still starts the job, spread across leaves.
 > [!WARNING]
 > Nodes on switches with **no common parent** never share a job (unless `TopologyParam=TopoOptional`). Forget the `spine` line and no job can ever span `leaf1` and `leaf2`. That's sometimes useful, usually a typo. And the docs note that node `Weight` overrides topology-based selection.
 
+Prefer is soft. `--switches` makes it wait.
+
 ---
 
 ## --switches: wait for one switch
@@ -147,6 +153,8 @@ SubmitTime=2026-11-12T04:41:28 StartTime=2026-11-12T04:43:06 Switches=1@00:01:00
 It waited, then gave up and took the straddling pair, 98 seconds after submission (69 seconds in an earlier run). The wait is checked on scheduling passes, so it runs over the limit by however long the next pass takes.
 
 Without a time, the wait is capped by the cluster-wide `max_switch_wait` in `SchedulerParameters` (default 300 seconds, per `slurm.conf(5)`).
+
+Or never straddle at all: `topology/block`.
 
 ---
 
@@ -204,6 +212,8 @@ The first one takes the controller down, so test a new `topology.conf` on a lab 
 The docs list more limits of `block`: `-w/--nodelist` can conflict with block placement and leave the job unallocated, and node-count ranges (`-N 2-8`) make the scheduler evaluate every value.
 
 `--segment=<size>`, which builds a block job's allocation out of segments of that many nodes, isn't in 23.11 (`sbatch: unrecognized option '--segment=2'`). The 26.11 docs describe it for `block` and add a per-partition default, `DefSegmentSize`.
+
+You can even run two topologies in one cluster.
 
 ---
 
@@ -266,6 +276,8 @@ A `-p nvl -N2` job ran on `s26a,s26b`. Same nodes, two placement policies, chose
 
 </details>
 
+So which one should you use?
+
 ---
 
 ## Which one to use
@@ -278,6 +290,8 @@ A `-p nvl -N2` job ran on `s26a,s26b`. Same nodes, two placement policies, chose
 - Both (25.05+): use `topology.yaml`, one topology per partition. Users get: the right policy per partition.
 
 Generate the switch list from the fabric rather than by hand. The Slurm docs point at community tools such as `slurmibtopology` for InfiniBand.
+
+Back to Tuesday.
 
 ---
 
