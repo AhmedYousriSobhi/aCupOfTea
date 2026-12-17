@@ -119,9 +119,11 @@ srun → PMIx/PMI2 Plugin → libpmix.so → MPI_Init()
 
 ```bash
 # Recommended: native SLURM orchestration via PMIx
+# srun starts one rank per task; --mpi=pmix wires them up through PMIx
 srun --mpi=pmix ./mpi_app
 
 # Hybrid: mpirun leveraging a SLURM allocation
+# mpirun inside the allocation; ucx = use UCX for messages, ^openib = never use the openib transport
 mpirun --mca pml ucx --mca btl ^openib ./mpi_app
 ```
 
@@ -129,10 +131,13 @@ mpirun --mca pml ucx --mca btl ^openib ./mpi_app
 
 ```bash
 # Intel MPI over SLURM's PMI2
+# tell Intel MPI which PMI library to use
 export I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+# launch with srun using the PMI2 protocol
 srun --mpi=pmi2 ./intel_app
 
 # Intel MPI Hydra engine, passed through SLURM's environment
+# start via Intel Hydra using Slurm as the launcher, one rank per Slurm task
 mpiexec -bootstrap slurm -n $SLURM_NTASKS ./intel_app
 ```
 
@@ -214,6 +219,7 @@ mpirun --map-by ppr:4:node:PE=16 --bind-to core ./app
 
 ```bash
 # Standard configuration
+# each rank runs 16 OpenMP threads
 export OMP_NUM_THREADS=16
 export OMP_PROC_BIND=spread    # spread threads across available cores
 export OMP_PLACES=cores        # one place per physical core, with all its hardware threads
@@ -252,10 +258,14 @@ On heterogeneous clusters (HGX H100/H200, Grace Hopper), CPU-to-GPU PCIe/NVLink 
 #SBATCH --gres=gpu:4
 #SBATCH --gpu-bind=closest     # SLURM auto-maps each task to its nearest GPU
 
+# one OpenMP thread per CPU Slurm gave each task
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+# a thread may move only within its own core
 export OMP_PLACES=cores
+# spread the threads across the cores
 export OMP_PROC_BIND=spread
 
+# pin each task to its own cores
 srun --cpu-bind=cores ./gpu_app
 ```
 
@@ -267,15 +277,18 @@ For non-standard device indices or driver mappings:
 #!/bin/bash
 # select_gpu.sh — custom binding wrapper
 
+# this rank number on the node: from Slurm, else from Open MPI
 LOCAL_RANK=${SLURM_LOCALID:-${OMPI_COMM_WORLD_LOCAL_RANK}}
 
 # Map local rank directly to a GPU ID
 export CUDA_VISIBLE_DEVICES=${LOCAL_RANK}
 
+# replace this wrapper by the real program, which keeps the GPU choice
 exec "$@"
 ```
 
 ```bash
+# 4 tasks per node, 16 CPUs each, each started through the wrapper
 srun --ntasks-per-node=4 --cpus-per-task=16 ./select_gpu.sh ./gpu_app
 ```
 
@@ -291,6 +304,7 @@ Vendor-optimized launchers (like NVIDIA's HPL container wrapper) often run their
 
 ```bash
 # Pass --cpu-bind=none so the container's own affinity script has full control
+# --accel-bind=g binds each task to its closest GPU
 srun --cpu-bind=none --accel-bind=g ./hpl_wrapper.sh
 ```
 
@@ -300,6 +314,7 @@ srun --cpu-bind=none --accel-bind=g ./hpl_wrapper.sh
 - [ ] **Lock CPU & GPU frequencies** — confirm nodes run in High-Performance mode (via IPMI or Slurm node features)
 - [ ] **Swap in a faster allocator** for concurrent thread allocation:
   ```bash
+  # load the jemalloc memory allocator before the program starts
   export LD_PRELOAD=/usr/lib64/libjemalloc.so.2
   ```
 
@@ -312,6 +327,7 @@ Never trust that a binding flag "worked." Check it every time before a productio
 ### Topology inspection tools
 
 ```bash
+# print the NUMA layout of this node
 numactl --hardware          # NUMA domains and processing elements
 lstopo --of ascii           # full CPU/PCIe/GPU topology map
 nvidia-smi topo -m          # GPU-to-CPU affinity matrix
@@ -321,15 +337,18 @@ nvidia-smi topo -m          # GPU-to-CPU affinity matrix
 
 ```bash
 # SLURM affinity masks
+# print the CPU mask each task got (hostname is just a tiny test program)
 srun --cpu-bind=verbose,cores hostname
 
 # OpenMPI affinity masks
+# print where each rank is bound
 mpirun --report-bindings -np 4 ./app
 ```
 
 For code-level verification, embed this directly in your application:
 
 ```c
+// make glibc declare the Linux-only affinity functions
 #define _GNU_SOURCE
 #include <sched.h>
 #include <stdio.h>
@@ -338,13 +357,19 @@ For code-level verification, embed this directly in your application:
 
 void print_affinity() {
    int rank;
+   // ask MPI for this process rank number
    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+   // the CPU core this thread is running on right now
    int cpu = sched_getcpu();
 
+   // a bit mask: one bit per CPU the process may use
    cpu_set_t mask;
+   // clear all bits first
    CPU_ZERO(&mask);
+   // fill the mask with the allowed CPUs (0 = this process)
    sched_getaffinity(0, sizeof(cpu_set_t), &mask);
 
+   // print rank, current CPU and how many CPUs are allowed
    printf("MPI Rank %03d | Running on CPU %03d | Mask Core Count: %d\n",
          rank, cpu, CPU_COUNT(&mask));
 }
@@ -387,10 +412,14 @@ void print_affinity() {
 #SBATCH --cpus-per-task=64
 #SBATCH --time=02:00:00
 
+# one OpenMP thread per CPU requested (64)
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+# one place per core
 export OMP_PLACES=cores
+# spread the threads over the cores
 export OMP_PROC_BIND=spread
 
+# pin the task to its cores
 srun --cpu-bind=cores ./openmp_dense_app
 ```
 
@@ -404,8 +433,10 @@ srun --cpu-bind=cores ./openmp_dense_app
 #SBATCH --cpus-per-task=1
 #SBATCH --time=04:00:00
 
+# pure MPI: no threads inside a rank
 export OMP_NUM_THREADS=1
 
+# one rank per core; --cpu-bind=ranks binds by rank number
 srun --mpi=pmix --cpu-bind=ranks ./mpi_pure_app
 ```
 
@@ -419,10 +450,13 @@ srun --mpi=pmix --cpu-bind=ranks ./mpi_pure_app
 #SBATCH --cpus-per-task=32        # 32 cores per rank
 #SBATCH --time=12:00:00
 
+# one OpenMP thread per CPU of the rank (32)
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+# one place per core
 export OMP_PLACES=cores
 export OMP_PROC_BIND=close        # keep threads within local NUMA L3 cache
 
+# launch the ranks through PMIx, each bound to its cores
 srun --mpi=pmix --cpu-bind=cores ./hybrid_app
 ```
 
@@ -437,14 +471,20 @@ srun --mpi=pmix --cpu-bind=cores ./hybrid_app
 #SBATCH --gres=gpu:8
 #SBATCH --gpu-bind=closest
 
+# one OpenMP thread per CPU of the rank (12)
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+# one place per core
 export OMP_PLACES=cores
+# spread threads over the cores
 export OMP_PROC_BIND=spread
 
 # UCX InfiniBand optimizations
+# use only these four InfiniBand ports
 export UCX_NET_DEVICES=mlx5_0:1,mlx5_1:1,mlx5_2:1,mlx5_3:1
+# make NCCL print what it is doing
 export NCCL_DEBUG=INFO
 
+# launch the ranks through PMIx, each bound to its cores
 srun --mpi=pmix --cpu-bind=cores ./gpu_distributed_app
 ```
 

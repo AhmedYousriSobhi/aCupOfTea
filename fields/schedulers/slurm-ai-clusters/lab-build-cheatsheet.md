@@ -173,30 +173,52 @@ The configuration is an Ansible project, `~/slurmlab`, with the inventory groups
 `templates/slurm.conf.j2`:
 
 ```text
+# name of this cluster
 ClusterName=lab
+# the machine that runs the controller (slurmctld)
 SlurmctldHost=head01
+# the Linux user the Slurm daemons run as
 SlurmUser=slurm
+# daemons prove who they are with munge
 AuthType=auth/munge
+# no default MPI launch mode
 MpiDefault=none
+# track a job's processes with cgroups
 ProctrackType=proctrack/cgroup
+# confine each task with cgroups
 TaskPlugin=task/cgroup
+# create an extra step at job start that holds processes started outside srun
 PrologFlags=contain
+# measure job resource use through cgroups
 JobAcctGatherType=jobacct_gather/cgroup
+# schedule individual cores, memory and GPUs
 SelectType=select/cons_tres
+# cores and memory are the things that get allocated
 SelectTypeParameters=CR_Core_Memory
+# a node that went down comes back to service when it registers again
 ReturnToService=2
+# where the controller saves its state
 StateSaveLocation=/var/lib/slurm/slurmctld
+# working folder of the node daemon
 SlurmdSpoolDir=/var/lib/slurm/slurmd
+# log files of the two daemons
 SlurmctldLogFile=/var/log/slurm/slurmctld.log
 SlurmdLogFile=/var/log/slurm/slurmd.log
+# GPUs are a generic resource
 GresTypes=gpu
+# save accounting data through slurmdbd, which runs on head01
 AccountingStorageType=accounting_storage/slurmdbd
 AccountingStorageHost=head01
+# enforce account, limit and QOS rules
 AccountingStorageEnforce=associations,limits,qos,safe
+# also count GPUs in the accounting
 AccountingStorageTRES=gres/gpu
+# do not keep a separate job completion log
 JobCompType=jobcomp/none
+# fill gaps with small jobs (backfill), re-checking every 10 seconds
 SchedulerType=sched/backfill
 SchedulerParameters=bf_interval=10
+# job priority = weighted sum of factors (the weights below)
 PriorityType=priority/multifactor
 PriorityWeightAge={{ prio_age | default(1000) }}
 PriorityWeightFairshare={{ prio_fairshare | default(10000) }}
@@ -204,11 +226,16 @@ PriorityWeightJobSize={{ prio_jobsize | default(0) }}
 PriorityWeightPartition={{ prio_partition | default(0) }}
 PriorityWeightQOS={{ prio_qos | default(5000) }}
 PriorityMaxAge={{ prio_maxage | default("1-0") }}
+# past usage counts half as much after 7 days
 PriorityDecayHalfLife=7-0
+# Ansible fills in any extra lines passed with -e extra_slurm_conf
 {{ extra_slurm_conf | default('') }}
 
+# four CPU nodes, two cores each
 NodeName=cn[001-004] CPUs=2 RealMemory=3000 State=UNKNOWN
+# one GPU node with four H100 GPUs
 NodeName=gpu001 CPUs=2 RealMemory=3000 Gres=gpu:h100:4 State=UNKNOWN
+# two queues: cpu (the default) and gpu
 PartitionName=cpu Nodes=cn[001-004] Default=YES MaxTime=2-00:00:00 State=UP
 PartitionName=gpu Nodes=gpu001 MaxTime=2-00:00:00 QOS=gpu-normal State=UP
 ```
@@ -218,13 +245,18 @@ The `QOS=gpu-normal` on the `gpu` partition comes from [part 3 of the pending se
 `templates/slurmdbd.conf.j2` (installed mode 0600, owner slurm):
 
 ```text
+# slurmdbd.conf: the accounting daemon
 AuthType=auth/munge
+# host the daemon runs on
 DbdHost=head01
 SlurmUser=slurm
+# store data in MariaDB (MySQL protocol) on the same machine
 StorageType=accounting_storage/mysql
 StorageHost=localhost
 StorageUser=slurm
+# a throwaway lab password
 StoragePass=labonly
+# name of the database
 StorageLoc=slurm_acct_db
 LogFile=/var/log/slurm/slurmdbd.log
 PidFile=/run/slurmdbd/slurmdbd.pid
@@ -233,13 +265,18 @@ PidFile=/run/slurmdbd/slurmdbd.pid
 `templates/cgroup.conf.j2` and `templates/gres.conf.j2`:
 
 ```text
+# cgroup.conf: let Slurm pick the cgroup version
 CgroupPlugin=autodetect
+# a job can only use the cores it was given
 ConstrainCores=yes
+# a job cannot go over its memory request
 ConstrainRAMSpace=yes
+# a job only sees the GPUs it was given
 ConstrainDevices=yes
 ```
 
 ```text
+# gres.conf: four H100 GPUs on gpu001, at these device files
 NodeName=gpu001 Name=gpu Type=h100 File=/dev/nvidia[0-3]
 ```
 
@@ -304,6 +341,7 @@ Want to see an urgent job evict a running one on this lab? This reuses the `urge
 Add to the `slurm.conf` template (through `extra_slurm_conf`), then restart `slurmctld`, because `PreemptType` is not picked up by a plain reconfigure:
 
 ```text
+# preemption decided by QOS; preempted jobs go back in the queue
 PreemptType=preempt/qos
 PreemptMode=REQUEUE
 ```

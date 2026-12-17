@@ -274,13 +274,16 @@ local EXCLUSIVE_USER = 2    -- value of job_desc.shared for --exclusive=user
 -- "high" becomes "high_<account>"; false means we cannot tell the account
 -- (a local helper: only this file can call it)
 local function route_high(job_desc, acct)
+    -- no account to build the name from
     if acct == nil or acct == "" then
         return false            -- no account known: report failure
     end
+    -- build the new QOS name by joining the two strings
     job_desc.qos = "high_" .. acct
     return true                 -- QOS rewritten
 end
 
+-- main entry point: Slurm calls it for each new job
 function slurm_job_submit(job_desc, part_list, submit_uid)
     -- 1. Every job must say how long it needs (see the backfill page)
     if job_desc.time_limit == slurm.NO_VAL then
@@ -298,7 +301,9 @@ function slurm_job_submit(job_desc, part_list, submit_uid)
     if job_desc.qos == nil or job_desc.qos == "" then
         job_desc.qos = "low"
         job_desc.requeue = 1
+    -- user typed --qos=high: translate it to the per-account tier
     elseif job_desc.qos == "high" then
+        -- route_high returns false when no account is known
         if not route_high(job_desc, acct) then
             slurm.log_user("--qos=high needs an account; add --account=<name>")
             return slurm.ESLURM_INVALID_ACCOUNT
@@ -309,23 +314,29 @@ function slurm_job_submit(job_desc, part_list, submit_uid)
     end
 
     -- 4. --exclusive=user blocks preemption; plain --exclusive does not
+    -- (shared == 2 means --exclusive=user, see the constant at the top)
     if job_desc.shared == EXCLUSIVE_USER then
+        -- 0 = plain --exclusive
         job_desc.shared = 0
         slurm.log_user("--exclusive=user changed to --exclusive (user-exclusive blocks preemption here)")
     end
 
+    -- nothing refused the job: let it in
     return slurm.SUCCESS
 end
 
+-- Slurm calls this when a queued job is edited with scontrol update
 function slurm_job_modify(job_desc, job_rec, part_list, modify_uid)
     -- the new account if the edit changes it, else the job's current one
     local acct = job_desc.account or job_rec.account
+    -- same rewrite when the edit sets the QOS to high
     if job_desc.qos == "high" then
         if not route_high(job_desc, acct) then
             slurm.log_user("--qos=high needs an account")
             return slurm.ESLURM_INVALID_ACCOUNT
         end
     end
+    -- allow the change
     return slurm.SUCCESS
 end
 

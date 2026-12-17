@@ -86,15 +86,21 @@ A heatmap of 40 features is a wall. Sort the pairs by absolute correlation and r
 1. Correlation is measured between numeric features only.
    - Starting with calculating the correlation metric between numeric features
      ```python
+     # correlation of every numeric column with every other one (a square table)
      corr_matrix = df.select_dtypes('number').corr()
      ```
 
 2. Secondly, visualizing the metric using heatmap
     ```python
+    # create an empty 10 x 8 inch plot and keep its axes
     _, ax = plt.subplots(figsize =(10,8)) 
+    # draw the table as coloured cells, thin lines between them
     sns.heatmap(corr_matrix,ax = ax, linewidths = 0.1)
+    # add the title
     plt.title('Features Correlation')
+    # save the picture to a file
     plt.savefig('../report/plots/correlation.jpg')
+    # show it on screen
     plt.show()
     ```
     ![Correlation_metric](https://vitalflux.com/wp-content/uploads/2020/09/Screenshot-2020-09-29-at-11.19.40-AM.png)
@@ -136,7 +142,9 @@ In Tariq's run (the script at the top): `area` and `rooms` correlate at `0.95`, 
 
 4. Fourthly, Ploting a histplot to get an overview of the features correlation.
     ```python
+    # histogram of the absolute correlations in 50 bars
     ax = corr_values.abs_correlation.hist(bins=50, figsize=(12, 8))
+    # label the two axes
     ax.set(xlabel='Absolute Correlation', ylabel='Frequency')
     ```
 
@@ -144,6 +152,7 @@ In Tariq's run, step 5 prints three pairs above `0.8`: `area`-`rooms`, `area`-`p
 
 5. Lastly, Check which of the featueres has a correlation above certain threshold like 0.8
     ```python
+    # pairs sorted from the highest correlation, keeping only those above 0.8 in absolute value
     corr_values.sort_values('correlation', ascending=False).query('abs_correlation>0.8')
     ```
 
