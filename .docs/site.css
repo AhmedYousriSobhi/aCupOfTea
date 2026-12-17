@@ -530,7 +530,7 @@ body #pin-tray .pin-clear { background: none; border: 0; margin: 0; padding: 2px
 /* the page text starts below the tray, and a section link stops below it too */
 body.has-pins .markdown-section { padding-top: calc(var(--pin-h, 0px) + 8px); }
 body.has-pins { --scroll-padding-top: calc(84px + var(--pin-h, 0px)); }
-body .pin-btn { position: fixed; z-index: 54; display: flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 28px; height: 28px; margin: 0; padding: 0; border: 1px solid var(--border-color); border-radius: 14px; background: var(--color-bg); color: var(--theme-color); font: inherit; font-size: 0.78rem; cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,0.15); opacity: 0.9; }
+body .pin-btn { position: fixed; z-index: 54; display: flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 28px; height: 28px; margin: 0; padding: 0; border: 1px solid var(--border-color); border-radius: 14px; background: var(--color-bg); color: var(--theme-color); font: inherit; font-size: 0.78rem; cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,0.15); }
 .pin-btn:hover { opacity: 1; }
 .pin-btn .pin-btn-label { display: none; }
 body .pin-btn.bubble { width: auto; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 0.9rem; }

@@ -618,6 +618,61 @@ async function run(browser, base, label, size, phone) {
     }
   c('"Surprise me" opens different real pages', landed.size >= 3, [...landed].join(' '));
   }
+  // Pin this (.docs/pin-this.js): pin a paragraph, see its one-line note in the tray, go back to it, remove it.
+  // Desktop pins with the hover button; the phone run has touch and no hover, so it uses a text selection and the "Pin" bubble.
+  await go('fields/schedulers/slurm-pending-jobs/who-goes-first', 3500);
+  await page.evaluate(() => { try { localStorage.removeItem('aCupOfTea-pins'); } catch (e) { /* none */ } });
+  await go('fields/schedulers/slurm-pending-jobs/who-goes-first', 3500);
+  const pinned = await page.evaluate(async () => {
+    const own = [...document.querySelectorAll('.markdown-section p')].filter((e) => e.offsetParent && e.getBoundingClientRect().height > 50 && e.textContent.trim().length > 60);
+    if (own.length < 4) return { blocks: own.length };
+    own[3].setAttribute('data-pin-test', '1');
+    own[3].scrollIntoView({ block: 'center' });
+    return { blocks: own.length, text: own[3].textContent.trim().slice(0, 30) };
+  });
+  c('a long page has paragraphs a reader can pin', pinned.blocks >= 4, JSON.stringify(pinned));
+  if (pinned.blocks >= 4) {
+    await page.waitForTimeout(400);
+    if (phone) {
+      await page.evaluate(() => {
+        const el = document.querySelector('[data-pin-test]'), r = document.createRange();
+        r.setStart(el.firstChild, 0); r.setEnd(el.firstChild, 6);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      });
+      await page.waitForTimeout(700);
+    } else {
+      await page.hover('[data-pin-test]');
+      await page.waitForTimeout(300);
+    }
+    const btn = await page.evaluate(() => { const b = document.querySelector('.pin-btn'); return b && !b.hidden ? { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), tag: b.tagName } : null; });
+    c('the pin button is a labelled button that shows for the pointed-at block', !!btn && btn.tag === 'BUTTON' && btn.label === 'Pin this paragraph' && btn.pressed === 'false', JSON.stringify(btn));
+    await page.click('.pin-btn');
+    await page.waitForTimeout(300);
+    const tray = await page.evaluate(() => {
+      const t = document.getElementById('pin-tray');
+      const n = t && t.querySelector('.pin-note');
+      const bar = Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom);
+      return t && !t.hidden && n ? { role: t.getAttribute('role'), label: t.getAttribute('aria-label'), notes: t.querySelectorAll('.pin-note').length,
+        oneLine: n.getBoundingClientRect().height < 40, text: n.textContent.length <= 90, top: Math.round(t.getBoundingClientRect().top), bar } : null;
+    });
+    c('a pinned paragraph shows as one line in the tray under the top bar', !!tray && tray.role === 'region' && tray.label === 'Pinned notes' && tray.notes === 1 && tray.oneLine && tray.text && tray.top >= tray.bar - 1, JSON.stringify(tray));
+    await page.reload();
+    await page.waitForTimeout(3000);
+    const kept = await page.evaluate(() => ({ notes: document.querySelectorAll('#pin-tray .pin-note').length, lost: document.querySelectorAll('#pin-tray .pin-note.lost').length }));
+    c('the pin is still there after the page is opened again and the text is found', kept.notes === 1 && kept.lost === 0, JSON.stringify(kept));
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.click('#pin-tray .pin-note');
+    await page.waitForTimeout(1500);
+    const back = await page.evaluate(() => ({ y: Math.round(scrollY), flash: !!document.querySelector('.pin-flash') }));
+    c('a click on the note scrolls back to the pinned text', back.y > 200 && back.flash, JSON.stringify(back));
+    await page.click('#pin-tray .pin-x');
+    await page.waitForTimeout(300);
+    const gone = await page.evaluate(() => ({ hidden: document.getElementById('pin-tray').hidden, stored: localStorage.getItem('aCupOfTea-pins') }));
+    c('the x removes the pin and the tray collapses', gone.hidden && gone.stored === '{}', JSON.stringify(gone));
+  }
+  await go('explore/map', 3000);
+  c('no pin tray on a generated Explore page', await page.evaluate(() => { const t = document.getElementById('pin-tray'); return !t || t.hidden; }));
   const nested = await page.evaluate(() => {
     const label = (t) => [...document.querySelectorAll('.sidebar-nav li.group')].find((l) => l.querySelector(':scope > a, :scope > strong').textContent.trim() === t);
     ['Fields', 'Benchmarks'].forEach((t) => { const l = label(t); if (l && l.classList.contains('collapsed')) l.click(); });
