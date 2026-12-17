@@ -424,12 +424,12 @@
       "name": "",
       "steps": [
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending",
           "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-accounting-multi-tenancy",
           "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
         },

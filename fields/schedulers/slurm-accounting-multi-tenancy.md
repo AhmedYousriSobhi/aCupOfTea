@@ -46,6 +46,8 @@ Nothing is broken. Slurm's resource-limits docs say that to enforce scheduling p
 
 That gap, between where rules are **stored** and where they're **enforced**, is the whole story of this page.
 
+So who does what? Four programs, four jobs.
+
 ---
 
 ## Four programs, four jobs
@@ -89,6 +91,8 @@ flowchart LR
     C --> N2["slurmd"]
 ```
 
+Which is why one common summary needs correcting.
+
 ---
 
 ## Correcting a common summary
@@ -105,6 +109,8 @@ You'll often see multi-tenancy summarized like this: *"accounting, resource limi
 | "Without `slurmdbd`, no accounting." | **Mostly true** for multi-tenant setups: Slurm's docs strongly recommend `slurmdbd` as the front end to the database for security and performance. |
 
 The precise version: **`slurmdbd` remembers, `slurmctld` decides.**
+
+Next: associations, the unit of fairness.
 
 ---
 
@@ -143,6 +149,8 @@ sacctmgr modify account vision set GrpTRES=gres/gpu=16
 
 These are standard `sacctmgr` operations from SchedMD's documentation; they weren't run on a live cluster for this page.
 
+Limits come in two kinds: `Grp` and `Max`.
+
 ---
 
 ## Limits: Grp versus Max
@@ -151,8 +159,9 @@ These are standard `sacctmgr` operations from SchedMD's documentation; they were
 
 Slurm tracks resources as **TRES** (trackable resources): CPUs, memory, nodes, GPUs as `gres/gpu`, and more. Limits come in two families, and mixing them up is the most common policy bug:
 
-- **`Grp*`**: a ceiling on the **whole association and everything under it**, added up across all its running jobs. Example: `GrpTRES=gres/gpu=16` on `vision`: the lab's jobs together can't hold more than 16 GPUs. Use it for: lab or team quotas.
-- **`Max*`**: a ceiling on **each single job** (or each user, depending on the limit). Example: `MaxTRESPerJob=gres/gpu=8`: no single job above 8 GPUs. Use it for: stopping one job from swallowing the cluster.
+**`Grp*`**: a ceiling on the **whole association and everything under it**, added up across all its running jobs. Example: `GrpTRES=gres/gpu=16` on `vision`: the lab's jobs together can't hold more than 16 GPUs. Use it for: lab or team quotas.
+
+**`Max*`**: a ceiling on **each single job** (or each user, depending on the limit). Example: `MaxTRESPerJob=gres/gpu=8`: no single job above 8 GPUs. Use it for: stopping one job from swallowing the cluster.
 
 Grp limits are budgets for a group. Max limits are size caps for individuals. A lab quota written as a Max limit lets the lab run as many 16-GPU jobs as it likes.
 
@@ -163,6 +172,8 @@ Grp limits are budgets for a group. Max limits are size caps for individuals. A 
 ☕ The `vision` account has `GrpTRES=gres/gpu=16`. Alice submits two 8-GPU jobs; both run. Bob submits a 4-GPU job. `AccountingStorageEnforce=limits` is set. What happens to Bob's job?
 
 It **pends**. The account's running jobs already hold 16 GPUs, its group ceiling. Bob's job waits until one of Alice's finishes, even if half the cluster is idle. That's the point of a group limit, and also its cost: quotas can leave GPUs idle. That trade-off is why many sites pair hard limits with fairshare, below.
+
+Limits are one dial. QOS and fairshare are the other two.
 
 ---
 
@@ -176,9 +187,11 @@ Limits say **how much**. Two more mechanisms say **who goes first**.
 
 **Fairshare** adjusts priority by recent usage. An association that has consumed more than its share recently drops in priority; one that's been quiet rises. It's how a cluster stays fair *without* hard caps: heavy users aren't blocked, they just wait behind lighter ones. It needs usage history, which is exactly what the accounting database keeps.
 
-- Grp/Max limits: "How much may you hold?" Blocks jobs? Yes, hard.
-- QOS: "Under which policy does this job run?" Blocks jobs? Can, through its own limits.
-- Fairshare: "Who goes next?" Blocks jobs? No, it reorders.
+| Dial | The question it answers | Blocks jobs? |
+| --- | --- | --- |
+| Grp/Max limits | "How much may you hold?" | Yes, hard. |
+| QOS | "Under which policy does this job run?" | Can, through its own limits. |
+| Fairshare | "Who goes next?" | No, it reorders. |
 
 <details class="callout note hint">
 <summary>Quick hint: What is preemption?</summary>
@@ -200,6 +213,8 @@ sacctmgr -i modify qos scavenger set PreemptMode=requeue
 It only takes effect once `PreemptType=preempt/qos` is set in `slurm.conf`. [The Guest List](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) walks through the whole setup with a drill, and [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md) shows how to read the result in `sacct`.
 
 The opinionated default for a shared GPU cluster: **fairshare for everyday fairness, Grp limits only for promises you've actually made** (like "the vision lab gets 16 GPUs"), and a preemptible QOS so idle GPUs don't stay idle.
+
+How to turn it on safely.
 
 ---
 
@@ -226,6 +241,8 @@ A safe rollout:
 2. **Enable `associations`** in a maintenance window. Watch for jobs rejected for invalid accounts; fix the gaps.
 3. **Add `limits`** (and `qos` if you use it). Verify a test account actually pends at its limit.
 4. **Keep the rollback ready:** remove the option and restart `slurmctld`.
+
+And what happens when `slurmdbd` goes down.
 
 ---
 

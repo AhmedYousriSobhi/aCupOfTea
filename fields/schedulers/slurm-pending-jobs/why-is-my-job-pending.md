@@ -47,6 +47,8 @@ Most pending jobs are fine; they're just waiting. A few will wait forever. The r
 > [!NOTE]
 > Lab: Slurm **23.11.4** with slurmdbd, four CPU nodes in partition `cpu` (2 CPUs each, 2-day `MaxTime`) and one node in partition `gpu`. Every reason below was produced on purpose and copied from the terminal. Reason names come from `squeue(1)`, section JOB REASON CODES.
 
+Where does the reason live?
+
 ---
 
 ## Where the reason lives
@@ -63,6 +65,8 @@ squeue --start -j <jobid>                              # estimated start, if Slu
 ```
 
 The default `squeue` output puts the reason in the last column, in brackets, as `NODELIST(REASON)`. Easy to miss when you're looking for a node list.
+
+Is every pending job waiting for resources? Only one says `Resources`.
 
 ---
 
@@ -88,6 +92,8 @@ Only the top job in a partition shows `Resources`. Everyone behind it shows `Pri
 
 Smaller jobs behind the queue can still start early, through the backfill scheduler, if they fit in a gap without delaying the top job. See [backfill tuning](/fields/schedulers/slurm-backfill-tuning.md).
 
+Now the common reasons, produced on purpose.
+
 ---
 
 ## The common reasons, produced on purpose
@@ -98,16 +104,20 @@ Every reason below was produced on purpose. They fall into three groups by what 
 
 ### These start by themselves
 
-- `Resources`: the partition is full. Wait; `squeue --start` gives an estimate.
-- `Priority`: behind other jobs. Wait; [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order.
-- `Dependency`: `--dependency=afterok:12`, and job 12 is still pending. It starts when 12 succeeds. Wait.
-- `BeginTime`: `--begin=now+2hours`. It starts at that time. Do nothing, or `scontrol update jobid=<id> starttime=now`.
+| Reason | What it means and what to do |
+| --- | --- |
+| `Resources` | the partition is full. Wait; `squeue --start` gives an estimate. |
+| `Priority` | behind other jobs. Wait; [Part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md) explains the order. |
+| `Dependency` | `--dependency=afterok:12`, and job 12 is still pending. It starts when 12 succeeds. Wait. |
+| `BeginTime` | `--begin=now+2hours`. It starts at that time. Do nothing, or `scontrol update jobid=<id> starttime=now`. |
 
 ### These never start without a fix
 
-- `DependencyNeverSatisfied`: `afterok` on a job that exited 3. Fix: `scancel` it and resubmit.
-- `JobHeldUser`: `sbatch -H`. Fix: `scontrol release <id>`.
-- `PartitionTimeLimit`: `-t 3-00:00:00` on a 2-day partition. Fix: lower the time limit.
+| Reason | What it means and what to do |
+| --- | --- |
+| `DependencyNeverSatisfied` | `afterok` on a job that exited 3. Fix: `scancel` it and resubmit. |
+| `JobHeldUser` | `sbatch -H`. Fix: `scontrol release <id>`. |
+| `PartitionTimeLimit` | `-t 3-00:00:00` on a 2-day partition. Fix: lower the time limit. |
 
 ### These depend on something else
 
@@ -118,9 +128,11 @@ A **QOS** (quality of service) is a named bundle of limits and priority that a j
 
 </details>
 
-- `ReqNodeNotAvail, Unavail`: `-w cn004` while cn004 was drained. It starts only when the node returns. Fix: drop the `-w`, or ask why it's drained: `sinfo -R`.
-- `QOSMaxGRESPerUser`: more GPUs than the QOS allows per user. It depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md). Fix: wait for your other jobs, or ask less.
-- `AssocGrpGRES`: the account's GPU limit was reached. It starts when the account's other jobs end. Fix: wait, or talk to your group.
+| Reason | What it means and what to do |
+| --- | --- |
+| `ReqNodeNotAvail, Unavail` | `-w cn004` while cn004 was drained. It starts only when the node returns. Fix: drop the `-w`, or ask why it's drained: `sinfo -R`. |
+| `QOSMaxGRESPerUser` | more GPUs than the QOS allows per user. It depends; see [part 3](/fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md). Fix: wait for your other jobs, or ask less. |
+| `AssocGrpGRES` | the account's GPU limit was reached. It starts when the account's other jobs end. Fix: wait, or talk to your group. |
 
 The three in the *never* group are the ones that generate tickets. Nothing about the cluster will change their fate. `PartitionTimeLimit` is the sneakiest: by default Slurm accepts the job and lets it wait. (`EnforcePartLimits` in `slurm.conf` makes it reject such jobs at submission instead.)
 
@@ -151,6 +163,8 @@ Check the reason first. If it is one of the three that never clear (`DependencyN
 
 </details>
 
+Some jobs are rejected before they ever queue.
+
 ---
 
 ## Rejected before it ever queues
@@ -166,6 +180,8 @@ The easiest tickets are the ones Dana never gets. Some mistakes never get as far
 | `--dependency=afternotok:999999` (no such job) | `Job dependency problem` |
 
 These are the good failures: immediate, specific, and impossible to miss.
+
+And some problems users can fix themselves.
 
 ---
 
@@ -189,6 +205,8 @@ Access/permission denied for job 12
 ```
 
 Only an operator or admin can raise a limit. That's on purpose: otherwise a user could submit a short job to get backfilled, then extend it.
+
+For admins: a triage script, and the bug we found in it.
 
 ---
 
