@@ -47,6 +47,8 @@ Quality of service: a named tier, like `low` or `high`, that sets a job's priori
 
 </details>
 
+Why does policy need its own test?
+
 ---
 
 ## Why policy needs its own test
@@ -54,6 +56,8 @@ Quality of service: a named tier, like `low` or `high`, that sets a job's priori
 QOS tiers, account limits, a Lua submit script and preemption settings are all rules, and rules change quietly. Someone edits a QOS on Tuesday. A Lua file is replaced on Wednesday. An upgrade changes a default. None of that touches the control plane, so [the six-check smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md) stays green while the policy is wrong.
 
 The test has two stages. The first uses no resources at all: held jobs and a dry run. The second stages a real eviction, because "the rule says high beats low" and "a high job really evicted a low one and the low one came back" are different statements.
+
+Here is the script.
 
 ---
 
@@ -86,6 +90,8 @@ Its result on the test cluster:
 
 The whole run took three minutes and twenty-six seconds, nearly all of it in stage 2. The log tells the story in three lines: the low job started, was cancelled "due to preemption" about 50 seconds after the high job arrived (`GraceTime` was 30 seconds, plus the controller's own tick), and started again with `restart=1`. The same job had been put back in the queue.
 
+And what does each check prove?
+
 ---
 
 ## What each check proves
@@ -103,14 +109,21 @@ The whole run took three minutes and twenty-six seconds, nearly all of it in sta
 
 Two more things the script cannot see. It does not look at the *signals* the victim received, because that depends on whether the job is a batch shell or an `srun` step, and the timings are the subject of the [signals cheat sheet](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md). And it does not test that a real job's checkpoint is valid: it can prove a job was evicted and restarted, not that it resumed correctly. That needs a drill with your own workload.
 
+The drill also showed a few things.
+
 ---
 
 ## Things the drill showed
 
-- **The victim restarted late.** The preempted job was put back in the queue at once, but it did not start again until 08:13:08, about two and a half minutes after it was cancelled, long after the high job's 15 seconds were done. The cause was not investigated, and the script's `WAIT` of 150 seconds was only just enough. If you test with a tight limit, a correct policy can look like a failure.
-- **A test job without `--time` is refused.** That is Omar's story, and it happened on the test cluster: the first version of the [part 1 script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md) failed with `Please set --time, jobs without one are not accepted` until it was given `-t`. An earlier version of this drill, read against the same rule, would be refused the same way (it was not rerun). The version above passes `-t` everywhere.
-- **Where the eviction lands.** The script pins both jobs to one idle node with `--exclusive`, so the high job should only evict the low job the script itself started a moment earlier. It would still be better to run it on a canary partition (see [part 2](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md#rung-3-a-canary-lane)), where a real user's low job can never be the victim.
-- **A user with no account was not tested here.** The routing check should also be run by hand for a user with no default account: asking for `--qos=high` should produce a clear refusal.
+**The victim restarted late.** The preempted job was put back in the queue at once, but it did not start again until 08:13:08, about two and a half minutes after it was cancelled, long after the high job's 15 seconds were done. The cause was not investigated, and the script's `WAIT` of 150 seconds was only just enough. If you test with a tight limit, a correct policy can look like a failure.
+
+**A test job without `--time` is refused.** That is Omar's story, and it happened on the test cluster: the first version of the [part 1 script](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md) failed with `Please set --time, jobs without one are not accepted` until it was given `-t`. An earlier version of this drill, read against the same rule, would be refused the same way (it was not rerun). The version above passes `-t` everywhere.
+
+**Where the eviction lands.** The script pins both jobs to one idle node with `--exclusive`, so the high job should only evict the low job the script itself started a moment earlier. It would still be better to run it on a canary partition (see [part 2](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md#rung-3-a-canary-lane)), where a real user's low job can never be the victim.
+
+**A user with no account was not tested here.** The routing check should also be run by hand for a user with no default account: asking for `--qos=high` should produce a clear refusal.
+
+When should you run it?
 
 ---
 

@@ -554,7 +554,7 @@
           "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change",
           "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
         },
@@ -564,7 +564,7 @@
           "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
         },
         {
-          "min": 7,
+          "min": 8,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy",
           "title": "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption"
         },
