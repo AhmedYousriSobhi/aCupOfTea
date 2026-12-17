@@ -64,8 +64,11 @@ All numbers on this page were measured on this machine:
 The code lives next to this page in [`parallelism-code/`](/programming/parallel-programming/parallelism-code/build.sh): [`ilp.c`](/programming/parallel-programming/parallelism-code/ilp.c), [`daxpy.c`](/programming/parallel-programming/parallelism-code/daxpy.c), [`peak.c`](/programming/parallel-programming/parallelism-code/peak.c), [`tlp.c`](/programming/parallel-programming/parallelism-code/tlp.c), plus [`build.sh`](/programming/parallel-programming/parallelism-code/build.sh) and [`run-pinned.sh`](/programming/parallel-programming/parallelism-code/run-pinned.sh). It needs Linux on x86-64 and GCC:
 
 ```bash
+# download this repository
 git clone https://github.com/AhmedYousriSobhi/aCupOfTea.git
+# go to the folder with the example C programs
 cd aCupOfTea/programming/parallel-programming/parallelism-code
+# run the build script that compiles the examples (needs GCC)
 ./build.sh
 ```
 
@@ -116,14 +119,18 @@ Registers are the few dozen named slots the instructions work on directly (`%xmm
 ```text
 13e0:  addsd  (%rax),%xmm0        # a += x[i]
 13e4:  addsd  0x8(%rax),%xmm1     # b += x[i+1]   (a different register: no waiting)
+# move the pointer on by 16 bytes
 13e9:  add    $0x10,%rax
+# reached the end?
 13ed:  cmp    %rdx,%rax
+# if not, go round again
 13f0:  jne    13e0
 ```
 
 Same instruction, same number of additions. The only change is that the two adds now write different registers, so neither waits for the other. Run it:
 
 ```bash
+# run ./ilp on one fixed CPU and report its clock
 ./run-pinned.sh ./ilp
 ```
 
@@ -189,6 +196,7 @@ A compiler flag, a pragma or a library may or may not change the instructions. `
 ```text
 movsd  (%rax),%xmm0           # load x[i]
 add    $0x8,%rax              # next element: +8 bytes = 1 double
+# the pointer into y moves on too
 add    $0x8,%rdx
 mulsd  %xmm1,%xmm0            # a * x[i]
 addsd  -0x8(%rdx),%xmm0       # + y[i]
@@ -201,6 +209,7 @@ movsd  %xmm0,-0x8(%rdx)       # store y[i]
 vmovapd     (%rax),%ymm0           # load x[i..i+3]
 vfmadd213pd (%rdx),%ymm1,%ymm0     # a*x + y for 4 doubles, one instruction
 add         $0x20,%rax             # next: +32 bytes = 4 doubles
+# the y pointer moves on by 4 doubles too
 add         $0x20,%rdx
 vmovapd     %ymm0,-0x20(%rdx)      # store y[i..i+3]
 ```
@@ -210,6 +219,7 @@ vmovapd     %ymm0,-0x20(%rdx)      # store y[i..i+3]
 ```text
 vmovapd     (%rax),%zmm0           # load x[i..i+7]
 add         $0x40,%rax             # next: +64 bytes = 8 doubles
+# the y pointer moves on by 8 doubles too
 add         $0x40,%rdx
 vfmadd213pd -0x40(%rdx),%zmm1,%zmm0  # a*x + y for 8 doubles
 vmovapd     %zmm0,-0x40(%rdx)
@@ -251,6 +261,7 @@ objdump -d peak256 | grep -c 'vfmadd...pd %ymm'    # 16: sixteen 256-bit FMAs pe
 ```
 
 ```bash
+# run each peak program (one per vector width) on one CPU
 for w in 64 128 256 512; do ./run-pinned.sh ./peak$w; done
 ```
 
@@ -282,6 +293,9 @@ The third idea is the one most people mean by "parallel": several cores at once.
 `tlp.c` runs the 256-bit `peak.c` kernel on every thread, then one memory-bound loop over 768 MiB, and each thread prints the CPU it landed on. One thread per core, spread out:
 
 ```bash
+# for 1, 2, 4, 8 threads: OMP_NUM_THREADS sets the thread count,
+# OMP_PLACES=cores allows one place per core, OMP_PROC_BIND=spread
+# spreads threads over the places; grep -v drops the per-thread lines
 for n in 1 2 4 8; do OMP_NUM_THREADS=$n OMP_PLACES=cores OMP_PROC_BIND=spread ./tlp | grep -v '   thread'; done
 ```
 
@@ -315,7 +329,10 @@ The sampled clock and the clock worked out from the FLOPs agree. Same instructio
 The same program, two ways that look like more parallelism:
 
 ```bash
+# 16 threads, one per hardware thread (places=threads), placed close
+# together; grep -v drops the per-thread lines
 OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close ./tlp | grep -v '   thread'
+# 8 threads on an explicit list of CPU numbers, kept close together
 OMP_NUM_THREADS=8 OMP_PLACES="{0},{8},{1},{9},{2},{10},{3},{11}" OMP_PROC_BIND=close ./tlp
 ```
 

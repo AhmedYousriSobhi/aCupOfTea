@@ -134,6 +134,7 @@ Define build configurations once in `CMakePresets.json`:
 Then:
 
 ```sh
+# configure using the preset named release from the presets file
 cmake --preset release
 ```
 
