@@ -258,6 +258,37 @@ async function run(browser, base, label, size, phone) {
   await page.waitForTimeout(22000);
   c('reaching the end and staying 20 seconds marks it read', (await readKey()) === true);
 
+  // Link previews (.docs/link-previews.js): resting the mouse on an internal link shows a card with the target's
+  // summary (from the search index); an external link shows none; leaving the link closes it.
+  await go('fields/schedulers/slurm-intro', 3000);
+  const lpSel = '.markdown-section a[href*="slurm-preemption-requeue-signals"]';
+  const lpLink = await page.$(lpSel);
+  if (lpLink && !phone) {   // a phone has no hover: the previews are for a mouse
+    await lpLink.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await lpLink.hover();
+    await page.waitForSelector('.link-preview.open', { timeout: 4000 }).catch(() => {});
+    const lp = await page.evaluate((sel) => {
+      const card = document.querySelector('.link-preview');
+      const a = document.querySelector(sel);
+      const r = card && card.getBoundingClientRect();
+      return card ? { role: card.getAttribute('role'), title: (card.querySelector('.lp-title') || {}).textContent, summary: ((card.querySelector('.lp-summary') || {}).textContent || '').length, described: a.getAttribute('aria-describedby') === card.id, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight } : null;
+    }, lpSel);
+    c('hovering an internal link shows a preview card with its summary', !!lp && lp.role === 'tooltip' && lp.title && lp.summary > 20 && lp.described && lp.inside, JSON.stringify(lp));
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    c('leaving the link closes the preview', (await page.$('.link-preview')) === null);
+  } else if (!phone) { c('slurm-intro has an internal link to preview', false); }
+  const lpExt = await page.$('.markdown-section a[href^="http"]');
+  if (lpExt && !phone) {
+    await lpExt.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await lpExt.hover();
+    await page.waitForTimeout(900);
+    c('an external link shows no preview', (await page.$('.link-preview')) === null);
+    await page.mouse.move(2, 2);
+  }
+
   // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
   // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
   // page" leaves a way back on the next page.
