@@ -204,7 +204,8 @@ kubectl get pod <pod> -o jsonpath='{.spec.containers[*].resources}{"\n"}{.status
 kubectl top pod <pod> --containers
 
 # 4. The cgroup's own books (inside the container, cgroup v2)
-# inside the container: read the memory files of the cgroup (limit, current, peak, event counters), then the anon, file and shmem lines of memory.stat
+# inside the container: read the memory files of the cgroup (limit, current,
+# peak, event counters), then the anon, file and shmem lines of memory.stat
 kubectl exec <pod> -- sh -c 'cd /sys/fs/cgroup && for f in memory.max memory.current memory.peak memory.events; do echo "== $f"; cat $f; done; grep -E "^(anon|file|shmem) " memory.stat'
 # size and use of the shared memory mount
 kubectl exec <pod> -- df -h /dev/shm

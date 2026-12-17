@@ -160,10 +160,13 @@ On the controller:
 ```bash
 # download the k3s install script (-f fail on HTTP errors, -L follow redirects)
 curl -4sfL https://get.k3s.io -o /tmp/k3s-install.sh
-# install as a server (control plane). --node-ip and --advertise-address: the address this node uses;
-# --tls-san: extra name in the API certificate; --flannel-iface: network card for pod traffic;
+# install as a server (control plane). --node-ip and --advertise-address: the
+# address this node uses;
+# --tls-san: extra name in the API certificate; --flannel-iface: network card
+# for pod traffic;
 # --disable traefik / servicelb: skip the bundled ingress and load balancer;
-# --write-kubeconfig-mode 644: let non-root users read the kubeconfig; K3S_TOKEN: the secret workers use to join
+# --write-kubeconfig-mode 644: let non-root users read the kubeconfig;
+# K3S_TOKEN: the secret workers use to join
 sudo INSTALL_K3S_EXEC="server --node-ip 192.168.57.10 --advertise-address 192.168.57.10 \
   --tls-san 192.168.57.10 --flannel-iface eth1 --disable traefik --disable servicelb \
   --write-kubeconfig-mode 644" \
@@ -201,7 +204,8 @@ On the worker, wait for the server's API to answer, then join:
 # download the k3s install script
 curl -4sfL https://get.k3s.io -o /tmp/k3s-install.sh
 until curl -ksf https://192.168.57.10:6443/ping; do sleep 3; done   # bound this in real use
-# install as an agent (worker): K3S_URL is the server to join and K3S_TOKEN the shared secret
+# install as an agent (worker): K3S_URL is the server to join and K3S_TOKEN the
+# shared secret
 sudo K3S_URL="https://192.168.57.10:6443" K3S_TOKEN="change-me-lab-token" \
   INSTALL_K3S_EXEC="agent --node-ip 192.168.57.11 --flannel-iface eth1" sh /tmp/k3s-install.sh
 ```

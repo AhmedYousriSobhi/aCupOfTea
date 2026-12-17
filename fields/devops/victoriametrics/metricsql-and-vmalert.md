@@ -246,7 +246,8 @@ exit=0
 A green test only proves something if a broken rule turns it red. So break the rules on purpose and make sure each break is caught. This script does that, and it's what we'd put in CI:
 
 ```bash
-# write a test script: it checks the tests pass, then breaks the rules on purpose (mutants) and checks the tests fail
+# write a test script: it checks the tests pass, then breaks the rules on
+# purpose (mutants) and checks the tests fail
 cat > check-rules.sh <<'EOF'
 #!/usr/bin/env bash
 # Pass: the real rules pass their tests, and every deliberately broken copy fails them.
@@ -326,8 +327,10 @@ vmalert-prod -rule=/etc/vmalert/rules.yml -dryRun; echo "exit=$?"
 Then run it against the **monitoring** instance, the one that scrapes your main database from outside:
 
 ```bash
-# vmalert flags: -rule = rules file; -datasource.url = where queries run; -remoteWrite.url = where
-# alert state is stored; -notifier.url = Alertmanager to send alerts to; -httpListenAddr = its web port
+# vmalert flags: -rule = rules file; -datasource.url = where queries run;
+# -remoteWrite.url = where
+# alert state is stored; -notifier.url = Alertmanager to send alerts to;
+# -httpListenAddr = its web port
 vmalert-prod \
   -rule=/etc/vmalert/rules.yml \
   -datasource.url=http://10.0.0.6:8428 \

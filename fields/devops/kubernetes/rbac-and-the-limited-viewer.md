@@ -128,7 +128,8 @@ Same user, same cluster, and every neighbour is closed. Log access needed its ow
 The most useful RBAC command isn't one that changes anything. `kubectl auth can-i` asks the server a yes/no question, and as an admin you can ask it as someone else with `--as`.
 
 ```text
-# auth can-i asks the API server if a request would be allowed; --as pretends to be that user
+# auth can-i asks the API server if a request would be allowed; --as pretends to
+# be that user
 $ kubectl auth can-i list pods -n dev --as mateo
 no                                  # before the Role
 $ kubectl auth can-i get pods/log -n dev --as mateo

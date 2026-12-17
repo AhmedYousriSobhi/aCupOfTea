@@ -57,7 +57,8 @@ One vocabulary point that trips people up: a pod has a **phase** (`Pending`, `Ru
 ```bash
 # create the namespace team-b
 kubectl create ns team-b
-# run a busybox pod whose command prints a line and exits with an error, so it restarts in a loop
+# run a busybox pod whose command prints a line and exits with an error, so it
+# restarts in a loop
 kubectl -n team-b run crashloop --image=rancher/mirrored-library-busybox:1.36.1 \
   -- sh -c 'echo failing; exit 1'
 ```

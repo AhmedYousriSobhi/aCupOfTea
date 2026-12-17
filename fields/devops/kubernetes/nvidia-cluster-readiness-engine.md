@@ -117,13 +117,15 @@ categories:
     # extra settings for this test
     options:
       thresholds:
-        # value is the measured bus bandwidth; passes when it is at least 900 (illustrative number)
+        # value is the measured bus bandwidth; passes when it is at least 900
+        # (illustrative number)
         busBandwidthGBps: "value >= 900"
   - domain: training
     variant: nemotron5-8b
     options:
       thresholds:
-        # share of the run that was useful training work; passes when at least 0.9 (illustrative)
+        # share of the run that was useful training work; passes when at least
+        # 0.9 (illustrative)
         goodputRatio: "value >= 0.9"
         # average TFLOPs per GPU; passes when at least 800 (illustrative)
         avgTFLOPsPerGPU: "value >= 800"

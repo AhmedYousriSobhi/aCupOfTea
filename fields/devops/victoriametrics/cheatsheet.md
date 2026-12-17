@@ -39,7 +39,8 @@ REL=https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VE
 cd /tmp
 # for each of the two bundles: the server and the vm utilities
 for t in victoria-metrics vmutils; do
-  # download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L follow redirects, -O keep file name)
+  # download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L
+  # follow redirects, -O keep file name)
   curl -fsSLO ${REL}/${t}-linux-amd64-${VM_VERSION}.tar.gz
   # download the checksum list of the same release
   curl -fsSLO ${REL}/${t}-linux-amd64-${VM_VERSION}_checksums.txt
@@ -87,7 +88,8 @@ Two keys on purpose: vmbackup logs the snapshot key, so it must not be able to d
 [Part 2, step 3](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#step-3-what-to-scrape).
 
 ```bash
-# write the scrape config: scrape every 30s the node exporters and VictoriaMetrics itself
+# write the scrape config: scrape every 30s the node exporters and
+# VictoriaMetrics itself
 cat > /etc/victoriametrics/scrape.yml <<'EOF'
 global:
   scrape_interval: 30s
@@ -115,8 +117,10 @@ Expected: no output, `exit=0`. A broken file exits 255 with the line number.
 
 ```bash
 # write the systemd unit. Its ExecStart flags: -storageDataPath = where data lives,
-# -retentionPeriod = how long samples are kept, -httpListenAddr = address and port to serve on,
-# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey = keys read from
+# -retentionPeriod = how long samples are kept, -httpListenAddr = address and
+# port to serve on,
+# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey
+# = keys read from
 # the files made above, which protect the delete and snapshot endpoints
 cat > /etc/systemd/system/victoriametrics.service <<'EOF'
 [Unit]
@@ -189,9 +193,12 @@ Expected: `vm_promscrape_config_last_reload_successful 1`. Flags need a restart,
 [Part 3](/fields/devops/victoriametrics/vmagent-and-the-network-blip.md#run-it). Buffers on disk while the database is unreachable.
 
 ```bash
-# vmagent flags: -promscrape.config = what to scrape; -remoteWrite.url = where to send the samples;
-# -remoteWrite.tmpDataPath = folder of the on-disk buffer; -remoteWrite.queuePath = that URL queue folder;
-# -remoteWrite.maxDiskUsagePerURL = cap of the buffer per URL; -httpListenAddr = address of its own web port
+# vmagent flags: -promscrape.config = what to scrape; -remoteWrite.url = where
+# to send the samples;
+# -remoteWrite.tmpDataPath = folder of the on-disk buffer;
+# -remoteWrite.queuePath = that URL queue folder;
+# -remoteWrite.maxDiskUsagePerURL = cap of the buffer per URL; -httpListenAddr =
+# address of its own web port
 vmagent-prod \
   -promscrape.config=/etc/vmagent/scrape.yml \
   -remoteWrite.url=http://10.0.0.5:8428/api/v1/write \
@@ -319,12 +326,14 @@ Expected: `vm-backup: ok`, `exit=0`, and the next run at five past the hour. `fs
 [Part 4](/fields/devops/victoriametrics/retention-disk-and-backups.md#proving-the-backup). Monthly. vmrestore makes the target match the backup exactly, so never point it at a live data directory (it refuses while the lock is held).
 
 ```bash
-# restore today daily copy into a test folder (vmrestore flags: -src source, -storageDataPath target)
+# restore today daily copy into a test folder (vmrestore flags: -src source,
+# -storageDataPath target)
 vmrestore-prod -src=fs:///backup/victoriametrics/$(date +%Y%m%d) \
   -storageDataPath=/srv/restore-test -loggerLevel=ERROR
 # start a second server on the restored data on another port, in the background (&)
 victoria-metrics-prod -storageDataPath=/srv/restore-test -httpListenAddr=127.0.0.1:8435 &
-# ask it how many series had data in the last 2 hours (-s quiet, --data-urlencode encodes the query)
+# ask it how many series had data in the last 2 hours (-s quiet,
+# --data-urlencode encodes the query)
 curl -s http://127.0.0.1:8435/api/v1/query \
   --data-urlencode 'query=count(count_over_time({job="node"}[2h]))'
 ```
@@ -397,8 +406,10 @@ Expected: `SUCCESS`, then `PASS  real rules` and one `PASS  mutant caught` per m
 ```bash
 # only validate the rules file, then exit; echo prints the exit code
 vmalert-prod -rule=/etc/vmalert/rules.yml -dryRun; echo "exit=$?"
-# vmalert flags: -rule = rules file; -datasource.url = where queries run; -remoteWrite.url = where
-# alert state is stored; -notifier.url = Alertmanager to send alerts to; -httpListenAddr = its web port
+# vmalert flags: -rule = rules file; -datasource.url = where queries run;
+# -remoteWrite.url = where
+# alert state is stored; -notifier.url = Alertmanager to send alerts to;
+# -httpListenAddr = its web port
 vmalert-prod \
   -rule=/etc/vmalert/rules.yml \
   -datasource.url=http://10.0.0.6:8428 \

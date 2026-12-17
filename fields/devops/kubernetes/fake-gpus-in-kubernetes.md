@@ -48,7 +48,8 @@ So there are two halves: someone has to **advertise** the counter, and someone h
 ## Step 1: advertise four GPUs that don't exist
 
 ```bash
-# JSON patch on the node status: add 4 to capacity and allocatable of the resource nvidia.com/gpu (~1 stands for the / in the name)
+# JSON patch on the node status: add 4 to capacity and allocatable of the
+# resource nvidia.com/gpu (~1 stands for the / in the name)
 kubectl patch node k8s-worker --subresource=status --type=json -p '[
   {"op":"add","path":"/status/capacity/nvidia.com~1gpu","value":"4"},
   {"op":"add","path":"/status/allocatable/nvidia.com~1gpu","value":"4"}]'
@@ -86,7 +87,8 @@ Here's a pod that wants two GPUs. The container is a do-nothing `pause` image, b
 ```bash
 # create the namespace team-a
 kubectl create ns team-a
-# run a pod from the pause image; --overrides replaces its spec with JSON that limits it to 2 GPUs
+# run a pod from the pause image; --overrides replaces its spec with JSON that
+# limits it to 2 GPUs
 kubectl -n team-a run gpu-train --image=rancher/mirrored-pause:3.6 \
   --overrides='{"spec":{"containers":[{"name":"c","image":"rancher/mirrored-pause:3.6","resources":{"limits":{"nvidia.com/gpu":"2"}}}]}}'
 ```

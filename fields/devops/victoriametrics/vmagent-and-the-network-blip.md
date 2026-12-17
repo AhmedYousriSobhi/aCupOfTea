@@ -53,9 +53,12 @@ Where to run it: one vmagent per rack, per site, or on the login nodes. Anywhere
 The vmagent binary is in the `vmutils` tarball from the same release, verified the same way as in part 2. A minimal run:
 
 ```bash
-# vmagent flags: -promscrape.config = what to scrape; -remoteWrite.url = where to send the samples;
-# -remoteWrite.tmpDataPath = folder of the on-disk buffer; -remoteWrite.queuePath = that URL queue folder;
-# -remoteWrite.maxDiskUsagePerURL = cap of the buffer per URL; -httpListenAddr = address of its own web port
+# vmagent flags: -promscrape.config = what to scrape; -remoteWrite.url = where
+# to send the samples;
+# -remoteWrite.tmpDataPath = folder of the on-disk buffer;
+# -remoteWrite.queuePath = that URL queue folder;
+# -remoteWrite.maxDiskUsagePerURL = cap of the buffer per URL; -httpListenAddr =
+# address of its own web port
 vmagent-prod \
   -promscrape.config=/etc/vmagent/scrape.yml \
   -remoteWrite.url=http://10.0.0.5:8428/api/v1/write \
@@ -93,7 +96,8 @@ warn ... couldn't send a block with size 8791 bytes to "1:secret-url": ... conne
 Then we started the central database again and counted samples in the outage window. The outage lasted 64 seconds; at one sample every 5 seconds that's about 13:
 
 ```bash
-# ask the server how many samples the node series had in the 64 seconds before OUTAGE_END
+# ask the server how many samples the node series had in the 64 seconds before
+# OUTAGE_END
 curl -s http://127.0.0.1:8429/api/v1/query \
   --data-urlencode 'query=count_over_time(up{job="node"}[64s])' \
   --data-urlencode "time=$OUTAGE_END"
@@ -133,7 +137,8 @@ Query parameters and fragments are left out of the hash, so `?extra_label=...` e
 v1.156.0 added `-remoteWrite.queuePath`: one per `-remoteWrite.url`, in the same order, naming the queue directory yourself. We repeated the whole trap with it set:
 
 ```bash
-# first start: the queue folder is named by -remoteWrite.queuePath, the ... stands for the other flags
+# first start: the queue folder is named by -remoteWrite.queuePath, the ...
+# stands for the other flags
 vmagent-prod ... \
   -remoteWrite.url=http://127.0.0.1:8429/api/v1/write \
   -remoteWrite.queuePath=/root/vmlab/t2/q-central

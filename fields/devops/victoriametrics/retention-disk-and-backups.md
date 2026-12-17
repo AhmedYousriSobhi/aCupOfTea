@@ -59,7 +59,8 @@ The docs' method: run a test instance on the real workload for **a day**, measur
 Why a full day and not ten minutes? Our lab shows the trap. After a short run, here's what the database reported about itself:
 
 ```bash
-# read the metrics page and keep only the data-size and row-count lines for the main storage and the index
+# read the metrics page and keep only the data-size and row-count lines for the
+# main storage and the index
 curl -s http://127.0.0.1:8431/metrics | grep -E '^vm_data_size_bytes\{type="(storage/small|indexdb/file)"|^vm_rows\{type="storage/small"'
 ```
 
@@ -92,7 +93,8 @@ When free space at `-storageDataPath` drops below `-storage.minFreeDiskSpaceByte
 We forced it without filling a disk, by setting the threshold to 100 TB on a disk with 30 GB free:
 
 ```bash
-# start a throwaway server; -storage.minFreeDiskSpaceBytes is the free space below which it turns read-only
+# start a throwaway server; -storage.minFreeDiskSpaceBytes is the free space
+# below which it turns read-only
 victoria-metrics-prod -storageDataPath=./data -httpListenAddr=127.0.0.1:8428 \
   -storage.minFreeDiskSpaceBytes=100TB
 ```
@@ -173,7 +175,8 @@ install -d -o victoriametrics -g victoriametrics -m 0750 /backup/victoriametrics
 2. The script:
 
 ```bash
-# write the backup script: hourly incremental backup into latest/, once a day a copy of it into a dated folder, and removal of old dated folders
+# write the backup script: hourly incremental backup into latest/, once a day a
+# copy of it into a dated folder, and removal of old dated folders
 cat > /usr/local/sbin/vm-backup <<'EOF'
 #!/usr/bin/env bash
 # Hourly: incremental backup into latest/. Once a day: server-side copy of latest/ into YYYYMMDD/.
@@ -230,7 +233,8 @@ In the lab we also ran it with `DAILY_HOUR` set to the current hour. It made the
 4. The timer:
 
 ```bash
-# write the systemd service that runs the script once, then the timer that starts it hourly at minute 5
+# write the systemd service that runs the script once, then the timer that
+# starts it hourly at minute 5
 cat > /etc/systemd/system/vm-backup.service <<'EOF'
 [Unit]
 Description=VictoriaMetrics backup (hourly incremental, daily copy)
@@ -273,12 +277,14 @@ Success: `systemctl list-timers vm-backup.timer` shows the next run at five past
 **A backup you haven't restored is a rumour.** Once a month, restore the latest dated backup somewhere harmless and compare it to the live database:
 
 ```bash
-# restore today daily copy into a test folder (vmrestore flags: -src source, -storageDataPath target)
+# restore today daily copy into a test folder (vmrestore flags: -src source,
+# -storageDataPath target)
 vmrestore-prod -src=fs:///backup/victoriametrics/$(date +%Y%m%d) \
   -storageDataPath=/srv/restore-test -loggerLevel=ERROR
 # start a second server on the restored data on another port, in the background (&)
 victoria-metrics-prod -storageDataPath=/srv/restore-test -httpListenAddr=127.0.0.1:8435 &
-# ask it how many series had data in the last 2 hours (-s quiet, --data-urlencode encodes the query)
+# ask it how many series had data in the last 2 hours (-s quiet,
+# --data-urlencode encodes the query)
 curl -s http://127.0.0.1:8435/api/v1/query \
   --data-urlencode 'query=count(count_over_time({job="node"}[2h]))'
 ```

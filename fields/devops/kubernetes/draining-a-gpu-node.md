@@ -180,7 +180,8 @@ kubectl cordon gpu-17
 kubectl wait --for=condition=complete job/train-llm --timeout=96h
 
 # 3. Rehearse the eviction without doing it.
-# --ignore-daemonsets skips pods that a DaemonSet puts back anyway; --dry-run=server asks the API server what would happen, without doing it
+# --ignore-daemonsets skips pods that a DaemonSet puts back anyway;
+# --dry-run=server asks the API server what would happen, without doing it
 kubectl drain gpu-17 --ignore-daemonsets --dry-run=server
 
 # 4. Evict, with a timeout, and WITHOUT overriding the pod's grace period.

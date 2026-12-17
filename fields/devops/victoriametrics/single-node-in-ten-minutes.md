@@ -44,7 +44,8 @@ Pin the version, download the tarball and its checksum file, and check one again
 VM_VERSION=v1.156.0
 # work in /tmp
 cd /tmp
-# download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L follow redirects, -O keep file name)
+# download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L
+# follow redirects, -O keep file name)
 curl -fsSLO https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz
 # download the checksum list of the same release
 curl -fsSLO https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-amd64-${VM_VERSION}_checksums.txt
@@ -109,7 +110,8 @@ Put `/var/lib/victoriametrics` on its own filesystem if you can. When the disk f
 Single-node VictoriaMetrics reads a normal Prometheus `scrape_configs` file. Start with node_exporter and the database itself:
 
 ```bash
-# write the scrape config: scrape every 30s the node exporters and VictoriaMetrics itself
+# write the scrape config: scrape every 30s the node exporters and
+# VictoriaMetrics itself
 cat > /etc/victoriametrics/scrape.yml <<'EOF'
 global:
   scrape_interval: 30s
@@ -163,8 +165,10 @@ Success: `ls -l /etc/victoriametrics/` shows both files as `-rw-r----- root vict
 
 ```bash
 # write the systemd unit. Its ExecStart flags: -storageDataPath = where data lives,
-# -retentionPeriod = how long samples are kept, -httpListenAddr = address and port to serve on,
-# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey = keys read from
+# -retentionPeriod = how long samples are kept, -httpListenAddr = address and
+# port to serve on,
+# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey
+# = keys read from
 # the files made above, which protect the delete and snapshot endpoints
 cat > /etc/systemd/system/victoriametrics.service <<'EOF'
 [Unit]
