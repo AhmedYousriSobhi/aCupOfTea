@@ -6162,14 +6162,14 @@
       1,
       "slurm-inside-a-job",
       "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale",
-      "fields/schedulers/slurm-inside-a-job/images/js-tale.svg"
+      "fields/schedulers/slurm-inside-a-job/images/js1-edit.svg"
     ],
     [
       "slurmstepd: The Small Daemon That Actually Runs Your Job",
       1,
       "slurm-inside-a-job",
       "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd",
-      "fields/schedulers/slurm-inside-a-job/images/sd-org.svg"
+      "fields/schedulers/slurm-inside-a-job/images/sd1-boxes.svg"
     ],
     [
       "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie",

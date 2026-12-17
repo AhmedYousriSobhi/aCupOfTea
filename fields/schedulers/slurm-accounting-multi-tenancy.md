@@ -125,9 +125,13 @@ A user can belong to several accounts and choose one per job with `--account`. E
 A typical setup, using `sacctmgr`:
 
 ```bash
+# top-level account that holds every research group
 sacctmgr add account research Description="All research groups"
+# child account under it; its limits can differ from its siblings
 sacctmgr add account vision parent=research Description="Vision lab"
+# put the user alice into the vision account (her jobs now bill to it)
 sacctmgr add user alice account=vision
+# cap the whole account at 16 GPUs at once, all its jobs added together
 sacctmgr modify account vision set GrpTRES=gres/gpu=16
 ```
 
@@ -180,7 +184,10 @@ Letting an urgent job evict a running, lower-priority one. The victim is cancell
 A preemption rule is just a field on a QOS. The preemptor lists the QOS it may evict, and the victim says how it is evicted:
 
 ```bash
+# -i = apply now, no "are you sure?" prompt
+# jobs in QOS "high" may preempt jobs in QOS "scavenger"
 sacctmgr -i modify qos high set Preempt=scavenger
+# a preempted scavenger job goes back in the queue instead of dying
 sacctmgr -i modify qos scavenger set PreemptMode=requeue
 ```
 

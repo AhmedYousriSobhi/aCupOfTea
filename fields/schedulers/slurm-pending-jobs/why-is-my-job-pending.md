@@ -193,14 +193,21 @@ Most of the tickets above have the same answer, so put the answer next to the qu
 ```bash
 #!/usr/bin/env bash
 # whypending JOBID - explain why a pending Slurm job is waiting, and what to try.
+# stop on any error, any unset variable and any failed pipe stage
 set -euo pipefail
+# the one argument is the job ID; print usage if it is missing
 job=${1:?usage: whypending JOBID}
+# ask squeue for: state | partition | priority | reason
 line=$(squeue -h -j "$job" -o "%T|%P|%Q|%r") || exit 1
+# split that line into four variables
 IFS='|' read -r state part prio reason <<<"$line"
+# nothing to explain if the job is not pending any more
 if [ "$state" != "PENDING" ]; then echo "job $job is $state, not pending"; exit 0; fi
 # Ahead = higher priority, or equal priority and submitted earlier (lower job ID).
 ahead=$(squeue -h -t PD -p "$part" -o "%Q %i" | awk -v p="$prio" -v j="$job" '$1 > p || ($1 == p && $2 < j)' | wc -l)
+# say where the job is and why it waits
 echo "job $job: pending in partition $part, priority $prio, reason: $reason"
+# then one line of advice per reason (squeue(1) lists them all)
 case "$reason" in
   Resources)                echo "First in line for $part. Waiting for nodes to free up. Estimate: squeue --start -j $job" ;;
   Priority)                 echo "$ahead pending job(s) in $part are ahead of it. Breakdown: sprio -j $job" ;;

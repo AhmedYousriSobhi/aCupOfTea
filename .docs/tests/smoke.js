@@ -164,6 +164,20 @@ async function run(browser, base, label, size, phone) {
     return { before, bar: !bar.hidden && parseFloat(t) > 10, shown, icon, nav, back: Math.round(window.scrollY) };
   });
   c('progress bar and back-to-top work on a long page', !prog.before && prog.bar && prog.shown && prog.icon > 10 && prog.back < 20, JSON.stringify(prog));
+  // reading focus: on a long page the text around the block you read dims a little (never below 0.6), and the switch turns it off
+  const focus = await page.evaluate(async () => {
+    window.scrollTo(0, document.documentElement.scrollHeight * 0.3);
+    await new Promise((r) => setTimeout(r, 600));
+    const dimmed = document.querySelectorAll('.markdown-section > .rf-dim');
+    const op = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 1;
+    document.documentElement.setAttribute('data-focus', 'off');
+    await new Promise((r) => setTimeout(r, 500)); // the dim fades over 0.3 s: read the value after it settles
+    const off = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 0;
+    document.documentElement.removeAttribute('data-focus');
+    window.scrollTo(0, 0);
+    return { dimmed: dimmed.length, op, off };
+  });
+  c('reading focus dims the text around the block you read, and the switch turns it off', focus.dimmed > 5 && focus.op < 1 && focus.op >= 0.6 && focus.off === 1, JSON.stringify(focus));
   c('top menu stays on screen while scrolling', prog.nav === 0, 'menu top ' + prog.nav);
   if (phone) {
     const bar = await page.evaluate(async () => {
@@ -206,6 +220,32 @@ async function run(browser, base, label, size, phone) {
   c('the first step opens the route list with every step', ser.open && ser.steps === 8, JSON.stringify(ser));
   c('series bar and route do not scroll the page sideways', !ser.wide);
 
+  // Scroll-position memory (.docs/scroll-memory.js): leave a long page mid-way, come back, land where you were with a
+  // quiet note; "Start from the top" undoes it; ?id= opens at the section; a page read to its end opens at the top.
+  {
+    const long = 'fields/schedulers/slurm-intro', other = 'fields/schedulers/slurm-sacct-job-forensics';
+    const wait = (ms) => page.waitForTimeout(ms);
+    const y = () => page.evaluate(() => Math.round(window.scrollY));
+    await go(long, 2500);
+    await page.evaluate(() => localStorage.removeItem('aCupOfTea-pos'));
+    await page.evaluate(() => window.scrollTo(0, 2500)); await wait(900);
+    await go(other, 2000);
+    await go(long, 2500);
+    const back = await y(), note = await page.evaluate(() => { const n = document.querySelector('.scroll-memory-note'); return n ? n.getAttribute('role') + '|' + n.textContent : ''; });
+    c('a page left mid-way opens where you stopped, with a status note', back > 2000 && back < 3000 && /^status\|Back where you left off/.test(note), back + ' ' + note);
+    await page.click('.scroll-memory-note button'); await wait(500);
+    c('"Start from the top" jumps to the top and removes the note', (await y()) === 0 && !(await page.$('.scroll-memory-note')));
+    await page.evaluate(() => window.scrollTo(0, 2500)); await wait(900);
+    await go(other, 2000);
+    await page.goto(base + '/#/' + long + '?id=the-job-scheduler-landscape'); await wait(2500);
+    c('a link naming a section opens at the section, not at the saved position', !(await page.$('.scroll-memory-note')));
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await wait(900);
+    await go(other, 2000);
+    await go(long, 2500);
+    c('a page read to its end opens at the top', (await y()) === 0 && !(await page.$('.scroll-memory-note')));
+    c('no position is kept for the home page', await page.evaluate(() => !/"\/"/.test(localStorage.getItem('aCupOfTea-pos') || '')));
+  }
+
   // A page is "read" only when its end was reached and it stayed 20 seconds; opening it is not enough. Each section
   // heading of a page with 3 or more sections shows "Section k of n" with a ten-cell meter.
   const where = await page.evaluate(() => [...document.querySelectorAll('.markdown-section h2[data-where]')].map((h) => h.getAttribute('data-where')));
@@ -217,6 +257,37 @@ async function run(browser, base, label, size, phone) {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(22000);
   c('reaching the end and staying 20 seconds marks it read', (await readKey()) === true);
+
+  // Link previews (.docs/link-previews.js): resting the mouse on an internal link shows a card with the target's
+  // summary (from the search index); an external link shows none; leaving the link closes it.
+  await go('fields/schedulers/slurm-intro', 3000);
+  const lpSel = '.markdown-section a[href*="slurm-preemption-requeue-signals"]';
+  const lpLink = await page.$(lpSel);
+  if (lpLink && !phone) {   // a phone has no hover: the previews are for a mouse
+    await lpLink.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await lpLink.hover();
+    await page.waitForSelector('.link-preview.open', { timeout: 4000 }).catch(() => {});
+    const lp = await page.evaluate((sel) => {
+      const card = document.querySelector('.link-preview');
+      const a = document.querySelector(sel);
+      const r = card && card.getBoundingClientRect();
+      return card ? { role: card.getAttribute('role'), title: (card.querySelector('.lp-title') || {}).textContent, summary: ((card.querySelector('.lp-summary') || {}).textContent || '').length, described: a.getAttribute('aria-describedby') === card.id, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight } : null;
+    }, lpSel);
+    c('hovering an internal link shows a preview card with its summary', !!lp && lp.role === 'tooltip' && lp.title && lp.summary > 20 && lp.described && lp.inside, JSON.stringify(lp));
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    c('leaving the link closes the preview', (await page.$('.link-preview')) === null);
+  } else if (!phone) { c('slurm-intro has an internal link to preview', false); }
+  const lpExt = await page.$('.markdown-section a[href^="http"]');
+  if (lpExt && !phone) {
+    await lpExt.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await lpExt.hover();
+    await page.waitForTimeout(900);
+    c('an external link shows no preview', (await page.$('.link-preview')) === null);
+    await page.mouse.move(2, 2);
+  }
 
   // The realm around a page (.docs/realm.js): a page with relations gets a folded panel; opening it lists the
   // neighbours, a peek moves the panel and the page stays, "Leave realm" goes back to the start, and "Open this
@@ -280,6 +351,14 @@ async function run(browser, base, label, size, phone) {
   const time = await page.evaluate(() => (document.querySelector('.markdown-section h1 ~ .reading-time') || {}).textContent || '');
   c('reading time is shown under the title', /\b\d+ min read\b/.test(time.trim()), time);
   c('related pages are linked right under the title', strip.links >= 1 && strip.underTitle, JSON.stringify(strip));
+
+  // Keep note: opt-in front matter only; a page without the keys shows none
+  const keepOn = await (async () => { await go('fields/schedulers/slurm-backfill-tuning');
+    return page.evaluate(() => { const n = document.querySelector('.markdown-section h1 ~ .keep-note');
+      return n ? n.textContent : ''; }); })();
+  c('keep note shows both lines under the title on an adopter page', /Hold onto/.test(keepOn) && /Fine to forget/.test(keepOn), keepOn);
+  await go('fields/deep-learning/concepts/sequence-models');
+  c('a page without keep/forget shows no keep note', (await page.locator('.keep-note').count()) === 0);
 
   await go('fields/benchmarks/hpl');
   c('formulas render', (await page.locator('.math-block .katex').count()) >= 8);
@@ -623,6 +702,61 @@ async function run(browser, base, label, size, phone) {
     }
   c('"Surprise me" opens different real pages', landed.size >= 3, [...landed].join(' '));
   }
+  // Pin this (.docs/pin-this.js): pin a paragraph, see its one-line note in the tray, go back to it, remove it.
+  // Desktop pins with the hover button; the phone run has touch and no hover, so it uses a text selection and the "Pin" bubble.
+  await go('fields/schedulers/slurm-pending-jobs/who-goes-first', 3500);
+  await page.evaluate(() => { try { localStorage.removeItem('aCupOfTea-pins'); } catch (e) { /* none */ } });
+  await go('fields/schedulers/slurm-pending-jobs/who-goes-first', 3500);
+  const pinned = await page.evaluate(async () => {
+    const own = [...document.querySelectorAll('.markdown-section p')].filter((e) => e.offsetParent && e.getBoundingClientRect().height > 50 && e.textContent.trim().length > 60);
+    if (own.length < 4) return { blocks: own.length };
+    own[3].setAttribute('data-pin-test', '1');
+    own[3].scrollIntoView({ block: 'center' });
+    return { blocks: own.length, text: own[3].textContent.trim().slice(0, 30) };
+  });
+  c('a long page has paragraphs a reader can pin', pinned.blocks >= 4, JSON.stringify(pinned));
+  if (pinned.blocks >= 4) {
+    await page.waitForTimeout(400);
+    if (phone) {
+      await page.evaluate(() => {
+        const el = document.querySelector('[data-pin-test]'), r = document.createRange();
+        r.setStart(el.firstChild, 0); r.setEnd(el.firstChild, 6);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      });
+      await page.waitForTimeout(700);
+    } else {
+      await page.hover('[data-pin-test]');
+      await page.waitForTimeout(300);
+    }
+    const btn = await page.evaluate(() => { const b = document.querySelector('.pin-btn'); return b && !b.hidden ? { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), tag: b.tagName } : null; });
+    c('the pin button is a labelled button that shows for the pointed-at block', !!btn && btn.tag === 'BUTTON' && btn.label === 'Pin this paragraph' && btn.pressed === 'false', JSON.stringify(btn));
+    await page.click('.pin-btn');
+    await page.waitForTimeout(300);
+    const tray = await page.evaluate(() => {
+      const t = document.getElementById('pin-tray');
+      const n = t && t.querySelector('.pin-note');
+      const bar = Math.round(document.querySelector('nav.app-nav').getBoundingClientRect().bottom);
+      return t && !t.hidden && n ? { role: t.getAttribute('role'), label: t.getAttribute('aria-label'), notes: t.querySelectorAll('.pin-note').length,
+        oneLine: n.getBoundingClientRect().height < 40, text: n.textContent.length <= 90, top: Math.round(t.getBoundingClientRect().top), bar } : null;
+    });
+    c('a pinned paragraph shows as one line in the tray under the top bar', !!tray && tray.role === 'region' && tray.label === 'Pinned notes' && tray.notes === 1 && tray.oneLine && tray.text && tray.top >= tray.bar - 1, JSON.stringify(tray));
+    await page.reload();
+    await page.waitForTimeout(3000);
+    const kept = await page.evaluate(() => ({ notes: document.querySelectorAll('#pin-tray .pin-note').length, lost: document.querySelectorAll('#pin-tray .pin-note.lost').length }));
+    c('the pin is still there after the page is opened again and the text is found', kept.notes === 1 && kept.lost === 0, JSON.stringify(kept));
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.click('#pin-tray .pin-note');
+    await page.waitForTimeout(1500);
+    const back = await page.evaluate(() => ({ y: Math.round(scrollY), flash: !!document.querySelector('.pin-flash') }));
+    c('a click on the note scrolls back to the pinned text', back.y > 200 && back.flash, JSON.stringify(back));
+    await page.click('#pin-tray .pin-x');
+    await page.waitForTimeout(300);
+    const gone = await page.evaluate(() => ({ hidden: document.getElementById('pin-tray').hidden, stored: localStorage.getItem('aCupOfTea-pins') }));
+    c('the x removes the pin and the tray collapses', gone.hidden && gone.stored === '{}', JSON.stringify(gone));
+  }
+  await go('explore/map', 3000);
+  c('no pin tray on a generated Explore page', await page.evaluate(() => { const t = document.getElementById('pin-tray'); return !t || t.hidden; }));
   const nested = await page.evaluate(() => {
     const label = (t) => [...document.querySelectorAll('.sidebar-nav li.group')].find((l) => l.querySelector(':scope > a, :scope > strong').textContent.trim() === t);
     ['Fields', 'Benchmarks'].forEach((t) => { const l = label(t); if (l && l.classList.contains('collapsed')) l.click(); });
@@ -668,6 +802,17 @@ async function run(browser, base, label, size, phone) {
     return { ok: r.ok, og, refresh, h1, button: !!document.querySelector('.page-footer .share-link') };
   });
   c('a page has a share page with its own title and a "Copy share link" button', share.ok && !!share.og && share.refresh === '../../#/tips/kaggle-tips' && share.button, JSON.stringify(share));
+  // pinned context strip: inside a section with `context:` front matter the strip shows its facts; elsewhere it is hidden
+  await go('fields/schedulers/slurm-intro', 1500);
+  const ctxAt = () => page.evaluate(() => { const s = document.querySelector('.ctx-strip'); return s && { on: s.classList.contains('on') && getComputedStyle(s).visibility === 'visible', hidden: s.getAttribute('aria-hidden'), text: s.textContent }; });
+  const ctxTop = await ctxAt();
+  await page.evaluate(() => { const h = document.getElementById('the-slurm-architecture-at-a-glance'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200); });
+  await page.waitForTimeout(600);
+  const ctxIn = await ctxAt();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  const ctxOut = await ctxAt();
+  c('the context strip shows the section facts inside the section and hides outside it', !!ctxTop && !ctxTop.on && !!ctxIn && ctxIn.on && ctxIn.hidden === 'false' && /slurmctld decides/.test(ctxIn.text) && !!ctxOut && !ctxOut.on && ctxOut.hidden === 'true', JSON.stringify({ ctxTop, ctxIn, ctxOut }));
   c('no script errors', page.errors.length === 0, page.errors.join(' | '));
   await page.context().close();
 }

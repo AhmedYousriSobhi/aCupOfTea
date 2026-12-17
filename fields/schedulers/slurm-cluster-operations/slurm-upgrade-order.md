@@ -140,6 +140,8 @@ The guide's procedure, condensed:
 5. Start it, and here is the part that surprises people: **the first start after an upgrade should be run by hand as the Slurm user**, not through systemd.
 
 ```bash
+# run slurmdbd as the slurm user (sudo -u slurm)
+# -D keeps it in the foreground so you watch the database conversion
 sudo -u slurm slurmdbd -D     # foreground; Ctrl+C when it finishes converting
 ```
 
@@ -210,7 +212,9 @@ On a cluster with multi-day training jobs, that means "upgraded" is a state that
 **JSON and YAML output.** If you or your tools use `--json` or `--yaml` with Slurm commands, or run `slurmrestd`, the output format is produced by versioned `data_parser` plugins, and the default is the newest one, which may not match the previous format. Old plugins are removed on a schedule (the guide lists each release and the one that drops it). Pin the version in anything that parses the output:
 
 ```bash
+# ask for the JSON in a pinned format version, so your script keeps working
 sinfo --json=v0.0.41 | my_site_script       # explicit data_parser
+# save the same output to a file to diff against the new release's format
 sinfo --json=v0.0.41+spec_only > /tmp/v41.json   # compare formats before upgrading
 ```
 
@@ -219,6 +223,7 @@ sinfo --json=v0.0.41+spec_only > /tmp/v41.json   # compare formats before upgrad
 **Locally built plugins and applications.** `libslurm.so` gets a new version number with every major release, so anything linked against it must be recompiled, and locally written plugins usually need code changes as well. A quick check:
 
 ```bash
+# ldd lists the shared libraries a binary loads; keep the slurm ones
 ldd /path/to/binary | grep slurm     # a versioned libslurm.so.x.y.z means: recompile
 ```
 

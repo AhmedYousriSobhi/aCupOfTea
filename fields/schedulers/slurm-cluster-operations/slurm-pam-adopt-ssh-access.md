@@ -40,6 +40,7 @@ A user submits a job through `sbatch`. Slurm dutifully allocates a slice of a co
 Then the same user, out of habit or curiosity, does this:
 
 ```bash
+# log in to a compute node directly, outside any Slurm job
 ssh compute-node-042
 ```
 
@@ -171,6 +172,9 @@ Systemd's user session, not the job. `pam_systemd`, which runs later in the sess
 The docs say it plainly: `pam_systemd` conflicts with `pam_slurm_adopt` and must be disabled in every file included by sshd (`common-session` on Debian and Ubuntu, `password-auth` and `system-auth` on RHEL). On Ubuntu:
 
 ```bash
+# -i      = edit the file in place
+# s/A/B/  = replace A with B; here A is the line that loads pam_systemd.so
+# #&      = B is a "#" followed by the matched line, so the line is commented out
 sed -i 's/^session\toptional\tpam_systemd.so/#&/' /etc/pam.d/common-session
 ```
 
@@ -195,8 +199,13 @@ pam_slurm_adopt[423]: send_user_msg: Access denied by pam_slurm_adopt: you have 
 That's every playbook in the [Ansible series](/fields/devops/ansible/README.md) failing with `UNREACHABLE!` on that node. The docs' fix is to stack `pam_access` in front of it, for an admin group:
 
 ```bash
+# create the group (-f: no error if it already exists)
 groupadd -f hpcadmins
+# add user "admin" to it, keeping their other groups (-a append, -G groups)
 usermod -aG hpcadmins admin
+# access.conf rules, first match wins:
+#   +:(hpcadmins):ALL  = allow members of hpcadmins from anywhere
+#   -:ALL:ALL          = refuse everybody else
 printf '+:(hpcadmins):ALL\n-:ALL:ALL\n' >> /etc/security/access.conf
 ```
 

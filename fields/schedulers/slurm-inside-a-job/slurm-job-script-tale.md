@@ -28,8 +28,6 @@ relations:
 
 ## The tale
 
-![Terminal timeline. At 18:00 sbatch job.sh gives job 2 a copy of the script. At 18:02 the file is edited and the copy does not change. At 03:00 job 2 starts and runs the copy. Submission is a commitment, not a promise.](images/js-tale.svg)
-
 ![Terminal panel. Dana submits job.sh and gets batch job 2. At 18:02 she fixes the bug in job.sh. A comment says job 2 is still pending, so she thinks the fix will be picked up.](images/js1-edit.svg ':class=story-sketch')
 
 Dana fixed the bug in `job.sh` at 18:02. Job 2 was still pending, so she assumed it would pick up the fix.
@@ -55,6 +53,15 @@ So here's what's happening in Dana's case:
 **When does your edit matter?**
 
 Only for the next `sbatch job.sh` Dana runs. Any submission after your edit will pick up the new snapshot. That's it.
+
+![Your file job.sh on the left and the copies Slurm keeps on the right. At 18:00 sbatch copies the script, with the buggy line, into job 2's copy. At 18:02 the file gets the fixed line and the copy stays buggy. At 03:00 job 2 runs the buggy copy. Only a later sbatch makes job 3's copy with the fixed line.](images/js-sc-copy.svg ':class=scrolly')
+
+1. At 18:00, `sbatch job.sh` reads the script and copies it into the job record. From then on job 2 carries a private copy.
+2. At 18:02 Dana fixes the bug in `job.sh`. The file changes. The copy does not.
+3. At 03:00 job 2 starts and runs the copy it has held since 18:00, bug included.
+4. Only the next `sbatch job.sh` takes a new copy, and so picks up the fix.
+
+If you keep one thing from this page, keep this: the copy is taken when you press Enter on `sbatch`, not when the job starts.
 
 > [!NOTE]
 > The core of the tale checks out. The sections below make the picture more exact in four places: where the copy lives, what "frozen" covers, which options exist besides cancelling, and what the versioning advice can and cannot do.
@@ -196,13 +203,13 @@ Two related cases:
 
 ![Terminal strip. The cleanest way to change a queued job: scancel it and sbatch again. Version the scripts by number or commit hash. Never edit in place while debugging.](images/js-best.svg)
 
-Dana's takeaway is three rules. If you want to change what's running or queued:
+Dana's takeaway is three rules, for when you want to change a job that is running or queued.
 
-**Cancel and resubmit:** `scancel` then `sbatch job.sh` — cleanest option.
+**Cancel and resubmit.** `scancel` it, then `sbatch job.sh` again. It is the cleanest option.
 
-**Version your scripts:** `job_v1.sh`, `job_v2.sh`, or better, tag by commit hash / date, so `squeue` output and your script history stay traceable to what actually ran.
+**Version your scripts.** Use `job_v1.sh` and `job_v2.sh`, or better a commit hash or a date, so `squeue` output and your script history point at what actually ran.
 
-**Never edit-in-place while jobs are pending if you're debugging** — you'll convince yourself the fix "should" apply and burn time confused when it doesn't.
+**Don't edit in place while jobs are pending and you are debugging.** You will convince yourself the fix should apply, and lose time wondering why it doesn't.
 
 Slurm treats submission as a commitment, not a promise to check back later.
 
@@ -223,18 +230,25 @@ The versioning advice is right, with one catch: `squeue` shows the job **name**,
 A pattern that pins both the script and the code to a commit:
 
 ```bash
+# short hash of the code as it is right now
 REV=$(git rev-parse --short HEAD)
+# carry it into the job name (squeue) and the comment (sacct)
 sbatch --job-name="train-$REV" --comment="commit $REV" job.sh
 ```
 
 And a self-documenting habit, adapted from the same slurm-users thread, which describes capturing the original script with each run. Put this at the top of the script body so every run keeps its own record (the filenames are my own):
 
 ```bash
+# one folder per job, named by its ID
 OUT=runs/$SLURM_JOB_ID
 mkdir -p "$OUT"
+# save the exact script Slurm froze for this job
 scontrol write batch_script "$SLURM_JOB_ID" "$OUT/script.sh"
-env | sort > "$OUT/env.txt"          # check for secrets before sharing
+# save the environment (check for secrets before sharing)
+env | sort > "$OUT/env.txt"
+# save the commit of the code that ran
 git rev-parse HEAD > "$OUT/commit.txt" 2>/dev/null
+# save the loaded modules
 module list > "$OUT/modules.txt" 2>&1
 ```
 
@@ -252,8 +266,8 @@ After the job ends and the controller purges its record, can you still get the s
 With the flags on:
 
 ```bash
-sacct -j <jobid> --batch-script      # or -B
-sacct -j <jobid> --env-vars          # needs job_env; -j is required
+sacct -j <jobid> --batch-script      # print the script of a finished job (or -B)
+sacct -j <jobid> --env-vars          # print its environment (needs job_env; -j is required)
 ```
 
 The man page says `-B` prints `NONE` when the job had no script. SchedMD's SC21 slides show the idea with a wrapped `sleep` job whose generated `#!/bin/sh` script comes back through `sacct --batch-script`.
