@@ -26,8 +26,6 @@ relations:
 
 ## The middle manager nobody draws
 
-![Terminal org chart. Executive: slurmctld decides who and when. Receptionist: slurmd checks and forks. Middle manager: slurmstepd runs one step. Staff: your tasks. slurmctld is kept out of task launch on purpose.](images/sd-org.svg)
-
 Dana, an admin, is about to restart `slurmd` on a node full of running jobs. What will happen to them? To answer, we need the part the usual diagram leaves out.
 
 ![Terminal panel. The usual diagram: slurmctld, then slurmd, then a box labelled job. Comments say the picture skips the part where the work happens.](images/sd1-boxes.svg ':class=story-sketch')
@@ -45,10 +43,12 @@ A program that runs in the background on a machine and waits for work, such as `
 
 A better org chart looks like this:
 
-- **Executive**, `slurmctld`: decides who gets what and when. Deliberately kept out of task launch to protect itself from load.
-- **Receptionist**, `slurmd`: accepts requests, validates credentials, and **forks** a stepd for each step.
-- **Middle manager**, `slurmstepd`: runs one step, start to finish, on one node.
-- **Staff**, your tasks: the reason anyone showed up.
+![An org chart built left to right. slurmctld, the executive, is on the head node. On the compute node slurmd, the receptionist, forks slurmstepd, the middle manager, which runs your tasks.](images/sd-sc-chart.svg ':class=scrolly')
+
+1. **Executive**, `slurmctld`: decides who gets what and when. Deliberately kept out of task launch to protect itself from load.
+2. **Receptionist**, `slurmd`: accepts requests, validates credentials, and **forks** a stepd for each step.
+3. **Middle manager**, `slurmstepd`: runs one step, start to finish, on one node.
+4. **Staff**, your tasks: the reason anyone showed up.
 
 The Job Launch Design Guide says it in one dry sentence: each `slurmstepd` program executes a single job step. That sentence has consequences, and the rest of this page unpacks them.
 
@@ -111,13 +111,19 @@ Three observations that explain things people find odd:
 - **The stepd owns the container.** Process tracking (and, with the cgroup plugins, the resource limits described on the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md)) is set up here, which is how "kill the job" later reaches every process.
 - **Output does not travel through `slurmd`.** The stepd sets up the I/O path itself, either writing to files or connecting back to `srun`.
 
+That is the whole shape of it: `slurmd` forks and steps back, and the stepd does the preparing. Which brings us back to Dana and her restart.
+
 * * *
 
 ## Why restarting slurmd does not kill jobs
 
-![Terminal strip. The stepd for step 12345.batch has PID 4242 before and after slurmd is restarted. Same PID: the job never noticed. Try it on a test node first.](images/sd-restart.svg)
-
 Back to Dana's restart. An old SchedMD ticket answers the question she is asking, and every new admin eventually does: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there. And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
+
+![On the left the first slurmd forks the stepd for 12345.batch, which runs job.sh with PID 4242. When slurmd is restarted the old one is gone and a new one starts. The stepd is still there with the same PID, and the new slurmd finds it.](images/sd-sc-restart.svg ':class=scrolly')
+
+1. The stepd for `12345.batch` was forked by `slurmd`, and runs the job as PID 4242.
+2. Dana restarts `slurmd`. The old one goes away and a new one starts.
+3. The stepd is unaffected: same process, same PID. How the new `slurmd` finds it is the next section.
 
 The reply adds a caveat in the same breath: lose the stepd and you lose the job. It also says that in practice this almost never happens, because the stepd is small and stable. The ticket dates from 2014, so treat the folklore with some age in mind, but the design has not changed in shape.
 
@@ -139,6 +145,7 @@ A special file that two programs on the same machine use to talk to each other. 
 How does a freshly restarted `slurmd` find a stepd it did not start? Through the filesystem. In the source I read, each stepd creates a Unix domain socket in `SlurmdSpoolDir` with a name built from the node name, job ID and step ID:
 
 ```
+# node name, job ID and step ID make up the socket's file name
 <SlurmdSpoolDir>/<nodename>_<jobid>.<stepid>
 ```
 
@@ -202,6 +209,8 @@ I have only read the slides, not the release notes, so check your version's rele
 **Find stepds on a node.** Their process titles carry the step ID in brackets, such as `[12345.batch]`, `[12345.extern]` and `[12345.0]`:
 
 ```bash
+# list every process with its parent and age, keep the slurmstepd ones
+# ([s] stops grep from matching its own command line)
 ps -eo pid,ppid,etime,args | grep '[s]lurmstepd'
 ```
 
@@ -210,6 +219,8 @@ To see the independence for yourself on a test node, note a stepd's PID and pare
 **Count steps per job.**
 
 ```bash
+# take every command line, cut out the [jobid.step] tags,
+# count each tag and show the busiest ones first
 ps -eo args | grep -o '\[[0-9]*\.[a-z0-9]*\]' | sort | uniq -c | sort -rn | head
 ```
 
@@ -218,7 +229,9 @@ ps -eo args | grep -o '\[[0-9]*\.[a-z0-9]*\]' | sort | uniq -c | sort -rn | head
 **Look at the sockets.**
 
 ```bash
+# where this node keeps its spool directory
 scontrol show config | grep SlurmdSpoolDir
+# one socket per running step lives there
 ls -l <that directory> | head
 ```
 

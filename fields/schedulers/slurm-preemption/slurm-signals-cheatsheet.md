@@ -169,10 +169,14 @@ Because versions differ, thirty minutes with a probe beats a week of guessing. A
 ```bash
 #!/bin/bash
 # probe.sh: logs the signals it receives, then carries on
+# for each signal we care about...
 for s in TERM CONT USR1 USR2; do
+    # ...print its name and the time (seconds.nanoseconds) when it arrives
     trap "echo \"BATCH_GOT_$s \$(date +%s.%N)\"" $s
 done
+# mark when the script started
 echo "BATCH_START $(date +%s.%N)"
+# stay alive, waking each second, so there is something to signal
 while true; do sleep 1; done
 ```
 

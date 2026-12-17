@@ -664,7 +664,7 @@ html.sp-lock{overflow:hidden}
 .markdown-section .scrolly-dots button { width: 26px; height: 26px; padding: 0; border: 2px solid var(--theme-color); border-radius: 50%; background: transparent; color: var(--color-text); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 .markdown-section .scrolly-dots button.on { background: var(--theme-color); color: var(--color-bg); }
 .markdown-section .scrolly-steps ol { list-style: none; counter-reset: sc; margin: 0; padding: 0; }
-.markdown-section .scrolly-steps ol > li { counter-increment: sc; position: relative; min-height: 30vh; margin: 0; padding: 0.3em 0 1em 2.5em; opacity: 0.38; transition: opacity 0.3s; }
+.markdown-section .scrolly-steps ol > li { counter-increment: sc; position: relative; min-height: 22vh; margin: 0; padding: 0.3em 0 1em 2.5em; opacity: 0.45; transition: opacity 0.3s; }
 .markdown-section .scrolly-steps ol > li.on { opacity: 1; }
 .markdown-section .scrolly-steps ol > li::before { content: counter(sc); position: absolute; left: 0; top: 0.25em; width: 1.7em; height: 1.7em; border: 2px solid var(--theme-color); border-radius: 50%; text-align: center; font-weight: 700; font-size: 0.9em; line-height: 1.55em; }
 .markdown-section .scrolly-steps ol > li.on::before { background: var(--theme-color); color: var(--color-bg); }
@@ -673,10 +673,10 @@ html.sp-lock{overflow:hidden}
   .markdown-section .scrolly-steps { grid-column: 1; grid-row: 1; }
   .markdown-section .scrolly-fig { grid-column: 2; grid-row: 1; top: max(80px, 17vh); align-self: start; } /* pinned level with the step being read, not at the very top */
   .markdown-section .scrolly-fig svg { max-height: 60vh; }
-  .markdown-section .scrolly-steps ol > li { min-height: 36vh; }
+  .markdown-section .scrolly-steps ol > li { min-height: 26vh; }
 }
 /* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
-.markdown-section .scrolly-steps ol > li:last-child { min-height: 50vh; }
+.markdown-section .scrolly-steps ol > li:last-child { min-height: 40vh; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li { transition: none; } }
 
 /* Reading measure: only the text blocks are capped (about 70 characters a line, left-aligned); tables, code, figures, callouts, labs and the scrolly layout keep the full column. Phones are unchanged. */

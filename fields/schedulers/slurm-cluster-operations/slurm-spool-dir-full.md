@@ -111,22 +111,27 @@ Either way, look for the explanation in the logs from the time of the event as w
 
 ```bash
 # 1. Confirm the reason and when it happened
-sinfo -R
+sinfo -R                         # -R = drained/down nodes with their reason
+# the node's own record; keep only the Reason and State lines
 scontrol show node <node> | grep -iE 'reason|state'
 
 # 2. Which filesystem holds the spool directory, and how full is it?
-scontrol show config | grep -i SlurmdSpoolDir
+scontrol show config | grep -i SlurmdSpoolDir   # where the spool dir is
+# -h = human sizes (G, M); one line per filesystem holding these paths
 df -h /var/spool/slurmd /tmp /var/tmp /var/log
 df -i /var/spool/slurmd          # out of inodes also says "No space left on device"
 
 # 3. Find the culprit one directory at a time
 #    (du over everything can hang on a disk that is completely full)
+# -s = one total per path, -h = human sizes; errors go to /dev/null
 du -sh /tmp /var/tmp /var/log /home 2>/dev/null
 
 # 4. Space that du cannot see: deleted files still held open
+# lsof lists open files; +L1 = files with link count < 1, i.e. deleted
 lsof +L1
 
 # 5. Who is using it? (job IDs often appear in the path)
+# -l long format, -t newest first; head = first ten lines
 ls -lt /tmp | head
 ```
 
@@ -153,7 +158,9 @@ Once there is real free space, tell Slurm the node may take jobs again:
 
 ```bash
 df -h /var/spool/slurmd          # confirm the headroom first
+# State=RESUME lifts the drain so jobs can land here again
 scontrol update NodeName=<node> State=RESUME
+# -n = show only this node; it should read idle (or mix)
 sinfo -n <node>
 ```
 

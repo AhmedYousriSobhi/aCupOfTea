@@ -79,6 +79,8 @@ AccountingStorageEnforce=associations,qos
 Check what the controller actually loaded:
 
 ```bash
+# the settings that decide how preemption behaves (grep -E: regex, ^ = line
+# start)
 scontrol show config | grep -E '^Preempt|^AccountingStorageEnforce|^JobRequeue|^KillWait'
 ```
 
@@ -112,6 +114,7 @@ for acct in physics bio; do
     sacctmgr -i modify qos "high_${acct}" set Preempt=low
 done
 
+# check the result as a table (%14 = column width)
 sacctmgr show qos format=Name%14,Priority,Preempt%14,PreemptMode,GraceTime,PreemptExemptTime
 ```
 
@@ -154,6 +157,7 @@ A QOS nobody may submit to is a very tidy decoration. Add both tiers to each acc
 for acct in physics bio; do
     sacctmgr -i modify account name="$acct" set qos+=low,"high_${acct}"
 done
+# which QOS each account/user pair may use
 sacctmgr show assoc format=Account%12,User%12,DefaultQOS,QOS%30
 ```
 
@@ -188,6 +192,8 @@ You cannot mix them. Pick one, and remember that changing it is a controller res
 Before Dana trusts any of it, she tests it. Do this on a quiet node, as a normal user in a real account. Give `low` drill-sized settings first, `PreemptExemptTime=00:00:00` and a short `GraceTime`, and put the real values back afterwards:
 
 ```bash
+# shrink the grace to 30 s and drop the protected period, to make the drill
+# fast
 sacctmgr -i modify qos low set GraceTime=30 PreemptExemptTime=00:00:00
 ```
 

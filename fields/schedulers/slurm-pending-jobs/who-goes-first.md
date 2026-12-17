@@ -107,11 +107,11 @@ A factor with weight 0 does not exist, and every weight starts at 0. Run `scontr
 
 ## Reading sprio
 
-![Terminal strip. sprio output: job 41 of alice has priority 2000, all from fairshare. Job 42 of carol has 10000. Job 43 of carol has 15000: fairshare 10000 plus 5000 from the QOS. Every column is already weight times factor.](images/pj2-sprio.svg)
-
 **`sprio`** shows each pending job's priority split into its factors, already multiplied by their weights. With the lab's weights:
 
 ```bash
+# one row per pending job: ID, user, total priority, then the age,
+# fairshare and QOS parts (each already multiplied by its weight)
 sprio -o "%.6i %.6u %.9Y %.6A %.9F %.6Q"
 ```
 
@@ -123,6 +123,13 @@ sprio -o "%.6i %.6u %.9Y %.6A %.9F %.6Q"
 ```
 
 Read across: carol's job 42 has fairshare 1.0 × 10000. Job 43 has the same fairshare plus the QOS bonus. Alice's job gets 0.2 × 10000 = 2000. That's the whole answer to her email: carol's jobs outrank hers by 8000 and 13000 before anyone has waited a minute.
+
+![Three horizontal bars of priority. Job 41 of alice is 2000, all fairshare. Job 42 of carol is 10000, all fairshare. Job 43 of carol is 10000 of fairshare plus 5000 from the urgent QOS, 15000 in total.](images/pj-sc-prio.svg ':class=scrolly')
+
+1. Each pending job's priority is a sum, and `sprio` shows every part already multiplied by its weight.
+2. Fairshare has weight 10000. Carol's jobs have a factor of 1.0, so 10000. Alice's has 0.2, so 2000.
+3. Job 43 was submitted under the `urgent` QOS, which adds 5000 on top of its fairshare.
+4. The totals are 2000, 10000 and 15000. Carol outranks alice by 8000 and 13000 before anyone has waited a minute.
 
 `sprio -j <id> -l` adds every column, including the ones at weight 0.
 
@@ -146,6 +153,7 @@ Slurm's way of turning usage into a rank for every user: it compares accounts fi
 `sshare` shows the inputs:
 
 ```bash
+# every account and user, with their shares, usage and fairshare score
 sshare -a -o account,user,rawshares,rawusage,effectvusage,fairshare
 ```
 
@@ -212,8 +220,11 @@ Then Alice asks how carol's job got an extra 5000.
 The **QOS factor** is the job's QOS priority divided by the highest QOS priority on the cluster. We created one QOS with a priority:
 
 ```bash
+# create a QOS called urgent with priority 100 (-i: no confirmation prompt)
 sacctmgr -i add qos urgent Priority=100
+# let carol use it
 sacctmgr -i modify user carol set qos+=urgent
+# a job asks for it with -q
 sbatch -q urgent ...
 ```
 
