@@ -32,19 +32,28 @@ The nodes need: names that resolve, an `admin` user with your SSH key, passwordl
 [Part 1, step 1](/fields/devops/ansible/getting-started.md#step-1-a-pinned-install-per-project). ansible-core 2.22 needs Python 3.13 on the controller; uv downloads it.
 
 ```bash
+# install uv, a fast Python package and environment manager
 pip install uv
+# make the project folders in one go; {a,b} is shell brace expansion
 mkdir -p ~/cluster-ansible/inventory/{group_vars,host_vars} ~/cluster-ansible/{playbooks,roles,tools}
 cd ~/cluster-ansible
+# write the two pinned tools into requirements.txt (the text up to EOF)
 cat > requirements.txt <<'EOF'
 ansible-core==2.22.0
 ansible-lint==26.11.0
 EOF
+# let uv download Python 3.13
 uv python install 3.13
+# create a virtual environment in .venv with that Python
 uv venv --python 3.13 .venv
+# install the pinned packages into it
 uv pip install --python .venv/bin/python -r requirements.txt
+# switch this shell to the environment so ansible is on the PATH
 source .venv/bin/activate
+# print the version; head -2 keeps the first two lines
 ansible --version | head -2
 ansible-lint --version
+# keep the environment folder out of git
 echo ".venv/" >> .gitignore
 ```
 
@@ -57,16 +66,26 @@ Expected: `ansible [core 2.22.0]` and `config file = .../cluster-ansible/ansible
 [Part 1, step 2](/fields/devops/ansible/getting-started.md#step-2-an-ansiblecfg-it-will-actually-read). In the project folder:
 
 ```ini
+# settings for every ansible run started from this folder
 [defaults]
+# default inventory file, so -i is not needed
 inventory = inventory/hosts.yml
+# SSH user to log in as on the nodes
 remote_user = admin
+# folder where roles are looked up
 roles_path = roles
+# folder where collections are looked up
 collections_path = collections
+# find the Python on each node by itself, without a warning
 interpreter_python = auto_silent
+# talk to 20 hosts at the same time
 forks = 20
+# file with the vault password, so no prompt appears
 vault_password_file = ~/.config/cluster-ansible/vault-pass
 
+# settings for the SSH connection
 [ssh_connection]
+# fewer SSH round trips per task, so runs are faster
 pipelining = True
 ```
 
@@ -79,17 +98,21 @@ pipelining = True
 [Part 1, steps 3 and 4](/fields/devops/ansible/getting-started.md#step-3-a-first-inventory). `inventory/hosts.yml`:
 
 ```yaml
+# top group that holds every host
 all:
+  # groups inside all
   children:
     head:
       hosts:
         head01:
     compute:
       hosts:
+        # a range: cn001 to cn004
         cn[001:004]:
     gpu:
       hosts:
         gpu001:
+    # a group made only of other groups
     nodes:
       children:
         compute:
@@ -99,9 +122,12 @@ all:
 Trust host keys after comparing fingerprints, never with `host_key_checking = False`:
 
 ```bash
+# collect each node ed25519 SSH host key into /tmp/scanned
 for n in head01 cn001 cn002 cn003 cn004 gpu001; do ssh-keyscan -t ed25519 $n 2>/dev/null; done > /tmp/scanned
 ssh-keygen -lf /tmp/scanned          # compare with ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub on each node
+# trust those keys by adding them to known_hosts
 cat /tmp/scanned >> ~/.ssh/known_hosts
+# run the ping module on every host (SSH and Python check); echo prints the exit code
 ansible all -m ansible.builtin.ping; echo "exit=$?"
 ```
 
@@ -110,8 +136,11 @@ Expected: `pong` from every node, `exit=0`. Any unreachable node: exit **4**.
 After you **know** a node was reinstalled:
 
 ```bash
+# delete the old key of cn004 from known_hosts
 ssh-keygen -R cn004
+# fetch the new key, append it to known_hosts and print its fingerprint
 ssh-keyscan -t ed25519 cn004 2>/dev/null | tee -a ~/.ssh/known_hosts | ssh-keygen -lf -
+# check that cn004 answers now
 ansible cn004 -m ansible.builtin.ping
 ```
 
@@ -124,6 +153,7 @@ A node with Python older than 3.9 fails with `Ansible requires Python 3.9 or new
 [Part 2](/fields/devops/ansible/inventory-and-ad-hoc.md#variables-live-next-to-the-groups).
 
 ```bash
+# one variable per group; the file name is the group name
 echo "nofile_limit: 8192" > inventory/group_vars/nodes.yml
 echo "nofile_limit: 16384" > inventory/group_vars/gpu.yml
 ansible-inventory --host gpu001      # the child group wins: 16384
@@ -147,6 +177,7 @@ A typo in an **ad-hoc** pattern warns and exits **0** (`No hosts matched`). In `
 [Part 2](/fields/devops/ansible/inventory-and-ad-hoc.md#the-change-as-one-command).
 
 ```bash
+# -b = become root (sudo); -m picks the module; -a gives its arguments
 ansible nodes -b -m ansible.builtin.copy \
   -a 'dest=/etc/security/limits.d/90-nofile.conf content="* soft nofile {{ nofile_limit }}\n* hard nofile {{ nofile_limit }}\n" owner=root group=root mode=0644'
 ```
@@ -155,25 +186,33 @@ Checking login limits through Ansible right away shows the **old** value: it reu
 
 ```yaml
 - name: Check the open-files limit in a fresh login
+  # the hosts this play targets
   hosts: nodes
+  # skip fact gathering, it is not needed here
   gather_facts: false
   tasks:
     - name: Drop the reused SSH connection so the next task logs in again
+      # close the cached SSH connection so the next task opens a fresh login
       ansible.builtin.meta: reset_connection
 
     - name: Read the soft limit
       ansible.builtin.command: sh -c 'ulimit -n'
+      # save the task result in a variable called nofile
       register: nofile
+      # reading a value never counts as a change
       changed_when: false
 
     - name: Fail if it isn't what the inventory says
+      # assert fails the host when the condition is false
       ansible.builtin.assert:
+        # compare the value read with the value from the inventory, both as numbers
         that: nofile.stdout | int == nofile_limit | int
         fail_msg: "{{ inventory_hostname }} has {{ nofile.stdout }}, expected {{ nofile_limit }}"
         quiet: true
 ```
 
 ```bash
+# run the playbook; the echo prints its exit code
 ansible-playbook playbooks/check-nofile.yml; echo "exit=$?"
 ```
 
@@ -195,6 +234,7 @@ Expected: `changed=0 failed=0` on every node, `exit=0`. A node that missed the c
 
 ```bash
 ansible-playbook playbooks/slurm-config.yml --check --diff -l cn001   # dry run with line diffs
+# the real run
 ansible-playbook playbooks/slurm-config.yml
 ansible-playbook playbooks/slurm-config.yml                           # again: changed=0 everywhere
 ```
@@ -230,17 +270,24 @@ Rules from that page:
 
 ```yaml
 - name: Slurm controller and nodes
+  # hosts in the head group plus hosts in the nodes group
   hosts: head:nodes
+  # become root with sudo
   become: true
+  # still run queued handlers on a host that failed
   force_handlers: true
+  # roles to apply, looked up in the roles folder
   roles:
     - slurm
 ```
 
 ```bash
+# dry run with line diffs
 ansible-playbook playbooks/slurm.yml --check --diff
+# the real run
 ansible-playbook playbooks/slurm.yml
 ansible-playbook playbooks/slurm.yml        # again: changed=0
+# static checks of the role and the playbook
 ansible-lint roles/slurm playbooks/slurm.yml
 ```
 
@@ -280,18 +327,26 @@ This playbook isn't idempotent by design: rerunning it without `--limit` reboots
 [Part 6](/fields/devops/ansible/secrets-and-vault.md#vault-in-five-minutes).
 
 ```bash
+# folder for the vault password, outside the git repository
 mkdir -p ~/.config/cluster-ansible
+# make a random password and save it in a file
 openssl rand -base64 32 > ~/.config/cluster-ansible/vault-pass
+# only the owner may read and write that file
 chmod 600 ~/.config/cluster-ansible/vault-pass
 # add vault_password_file to ansible.cfg (step 2)
 
+# folder for the variables of the head group
 mkdir -p inventory/group_vars/head
+# write one variable into vault.yml (a test value, not a real password)
 printf 'slurmdbd_storage_pass: "Tr0ub4dor&3-not-real"\n' > inventory/group_vars/head/vault.yml
+# encrypt the file in place with the vault password
 ansible-vault encrypt inventory/group_vars/head/vault.yml
 ansible-vault view inventory/group_vars/head/vault.yml       # edit with: ansible-vault edit
 
 # A new munge key, encrypted before it is ever committed
+# create a new random 1 KB file to be the munge key
 dd if=/dev/urandom of=roles/munge/files/munge.key bs=1024 count=1
+# encrypt it, so only the vault password can read it
 ansible-vault encrypt roles/munge/files/munge.key
 ansible-playbook playbooks/munge.yml                         # every host at once, never with serial
 ```
@@ -303,8 +358,11 @@ ansible-playbook playbooks/munge.yml                         # every host at onc
 The commit guard `tools/check-secrets.sh` is printed on [that page](/fields/devops/ansible/secrets-and-vault.md#a-guard-that-stops-the-next-one). Install it as a hook, and run it in CI too:
 
 ```bash
+# make the script executable
 chmod +x tools/check-secrets.sh
+# link it as the git pre-commit hook, so it runs before every commit
 ln -sf ../../tools/check-secrets.sh .git/hooks/pre-commit
+# run the check by hand
 tools/check-secrets.sh
 ```
 
