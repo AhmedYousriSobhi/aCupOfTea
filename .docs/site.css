@@ -409,6 +409,9 @@
   #theme-menu .size-row { display: flex; align-items: center; gap: 2px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
   #theme-menu .size-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
   #theme-menu .size-row button { width: 34px; height: 34px; padding: 0; justify-content: center; line-height: 1; }
+  #theme-menu .focus-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); }
+  #theme-menu .focus-row button { justify-content: space-between; }
+  #theme-menu .focus-row .state { font-size: 0.85rem; opacity: 0.75; }
   /* Text size from the theme menu; the top menu keeps its size so it fits on a phone */
   html[data-size="s"] { --font-size: 15px; }
   html[data-size="l"] { --font-size: 19px; }
@@ -500,6 +503,37 @@
     .markdown-section h2, .markdown-section h3, .markdown-section pre, .markdown-section table, .markdown-section img { break-inside: avoid; }
   }
 
+/* Scroll-position memory note (.docs/scroll-memory.js): fixed, out of the flow, gone after 6 seconds */
+.scroll-memory-note { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 56; max-width: calc(100vw - 24px);
+  padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; line-height: 1.4; text-align: center;
+  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  animation: scroll-memory-in .25s ease-out; }
+.scroll-memory-note button { all: unset; cursor: pointer; color: var(--theme-color); text-decoration: underline; }
+.scroll-memory-note button:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 2px; border-radius: 4px; }
+@keyframes scroll-memory-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-memory-note { animation: none; } }
+@media print { .scroll-memory-note { display: none !important; } }
+
+/* Link previews (.docs/link-previews.js): a small card by an internal link, only with a mouse */
+.link-preview { position: fixed; z-index: 70; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; box-sizing: border-box;
+  background: var(--color-bg, #fff); color: var(--color-text, #222); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.22); pointer-events: none; opacity: 0; transform: translateY(3px);
+  transition: opacity .12s ease, transform .12s ease; font-size: 14px; line-height: 1.45; }
+.link-preview.open { opacity: 1; transform: none; }
+.link-preview .lp-title { font-weight: 700; color: var(--link, var(--theme-color)); margin-bottom: 2px; }
+.link-preview .lp-meta { font-size: 12px; opacity: .7; margin-bottom: 5px; }
+.link-preview .lp-summary { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .link-preview { transition: none; transform: none; } }
+@media print { .link-preview { display: none !important; } }
+
+/* Reading focus (.docs/reading-focus.js): the block you are reading is bright, the rest of the text a little dimmer.
+   Dim steps keep the text readable: about 4.5:1 or more on the light themes, more on the dark ones. */
+.markdown-section > .rf-dim { transition: opacity 0.3s ease; }
+html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.78; }
+html[data-mode="dark"]:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.68; }
+@media (prefers-reduced-motion: reduce) { .markdown-section > .rf-dim { transition: none; } }
+@media print { html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 1; } }
+
 /* Memory echoes (.docs/echoes.js, marked by .docs/tools/echoes.py): a concept met again, with its reminder card */
 .markdown-section .echo { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--link, currentColor); cursor: help; border-radius: 3px; }
 .markdown-section .echo:focus-visible { outline: 2px solid var(--link, currentColor); outline-offset: 2px; }
@@ -543,6 +577,14 @@ body .pin-btn.bubble { width: auto; height: 36px; padding: 0 14px; border-radius
   body:has(.sidebar.show) #pin-tray { display: none; }
 }
 @media print { #pin-tray, .pin-btn { display: none !important; } }
+
+/* Pinned context strip (.docs/context-strip.js): one line of facts under the top bar while a section that leans on them is in view */
+.ctx-strip { position: fixed; z-index: 54; top: 66px; left: calc(50% + 150px); transform: translateX(-50%); box-sizing: border-box; max-width: min(860px, calc(100vw - 380px)); padding: 3px 12px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+.ctx-strip.on { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+.ctx-strip b { color: var(--theme-color); }
+@media (max-width: 768px) { .ctx-strip { top: 56px; left: 8px; right: 8px; transform: none; max-width: none; border-radius: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ctx-strip, .ctx-strip.on { transition: none; } }
+@media print { .ctx-strip { display: none !important; } }
 
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
@@ -628,3 +670,12 @@ html.sp-lock{overflow:hidden}
 /* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
 .markdown-section .scrolly-steps ol > li:last-child { min-height: 50vh; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li { transition: none; } }
+
+/* Reading measure: only the text blocks are capped (about 70 characters a line, left-aligned); tables, code, figures, callouts, labs and the scrolly layout keep the full column. Phones are unchanged. */
+@media (min-width: 769px) {
+  .markdown-section > p:not(:has(> img)):not(.tip):not(.warn):not(.callout),
+  .markdown-section > ul, .markdown-section > ol,
+  .markdown-section > blockquote:not(.callout) { max-width: 70ch; }
+}
+/* Breathing room: the last paragraphs can scroll up to eye level (print drops it with the rest of the padding) */
+@media screen { html body .markdown-section { padding-bottom: 30vh !important; } }

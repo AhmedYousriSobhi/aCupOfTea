@@ -57,6 +57,7 @@ from optimize_images import optimize_tree  # noqa: E402
 import feeds  # noqa: E402
 import backlinks  # noqa: E402
 import echoes  # noqa: E402
+import context_strip  # noqa: E402
 import glossary_links  # noqa: E402
 from webp_images import convert_tree  # noqa: E402
 
@@ -522,6 +523,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
         if split is not None:
             body, n_echo = echoes.apply(path, body, echoes.from_front_matter(split[0]))
             echo_marks += n_echo
+            crumbs = context_strip.render(context_strip.from_front_matter(split[0]), body) + crumbs
         new = put_related(body, under_title, crumbs, at_end)
         if new != text:
             with open(full, "w", encoding="utf-8", newline="") as f:
