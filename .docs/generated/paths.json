@@ -234,7 +234,7 @@
           "title": "Why Mixed-GPU Training Disappoints"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine",
           "title": "Where Heterogeneous Jobs Shine"
         }
@@ -434,7 +434,7 @@
           "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup",
           "title": "The Guest List: Setting Up QOS Preemption Without Starting a War"
         },
@@ -914,7 +914,7 @@
           "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet",
           "title": "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It"
         },

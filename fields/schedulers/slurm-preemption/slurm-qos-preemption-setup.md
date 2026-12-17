@@ -61,9 +61,11 @@ A **QOS** (quality of service) is a named bundle of limits and priority that a j
 
 Preemption by QOS is not one setting. It is three settings living in three places, and they have to agree:
 
-- **Preemption on, and how** lives in `slurm.conf`. It says "Use QOS rules; victims are requeued"
-- **The tiers themselves** lives in The accounting database (`sacctmgr`). It says "`low` exists; `high_bio` may evict `low`"
-- **Who may use which tier** lives in Associations (`sacctmgr`). It says "Users in account `bio` may submit to `high_bio`"
+| The setting | Lives in | It says |
+| --- | --- | --- |
+| Preemption on, and how | `slurm.conf` | "Use QOS rules; victims are requeued" |
+| The tiers themselves | The accounting database (`sacctmgr`) | "`low` exists; `high_bio` may evict `low`" |
+| Who may use which tier | Associations (`sacctmgr`) | "Users in account `bio` may submit to `high_bio`" |
 
 A fourth, optional piece decides which tier a job *lands in* when the user doesn't say. That is either a default QOS on the association or the [Lua submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md). Neither is preemption itself: they only put a label on the job.
 
@@ -105,6 +107,8 @@ KillWait                = 30 sec
 
 `AccountingStorageEnforce` needs `qos` in it, or Slurm does not hold users to the QOS they are allowed. That is the same switch described in [the accounting page](/fields/schedulers/slurm-accounting-multi-tenancy.md#turning-it-on-safely).
 
+Step 2: the two tiers.
+
 ---
 
 ## Step 2: define the two tiers
@@ -144,8 +148,10 @@ sacctmgr show qos format=Name%14,Priority,Preempt%14,PreemptMode,GraceTime,Preem
 
 The settings sit on opposite sides, and mixing them up is the commonest mistake:
 
-- `Preempt=low`: goes on the **preemptor** (`high_bio`). "I may evict these QOSs"
-- `PreemptMode`, `GraceTime`, `PreemptExemptTime`: goes on the **victim** (`low`). "this is what happens to me, and when"
+| Setting | Goes on | Which QOS | Meaning |
+| --- | --- | --- | --- |
+| `Preempt=low` | the **preemptor** | `high_bio` | "I may evict these QOSs" |
+| `PreemptMode`, `GraceTime`, `PreemptExemptTime` | the **victim** | `low` | "this is what happens to me, and when" |
 
 `Priority` helps order the queue, but under `preempt/qos` it is the `Preempt=` list that decides who may evict whom. A high-`Priority` QOS with no `Preempt=` evicts nobody.
 
@@ -157,6 +163,8 @@ The settings sit on opposite sides, and mixing them up is the commonest mistake:
 Mixing up the two sides is the commonest mistake. `Preempt=low` goes on `high_bio`; `PreemptMode`, `GraceTime` and `PreemptExemptTime` go on `low`.
 
 </details>
+
+Step 3: who may use them.
 
 ---
 
@@ -177,10 +185,14 @@ sacctmgr show assoc format=Account%12,User%12,DefaultQOS,QOS%30
 
 Now the question from the beginning: which tier does a job get when the user types nothing? Two answers, and both work:
 
-- **Default QOS on the association**: `sacctmgr modify user alice set DefaultQOS=low`. Good for: plain defaults, nothing to maintain
-- **Submit script**: [`job_submit.lua`](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md). Good for: rewriting what the user typed, e.g. `--qos=high` into `high_<account>`
+| Way | How | Good for |
+| --- | --- | --- |
+| Default QOS on the association | `sacctmgr modify user alice set DefaultQOS=low` | plain defaults, nothing to maintain |
+| Submit script | [`job_submit.lua`](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) | rewriting what the user typed, e.g. `--qos=high` into `high_<account>` |
 
 In the test cluster, a job submitted with no `--qos` by a user whose `DefaultQOS` was `low` came out as `low`, with the submit script doing nothing. If "everyone types `--qos=high_bio` themselves" is acceptable, you can stop here and skip Lua entirely.
+
+There is a different route: partition priority.
 
 ---
 
@@ -196,6 +208,8 @@ The same idea works with `PreemptType=preempt/partition_prio`: a job in a partit
 | `preempt/partition_prio` | The cluster is already split into queues such as `high` and `low`, over the same nodes |
 
 You cannot mix them. Pick one, and remember that changing it is a controller restart.
+
+Now prove it works, with a drill.
 
 ---
 
@@ -245,19 +259,25 @@ After the high job finishes, the victim starts again on its own. A script that d
 > [!NOTE]
 > The drill's victim used `sleep`, which dies on the first `SIGTERM`, so the preemptor started as soon as the victim was told. A real training job that ignores `SIGTERM` gets `KillWait` (30 seconds here) on top of the grace time before `SIGKILL`. The [signals cheat sheet](/fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md) has the measured timings.
 
+Then the ways it goes quietly wrong.
+
 ---
 
 ## Five ways this goes quietly wrong
 
 ![Terminal list of five ways QOS preemption goes quietly wrong, symptom then cause: the victim is gone with no second run, because it was not requeueable; nothing is evicted, because Preempt is missing; nothing for half an hour, because of PreemptExemptTime; Invalid qos specification, because the QOS is not in the association; a high job waits behind a low one, because of exclusive by user.](images/pe2-wrong.svg)
 
-- The victim is **gone**, not requeued. `sacct` shows `PREEMPTED` and no second run. Cause: it was not requeueable: `JobRequeue=0` and no `--requeue`. Check: `scontrol show job <id>` shows `Requeue=0`. Set `JobRequeue=1`, or make the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md#recipe-3-make-the-victims-requeueable) set it
-- Nothing is ever evicted. Cause: `Preempt=` is missing on the high QOS, or on the wrong side. Check: `sacctmgr show qos format=Name,Preempt`
-- Nothing is evicted for the first half hour. Cause: `PreemptExemptTime` is longer than the job has run. Check: the exempt time on the victim QOS
-- `Invalid qos specification` on submit. Cause: the user's association does not include that QOS. Check: `sacctmgr show assoc user=<name> format=Account,QOS%30`
-- A high job still waits behind a low one. Cause: the low job asked for `--exclusive=user` or `--exclusive=mcs`, which block cross-user preemption. Check: plain `--exclusive` was fine in the test; see the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print)
+| Symptom | Cause | Check |
+| --- | --- | --- |
+| The victim is **gone**, not requeued. `sacct` shows `PREEMPTED` and no second run | it was not requeueable: `JobRequeue=0` and no `--requeue` | `scontrol show job <id>` shows `Requeue=0`. Set `JobRequeue=1`, or make the [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md#recipe-3-make-the-victims-requeueable) set it |
+| Nothing is ever evicted | `Preempt=` is missing on the high QOS, or on the wrong side | `sacctmgr show qos format=Name,Preempt` |
+| Nothing is evicted for the first half hour | `PreemptExemptTime` is longer than the job has run | the exempt time on the victim QOS |
+| `Invalid qos specification` on submit | the user's association does not include that QOS | `sacctmgr show assoc user=<name> format=Account,QOS%30` |
+| A high job still waits behind a low one | the low job asked for `--exclusive=user` or `--exclusive=mcs`, which block cross-user preemption | plain `--exclusive` was fine in the test; see the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print) |
 
 Two more are worth a sentence each. Jobs that were already running or pending before you switched this on keep their old QOS and are not preemptible until they finish, and that is a feature. And `PreemptMode=SUSPEND` keeps a suspended job's GPUs allocated, so for GPU clusters requeue is the mode that actually frees anything.
+
+And how to roll it out, and back.
 
 ---
 
@@ -271,6 +291,8 @@ The safe order is the order of the steps, because each one is invisible until th
 4. Only then tell users the `low` tier exists.
 
 To roll back, set **both** `PreemptType=preempt/none` and `PreemptMode=OFF`, and restart `slurmctld`. Together is the point: in the test, `preempt/none` with `PreemptMode=REQUEUE` was refused with "PreemptType and PreemptMode values incompatible", and the controller would not start. With both set, it started and a high-QOS job simply waited (`Resources`) instead of evicting anything. The QOSs can stay in the database. Unused QOSs cost nothing.
+
+Versions changed a few things.
 
 ---
 
