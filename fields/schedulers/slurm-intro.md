@@ -162,12 +162,14 @@ Good reasons. But what is it actually made of? Three programs, it turns out, and
 
 ## The Slurm architecture, at a glance
 
-![The Slurm daemons: slurmctld, the brain, decides what runs where and when; slurmd on every compute node launches job steps; slurmdbd, the memory, stores accounting; sacct, sacctmgr and sreport talk to slurmdbd; MUNGE signs every message.](images/in-sc-arch.svg ':class=scrolly')
+Read the amber tags as road signs: settings and PAM modules you haven't met yet. You pass them at speed and we stop at each one later.
 
-1. **slurmctld**, the brain: one per cluster, it decides what runs where and when.
-2. **slurmd**, the muscle: one on every compute node, it launches and contains the job steps.
-3. **slurmdbd**, the memory: it records who ran what, for how long.
-4. The clients **sacctmgr**, **sacct** and **sreport** are not daemons: they go through slurmdbd.
+![The Slurm daemons. slurmctld, the brain, tracks partition and node state, runs the scheduling algorithm and enforces account limits when AccountingStorageEnforce says so. slurmd runs on every compute node, launches job steps, contains them with task/cgroup and PrologFlags=contain and adopts SSH logins with pam_slurm_adopt, which needs pam_systemd out of the way. slurmdbd, the memory, keeps accounting data, accounts, limits and QOS in a database. sacctmgr, sacct and sreport go through slurmdbd. MUNGE signs every message. The amber tags are settings and PAM modules not met yet.](images/in-sc-arch.svg ':class=scrolly')
+
+1. **slurmctld**, the brain: one per cluster. It tracks partition and node state, runs the scheduling algorithm, decides what runs where and when, and *enforces* account limits when `AccountingStorageEnforce` tells it to.
+2. **slurmd**, the muscle: one on every compute node, it launches the job steps. With `task/cgroup` and `PrologFlags=contain` it also contains them, and `pam_slurm_adopt` (which needs `pam_systemd` out of the way) adopts SSH logins.
+3. **slurmdbd**, the memory: it keeps accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS in a database. Fairshare and usage reports draw from it.
+4. The clients **sacctmgr**, **sacct** and **sreport** are not daemons: they read and write that data *through* slurmdbd.
 5. **MUNGE** signs every message between all of them.
 
 <details class="callout note hint">
@@ -176,16 +178,6 @@ Good reasons. But what is it actually made of? Three programs, it turns out, and
 A small service that signs every message between Slurm's programs, so one program can trust that another is who it says it is.
 
 </details>
-
-Fair warning: the detail below name-drops config settings (`AccountingStorageEnforce`, `task/cgroup`, `PrologFlags=contain`) and two PAM modules (`pam_slurm_adopt`, `pam_systemd`) you haven't met. That's fine. Read them as road signs: you pass them at speed, and we stop at each one later.
-
-**`slurmctld`** is the decision-maker. It tracks partition and node state, runs the scheduling algorithm, decides what runs where and when, and *enforces* account limits, when `AccountingStorageEnforce` tells it to.
-
-**`slurmdbd`** is the memory. It persists accounting data (who ran what, for how long, using how much) plus accounts, limits and QOS definitions to a database. That is what fairshare calculations and usage reporting draw from.
-
-**`slurmd`** is the muscle. It runs on every compute node and actually launches job steps. With `task/cgroup` and `PrologFlags=contain` enabled it also enforces resource containment, including adopting SSH sessions via `pam_slurm_adopt` (which also needs `pam_systemd` out of the way).
-
-**`sacctmgr`** and friends (`sacct`, `sreport`) are not daemons, but command-line clients that read and write accounting data *through* `slurmdbd`. All of this traffic is authenticated with **MUNGE**.
 
 The brain decides, the muscle runs, the memory remembers. Every operational task you'll do (a rolling reboot, a security hardening pass, a Slurm version upgrade) ultimately comes down to safely coordinating these roles without letting them get out of sync with each other.
 
