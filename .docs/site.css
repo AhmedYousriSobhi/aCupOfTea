@@ -606,6 +606,15 @@ body .pin-btn.bubble { width: auto; height: 36px; padding: 0 14px; border-radius
 @media (prefers-reduced-motion: reduce) { .markdown-section p.tl::before, .markdown-section p.tl::after { transition: none; } }
 @media print { .markdown-section p.tl { padding-left: 0; } .markdown-section p.tl::before, .markdown-section p.tl::after { display: none; } }
 
+/* Calm warnings: a warning callout is a margin note, not an alarm. One thin amber bar on the left and a faint warm tint
+   instead of a four-sided border and a badge; inline code inside it is muted so it does not fight the amber. */
+.markdown-section .callout.warning { border: none; border-left: 2px solid rgba(234, 179, 8, 0.55); border-radius: 0 6px 6px 0; background: rgba(234, 179, 8, 0.05); padding: 14px 18px; }
+.markdown-section .callout.warning::before { display: none; }
+.markdown-section .callout.warning code { background: rgba(128, 128, 128, 0.16); color: inherit; padding: 2px 6px; border-radius: 4px; }
+.markdown-section .callout.warning details { margin-top: 8px; }
+.markdown-section .callout.warning summary { cursor: pointer; font-size: 0.9em; opacity: 0.8; }
+.markdown-section .callout.warning summary:hover { opacity: 1; }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
