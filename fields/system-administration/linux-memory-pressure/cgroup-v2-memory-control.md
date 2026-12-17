@@ -10,6 +10,10 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-oom-killer, linux-mem-psi]
+echoes:
+  cgroup: "a control group: a set of processes the kernel accounts for and limits together"
+  scope: "a group of processes started some other way than as a daemon, such as a container"
+  slice: "a folder that holds other groups"
 ---
 
 # cgroup v2 Memory Control: The Levers Between Doing Nothing and Killing

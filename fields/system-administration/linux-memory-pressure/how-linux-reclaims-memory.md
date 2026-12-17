@@ -9,6 +9,10 @@ type: concept
 domains: [systems-and-hpc, system-administration]
 relations:
   related: [linux-mem-psi]
+echoes:
+  swap: "disk space set aside as a parking lot for anonymous pages, which have no file to be re-read from"
+  zram: "a swap device that lives in RAM and compresses what is put into it, so swapping costs CPU instead of a disk write"
+  zswap: "a compressed cache in front of a real swap device; pages reach disk only when the pool fills"
 ---
 
 # How Linux Reclaims Memory: Cache, Swap and the Two Kinds of Stall
