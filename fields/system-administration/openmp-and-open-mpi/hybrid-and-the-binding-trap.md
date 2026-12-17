@@ -59,14 +59,17 @@ So the trap bites hardest on small test runs of one or two ranks, which is exact
 A hybrid hello. Each thread reports the CPU it is on, and each rank reports how many CPUs it is allowed to use (`sched_getaffinity`):
 
 ```c
+// Needed for sched_getcpu and cpu_set_t (GNU extensions).
 #define _GNU_SOURCE
 #include <mpi.h>
 #include <omp.h>
 #include <sched.h>
 #include <stdio.h>
 int main(int argc, char **argv) {
+    // The thread support level MPI actually grants.
     int provided;
     MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);  /* MPI + threads: only the main thread calls MPI */
+    // My rank: my number among the MPI processes.
     int rank; MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     cpu_set_t set; sched_getaffinity(0, sizeof set, &set);          /* which CPUs may this rank use? (the binding) */
     if (rank == 0) printf("provided=%d (FUNNELED=%d)\n", provided, MPI_THREAD_FUNNELED);
@@ -82,6 +85,7 @@ int main(int argc, char **argv) {
 ```
 
 ```bash
+# Compile with the MPI wrapper: -fopenmp enables OpenMP, -O2 optimises.
 mpicc -O2 -fopenmp hybrid.c -o hybrid
 OMP_NUM_THREADS=4 mpirun -np 2 ./hybrid       # 2 ranks x 4 threads on a 4-CPU machine
 ```
@@ -125,6 +129,9 @@ Each rank bound to one core (`core:L0`, `core:L1`).
 On a big node the same flag checks a spread-out layout. This one asks for 4 ranks, one per NUMA domain (`ppr:1:numa`: one process per NUMA domain), each bound to a core:
 
 ```bash
+# --report-bindings: print where each rank is bound; -np 4: four ranks;
+# --bind-to core: pin each rank to one core; --map-by ppr:1:numa: one rank per
+# NUMA node; hostname: the program to run.
 mpirun \
   --report-bindings \
   -np 4 \
@@ -161,6 +168,8 @@ Hint: the manual describes a qualifier that means "reserve n CPUs for each proce
 The answer is `PE`. Tell Open MPI to give each rank as many CPUs as it has threads:
 
 ```bash
+# --map-by slot:PE=2: give each rank 2 cores; --bind-to core: pin the ranks to
+# cores.
 OMP_NUM_THREADS=2 mpirun -np 2 --map-by slot:PE=2 --bind-to core ./hybrid
 ```
 

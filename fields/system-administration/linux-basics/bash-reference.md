@@ -126,8 +126,11 @@ Cron might not use the same environment variables as your interactive shell, so 
 **Brace expansion** generates a list of words: a comma-separated list inside braces.
 
 ```bash
+# brace expansion: the shell turns this into three files before touch runs:
+# file.txt file.doc file.pdf (touch creates each empty file)
 touch file.{txt,doc,pdf}
 
+# same idea: creates the three directories one, two and three under /var/tmp
 mkdir /var/tmp/{one,two,three}
 ```
 
@@ -136,14 +139,18 @@ mkdir /var/tmp/{one,two,three}
 **Braces around a variable name** avoid ambiguity and read better:
 
 ```bash
+# a variable is set with NAME=value, with no spaces around the equals sign
 output_dir=/path/to/directory
 
+# ${...} reads the variable back; the double quotes keep the text in one piece
 echo "The output file is: ${output_dir}"
 ```
 
 **Command substitution** stores a command's output in a variable:
 
 ```bash
+# $(...) runs the command inside and pastes its output here
+# date +%Y-%m-%d_%H:%M:%S prints year-month-day_hour:minute:second
 current_time=$(date +%Y-%m-%d_%H:%M:%S)
 echo "The current time is: $current_time"
 ```
@@ -151,6 +158,7 @@ echo "The current time is: $current_time"
 **Aliases** are shortcuts for commands or sequences:
 
 ```bash
+# alias makes ll a shortcut for ls -la (long listing, hidden files included)
 alias ll="ls -la"
 ```
 

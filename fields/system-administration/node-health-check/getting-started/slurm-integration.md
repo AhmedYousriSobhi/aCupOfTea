@@ -23,20 +23,25 @@ relations:
 Add to `slurm.conf` on **every** node and the controller (Slurm expects the file identical everywhere, even though only `slurmd` runs the program):
 
 ```ini
+# The program slurmd runs for health checks.
 HealthCheckProgram=/usr/sbin/nhc
+# Seconds between runs.
 HealthCheckInterval=300
+# Check nodes in any state; CYCLE spreads the runs over the interval.
 HealthCheckNodeState=ANY,CYCLE
 ```
 
 Then tell NHC which resource manager it's talking to, in `/etc/sysconfig/nhc` (or `/etc/default/nhc`):
 
 ```bash
+# Tell NHC the resource manager is Slurm.
 NHC_RM=slurm
 ```
 
 NHC can auto-detect Slurm, but pinning it removes one variable from every future debugging session. Apply the Slurm side with `scontrol reconfigure` (or restart `slurmctld` and the `slurmd`s), and confirm:
 
 ```bash
+# Show what slurmd is configured to run.
 scontrol show config | grep -i healthcheck
 ```
 
@@ -53,6 +58,7 @@ Want to pass flags? Use a wrapper, because `HealthCheckProgram` takes a path, no
 ```bash
 #!/bin/bash
 # /etc/slurm/nhc-wrapper.sh
+# Run nhc with our config; "$@" passes any arguments on.
 exec /usr/sbin/nhc -c /etc/nhc/nhc.conf "$@"
 ```
 
@@ -106,18 +112,22 @@ Let's break `cn042` on purpose (on a test node, please):
 
 ```bash
 # on cn042
+# Lazy unmount: detach /scratch now, so the check will find it missing.
 umount -l /scratch
 ```
 
 Within one `HealthCheckInterval`, `slurmd` runs NHC, `check_fs_mount_rw` fails, and the offline helper runs the equivalent of:
 
 ```bash
+# Roughly what NHC runs to drain a node: State=DRAIN with a reason that begins
+# with NHC:.
 scontrol update NodeName=cn042 State=DRAIN Reason="NHC: check_fs_mount:  /scratch not mounted"
 ```
 
 From the controller (the exact wording depends on the check and NHC version):
 
 ```text
+# -R shows the drain reason, -n limits it to this node.
 $ sinfo -R -n cn042
 REASON                                       USER  TIMESTAMP            NODELIST
 NHC: check_fs_mount:  /scratch not mounted   root  2026-10-28T10:05:12  cn042
@@ -126,6 +136,7 @@ NHC: check_fs_mount:  /scratch not mounted   root  2026-10-28T10:05:12  cn042
 Running jobs keep running (the node is DRAINING, then DRAINED). No new jobs land. Now fix it:
 
 ```bash
+# Fix it: mount it again.
 mount /scratch
 ```
 
@@ -174,6 +185,8 @@ The periodic check has a blind spot: the five minutes between runs. Job boundari
 # /etc/slurm/epilog.d/50-nhc.sh  (slurm.conf: Epilog=/etc/slurm/epilog.d/*)
 # NHC drains with a clear "NHC:" reason on failure. We exit 0 on purpose,
 # so Slurm doesn't ALSO drain the node with a vaguer "Epilog error" reason.
+# -n nhc-epilog: run as the epilog context; -t 20: 20 s watchdog; || true: never
+# fail.
 /usr/sbin/nhc -n nhc-epilog -t 20 || true
 exit 0
 ```
@@ -183,6 +196,8 @@ exit 0
 ```bash
 #!/bin/bash
 # /etc/slurm/prolog.d/50-nhc.sh
+# -n nhc-prolog: prolog context, 15 s watchdog. exec replaces this script, so
+# NHC's exit code becomes the prolog result.
 exec /usr/sbin/nhc -n nhc-prolog -t 15
 ```
 
@@ -211,6 +226,8 @@ That runs every 5 MOM intervals plus at job start and end. For NHC to offline no
 
 ```bash
 # /etc/cron.d/nhc
+# Every 5 minutes. nhc-wrapper mails on a change: -M recipient, -X remind again
+# after 12 hours, -n context name.
 */5 * * * * root /usr/sbin/nhc-wrapper -M ops@example.org -X 12h -n nhc-oob
 ```
 

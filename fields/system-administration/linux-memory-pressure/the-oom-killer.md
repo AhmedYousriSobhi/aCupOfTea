@@ -223,6 +223,7 @@ The kernel has no terminal of its own, so it writes its messages into a buffer i
 </details>
 
 ```bash
+# Search the kernel log for OOM killer messages (-i ignore case, -E regex).
 journalctl -k | grep -i -E "out of memory|oom-kill|killed process"
 dmesg -T | grep -i -E "out of memory|oom-kill|killed process"
 ```

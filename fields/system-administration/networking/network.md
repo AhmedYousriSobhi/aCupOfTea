@@ -23,6 +23,7 @@ Tariq racked `gpu-117` on a Monday morning. He copied the network config from an
 Fifteen minutes later the first job on it failed. The dataset lives on the storage server `stor01` at `10.20.1.10`, and from `gpu-117` that server simply was not there:
 
 ```text
+# Send 2 echo requests (-c 2) to the address.
 $ ping -c 2 10.20.1.10
 PING 10.20.1.10 (10.20.1.10) 56(84) bytes of data.
 From 10.20.0.57 icmp_seq=1 Destination Host Unreachable
@@ -42,6 +43,7 @@ Next suspect: the physical link. He moved `gpu-117` to another switch port and t
 Look again at the error. It says `From 10.20.0.57`: the node's **own** address. No router and no storage server sent that message. The node gave up before a single packet left the building.
 
 ```text
+# Show which route the kernel would use to reach this address.
 $ ip route get 10.20.1.10
 10.20.1.10 dev eth0 src 10.20.0.57 uid 0
     cache
@@ -208,10 +210,15 @@ With `/16` the node broadcast "who has 10.20.1.10?" into the compute VLAN. `stor
 The fix was one character in the prefix, then a fresh neighbour table:
 
 ```bash
+# Remove the address that has the wrong mask (/16).
 ip addr del 10.20.0.57/16 dev eth0
+# Add it back with the right mask (/24).
 ip addr add 10.20.0.57/24 dev eth0
+# Set the default gateway (replace = add it, or overwrite the old one).
 ip route replace default via 10.20.0.1
+# Clear the cached neighbour (ARP) entries on eth0.
 ip neigh flush dev eth0
+# Check which route is used now.
 ip route get 10.20.1.10
 ```
 

@@ -140,8 +140,11 @@ Putting every gap together, a privileged rescuer's unit might look like this:
 Description=Memory-pressure rescuer
 
 [Service]
+# The program to run.
 ExecStart=/usr/local/bin/rescuer
+# Start it again whenever it stops.
 Restart=always
+# systemd restarts it if it does not report in within 30 seconds.
 WatchdogSec=30
 
 # part 5: never swapped out

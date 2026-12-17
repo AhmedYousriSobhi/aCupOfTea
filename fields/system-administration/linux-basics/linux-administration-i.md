@@ -533,6 +533,7 @@ The find command is a powerful tool for locating files by name. For example, fin
 You can refine your search by specifying directories, file types, and more.
 
 ```bash
+# find looks through a folder tree; -name matches the file name
 find /path/to/search -name 'filename'
 ```
 In this Command:
@@ -541,6 +542,8 @@ In this Command:
 
 Here is an example to find all text files (files with a '.txt' extention) in the users's home directory
 ```bash
+# every file ending in .txt under /home/user (quotes stop the shell expanding
+# *)
 find /home/user -name "*.txt"
 ```
 This command will search the /home/user directory and its subdirectories for files with names ending in .txt.
@@ -638,6 +641,7 @@ These wildcards provide powerful pattern-matching capabilities when working with
 - To list all files in the current directory, you can use the * wildcard character, which matches any sequence of characters.
 
 ```bash
+# * matches any run of characters: lists every name here
 ls *
 ```
 
@@ -645,6 +649,7 @@ ls *
 - If you want to list all files with a specific file extension (e.g., .txt), you can use the * wildcard with the extension.
 
 ```bash
+# *.txt matches every name that ends in .txt
 ls *.txt
 ```
 
@@ -652,6 +657,7 @@ ls *.txt
 - You can use the ? wildcard character to match a single character. For example, to list files with names like file1.txt and file2.txt, you can use:
 
 ```bash
+# ? matches exactly one character: file1.txt, fileA.txt, ...
 ls file?.txt
 ```
 
@@ -659,6 +665,7 @@ ls file?.txt
 - To match files with variable characters, you can use character classes in square brackets. For example, to list files with names like fileA.txt and fileB.txt, you can use:
 
 ```bash
+# [A-B] matches one character from the range A to B
 ls file[A-B].txt
 ```
 
@@ -666,6 +673,7 @@ ls file[A-B].txt
 - You can also combine multiple wildcards to create more complex patterns. For example, to list all files with a single-digit number in the name and a .txt extension, you can use:
 
 ```bash
+# any name that ends with a digit before .txt
 ls *[0-9].txt
 ```
 
@@ -725,6 +733,7 @@ Explanation|The man command is a vital tool for accessing manual pages in Linux.
 
 To use man, simply type man followed by the command you want to learn about:
 ```bash
+# man opens the manual page of ls
 man ls
 ```
 This command displays the manual page for the ls command. You can navigate through the manual using arrow keys, and press 'q' to exit.
@@ -751,11 +760,13 @@ Explanation|The info command provides a more extensive documentation system comp
 
 To access info pages, use:
 ```bash
+# info opens the GNU info manual of a command
 info command
 ```
 
 For example:
 ```bash
+# the info manual of tar
 info tar
 ```
 ![Info page for tar opened with info tar, showing its synopsis and usage forms](images/linux-administration-i-22.png)
@@ -784,8 +795,11 @@ info tar
 To access this documentation, you can navigate to the directory and view the files.
 
 ```bash
+# cd = change directory
 cd /usr/share/doc
+# ls = list what is there
 ls
+# less shows a file one screen at a time (package_name is a placeholder)
 less package_name/README
 ```
 Example of reading gcc/README.Debian documentation:
@@ -814,6 +828,7 @@ Example of reading gcc/README.Debian documentation:
 To create an SOS report, use:
 
 ```bash
+# sosreport collects system information into an archive, for support
 sosreport
 ```
 
@@ -829,6 +844,7 @@ Searching for information about a command in Linux is a common task, especially 
 **1- Man Pages (Manual Pages)**:
 - The primary source of information for most Linux commands is the manual pages, or man pages. You can access the man page for a command by typing man followed by the command's name. For example:  
   ```bash
+  # man opens the manual page of ls
   man ls
   ```
 
@@ -837,6 +853,7 @@ Searching for information about a command in Linux is a common task, especially 
 **2- Info Pages**:
 - Some commands have info pages in addition to man pages. You can access info pages by typing info followed by the command's name. For example:
   ```bash
+  # info opens the GNU info manual of cp
   info cp
   ```
 - Info pages often provide more detailed and structured information compared to man pages.
@@ -847,6 +864,7 @@ Searching for information about a command in Linux is a common task, especially 
 **4- Command Help**:
 - Many commands have built-in help options that you can access by using the --help or -h switch. For example:
   ```bash
+  # --help prints a short usage summary of the command itself
   ls --help
   ```
 - This will provide a brief overview of the command's options.
@@ -928,8 +946,10 @@ nano|	Opens the nano text editor for file editing.</br>Nano is a straightforward
 To create or edit a file with Vim or nano:
 
 ```bash
+# vi is a terminal text editor
 vi filename.txt
 
+# nano is a simpler terminal text editor
 nano filename.txt
 ```
 
@@ -954,6 +974,7 @@ Explanation|In a graphical environment, tools like Gedit or Mousepad provide a u
 |mousepad|	Opens the Mousepad graphical text editor for file editing.
 
 ```bash
+# gedit is a graphical text editor
 gedit filename.txt
 ```
 
@@ -1019,6 +1040,7 @@ Explanation|The superuser, often referred to as "root," has elevated privileges 
 |su|	Substitute user command for gaining superuser access.
 
 ```bash
+# su switches user (root by default); the - gives a full login environment
 su -
 ```
 
@@ -1068,6 +1090,8 @@ To add a user to a group using the usermod command, you must specify the followi
 For example, to add the user bard to the group developers, you would run the following command:
 
 ```bash
+# usermod changes a user: -a appends, -G names the extra groups; bard joins
+# developers
 usermod -a -G developers bard
 ```
 
@@ -1083,6 +1107,7 @@ To add a user to a group using the groupadd command, you must specify the follow
 For example, to add the user bard to the group developers, you would run the following command:
 
 ```bash
+# groupadd creates a group; -f means no error if it already exists
 groupadd -f -m developers
 ```
 
@@ -1091,6 +1116,7 @@ The -f option tells the groupadd command to force the creation of the group, eve
 Once you have added the user to the group, you can check to make sure that the user has been added to the group by running the following command:
 
 ```bash
+# groups lists the groups a user belongs to
 groups bard
 ```
 
@@ -1144,6 +1170,9 @@ This chapter now has its own two-part series, rewritten with tested examples and
 Imagine you need to find the PID of a misbehaving process consuming too much CPU. The ps command can help you identify it and take appropriate action.
 
 ```bash
+# ps aux lists all processes (a = all users, u = user format, x = also those
+# without a terminal)
+# grep keeps only the lines that contain the process name
 ps aux | grep <process_name>
 ```
 
@@ -1166,6 +1195,7 @@ When you run this command with the <process_name> replaced by the name of the pr
 For example, if you want to find a process named "myapp," you would run:
 
 ```bash
+# list all processes, keep the lines that mention myapp
 ps aux | grep myapp
 ```
 ![Terminal output of ps and ps aux listing running processes](images/linux-administration-i-32.png)
@@ -1282,6 +1312,7 @@ Here, [1]+ indicates the job's job ID (which is 1 in this case), and it is curre
 To gracefully terminate a process with a specific PID, you can use the following command:
 
 ```bash
+# kill sends a signal (SIGTERM by default) to the process with that id
 kill <PID>
 ```
 
@@ -1298,23 +1329,27 @@ The kill command is used to send signals to processes, allowing you to manage an
 You can use the kill command to terminate a specific process by specifying its process ID (PID). In this example, we'll terminate a process with a PID of 1234.
 
 ```bash
+# send the default signal (SIGTERM) to process 1234
 kill 1234
 ```
 
 #### Sending a Specific Signal
 By default, kill sends the TERM (terminate) signal. You can specify a different signal by using the -s option followed by the signal name or number. For example, to send the HUP (hang-up) signal to a process with PID 5678:
 ```bash
+# -s HUP names the signal to send to process 5678
 kill -s HUP 5678
 ```
 
 You can also use the signal number. For the HUP signal, the number is 1:
 ```bash
+# the same signal by number: 1 = HUP
 kill -1 5678
 ```
 
 #### Terminating Processes by Name
 The kill command can also terminate processes by name. Here, we'll terminate all processes with the name "myprocess."
 ```bash
+# pkill finds processes by name instead of id
 pkill myprocess
 ```
 This is useful when you want to terminate multiple processes with the same name.
@@ -1322,6 +1357,7 @@ This is useful when you want to terminate multiple processes with the same name.
 #### Forcibly Terminating a Process
 If a process doesn't respond to the TERM signal, you can use the KILL signal (signal number 9) to forcefully terminate it. Be cautious when using this, as it doesn't allow the process to perform cleanup operations.
 ```bash
+# -9 = SIGKILL: the process cannot catch it
 kill -9 1234
 ```
 
@@ -1385,6 +1421,8 @@ A file system check, often referred to as fsck (File System Consistency Check), 
 
 #### Command Syntax
 ```bash
+# fsck checks and repairs a filesystem; [options] and [device] are
+# placeholders
 sudo fsck [options] [device]
 ```
 Replace [options] with the specific options you want to use, and [device] with the device or partition you want to check.
@@ -1401,10 +1439,13 @@ Filesystem Consistency Check|fsck checks the filesystem for errors and inconsist
 #### Example Code
 To perform a basic check on the root filesystem with automatic repair if possible:
 ```bash
+# fsck -y checks / and answers yes to every repair question
 sudo fsck -y /
 ```
 
 ```bash
+# e2fsck checks an ext2/3/4 filesystem; -f forces a check even if it looks
+# clean
 sudo e2fsck -f /dev/sdXY
 ```
 - sudo: Run the command with superuser privileges as file system checks require elevated permissions.
@@ -1455,6 +1496,7 @@ Running the top command allows you to monitor the system's performance in real t
 The top command is a powerful tool for monitoring system performance and displaying information about running processes. Here's a code example of how to use the top command:
 
 ```bash
+# top shows the running processes live
 top
 ```
 
@@ -1481,6 +1523,7 @@ Tasks| The list of running processes is displayed, sorted by various criteria (e
 Here's a code example of how to use the nice command:
 
 ```bash
+# nice -n 10 runs the command with niceness 10 (a lower priority)
 nice -n 10 mycommand
 ```
 
@@ -1557,29 +1600,34 @@ To better understand how to control services and daemons, let's consider an exam
 
 To start the httpd service:
 ```bash
+# start the service now
 systemctl start httpd
 ```
 
 To stop the httpd service:
 ```bash
+# stop the service now
 systemctl stop httpd
 ```
 
 To restart the httpd service:
 
 ```bash
+# stop it and start it again
 systemctl restart httpd
 ```
 
 To enable the httpd service to start at boot:
 
 ```bash
+# make it start at boot
 systemctl enable httpd
 ```
 
 To disable the httpd service from starting at boot:
 
 ```bash
+# do not start it at boot
 systemctl disable httpd
 ```
 
@@ -1630,6 +1678,7 @@ To illustrate the concepts in this chapter, let's consider configuring SSH key-b
 1- **Generate SSH Key Pair**:
 - You can generate an SSH key pair using the ssh-keygen command:
   ```bash
+  # ssh-keygen creates a key pair; -t is the key type, -b the size in bits
   ssh-keygen -t rsa -b 2048
   # This command generates an RSA key pair with a key length of 2048 bits.
   ```
@@ -1694,6 +1743,7 @@ To understand the concepts related to log analysis and storage, let's look at an
 - You can use journalctl to display log entries from the systemd journal. For instance, to view the last 50 log entries, you can use the following command:
   
   ```bash
+  # journalctl reads the systemd log; -n 50 shows the last 50 lines
   journalctl -n 50
   ```
 
@@ -1701,6 +1751,7 @@ To understand the concepts related to log analysis and storage, let's look at an
 To search for log entries related to a specific service or application, you can use the -u option. For example, to see logs for the SSH service:
   
   ```bash
+      # -u shows the log of one unit (the ssh service)
       journalctl -u ssh
   ```
 
@@ -1757,6 +1808,7 @@ To grasp the concepts in this chapter, let's look at configuring a network conne
 You can use the following command to list available network connections:
 
 ```bash
+# nmcli is the NetworkManager command line; this lists the connections
 nmcli connection show
 ```
 
@@ -1764,6 +1816,7 @@ nmcli connection show
 To create a new network connection, you can use a command like this:
 
 ```bash
+# add a new ethernet connection on the interface eth0
 nmcli connection add type ethernet ifname eth0
 ```
 
@@ -1773,6 +1826,7 @@ nmcli connection add type ethernet ifname eth0
 To modify connection settings, use the nmcli connection modify command. For instance, to set a static IP address:
 
 ```bash
+# set the IPv4 address (with prefix length) of the connection eth0
 nmcli connection modify eth0 ipv4.addresses 192.168.1.10/24
 ```
 
@@ -1780,6 +1834,7 @@ nmcli connection modify eth0 ipv4.addresses 192.168.1.10/24
 After configuring a connection, you can activate it using the nmcli connection up command:
 
 ```bash
+# bring the connection eth0 up
 nmcli connection up eth0
 ```
 
@@ -1824,6 +1879,7 @@ Command|	Description|
 
 #### Code Example
 ```bash
+# tar: -c create an archive, -v list files as it goes, -f archive file name
 tar -cvf archive.tar files/
 ```
 
@@ -1880,6 +1936,7 @@ scp localfile.txt user@remote_server:/path/to/destination/|	Copy "localfile.txt"
 Code Example:
 
 ```bash
+# scp = secure copy over SSH; user@host:path is the remote side
 scp localfile.txt user@remote_server:/path/to/destination/
 ```
 
@@ -1916,12 +1973,14 @@ Preservation of Permissions|scp can preserve file permissions and ownership duri
 - Copy from Local to Remote:
   
   ```typescript
+  # copy a local file to the remote host
   scp file.txt user@remote-host:/path/to/destination
   ```
 
 - Copy from Remote to Local:
 
   ```perl
+  # copy a remote file to a local folder
   scp user@remote-host:/path/to/file.txt /local/destination
   ```
 
@@ -1929,6 +1988,7 @@ Preservation of Permissions|scp can preserve file permissions and ownership duri
 
 - Copy with Custom SSH Port:
   ```typescript
+  # -P gives the SSH port (capital P for scp)
   scp -P 2222 file.txt user@remote-host:/path/to/destination
   ```
 
@@ -1950,6 +2010,7 @@ rsync -avz source/ user@remote_server:/path/to/destination/|	Synchronize files a
 #### Command Syntax
 
 ```bash
+# rsync copies files, sending only the differences
 rsync [options] source destination
 ```
 
@@ -1978,17 +2039,21 @@ Filtering| Rsync allows you to include or exclude specific files or directories 
 
 - Synchronize a local directory to a remote server:
   ```ruby
+  # -a archive mode (keeps permissions, times, links), -v verbose, -z compress
+  # while sending
   rsync -avz /local/directory/ user@remote_server:/remote/directory/
   ```
 
 - Synchronize a remote directory to a local directory:
   ```ruby
+  # the same, in the other direction: remote to local
   rsync -avz user@remote_server:/remote/directory/ /local/directory/
   ```
 
 #### Code Example
 
 ```bash
+# trailing / on source/ means: copy its contents, not the folder itself
 rsync -avz source/ user@remote_server:/path/to/destination/
 ```
 
@@ -2053,6 +2118,7 @@ Illustration| We'll illustrate the process of attaching a system to a Red Hat su
 #### Syntax
 
 ```bash
+# subscription-manager registers and manages Red Hat subscriptions
 subscription-manager [options]
 ```
 
@@ -2060,6 +2126,7 @@ subscription-manager [options]
 - Attach a system to a Red Hat subscription:
 
   ```bash
+  # register this system with a Red Hat account
   subscription-manager register --username=myusername --password=mypassword
   ```
 
@@ -2093,11 +2160,13 @@ rpm [options] package.rpm, yum [options] command.
 #### Example Usage
 - Install an RPM package:
   ```bash
+  # rpm -ivh installs a package file: i install, v verbose, h progress hashes
   rpm -ivh package.rpm
   ```
 
 - Update software with Yum:
   ```bash
+  # yum updates an installed package from the repositories
   yum update package-name
   ```
 
@@ -2179,10 +2248,12 @@ lsblk| Used to list information about block devices in a tree-like structure. It
 **df command**: 
 - Display disk space usage for all mounted file systems in human-readable format:
   ```bash
+  # df shows free space of the mounted filesystems; -h human-readable sizes
   df -h
   ```
 - Display disk space usage for a specific directory:
   ```bash
+  # the filesystem that holds this directory
   df -h /path/to/directory
   ```
 
@@ -2190,16 +2261,19 @@ lsblk| Used to list information about block devices in a tree-like structure. It
 
 - List all block devices, including empty ones:
   ```css
+  # lsblk lists block devices; -a also shows empty ones
   lsblk -a
   ```
 
 - Display sizes in bytes for all block devices:
   ```css
+  # -b prints sizes in bytes
   lsblk -b
   ```
 
 - Show full device names for all block devices:
   ```
+  # -f shows filesystem type, label and UUID
   lsblk -f
   ```
 
@@ -2231,22 +2305,27 @@ For mount command:
 
 - Mount an ext4 file system on /dev/sdb1 to the directory /mnt/data:
   ```bash
+  # mount attaches the filesystem on /dev/sdb1 at /mnt/data; -t gives the
+  # filesystem type
   mount -t ext4 /dev/sdb1 /mnt/data
   ```
 
 - Mount an NFS share from a remote server with specific options:
   ```bash
+  # mount an NFS share from a server; -o gives mount options (rw = read-write)
   mount -t nfs -o rw,hard,intr server:/share /mnt/nfs
   ```
 
 For umount command:
 - Unmount a file system:
   ```bash
+  # umount detaches the filesystem mounted at /mnt/data
   umount /mnt/data
   ```
 
 - Forcefully unmount a file system:
   ```bash
+  # -f forces it
   umount -f /mnt/data
   ```
 
@@ -2258,6 +2337,7 @@ Let's illustrate how to use these commands:
 ### What is the Default File system Type in Mount Command?
 In this Example: mounts the file system on /dev/sdb1 to the directory /mnt/data.
   ```bash
+  # mount without -t: the type is detected
   mount /dev/sdb1 /mnt/data
   ```
 
@@ -2289,11 +2369,13 @@ ln|used to create links between files and directories. There are two main types 
 
 - Hard Link:
   ```bash
+  # ln makes a hard link: a second name for the same file
   ln /path/to/original-file /path/to/hard-link
   ```
 
 - Soft Link:
   ```bash
+  # ln -s makes a symbolic link: a small file that points to a path
   ln -s /path/to/original-file /path/to/symlink
   ```
 
@@ -2350,23 +2432,29 @@ Let's illustrate the usage of the find and locate commands:
 - To find all files and directories with a specific name, you can use the find command:
 
   ```bash
+  # find searches from this folder; -name matches the file name
   find /path/to/search -name "filename"
   ```
 
 - To search for files containing a particular text pattern, you can use the grep command with find:
 
   ```bash
+  # -type f only files; -exec runs grep -l on each one ({} is the file name,
+  # \; ends the command);
+  # grep -l prints the names of the files that contain the pattern
   find /path/to/search -type f -exec grep -l "pattern" {} \;
   ```
 
 - To use the locate command to quickly find files with a given pattern:
 
   ```bash
+  # locate searches a prebuilt file-name database (fast)
   locate pattern
   ```
 
 - Update the locate database if it's not up-to-date:
   ```bash
+  # updatedb rebuilds that database (needs root)
   sudo updatedb
   ```
 
@@ -2375,16 +2463,20 @@ Let's illustrate the usage of the find and locate commands:
 - Search for all files and directories with the name "file.txt" under the current directory:
 
   ```bash
+  # search from the current folder (.) for files named file.txt
   find . -name "file.txt"
   ```
 
 - Find all files modified in the last 7 days in the /data directory and execute the ls -l command on them:
   ```bash
+  # -type f only files; -mtime -7 modified within the last 7 days; -exec ...
+  # {} \; runs ls -l on each match
   find /data -type f -mtime -7 -exec ls -l {} \;
   ```
 
 - Search for all files larger than 10MB under the home directory:
   ```bash
+  # ~/ is your home folder; -size +10M means bigger than 10 MiB
   find ~/ -type f -size +10M
   ```
 
@@ -2392,16 +2484,20 @@ Let's illustrate the usage of the find and locate commands:
 - Search for all files and directories containing "document" in their name:
 
   ```bash
+  # find paths containing the word document
   locate document
   ```
 
 - Perform a case-insensitive search for files containing "backup" at the beginning of their names:
   ```bash
+  # -i ignore case; -b match only the file name (not the folder path); ^ =
+  # starts with
   locate -i -b "^backup"
   ```
 
 - Show statistics about the database:
   ```bash
+  # -S prints statistics about the locate database
   locate -S
   ```
 
@@ -2470,6 +2566,9 @@ virt-install|Command-line tool for creating and installing virtual machines. It 
 
 ### Example Usage
 ```bash
+# virt-install creates a virtual machine: --name its name, --memory in MiB,
+# --vcpus CPU count,
+# --cdrom the installer image, --disk size=10 a new disk of 10 GB
 virt-install --name my-vm \
   --memory 1024 \
   --vcpus 2 \
