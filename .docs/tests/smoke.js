@@ -523,15 +523,20 @@ async function run(browser, base, label, size, phone) {
     c('lab frames are sandboxed without same-origin access', lab.every((f) => f.sandbox === 'allow-scripts'), JSON.stringify(lab.map((f) => f.sandbox)));
     c('lab frames load only lab pages of this site', lab.every((f) => f.src.startsWith(f.origin + '/') && /\/labs\/[a-z0-9-]+\.html\?embed=1&theme=(light|dark)$/.test(f.src)), JSON.stringify(lab.map((f) => f.src)));
     c('lab frames send no referrer', lab.every((f) => f.ref === 'no-referrer'));
-    // the frames load lazily: scroll the first one into view so every engine loads it
-    await page.locator('.markdown-section iframe').first().scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('.markdown-section iframe')).some((f) => f.contentWindow && f.contentWindow.length !== undefined && f.src.indexOf('bayes.html') > -1), null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(1500);
-    // a loaded runner can need longer than that: look for the loaded frame for up to 20 s before calling it missing
+    // the frames load lazily (loading=lazy): scroll the bayes frame itself into view (the first frame may be another lab, and a frame far below the fold never loads),
+    // then wait for the frame to exist and finish loading; scroll again once if nothing appeared, so a slow runner has two real chances
+    const bayesEl = page.locator('.markdown-section iframe[src*="bayes.html"]').first();
     let frame = null;
-    for (let i = 0; i < 40 && !frame; i++) {
-      frame = page.frames().find((f) => /\/labs\/bayes\.html/.test(f.url())) || null;
-      if (!frame) await page.waitForTimeout(500);
+    for (let attempt = 0; attempt < 2 && !frame; attempt++) {
+      await bayesEl.scrollIntoViewIfNeeded({ timeout: 15000 }).catch(() => {});
+      const handle = await bayesEl.elementHandle({ timeout: 5000 }).catch(() => null);
+      const deadline = Date.now() + 25000;
+      while (!frame && Date.now() < deadline) {
+        frame = (handle && (await handle.contentFrame().catch(() => null))) || page.frames().find((f) => /\/labs\/bayes\.html/.test(f.url())) || null;
+        if (frame && !/\/labs\/bayes\.html/.test(frame.url())) frame = null; // still about:blank
+        if (!frame) await page.waitForTimeout(500);
+      }
+      if (frame) await frame.waitForLoadState('load', { timeout: 20000 }).catch(() => {});
     }
     if (frame) {
       await frame.waitForSelector('#post', { timeout: 8000 }).catch(() => {});
