@@ -510,6 +510,40 @@
 @media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
 @media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
+/* Pin this (.docs/pin-this.js): a thin tray of pinned notes under the top bar, and one pin button that
+   appears at the block being pointed at (or as a "Pin" bubble below a selection on touch screens) */
+#pin-tray { position: fixed; top: 68px; left: 316px; right: 16px; max-width: 640px; z-index: 44; box-sizing: border-box; padding: 3px 6px;
+  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); font-size: 0.82rem; line-height: 1.3; }
+body.close #pin-tray { left: 16px; }
+#pin-tray[hidden], .pin-btn[hidden] { display: none; }
+#pin-tray .pin-list { list-style: none; margin: 0; padding: 0; }
+#pin-tray .pin-item { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; }
+#pin-tray .pin-item::before { content: '\1F4CC' / ''; font-size: 0.8em; flex: none; opacity: 0.7; }
+#pin-tray .pin-note { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 4px; color: inherit; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 5px; }
+#pin-tray .pin-note:hover { background: var(--border-color); }
+#pin-tray .pin-note.lost { opacity: 0.6; cursor: default; text-decoration: line-through; text-decoration-color: transparent; font-style: italic; }
+#pin-tray .pin-x { flex: none; width: 28px; height: 28px; border: 0; background: none; color: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; border-radius: 50%; opacity: 0.7; }
+#pin-tray .pin-x:hover { opacity: 1; background: var(--border-color); }
+#pin-tray .pin-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 4px 2px; font-size: 0.78rem; opacity: 0.85; }
+#pin-tray .pin-clear { background: none; border: 0; padding: 2px 4px; color: var(--link, var(--theme-color)); font: inherit; cursor: pointer; text-decoration: underline; }
+#pin-tray button:focus-visible, .pin-btn:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 1px; }
+/* the page text starts below the tray, and a section link stops below it too */
+body.has-pins .markdown-section { padding-top: calc(var(--pin-h, 0px) + 8px); }
+body.has-pins { --scroll-padding-top: calc(84px + var(--pin-h, 0px)); }
+.pin-btn { position: fixed; z-index: 54; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 7px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--color-bg); color: var(--theme-color); font: inherit; font-size: 0.78rem; cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,0.15); opacity: 0.9; }
+.pin-btn:hover { opacity: 1; }
+.pin-btn .pin-btn-label { display: none; }
+.pin-btn.bubble { height: 36px; padding: 0 12px; border-radius: 18px; font-size: 0.9rem; }
+.pin-btn.bubble .pin-btn-label { display: inline; }
+.pin-btn[aria-pressed="true"] { background: var(--theme-color); color: var(--color-bg); border-color: var(--theme-color); }
+.markdown-section .pin-flash { outline: 2px solid var(--theme-color); outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 768px) {
+  #pin-tray, body.close #pin-tray { top: 52px; left: 8px; right: 8px; max-width: none; }
+  body.has-pins { --scroll-padding-top: calc(72px + var(--pin-h, 0px)); }
+  body:has(.sidebar.show) #pin-tray { display: none; }
+}
+@media print { #pin-tray, .pin-btn { display: none !important; } }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
