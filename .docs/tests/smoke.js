@@ -825,6 +825,9 @@ async function run(browser, base, label, size, phone) {
   // pinned context strip: inside a section with `context:` front matter the strip shows its facts; elsewhere it is hidden
   await go('fields/schedulers/slurm-intro', 1500);
   const ctxAt = () => page.evaluate(() => { const s = document.querySelector('.ctx-strip'); return s && { on: s.classList.contains('on') && getComputedStyle(s).visibility === 'visible', hidden: s.getAttribute('aria-hidden'), text: s.textContent }; });
+  // scroll memory puts a reader back where they left this page earlier in the run: start from the top
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(800);
   const ctxTop = await ctxAt();
   await page.evaluate(() => { const h = document.getElementById('the-slurm-architecture-at-a-glance'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200); });
   await page.waitForTimeout(600);
