@@ -904,7 +904,7 @@
       "name": "Preemption and Signals",
       "steps": [
         {
-          "min": 15,
+          "min": 16,
           "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals",
           "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
         },
