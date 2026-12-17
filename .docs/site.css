@@ -409,6 +409,9 @@
   #theme-menu .size-row { display: flex; align-items: center; gap: 2px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
   #theme-menu .size-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
   #theme-menu .size-row button { width: 34px; height: 34px; padding: 0; justify-content: center; line-height: 1; }
+  #theme-menu .focus-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); }
+  #theme-menu .focus-row button { justify-content: space-between; }
+  #theme-menu .focus-row .state { font-size: 0.85rem; opacity: 0.75; }
   /* Text size from the theme menu; the top menu keeps its size so it fits on a phone */
   html[data-size="s"] { --font-size: 15px; }
   html[data-size="l"] { --font-size: 19px; }
@@ -499,6 +502,24 @@
     .markdown-section a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }
     .markdown-section h2, .markdown-section h3, .markdown-section pre, .markdown-section table, .markdown-section img { break-inside: avoid; }
   }
+
+/* Reading focus (.docs/reading-focus.js): the block you are reading is bright, the rest of the text a little dimmer.
+   Dim steps keep the text readable: about 4.5:1 or more on the light themes, more on the dark ones. */
+.markdown-section > .rf-dim { transition: opacity 0.3s ease; }
+html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.78; }
+html[data-mode="dark"]:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.68; }
+@media (prefers-reduced-motion: reduce) { .markdown-section > .rf-dim { transition: none; } }
+@media print { html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 1; } }
+
+/* Memory echoes (.docs/echoes.js, marked by .docs/tools/echoes.py): a concept met again, with its reminder card */
+.markdown-section .echo { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--link, currentColor); cursor: help; border-radius: 3px; }
+.markdown-section .echo:focus-visible { outline: 2px solid var(--link, currentColor); outline-offset: 2px; }
+.echo-card { position: fixed; z-index: 70; max-width: min(300px, calc(100vw - 16px)); padding: 7px 10px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); font-size: 0.85rem; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
+.echo-card.open { opacity: 1; }
+.echo-card .echo-term { font-weight: 700; }
+.echo-card .echo-term::after { content: ":"; }
+@media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
+@media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}

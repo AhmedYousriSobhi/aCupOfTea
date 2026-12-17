@@ -48,6 +48,15 @@ fields:
       Names of the interactive labs (labs/<name>.html, in this folder or above) that the page embeds with a
       link written /folder/labs/<name>.html#embed ':ignore'. The deployed page then shows 'Interactive lab: ...'
       under its title, linking to the heading above the lab card. validate.py checks the file and the link.
+  echoes:
+    type: mapping
+    required: false
+    note: >
+      Concepts the page teaches, each with a one-line reminder (up to 8 terms, 140 characters each, no markup):
+      `backfill: "slipping a small job into an idle gap"`. On the deployed site the defining use of a term (the first in bold,
+      else the first) is left alone and the other uses (at most 4, one per line) get a dotted underline; hover, focus or
+      tap shows the reminder. Not applied in code, headings, links, tables or folder indexes (.docs/tools/echoes.py).
+      validate.py warns when a term is used fewer than 2 times.
   sidebar_group:
     type: string
     required: false
