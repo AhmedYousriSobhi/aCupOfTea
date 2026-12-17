@@ -337,7 +337,7 @@
 
   // Move reading history and saved pages to another browser: a JSON file, no account.
   function exportData() {
-    var data = { app: 'acupoftea', version: 1, read: load(KEY, {}), last: load(LAST, null), saved: saved() };
+    var data = { app: 'acupoftea', version: 1, read: load(KEY, {}), last: load(LAST, null), saved: saved(), pos: load('aCupOfTea-pos', {}) };
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
     var a = document.createElement('a');
     a.href = url;
@@ -361,6 +361,20 @@
           !have.some(function (q) { return q.route === p.route; })) have.push({ route: p.route, title: p.title });
     });
     save(SAVED, have);
+    // where pages were left (.docs/scroll-memory.js): keep the newer record per page, at most 60 pages
+    if (d.pos && typeof d.pos === 'object') {
+      var pos = load('aCupOfTea-pos', {});
+      Object.keys(d.pos).forEach(function (k) {
+        var p = d.pos[k];
+        if (k.charAt(0) === '/' && p && typeof p.t === 'number' && typeof p.f === 'number' && (!pos[k] || pos[k].t < p.t)) {
+          pos[k] = { f: p.f, t: p.t };
+          if (typeof p.h === 'string' && typeof p.o === 'number') { pos[k].h = p.h; pos[k].o = p.o; }
+        }
+      });
+      var keys = Object.keys(pos).sort(function (x, y) { return pos[y].t - pos[x].t; }).slice(0, 60), kept = {};
+      keys.forEach(function (k) { kept[k] = pos[k]; });
+      save('aCupOfTea-pos', kept);
+    }
     if (d.last && typeof d.last.route === 'string' && !load(LAST, null)) save(LAST, { route: d.last.route, title: String(d.last.title || '') });
   }
   function dataButtons() {
