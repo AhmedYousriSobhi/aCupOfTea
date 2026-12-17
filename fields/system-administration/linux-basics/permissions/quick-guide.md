@@ -27,6 +27,7 @@ relations:
 1. Read the sign.
 
    ```bash
+   # ls -l FILE: shows owner, group and the permission string (-rw-r--r-- ...)
    ls -l FILE
    ```
 
@@ -35,7 +36,9 @@ relations:
 2. As the owner, give it to the team and let the team write.
 
    ```bash
+   # give the file to the team's group
    chgrp TEAM FILE
+   # and let that group write to it
    chmod g+w FILE
    ```
 
@@ -44,6 +47,7 @@ relations:
 3. Check your umask for next time.
 
    ```bash
+   # umask prints the mask: the permission bits new files do NOT get
    umask
    ```
 
@@ -54,7 +58,10 @@ relations:
 1. Give the folder the team's group, SGID, and no access for others.
 
    ```bash
+   # give the directory to the team's group
    chgrp TEAM DIR
+   # 2770: leading 2 = SGID (new files inherit the group), 770 = owner and
+   # group full, others none
    chmod 2770 DIR
    ```
 
@@ -63,7 +70,12 @@ relations:
 2. Add the default ACL.
 
    ```bash
+   # setfacl -m = modify the ACL. d: = default entry, inherited by new files
+   # inside.
+   # u:: owner, g:: owning group, g:TEAM: the named group, m:: mask (the cap),
+   # o:: others
    setfacl -m d:u::rwx,d:g::rwx,d:g:TEAM:rwx,d:m::rwx,d:o::--- DIR
+   # getfacl shows the ACL; -p keeps the full path in the output
    getfacl -p DIR
    ```
 
@@ -72,7 +84,10 @@ relations:
 3. Test with a strict umask.
 
    ```bash
+   # in a subshell, set umask 022, then create a test file and a test
+   # directory
    (umask 022; touch DIR/test; mkdir DIR/sub)
+   # ls -ld lists the directory itself, not its content
    ls -l DIR/test; ls -ld DIR/sub
    ```
 
@@ -81,7 +96,10 @@ relations:
 4. Fix what was there before.
 
    ```bash
+   # -R = recursive: change the group of everything inside DIR too
    chgrp -R TEAM DIR
+   # g+rwX: group gets read and write; X = execute only on directories (and
+   # files already executable)
    chmod -R g+rwX DIR
    ```
 
