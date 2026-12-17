@@ -511,6 +511,16 @@
 @media (prefers-reduced-motion: reduce) { .scroll-memory-note { animation: none; } }
 @media print { .scroll-memory-note { display: none !important; } }
 
+/* Memory echoes (.docs/echoes.js, marked by .docs/tools/echoes.py): a concept met again, with its reminder card */
+.markdown-section .echo { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--link, currentColor); cursor: help; border-radius: 3px; }
+.markdown-section .echo:focus-visible { outline: 2px solid var(--link, currentColor); outline-offset: 2px; }
+.echo-card { position: fixed; z-index: 70; max-width: min(300px, calc(100vw - 16px)); padding: 7px 10px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); font-size: 0.85rem; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
+.echo-card.open { opacity: 1; }
+.echo-card .echo-term { font-weight: 700; }
+.echo-card .echo-term::after { content: ":"; }
+@media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
+@media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
