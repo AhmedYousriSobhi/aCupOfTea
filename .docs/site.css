@@ -503,6 +503,18 @@
     .markdown-section h2, .markdown-section h3, .markdown-section pre, .markdown-section table, .markdown-section img { break-inside: avoid; }
   }
 
+/* Link previews (.docs/link-previews.js): a small card by an internal link, only with a mouse */
+.link-preview { position: fixed; z-index: 70; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; box-sizing: border-box;
+  background: var(--color-bg, #fff); color: var(--color-text, #222); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.22); pointer-events: none; opacity: 0; transform: translateY(3px);
+  transition: opacity .12s ease, transform .12s ease; font-size: 14px; line-height: 1.45; }
+.link-preview.open { opacity: 1; transform: none; }
+.link-preview .lp-title { font-weight: 700; color: var(--link, var(--theme-color)); margin-bottom: 2px; }
+.link-preview .lp-meta { font-size: 12px; opacity: .7; margin-bottom: 5px; }
+.link-preview .lp-summary { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .link-preview { transition: none; transform: none; } }
+@media print { .link-preview { display: none !important; } }
+
 /* Reading focus (.docs/reading-focus.js): the block you are reading is bright, the rest of the text a little dimmer.
    Dim steps keep the text readable: about 4.5:1 or more on the light themes, more on the dark ones. */
 .markdown-section > .rf-dim { transition: opacity 0.3s ease; }
