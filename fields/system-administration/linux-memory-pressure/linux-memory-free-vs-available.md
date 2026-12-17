@@ -290,6 +290,8 @@ The 8.2Gi is where the actual consumers live:
 You can read them all at once:
 
 ```bash
+# Print the chosen /proc/meminfo lines in GiB (field 2 is in kB; dividing by
+# 1048576 gives GiB).
 awk '/^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SReclaimable|SUnreclaim|AnonPages|Shmem|Mapped|PageTables|KernelStack|Dirty|Writeback|SwapTotal|SwapFree|SwapCached):/ \
      { printf "%-14s %8.2f GiB\n", $1, $2/1048576 }' /proc/meminfo
 ```

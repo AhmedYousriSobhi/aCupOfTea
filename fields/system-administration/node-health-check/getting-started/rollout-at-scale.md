@@ -33,6 +33,8 @@ The plan below works for the first NHC rollout and for every config change after
 Know your hardware classes before writing expectations about them:
 
 ```bash
+# On every compute node print a config draft with '*' as the target. clush -b
+# folds identical output, -w picks the hosts.
 clush -bw @compute "/usr/sbin/nhc-genconf -H '*' -c -"
 ```
 
@@ -45,6 +47,8 @@ clush -bw @compute "/usr/sbin/nhc-genconf -H '*' -c -"
 Install the package and config everywhere, but **don't** set `HealthCheckProgram` yet. Run NHC by hand, in check-all mode, with draining disabled:
 
 ```bash
+# Run all checks everywhere, log to stdout, never mark a node offline, and save
+# the output.
 clush -bw @compute "/usr/sbin/nhc -a -l- MARK_OFFLINE=0" 2>&1 | tee nhc-dryrun.txt
 ```
 
@@ -79,6 +83,7 @@ Iterate until the dry run is quiet except for nodes that are *really* broken and
 
 ```bash
 # top of /etc/nhc/nhc.conf during the canary
+# Canary: report-only everywhere, real draining only on the 16 canary nodes.
                  * || export MARK_OFFLINE=0
       {cn[001-016]} || export MARK_OFFLINE=1
 ```
@@ -99,13 +104,18 @@ Even with a perfect rollout, a future change will eventually go wrong. Add a **c
 # Alerts if more than MAX_PCT of nodes are drained by NHC.
 MAX_PCT=${MAX_PCT:-5}
 
+# Count all nodes known to Slurm (one name each).
 total=$(sinfo -h -N -o '%N' | sort -u | wc -l)
+# Count the nodes whose drain reason starts with NHC.
 nhc_drained=$(sinfo -h -N -R -o '%N|%E' | awk -F'|' '$2 ~ /^NHC/ {print $1}' | sort -u | wc -l)
+# Nothing to do if Slurm lists no nodes.
 (( total > 0 )) || exit 0
+# Percentage of nodes drained by NHC.
 pct=$(( 100 * nhc_drained / total ))
 
 if (( pct >= MAX_PCT )); then
     msg="NHC drained ${nhc_drained}/${total} nodes (${pct}%). Possible bad nhc.conf push."
+    # Write to syslog (-t tag, -p user.crit = critical priority).
     logger -t nhc-circuit-breaker -p user.crit "$msg"
     # page a human: replace with your webhook / Alertmanager / mail
     echo "$msg" | mail -s "[CRIT] NHC circuit breaker" ops@example.org
@@ -127,6 +137,7 @@ What should happen when it trips? At minimum, a page. Bolder sites also flip a k
 
 ```bash
 # copy candidate.conf to the nodes first (clush --copy), then:
+# -c: use this config file instead of the default.
 clush -bw @compute "/usr/sbin/nhc -a -l- -c /tmp/candidate.conf MARK_OFFLINE=0"
 ```
 

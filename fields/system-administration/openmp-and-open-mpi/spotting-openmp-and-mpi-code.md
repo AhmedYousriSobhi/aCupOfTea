@@ -27,6 +27,8 @@ Think of this page as a detective's pocket guide. Every suspect leaves fingerpri
 Someone hands you a project. Before reading a line of logic, run three searches:
 
 ```bash
+# grep: -r search folders, -l list only file names, -E extended regular
+# expressions.
 grep -rlE 'omp\.h|#pragma omp|!\$omp' src/    # files that use OpenMP
 grep -rlE 'mpi\.h|MPI_Init'            src/    # files that use MPI
 grep -rlE 'omp\.h|#pragma omp' src/ | xargs grep -lE 'mpi\.h'   # files that use both
@@ -110,6 +112,7 @@ The rarest sighting, and the one that makes people hold their coffee more tightl
 A hybrid program has **both** includes, usually `MPI_Init_thread` instead of `MPI_Init`, and pragmas inside functions that also call `MPI_`. The ask for thread support is a one-line fingerprint:
 
 ```c
+// Threads are allowed, but only the main thread calls MPI (FUNNELED).
 MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
 ```
 
@@ -149,9 +152,11 @@ Decode it: **ntasks = ranks**, **cpus-per-task = threads per rank**. Here that i
 
 ```bash
 # A
+# 8 MPI ranks.
 mpirun -np 8 ./sim
 
 # B
+# One process with 16 OpenMP threads.
 export OMP_NUM_THREADS=16
 ./sim
 

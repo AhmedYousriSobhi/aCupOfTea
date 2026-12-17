@@ -98,6 +98,7 @@ Here is the answer as a manifest. **Not run: this page is written from the opera
 
 ```yaml
 apiVersion: kubeflow.org/v2beta1
+# MPIJob is a custom resource of the MPI Operator.
 kind: MPIJob
 metadata:
   name: hybrid-demo
@@ -106,6 +107,7 @@ spec:
   sshAuthMountPath: /home/mpiuser/.ssh   # default is /root/.ssh; match your image's user
   mpiImplementation: OpenMPI        # the default; Intel and MPICH exist too
   mpiReplicaSpecs:
+    # One launcher pod: it runs mpirun.
     Launcher:
       replicas: 1
       template:
@@ -113,7 +115,10 @@ spec:
           containers:
             - name: launcher
               image: registry.example.com/hybrid:1.0     # placeholder
+              # mpirun -n 4: four ranks in total; -x passes the environment
+              # variable on to every rank.
               command: ["mpirun", "-n", "4", "-x", "OMP_NUM_THREADS=4", "./hybrid"]
+    # Worker pods: each runs sshd and the ranks (slotsPerWorker of them).
     Worker:
       replicas: 2
       template:

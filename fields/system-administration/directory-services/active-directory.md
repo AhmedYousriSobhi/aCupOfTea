@@ -102,6 +102,8 @@ Active Directory is four protocols wearing a trench coat:
 The locator is easy to see. On the test domain `hpc.internal`, straight after provisioning:
 
 ```text
+# dig SRV asks DNS where a service lives; +short prints only the answers. Each
+# answer reads: priority weight port host.
 $ dig SRV _ldap._tcp.hpc.internal +short
 0 100 389 dc01.hpc.internal.
 $ dig SRV _kerberos._tcp.hpc.internal +short
@@ -218,6 +220,7 @@ Any DC accepts writes, which is efficient but unsafe for operations that must ne
 
 ```powershell
 # Verify which DC holds which role (Windows; not run here)
+# Lists which DC holds each FSMO role.
 netdom query fsmo
 ```
 
@@ -256,6 +259,7 @@ They are genuinely separate. NSS can resolve a user from AD while PAM authentica
 glibc offers calls like `getpwnam()`, `getgrnam()`, `gethostbyname()`. NSS decides **at runtime, without recompiling anything**, *where* to look for the answer, from `/etc/nsswitch.conf`. On the joined Ubuntu 26.04 node:
 
 ```text
+# Order NSS asks for users: local files, then systemd, then SSSD.
 passwd:         files systemd sss
 group:          files systemd sss
 shadow:         files systemd sss
@@ -308,8 +312,10 @@ session  optional     pam_sss.so
 **This is why `id ahmed` can work (NSS is happy) while `ssh ahmed@host` fails** (PAM's `account` phase rejects him, or GSSAPI never reaches PAM). On the test node, the same moment, two answers:
 
 ```text
+# The UID, GID and groups the system resolves for the user.
 $ id ahmed
 uid=10001(ahmed) gid=10000(hpc-users) groups=10000(hpc-users)
+# -a acct runs only the PAM account phase (may this user log in?).
 $ sssctl user-checks ahmed -a acct
 pam_acct_mgmt: Permission denied
 ```

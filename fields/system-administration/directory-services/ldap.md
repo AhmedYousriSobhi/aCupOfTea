@@ -22,6 +22,8 @@ tags: [hpc]
 Nadia set up the cluster's first directory server, `ldap01`, on a Friday. On the server everything looked right: `slapd` running, port 389 listening, a test search answering. On a compute node, Monday morning:
 
 ```text
+# ldapsearch: -x simple bind (no SASL), -H server URL, -b search base, then the
+# filter uid=alice.
 $ ldapsearch -x -H ldap://ldap01 -b dc=example,dc=org uid=alice
 ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1)
 ```
@@ -35,6 +37,8 @@ ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1)
 She restarted `slapd`. Still fine on the server, still silent from the nodes. She checked that it was listening:
 
 ```bash
+# Is anything listening on TCP 389? ss: -l listening, -t TCP, -n numeric, -p
+# show the process.
 ss -ltnp | grep 389
 ```
 
@@ -50,7 +54,9 @@ On Fedora (and on CentOS 7, which these notes were first written for), install i
 
 ```bash
 yum install -y openldap openldap-servers      # the server package brings the slapd daemon
+# Start the daemon now.
 systemctl start slapd
+# Start it at every boot.
 systemctl enable slapd
 ```
 
@@ -62,7 +68,9 @@ systemctl enable slapd
 LDAP listens on **389/tcp** (LDAP over TLS on 636/tcp). With firewalld, open it:
 
 ```bash
+# Open port 389 in the saved (permanent) firewall rules.
 firewall-cmd --permanent --add-port=389/tcp
+# Load the saved rules into the running firewall.
 firewall-cmd --reload
 ```
 
@@ -107,6 +115,7 @@ Each Entry has a unique Identifier called *DN* (Distinguished Name)
 Modern OpenLDAP stores its configuration inside a directory as well, the `cn=config` tree, kept on disk under:
 
 ```bash
+# List the cn=config tree, the server's own configuration stored as files.
 ls /etc/openldap/slapd.d/cn\=config
 ```
 
@@ -121,6 +130,7 @@ Nadia had typed the rule with `--permanent` and closed the window. The saved fil
 ```bash
 firewall-cmd --list-ports                 # empty: nothing open right now
 firewall-cmd --permanent --list-ports     # 389/tcp: saved, never loaded
+# Load the saved rules into the running firewall.
 firewall-cmd --reload
 ```
 
