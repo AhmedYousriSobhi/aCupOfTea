@@ -281,6 +281,14 @@ async function run(browser, base, label, size, phone) {
   c('reading time is shown under the title', /\b\d+ min read\b/.test(time.trim()), time);
   c('related pages are linked right under the title', strip.links >= 1 && strip.underTitle, JSON.stringify(strip));
 
+  // Keep note: opt-in front matter only; a page without the keys shows none
+  const keepOn = await (async () => { await go('fields/schedulers/slurm-backfill-tuning');
+    return page.evaluate(() => { const n = document.querySelector('.markdown-section h1 ~ .keep-note');
+      return n ? n.textContent : ''; }); })();
+  c('keep note shows both lines under the title on an adopter page', /Hold onto/.test(keepOn) && /Fine to forget/.test(keepOn), keepOn);
+  await go('fields/deep-learning/concepts/sequence-models');
+  c('a page without keep/forget shows no keep note', (await page.locator('.keep-note').count()) === 0);
+
   await go('fields/benchmarks/hpl');
   c('formulas render', (await page.locator('.math-block .katex').count()) >= 8);
   await go('fields/system-administration/networking/network', 4000);
