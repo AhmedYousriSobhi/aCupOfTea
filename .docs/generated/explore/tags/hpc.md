@@ -36,7 +36,7 @@
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Check a Node's Address, Mask and Route](/fields/system-administration/networking/quick-guide.md) — Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask. *(beginner · 4 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`networking`](/.docs/generated/explore/tags/networking.md) [`quick`](/.docs/generated/explore/tags/quick.md)
-- [Check That Slurm Still Works After a Change](/fields/schedulers/slurm-smoke-tests/quick-guide.md) — Which check to run after a change, an upgrade, a policy edit or a repair, with the command and the output that means pass. *(intermediate · 6 min)*  
+- [Check That Slurm Still Works After a Change](/fields/schedulers/slurm-smoke-tests/quick-guide.md) — Which check to run after a change, an upgrade, a policy edit or a repair, with the command and the output that means pass. *(intermediate · 7 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md) — CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
@@ -54,7 +54,7 @@
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Fake GPUs in Kubernetes: Learn GPU Scheduling Without Owning a GPU](/fields/devops/kubernetes/fake-gpus-in-kubernetes.md) — Patch a node with a fake nvidia.com/gpu counter to learn GPU scheduling without owning a GPU. *(intermediate · 6 min)*  
   [`devops`](/.docs/generated/explore/tags/devops.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`kubernetes`](/.docs/generated/explore/tags/kubernetes.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md)
-- [Find Out Why a Slurm Job Is Pending](/fields/schedulers/slurm-pending-jobs/quick-guide.md) — Read the reason column, tell waiting from never-starting, see the priority breakdown and roll out a QOS limit safely. *(beginner · 4 min)*  
+- [Find Out Why a Slurm Job Is Pending](/fields/schedulers/slurm-pending-jobs/quick-guide.md) — Read the reason column, tell waiting from never-starting, see the priority breakdown and roll out a QOS limit safely. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Fix a File's Permissions and Set Up a Shared Team Folder](/fields/system-administration/linux-basics/permissions/quick-guide.md) — Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable. *(beginner · 4 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
@@ -126,13 +126,13 @@
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Run Checks in a Throwaway Vagrant VM and Leave the Host Clean](/fields/system-administration/virtualization/quick-guide.md) — Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network. *(beginner · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
-- [Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) — Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access, each with the expected output. *(intermediate · 8 min)*  
+- [Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) — Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access, each with the expected output. *(intermediate · 10 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Runbook: Deploying GPU Failure Prediction End to End](/fields/system-administration/gpu-failure-prediction/runbook.md) — The hands-on companion to the series - counters file, node checks, tested Prometheus rules, Alertmanager routing, a guarded Slurm drain hook and a backtest, step by step. *(advanced · 15 min · long read)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Schedulers: The Traffic Controller Nobody Thanks Until It Breaks](/fields/schedulers/slurm-intro.md) — What a cluster scheduler does, how it differs from the OS scheduler, the scheduler landscape, the concepts they share, and the Slurm architecture at a glance. *(beginner · 13 min · long read)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
-- [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 5 min)*  
+- [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 6 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) — Which cgroup.conf switches actually fence a Slurm job, why every one of them defaults to off, how v1 and v2 differ, and why sacct's memory numbers are samples and not measurements. *(intermediate · 12 min · long read)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)

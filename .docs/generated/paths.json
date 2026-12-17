@@ -874,7 +874,7 @@
           "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
         },
         {
-          "min": 8,
+          "min": 10,
           "path": "fields/schedulers/slurm-cluster-operations/quick-guide",
           "title": "Run Slurm Cluster Operations Without Losing Jobs"
         }
@@ -919,7 +919,7 @@
           "title": "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It"
         },
         {
-          "min": 5,
+          "min": 6,
           "path": "fields/schedulers/slurm-preemption/quick-guide",
           "title": "Set Up QOS Preemption and Make Jobs Survive It"
         }

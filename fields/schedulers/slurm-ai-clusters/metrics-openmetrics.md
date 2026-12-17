@@ -91,12 +91,12 @@ A database for numbers over time. It scrapes the metrics, stores them, and serve
 ```yaml
 # scrape.yml for victoria-metrics -promscrape.config=scrape.yml
 scrape_configs:
-  - job_name: slurm-jobs
-    metrics_path: /metrics/jobs
+  - job_name: slurm-jobs            # a label for this group of metrics
+    metrics_path: /metrics/jobs     # slurmctld's URL for job metrics
     static_configs:
-      - targets: ['s26a:6817']
+      - targets: ['s26a:6817']      # host:port of slurmctld to poll
   - job_name: slurm-nodes
-    metrics_path: /metrics/nodes
+    metrics_path: /metrics/nodes    # same server, node metrics
     static_configs:
       - targets: ['s26a:6817']
   - job_name: slurm-scheduler
@@ -188,14 +188,14 @@ The pattern from the story, as a rule: idle CPUs on a node whose memory is fully
 ```yaml
 # slurm-rules.yml
 groups:
-  - name: slurm-capacity
+  - name: slurm-capacity            # a named set of rules
     rules:
-      - alert: SlurmStrandedCPUs
+      - alert: SlurmStrandedCPUs    # the alert's name
         # Left side sets $value: idle CPUs on a node whose memory is fully allocated.
         expr: (slurm_node_cpus_idle > 0) and (slurm_node_memory_alloc_bytes >= slurm_node_memory_bytes)
-        for: 15m
-        labels: {severity: warning}
-        annotations:
+        for: 15m                    # must stay true 15 minutes before it fires
+        labels: {severity: warning} # tags used for routing
+        annotations:                # text shown in the notification
           summary: "{{ $labels.node }}: {{ $value }} CPUs idle, memory fully allocated"
 ```
 
@@ -203,29 +203,29 @@ And a unit test for `vmalert-tool`, with one node in the trap and one fixed:
 
 ```yaml
 # slurm-rules.test.yml
-rule_files: [slurm-rules.yml]
-evaluation_interval: 1m
+rule_files: [slurm-rules.yml]     # the rules under test
+evaluation_interval: 1m           # how often rules are checked
 tests:
-  - interval: 1m
-    input_series:
+  - interval: 1m                  # spacing of the fake samples below
+    input_series:                 # made-up data, one series per line
       - series: 'slurm_node_memory_bytes{node="s26a"}'
-        values: '1000x30'
+        values: '1000x30'           # 1000, repeated 30 times (30 minutes)
       - series: 'slurm_node_memory_alloc_bytes{node="s26a"}'
-        values: '1000x30'
+        values: '1000x30'           # all memory allocated...
       - series: 'slurm_node_cpus_idle{node="s26a"}'
-        values: '1x30'
+        values: '1x30'              # ...yet one CPU idle: the alert case
       - series: 'slurm_node_memory_bytes{node="s26b"}'
         values: '1000x30'
       - series: 'slurm_node_memory_alloc_bytes{node="s26b"}'
-        values: '800x30'
+        values: '800x30'            # s26b: memory not full, so no alert
       - series: 'slurm_node_cpus_idle{node="s26b"}'
         values: '0x30'
-    alert_rule_test:
-      - eval_time: 10m
+    alert_rule_test:                # what we expect to see, and when
+      - eval_time: 10m              # after 10 min the 15-min wait isn't over
         groupname: slurm-capacity
         alertname: SlurmStrandedCPUs
-        exp_alerts: []
-      - eval_time: 20m
+        exp_alerts: []              # expect: nothing firing yet
+      - eval_time: 20m              # after 20 min it has fired
         groupname: slurm-capacity
         alertname: SlurmStrandedCPUs
         exp_alerts:
@@ -234,6 +234,7 @@ tests:
 ```
 
 ```bash
+# run the tests: feeds the fake series to the rules, compares with the expectations
 vmalert-tool unittest --files slurm-rules.test.yml
 ```
 

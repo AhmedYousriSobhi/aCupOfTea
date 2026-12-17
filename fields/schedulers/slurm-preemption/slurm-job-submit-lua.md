@@ -92,7 +92,9 @@ Two things, in this order:
 Confirm it loaded:
 
 ```bash
+# is the job_submit plugin enabled in the running config?
 scontrol show config | grep JobSubmitPlugins
+# last three controller log lines about job_submit
 grep job_submit /var/log/slurm/slurmctld.log | tail -3
 ```
 
@@ -110,12 +112,17 @@ JobSubmitPlugins        = lua
 The `job_desc` table holds what the user asked for. A field the user did not set is `nil`, or a "not set" number. To see what your version gives you, put a probe in the script and submit a few jobs:
 
 ```lua
+-- Slurm calls this once for every job submission
 function slurm_job_submit(job_desc, part_list, submit_uid)
+    -- write one line to slurmctld.log showing what the job asked for
+    -- (tostring turns a missing value, nil, into the text "nil")
     slurm.log_info("PROBE account=%s default_account=%s qos=%s time_limit=%s shared=%s",
         tostring(job_desc.account), tostring(job_desc.default_account),
         tostring(job_desc.qos), tostring(job_desc.time_limit), tostring(job_desc.shared))
+    -- SUCCESS = let the job in, unchanged
     return slurm.SUCCESS
 end
+-- Slurm calls this when someone edits a queued job (scontrol update)
 function slurm_job_modify(job_desc, job_rec, part_list, modify_uid)
     return slurm.SUCCESS
 end
@@ -173,8 +180,10 @@ The first line is `log_user`; the second is the standard text for the error code
 The most common job for the receptionist, and the reason this page exists next to the [QOS preemption setup](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md). A job with no QOS goes to `low`. A job that asks for plain `high` is renamed to the account's own tier, `high_<account>`.
 
 ```lua
+-- no QOS given (nil or empty string): put the job in the "low" tier
 if job_desc.qos == nil or job_desc.qos == "" then
     job_desc.qos = "low"
+-- user typed --qos=high: rewrite it to high_<account> (.. joins strings)
 elseif job_desc.qos == "high" then
     job_desc.qos = "high_" .. acct      -- acct from account, else default_account
 end
@@ -194,8 +203,11 @@ Users type one simple word. Behind it, every account has its own QOS, which mean
 The cure for the opening story. A missing `--time` shows up as `slurm.NO_VAL`:
 
 ```lua
+-- NO_VAL is Slurm's "the user did not set this"
 if job_desc.time_limit == slurm.NO_VAL then
+    -- log_user shows this text to the person who typed sbatch
     slurm.log_user("Please set --time, jobs without one are not accepted")
+    -- returning an error refuses the job: nothing is queued
     return slurm.ESLURM_INVALID_TIME_LIMIT
 end
 ```
@@ -211,6 +223,7 @@ The error text is the one shown earlier. If you would rather not be strict, the 
 A job evicted under `PreemptMode=REQUEUE` is only requeued if it is requeueable. With `JobRequeue=0` on the cluster and no `--requeue` from the user, the test victim ended as `PREEMPTED` and was gone from the queue. When the script set `job_desc.requeue = 1`, `scontrol show job` showed `Requeue=1` and the same eviction ended with a second run waiting in the queue:
 
 ```lua
+-- jobs in the low tier get --requeue switched on for them
 if job_desc.qos == "low" then
     job_desc.requeue = 1
 end
@@ -233,8 +246,11 @@ If your cluster has `JobRequeue=1` (a common default), this recipe changes nothi
 The [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md#preemption-fine-print) notes that `--exclusive=user` and `--exclusive=mcs` stop a job from preempting or being preempted by other users' jobs, and suggests a submit plugin to disable them where you rely on preemption. In `job_desc.shared`, `--exclusive=user` is `2` and plain `--exclusive` is `0`:
 
 ```lua
+-- shared == 2 means the user typed --exclusive=user
 if job_desc.shared == 2 then
+    -- 0 = plain --exclusive (whole node)
     job_desc.shared = 0
+    -- tell the user what we changed
     slurm.log_user("--exclusive=user changed to --exclusive")
 end
 ```
@@ -256,12 +272,13 @@ All four rules together, as run on the test cluster. Every branch was checked ag
 local EXCLUSIVE_USER = 2    -- value of job_desc.shared for --exclusive=user
 
 -- "high" becomes "high_<account>"; false means we cannot tell the account
+-- (a local helper: only this file can call it)
 local function route_high(job_desc, acct)
     if acct == nil or acct == "" then
-        return false
+        return false            -- no account known: report failure
     end
     job_desc.qos = "high_" .. acct
-    return true
+    return true                 -- QOS rewritten
 end
 
 function slurm_job_submit(job_desc, part_list, submit_uid)
@@ -272,9 +289,9 @@ function slurm_job_submit(job_desc, part_list, submit_uid)
     end
 
     -- 2. Which account will this job be charged to?
-    local acct = job_desc.account
+    local acct = job_desc.account              -- --account, if typed
     if acct == nil or acct == "" then
-        acct = job_desc.default_account
+        acct = job_desc.default_account        -- else the user's default
     end
 
     -- 3. No QOS typed: the preemptible tier, and make it requeueable
@@ -286,6 +303,7 @@ function slurm_job_submit(job_desc, part_list, submit_uid)
             slurm.log_user("--qos=high needs an account; add --account=<name>")
             return slurm.ESLURM_INVALID_ACCOUNT
         end
+        -- leave a trace in slurmctld.log: who, which account, what changed
         slurm.log_info("job_submit.lua: uid=%u account=%s qos high -> %s",
                        submit_uid, acct, job_desc.qos)
     end
@@ -300,6 +318,7 @@ function slurm_job_submit(job_desc, part_list, submit_uid)
 end
 
 function slurm_job_modify(job_desc, job_rec, part_list, modify_uid)
+    -- the new account if the edit changes it, else the job's current one
     local acct = job_desc.account or job_rec.account
     if job_desc.qos == "high" then
         if not route_high(job_desc, acct) then
@@ -310,6 +329,7 @@ function slurm_job_modify(job_desc, job_rec, part_list, modify_uid)
     return slurm.SUCCESS
 end
 
+-- runs once, when slurmctld loads the script: proof it was read
 slurm.log_info("job_submit.lua loaded")
 ```
 

@@ -57,7 +57,9 @@ With no topology plugin, the scheduler treats nodes as a flat list. We filled `c
 
 ```bash
 sbatch -p cpu -w cn001 -n2 --wrap 'sleep 300'     # make cn001 busy
+# now ask for two nodes: where will Slurm put them?
 sbatch -p cpu -N2 --wrap 'sleep 30'
+# job id, name and the nodes it got
 squeue -o '%i %j %N'
 ```
 
@@ -120,6 +122,8 @@ When no single leaf has room, `tree` still starts the job, spread across leaves.
 A user who'd rather wait than straddle can say so:
 
 ```bash
+# two nodes under one switch; wait at most 1 minute for that, then take what
+# is free
 sbatch -p cpu -N2 --switches=1@00:01:00 --wrap 'sleep 30'
 ```
 

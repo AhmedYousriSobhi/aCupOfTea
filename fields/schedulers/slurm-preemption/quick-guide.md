@@ -30,9 +30,14 @@ relations:
 1. Create the tiers.
 
    ```bash
+   # new low-priority QOS
    sacctmgr -i add qos low Priority=10
+   # requeue when preempted; 120 s of grace before the kill; no preemption in
+   # its first 30 min
    sacctmgr -i modify qos low set PreemptMode=requeue GraceTime=120 PreemptExemptTime=00:30:00
+   # new high-priority QOS
    sacctmgr -i add qos high_bio Priority=1000
+   # jobs in high_bio may preempt jobs in low
    sacctmgr -i modify qos high_bio set Preempt=low
    ```
 
@@ -42,6 +47,7 @@ relations:
 2. Let the account use them.
 
    ```bash
+   # allow the bio account to use both QOS
    sacctmgr -i modify account name="bio" set qos+=low,"high_bio"
    ```
 
@@ -63,10 +69,16 @@ relations:
 4. Run the drill on one node.
 
    ```bash
+   # low job: --parsable prints just the job id, -w pins the node, --exclusive
+   # takes it whole, --requeue allows eviction, --open-mode=append keeps the
+   # output file
    L=$(sbatch --parsable -A physics --qos=low -w node1 --exclusive --requeue \
          --open-mode=append -o low.out --wrap='sleep 600')
+   # high job: same node, so it must evict the low one; sleeps 5 s
    H=$(sbatch --parsable -A physics --qos=high_physics -w node1 --exclusive --wrap='sleep 5')
+   # history of both, including earlier runs of the requeued one
    sacct -X -D -j $L,$H -o JobID,QOS%12,State%12 -P
+   # how many times the low job was requeued and restarted
    scontrol show job $L | grep -oE 'Requeue=[0-9]+ Restarts=[0-9]+'
    ```
 
@@ -84,7 +96,9 @@ relations:
 2. Add `JobSubmitPlugins=lua` to `slurm.conf` and run `scontrol reconfigure`.
 
    ```bash
+   # is the job_submit plugin enabled in the running config?
    scontrol show config | grep JobSubmitPlugins
+   # last three controller log lines about job_submit
    grep job_submit /var/log/slurm/slurmctld.log | tail -3
    ```
 
@@ -106,17 +120,24 @@ relations:
 ## Part 3: Make a training job survive eviction
 
 ```bash
+# allow Slurm to put this job back in the queue
 #SBATCH --requeue
+# on restart keep adding to the same output file, not overwrite it
 #SBATCH --open-mode=append
+# send USR1 to the batch shell 300 s before the time limit
 #SBATCH --signal=B:USR1@300
 ```
 
 1. Run the trainer in the background and `wait` for it, so the `trap` can run:
 
    ```bash
+   # when USR1 arrives, run the function on_usr1
    trap on_usr1 USR1
+   # start training in the background (&), resuming from the last checkpoint
    python train.py --resume-latest &
+   # $! = PID of the last background command
    child=$!
+   # sit here until training ends; the trap can still fire meanwhile
    wait "$child"
    ```
 

@@ -66,6 +66,12 @@ A reservation is the only one of the three that uses the idle time before the wi
 On the test cluster, a one-hour maintenance window on `node2` that opens in ten minutes:
 
 ```bash
+# StartTime=now+10minutes  = the window opens in ten minutes
+# Duration=60              = and lasts 60 minutes
+# Nodes=node2              = only this node is held
+# Flags=MAINT              = mark it as maintenance, not ordinary work
+# Flags=IGNORE_JOBS        = create it even though jobs are running there
+# Users=root               = only root may run jobs inside it
 scontrol create reservation ReservationName=maint \
     StartTime=now+10minutes Duration=60 Nodes=node2 \
     Flags=MAINT,IGNORE_JOBS Users=root
@@ -87,7 +93,9 @@ Reservation created: maint
 Look at what you made:
 
 ```bash
+# full details of one reservation: nodes, start, end, flags, users
 scontrol show reservation maint
+# -T = list all reservations in a short table
 sinfo -T
 ```
 
@@ -133,7 +141,9 @@ That arithmetic uses the **time limit**, not how long the job really takes. A jo
 At the start time the reservation becomes `ACTIVE`, and the node's own state shows it:
 
 ```bash
+# -N = one line per node; -o picks columns: %N node name, %T state
 sinfo -N -o "%N %T"
+# print only the State=... part (-o: matched text only, -E: regex)
 scontrol show node node2 | grep -oE 'State=[A-Z+]+'
 ```
 
@@ -149,7 +159,9 @@ That detail matters for planning. The reservation protects the window from *new*
 When the work is done, release the nodes. Either let the reservation expire at its end time, or delete it early:
 
 ```bash
+# remove the reservation; the node is schedulable again
 scontrol delete ReservationName=maint
+# check the node states once more
 sinfo -N -o "%N %T"
 ```
 
@@ -169,6 +181,7 @@ The nodes went back to `idle` straight away. The order for a real maintenance (r
 The same command holds nodes for a person, which is useful for a demo, a class, or a deadline run. On the test cluster, a reservation for one user on `node1`, starting now:
 
 ```bash
+# a 10-minute reservation on node1 that starts right now, for user tester
 scontrol create reservation ReservationName=demo StartTime=now \
     Duration=10 Nodes=node1 Users=tester
 ```
@@ -176,6 +189,7 @@ scontrol create reservation ReservationName=demo StartTime=now \
 The user then asks for it explicitly:
 
 ```bash
+# run job.sh inside the reservation (-w = ask for that node by name)
 sbatch --reservation=demo -w node1 job.sh
 ```
 

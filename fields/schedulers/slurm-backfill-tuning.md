@@ -142,6 +142,12 @@ If `DefaultTime` is not set, a job without `--time` inherits the partition `MaxT
 
 ```bash
 # ratio of used time to requested time for completed jobs, per user
+# sacct: -s CD completed jobs, -S/-E from Oct 1 until now, -n no header,
+#        -P fields separated by |, -o which fields (seconds used, minutes asked)
+# awk:   split on |; skip jobs with no limit; per user add up used minutes
+#        (ElapsedRaw is seconds, so /60), asked minutes and the job count;
+#        END prints jobs and used/asked (1.00 = asked exactly right)
+# sort:  by the number after the 3rd "=" (the ratio), lowest first
 sacct -X -s CD -S 2026-10-01 -E now -n -P -o User,ElapsedRaw,TimelimitRaw \
  | awk -F'|' '$3+0 > 0 { used[$1]+=$2/60; asked[$1]+=$3; n[$1]++ }
    END { for (u in used) printf "%-12s jobs=%-6d used/asked=%.2f\n", u, n[u], used[u]/asked[u] }' \
@@ -170,6 +176,8 @@ The "not in the plan" row has a well-documented oddity. In a SchedMD ticket from
 A cheap check when a start time looks odd:
 
 ```bash
+# the job's scheduling fields: planned start, planned nodes, last evaluation,
+# who scheduled it, reason
 scontrol show job <jobid> | grep -E 'StartTime|SchedNodeList|LastSchedEval|Scheduler|Reason'
 ```
 
@@ -309,6 +317,7 @@ A quick way to settle it on your own cluster:
 # as a test user, with a short time limit
 sbatch --array=1-100 --time=00:05:00 --wrap='sleep 60'           # one array
 for i in $(seq 100); do sbatch --time=00:05:00 --wrap='sleep 60'; done   # 100 jobs
+# turn on backfill logging in slurmctld.log
 scontrol setdebugflags +Backfill
 # read slurmctld.log, then compare how many of each get "_dump_job_test" lines per cycle
 scontrol setdebugflags -Backfill
@@ -375,7 +384,9 @@ Backfill parameters interact, so change one thing, wait a representative period,
 
 1. **Baseline.** Save `sdiag` output and the current line:
    ```bash
+   # save the scheduler's statistics now, to compare after the change
    sdiag > sdiag.before
+   # the current scheduler options, as the running daemon sees them
    scontrol show config | grep SchedulerParameters
    ```
 2. **Fix the window first.** It is the one with a rule. Set `bf_window` to your longest `MaxTime` in minutes, and raise `bf_resolution` with it:
@@ -391,7 +402,9 @@ Backfill parameters interact, so change one thing, wait a representative period,
 Apply changes and confirm them:
 
 ```bash
+# re-read slurm.conf
 scontrol reconfigure
+# the current scheduler options, as the running daemon sees them
 scontrol show config | grep SchedulerParameters
 ```
 
@@ -406,6 +419,7 @@ One ticket from 2019 told the user to restart `slurmctld` and then reconfigure; 
 If a job refuses to start and the numbers do not explain why, turn on backfill logging for a short time, then switch it off:
 
 ```bash
+# also log the backfill map (when each job fits)
 scontrol setdebugflags +Backfill,BackfillMap
 # ... wait a few cycles, read slurmctld.log ...
 scontrol setdebugflags -Backfill,-BackfillMap
