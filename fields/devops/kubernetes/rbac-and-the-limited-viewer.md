@@ -24,6 +24,7 @@ sidebar_label: RBAC and the limited viewer
 Mateo from [part 12](/fields/devops/kubernetes/your-kubeconfig-is-a-house-key.md) has a certificate of his own, valid for an hour. He runs his first command:
 
 ```text
+# try to list pods in the dev namespace as the user mateo
 $ kubectl get pods -n dev
 Error from server (Forbidden): pods is forbidden: User "mateo" cannot list resource "pods" in API group "" in the namespace "dev"
 ```
@@ -90,6 +91,7 @@ No. A RoleBinding grants only in its own namespace, even when it points at a Clu
 Mateo's certificate says `/CN=mateo/O=viewers`, so he arrives as user `mateo` in group `viewers`. First, the state before any rule exists:
 
 ```text
+# ask the cluster who it thinks the caller is
 $ kubectl --kubeconfig mateo.kubeconfig auth whoami
 Username     mateo
 Groups       [viewers system:authenticated]
@@ -98,7 +100,9 @@ Groups       [viewers system:authenticated]
 He's authenticated and can do nothing. Now the limited viewer, as an admin, in two commands:
 
 ```bash
+# a Role (namespace dev): allowed verbs get, list, watch on pods and pod logs
 kubectl create role limited-viewer -n dev --verb=get --verb=list --verb=watch --resource=pods,pods/log
+# a RoleBinding: give that Role to the user mateo, in dev only
 kubectl create rolebinding mateo-limited-viewer -n dev --role=limited-viewer --user=mateo
 ```
 
@@ -124,6 +128,7 @@ Same user, same cluster, and every neighbour is closed. Log access needed its ow
 The most useful RBAC command isn't one that changes anything. `kubectl auth can-i` asks the server a yes/no question, and as an admin you can ask it as someone else with `--as`.
 
 ```text
+# auth can-i asks the API server if a request would be allowed; --as pretends to be that user
 $ kubectl auth can-i list pods -n dev --as mateo
 no                                  # before the Role
 $ kubectl auth can-i get pods/log -n dev --as mateo
@@ -143,6 +148,7 @@ Build the habit: write the rule, then ask the server whether it does what you me
 Binding `mateo` by name works, but now every new colleague is another binding. The certificate's `O=viewers` already put him in a group, so bind that instead, to the built-in `view` ClusterRole:
 
 ```bash
+# bind the built-in read-only ClusterRole view to the group viewers, in dev only
 kubectl create rolebinding viewers-view -n dev --clusterrole=view --group=viewers
 ```
 
@@ -185,6 +191,7 @@ A role for pods, which he already can read, was created fine. Binding himself to
 **3. A ServiceAccount starts with nothing.**
 
 ```text
+# same question, asked as the default ServiceAccount of dev
 $ kubectl auth can-i list pods -n dev --as system:serviceaccount:dev:default
 no
 # after: kubectl create rolebinding sa-view -n dev --clusterrole=view --serviceaccount=dev:default

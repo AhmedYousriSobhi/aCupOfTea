@@ -115,18 +115,27 @@ The docs warn about the part that bites: files on a memory-backed volume are man
 A spec that makes the budget explicit (the `emptyDir` fields follow the docs; the numbers are invented):
 
 ```yaml
+# part of a pod definition
 spec:
+  # containers of the pod
   containers:
   - name: trainer
     image: registry.example/trainer:1.0
+    # what the container asks from the node
     resources:
+      # requests: what the scheduler reserves for the container
       requests: {cpu: "8", memory: 24Gi}
       limits:   {cpu: "8", memory: 24Gi}   # requests == limits, CPU and memory -> Guaranteed
+    # mount a volume into the container
     volumeMounts:
+    # mount the volume called dshm at /dev/shm (shared memory)
     - {name: dshm, mountPath: /dev/shm}
+  # volumes of the pod
   volumes:
   - name: dshm
+    # emptyDir is a scratch folder that lives with the pod
     emptyDir:
+      # medium Memory puts it in RAM (tmpfs), so it counts as memory use
       medium: Memory
       sizeLimit: 8Gi          # a ceiling, so the freezer cannot fill the unit
 ```
@@ -181,20 +190,27 @@ Commands follow the docs above; the cgroup path assumes cgroup v2 as seen from i
 
 ```bash
 # 1. Which killer was it?
+# show the pod details; keep the Last State lines with 1 line before and 6 after
 kubectl describe pod <pod> | grep -B1 -A6 'Last State'
+# print the phase and the reason of the pod (jsonpath picks the fields)
 kubectl get pod <pod> -o jsonpath='{.status.phase}{" "}{.status.reason}{"\n"}'   # Failed Evicted -> kubelet
 
 # 2. What did the pod ask for, and what QoS did it get?
+# print the resources of each container and the QoS class
 kubectl get pod <pod> -o jsonpath='{.spec.containers[*].resources}{"\n"}{.status.qosClass}{"\n"}'
 
 # 3. Live working set, per container
+# current memory use of each container (needs metrics-server)
 kubectl top pod <pod> --containers
 
 # 4. The cgroup's own books (inside the container, cgroup v2)
+# inside the container: read the memory files of the cgroup (limit, current, peak, event counters), then the anon, file and shmem lines of memory.stat
 kubectl exec <pod> -- sh -c 'cd /sys/fs/cgroup && for f in memory.max memory.current memory.peak memory.events; do echo "== $f"; cat $f; done; grep -E "^(anon|file|shmem) " memory.stat'
+# size and use of the shared memory mount
 kubectl exec <pod> -- df -h /dev/shm
 
 # 5. On the node: the kernel's account (wording varies by kernel version)
+# search the kernel log for out-of-memory messages; -T prints readable times
 dmesg -T | grep -iE 'out of memory|oom'
 ```
 

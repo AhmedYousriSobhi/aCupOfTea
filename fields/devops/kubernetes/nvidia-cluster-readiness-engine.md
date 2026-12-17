@@ -71,18 +71,26 @@ Instructions flow down, and results flow back up the same chain. The job records
 A certification describes intent, not mechanism:
 
 ```yaml
+# API group and version of the custom resource; v1alpha1 is an early version
 apiVersion: nvcre.nvidia.com/v1alpha1
+# the resource you write: which nodes to test and what to run
 kind: Certification
 metadata:
   name: gpu-cluster-cert
 spec:
+  # which nodes are tested
   target:
+    # only nodes that carry this label
     nodeSelector:
       nvidia.com/gpu.present: "true"
+  # the tests to run, one entry per category
   categories:
+    # test family (communication, diagnostics or training)
     - domain: communication
+      # NCCL all-reduce between the GPUs
       variant: nccl-all-reduce
     - domain: training
+      # NeMo pretraining of Nemotron 5 at 8B parameters
       variant: nemotron5-8b
 ```
 
@@ -101,17 +109,23 @@ You never say how to run an all-reduce. NVCRE detects the GPU architecture and c
 NVCRE ships with **no default thresholds**. You write the criteria yourself, in Common Expression Language (CEL), evaluated against measured metrics:
 
 ```yaml
+# thresholds are the pass or fail rules, written in CEL (Common Expression Language)
 categories:
+  # test family
   - domain: communication
     variant: nccl-all-reduce
+    # extra settings for this test
     options:
       thresholds:
+        # value is the measured bus bandwidth; passes when it is at least 900 (illustrative number)
         busBandwidthGBps: "value >= 900"
   - domain: training
     variant: nemotron5-8b
     options:
       thresholds:
+        # share of the run that was useful training work; passes when at least 0.9 (illustrative)
         goodputRatio: "value >= 0.9"
+        # average TFLOPs per GPU; passes when at least 800 (illustrative)
         avgTFLOPsPerGPU: "value >= 800"
 ```
 
@@ -209,9 +223,13 @@ Prerequisites on the target cluster:
 Then the whole loop is four commands:
 
 ```bash
+# download NVIDIA installer and run it (read the script first)
 curl -fsSL https://github.com/NVIDIA/cluster-readiness-engine/releases/latest/download/installer | bash
+# install the CRDs, the controller, Kubeflow Trainer and the default log profiles
 nvcrectl setup init
+# run the certification from the file and wait until it ends
 nvcrectl certification run --cert-file certification.yaml --wait
+# print the report; replace <namespace> with the namespace of your run
 nvcrectl certification report gpu-cluster-cert -n <namespace>
 ```
 
