@@ -76,20 +76,33 @@ flowchart LR
 Draw `n` scores (with replacement, so draws are independent), average them, repeat 10,000 times:
 
 ```python
+# random: draws; statistics: mean and spread; math: square root
 import random, statistics as st, math
 
+# the "pot": all 20 scores of the whole population
 pop = [52,55,55,58,58,58,62,62,62,71,71,89,89,89,93,93,94,94,95,104]
+# mu: the population mean (fmean = mean as a decimal number)
 mu = st.fmean(pop)
+# sigma: the population spread (pstdev = SD when you hold everyone)
 sigma = st.pstdev(pop)
+# print the count, mean and spread; :.2f means 2 decimal places
 print(f"population: N={len(pop)} mean={mu:.2f} sigma={sigma:.2f}")
 
+# fix the random seed so every run draws the same samples
 random.seed(12)
+# how many sips (samples) to draw for each sample size
 REPS = 10000
+# print the header row; :>3 right-aligns in a column of that width
 print(f"{'n':>3} {'mean of means':>14} {'SD of means':>12} {'sigma/sqrt(n)':>14}")
+# a dictionary to keep each size's list of sample means
 store = {}
+# for each sample size n
 for n in (1, 2, 5, 30):
+    # draw n scores WITH replacement, average them, repeat REPS times
     means = [st.fmean(random.choices(pop, k=n)) for _ in range(REPS)]
+    # keep these means for later
     store[n] = means
+    # print: n, mean of the means, their SD (stdev = sample SD), sigma / sqrt(n)
     print(f"{n:>3} {st.fmean(means):>14.2f} {st.stdev(means):>12.2f} {sigma/math.sqrt(n):>14.2f}")
 ```
 
@@ -112,14 +125,23 @@ The root is the catch: to halve the spread you need **four times** the sample. F
 ### Fact 2: the averages pile into a bell
 
 ```python
+# draw a text histogram: count the means falling in each bin of width w
 def hist(means, lo=50, hi=106, w=4, scale=100):
+    # the lines of text we will print
     out = []
+    # go through the bins: lo, lo+w, ... up to hi
     for a in range(lo, hi, w):
+        # count the means m inside this bin (True counts as 1)
         c = sum(a <= m < a + w for m in means)
+        # one row: the bin label, then one # per "scale" means
         out.append(f"{a:>3}-{a+w-1:<3} {'#'*round(c/scale)}")
+    # join the rows into one block of text
     return "\n".join(out)
+# draw the histograms for three sample sizes
 for n in (1, 2, 30):
+    # blank line, then a title saying what one # stands for
     print(f"\nn={n}  (each # = 100 of {REPS} sample means)")
+    # print the histogram of the stored means for this n
     print(hist(store[n]))
 ```
 
@@ -184,13 +206,21 @@ The condition comes from the statement in the MIT 18.05 reading (variables "havi
 Suppose sips only ever come from the high clump, the 11 scores of 70 or more (mean **89.27**):
 
 ```python
+# keep only scores of 70 or more: a pool that leaves out the low scores
 biased = [x for x in pop if x >= 70]
+# print its size and mean
 print(f"biased pool: {len(biased)} scores, mean={st.fmean(biased):.2f}")
+# same seed again
 random.seed(12)
+# header row of the table
 print(f"{'n':>5} {'mean of means':>14} {'SD of means':>12}")
+# three sample sizes, including a large one (500)
 for n in (2, 30, 500):
+    # 2000 samples of size n, each averaged (drawn from the biased pool)
     means = [st.fmean(random.choices(biased, k=n)) for _ in range(2000)]
+    # mean of the means and their SD
     print(f"{n:>5} {st.fmean(means):>14.2f} {st.stdev(means):>12.2f}")
+# compare with the true mean of the full population
 print("true population mean:", round(mu,2))
 ```
 
@@ -239,27 +269,43 @@ flowchart LR
 A simulation can know the truth: a population of 10,000 tin ratings (1 to 5 stars, invented), 100 pollsters each asking 40 customers (Python 3.14.4, seeded, **simulated**):
 
 ```python
+# NormalDist is the bell curve; inv_cdf gives the z for a chosen area
 from statistics import NormalDist
 
+# z for the middle 95%: 0.975 is the area to the left of the upper cutoff
 z = NormalDist().inv_cdf(0.975)            # 1.96: the middle 95% of a bell curve
 
+# interval(): the 95% interval around a sample's mean
 def interval(sample):                      # estimate +/- z * standard error
+    # the sample mean
     m = st.fmean(sample)
+    # standard error = sample SD / square root of the sample size
     se = st.stdev(sample) / math.sqrt(len(sample))
+    # lower end, upper end
     return m - z * se, m + z * se
 
+# a new seed for a new simulation
 random.seed(13)                            # simulated tin ratings, 1 to 5 stars
+# 10000 ratings; weights make 4 and 5 stars the most likely
 pop = random.choices([1, 2, 3, 4, 5], weights=[5, 10, 20, 35, 30], k=10000)
 mu = st.fmean(pop)                         # the truth, known only because we built it
+# print the true mean to 4 decimals
 print(f"true mean {mu:.4f}")
 
+# count intervals that caught the truth; remember the ones that missed
 covered, missed = 0, []
+# loop over pollsters numbered 1 to 100
 for i in range(1, 101):                    # 100 pollsters, each asks 40 customers
+    # each asks 40 different customers (sample, no repeats) and builds an interval
     lo, hi = interval(random.sample(pop, 40))
+    # did the interval catch the true mean?
     if lo <= mu <= hi:
+        # yes: count it
         covered += 1
     else:
+        # no: note which pollster missed
         missed.append(i)
+# summary line
 print("covered", covered, "of 100; missed pollsters:", missed)
 ```
 
@@ -275,8 +321,11 @@ covered 93 of 100; missed pollsters: [5, 39, 45, 64, 77, 83, 87]
 The margin is `z × SD / sqrt(n)`, so it shrinks with the **square root** of the sample size. Average width of 200 intervals at each size (**simulated**):
 
 ```python
+# for each sample size
 for n in (25, 100, 400, 1600):             # average width over 200 repeats
+    # width (upper - lower) of an interval built from a fresh sample of size n
     w = [(lambda c: c[1] - c[0])(interval(random.sample(pop, n))) for _ in range(200)]
+    # print n and the average width, rounded to 3 decimals
     print(n, round(st.fmean(w), 3))
 ```
 
@@ -302,10 +351,15 @@ The **bootstrap** needs neither a bell nor a trusted SD: treat your sample as th
 
 ```python
 random.seed(5)                             # one real sample, two routes
+# draw one real sample of 40
 sample = random.sample(pop, 40)
+# route 1: the formula interval
 lo, hi = interval(sample)
+# print the sample mean and the formula interval
 print(f"mean {st.fmean(sample):.3f}  formula {lo:.3f} to {hi:.3f}")
+# route 2 (bootstrap): resample the sample 10000 times and average each; sort
 means = sorted(st.fmean(random.choices(sample, k=40)) for _ in range(10000))
+# the 250th and 9750th sorted means are the edges of the middle 95%
 print(f"bootstrap {means[249]:.3f} to {means[9749]:.3f}")   # middle 95% of 10000 means
 ```
 
@@ -325,12 +379,19 @@ The two nets agree closely; they are two honest estimates of the same wobble.
 Everything assumes a fair draw. If only the fans are asked, sampling only the 4- and 5-star customers (**simulated**):
 
 ```python
+# keep only 4 and 5 star ratings
 fans = [x for x in pop if x >= 4]          # biased: only ask people who already love it
+# fixed seed
 random.seed(7)
+# counter of intervals that caught the truth
 inside = 0
+# repeat 100 times
 for _ in range(100):
+    # interval from 40 fans (a biased sample)
     lo, hi = interval(random.sample(fans, 40))
+    # add 1 if the true mean is inside (True counts as 1)
     inside += lo <= mu <= hi
+# print how many caught the truth and the last interval
 print("fans-only: covered", inside, "of 100; last interval", f"{lo:.3f} to {hi:.3f}")
 ```
 
