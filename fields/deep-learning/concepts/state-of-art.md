@@ -241,8 +241,10 @@ The embedding representation of a face is a vector of numbers that represents th
 Here is an example of the embedding representation of a face, in Python code:
 ```Python
 
+# numpy: arrays of numbers
 import numpy as np
 
+# one face as a list of numbers (a vector); the dots stand for the rest of the 128 numbers
 face_embedding = np.array([
     0.12345,
     0.56789,
@@ -300,10 +302,13 @@ When DeepFace needs to perform face recognition, it loads the pickle file and co
 Here is an example of how to load the pickle file and get the face embedding representation for a single face:
 ```Python
 
+# pickle: Python module that saves and loads objects from a file
 import pickle
 
 # Load the pickle file
+# open it for reading in binary mode (rb); it closes at the end of the block
 with open('database_embeddings.pickle', 'rb') as f:
+    # load the saved dictionary: person name -> face vector
     database_embeddings = pickle.load(f)
 
 # Get the face embedding representation for a single face
