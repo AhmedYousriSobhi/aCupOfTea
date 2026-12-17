@@ -48,6 +48,7 @@ So there are two halves: someone has to **advertise** the counter, and someone h
 ## Step 1: advertise four GPUs that don't exist
 
 ```bash
+# JSON patch on the node status: add 4 to capacity and allocatable of the resource nvidia.com/gpu (~1 stands for the / in the name)
 kubectl patch node k8s-worker --subresource=status --type=json -p '[
   {"op":"add","path":"/status/capacity/nvidia.com~1gpu","value":"4"},
   {"op":"add","path":"/status/allocatable/nvidia.com~1gpu","value":"4"}]'
@@ -68,7 +69,9 @@ Resource names should carry a domain prefix you control or that matches the real
 Check that it took:
 
 ```bash
+# show the Capacity and Allocatable sections of the node
 kubectl describe node k8s-worker | grep -A8 -E 'Capacity|Allocatable'
+# print only the allocatable resources
 kubectl get node k8s-worker -o jsonpath='{.status.allocatable}'
 ```
 
@@ -81,7 +84,9 @@ You should see `nvidia.com/gpu: 4` alongside CPU and memory.
 Here's a pod that wants two GPUs. The container is a do-nothing `pause` image, because the GPU is imaginary and we only care about the accounting:
 
 ```bash
+# create the namespace team-a
 kubectl create ns team-a
+# run a pod from the pause image; --overrides replaces its spec with JSON that limits it to 2 GPUs
 kubectl -n team-a run gpu-train --image=rancher/mirrored-pause:3.6 \
   --overrides='{"spec":{"containers":[{"name":"c","image":"rancher/mirrored-pause:3.6","resources":{"limits":{"nvidia.com/gpu":"2"}}}]}}'
 ```
@@ -89,7 +94,9 @@ kubectl -n team-a run gpu-train --image=rancher/mirrored-pause:3.6 \
 It schedules and runs, and the node now has two GPUs spoken for. Now ask for more than exist:
 
 ```bash
+# create the namespace team-b
 kubectl create ns team-b
+# same, but asks for 8 GPUs
 kubectl -n team-b run gpu-waiting --image=rancher/mirrored-pause:3.6 \
   --overrides='{"spec":{"containers":[{"name":"c","image":"rancher/mirrored-pause:3.6","resources":{"limits":{"nvidia.com/gpu":"8"}}}]}}'
 ```
@@ -115,6 +122,7 @@ That second column is the point of the exercise and its limit. The fake teaches 
 The patch is removable the same way the official docs show: a JSON Patch `remove` on the same path.
 
 ```bash
+# JSON patch: remove the fake GPU capacity again
 kubectl patch node k8s-worker --subresource=status --type=json -p '[
   {"op":"remove","path":"/status/capacity/nvidia.com~1gpu"}]'
 ```

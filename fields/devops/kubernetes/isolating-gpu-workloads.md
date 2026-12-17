@@ -45,8 +45,11 @@ A **device plugin** is the translator between real hardware and those counters. 
 Pods ask for GPUs in `limits`, as page 3 covered:
 
 ```yaml
+# what the container asks from the node
 resources:
+  # hard limits
   limits:
+    # ask for 8 GPUs
     nvidia.com/gpu: 8
 ```
 
@@ -77,6 +80,7 @@ A taint has a key, a value and an **effect**:
 The docs list GPU nodes as a textbook case: in a cluster where a small subset of nodes have special hardware, taint those nodes so pods that don't need the hardware stay off, leaving room for pods that do.
 
 ```bash
+# taint the node: pods without a matching toleration are not scheduled there
 kubectl taint nodes gpu-h100-01 nvidia.com/gpu=present:NoSchedule
 ```
 

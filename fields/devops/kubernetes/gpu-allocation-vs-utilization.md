@@ -40,6 +40,7 @@ You can see allocation without installing anything:
 
 ```bash
 kubectl describe node <gpu-node>        # "Allocated resources" table at the bottom
+# list pods with custom columns: namespace, pod, node and the GPU limit (the dot in the resource name is escaped)
 kubectl get pods -A -o custom-columns=NS:.metadata.namespace,POD:.metadata.name,NODE:.spec.nodeName,GPU:.spec.containers[*].resources.limits.nvidia\.com/gpu
 ```
 

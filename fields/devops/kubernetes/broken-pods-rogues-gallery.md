@@ -55,7 +55,9 @@ One vocabulary point that trips people up: a pod has a **phase** (`Pending`, `Ru
 ### 1. The crash looper
 
 ```bash
+# create the namespace team-b
 kubectl create ns team-b
+# run a busybox pod whose command prints a line and exits with an error, so it restarts in a loop
 kubectl -n team-b run crashloop --image=rancher/mirrored-library-busybox:1.36.1 \
   -- sh -c 'echo failing; exit 1'
 ```
@@ -81,6 +83,7 @@ kubectl describe pod crashloop -n team-b      # look for "Back-off restarting fa
 This one is created by giving a pod a deliberately tiny memory limit and a workload that allocates more than that. When a container exceeds its memory limit, the kernel kills it, and Kubernetes records the reason. Ask for it directly:
 
 ```bash
+# read why the first container last stopped
 kubectl get pod oom -n team-b \
   -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
 # OOMKilled
@@ -91,6 +94,7 @@ If the restart policy brings it back, you'll see the same restart-and-back-off p
 ### 3. The one that can't find its image
 
 ```bash
+# run a pod with an image that cannot be pulled (the .invalid domain never resolves)
 kubectl -n team-b run badimage --image=example.invalid/none:1
 ```
 
@@ -99,6 +103,7 @@ The `.invalid` top-level domain is reserved so that it can never resolve, which 
 ### 4. The one waiting for a GPU
 
 ```bash
+# run a pod that asks for 8 GPUs, more than the node has
 kubectl -n team-b run gpu-waiting --image=rancher/mirrored-pause:3.6 \
   --overrides='{"spec":{"containers":[{"name":"c","image":"rancher/mirrored-pause:3.6","resources":{"limits":{"nvidia.com/gpu":"8"}}}]}}'
 ```
