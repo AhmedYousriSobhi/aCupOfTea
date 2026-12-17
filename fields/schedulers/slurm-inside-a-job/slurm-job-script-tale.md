@@ -321,6 +321,9 @@ Two cautions that are my own, not from the docs.
 > [!WARNING]
 > Don't switch on `job_env` cluster-wide first. Scripts and environments can hold secrets, and storing them makes the accounting database bigger.
 >
+> <details>
+> <summary>Why it matters, a safer order, and how to undo it</summary>
+>
 > **Why it matters.** Anyone who can read the accounting database may be able to read what you store there, so think about who that is before enabling `job_env`. A bigger database also makes dumps and schema conversions slower.
 >
 > **A safer order:**
@@ -329,6 +332,8 @@ Two cautions that are my own, not from the docs.
 > 3. Then decide on `job_env`.
 >
 > **How to undo it.** Remove the flag from `AccountingStoreFlags` and reconfigure. Rows already stored probably stay in the database (my inference, untested).
+>
+> </details>
 
 That is the whole tale. The Scroll below puts it on one card.
 
