@@ -584,3 +584,12 @@ html.sp-lock{overflow:hidden}
 /* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
 .markdown-section .scrolly-steps ol > li:last-child { min-height: 50vh; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li { transition: none; } }
+
+/* Reading measure: only the text blocks are capped (about 70 characters a line, left-aligned); tables, code, figures, callouts, labs and the scrolly layout keep the full column. Phones are unchanged. */
+@media (min-width: 769px) {
+  .markdown-section > p:not(:has(> img)):not(.tip):not(.warn):not(.callout),
+  .markdown-section > ul, .markdown-section > ol,
+  .markdown-section > blockquote:not(.callout) { max-width: 70ch; }
+}
+/* Breathing room: the last paragraphs can scroll up to eye level (print drops it with the rest of the padding) */
+@media screen { html body .markdown-section { padding-bottom: 30vh !important; } }
