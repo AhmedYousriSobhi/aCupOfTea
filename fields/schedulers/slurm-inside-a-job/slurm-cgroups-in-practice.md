@@ -57,7 +57,7 @@ That is the whole theme of this page. **Slurm's containment is a set of independ
 
 ![Terminal list. slurm.conf loads the plugins and cgroup.conf switches the fences on. ConstrainCores, ConstrainDevices, ConstrainRAMSpace and ConstrainSwapSpace all default to no.](images/cg-switch.svg)
 
-Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce.
+Two files cooperate. `slurm.conf` loads the plugins. `cgroup.conf` (same directory) decides what they enforce. Of the eight settings below, the four `Constrain*` ones are the fences the page is about. The other four are plumbing, so skim them.
 
 - `ProctrackType=proctrack/cgroup` (in `slurm.conf`): Tracks every process in a step, so a cancel reaches all of them. Default: n/a.
 - `TaskPlugin=task/cgroup,task/affinity` (in `slurm.conf`): Loads the plugin that applies the `Constrain*` switches below. Default: n/a.
@@ -146,6 +146,8 @@ Three details from the man page that save an afternoon:
 
 When an OOM kill does happen, the kernel logs it. `dmesg` or the journal on the node will say so, and `sacct` should report the state as `OUT_OF_MEMORY`.
 
+So the kernel kills the moment the limit is hit, Slurm kills at the next sample, and you pick one on purpose. But after a kill, what does `sacct` show, and can you trust it?
+
 * * *
 
 ## Where the numbers lie
@@ -176,7 +178,9 @@ If you want a number you can trust, read it from the kernel while the job is ali
 # on the compute node, while the job runs
 # the job directory name depends on your version and CgroupJobIdPaths, so look first
 ls /sys/fs/cgroup/system.slice/slurmstepd.scope/
+# the kernel's own event counters for the job (look for oom_kill)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.events
+# the highest memory use the kernel saw (newer kernels)
 cat /sys/fs/cgroup/system.slice/slurmstepd.scope/<job-dir>/memory.peak
 ```
 
@@ -225,6 +229,7 @@ srun --cpus-per-task=2 bash -c 'nproc; taskset -cp $$'
 
 # 4. Memory: should die and be reported as OUT_OF_MEMORY
 srun --mem=500M python3 -c "x = bytearray(2 * 1024**3); print('survived')"
+# the state, what you asked for, and the sampled peak
 sacct -j <jobid> -o JobID,State,ReqMem,MaxRSS
 ```
 

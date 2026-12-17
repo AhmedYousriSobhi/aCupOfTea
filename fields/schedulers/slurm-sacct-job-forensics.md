@@ -77,6 +77,8 @@ Dana opens with her control case: a job made on purpose to end well (job 44 ran 
 `-j` picks the job and `-o` picks the columns:
 
 ```bash
+# -j 44     = only job 44
+# -o ...    = which columns to print
 sacct -j 44 -o JobID,State,ExitCode
 ```
 
@@ -99,6 +101,7 @@ Slurm splits a job into steps. `.batch` is your script itself, and `.0`, `.1` ar
 Too much to read? Add `-X` and only the main line is left:
 
 ```bash
+# -X = one row for the job itself, hide its steps (.batch, .0, ...)
 sacct -X -j 44 -o JobID,State,ExitCode
 ```
 
@@ -134,6 +137,8 @@ The first number is what the script returned. The second is the signal that stop
 Here are four of Dana's test jobs, each created to die in a different way. The `-P` option prints plain pipe-separated lines with nothing truncated, which is what you want for pasting:
 
 ```bash
+# -j takes a comma list; Elapsed = wall-clock time the job ran
+# -P = parsable output, fields separated by | (easy to paste or script)
 sacct -X -j 44,45,46,47 -o JobID,State,ExitCode,Elapsed -P
 ```
 
@@ -246,6 +251,8 @@ JobID|QOS|State
 A victim that was requeued has two lives. A plain `sacct` shows only the latest one. Add **`-D`** (`--duplicates`) to see every run:
 
 ```bash
+# -D = also show earlier runs of a job that was requeued
+# QOS%12 = print the QOS column 12 characters wide so it is not cut off
 sacct -X -D -j 55,56 -o JobID,QOS%12,State%12 -P
 ```
 

@@ -122,9 +122,12 @@ JobId  State    Reason
 A drained node accepts no new jobs, not even those inside a reservation. So the order matters: **fence the node first, then let it out**. A reservation that only you can use goes up while the node is still drained, and only then is the node resumed:
 
 ```bash
+# take node2 out of service: no new jobs, with a reason
 scontrol update NodeName=node2 State=DRAIN Reason="returning from repair"
+# a 10-minute maintenance reservation on node2, usable only by user tester
 scontrol create reservation ReservationName=probe StartTime=now Duration=10 \
     Nodes=node2 Users=tester Flags=MAINT
+# put node2 back; the reservation below keeps ordinary jobs off it
 scontrol update NodeName=node2 State=RESUME
 ```
 
@@ -137,6 +140,8 @@ job 118: PENDING ReqNodeNotAvail, May be reserved for other job
 A job in the reservation ran:
 
 ```bash
+# -w node2: that node; -t 1: one-minute limit; --wrap: run this string as the
+# job
 sbatch -w node2 --reservation=probe -t 1 --wrap='hostname; echo SLURMD_NODENAME=$SLURMD_NODENAME'
 ```
 
@@ -148,6 +153,7 @@ SLURMD_NODENAME=node2
 `sacct` recorded it as `COMPLETED`. The last step is to release the fence, and the waiting job started on the node as soon as it went:
 
 ```bash
+# remove the probe reservation
 scontrol delete ReservationName=probe
 ```
 

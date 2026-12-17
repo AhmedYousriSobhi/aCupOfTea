@@ -70,12 +70,19 @@ That's a natural heterogeneous job: component 0 on H100s for the trainer, compon
 
 ```bash
 #!/bin/bash
+# group 0: 1 node, 8 H100s, from the h100 partition
 #SBATCH --nodes=1 --gres=gpu:h100:8 --partition=h100
+# separator: everything below describes the second group of the heterogeneous
+# job
 #SBATCH hetjob
+# group 1: 2 nodes, 8 A100s each, from the a100 partition
 #SBATCH --nodes=2 --gres=gpu:a100:8 --partition=a100
 
+# start the trainer on group 0, in the background (&)
 srun --het-group=0 ./trainer &
+# start the workers on group 1, at the same time
 srun --het-group=1 ./rollout_worker &
+# block until both finish, so the job doesn't end early
 wait
 ```
 
@@ -100,8 +107,11 @@ Slurm gives each its own size, partition, account and QOS, and guarantees they s
 This is what Dana wanted all along. Sometimes the honest need isn't mixing at all. It's flexibility: "I can run on H100s or A100s; give me whichever is free first." That's **matching OR** from [part 1](/fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus.md#way-2-constraints-and-the-trap-in-the-bar):
 
 ```bash
+# four nodes
 #SBATCH --nodes=4
+# four GPUs on each node, of any type
 #SBATCH --gres=gpu:4
+# brackets: all nodes must be the same type, either H100 or A100
 #SBATCH --constraint="[h100|a100]"
 ```
 

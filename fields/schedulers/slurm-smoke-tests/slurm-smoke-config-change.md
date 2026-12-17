@@ -148,6 +148,8 @@ PartitionName=canary Nodes=node2 State=UP Hidden=YES MaxTime=10
 Users do not see a hidden partition in `sinfo`, but they can still submit to it by name, and so can your smoke test:
 
 ```bash
+# run the smoke script against the canary partition (the variable lives for
+# this command only)
 SMOKE_PARTITION=canary ./slurm-smoke.sh
 ```
 

@@ -73,8 +73,6 @@ A **checkpoint** is a saved copy of a job's progress, so a restart can continue 
 
 ## GraceTime: the polite notice (and its twist)
 
-![Terminal timeline for GraceTime of 30 seconds. At 0 the preemptor arrives. About 1 second later only the srun steps get SIGCONT and SIGTERM; the batch shell hears nothing yet. At the end of the grace window, about 55 seconds measured, everyone gets SIGCONT and SIGTERM, then SIGKILL after KillWait. SIGTERM arrives twice.](images/pe1-grace.svg)
-
 So did Slurm warn the job before pulling the plug? There are two different notices, and the first is `GraceTime`.
 
 <details class="callout note hint">
@@ -92,6 +90,13 @@ When a process is stopped from outside, the system sends it a signal, a small nu
 - When the new end time arrives, it gets the sequence again: `SIGCONT`, `SIGTERM`, then `SIGKILL`.
 
 Read that again: the job receives `SIGTERM` **twice**. Once when preemption starts, and once when the grace period ends. A handler that checkpoints and then exits will be fine. A handler that does something irreversible on every `SIGTERM` will do it twice, so make yours idempotent.
+
+![A timeline with two lanes, the srun steps and the batch shell. The preemptor arrives at zero and GraceTime opens a 30 second window. About one second later only the srun steps get SIGCONT and SIGTERM. The end of the window is noticed late, about 55 seconds in the test, and then both lanes are signalled, the srun steps for the second time. SIGKILL follows after KillWait.](images/pe-sc-grace.svg ':class=scrolly')
+
+1. A preemptor arrives. With `GraceTime=30`, the victim's end time becomes now plus 30 seconds.
+2. About a second later the `srun` steps get `SIGCONT` and `SIGTERM`. The batch shell hears nothing yet.
+3. Slurm notices the end of the window late (about 55 seconds in our test). Now everyone is signalled, and the `srun` steps hear `SIGTERM` for the second time.
+4. A job that ignores `SIGTERM` gets `KillWait` (30 seconds there) and then `SIGKILL`. Only after that does the preemptor start.
 
 > [!WARNING]
 > **Tested: "the job" here means the job's `srun` steps.** With `GraceTime=30`, a step started with `srun` got `SIGTERM` and `SIGCONT` about a second after the preemptor was submitted. The **batch shell** heard nothing at that moment, and was told only when the grace period ended. A command in your script that is not behind `srun` is a child of the batch shell, so it misses the early warning too. Section [A requeue-safe wrapper](#a-requeue-safe-wrapper) runs the trainer exactly that way, so read its note before relying on `SIGTERM`.

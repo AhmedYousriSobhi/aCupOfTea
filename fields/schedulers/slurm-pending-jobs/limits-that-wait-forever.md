@@ -71,8 +71,11 @@ The QOS line is the one that bites: a QOS limit only applies to jobs in that QOS
 ![Terminal strip. The lab's limits: a QOS gpu-normal with two GPUs per user, and the physics account limited to three GPUs in total.](images/pj3-lablimits.svg)
 
 ```bash
+# a QOS where each user may hold at most 2 GPUs at a time
 sacctmgr -i add qos gpu-normal MaxTRESPerUser=gres/gpu=2
+# let these four users run under it
 sacctmgr -i modify user alice,bob,carol,admin set qos+=gpu-normal
+# the physics account as a whole may hold 3 GPUs
 sacctmgr -i modify account physics set GrpTRES=gres/gpu=3
 ```
 
@@ -112,6 +115,7 @@ Same reason as alice's job, but a completely different situation: even with the 
 The QOS flag **`DenyOnLimit`** makes Slurm reject such jobs at submission instead:
 
 ```bash
+# reject, at submission, any job that breaks this QOS's limits on its own
 sacctmgr -i modify qos gpu-normal set flags=DenyOnLimit
 ```
 
@@ -152,6 +156,7 @@ This is the week-one surprise from the story: the heavy user's third GPU came in
 A QOS can be attached to a **partition**. Then its limits apply to every job in that partition, whatever QOS the job asked for. In `slurm.conf`:
 
 ```text
+# QOS=gpu-normal on the partition line: its limits now cover every job here
 PartitionName=gpu Nodes=gpu001 MaxTime=2-00:00:00 QOS=gpu-normal State=UP
 ```
 
@@ -183,7 +188,9 @@ A QOS only limits the jobs that run under it, so a cap that users can dodge by c
 Dana's next ticket is "which limit is holding me?". `sacctmgr` shows limits. To see a limit next to current usage, ask the controller:
 
 ```bash
+# limits and current use for one QOS
 scontrol show assoc_mgr flags=qos qos=gpu-normal
+# the same for one account's associations
 scontrol show assoc_mgr flags=assoc accounts=physics
 ```
 
