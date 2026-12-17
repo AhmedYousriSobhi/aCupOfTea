@@ -39,6 +39,7 @@ fuse / fuse3 (libfuse / libfuse3) headers are required to build squashfuse.
 
 To solve this we need to install both libraries;
 ```bash
+# install the FUSE development headers (needed to build squashfuse), RHEL-family
 sudo yum install fuse-devel fuse3-devel
 ```
     - Note this also works with 'dnf'
@@ -46,10 +47,12 @@ sudo yum install fuse-devel fuse3-devel
 # 3- Simple test - Docker alpine
 To test, you can run a simple container of docker image for linux alpine
 ```bash
+# open a shell inside an Alpine Linux container pulled from Docker Hub
 singularity shell docker://alpine
 
 # will be inside the shell of linux alpine
 # to check os
+# print the OS description file of the container
 cat /etc/os-release
 # The output should be linux alpine.
 ```
@@ -66,6 +69,7 @@ To create a go module, follow along with this tutorial from [go.dev docs](https:
 
 To start your module, first use go mod init command:
 ```bash
+# start a Go module named "adder" (creates go.mod)
 go mod init adder
 # go: creating new go.mod: module adder
 ```
@@ -74,12 +78,14 @@ According to the docs:
 
 To test adder.go locally:
 ```bash
+# run the Go program directly with two arguments, 5 and 10
 go run adder.go 5 10
 # output: Result: 15
 ```
 
 To build the app:
 ```bash
+# build an image (.sif) from the definition file; --fakeroot: no sudo needed
 singularity build --fakeroot adder.sif adder.def
 ```
 
@@ -93,6 +99,7 @@ singularity build --fakeroot adder.sif adder.def
 
 To run the app:
 ```bash
+# run the container's default action, passing 5 and 10 to the program
 singularity run adder.sif 5 10
 ```
 
@@ -139,13 +146,16 @@ To modify the content of an image:
 2. Add the option *--writeable* to allow to modify the container, and the changes will actully be saved into the container and will presist across uses.
 3. In case of root privillege required to install some apps, you will have to enter the container with *sudo* command from the start.
 ```bash
+# open a shell where the sandbox folder can be modified (--writable)
 singularity shell --writable <sandbox>
 
+# same, as root; needed when the sandbox files belong to root
 sudo singularity shell --writable <sandbox>
 ```
 ## 5.5- Inspect Definition File of a Container
 To inspect the definition file that was used to build the image [both sif & sandbox] formats;
 ```bash
+# print the definition file the image was built from
 singularity inspect --deffile adder.sig
 ```
 
@@ -155,16 +165,19 @@ singularity inspect --deffile adder.sig
 ## 5.6- Running Container from Docker File
 You can directly [build a container from a DockerFile](https://docs.sylabs.io/guides/latest/user-guide/build_a_container.html#building-from-dockerfiles), with Singilarity starting version 4.1, using the [OCI Runtime Support](https://docs.sylabs.io/guides/latest/user-guide/oci_runtime.html#oci-runtime).
 ```bash
+# build an image from a Dockerfile; --oci uses OCI mode
 singularity build --oci adder.oci.sif ./Dockerfile
 ```
 Notes:
 - *--oci* Mode, does not mount a user's $HOME (similar to *--compat* in native mode); when tested it, there are no any mounted directories, so I have to do it manually using *--bind* .
     ```bash
+    # run "ls" inside the container, in OCI mode
     singularity exec --oci adder.oci.sif ls
     # no output
     ```
 - To solve this, instead of using --bind, we could simply use *--no-compat* option according to the [docs](https://docs.sylabs.io/guides/latest/user-guide/oci_runtime.html#running-existing-non-oci-singularity-containers).
     ```bash
+    # same, with --no-compat to turn off compat behaviour
     singularity exec --oci --no-compat adder.oci.sif ls
     # output a directory contents
     ```
@@ -188,6 +201,7 @@ For [Bind Paths and Mounts](https://docs.sylabs.io/guides/latest/user-guide/bind
 
 Example to unmount /home directory from the container:
 ```bash
+# open a shell without mounting your home directory into the container
 singularity shell --no-home adder.sif
 
 # Equivalent to
@@ -200,8 +214,10 @@ singularity shell --no-mount home adder.sif
 # We only need to check if it's work, so we need to execute a simple command in the container, not running it all.
 
 # General format: singularity exec --bind <target_dirs_to_mount, seperated_by_comma>:<target mount point> <Container.sif> Command to execute
+# run ls /mnt with ~/source mounted at /mnt (--bind source:target)
 singularity exec --bind ~/source:/mnt adder.sif ls /mnt
 
+# same command without the bind: /mnt is whatever is inside the image
 singularity exec adder.sif ls /mnt
 ```
 ![bind option](images/singularity-bind-option.png)
@@ -229,6 +245,7 @@ $ singularity run \
 In case you have lots of directories we need to bind into our container, it's better and more advanced to use the Singularity variable "*SINGULARITY_BIND*", and set its value to all directories you want to bind.
 ```bash
 # Outside the container
+# SINGULARITY_BIND: bind mounts (source:target, comma separated) for every run
 export SINGULARITY_BIND="${WORKDIR}/run:/run,${WORKDIR}/file:/file"
 ```
 - Yes you could use and host environment variables, as you are executing this command in the local host not container.
@@ -263,6 +280,7 @@ From: rockylinux:9.3
 
 Let's build this image:
 ```bash
+# build the image from the definition file, again without needing root
 singularity build --fakeroot rocky9.3.sif rocky9.3.def
 ```
 
@@ -282,6 +300,7 @@ Singularity gives you the capability to assign a new value to overwrite the defa
 
 This can be achieved by the option *--build-arg* :
 ```bash
+# build and pass a value for the argument arg4 defined in the definition file
 singularity build --fakeroot --build-arg arg4=<SOME_VALUE> rocky9.3.sif rocky9.3.def
 ```
 

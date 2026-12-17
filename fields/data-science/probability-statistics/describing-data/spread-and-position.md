@@ -144,8 +144,10 @@ Three houses at blocks **2, 4 and 9**: true mean 5, true variance `(9 + 1 + 16) 
 Dividing by `n` averages **half** the truth; dividing by `n − 1` lands on **8.67 exactly**. The shortfall is a factor `(n − 1) / n`, 1/2 for two points, and fades as `n` grows. The square root, the standard deviation, still comes out a little low on average (2.20 here, against a true 2.94), because a root bends the average.
 
 ```python
+# the statistics module
 import statistics as st
 
+# a tiny dataset
 data = [2, 4, 9]
 st.pvariance(data)   # divides by n.    "this is everyone"        -> 8.666...
 st.variance(data)    # divides by n-1.  "this is a sample"        -> 13
@@ -176,6 +178,7 @@ Eight scores sorted: 62, 65, 69, 70, 79, 85, 94, 100. For **85**: five below, on
 **Different tools give different quartiles.** For 1 to 9, Python's `statistics.quantiles` returns **2.5 and 7.5** by default (`method='exclusive'`) and **3 and 7** with `method='inclusive'`; both are legitimate interpolations. R lists nine quantile types with type 7 as the default and cites Hyndman and Fan (1996), who recommended type 8; NumPy lists the same nine, with default `linear` being type 7.
 
 ```python
+# the numbers 1 to 9
 d = list(range(1, 10))
 st.quantiles(d, n=4)                        # [2.5, 5.0, 7.5]  exclusive (the default)
 st.quantiles(d, n=4, method='inclusive')    # [3.0, 5.0, 7.0]  inclusive

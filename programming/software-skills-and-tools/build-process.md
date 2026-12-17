@@ -23,6 +23,7 @@ relations:
 Lena's solver needs the `Foo` library, version 1.2. The admins installed it under `/opt/foo-1.2`. Her `CMakeLists.txt` asks for it the standard way:
 
 ```cmake
+# look for package Foo, version 1.2 or compatible; stop if it is missing
 find_package(Foo 1.2 REQUIRED)
 ```
 
@@ -95,28 +96,40 @@ It works in phases:
 ### A CMakeLists.txt
 
 ```cmake
+# refuse to run on a CMake older than 3.10
 cmake_minimum_required(VERSION 3.10)
+# name the project
 project(AdvancedProject)
 
 # Set project version
+# set a variable holding the major version
 set(PROJECT_VERSION_MAJOR 1)
+# and the minor version
 set(PROJECT_VERSION_MINOR 0)
 
 # Specify C++ standard
+# compile the C++ code as C++17
 set(CMAKE_CXX_STANDARD 17)
+# fail instead of falling back to an older standard
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # Add executable
+# build a program named AdvancedExecutable from main.cpp
 add_executable(AdvancedExecutable main.cpp)
 
 # Add include directories
+# search the include folder for headers (PUBLIC: users of it too)
 target_include_directories(AdvancedExecutable PUBLIC include)
 
 # Link libraries
+# find Boost 1.65 or newer, with its system library
 find_package(Boost 1.65 REQUIRED COMPONENTS system)
+# link the program against Boost system
 target_link_libraries(AdvancedExecutable Boost::system)
 
 # Add custom build step
+# run the command below after the program is built;
+# it copies config.cfg next to the executable
 add_custom_command(TARGET AdvancedExecutable POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy
                 "${PROJECT_SOURCE_DIR}/config.cfg"
@@ -130,10 +143,14 @@ It sets the C++ standard, finds and links Boost, and adds a custom step that cop
 Two ways, the same result. With a build folder you create yourself:
 
 ```sh
+# make a folder for the generated files
 mkdir build
+# work inside it
 cd build
 cmake ..          # '..' is the SOURCE directory: the parent, where CMakeLists.txt lives
+# compile with the Makefiles CMake generated
 make
+# copy the results to the install location
 make install
 ```
 
@@ -141,7 +158,9 @@ Or without leaving the source folder:
 
 ```sh
 cmake -S . -B build          # -S: source directory ('.'), -B: build directory, created if it doesn't exist
+# build, using whichever tool the build folder was set up for
 cmake --build build
+# install the built files
 cmake --install build
 ```
 
@@ -175,6 +194,7 @@ The parameters you can pass (install directories, compilers and flags, dependenc
 Where does it look for the config file? Ask it:
 
 ```bash
+# same configure, but print where find_package looked for Foo
 cmake -S . -B build --debug-find-pkg=Foo
 ```
 
@@ -210,6 +230,7 @@ Two lines in that log are the whole story: CMake checked the `CMAKE_PREFIX_PATH`
 The error message had said it plainly: *"Add the installation prefix of "Foo" to CMAKE_PREFIX_PATH or set "Foo_DIR"."*
 
 ```bash
+# -D sets a cache variable: also search under /opt/foo-1.2
 cmake -S . -B build -DCMAKE_PREFIX_PATH=/opt/foo-1.2
 ```
 
@@ -222,6 +243,7 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH=/opt/foo-1.2
 And CMake wrote down what it found, so the next run doesn't search again:
 
 ```text
+# show what CMake remembered for Foo_DIR in its cache file
 $ grep Foo_DIR build/CMakeCache.txt
 Foo_DIR:PATH=/opt/foo-1.2/lib/cmake/Foo
 ```
@@ -252,6 +274,7 @@ This one is good news in disguise: CMake **found** the package and tells you exa
 Three ways, from gentle to total:
 
 ```sh
+# run the clean target: delete built files
 cmake --build build --target clean
 # This removes the files generated during the build process but does not clear the entire build directory.
 ```
@@ -259,19 +282,23 @@ cmake --build build --target clean
 Tested: the compiled program and object files go; `CMakeCache.txt`, `CMakeFiles` and `Makefile` stay, so the next `cmake --build build` just compiles again.
 
 ```sh
+# -E runs a portable command; here rm -rf build, delete the folder
 cmake -E rm -rf build
 # The -E rm command can be used to completely remove files or directories
 
 # Recreate the build directory and configure the project
+# configure again, creating build
 cmake -S . -B build
 
 # Build the project
+# compile
 cmake --build build
 ```
 
 The third is a custom target in your `CMakeLists.txt` that empties the build folder:
 
 ```cmake
+# define a target you can run by name, called clean-all
 add_custom_target(clean-all
     COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_BINARY_DIR}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}
@@ -280,6 +307,7 @@ add_custom_target(clean-all
 ```
 
 ```sh
+# run that target
 cmake --build build --target clean-all
 ```
 

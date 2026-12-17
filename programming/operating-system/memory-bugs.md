@@ -62,6 +62,7 @@ A segfault happens when a program tries to access:
 The kernel then delivers the **`SIGSEGV`** signal to the process, which usually terminates it.
 
 ```c
+// a pointer that points at nothing (address 0)
 int *example_ptr = NULL;
 
 *example_ptr = 5; // Trying to store 5 in invalid memory location.
@@ -82,15 +83,21 @@ A leak is memory a program no longer needs and never releases. Leaks consume mem
 - failing to release other resources properly.
 
 ```c
+// declares malloc and free
 #include <stdlib.h>
+// the program starts here
 int main(void) {
     // Allocate memory for an integer array
+    // ask the heap for room for 5 ints; arr holds its address
     int *arr = (int *)malloc(5 * sizeof(int));
     // Initialize the array
+    // count i from 0 to 4
     for (int i = 0; i < 5; i++) {
+        // store i in slot i
         arr[i] = i;
     }
     // No explicit free() call to deallocate the memory.
+    // end the program with exit status 0
     return 0;
 }
 ```
@@ -102,13 +109,17 @@ Run as is: no output, exit 0. In this tiny program the kernel takes the memory b
 A buffer overflow writes more data into a buffer than it can hold, so the excess spills into adjacent memory. The two common kinds are **stack-based** and **heap-based**, depending on where the buffer lives. It can corrupt memory, crash the program, or give an attacker control, which makes it a serious security risk.
 
 ```c
+// declares printf
 #include <stdio.h>
+// the program starts here
 int main(void) {
     // Create an integer array with a size of 5 elements
+    // an array of 5 ints on the stack: valid slots are 0 to 4
     int buffer[5];
     // Writing to the 6th location of buffer will result in a buffer overflow.
     buffer[5] = 15;
     // Print the content of buffer[5]
+    // print the value, using %d for each integer
     printf("Buffer[%d]: %d\n", 5, buffer[5]);
     return 0;
 }
@@ -128,11 +139,17 @@ It "worked". It wrote 4 bytes past the array into whatever the compiler put next
 Using memory after `free` (a **dangling pointer**): the block may already belong to someone else.
 
 ```c
+// declares printf
 #include <stdio.h>
+// declares malloc and free
 #include <stdlib.h>
+// the program starts here
 int main(void) {
+    // ask the heap for room for one int
     int *p = malloc(sizeof(int));
+    // store 42 there
     *p = 42;
+    // give the block back to the heap
     free(p);
     printf("%d\n", *p);   // use after free: p still points at the freed block
     return 0;

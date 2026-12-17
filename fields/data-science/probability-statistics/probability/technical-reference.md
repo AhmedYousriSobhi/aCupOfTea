@@ -178,50 +178,83 @@ Standardise    E[(X-μ)/σ] = 0 and Var((X-μ)/σ) = 1 by the shift/scale rules;
 Each identity above, asserted on the series' own numbers with exact fractions. If an assertion fails, Python stops; if all hold it prints the last line.
 
 ```python
+# math: comb, exp, factorial; itertools: all combinations of choices
 import math, itertools
+# Fraction (F): exact fractions, so equality checks have no rounding error
 from fractions import Fraction as F
+# NormalDist: the bell curve, with its cdf (area to the left)
 from statistics import NormalDist
 
 # 1. inclusion-exclusion on two dice
+# every outcome of two dice: 36 pairs (die 1, die 2)
 grid = list(itertools.product(range(1, 7), repeat=2))
+# A: both dice equal; B: the dice add to 8 (sets of outcomes)
 A = {g for g in grid if g[0] == g[1]}; B = {g for g in grid if sum(g) == 8}
+# assert stops with an error if the claim is false; | union, & overlap
 assert F(len(A | B), 36) == F(len(A), 36) + F(len(B), 36) - F(len(A & B), 36)
 
 # 2. Bayes in odds form equals the fraction
+# prior, sensitivity, false-positive rate, as exact fractions
 prior, se, fp = F(1, 1000), F(99, 100), F(1, 100)
+# Bayes' rule written out: P(positive and A) / P(positive)
 direct = se * prior / (se * prior + fp * (1 - prior))
+# the same answer through odds: prior odds times the likelihood ratio
 odds = prior / (1 - prior) * (se / fp)
+# turn the odds back into a probability; both routes must give 11/122
 assert direct == odds / (1 + odds) == F(11, 122)
 
 # 3. Binomial moments equal n p and n p (1-p), exactly
+# 10 trials, success chance 3/10
 n, p = 10, F(3, 10)
+# the probability of each count k from 0 to n (the binomial formula)
 pmf = [math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
+# mean = sum of k times its probability; var = E[k^2] minus mean^2
 mean = sum(k * q for k, q in enumerate(pmf)); var = sum(k * k * q for k, q in enumerate(pmf)) - mean**2
+# the probabilities sum to 1 and the moments match np and np(1-p)
 assert sum(pmf) == 1 and mean == n * p and var == n * p * (1 - p)
 
 # 4. Var(X+Y) = Var X + Var Y + 2 Cov, on the lucky tin; Cov(X,X) = Var X
+# a prize table: value of the prize -> its probability
 tab = {0: F(5, 10), 5: F(3, 10), 10: F(1, 10), 20: F(1, 10)}
+# E_ is an expectation helper: average of f(x) weighted by probability
 E_ = lambda f, d: sum(f(x) * q for x, q in d.items())
+# m: mean; v: variance = E[x^2] - m^2
 m = E_(lambda x: x, tab); v = E_(lambda x: x * x, tab) - m * m
+# all pairs (a, b) of two independent draws, probability = product
 joint = {(a, b): pa * pb for (a, pa), (b, pb) in itertools.product(tab.items(), repeat=2)}
+# covariance of the two draws, computed from the joint table
 cov = sum((a - m) * (b - m) * q for (a, b), q in joint.items())
+# independent draws: Cov is 0 and Var(X+Y) = 2 Var(X) (= 149/2 here)
 assert cov == 0 and sum(((a + b) - 2 * m) ** 2 * q for (a, b), q in joint.items()) == 2 * v == F(149, 2)
+# the same for 2X: variance is 4 times Var(X)
 assert E_(lambda x: (2 * x - 2 * m) ** 2, tab) == 4 * v == 149
 
 # 4b. Poisson limit: total variation distance shrinks as n grows (lam = 4)
+# total variation distance between Binomial(n, lam/n) and Poisson(lam)
 def tv(n, lam=4):
+    # Poisson probability of k
     pp = lambda k: math.exp(-lam) * lam**k / math.factorial(k)
+    # Binomial probability of k with p = lam / n
     pb = lambda k: math.comb(n, k) * (lam / n)**k * (1 - lam / n)**(n - k)
+    # half the summed gaps between the two (stops at k = 150 for large n)
     return 0.5 * sum(abs(pb(k) - pp(k)) for k in range(min(n, 150) + 1))
+# the distance for n = 10, 100, 1000
 d = [tv(n) for n in (10, 100, 1000)]
+# it shrinks as n grows and stays under the bound n * (4/n)^2
 assert d[0] > d[1] > d[2] and all(x <= n * (4 / n) ** 2 for x, n in zip(d, (10, 100, 1000)))
 
 # 5. Standard normal tails and continuity correction
+# the standard normal curve
 N = NormalDist()
+# check the 1-sigma (68.27%) and 1.96-sigma (95%) areas
 assert round(N.cdf(1) - N.cdf(-1), 4) == 0.6827 and round(N.cdf(1.96) - N.cdf(-1.96), 3) == 0.95
+# exact chance of 12 or fewer successes in 30 fair trials
 exact = sum(math.comb(30, k) for k in range(13)) / 2**30
+# normal estimate with the +0.5 correction, and without it
 cc = N.cdf((12.5 - 15) / math.sqrt(7.5)); nocc = N.cdf((12 - 15) / math.sqrt(7.5))
+# the corrected estimate must be closer to the exact value
 assert abs(cc - exact) < abs(nocc - exact)
+# if no assert failed, report the results
 print("all checks passed", [round(x, 4) for x in d], round(exact, 5), round(cc, 5), round(nocc, 5))
 ```
 

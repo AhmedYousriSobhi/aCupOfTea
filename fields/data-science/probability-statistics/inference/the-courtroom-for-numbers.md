@@ -92,31 +92,50 @@ First a case small enough to do by hand. Three tasters per blend: A scored 8, 9,
 Now Mira's real data. Twenty scores into two piles of ten has 184,756 deals, too many for the chalkboard, so we **shuffle many times and count**:
 
 ```python
+# itertools lists the ways to pick items; random shuffles; mean averages
 import itertools, random
 from statistics import mean
 
 # --- Small case: 3 scores per blend, every possible split counted (exact)
+# two small groups of scores
 a, b = [8, 9, 7], [5, 6, 7]
+# pool: all six scores together; seen: the real gap in averages
 pool, seen = a + b, mean(a) - mean(b)          # seen = 2.0
+# every way to choose which 3 of the 6 positions get label A (20 ways)
 splits = list(itertools.combinations(range(6), 3))
+# count of splits at least as extreme as the real one
 hits = 0
 for idx in splits:                              # idx = who "gets" label A
+    # group A takes the scores at the chosen positions
     ga = [pool[i] for i in idx]
+    # group B takes the rest
     gb = [pool[i] for i in range(6) if i not in idx]
     if mean(ga) - mean(gb) >= seen - 1e-9:      # as good as, or better than, what we saw
+        # the tiny 1e-9 guards against rounding error in the comparison
         hits += 1
+# print the count, the total, and the share (the exact p-value)
 print(hits, "of", len(splits), "splits:", hits / len(splits))
 
 # --- Mira's real data: 10 scores per blend, shuffle the labels 10,000 times
+# fixed seed so the shuffles repeat
 random.seed(14)
+# Mira's scores for blend A
 A = [7, 8, 6, 9, 7, 8, 9, 7, 8, 6]
+# Mira's scores for blend B
 B = [6, 7, 5, 7, 6, 8, 6, 5, 7, 6]
+# seen: real gap; pool: all 20 scores; count: shuffles that matched it
 seen, pool, count = mean(A) - mean(B), A + B, 0
+# do 10,000 shuffles (the underscore in 10_000 is just for readability)
 for _ in range(10_000):
+    # shuffle the pool in place, then treat the first 10 as A, the rest as B
     random.shuffle(pool)                        # luck only: labels mean nothing
+    # compare the new gap with the real gap
     if mean(pool[:10]) - mean(pool[10:]) >= seen - 1e-9:
+        # one more shuffle as extreme as reality
         count += 1
+# print the two means, the gap and the share of shuffles that matched
 print(round(mean(A), 1), round(mean(B), 1), round(seen, 1), count / 10_000)
+# chance of at least one false alarm in 20 tests at the 5% level
 print(1 - 0.95 ** 20)
 ```
 
@@ -182,25 +201,41 @@ Each comparison has a 5% chance of a false alarm when nothing is going on. The c
 
 ```python
 import random
+# random and mean again, so this block runs on its own
 from statistics import mean
+# fixed seed
 random.seed(20)
 
 def one_test(m=10, reps=200):                  # two groups from the SAME distribution
+    # 10 random values from a bell curve (mean 0, SD 1)
     x = [random.gauss(0, 1) for _ in range(m)]
+    # another 10 from the same curve: no real difference exists
     y = [random.gauss(0, 1) for _ in range(m)]
+    # obs: size of the gap seen; pool: all values; c: shuffles that matched
     obs, pool, c = abs(mean(x) - mean(y)), x + y, 0
+    # reps shuffles
     for _ in range(reps):
+        # re-deal the labels
         random.shuffle(pool)
+        # was the shuffled gap at least as big (in either direction)?
         if abs(mean(pool[:m]) - mean(pool[m:])) >= obs:
+            # count it
             c += 1
+    # the p-value: share of shuffles that matched
     return c / reps
 
+# singles: tests with p of 0.05 or less; hit: studies with at least one
 singles = hit = 0
 for s in range(300):                           # 300 studies of 20 tests each
+    # 20 independent tests; each p-value comes from one_test()
     ps = [one_test() for _ in range(20)]
+    # add up the tests that came out "significant"
     singles += sum(p <= 0.05 for p in ps)
+    # any() is True if at least one test was; True counts as 1
     hit += any(p <= 0.05 for p in ps)
+# single-test false alarm rate: out of 300 x 20 = 6000 tests
 print("single-test false alarm rate", singles / 6000)
+# share of studies with at least one false alarm
 print("studies with >=1 hit of 20:", hit, "/ 300 =", hit / 300)
 ```
 

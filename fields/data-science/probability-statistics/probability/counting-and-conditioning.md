@@ -117,15 +117,23 @@ The same idea kills the gambler's fallacy. Of the 6⁴ = 1296 four-roll sequence
 Picking 2 free samples from 6 blends: with order, 6 × 5 = **30**; without order each pair is counted twice, so 30 / 2 = **15**. Python lists them and has the shortcuts:
 
 ```python
+# itertools lists combinations; math has comb and perm
 import itertools, math
 
+# all 36 outcomes of two dice, as pairs (die 1, die 2)
 grid = list(itertools.product(range(1, 7), repeat=2))
+# the outcomes where both dice show the same number
 double = {g for g in grid if g[0] == g[1]}
+# the outcomes where the dice add to 8
 eight  = {g for g in grid if sum(g) == 8}
+# sizes: all, doubles, eights, both (&), either (|)
 print(len(grid), len(double), len(eight), len(double & eight), len(double | eight))
+# the outcomes with no six on either die
 no_six = [g for g in grid if 6 not in g]
 print(len(grid) - len(no_six))                           # at least one six: 1 minus none
+# ordered picks of 2 from 6: counted the long way, then with math.perm
 print(len(list(itertools.permutations(range(6), 2))), math.perm(6, 2))
+# unordered picks of 2 from 6 (combinations), both ways
 print(len(list(itertools.combinations(range(6), 2))), math.comb(6, 2))
 ```
 
@@ -166,13 +174,18 @@ flowchart TD
 Tala's tin tested positive, so shrink the crowd to the positives: 99 + 999 = **1,098** tins, of which 99 are contaminated.
 
 ```python
+# exact fractions, no rounding
 from fractions import Fraction as F
 
+# a crowd of 100,000 tins (the underscores are just for readability)
 crowd = 100_000
+# 1 in 1000 are contaminated
 sick  = crowd * F(1, 1000)
+# the rest are clean
 clean = crowd - sick
 tp = sick  * F(99, 100)               # contaminated and flagged
 fp = clean * F(1, 100)                # clean but flagged
+# print: true positives, false positives, all flagged, share truly sick (x2)
 print(tp, fp, tp + fp, tp / (tp + fp), float(tp / (tp + fp)))
 ```
 
@@ -214,8 +227,11 @@ With A = contaminated and B = positive: `P(B | A) = 0.99` (the leaflet), `P(A) =
 After one positive the belief is not 0.1% and not 99%: it is **about 9%**, and that becomes the new starting crowd. Run a second check, **assuming the two checks make independent mistakes**, and suppose it is positive again. Of 99 contaminated tins about 98 flag again; of 999 clean ones about 10 do. `98 / (98 + 10)` is about **90.7%**, and exact fractions give `363/400 = 90.75%`.
 
 ```python
+# belief after the first positive test
 p = F(11, 122)                         # belief after the first positive
+# Bayes' rule again, using that belief as the new prior
 p2 = F(99, 100) * p / (F(99, 100) * p + F(1, 100) * (1 - p))
+# print the new belief as a fraction and as a decimal
 print(p2, float(p2))
 ```
 

@@ -230,11 +230,15 @@ filled_set is some_set        # => False
 ### Handle Exceptions
 ```python
 # Handle exceptions with a try/except block
+# run the code below; if it raises an error, jump to a matching except
 try:
     # Use "raise" to raise an error
+    # deliberately raise an IndexError
     raise IndexError("This is an index error")
+# runs when an IndexError happened; e holds the error object
 except IndexError as e:
     pass                 # Refrain from this, provide a recovery (next example).
+# one except can catch several error types
 except (TypeError, NameError):
     pass                 # Multiple exceptions can be processed jointly.
 else:                    # Optional clause to the try/except block. Must follow
@@ -246,22 +250,28 @@ finally:                 # Execute under all circumstances
 ### Reading/Writing to Files
 ```python
 # Writing to a file
+# a dictionary to write out
 contents = {"aa": 12, "bb": 21}
+# open the file for writing; it is closed again when the block ends
 with open("myfile1.txt", "w+") as file:
     file.write(str(contents))        # writes a string to a file
 
+# the standard module for reading and writing JSON text
 import json
+# open a second file the same way
 with open("myfile2.txt", "w+") as file:
     file.write(json.dumps(contents)) # writes an object to a file
 
 # Reading from a file
 with open('myfile1.txt', "r+") as file:
     contents = file.read()           # reads a string from a file
+# show what was read
 print(contents)
 # print: {"aa": 12, "bb": 21}
 
 with open('myfile2.txt', "r+") as file:
     contents = json.load(file)       # reads a json object from a file
+# show what was read
 print(contents)
 # print: {"aa": 12, "bb": 21}
 ```
@@ -279,8 +289,11 @@ Note: difference between 'r' and 'r+', answer [source](https://stackoverflow.com
 #### with Clause
 ```python
 # Instead of try/finally to cleanup resources you can use a with statement
+# open the file (read mode is the default)
 with open("myfile.txt") as f:
+    # a file is iterable: this gives one line at a time
     for line in f:
+        # show the line
         print(line)
 ```
 
@@ -290,12 +303,15 @@ with open("myfile.txt") as f:
 # An iterable is an object that can be treated as a sequence.
 # The object returned by the range function, is an iterable.
 
+# a dictionary with three keys
 filled_dict = {"one": 1, "two": 2, "three": 3}
+# an iterable view of the keys
 our_iterable = filled_dict.keys()
 print(our_iterable)  # => dict_keys(['one', 'two', 'three']). This is an object
                      # that implements our Iterable interface.
 
 # We can loop over it.
+# loop: take the items one by one
 for i in our_iterable:
     print(i)  # Prints one, two, three
 ```
@@ -307,6 +323,7 @@ our_iterable[1]  # Raises a TypeError
 #### Iterator
 ```python
 # An iterable is an object that knows how to create an iterator.
+# iter() asks the iterable for an iterator
 our_iterator = iter(our_iterable)
 
 # Our iterator is an object that can remember the state as we traverse through
@@ -324,7 +341,9 @@ next(our_iterator)  # Raises StopIteration
 #### For Loop does Iteration Implicitly
 ```python
 # We can also loop over it, in fact, "for" does this implicitly!
+# a fresh iterator, starting from the beginning
 our_iterator = iter(our_iterable)
+# for calls next() for you until StopIteration
 for i in our_iterator:
     print(i)  # Prints one, two, three
 
@@ -342,7 +361,9 @@ Note: the iterator of the iterable saves its state, so it will return the remain
 ```python
 # You can define functions that take a variable number of
 # positional arguments
+# *args collects all extra positional arguments into a tuple
 def varargs(*args):
+    # give back that tuple
     return args
 
 varargs(1, 2, 3)  # => (1, 2, 3)
@@ -351,7 +372,9 @@ varargs(1, 2, 3)  # => (1, 2, 3)
 ```python
 # You can define functions that take a variable number of
 # keyword arguments, as well
+# **kwargs collects keyword arguments into a dictionary
 def keyword_args(**kwargs):
+    # give back that dictionary
     return kwargs
 
 
@@ -361,6 +384,7 @@ keyword_args(big="foot", loch="ness")  # => {"big": "foot", "loch": "ness"}
 
 ```python
 # You can do both at once, if you like
+# accept any positional and any keyword arguments
 def all_the_args(*args, **kwargs):
     print(args)
     print(kwargs)
@@ -374,7 +398,9 @@ all_the_args(1, 2, a=3, b=4) prints:
 ```python
 # When calling functions, you can do the opposite of args/kwargs!
 # Use * to expand args (tuples) and use ** to expand kwargs (dictionaries).
+# a tuple of values
 args = (1, 2, 3, 4)
+# a dictionary of named values
 kwargs = {"a": 3, "b": 4}
 all_the_args(*args)            # equivalent: all_the_args(1, 2, 3, 4)
 all_the_args(**kwargs)         # equivalent: all_the_args(a=3, b=4)
@@ -383,10 +409,12 @@ all_the_args(*args, **kwargs)  # equivalent: all_the_args(1, 2, 3, 4, a=3, b=4)
 ### Default Output Type is Tuple
 ```python
 # Returning multiple values (with tuple assignments)
+# a function that takes two values
 def swap(x, y):
     return y, x  # Return multiple values as a tuple without the parenthesis.
                  # (Note: parenthesis have been excluded but can be included)
 
+# start values
 x = 1
 y = 2
 x, y = swap(x, y)     # => x = 2, y = 1
@@ -395,11 +423,16 @@ x, y = swap(x, y)     # => x = 2, y = 1
 ### First Class Function
 ```python
 # Python has first class functions
+# a function that builds and returns another function
 def create_adder(x):
+    # the inner function remembers x from the outer one
     def adder(y):
+        # add the remembered x to y
         return x + y
+    # hand back the inner function itself, not a call of it
     return adder
 
+# add_10 is now a function that adds 10
 add_10 = create_adder(10)
 add_10(3)   # => 13
 ```
@@ -409,15 +442,25 @@ add_10(3)   # => 13
 ```python
 # Closures in nested functions:
 # We can use the nonlocal keyword to work with variables in nested scope which shouldn't be declared in the inner functions.
+# builds a function that keeps a running average
 def create_avg():
+    # state kept between calls of avg
     total = 0
+    # how many numbers were seen
     count = 0
+    # inner function that uses the outer variables
     def avg(n):
+        # let this function change the outer variables, not make new ones
         nonlocal total, count
+        # add the new number to the sum
         total += n
+        # one more number seen
         count += 1
+        # the average so far
         return total/count
+    # hand back the function
     return avg
+# each call of create_avg makes a new, separate average
 avg = create_avg()
 avg(3) # => 3.0
 avg(5) # (3+5)/2 => 4.0
@@ -550,9 +593,11 @@ If you have a Python script named math.py in the same folder as your current scr
 ### Define a Class
 ```python
 # We use the "class" statement to create a class
+# define a class, a blueprint for objects
 class Human:
 
     # A class attribute. It is shared by all instances of this class
+    # a class attribute, shared by every Human
     species = "H. sapiens"
 
     # Basic initializer, this is called when this class is instantiated.
@@ -561,8 +606,10 @@ class Human:
     # namespaces. Methods(or objects or attributes) like: __init__, __str__,
     # __repr__ etc. are called special methods (or sometimes called dunder
     # methods). You should not invent such names on your own.
+    # runs when you create a Human; self is the new object
     def __init__(self, name):
         # Assign the argument to the instance's name attribute
+        # store the name on this object
         self.name = name
 
         # Initialize property
@@ -571,39 +618,54 @@ class Human:
                         # do not rely on this to be enforced: it's a hint to other devs
 
     # An instance method. All methods take "self" as the first argument
+    # an instance method: it works on one object, called self
     def say(self, msg):
         print("{name}: {message}".format(name=self.name, message=msg))
 
     # Another instance method
+    # another instance method
     def sing(self):
         return 'yo... yo... microphone check... one two... one two...'
 
     # A class method is shared among all instances
     # They are called with the calling class as the first argument
+    # decorator: the method gets the class (cls), not an object
     @classmethod
+    # cls is the class itself
     def get_species(cls):
+        # read the class attribute
         return cls.species
 
     # A static method is called without a class or instance reference
+    # decorator: a plain function that lives inside the class
     @staticmethod
+    # takes neither self nor cls
     def grunt():
         return "*grunt*"
 
     # A property is just like a getter.
     # It turns the method age() into a read-only attribute of the same name.
     # There's no need to write trivial getters and setters in Python, though.
+    # decorator: use age like an attribute, no parentheses
     @property
+    # the getter
     def age(self):
+        # give back the stored value
         return self._age
 
     # This allows the property to be set
+    # decorator: this method runs on i.age = value
     @age.setter
+    # the setter
     def age(self, age):
+        # store the new value
         self._age = age
 
     # This allows the property to be deleted
+    # decorator: this method runs on del i.age
     @age.deleter
     def age(self):
+        # remove the stored value
         del self._age
 ```
 ### Create an Instance of a Class
@@ -660,6 +722,7 @@ from human import Human
 ### Define Child Class
 ```python
 # Specify the parent class(es) as parameters to the class definition
+# Superhero is a child class of Human: it inherits everything
 class Superhero(Human):
 
     # If the child class should inherit all of the parent's definitions without
@@ -675,18 +738,23 @@ class Superhero(Human):
     # and override its methods such as the class constructor.
     # This constructor inherits the "name" argument from the "Human" class and
     # adds the "superpower" and "movie" arguments:
+    # the child constructor; the extra arguments have defaults
     def __init__(self, name, movie=False,
                  superpowers=["super strength", "bulletproofing"]):
 
         # add additional class attributes:
+        # a new attribute that only superheroes have
         self.fictional = True
+        # store the movie argument
         self.movie = movie
         # be aware of mutable default values, since defaults are shared
+        # store the list of powers
         self.superpowers = superpowers
 
         # The "super" function lets you access the parent class's methods
         # that are overridden by the child, in this case, the __init__ method.
         # This calls the parent class constructor:
+        # run the parent constructor so name is set
         super().__init__(name)
 
     # override the sing method
@@ -694,7 +762,9 @@ class Superhero(Human):
         return 'Dun, dun, DUN!'
 
     # add an additional instance method
+    # a method that only superheroes have
     def boast(self):
+        # go through each power
         for power in self.superpowers:
             print("I wield the power of {pow}!".format(pow=power))
 ```
@@ -741,11 +811,15 @@ Let's assume we have another class called "Bat" which included in a module file 
 ```python
 # Another class definition
 # bat.py
+# a second, unrelated class
 class Bat:
 
+    # its own class attribute
     species = 'Baty'
 
+    # constructor with a default
     def __init__(self, can_fly=True):
+        # store whether it can fly
         self.fly = can_fly
 
     # This class also has a say method
@@ -771,8 +845,10 @@ from superhero import Superhero
 from bat import Bat
 
 # Define Batman as a child that inherits from both Superhero and Bat
+# inherit from two parents; the order sets the search order (MRO)
 class Batman(Superhero, Bat):
 
+    # pass any extra arguments through to the parents
     def __init__(self, *args, **kwargs):
         # Typically to inherit attributes you have to call super:
         # super(Batman, self).__init__(*args, **kwargs)
@@ -783,8 +859,10 @@ class Batman(Superhero, Bat):
         # arguments, with each parent "peeling a layer of the onion".
         Superhero.__init__(self, 'anonymous', movie=True,
                            superpowers=['Wealthy'], *args, **kwargs)
+        # run the second parent constructor too
         Bat.__init__(self, *args, can_fly=False, **kwargs)
         # override the value for the name attribute
+        # replace the name set by the parent
         self.name = 'Sad Affleck'
 
     def sing(self):
@@ -834,13 +912,18 @@ Efficient Memory Usage| Generators are memory-efficient because they don’t sto
 Iterating through Large Sequences| Generators are particularly useful for iterating through large sequences of data, such as processing large files line by line or dealing with large numerical ranges. They allow processing elements one by one without storing the entire sequence in memory.
 #### Code Example
 ```python
+# a function with yield is a generator: it pauses at each yield
 def my_generator():
+    # hand out 1 and pause here until the next next()
     yield 1
     print("This will be printed in the second iterate next statement")
+    # hand out 2 and pause again
     yield 2
+    # hand out 3; after this the generator is finished
     yield 3
 
 # Using the generator
+# calling it does not run the body yet; it returns a generator
 gen = my_generator()
 print(next(gen))  # Outputs: 1
 print(next(gen))  # Outputs: This will be printed in the second iterate next statement 2
@@ -851,8 +934,11 @@ print(next(gen))  # Outputs: 3
 ```python
 
 # Generators help you make lazy code.
+# a generator that doubles each item it is given
 def double_numbers(iterable):
+    # take the items one at a time
     for i in iterable:
+        # hand out the doubled value, then pause
         yield i + i
 
 # Generators are memory-efficient because they only load the data needed to
@@ -945,12 +1031,19 @@ The term "syntactic sugar" refers to a feature in a programming language that do
 # Wrappers are one type of decorator.
 # They're really useful for adding logging to existing functions without needing to modify them.
 
+# a decorator: takes a function and returns a new one
 def log_function(func):
+    # the new function; accepts whatever arguments it gets
     def wrapper(*args, **kwargs):
+        # log before the call (__name__ is the function name)
         print("Entering function", func.__name__)
+        # call the original function with the same arguments
         result = func(*args, **kwargs)
+        # log after the call
         print("Exiting function", func.__name__)
+        # give back the original result
         return result
+    # hand back the wrapper instead of the original
     return wrapper
 
 @log_function               # equivalent:
@@ -981,6 +1074,7 @@ print(my_function.__code__.co_argcount) # => 0. The argcount is 0 because both a
 
 # Fix this using functools
 
+# wraps copies the original function name and docs onto the wrapper
 from functools import wraps
 
 def log_function(func):

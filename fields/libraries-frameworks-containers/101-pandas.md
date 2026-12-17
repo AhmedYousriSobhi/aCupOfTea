@@ -34,7 +34,9 @@ When exploring the dataframe, it will be displayed like a table with rows and co
 In case you need to fully visualize a specific number of rows and columns, we can do that by setting the options for that!:
 ```python
 # we can set numbers for how many rows and columns will be displayed
+# show at least 10 rows when a table is long
 pd.set_option('display.min_rows', 10) #default will be 10 
+# show up to 20 columns before pandas hides the middle ones
 pd.set_option('display.max_columns', 20)
 ```
 
@@ -46,7 +48,9 @@ In pandas there are various methods to create a dataframe depending on the shape
 ### from Lists or Arrays
 ```python
 # Creating a DataFrame from lists
+# dictionary: each key is a column name, each list holds that column's values
 data = {'Column1': [1, 2, 3], 'Column2': ['A', 'B', 'C']}
+# build a table (DataFrame) from the dictionary
 df = pd.DataFrame(data)
 
 # Output:
@@ -58,9 +62,11 @@ df = pd.DataFrame(data)
 ### from List of Dictionaries
 ```python
 # Creating a DataFrame from a list of dictionaries
+# one dictionary per row, with the column names as keys
 data = [{'Column1': 1, 'Column2': 'A'},
         {'Column1': 2, 'Column2': 'B'},
         {'Column1': 3, 'Column2': 'C'}]
+# build the table row by row from those dictionaries
 df = pd.DataFrame(data)
 
 # Output:
@@ -71,10 +77,13 @@ df = pd.DataFrame(data)
 ```
 ### from a Numpy Array
 ```python
+# NumPy: library for arrays of numbers
 import numpy as np
 
 # Creating a DataFrame from a NumPy array
+# a 2-D array: each inner list is one row
 data = np.array([[1, 'A'], [2, 'B'], [3, 'C']])
+# wrap the array in a table and name its columns
 df = pd.DataFrame(data, columns=['Column1', 'Column2'])
 
 # Output:
@@ -86,8 +95,10 @@ df = pd.DataFrame(data, columns=['Column1', 'Column2'])
 ### from a Series or Dictionary of Series
 ```python
 # Creating a DataFrame from pandas Series
+# a Series is a single labelled column of values
 series1 = pd.Series([1, 2, 3])
 series2 = pd.Series(['A', 'B', 'C'])
+# each dictionary key becomes a column name, each Series its values
 df = pd.DataFrame({'Column1': series1, 'Column2': series2})
 
 # Output:
@@ -99,7 +110,9 @@ df = pd.DataFrame({'Column1': series1, 'Column2': series2})
 ### from a List of Tuples
 ```python
 # Creating a DataFrame from a list of tuples
+# each tuple is one row
 data = [(1, 'A'), (2, 'B'), (3, 'C')]
+# build the table from the tuples and name the columns
 df = pd.DataFrame(data, columns=['Column1', 'Column2'])
 
 # Output:
@@ -115,14 +128,18 @@ As a Data Scientist, most of our works depends on data, these data are mostly st
 ### To Read Data from CSV File
 ```python
 # Importing pandas libarary
+# load pandas under its usual short name, pd
 import pandas as pd
 
 # Load the data into a varaible called df "dataframe"
+# read the CSV file into a table (DataFrame) held in df
 df = pd.read_csv('data.csv')
 ```
 ### To Read CSV File from URL
 ```python
+# the address of a CSV file on the web
 url = "https://Some.url-to/file.csv"
+# read_csv also accepts a URL and downloads the file
 df_url = pd.read_csv(url)
 ```
 ### pd.read_csv Method
@@ -147,12 +164,19 @@ Custom Delimiter| Use the **delimiter** or **sep** parameter to specify a custom
 import pandas as pd
 
 # Reading CSV file with specific options
+# header=0: row 0 holds the column names
 data = pd.read_csv('file.csv', 
+                   # index_col: use the ID column as the row labels
                    header=0,
+                   # usecols: load only these columns
                    index_col='ID',
+                   # dtype: force these columns to be integer / decimal numbers
                    usecols=['ID', 'Name', 'Age'],
+                   # parse_dates: turn the Date column into real dates
                    dtype={'ID': int, 'Age': float},
+                   # na_values: treat -1 in Age as missing
                    parse_dates=['Date'],
+                   # encoding: how the characters in the file are stored
                    na_values={'Age': -1},
                    encoding='utf-8')
 ```
@@ -162,11 +186,13 @@ In some cases, during the reading process, we need to perform an operation on a 
 ```python
 # Using pandas method .assign, to apply a certain function to each raw of a column.
 # It takes a lambda expression to apply a certain function on the target column.
+# read the file, then replace date_col with its values converted to dates
 df = pd.read_csv('data.csv').assign(date_col = lambda x: pd.to_datetime(x.date_col))
 ```
 Let's assume another case, where we want to rename some columns to a different naming:
 ```python
 # Using pandas method .rename, to change the name of columns by giving a dictionary to where the keys are the original column name, and the values are the target new names.
+# read the file, then rename the column data_col to Date
 df = pd.read_csv('data.csv').rename(columns={'data_col':'Date'})
 ```
 
@@ -174,7 +200,9 @@ Now, let's warp these two methods together into a single line of command:
 ```python
 # Using () enclosure to be able to split the code line into several lines
 df = (
+    # parentheses let us break one long expression over several lines
     pd.read_csv("data.csv")
+    # read, convert the column to dates, then rename: a chain of steps
     .assign(
         data_col = lambda x: pd.to_datetime(x.data_col)
     )
@@ -190,6 +218,7 @@ A note here, in the .assign method, you can simply create a new column by settin
 After working on your project, some times we may clean, process, or even feature engineer our data, so we have to be able to store these new modified/created dataframe in a CSV file, so we could simply load that data to continue work on it.
 ```python
 # Save dataframe as csv format
+# write the table to a CSV file; index=False leaves out the row numbers
 df.to_csv("/Path/to/save/df.csv", index=False)
 
 # Adding parameter: as_index and assign a False value to it, so this will not create an index for these dataframe while storing.
@@ -200,6 +229,7 @@ After we load the dataframe, we need to take a look to check our data, even this
 To do this, we simply could use **.head**/**.tail** method to display the first/last n number of rows
 ```python
 # display first 3 rows
+# df.head(n) returns the first n rows
 df.head(3)
 
 # int_column	float_column	str_column	bool_column	date_column	category_column	object_column	nullable_column
@@ -207,12 +237,14 @@ df.head(3)
 # 1	2	2.5	b	False	2023-01-02	y	<object object at 0x7f1253819230>	NaN
 
 # display the last 6 rows
+# df.tail(n) returns the last n rows
 df.tail(6)
 ```
 
 ## Data Exploring: DataFrame Schema
 To know the schema about the dataframe, we could use **.info** method:
 ```python
+# print column names, non-null counts, types and memory use
 df.info()
 
 # <class 'pandas.core.frame.DataFrame'>
