@@ -62,7 +62,9 @@ Checks: `sum of f = n`, `sum of f/n = 1`, last cumulative frequency `= n`. Group
 `mean > median` means a right tail. Grouped mean: `sum of (f * M) / sum of f`.
 
 ```python
+# the statistics module (mean, SD, quartiles)
 import statistics as st
+# a tiny dataset
 data = [2, 4, 9]
 st.pvariance(data)   # divides by n: "this is everyone"
 st.variance(data)    # divides by n - 1: "this is a sample" -> 13
@@ -73,6 +75,7 @@ st.variance(data)    # divides by n - 1: "this is a sample" -> 13
 `percentile rank = (below + 0.5 * equal) / n * 100`; `z = (x - mean) / SD`.
 
 ```python
+# the numbers 1 to 9
 d = list(range(1, 10))
 st.quantiles(d, n=4)                        # [2.5, 5.0, 7.5]
 st.quantiles(d, n=4, method='inclusive')    # [3.0, 5.0, 7.0]
