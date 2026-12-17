@@ -10,6 +10,12 @@ domains: [devops, systems-and-hpc]
 tags: [ansible, slurm]
 relations:
   prerequisites: [ansible-inventory]
+echoes:
+  handler: "a task that runs only when another task notifies it and reports changed; it runs once, at the end of the play"
+  template: "a file with placeholders filled in per host; it is written only if the result differs from the file on the node"
+  check mode: "runs the playbook without changing anything; modules report what they would do"
+context:
+  the-handler-that-never-ran: "ansible-core 2.22.0 · Slurm 23.11.4 on Ubuntu 24.04 · the template task notifies two restart handlers"
 ---
 
 # The Playbook That Restarted slurmd Every Night: Idempotence and Handlers

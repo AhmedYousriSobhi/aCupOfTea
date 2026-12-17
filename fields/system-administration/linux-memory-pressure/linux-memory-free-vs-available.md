@@ -13,6 +13,15 @@ relations:
     - linux-mem-reclaim
     - linux-mem-psi
     - slurm-cgroups-in-practice
+echoes:
+  page cache: "copies of file pages the kernel keeps in RAM because disk is far slower; a clean page can leave at once"
+  tmpfs: "tmpfs and shared memory are counted inside Cached, but unlike cache they cannot just be handed back"
+  available: "an estimate of how much memory can start new applications without swapping"
+context:
+  the-puzzle-the-columns-do-not-add-up: "host ps331 · used 9.7Gi · free 789Mi · buff/cache 5.9Gi · total 14Gi"
+  verdict-on-ps331: "free 789Mi · available 5.2Gi · shared 1.3Gi · swap used 1.2Gi · used 9.7Gi"
+keep: "a falling available together with swap that is moving is the warning; one snapshot of free says nothing"
+forget: "the 14.9Gi versus 14Gi detail and the 0.2Gi margin; both sit in For the curious"
 ---
 
 # The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used

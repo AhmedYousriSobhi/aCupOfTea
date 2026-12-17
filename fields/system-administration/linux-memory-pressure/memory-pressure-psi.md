@@ -10,6 +10,10 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-oom-killer]
+echoes:
+  PSI: "Pressure Stall Information: the share of time tasks sit waiting for memory, not the bytes left"
+  task: "one per thread; the thing the scheduler sees as able to run on a CPU"
+  stalled: "a task is stalled on memory when it is ready to run but waiting for memory"
 ---
 
 # Pressure Stall Information: Measuring Time Lost, Not Bytes Left

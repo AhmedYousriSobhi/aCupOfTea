@@ -10,6 +10,13 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-cgroup-v2, linux-mem-rescuer-checklist, slurm-slurmstepd]
+echoes:
+  evicts: "the kernel pushes out pages nobody has used lately"
+  swap: "where a page that only exists in memory, such as heap or stack, is written when it is evicted"
+  page fault: "raised when a program touches an evicted page; the kernel reads it back from disk, far slower than RAM"
+  touch: "write to a buffer once so the kernel really backs it with RAM instead of promising it for later"
+context:
+  root-versus-ordinary-user: "unprivileged lock cap 8 MiB (64 KiB before Linux 5.16) · soft limit enforced · hard limit is the ceiling"
 ---
 
 # Memory Locking: Keeping a Rescuer in RAM with mlockall

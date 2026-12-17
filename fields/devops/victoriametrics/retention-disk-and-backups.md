@@ -11,6 +11,12 @@ tags: [victoriametrics, monitoring, storage]
 relations:
   prerequisites: [vm-single-node]
   related: [vm-vmagent-buffering]
+echoes:
+  snapshot: "an instant read-only view of the data directory, made with hard links, so it is free to create"
+  vmbackup: "asks the database for a snapshot and copies it to the destination"
+  read-only mode: "queries still work but new data is refused; it starts when free disk space drops below the limit"
+context:
+  proving-the-backup: "VictoriaMetrics v1.156.0 · Ubuntu 24.04.5 sandbox · hourly vm-backup job as user victoriametrics"
 ---
 
 # Retention, Full Disks and Backups: Looking After the Data Once It Lands

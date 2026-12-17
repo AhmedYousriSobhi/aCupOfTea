@@ -11,6 +11,11 @@ tags: [ansible, slurm]
 relations:
   prerequisites: [ansible-roles]
   related: [nhc-build-and-install]
+echoes:
+  canary: "the first batch is a single node, so if the change goes wrong only one node is affected"
+  drain: "no new jobs land on the node; running jobs finish normally"
+context:
+  step-2-canary-then-the-rest: "five lab nodes in containers · ansible-core 2.22.0 · Slurm 23.11.4 · order: drain, change, prove, resume"
 ---
 
 # The Reboot That Killed a Week of Jobs: Rolling Maintenance with Slurm
