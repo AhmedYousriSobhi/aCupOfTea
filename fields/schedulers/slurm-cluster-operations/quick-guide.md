@@ -30,7 +30,9 @@ relations:
 1. Confirm the reason.
 
    ```bash
+   # drained or down nodes, with the reason each was taken out
    sinfo -R
+   # the node's own record; keep only its Reason and State lines
    scontrol show node <node> | grep -iE 'reason|state'
    ```
 
@@ -40,7 +42,9 @@ relations:
 2. Find the full filesystem.
 
    ```bash
+   # disk space (-h = human sizes) for the filesystems holding these paths
    df -h /var/spool/slurmd /tmp /var/tmp /var/log
+   # inodes (file slots), not bytes: running out says "No space left" too
    df -i /var/spool/slurmd
    ```
 
@@ -50,7 +54,9 @@ relations:
 3. Find the culprit.
 
    ```bash
+   # -s = one total per path, -h = human sizes; errors go to /dev/null
    du -sh /tmp /var/tmp /var/log /home 2>/dev/null
+   # open files whose link count is below 1, i.e. deleted but still held open
    lsof +L1
    ```
 
@@ -60,8 +66,11 @@ relations:
 4. Free the temp files, then resume.
 
    ```bash
+   # confirm the headroom first
    df -h /var/spool/slurmd
+   # State=RESUME lifts the drain so jobs can land on the node again
    scontrol update NodeName=<node> State=RESUME
+   # -n = show only this node
    sinfo -n <node>
    ```
 
@@ -77,7 +86,9 @@ relations:
 1. Read the reason and the timers.
 
    ```bash
+   # drained or down nodes, with the reason each was taken out
    sinfo -R
+   # running config, keeping the two timeout settings (-E regex, -i any case)
    scontrol show config | grep -Ei 'killwait|unkillable'
    ```
 
@@ -87,6 +98,8 @@ relations:
 2. Look for processes the kernel will not release.
 
    ```bash
+   # every process; awk keeps those whose STAT (3rd column) starts with D
+   # (stuck in I/O)
    ps -eo pid,user,stat,wchan:32,cmd | awk '$3 ~ /^D/'
    ```
 
@@ -96,6 +109,7 @@ relations:
 3. Resume only when the node is clean.
 
    ```bash
+   # State=RESUME lifts the drain so jobs can land on the node again
    scontrol update NodeName=<node> State=RESUME
    ```
 
@@ -113,6 +127,8 @@ relations:
 1. Create the reservation.
 
    ```bash
+   # hold node2 for maintenance, 60 min from ten minutes from now (MAINT: not
+   # ordinary work; IGNORE_JOBS: create it although jobs run there)
    scontrol create reservation ReservationName=maint \
        StartTime=now+10minutes Duration=60 Nodes=node2 \
        Flags=MAINT,IGNORE_JOBS Users=root
@@ -124,7 +140,9 @@ relations:
 2. Check it.
 
    ```bash
+   # full details of one reservation: nodes, start, end, flags, users
    scontrol show reservation maint
+   # -T = list all reservations in a short table
    sinfo -T
    ```
 
@@ -134,6 +152,7 @@ relations:
 3. Check what is running on the nodes.
 
    ```bash
+   # jobs on node2 (-w): id, user, time left (-o picks the columns)
    squeue -w node2 -o "%i %u %L"
    ```
 
@@ -143,7 +162,9 @@ relations:
 4. When the work is done, release the nodes.
 
    ```bash
+   # remove the reservation; the node is schedulable again
    scontrol delete ReservationName=maint
+   # -N = one line per node; -o picks columns: %N name, %T state
    sinfo -N -o "%N %T"
    ```
 
@@ -161,6 +182,8 @@ relations:
 **Compute nodes only** (needs `RebootProgram` in `slurm.conf`):
 
 ```bash
+# ASAP: no new jobs, reboot each node as it empties; RESUME: back in service
+# after; reason shows in sinfo -R
 scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 ```
 
@@ -193,7 +216,9 @@ scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 2. Back up.
 
    ```bash
+   # where slurmctld keeps its saved state
    scontrol show config | grep StateSaveLocation
+   # dump the accounting database to a file (a backup)
    mysqldump --databases slurm_acct_db > backup.sql
    ```
 
@@ -203,6 +228,8 @@ scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 3. `slurmdbd` first. Stop it (`sacctmgr shutdown` or `systemctl stop slurmdbd`) and wait until it is fully down. Upgrade its packages, then run the first start by hand:
 
    ```bash
+   # run slurmdbd as user slurm, in the foreground (-D) to watch the
+   # conversion
    sudo -u slurm slurmdbd -D
    ```
 
@@ -216,7 +243,10 @@ scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 5. Clients and plugins.
 
    ```bash
+   # JSON output pinned to one format version, piped into your own script
    sinfo --json=v0.0.41 | my_site_script
+   # which slurm libraries this binary loads; a versioned libslurm.so means
+   # recompile
    ldd /path/to/binary | grep slurm
    ```
 
@@ -236,14 +266,20 @@ scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 4. Switch off `pam_systemd`:
 
    ```bash
+   # edit in place (-i): put a # in front of the pam_systemd.so line,
+   # disabling it
    sed -i 's/^session\toptional\tpam_systemd.so/#&/' /etc/pam.d/common-session
    ```
 
 5. Keep a door for admins:
 
    ```bash
+   # create the group (-f: no error if it already exists)
    groupadd -f hpcadmins
+   # add user admin to it, keeping their other groups (-a append, -G groups)
    usermod -aG hpcadmins admin
+   # access.conf, first match wins: allow hpcadmins from anywhere, refuse the
+   # rest
    printf '+:(hpcadmins):ALL\n-:ALL:ALL\n' >> /etc/security/access.conf
    ```
 

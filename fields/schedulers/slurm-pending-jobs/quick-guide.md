@@ -29,8 +29,12 @@ relations:
 1. Read the reason.
 
    ```bash
+   # my pending jobs (-u user, -t PD state); columns: id, name, priority,
+   # reason
    squeue -u $USER -t PD -o "%.8i %.12j %.8Q %.24r"
+   # just the Reason= word from the job record (-o: matched text only)
    scontrol show job <jobid> | grep -o 'Reason=[^ ]*'
+   # Slurm's estimated start time for this job
    squeue --start -j <jobid>
    ```
 
@@ -44,7 +48,9 @@ relations:
 3. If it is `Priority`, see why.
 
    ```bash
+   # each pending job's priority split into parts: total, age, fairshare, QOS
    sprio -o "%.6i %.6u %.9Y %.6A %.9F %.6Q"
+   # fairshare table (-a: all users; -o: shares, usage, resulting score)
    sshare -a -o account,user,rawshares,rawusage,effectvusage,fairshare
    ```
 
@@ -54,7 +60,9 @@ relations:
 4. If it is a limit (`QOS...` or `Assoc...`), read the live numbers.
 
    ```bash
+   # what slurmctld has cached about this QOS
    scontrol show assoc_mgr flags=qos qos=gpu-normal
+   # the same for the physics account's associations
    scontrol show assoc_mgr flags=assoc accounts=physics
    ```
 
@@ -85,7 +93,10 @@ relations:
 3. Put the cap on a partition QOS and add `DenyOnLimit`.
 
    ```bash
+   # new QOS where no user may hold more than 2 GPUs at once (-i: no prompt)
    sacctmgr -i add qos gpu-normal MaxTRESPerUser=gres/gpu=2
+   # reject a job that breaks the limit at submit, instead of leaving it
+   # pending
    sacctmgr -i modify qos gpu-normal set flags=DenyOnLimit
    ```
 
@@ -100,8 +111,11 @@ relations:
 ## Make an urgent lane
 
 ```bash
+# new QOS with a high priority number
 sacctmgr -i add qos urgent Priority=100
+# let carol use it (+= adds to her allowed QOS list)
 sacctmgr -i modify user carol set qos+=urgent
+# submit with that QOS
 sbatch -q urgent ...
 ```
 

@@ -74,16 +74,18 @@ The check compares the GPUs Slurm expects with the GPUs the node can see:
 ```bash
 #!/usr/bin/env bash
 # gpu-health - Slurm HealthCheckProgram: drain this node if it sees fewer GPUs than Slurm expects.
-node=$(hostname -s)
-info=$(scontrol show node "$node")
+node=$(hostname -s)                    # this node's short name
+info=$(scontrol show node "$node")     # its record, as Slurm sees it
+# GPUs Slurm expects: the number after Gres=gpu:<type>: (-o only match, -P Perl regex)
 want=$(grep -oP '\bGres=gpu:[^:]+:\K[0-9]+' <<<"$info")
 [ -z "$want" ] && exit 0                                  # not a GPU node
 grep -qP '\bState=\S*DRAIN' <<<"$info" && exit 0          # already drained: keep the existing reason
 have=$(ls -d /dev/nvidia[0-9]* 2>/dev/null | wc -l)       # real nodes: nvidia-smi -L | wc -l
+# fewer GPUs visible than configured? take the node out of service
 if [ "$have" -lt "$want" ]; then
   scontrol update nodename="$node" state=drain reason="gpu-health: $have/$want GPUs visible"
 fi
-exit 0
+exit 0                                                    # never fail the health check itself
 ```
 
 That's the second version. The first didn't have the `already drained` line, and the bug it caused is [below](#the-bug-it-overwrote-the-admins-reason).
@@ -138,6 +140,8 @@ Notice that bob asked for **one** GPU, and three healthy ones sat idle the whole
 Version 1 drained whenever GPUs were missing, whatever state the node was in. We drained `gpu001` by hand for planned work, then removed a GPU:
 
 ```bash
+# drain gpu001: running jobs finish, no new ones start; the reason shows in
+# sinfo -R
 scontrol update nodename=gpu001 state=drain reason="CHG-2044 firmware update"
 ```
 
@@ -193,7 +197,9 @@ Docs-only: Slurm 26.11 was at rc1 when this was written, and these come from its
 The 26.11 release notes list "per-device drain of GRES devices, CPUs, and memory with `scontrol update TresName=... Action=Drain`" and "the DEGRADED node state for nodes with drained TRES". From `scontrol(1)`:
 
 ```bash
+# drain one GPU (index 3) on tux1; the rest of the node keeps working
 scontrol update TresName=gres/gpu NodeName=tux1 Index=3 Action=Drain Reason=bad_gpu
+# list the GPUs drained this way
 scontrol show drainedtres
 ```
 

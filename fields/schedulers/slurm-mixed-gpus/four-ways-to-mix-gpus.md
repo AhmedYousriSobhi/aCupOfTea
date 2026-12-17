@@ -23,8 +23,11 @@ tags: [slurm, gpu, hpc]
 Dana, a researcher, needs 16 GPUs for a training run. The H100 partition has a two-day queue. The A100 nodes are busy too. So she gets clever and writes:
 
 ```bash
+# four nodes
 #SBATCH --nodes=4
+# four GPUs on each node, of any type
 #SBATCH --gres=gpu:4
+# each node may be H100 or A100 (the | is OR)
 #SBATCH --constraint="h100|a100"
 ```
 
@@ -137,12 +140,19 @@ A **heterogeneous job** is a job made of several **components**, each with its o
 
 ```bash
 #!/bin/bash
+# group 0: 2 nodes, 8 H100s each, from the h100 partition
 #SBATCH --nodes=2 --gres=gpu:h100:8 --partition=h100
+# separator: everything below describes the second group of the heterogeneous
+# job
 #SBATCH hetjob
+# group 1: 2 nodes, 8 A100s each, from the a100 partition
 #SBATCH --nodes=2 --gres=gpu:a100:8 --partition=a100
 
+# start the trainer on group 0, in the background (&)
 srun --het-group=0 ./trainer &
+# start the workers on group 1, at the same time
 srun --het-group=1 ./rollout_worker &
+# block until both finish, so the job doesn't end early
 wait
 ```
 

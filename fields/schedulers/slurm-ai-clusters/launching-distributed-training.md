@@ -30,6 +30,7 @@ Dana, a researcher, moves a training script from one 8-GPU node to two. The job 
 The batch script was:
 
 ```bash
+# two nodes, eight GPUs on each
 #SBATCH -N 2 --gpus-per-node=8
 python train.py
 ```
@@ -46,6 +47,8 @@ python train.py
 A Slurm allocation is a set of nodes. The batch script itself is a single shell process, and it runs on the **first** node of the allocation. To run anything on the other nodes, you start a **job step** with `srun`. Two nodes, one test:
 
 ```bash
+# 2 nodes (-N2); the batch shell prints its host, srun then runs hostname once
+# per task
 sbatch -p cpu -N2 --wrap 'hostname; srun hostname'
 ```
 
@@ -85,10 +88,15 @@ The test program: every rank adds its rank + 1, so with 4 ranks every rank must 
 # allreduce.py - every rank adds its number; all ranks should print the same sum.
 import os, socket, torch, torch.distributed as dist
 dist.init_process_group("gloo")   # reads RANK, WORLD_SIZE, MASTER_ADDR, MASTER_PORT
+# who am I (rank), and how many processes are there (world)?
 rank, world = dist.get_rank(), dist.get_world_size()
+# each process holds one number: its rank plus one (1, 2, 3, ...)
 t = torch.tensor([float(rank + 1)])
+# add the numbers of all processes; every process receives the same sum
 dist.all_reduce(t)
+# report rank, host, local rank on this node, and the sum
 print(f"rank {rank}/{world} on {socket.gethostname()} local_rank={os.environ.get('LOCAL_RANK')} sum={t.item():.0f}", flush=True)
+# leave the group cleanly
 dist.destroy_process_group()
 ```
 
@@ -102,9 +110,13 @@ One Slurm task per process. Slurm starts them all; a one-line wrapper renames Sl
 
 ```bash
 #!/bin/bash
+# job name; 2 nodes, 2 tasks each, 5-minute limit
 #SBATCH -J ddp-srun -p cpu -N 2 --ntasks-per-node=2 -t 00:05:00
 export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+# the port the ranks meet on
 export MASTER_PORT=29500
+# every task: map Slurm's numbering onto the names PyTorch reads (rank, total,
+# rank on this node)
 srun bash -c 'RANK=$SLURM_PROCID WORLD_SIZE=$SLURM_NTASKS LOCAL_RANK=$SLURM_LOCALID \
   exec /opt/torchenv/bin/python -W ignore /usr/local/share/allreduce.py'
 ```
@@ -143,8 +155,10 @@ One Slurm task **per node**. Each runs `torchrun`, which starts the per-node pro
 
 ```bash
 #!/bin/bash
+# job name; 2 nodes, 1 task each, 2 CPUs per task, 5-minute limit
 #SBATCH -J ddp-torchrun -p cpu -N 2 --ntasks-per-node=1 --cpus-per-task=2 -t 00:05:00
 head=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+# one torchrun per node
 srun /opt/torchenv/bin/torchrun \
   --nnodes="$SLURM_NNODES" --nproc-per-node=2 \
   --rdzv-backend=c10d --rdzv-endpoint="$head:29500" --rdzv-id="$SLURM_JOB_ID" \
@@ -212,8 +226,10 @@ The same two scripts, with these changes. These are from the PyTorch and Slurm d
 The researcher's script becomes Way 2, because `train.py` was already written for `torchrun`:
 
 ```bash
+# 2 nodes, one task each, 8 GPUs and 64 CPU cores per task
 #SBATCH -N 2 --ntasks-per-node=1 --gpus-per-node=8 --cpus-per-task=64
 head=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+# one torchrun per node, each starting 8 workers (one per GPU)
 srun torchrun --nnodes=2 --nproc-per-node=8 \
   --rdzv-backend=c10d --rdzv-endpoint="$head:29500" --rdzv-id="$SLURM_JOB_ID" train.py
 ```
