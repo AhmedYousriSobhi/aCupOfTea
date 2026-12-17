@@ -32,16 +32,25 @@ Replace `10.0.0.5` (the database) and `10.0.0.6` (a separate monitoring instance
 [Part 2, step 1](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#step-1-download-and-verify).
 
 ```bash
+# version to install; change it here to upgrade
 VM_VERSION=v1.156.0
+# download folder of that release on GitHub
 REL=https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}
 cd /tmp
+# for each of the two bundles: the server and the vm utilities
 for t in victoria-metrics vmutils; do
+  # download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L follow redirects, -O keep file name)
   curl -fsSLO ${REL}/${t}-linux-amd64-${VM_VERSION}.tar.gz
+  # download the checksum list of the same release
   curl -fsSLO ${REL}/${t}-linux-amd64-${VM_VERSION}_checksums.txt
+  # check the archive against its published sha256; stops the check if it differs
   grep "${t}-linux-amd64-${VM_VERSION}.tar.gz" ${t}-linux-amd64-${VM_VERSION}_checksums.txt | sha256sum --check
+  # unpack the archive here
   tar -xzf ${t}-linux-amd64-${VM_VERSION}.tar.gz
 done
+# copy the binaries into the PATH with mode 0755 (owner writes, everyone runs)
 install -m 0755 victoria-metrics-prod vmagent-prod vmalert-prod vmalert-tool-prod vmbackup-prod vmrestore-prod /usr/local/bin/
+# print the version to confirm the install
 victoria-metrics-prod --version
 ```
 
@@ -54,12 +63,18 @@ Expected: `...tar.gz: OK` for each tarball (a tampered one prints `FAILED` and e
 [Part 2, steps 2 and 4](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#step-2-a-user-and-two-directories).
 
 ```bash
+# system user for the service: no home folder and no login shell
 useradd --system --no-create-home --shell /usr/sbin/nologin victoriametrics
+# data folder owned by that user, mode 0750 (no access for others)
 install -d -o victoriametrics -g victoriametrics -m 0750 /var/lib/victoriametrics
+# config folder, readable by everyone
 install -d -m 0755 /etc/victoriametrics
+# make one random key per file name: delete.key and snapshot.key
 for k in delete snapshot; do
+  # 48 hex characters from openssl, saved readable only by the owner and the group
   openssl rand -hex 24 | install -m 0640 -g victoriametrics /dev/stdin /etc/victoriametrics/$k.key
 done
+# check the owners and permissions of the files
 ls -l /etc/victoriametrics/
 ```
 
@@ -72,6 +87,7 @@ Two keys on purpose: vmbackup logs the snapshot key, so it must not be able to d
 [Part 2, step 3](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#step-3-what-to-scrape).
 
 ```bash
+# write the scrape config: scrape every 30s the node exporters and VictoriaMetrics itself
 cat > /etc/victoriametrics/scrape.yml <<'EOF'
 global:
   scrape_interval: 30s
@@ -83,7 +99,9 @@ scrape_configs:
     static_configs:
       - targets: ['10.0.0.5:8428']
 EOF
+# check the scrape config only (dryRun), then exit; show only errors in the log
 victoria-metrics-prod -promscrape.config=/etc/victoriametrics/scrape.yml -promscrape.config.dryRun -loggerLevel=ERROR
+# print the exit code of the check (0 means the config is fine)
 echo "exit=$?"
 ```
 
@@ -96,6 +114,10 @@ Expected: no output, `exit=0`. A broken file exits 255 with the line number.
 [Part 2, steps 5 and 6](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#step-5-the-systemd-unit).
 
 ```bash
+# write the systemd unit. Its ExecStart flags: -storageDataPath = where data lives,
+# -retentionPeriod = how long samples are kept, -httpListenAddr = address and port to serve on,
+# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey = keys read from
+# the files made above, which protect the delete and snapshot endpoints
 cat > /etc/systemd/system/victoriametrics.service <<'EOF'
 [Unit]
 Description=VictoriaMetrics single-node
@@ -124,12 +146,18 @@ WantedBy=multi-user.target
 EOF
 
 # Lint by output: systemd-analyze verify exits 0 even when it finds a bad value
+# run the linter and keep its output in a variable
 out=$(systemd-analyze verify /etc/systemd/system/victoriametrics.service 2>&1)
+# print LINT OK when the output is empty, otherwise print it and fail
 [ -z "$out" ] && echo "LINT OK" || { echo "LINT FAIL: $out"; false; }
 
+# make systemd read the new unit file
 systemctl daemon-reload
+# start the service now and at every boot
 systemctl enable --now victoriametrics
+# ask the health endpoint; echo prints the exit code of curl
 curl -fsS http://10.0.0.5:8428/health; echo " exit=$?"
+# list the scrape targets with their health (small Python script, read as is)
 curl -s http://10.0.0.5:8428/api/v1/targets | python3 -c '
 import json, sys
 for t in json.load(sys.stdin)["data"]["activeTargets"]:
@@ -145,8 +173,10 @@ Expected: `LINT OK`, `OK exit=0`, then every job `up`. A target can show `down` 
 [Part 2](/fields/devops/victoriametrics/single-node-in-ten-minutes.md#changing-config-without-a-surprise). A HUP with a broken file keeps the old config and only logs an error. So: check, reload, confirm.
 
 ```bash
+# check the new config first; reload the service only if the check passed (&&)
 victoria-metrics-prod -promscrape.config=/etc/victoriametrics/scrape.yml -promscrape.config.dryRun -loggerLevel=ERROR \
   && systemctl reload victoriametrics
+# read the metric that says whether the last config reload worked (1 = yes)
 curl -s http://10.0.0.5:8428/metrics | grep '^vm_promscrape_config_last_reload_successful '
 ```
 
@@ -159,6 +189,9 @@ Expected: `vm_promscrape_config_last_reload_successful 1`. Flags need a restart,
 [Part 3](/fields/devops/victoriametrics/vmagent-and-the-network-blip.md#run-it). Buffers on disk while the database is unreachable.
 
 ```bash
+# vmagent flags: -promscrape.config = what to scrape; -remoteWrite.url = where to send the samples;
+# -remoteWrite.tmpDataPath = folder of the on-disk buffer; -remoteWrite.queuePath = that URL queue folder;
+# -remoteWrite.maxDiskUsagePerURL = cap of the buffer per URL; -httpListenAddr = address of its own web port
 vmagent-prod \
   -promscrape.config=/etc/vmagent/scrape.yml \
   -remoteWrite.url=http://10.0.0.5:8428/api/v1/write \
@@ -201,8 +234,10 @@ Lowering retention deletes data with no undo: back up first, change one node, wa
 [Part 4](/fields/devops/victoriametrics/retention-disk-and-backups.md#an-hourly-job-you-can-leave-running). Hourly incremental into `latest/`, daily server-side copy into a dated folder, 14 days kept.
 
 ```bash
+# backup folder owned by the service user
 install -d -o victoriametrics -g victoriametrics -m 0750 /backup/victoriametrics
 
+# write the backup script (hourly incremental backup, plus a daily copy and cleanup)
 cat > /usr/local/sbin/vm-backup <<'EOF'
 #!/usr/bin/env bash
 # Hourly: incremental backup into latest/. Once a day: server-side copy of latest/ into YYYYMMDD/.
@@ -236,9 +271,12 @@ if [ "$(date +%H)" = "$DAILY_HOUR" ]; then
 fi
 echo "vm-backup: ok"
 EOF
+# make the script executable
 chmod 0755 /usr/local/sbin/vm-backup
+# run it once as the victoriametrics user; echo prints its exit code
 runuser -u victoriametrics -- /usr/local/sbin/vm-backup; echo "exit=$?"
 
+# write the systemd service that runs the script once
 cat > /etc/systemd/system/vm-backup.service <<'EOF'
 [Unit]
 Description=VictoriaMetrics backup (hourly incremental, daily copy)
@@ -251,6 +289,7 @@ Group=victoriametrics
 ExecStart=/usr/local/sbin/vm-backup
 EOF
 
+# write the timer that starts it every hour at minute 5
 cat > /etc/systemd/system/vm-backup.timer <<'EOF'
 [Unit]
 Description=Run vm-backup every hour
@@ -263,8 +302,11 @@ Persistent=true
 WantedBy=timers.target
 EOF
 
+# make systemd read the new unit files
 systemctl daemon-reload
+# start the timer now and at every boot
 systemctl enable --now vm-backup.timer
+# show when it ran last and runs next
 systemctl list-timers vm-backup.timer
 ```
 
@@ -277,9 +319,12 @@ Expected: `vm-backup: ok`, `exit=0`, and the next run at five past the hour. `fs
 [Part 4](/fields/devops/victoriametrics/retention-disk-and-backups.md#proving-the-backup). Monthly. vmrestore makes the target match the backup exactly, so never point it at a live data directory (it refuses while the lock is held).
 
 ```bash
+# restore today daily copy into a test folder (vmrestore flags: -src source, -storageDataPath target)
 vmrestore-prod -src=fs:///backup/victoriametrics/$(date +%Y%m%d) \
   -storageDataPath=/srv/restore-test -loggerLevel=ERROR
+# start a second server on the restored data on another port, in the background (&)
 victoria-metrics-prod -storageDataPath=/srv/restore-test -httpListenAddr=127.0.0.1:8435 &
+# ask it how many series had data in the last 2 hours (-s quiet, --data-urlencode encodes the query)
 curl -s http://127.0.0.1:8435/api/v1/query \
   --data-urlencode 'query=count(count_over_time({job="node"}[2h]))'
 ```
@@ -294,14 +339,21 @@ Expected: the same count as the same query on the live database.
 
 ```yaml
 groups:
+  # one group of rules
   - name: vm-self
+    # how often the rules are evaluated
     interval: 30s
     rules:
+      # alert rule name
       - alert: VMStorageReadOnly
+        # expression to evaluate; the alert fires while it returns something
         expr: vm_storage_is_read_only == 1
+        # it must stay true for this long before the alert fires
         for: 1m
+        # labels attached to the alert
         labels:
           severity: critical
+        # text for the notification; {{ ... }} is filled in with the label values
         annotations:
           summary: "VictoriaMetrics at {{ $labels.instance }} is read-only and rejecting writes"
       - alert: VMScrapeConfigReloadFailed
@@ -312,6 +364,7 @@ groups:
         annotations:
           summary: "Scrape config reload failed on {{ $labels.instance }}; old config still active"
       - alert: VMAgentQueueBacklog
+        # 100e6 is 100 million bytes
         expr: sum by (instance) (vmagent_remotewrite_pending_data_bytes) > 100e6
         for: 15m
         labels:
@@ -323,7 +376,9 @@ groups:
 The test file `rules_test.yml` and the mutation script `check-rules.sh` are printed in full in [Tests that can fail](/fields/devops/victoriametrics/metricsql-and-vmalert.md#tests-that-can-fail). Run both:
 
 ```bash
+# run the rule unit tests; echo prints the exit code
 vmalert-tool-prod unittest --files rules_test.yml; echo "exit=$?"
+# run the checks script of the repo; echo prints the exit code
 ./check-rules.sh; echo "exit=$?"
 ```
 
@@ -340,13 +395,17 @@ Expected: `SUCCESS`, then `PASS  real rules` and one `PASS  mutant caught` per m
 [Part 5](/fields/devops/victoriametrics/metricsql-and-vmalert.md#run-vmalert). On the **monitoring** instance, not the one being watched.
 
 ```bash
+# only validate the rules file, then exit; echo prints the exit code
 vmalert-prod -rule=/etc/vmalert/rules.yml -dryRun; echo "exit=$?"
+# vmalert flags: -rule = rules file; -datasource.url = where queries run; -remoteWrite.url = where
+# alert state is stored; -notifier.url = Alertmanager to send alerts to; -httpListenAddr = its web port
 vmalert-prod \
   -rule=/etc/vmalert/rules.yml \
   -datasource.url=http://10.0.0.6:8428 \
   -remoteWrite.url=http://10.0.0.6:8428 \
   -notifier.url=http://10.0.0.6:9093 \
   -httpListenAddr=10.0.0.6:8880
+# list the alerts vmalert knows about now
 curl -s http://10.0.0.6:8880/api/v1/alerts
 ```
 
