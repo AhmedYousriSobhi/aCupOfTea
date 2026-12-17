@@ -119,6 +119,8 @@ Here's each rung from part 1 with the signal that shows it, as exposed by dcgm-e
 To see the remap state of a GPU by hand, `nvidia-smi` has a dedicated view. These field names are from its documentation; confirm them with `nvidia-smi --help-query-remapped-rows` on your driver.
 
 ```bash
+# Query the bus id, whether a remap is pending and whether a remap failed, as
+# CSV.
 nvidia-smi --query-remapped-rows=gpu_bus_id,remapped_rows.pending,remapped_rows.failure --format=csv
 ```
 

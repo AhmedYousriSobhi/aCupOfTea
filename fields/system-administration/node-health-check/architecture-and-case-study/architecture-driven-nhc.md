@@ -80,18 +80,26 @@ Model what the cluster *should* be, at the level an architect would draw it. The
 A class reads like a spec sheet:
 
 ```yaml
+# One hardware class: one entry per distinct hardware build.
 gpu-h100:
   nodes: "gpu[01-30],gpu32"          # gpu31 is out for RMA
+  # role: what the node does (picks its service and hygiene checks).
   role: compute
+  # Sockets, cores and threads the node must report (check_hw_cpuinfo).
   cpu: {sockets: 2, cores: 96, threads: 192}
+  # NUMA nodes that must be online (check_arch_numa_nodes).
   numa_nodes: 2
+  # Expected RAM (check_hw_physmem, plus the default fudge factor).
   memory: 2TB
   fabric: ndr-rail                   # 8 x NDR HCAs, defined once under fabrics
+  # Names of mounts defined once in the storage section.
   mounts: [home, scratch, apps]
+  # GPU facts: count, model, and which kernel Xid codes mean broken hardware.
   gpus:
     count: 8
     model: "H100"
     fatal_xids: [48, 79, 94, 95, 119]
+    # Level of the deep DCGM diagnostic (used in the deep context only).
     deep_diag_level: 2
 ```
 
@@ -118,7 +126,10 @@ Ordering inside each class is cheapest-and-most-likely-first: mounts, then GPUs,
 ## Step 2: the generator
 
 ```bash
+# The generator needs PyYAML.
 pip install pyyaml
+# Read the YAML and write the NHC configs into build/. --slurm-conf cross-checks
+# against slurm.conf; --strict makes any inconsistency fail the run.
 python3 nhc_gen.py cluster.yaml --out build/ --slurm-conf /etc/slurm/slurm.conf --strict
 ```
 
@@ -129,6 +140,7 @@ It does four jobs.
 **2. Cross-check `slurm.conf`.** The generator parses `NodeName` lines (including `NodeName=DEFAULT` and `\` continuations) and compares them with the architecture. Here's the real output against a `slurm.conf` with the three drifts from the table at the top:
 
 ```text
+# Run the generator against a slurm.conf that disagrees with the YAML.
 $ python3 nhc_gen.py cluster-example.yaml --out build --slurm-conf slurm-drift.conf
 ERROR:   slurm.conf: 4 node(s) not covered by any class, so they get no health checks: cn513, cn514, cn515, cn516
 ERROR:   class 'cpu-std' vs slurm.conf (cn001 and others): RealMemory=530000 MB exceeds the 524288 MB the node has; Slurm will drain it as 'Low RealMemory'
@@ -139,6 +151,7 @@ Nothing written.
 And against a consistent one:
 
 ```text
+# Same run against a slurm.conf that matches.
 $ python3 nhc_gen.py cluster-example.yaml --out build --slurm-conf slurm-good.conf
 OK: 545 nodes in 4 classes -> nhc.conf, nhc-epilog.conf, nhc-deep.conf in build/
 ```
@@ -162,25 +175,42 @@ The coverage check is the most valuable line in the whole tool. It turns "nodes 
 ##############################################################################
 
 ### Global
+# df options for the free-space and free-inode checks (-i = inodes).
 * || DF_FLAGS="-Tkal"
 * || DFI_FLAGS="-Tial"
+# The root filesystem must be mounted read-write.
 * || check_fs_mount_rw -f /
+# The Slurm controller must answer ping.
 * || check_net_ping -W 2 -c 2 slurmctl01
 
 ### class gpu-h100 (31 nodes, role compute)
+# Mounts: -t is the filesystem type, -s the source, last argument the mount
+# point.
 {gpu[01-30],gpu32} || check_fs_mount_rw -t nfs -s 'nas01:/export/home' -f /home
 {gpu[01-30],gpu32} || check_fs_mount_rw -t lustre -s '*@o2ib*:/scratch' -f /scratch
 {gpu[01-30],gpu32} || check_fs_mount_ro -t nfs -s 'nas01:/export/apps' -f /apps
+# 8 GPUs must be visible.
 {gpu[01-30],gpu32} || check_arch_gpu_count 8
+# Fail if the kernel log shows a fatal Xid (the leading ! means fail on a
+# match); -M is the message shown.
 {gpu[01-30],gpu32} || check_cmd_dmesg -m '!/NVRM: Xid [(]PCI:[^)]*[)]: (48|79|94|95|119),/' -M 'Fatal GPU Xid in kernel log'
+# sshd and munged must be running (-u: user, -d: process name, -S: service to
+# start).
 {gpu[01-30],gpu32} || check_ps_service -u root -d sshd -S sshd
 {gpu[01-30],gpu32} || check_ps_service -u munge -d munged -S munge
+# 2 sockets, 96 cores, 192 threads.
 {gpu[01-30],gpu32} || check_hw_cpuinfo 2 96 192
+# 2 NUMA nodes online.
 {gpu[01-30],gpu32} || check_arch_numa_nodes 2
+# 2TB RAM (min and max), with a 3% fudge factor.
 {gpu[01-30],gpu32} || check_hw_physmem 2TB 2TB 3%
+# InfiniBand link rate 400 on device mlx5_0.
 {gpu[01-30],gpu32} || check_hw_ib 400 mlx5_0
    ... one check_hw_ib line per rail HCA ...
+# Every GPU name must contain H100.
 {gpu[01-30],gpu32} || check_arch_gpu_model 'H100'
+# Only log (to syslog) stray user processes and processes not started by slurmd;
+# nothing is killed.
 {gpu[01-30],gpu32} || check_ps_unauth_users log syslog
 {gpu[01-30],gpu32} || check_ps_userproc_lineage log syslog
 ```
@@ -218,13 +248,19 @@ Generated configs are only trustworthy if something executes them. NHC 1.5 can r
 > **Run these tests only in CI or a throwaway container.** `MARK_OFFLINE=0` stops draining, not fixing: checks with auto-fix flags still act. In testing, NHC tried to start `sshd` and `munge` and created `/scratch` and `/apps` on the test machine. [`nhc_test_harness.sh`](/fields/system-administration/node-health-check/architecture-and-case-study/nhc_test_harness.sh) refuses to run outside CI or a container unless you pass `--force`.
 
 ```bash
+# NHC 1.5 can run straight from a Git clone.
 git clone --depth 1 --branch 1.5 https://github.com/mej/nhc.git /tmp/nhc
+# Copy its scripts to a test folder and add our own check module.
 mkdir -p /tmp/nhctest && cp -r /tmp/nhc/scripts /tmp/nhctest/ && cp acme_arch.nhc /tmp/nhctest/scripts/
 mkdir -p /var/run/nhc                      # PID file directory (1.5)
 
 nhc_test() {   # usage: nhc_test <conf> <host> [VAR=value ...]
   local conf=$1 host=$2; shift 2
+  # Point NHC at the test folder instead of /etc/nhc.
   NHC_CFG_CONFDIR=/tmp/nhctest NHC_CFG_INCDIR=/tmp/nhctest/scripts \
+    # -c config file, -m act as this host, -l- log to stdout, -t 60 watchdog of
+    # 60 s, -a run all checks, -v verbose. The VAR=value words override
+    # settings: no resource manager, never mark offline.
     /tmp/nhc/nhc -c "$conf" -m "$host" -l- -t 60 -a -v NHC_RM=none MARK_OFFLINE=0 "$@"
 }
 ```
@@ -232,6 +268,8 @@ nhc_test() {   # usage: nhc_test <conf> <host> [VAR=value ...]
 **Test 1: does each node get the right lines?** Count the checks selected per host:
 
 ```bash
+# Run the checks as each host name and print only the first 'of N' match of the
+# output.
 for h in cn100 cn500 gpu07 gpu31 login01 storage01; do
   printf '%-10s ' "$h"; nhc_test build/nhc.conf "$h" | grep -m1 -oE 'of [0-9]+'
 done
@@ -256,11 +294,15 @@ Turn that table into assertions and a change that accidentally drops a class's c
 ```bash
 # fake nvidia-smi with 8 healthy GPUs, and one where a GPU fell off the bus
 for n in 8 7; do
+  # Write a script that prints 8 (or 7) GPU names, like nvidia-smi would.
   printf '#!/bin/bash\nfor i in $(seq %d); do echo "NVIDIA H100 80GB HBM3"; done\n' "$n" > /tmp/fake-smi$n
 done
 chmod +x /tmp/fake-smi*; echo "0-1" > /tmp/numa2      # fake 2-NUMA-node layout
 
+# Run as gpu07 with the fake nvidia-smi and the fake NUMA file (ARCH_NVSMI,
+# ARCH_NUMA_ONLINE).
 nhc_test build/nhc.conf gpu07 ARCH_NVSMI=/tmp/fake-smi8 ARCH_NUMA_ONLINE=/tmp/numa2 | grep -A1 check_arch
+# With only 7 GPUs, the GPU count check must fail.
 nhc_test build/nhc.conf gpu07 ARCH_NVSMI=/tmp/fake-smi7 | grep 'failed:  check_arch_gpu_count'
 #  -> Health check failed:  check_arch_gpu_count:  7 GPUs visible, expected 8
 ```
@@ -268,10 +310,15 @@ nhc_test build/nhc.conf gpu07 ARCH_NVSMI=/tmp/fake-smi7 | grep 'failed:  check_a
 **Test 3: does the Xid line catch a fatal Xid?** Prepend a line that swaps `dmesg` for a fake log:
 
 ```bash
+# Fake kernel log lines: a fatal Xid 79 and a harmless Xid 13.
 printf '[5012.3] NVRM: Xid (PCI:0000:3b:00): 79, pid=4242, GPU has fallen off the bus.\n' > /tmp/dmesg-bad
 printf '[7.1] NVRM: Xid (PCI:0000:3b:00): 13, pid=1, Graphics Exception\n'                   > /tmp/dmesg-ok
 for f in dmesg-bad dmesg-ok; do
+  # Build a config that reads the fake log (NHC_DMESG_CMD), then the real epilog
+  # config.
   { echo "* || NHC_DMESG_CMD=( cat /tmp/$f )"; cat build/nhc-epilog.conf; } > /tmp/ep.conf
+  # Run it and show the first line that reports a failed Xid check or
+  # completion.
   printf '%-10s ' "$f"; nhc_test /tmp/ep.conf gpu07 ARCH_NVSMI=/tmp/fake-smi8 | grep -E 'Xid.*failed|completed' | head -1
 done
 #  dmesg-bad  Health check failed:  check_cmd_dmesg:  Fatal GPU Xid in kernel log.
@@ -283,6 +330,7 @@ Real hardware failures are rare and you can't schedule them. Fakes let you prove
 **All three tests in one script.** [`nhc_test_harness.sh`](/fields/system-administration/node-health-check/architecture-and-case-study/nhc_test_harness.sh) runs them with assertions. Expected check counts per host live in a block at the top; update them when `cluster.yaml` changes. On the example cluster:
 
 ```text
+# Run the test harness on the generated files; CI=true is its safety guard.
 $ CI=true ./nhc_test_harness.sh build
 ok   - cn100 nhc: 15 checks
 ...
@@ -317,17 +365,21 @@ A minimal pipeline, here as GitHub Actions; the shape is the same in GitLab or J
 ```yaml
 # .github/workflows/nhc.yml in your cluster-config repo
 name: nhc
+# Run on every pull request and every push.
 on: [pull_request, push]
 jobs:
   generate-and-test:
     runs-on: ubuntu-latest
     steps:
+      # Fetch the repository.
       - uses: actions/checkout@v4
+      # The generator needs PyYAML.
       - run: pip install pyyaml
       - name: Generate (fails on inconsistency or slurm.conf drift)
         run: python3 nhc/nhc_gen.py nhc/cluster.yaml --out build --slurm-conf slurm/slurm.conf --strict
       - name: Test with real NHC 1.5
         run: sudo -E bash nhc/nhc_test_harness.sh build     # -E keeps CI=true for the safety guard
+      # Keep the generated files as a downloadable build result.
       - uses: actions/upload-artifact@v4
         with: {name: nhc-build, path: build/}
 ```

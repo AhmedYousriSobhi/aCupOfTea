@@ -274,6 +274,8 @@ systemd-cgtop -m                                   # live memory per group, like
 To set a limit safely, let systemd do it on a throwaway group, which cleans up after itself:
 
 ```bash
+# Run a command in a temporary scope with limits: MemoryHigh = start throttling,
+# MemoryMax = hard limit, MemorySwapMax=0 = no swap.
 systemd-run --user --scope -p MemoryHigh=200M -p MemoryMax=300M -p MemorySwapMax=0 <command>
 ```
 

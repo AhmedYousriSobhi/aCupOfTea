@@ -111,6 +111,7 @@ The answer is no, and here is the evidence, from a throwaway Ubuntu 26.04 VM wit
 **1. `mpicc` is just gcc with extra flags.** It adds the MPI headers and library and nothing about threads:
 
 ```bash
+# Print the real compiler command that the mpicc wrapper runs.
 mpicc --showme
 ```
 

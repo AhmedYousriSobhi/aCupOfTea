@@ -71,12 +71,17 @@ Requirements are refreshingly short: `bash` 4.3 or newer, the usual coreutils, a
 
 ```bash
 VER=1.5    # check the releases page for the current version
+# Download the release tarball (-L follows redirects, -O keeps the file name).
 curl -LO https://github.com/mej/nhc/releases/download/${VER}/lbnl-nhc-${VER}.tar.xz
+# Unpack it.
 tar xf lbnl-nhc-${VER}.tar.xz
 cd lbnl-nhc-${VER}
 
+# Configure the build: install under /usr, config in /etc, helpers in
+# /usr/libexec.
 ./configure --prefix=/usr --sysconfdir=/etc --libexecdir=/usr/libexec
 make test        # optional, strongly recommended
+# Install system-wide.
 sudo make install
 ```
 
@@ -89,6 +94,7 @@ Want a `.deb` instead of `make install` sprinkling files around? Wrap the instal
 ## Route C: straight from Git
 
 ```bash
+# Get the source.
 git clone https://github.com/mej/nhc.git
 cd nhc
 git log --oneline -3          # see what you're getting; `git switch dev` for bleeding edge
@@ -102,7 +108,9 @@ Now either install directly, or produce RPMs the way upstream does:
 
 ```bash
 make dist                     # creates lbnl-nhc-<version>.tar.xz (or .gz)
+# Build an RPM straight from the tarball (-ta).
 rpmbuild -ta lbnl-nhc-*.tar.*
+# List the RPMs that were built.
 ls -lR ~/rpmbuild/RPMS
 ```
 
@@ -130,6 +138,7 @@ Whichever route you took (with the prefixes above), you get this layout:
 Not sure where *your* build put things? On 1.5:
 
 ```bash
+# Print version info; each extra -V prints more.
 nhc -V -V -V     # version, runtime setup, and path settings
 ```
 
@@ -144,6 +153,8 @@ Two tests, thirty seconds:
 sudo nhc -e 'check_fs_mount_rw -f /' && echo "root fs is rw, NHC works"
 
 # 2. Run the shipped config, verbose, to stdout, never touching the scheduler
+# -d debug, -v show each check, -t 0 no watchdog timeout, -l- log to stdout;
+# MARK_OFFLINE=0 never touches the scheduler.
 sudo nhc -d -v -t 0 -l- MARK_OFFLINE=0
 ```
 
@@ -167,11 +178,13 @@ Installing by hand on one node is a lab exercise. In production:
 A minimal Ansible sketch:
 
 ```yaml
+# Install the package.
 - name: NHC package
   ansible.builtin.dnf:
     name: lbnl-nhc
     state: present
 
+# Render the config from a template.
 - name: NHC config
   ansible.builtin.template:
     src: nhc.conf.j2
@@ -179,6 +192,7 @@ A minimal Ansible sketch:
     owner: root
     mode: "0644"
 
+# Copy our own check modules next to the built-in ones.
 - name: Site check modules
   ansible.builtin.copy:
     src: "files/nhc/{{ item }}"

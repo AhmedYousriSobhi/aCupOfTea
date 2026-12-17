@@ -27,6 +27,7 @@ relations:
 Lena runs a GPU cluster joined to the company's AD. Over the weekend six new nodes arrived, built from a fresh image: `realm join`, done, into the Slurm partition. Monday morning, Rafael's ticket: "my job output on `/scratch` is owned by a number."
 
 ```text
+# -l long listing, -n show numeric owner and group IDs instead of names.
 $ ls -ln /scratch/ahmed
 -rw-r--r-- 1 704401104 704400513  out-a.h5
 -rw-r--r-- 1     10001     10000  out-b.h5
@@ -55,6 +56,10 @@ The rest of this page is how a node gets its answer, and how to make every node 
 Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
 
 # 2. Promote to first DC in a new forest
+# -DomainName: DNS name of the new domain; -DomainNetbiosName: its short name;
+# -InstallDns: also install DNS; -ForestMode/-DomainMode: functional levels;
+# -SafeModeAdministratorPassword: the recovery-mode password. The backticks
+# continue the command on the next line.
 Install-ADDSForest `
   -DomainName "hpc.internal" `
   -DomainNetbiosName "HPC" `
@@ -71,9 +76,15 @@ Install-ADDSForest `
 Samba can be the DC. One command builds the whole forest, here with the RFC 2307 Unix attributes in the schema from day one:
 
 ```bash
+# provision: create a new AD domain on this machine. --realm: Kerberos realm;
+# --domain: short domain name; --server-role=dc: act as a domain controller;
+# --dns-backend=SAMBA_INTERNAL: Samba's built-in DNS; --use-rfc2307: store POSIX
+# uidNumber/gidNumber; --host-ip: this server's address.
 samba-tool domain provision --realm=HPC.INTERNAL --domain=HPC --server-role=dc \
   --dns-backend=SAMBA_INTERNAL --use-rfc2307 --host-ip=10.250.99.10
+# Create a group with a fixed numeric GID.
 samba-tool group add hpc-users --gid-number=10000
+# Create a user with fixed UID and GID, login shell and home directory.
 samba-tool user create ahmed --uid-number=10001 --gid-number=10000 \
   --login-shell=/bin/bash --unix-home=/home/ahmed
 ```
@@ -116,6 +127,8 @@ On Samba, `samba-tool dbcheck` is the database check: `Checked 285 objects (0 er
 
 ```bash
 # From any machine, confirm Kerberos realm is answering
+# nc -zv: only test that the port opens (-z), verbosely (-v). 88 = Kerberos, 389
+# = LDAP.
 nc -zv dc01.hpc.internal 88
 nc -zv dc01.hpc.internal 389
 ```
@@ -131,6 +144,7 @@ Most guides get this wrong in one of two ways: `winbind` (NTLM-era, built for Sa
 realm discover hpc.internal
 
 # 2. Join (creates a computer object + keytab automatically)
+# --user: the AD account used to join.
 realm join --user=ahmed hpc.internal
 
 # 3. Confirm
@@ -199,21 +213,31 @@ Two lines in the join log are worth a second look:
 
 ```ini
 [sssd]
+# [sssd]: which domains and which SSSD services run.
 domains = hpc.internal
 config_file_version = 2
 services = nss, pam
 
+# One domain section: where identities and logins come from.
 [domain/hpc.internal]
 default_shell = /bin/bash
+# Remember the password, to get a Kerberos ticket once the DC is back.
 krb5_store_password_if_offline = True
+# Cache credentials so users can log in while the DC is unreachable.
 cache_credentials = True
 krb5_realm = HPC.INTERNAL
 realmd_tags = manages-system joined-with-adcli
+# Identities come from AD.
 id_provider = ad
+# Home directory when AD gives none: %u is the user name, %d the domain.
 fallback_homedir = /home/%u@%d
 ad_domain = hpc.internal
+# Show users as user@domain.
 use_fully_qualified_names = True
+# True: compute UIDs from the Windows SID; False: read uidNumber/gidNumber from
+# AD.
 ldap_id_mapping = True
+# AD decides who may log in.
 access_provider = ad
 ```
 
@@ -263,7 +287,9 @@ access_provider = ad
 # Critical for HPC: consistent numeric UID/GID across every node.
 # With mixed settings, nodes disagree about UIDs → NFS/Weka permission chaos.
 ldap_id_mapping = False
+# The AD attribute that holds the UID.
 ldap_user_uid_number = uidNumber
+# The AD attribute that holds the GID.
 ldap_user_gid_number = gidNumber
 
 cache_credentials = True        # offline login survives a DC outage
@@ -289,6 +315,7 @@ A related warning from the node's SSSD log, worth knowing when you see it: with 
 Part 1 said `files` comes first in `nsswitch.conf`, so a local account shadows an AD one. Two experiments on the joined node (with short names turned on):
 
 ```text
+# Create a local user: -u UID, -M no home directory, -s login shell.
 $ useradd -u 2000 -M -s /bin/bash ahmed
 useradd: user 'ahmed' already exists          # exit 9
 ```
@@ -296,6 +323,7 @@ useradd: user 'ahmed' already exists          # exit 9
 `useradd` asks NSS, NSS asks SSSD, and SSSD says `ahmed` exists. So you can't create the collision by accident with `useradd`. Write the line into `/etc/passwd` by hand (a config-management tool, a restored image), and the shadowing is real:
 
 ```text
+# The user as NSS resolves it.
 $ getent passwd ahmed
 ahmed:x:2000:2000:local ahmed:/home/ahmed-local:/bin/bash
 $ id ahmed
@@ -341,6 +369,7 @@ Slurm itself doesn't authenticate users: PAM and NSS do, before Slurm ever sees 
 ### Verification pass
 
 ```bash
+# Is the machine joined, and where does the config come from?
 realm list                              # confirms join + config source
 getent passwd ahmed                     # NSS resolution working?
 id ahmed                                # UID/GID as expected, matches other nodes?
@@ -410,10 +439,12 @@ Check all three **before** diving into SSSD log verbosity.
 ```ini
 # /etc/sssd/sssd.conf
 [domain/hpc.internal]
+# debug_level: log detail from 0 up to 9 (most detailed).
 debug_level = 9
 ```
 
 ```bash
+# Restart SSSD, then follow its domain log live.
 sudo systemctl restart sssd
 sudo tail -f /var/log/sssd/sssd_hpc.internal.log
 ```
@@ -448,15 +479,19 @@ dig SRV _ldap._tcp.hpc.internal +short
 dig SRV _kerberos._tcp.hpc.internal +short
 
 # --- Time ---
+# Clock offset from NTP time (chrony).
 chronyc tracking | grep "System time"
 
 # --- Kerberos ---
+# Get a Kerberos ticket, then list the ticket cache.
 kinit ahmed && klist
 
 # --- NSS/PAM/SSSD ---
 getent passwd ahmed
 id ahmed
+# SSSD's own check of one user.
 sssctl user-checks ahmed
+# Is the daemon running?
 systemctl is-active sssd
 
 # --- Cross-node consistency (run on 2+ nodes, diff output) ---
