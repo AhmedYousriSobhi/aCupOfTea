@@ -152,6 +152,13 @@ That is the trap behind "the old script with the new code". A pending job that h
 
 Even a running job can pick up a change, if the script later runs `source config.sh` or the Python process imports a module it has not loaded yet.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: the job freezes the letter, not the world it points to</summary>
+
+Edit your code as much as you like: jobs read it when they run. To change the script itself, cancel and resubmit; waiting never makes the copy update.
+
+</details>
+
 One more thing about that frozen text: how does `sbatch` read it in the first place?
 
 * * *
@@ -312,14 +319,21 @@ The man page says `-B` prints `NONE` when the job had no script. SchedMD's SC21 
 Two cautions that are my own, not from the docs.
 
 > [!WARNING]
-> Don't switch on `job_env` cluster-wide first. Scripts and environments can hold secrets, so think about who can read the accounting database before enabling `job_env`. And storing them grows the database, which makes dumps and schema conversions slower. Safe path: enable `job_script` alone first, check database size after a week of normal load, then decide on `job_env`. Rollback is removing the flag from `AccountingStoreFlags` and reconfiguring. Rows already stored probably stay in the database (my inference, untested).
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: the job freezes the letter, not the world it points to</summary>
-
-Edit your code as much as you like: jobs read it when they run. To change the script itself, cancel and resubmit; waiting never makes the copy update.
-
-</details>
+> Don't switch on `job_env` cluster-wide first. Scripts and environments can hold secrets, and storing them makes the accounting database bigger.
+>
+> <details>
+> <summary>Why it matters, a safer order, and how to undo it</summary>
+>
+> **Why it matters.** Anyone who can read the accounting database may be able to read what you store there, so think about who that is before enabling `job_env`. A bigger database also makes dumps and schema conversions slower.
+>
+> **A safer order:**
+> 1. Enable `job_script` alone.
+> 2. Check the database size after a week of normal load.
+> 3. Then decide on `job_env`.
+>
+> **How to undo it.** Remove the flag from `AccountingStoreFlags` and reconfigure. Rows already stored probably stay in the database (my inference, untested).
+>
+> </details>
 
 That is the whole tale. The Scroll below puts it on one card.
 
