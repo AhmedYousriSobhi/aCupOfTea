@@ -54,6 +54,7 @@ MetricsType=metrics/openmetrics
 The metrics are served by `slurmctld` itself, on its normal port (default 6817). No exporter process, no extra port:
 
 ```text
+# fetch the metrics page of slurmctld (-s: no progress bar)
 $ curl -s http://s26a:6817/metrics
 slurmctld index of metrics endpoints:
   '/metrics/jobs': get job metrics
@@ -135,6 +136,7 @@ slurm_node_memory_bytes{node="s26a"} 1000
 CPUs free, memory **fully allocated**. Each 1-CPU job had been given all of its node's memory. That's the default: with memory as a consumable resource (`CR_Core_Memory`) and no `DefMemPerCPU`, `DefMemPerGPU` or `DefMemPerNode`, a job that doesn't ask for memory gets the whole node's. `slurm.conf(5)` says `DefMemPerNode`'s default is `0 (unlimited)`, and the lab showed it:
 
 ```text
+# the running config, keeping only the default-memory settings
 $ scontrol show config | grep DefMemPer
 DefMemPerNode           = UNLIMITED
 ```

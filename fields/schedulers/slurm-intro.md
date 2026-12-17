@@ -52,10 +52,14 @@ The word means two different things, and mixing them up costs you an afternoon. 
 The first, on the machine I'm typing on (Linux 7.0.0-48, my own run):
 
 ```text
+# $$ is the process ID of this very shell; -o picks the columns:
+# PSR = the CPU it last ran on, CLS = scheduling class (TS = time-sharing)
 $ ps -o pid,psr,cls,pri,comm -p $$
     PID PSR CLS PRI COMMAND
  194642   7  TS  19 bash
 
+# chrt -p prints the scheduling policy of that process:
+# SCHED_OTHER is the normal time-sharing policy of Linux
 $ chrt -p $$
 pid 194642's current scheduling policy: SCHED_OTHER
 pid 194642's current scheduling priority: 0
@@ -71,6 +75,8 @@ That is the **OS process scheduler**. It lives inside the Linux kernel (e.g. CFS
 The second, from the cluster side (an example in the format `squeue` documents, not a real cluster):
 
 ```text
+# the queue, only dana's jobs (-u); ST: PD = pending, R = running;
+# for a pending job the reason is in brackets at the end
 $ squeue -u dana
  JOBID PARTITION  NAME  USER ST   TIME NODES NODELIST(REASON)
   1201       gpu train  dana PD   0:00     4 (Resources)
