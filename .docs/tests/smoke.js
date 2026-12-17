@@ -171,6 +171,7 @@ async function run(browser, base, label, size, phone) {
     const dimmed = document.querySelectorAll('.markdown-section > .rf-dim');
     const op = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 1;
     document.documentElement.setAttribute('data-focus', 'off');
+    await new Promise((r) => setTimeout(r, 500)); // the dim fades over 0.3 s: read the value after it settles
     const off = dimmed.length ? parseFloat(getComputedStyle(dimmed[0]).opacity) : 0;
     document.documentElement.removeAttribute('data-focus');
     window.scrollTo(0, 0);
