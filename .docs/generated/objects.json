@@ -5754,7 +5754,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
-    "reading_time_min": 13,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [
         "slurm-intro"
