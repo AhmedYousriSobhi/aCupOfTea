@@ -734,6 +734,17 @@ async function run(browser, base, label, size, phone) {
     return { ok: r.ok, og, refresh, h1, button: !!document.querySelector('.page-footer .share-link') };
   });
   c('a page has a share page with its own title and a "Copy share link" button', share.ok && !!share.og && share.refresh === '../../#/tips/kaggle-tips' && share.button, JSON.stringify(share));
+  // pinned context strip: inside a section with `context:` front matter the strip shows its facts; elsewhere it is hidden
+  await go('fields/schedulers/slurm-intro', 1500);
+  const ctxAt = () => page.evaluate(() => { const s = document.querySelector('.ctx-strip'); return s && { on: s.classList.contains('on') && getComputedStyle(s).visibility === 'visible', hidden: s.getAttribute('aria-hidden'), text: s.textContent }; });
+  const ctxTop = await ctxAt();
+  await page.evaluate(() => { const h = document.getElementById('the-slurm-architecture-at-a-glance'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 200); });
+  await page.waitForTimeout(600);
+  const ctxIn = await ctxAt();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  const ctxOut = await ctxAt();
+  c('the context strip shows the section facts inside the section and hides outside it', !!ctxTop && !ctxTop.on && !!ctxIn && ctxIn.on && ctxIn.hidden === 'false' && /slurmctld decides/.test(ctxIn.text) && !!ctxOut && !ctxOut.on && ctxOut.hidden === 'true', JSON.stringify({ ctxTop, ctxIn, ctxOut }));
   c('no script errors', page.errors.length === 0, page.errors.join(' | '));
   await page.context().close();
 }
