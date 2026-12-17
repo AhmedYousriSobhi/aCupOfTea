@@ -409,6 +409,9 @@
   #theme-menu .size-row { display: flex; align-items: center; gap: 2px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
   #theme-menu .size-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
   #theme-menu .size-row button { width: 34px; height: 34px; padding: 0; justify-content: center; line-height: 1; }
+  #theme-menu .focus-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); }
+  #theme-menu .focus-row button { justify-content: space-between; }
+  #theme-menu .focus-row .state { font-size: 0.85rem; opacity: 0.75; }
   /* Text size from the theme menu; the top menu keeps its size so it fits on a phone */
   html[data-size="s"] { --font-size: 15px; }
   html[data-size="l"] { --font-size: 19px; }
@@ -511,6 +514,14 @@
 @media (prefers-reduced-motion: reduce) { .scroll-memory-note { animation: none; } }
 @media print { .scroll-memory-note { display: none !important; } }
 
+/* Reading focus (.docs/reading-focus.js): the block you are reading is bright, the rest of the text a little dimmer.
+   Dim steps keep the text readable: about 4.5:1 or more on the light themes, more on the dark ones. */
+.markdown-section > .rf-dim { transition: opacity 0.3s ease; }
+html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.78; }
+html[data-mode="dark"]:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.68; }
+@media (prefers-reduced-motion: reduce) { .markdown-section > .rf-dim { transition: none; } }
+@media print { html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 1; } }
+
 /* Memory echoes (.docs/echoes.js, marked by .docs/tools/echoes.py): a concept met again, with its reminder card */
 .markdown-section .echo { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--link, currentColor); cursor: help; border-radius: 3px; }
 .markdown-section .echo:focus-visible { outline: 2px solid var(--link, currentColor); outline-offset: 2px; }
@@ -605,3 +616,12 @@ html.sp-lock{overflow:hidden}
 /* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
 .markdown-section .scrolly-steps ol > li:last-child { min-height: 50vh; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li { transition: none; } }
+
+/* Reading measure: only the text blocks are capped (about 70 characters a line, left-aligned); tables, code, figures, callouts, labs and the scrolly layout keep the full column. Phones are unchanged. */
+@media (min-width: 769px) {
+  .markdown-section > p:not(:has(> img)):not(.tip):not(.warn):not(.callout),
+  .markdown-section > ul, .markdown-section > ol,
+  .markdown-section > blockquote:not(.callout) { max-width: 70ch; }
+}
+/* Breathing room: the last paragraphs can scroll up to eye level (print drops it with the rest of the padding) */
+@media screen { html body .markdown-section { padding-bottom: 30vh !important; } }
