@@ -54,73 +54,102 @@ Rule of thumb: **a node is out of service from the moment you drain it until you
 Save as `playbooks/rolling-maintenance.yml`:
 
 ```yaml
+# a play: take nodes out of Slurm, do work, reboot, put them back
 - name: Rolling maintenance, one canary node first, then a quarter at a time
+  # every host in the nodes group
   hosts: nodes
+  # become root with sudo
   become: true
+  # batch sizes: the first batch is 1 host, the next ones are 25% of the hosts
   serial:
     - 1
     - "25%"
+  # take hosts in alphabetical order
   order: sorted
+  # stop the whole play if any host in a batch fails
   max_fail_percentage: 0
+  # variables for this play
   vars:
     maint_reason: "ansible maintenance {{ maint_ticket | default('no-ticket') }}"
   tasks:
+    # ask Slurm to drain: no new jobs start, running jobs finish
     - name: Drain the node in Slurm
       ansible.builtin.command: >-
         scontrol update nodename={{ inventory_hostname }}
         state=drain reason="{{ maint_reason }}"
+      # run this task on the Slurm controller instead of the node
       delegate_to: "{{ slurm_controller }}"
+      # always report changed, because command cannot tell
       changed_when: true
 
+    # poll the node state until the drain is complete
     - name: Wait for its running jobs to finish
+      # print only the state column for this node
       ansible.builtin.command: sinfo --noheader --nodes={{ inventory_hostname }} --format=%T
       delegate_to: "{{ slurm_controller }}"
+      # keep the answer in a variable called node_state
       register: node_state
+      # ask again until the state is drained
       until: node_state.stdout == 'drained'
+      # how many times to ask before giving up
       retries: "{{ drain_wait_retries | default(360) }}"
+      # seconds between two tries
       delay: 10
       changed_when: false
+      # skip in --check mode, nothing was drained then
       when: not ansible_check_mode
 
+    # the real work lives in a separate tasks file
     - name: Do the maintenance
+      # load and run the tasks of that file here
       ansible.builtin.include_tasks: tasks/maintenance.yml
 
     - name: Remember when slurmd last registered, to compare after the reboot
+      # save the node record, it contains the time slurmd last started
       ansible.builtin.command: scontrol show node {{ inventory_hostname }} --oneliner
       delegate_to: "{{ slurm_controller }}"
       register: before_reboot
       changed_when: false
       when: not ansible_check_mode
 
+    # reboot the node and wait until it answers again
     - name: Reboot
       ansible.builtin.reboot:
+        # give the node up to 900 seconds to come back
         reboot_timeout: 900
 
     - name: Read slurmd's state after the reboot
+      # read the state of the slurmd unit (name only, no change)
       ansible.builtin.systemd_service:
         name: slurmd
       register: slurmd_unit
 
     - name: Fail unless slurmd is running
+      # assert fails the host when the condition is false
       ansible.builtin.assert:
+        # slurmd must be in the active state
         that: slurmd_unit.status.ActiveState == 'active'
         fail_msg: "slurmd is {{ slurmd_unit.status.ActiveState }} on {{ inventory_hostname }}"
         quiet: true
 
+    # wait until the controller sees slurmd registered again after the reboot
     - name: Wait until slurmd has registered again since the reboot
       ansible.builtin.command: scontrol show node {{ inventory_hostname }} --oneliner
       delegate_to: "{{ slurm_controller }}"
       register: node_back
+      # done when the start time changed and the node is responding
       until: >-
         (node_back.stdout | regex_search('SlurmdStartTime=\\S+'))
         != (before_reboot.stdout | regex_search('SlurmdStartTime=\\S+'))
         and 'NOT_RESPONDING' not in node_back.stdout
+      # up to 30 tries, 10 seconds apart
       retries: 30
       delay: 10
       changed_when: false
       when: not ansible_check_mode
 
     - name: Return the node to service
+      # put the node back in service so jobs can start again
       ansible.builtin.command: >-
         scontrol update nodename={{ inventory_hostname }} state=resume
       delegate_to: "{{ slurm_controller }}"
@@ -131,6 +160,7 @@ The actual change lives in its own file, `playbooks/tasks/maintenance.yml`, so t
 
 ```yaml
 # The actual change goes here: a driver, a kernel, firmware, a config that needs a reboot.
+# one example task: leave a note with the reason and the time in a file
 - name: Record what was done and when
   ansible.builtin.copy:
     dest: /etc/cluster-maintenance
@@ -166,6 +196,7 @@ Don't trust `--list-hosts` to tell you who the canary will be. In the lab it lis
 ## Step 1: dry run
 
 ```bash
+# -e sets a variable, --check is a dry run, --diff shows changes, -l limits hosts
 ansible-playbook playbooks/rolling-maintenance.yml -e maint_ticket=CHG-1047 --check --diff -l cn001
 ```
 
@@ -208,6 +239,7 @@ JOBID NAME        STATE   NODELIST
 ```
 
 ```bash
+# run for real with ticket CHG-1042
 ansible-playbook playbooks/rolling-maintenance.yml -e maint_ticket=CHG-1042
 ```
 
@@ -258,12 +290,14 @@ There's no magic undo for a driver. Rollback means two things: fix or revert the
 1. Fix the canary (here, unmask and start slurmd; in real life, roll back the package or the change in `maintenance.yml`):
 
 ```bash
+# ad-hoc: unmask and start slurmd on cn001, -b means become root
 ansible cn001 -b -m ansible.builtin.systemd_service -a 'name=slurmd masked=false state=started'
 ```
 
 2. Return it to service, by hand, deliberately:
 
 ```bash
+# ad-hoc: tell Slurm to resume the node, run on the controller
 ansible head01 -b -m ansible.builtin.command -a 'scontrol update nodename=cn001 state=resume'
 ```
 
@@ -272,6 +306,7 @@ ansible head01 -b -m ansible.builtin.command -a 'scontrol update nodename=cn001 
 3. Then either stop there (the change is bad), or continue with the nodes that haven't had it yet:
 
 ```bash
+# run on every node except cn001
 ansible-playbook playbooks/rolling-maintenance.yml -e maint_ticket=CHG-1043 --limit 'nodes:!cn001'
 ```
 

@@ -44,11 +44,14 @@ A note on sizing. The k3s requirements page lists minimums per role, and the fig
 On a Debian or Ubuntu laptop (adjust package names for your distro):
 
 ```bash
+# install KVM, libvirt, and the tools needed to build the Vagrant plugin
 sudo apt install qemu-kvm libvirt-daemon-system libvirt-dev ruby-dev build-essential
 sudo usermod -aG libvirt "$USER"            # log out and back in once
 # install Vagrant from HashiCorp's repository, then:
+# plugin that lets Vagrant create VMs on libvirt
 vagrant plugin install vagrant-libvirt
 virsh -c qemu:///system list --all          # must answer without an error
+# download the Ubuntu 22.04 base image for libvirt
 vagrant box add generic/ubuntu2204 --provider libvirt
 free -m                                     # want roughly 3 GB available
 ```
@@ -60,17 +63,28 @@ If `virsh` complains, fix that before touching anything else. Every later error 
 ## Step 1: describe the VMs
 
 ```ruby
+# Vagrantfile (Ruby): config is the object we fill in
 Vagrant.configure("2") do |config|
+  # base image for both VMs
   config.vm.box = "generic/ubuntu2204"
+  # do not look for a newer image at every start
   config.vm.box_check_update = false
+  # turn off the shared folder
   config.vm.synced_folder ".", "/vagrant", disabled: true
+  # settings that only apply to libvirt
   config.vm.provider :libvirt do |lv|
+    # memory per VM in MB
     lv.memory = 1024
+    # CPUs per VM
     lv.cpus = 1
   end
+  # loop over the two machines: name and IP
   { "controller" => "192.168.57.10", "worker" => "192.168.57.11" }.each do |name, ip|
+    # define one VM per entry
     config.vm.define name do |m|
+      # hostname inside the VM
       m.vm.hostname = "k8s-#{name}"
+      # a private network with a fixed IP, no DHCP, no outside access
       m.vm.network "private_network", ip: ip, libvirt__network_name: "k8s-lab",
         libvirt__dhcp_enabled: false, libvirt__forward_mode: "none"
     end
@@ -81,8 +95,11 @@ end
 Save it as `Vagrantfile` in an empty folder, then bring the machines up, with a `timeout` so a stuck boot can't hold your terminal hostage:
 
 ```bash
+# create and start the controller VM; timeout kills it after 600 seconds
 timeout 600 vagrant up controller --provider libvirt
+# same for the worker
 timeout 600 vagrant up worker --provider libvirt
+# show the state of both VMs
 vagrant status
 ```
 
@@ -101,10 +118,15 @@ Run this on **each** VM (`vagrant ssh controller`, then `vagrant ssh worker`).
 On first boot, this lab's guests could not resolve `get.k3s.io`. The cause: the resolver tried IPv6 answers first, and there was no IPv6 route out. Name resolution "worked" in the sense that it returned an answer, and the answer led nowhere. The fix in the lab is unglamorous:
 
 ```bash
+# turn off IPv6 on this node, for now (not kept after a reboot)
 sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
+# stop the local DNS stub and do not start it at boot
 sudo systemctl disable --now systemd-resolved
+# find the default gateway address: the 3rd field of the default route line
 GW=$(ip -4 route show default | awk '{print $3; exit}')
+# remove the old resolv.conf link or file
 sudo rm -f /etc/resolv.conf
+# write a new resolv.conf: the gateway, then 1.1.1.1, as DNS servers
 printf 'nameserver %s\nnameserver 1.1.1.1\n' "$GW" | sudo tee /etc/resolv.conf
 getent hosts get.k3s.io                       # must print an address
 ```
@@ -114,7 +136,9 @@ That's a blunt instrument for a lab with a flaky box image. On a real server you
 ### Swap
 
 ```bash
+# turn swap off now; the kubelet needs it off
 sudo swapoff -a
+# delete the swap line from /etc/fstab so it stays off after a reboot
 sudo sed -i '/\sswap\s/d' /etc/fstab
 ```
 
@@ -134,15 +158,26 @@ ping -c1 192.168.57.11                        # from the controller
 On the controller:
 
 ```bash
+# download the k3s install script (-f fail on HTTP errors, -L follow redirects)
 curl -4sfL https://get.k3s.io -o /tmp/k3s-install.sh
+# install as a server (control plane). --node-ip and --advertise-address: the
+# address this node uses;
+# --tls-san: extra name in the API certificate; --flannel-iface: network card
+# for pod traffic;
+# --disable traefik / servicelb: skip the bundled ingress and load balancer;
+# --write-kubeconfig-mode 644: let non-root users read the kubeconfig;
+# K3S_TOKEN: the secret workers use to join
 sudo INSTALL_K3S_EXEC="server --node-ip 192.168.57.10 --advertise-address 192.168.57.10 \
   --tls-san 192.168.57.10 --flannel-iface eth1 --disable traefik --disable servicelb \
   --write-kubeconfig-mode 644" \
   K3S_TOKEN="change-me-lab-token" sh /tmp/k3s-install.sh
 
 sudo k3s kubectl get nodes                    # wait for Ready
+# make kubectl an alias of the k3s binary
 sudo ln -sf /usr/local/bin/k3s /usr/local/bin/kubectl
+# copy the admin kubeconfig to the home folder
 cp /etc/rancher/k3s/k3s.yaml ~/kc-admin.yaml
+# make the copy private to the owner
 chmod 600 ~/kc-admin.yaml
 ```
 
@@ -166,8 +201,11 @@ Two honesty notes. First, `644` means any local user can read the admin kubeconf
 On the worker, wait for the server's API to answer, then join:
 
 ```bash
+# download the k3s install script
 curl -4sfL https://get.k3s.io -o /tmp/k3s-install.sh
 until curl -ksf https://192.168.57.10:6443/ping; do sleep 3; done   # bound this in real use
+# install as an agent (worker): K3S_URL is the server to join and K3S_TOKEN the
+# shared secret
 sudo K3S_URL="https://192.168.57.10:6443" K3S_TOKEN="change-me-lab-token" \
   INSTALL_K3S_EXEC="agent --node-ip 192.168.57.11 --flannel-iface eth1" sh /tmp/k3s-install.sh
 ```
@@ -181,6 +219,7 @@ Setting `K3S_URL` is what tells the install script to install an agent instead o
 Back on the controller:
 
 ```bash
+# tell kubectl which kubeconfig to use in this shell
 export KUBECONFIG=~/kc-admin.yaml
 kubectl get nodes -o wide                     # both Ready, in about a minute
 kubectl -n kube-system get pods               # coredns, metrics-server, local-path-provisioner
@@ -189,6 +228,7 @@ kubectl -n kube-system get pods               # coredns, metrics-server, local-p
 Two `Ready` nodes means you have a cluster. If the worker never shows up, the usual suspects are the server's API not being reachable yet, or the wrong network card. The agent's logs say which:
 
 ```bash
+# run a command inside the worker VM: show the last 50 log lines of the agent
 vagrant ssh worker -c 'sudo journalctl -u k3s-agent -n 50'
 ```
 

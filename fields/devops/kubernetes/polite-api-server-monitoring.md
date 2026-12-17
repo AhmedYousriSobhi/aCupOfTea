@@ -143,8 +143,11 @@ The stable metrics worth a dashboard:
 This is part 13 put to work. The lab's monitor got its own ServiceAccount, a read-only ClusterRole and a binding, all with the commands from the docs:
 
 ```bash
+# create a ServiceAccount named monitor in the mon namespace
 kubectl create serviceaccount monitor -n mon
+# create a read-only ClusterRole: get, list and watch on pods, nodes and events
 kubectl create clusterrole polite-monitor --verb=get,list,watch --resource=pods,nodes,events
+# give that ClusterRole to the ServiceAccount, cluster-wide
 kubectl create clusterrolebinding polite-monitor --clusterrole=polite-monitor --serviceaccount=mon:monitor
 kubectl create token monitor -n mon --duration=1h        # a short-lived token, not a forever one
 ```

@@ -23,6 +23,7 @@ relations:
 A user's data-loading job dies with `OSError: [Errno 24] Too many open files`. The fix is well known: raise the open-files limit on the compute nodes. Someone does it the quick way:
 
 ```bash
+# the manual way: loop over 400 nodes, SSH in and append a line to a limits file
 for n in $(seq -w 1 400); do ssh cn$n 'echo "* soft nofile 8192" | sudo tee -a /etc/security/limits.d/90-nofile.conf'; done
 ```
 
@@ -40,18 +41,24 @@ This page does the same change so that a missed node can't hide.
 An **inventory** lists your machines and puts them in **groups**. You'll use the groups everywhere: to choose where a task runs, and to attach settings. This is the lab's `inventory/hosts.yml`:
 
 ```yaml
+# top group that holds every host
 all:
+  # groups inside all
   children:
+    # group of one host
     head:
       hosts:
         head01:
     compute:
       hosts:
+        # a range: cn001 to cn004
         cn[001:004]:
     gpu:
       hosts:
         gpu001:
+    # a group made only of other groups
     nodes:
+      # members are groups, not hosts
       children:
         compute:
         gpu:
@@ -66,6 +73,7 @@ Three things to notice:
 See what Ansible understood:
 
 ```bash
+# draw the groups and hosts as a tree
 ansible-inventory --graph
 ```
 
@@ -95,6 +103,7 @@ ansible-inventory --graph
 Values that differ between groups go in `inventory/group_vars/<group>.yml`. Ansible loads them automatically for every host in that group.
 
 ```bash
+# one variable per group; the file name is the group name
 echo "nofile_limit: 8192" > inventory/group_vars/nodes.yml
 echo "nofile_limit: 16384" > inventory/group_vars/gpu.yml
 ```
@@ -102,6 +111,7 @@ echo "nofile_limit: 16384" > inventory/group_vars/gpu.yml
 gpu001 is in both `nodes` and `gpu`. The more specific group wins: a child group overrides its parent. Check before you rely on it:
 
 ```bash
+# show every variable that applies to one host
 ansible-inventory --host gpu001
 ansible-inventory --host cn001
 ```
@@ -132,6 +142,7 @@ A **pattern** picks hosts. Before any change, ask Ansible who it would touch wit
 | `cn001,cn002` | A list | cn001, cn002 |
 
 ```bash
+# pattern: all hosts in nodes except cn003; --list-hosts only lists, runs nothing
 ansible 'nodes:!cn003' --list-hosts
 ```
 
@@ -146,6 +157,7 @@ ansible 'nodes:!cn003' --list-hosts
 Now the trap. Mistype a group name in an **ad-hoc** command and Ansible warns, does nothing, and **exits 0**:
 
 ```bash
+# a mistyped group name; the echo prints the exit code of ansible
 ansible compte -m ansible.builtin.ping; echo "exit=$?"
 ```
 
@@ -164,6 +176,7 @@ A wrapper script would call that a success. The same typo in a **playbook's** `-
 An **ad-hoc command** runs one module on a set of hosts from the command line. No playbook file. Here's the whole change:
 
 ```bash
+# -b = become root (sudo); -m picks the module; -a gives its arguments
 ansible nodes -b -m ansible.builtin.copy \
   -a 'dest=/etc/security/limits.d/90-nofile.conf content="* soft nofile {{ nofile_limit }}\n* hard nofile {{ nofile_limit }}\n" owner=root group=root mode=0644'
 ```
@@ -194,6 +207,7 @@ Exit code 4. cn003 can't hide among the others.
 You want to see the new limit, so you ask the nodes straight away:
 
 ```bash
+# -m command runs one program on each host; sh -c is needed to run the ulimit builtin
 ansible nodes -m ansible.builtin.command -a 'sh -c "ulimit -n"'
 ```
 
@@ -211,27 +225,37 @@ Turn the check into a small playbook that resets the connection, so it always re
 
 ```yaml
 - name: Check the open-files limit in a fresh login
+  # the hosts this play targets
   hosts: nodes
+  # skip fact gathering, it is not needed here
   gather_facts: false
   tasks:
     - name: Drop the reused SSH connection so the next task logs in again
+      # close the cached SSH connection so the next task opens a fresh login
       ansible.builtin.meta: reset_connection
 
     - name: Read the soft limit
       ansible.builtin.command: sh -c 'ulimit -n'
+      # save the task result in a variable called nofile
       register: nofile
+      # reading a value never counts as a change
       changed_when: false
 
     - name: Fail if it isn't what the inventory says
+      # assert fails the host when the condition is false
       ansible.builtin.assert:
+        # compare the value read with the value from the inventory, both as numbers
         that: nofile.stdout | int == nofile_limit | int
+        # message shown when the check fails
         fail_msg: "{{ inventory_hostname }} has {{ nofile.stdout }}, expected {{ nofile_limit }}"
+        # print nothing for hosts that pass
         quiet: true
 ```
 
 `changed_when: false` tells Ansible that reading a value changes nothing, so it doesn't report a change. Part 3 is about why that matters.
 
 ```bash
+# run the playbook; the echo prints its exit code
 ansible-playbook playbooks/check-nofile.yml; echo "exit=$?"
 ```
 
@@ -252,6 +276,7 @@ Before we lowered the GPU value under the lab's cap, the same check also caught 
 Run the same change on just the node that missed it:
 
 ```bash
+# repair only cn003 with the same copy command as before
 ansible cn003 -b -m ansible.builtin.copy \
   -a 'dest=/etc/security/limits.d/90-nofile.conf content="* soft nofile {{ nofile_limit }}\n* hard nofile {{ nofile_limit }}\n" owner=root group=root mode=0644'
 ```

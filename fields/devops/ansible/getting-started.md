@@ -76,8 +76,10 @@ We use **uv**, a Python package manager that can also download the Python versio
 1. Make the project and write down the versions:
 
 ```bash
+# make the project folders in one go; {a,b} is shell brace expansion
 mkdir -p ~/cluster-ansible/inventory/{group_vars,host_vars} ~/cluster-ansible/{playbooks,roles}
 cd ~/cluster-ansible
+# write the two pinned tools into requirements.txt (the text up to EOF)
 cat > requirements.txt <<'EOF'
 ansible-core==2.22.0
 ansible-lint==26.11.0
@@ -87,16 +89,22 @@ EOF
 2. Create the environment with its own Python, and install exactly those versions:
 
 ```bash
+# let uv download and manage Python 3.13
 uv python install 3.13
+# create a virtual environment in .venv that uses that Python
 uv venv --python 3.13 .venv
+# install the pinned packages from requirements.txt into that environment
 uv pip install --python .venv/bin/python -r requirements.txt
+# switch this shell to the environment so ansible is on the PATH
 source .venv/bin/activate
 ```
 
 3. Check it:
 
 ```bash
+# print the version; head -2 keeps the first two lines
 ansible --version | head -2
+# same check for ansible-lint
 ansible-lint --version
 ```
 
@@ -120,15 +128,24 @@ If you'd rather use Mamba, as an earlier version of this page did, the same idea
 Put the settings in the project, next to the playbooks:
 
 ```ini
+# settings for every ansible run started from this folder
 [defaults]
+# default inventory file, so -i is not needed
 inventory = inventory/hosts.yml
+# SSH user to log in as on the nodes
 remote_user = admin
+# folder where roles are looked up
 roles_path = roles
+# folder where collections are looked up
 collections_path = collections
+# find the Python on each node by itself, without a warning
 interpreter_python = auto_silent
+# talk to 20 hosts at the same time
 forks = 20
 
+# settings for the SSH connection
 [ssh_connection]
+# fewer SSH round trips per task, so runs are faster
 pipelining = True
 ```
 
@@ -159,18 +176,24 @@ No config, so no inventory, so a playbook against `all` runs against nothing and
 Part 2 explains inventories properly. For now, this file says which machines exist and how they're grouped:
 
 ```yaml
+# top group that holds every host
 all:
+  # groups inside all
   children:
+    # group of one host
     head:
       hosts:
         head01:
     compute:
       hosts:
+        # a range: cn001, cn002, cn003, cn004
         cn[001:004]:
     gpu:
       hosts:
         gpu001:
+    # a group made only of other groups
     nodes:
+      # members are groups, not hosts
       children:
         compute:
         gpu:
@@ -183,6 +206,7 @@ Save it as `inventory/hosts.yml`. The node names must resolve (DNS or `/etc/host
 ## Step 4: first contact and host keys
 
 ```bash
+# run the ping module on every host: it checks SSH and Python, not ICMP
 ansible all -m ansible.builtin.ping
 ```
 
@@ -201,7 +225,9 @@ Ansible uses OpenSSH, and OpenSSH won't talk to a machine whose host key it hasn
 Collect the keys once, and compare them with what the nodes report about themselves:
 
 ```bash
+# collect each node ed25519 SSH host key into /tmp/scanned
 for n in head01 cn001 cn002 cn003 cn004 gpu001; do ssh-keyscan -t ed25519 $n 2>/dev/null; done > /tmp/scanned
+# print the fingerprints so you can compare them with a trusted source
 ssh-keygen -lf /tmp/scanned
 ```
 
@@ -214,7 +240,9 @@ ssh-keygen -lf /tmp/scanned
 On the node itself (through the BMC console, or your provisioning logs), `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` must print the same fingerprint. In the lab, cn001 printed `SHA256:80kw4rx6...gAM`, a match. Then trust them:
 
 ```bash
+# trust those keys by adding them to known_hosts
 cat /tmp/scanned >> ~/.ssh/known_hosts
+# try the ping again
 ansible all -m ansible.builtin.ping
 ```
 
@@ -248,8 +276,11 @@ Host key verification failed.
 We reproduced this by rebuilding cn004 in the lab. Everything else kept working; cn004 was `UNREACHABLE!` and the run exited 4. The fix is the same as first contact, for one node: remove the old key, scan, compare, trust.
 
 ```bash
+# delete the old key of cn004 from known_hosts
 ssh-keygen -R cn004
+# fetch the new key, append it to known_hosts and print its fingerprint
 ssh-keyscan -t ed25519 cn004 2>/dev/null | tee -a ~/.ssh/known_hosts | ssh-keygen -lf -
+# check that cn004 answers now
 ansible cn004 -m ansible.builtin.ping
 ```
 
@@ -262,6 +293,7 @@ Do it only when you *know* the node was reinstalled. If you didn't reinstall it,
 Back to Omar's error. In the lab we pointed one node at a Python 3.8 to reproduce it:
 
 ```bash
+# -e sets one variable for this run: which Python to use on cn003
 ansible cn003 -m ansible.builtin.ping -e ansible_python_interpreter=/opt/py38/bin/python3.8
 ```
 
@@ -279,10 +311,12 @@ Older ansible-core versions failed differently on old Pythons; an earlier versio
 So on those nodes, install one and tell Ansible to use it, in that group's variables (`inventory/group_vars/el8.yml`, for a group called `el8`):
 
 ```bash
+# install a newer Python on the node (run on the node itself)
 dnf install -y python3.12
 ```
 
 ```yaml
+# inventory variable that tells Ansible which Python to use on that host
 ansible_python_interpreter: /usr/bin/python3.12
 ```
 
@@ -295,12 +329,18 @@ We couldn't run this on Rocky 8 in the lab. Check the path with `ls /usr/bin/pyt
 A small playbook to see which interpreter Ansible uses on each node. It's the fixed version of a snippet from an earlier version of this page, which had two bugs: wrong indentation, and a fact that isn't always there.
 
 ```yaml
+# a play is a list of tasks run against a group of hosts
 - name: Show which Python Ansible uses on each node
+  # which hosts the play runs on
   hosts: all
+  # collect facts first (details about each host) so ansible_facts is filled
   gather_facts: true
+  # tasks run top to bottom
   tasks:
     - name: Print the interpreter
+      # the debug module just prints a message
       ansible.builtin.debug:
+        # print the discovered interpreter, or the variable if discovery gave none
         msg: "{{ ansible_facts.discovered_interpreter_python | default(ansible_python_interpreter) }}"
 ```
 
