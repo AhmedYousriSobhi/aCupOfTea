@@ -15,6 +15,10 @@ relations:
   related:
     - pytorch-ddp
     - nccl-failure-symptoms
+echoes:
+  collective: "a communication step that every participant joins, like everyone adds up their arrays and everyone gets the total"
+  rank: "one participant, usually one process numbered 0, 1, 2 and so on; in GPU jobs one rank usually drives one GPU"
+  NVSwitch: "chips that every GPU's NVLinks go into, so any GPU can reach any other at full speed"
 ---
 
 # 481 GB/s on a 900 GB/s Link: What NCCL's Numbers Really Measure

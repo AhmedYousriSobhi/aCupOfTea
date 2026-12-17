@@ -11,6 +11,9 @@ tags: [hpc]
 relations:
   prerequisites: [active-directory-inside]
   related: [ldap-openldap-first-server]
+echoes:
+  SID: "what Windows knows a user by: the domain's SID plus a RID"
+  SRV records: "the DNS records Linux clients will query; if they return nothing, nothing downstream will work"
 ---
 # Whose File Is This? Joining Linux and HPC Nodes to Active Directory
 
