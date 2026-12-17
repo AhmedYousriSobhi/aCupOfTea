@@ -312,7 +312,16 @@ The man page says `-B` prints `NONE` when the job had no script. SchedMD's SC21 
 Two cautions that are my own, not from the docs.
 
 > [!WARNING]
-> Don't switch on `job_env` cluster-wide first. Scripts and environments can hold secrets, so think about who can read the accounting database before enabling `job_env`. And storing them grows the database, which makes dumps and schema conversions slower. Safe path: enable `job_script` alone first, check database size after a week of normal load, then decide on `job_env`. Rollback is removing the flag from `AccountingStoreFlags` and reconfiguring. Rows already stored probably stay in the database (my inference, untested).
+> Don't switch on `job_env` cluster-wide first. Scripts and environments can hold secrets, and storing them makes the accounting database bigger.
+>
+> **Why it matters.** Anyone who can read the accounting database may be able to read what you store there, so think about who that is before enabling `job_env`. A bigger database also makes dumps and schema conversions slower.
+>
+> **A safer order:**
+> 1. Enable `job_script` alone.
+> 2. Check the database size after a week of normal load.
+> 3. Then decide on `job_env`.
+>
+> **How to undo it.** Remove the flag from `AccountingStoreFlags` and reconfigure. Rows already stored probably stay in the database (my inference, untested).
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: the job freezes the letter, not the world it points to</summary>
