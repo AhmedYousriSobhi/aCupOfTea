@@ -14,11 +14,12 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import echoes as echoes_mod  # noqa: E402
 from common import (DupKeyLoader, ID_RE, RELATION_KEYS, fallback_id, list_pages,  # noqa: E402
                     read_text, split_front_matter, submodule_paths)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # set by the run (tests use their own root)
-ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs"}
+ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs", "echoes"}
 SUMMARY_MAX = 200
 LABEL_WARN = 40
 MAX_TAGS = 5
@@ -189,6 +190,16 @@ def validate_page(path, text, tax, rep):
             group = sg.strip()
             if len(group) > LABEL_WARN:
                 rep.warn(path, gl, f"sidebar_group is {len(group)} characters; keep it under {LABEL_WARN}")
+    if "echoes" in data:
+        el = lines.get(("echoes",), 1)
+        bad = echoes_mod.problems(data["echoes"])
+        for msg in bad:
+            rep.error(path, el, msg)
+        if not bad:
+            ebody = text.split("\n---", 1)[1] if text.startswith("---") and "\n---" in text else text
+            for term in data["echoes"]:
+                if echoes_mod.count_uses(ebody, term) < 2:
+                    rep.warn(path, el, f"echo {term!r} is used fewer than 2 times in the prose, so it never shows")
     if "labs" in data:
         lv = data["labs"]
         ll = lines.get(("labs",), 1)
