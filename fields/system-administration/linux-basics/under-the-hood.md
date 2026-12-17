@@ -38,6 +38,8 @@ So it's essentially: `cp + SSH = scp (a "secure" networked copy)`. `scp` doesn't
 When you run:
 
 ```bash
+# scp = secure copy: send file.txt over SSH to the folder /tmp on the host
+# "remote" as the user "user" (the form is user@host:path)
 scp file.txt user@remote:/tmp
 ```
 

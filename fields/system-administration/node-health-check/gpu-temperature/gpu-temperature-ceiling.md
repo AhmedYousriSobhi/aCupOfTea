@@ -61,6 +61,8 @@ Three attempts, one lesson: the ceiling itself is simple. Everything around it (
 One call returns all three values the temperature rules need:
 
 ```bash
+# dcgmi dmon streams GPU metrics: -e field IDs (150 temperature, 203
+# utilization, 252 memory), -c 1 one sample.
 dcgmi dmon -e 150,203,252 -c 1
 ```
 
@@ -90,15 +92,21 @@ Wrap either in `timeout`. A health check that can hang is a health check that ne
 The script reads once per run and keeps the parsed rows for later rules. The excerpt below is the core of it. The helper names (`record_error`, `TIMEOUT_DURATION`) belong to the surrounding site script.
 
 ```bash
+# The same command under a timeout (killed 5 s later if stuck), output and
+# errors captured.
 raw=$(timeout -k 5 ${TIMEOUT_DURATION}s dcgmi dmon -e 150,203,252 -c 1 2>&1)
+# Keep the exit status.
 ret=$?
 
 GPU_TEMPS=""
 while read -r _ idx temp util mem _; do
     [[ "$idx" =~ ^[0-9]+$ ]] || continue          # skip header lines
+    # Drop the decimals so bash can compare whole numbers.
     temp="${temp%%.*}"; util="${util%%.*}"; mem="${mem%%.*}"
     [[ "$temp" =~ ^[0-9]+$ ]] || continue          # skip N/A readings
+    # Collect one row per GPU: index, temperature, utilization, memory.
     GPU_TEMPS+="${idx}, ${temp}, ${util}, ${mem}"$'\n'
+# Feed only the GPU data lines into the loop.
 done < <(echo "$raw" | grep -E '^[[:space:]]*GPU[[:space:]]+[0-9]+')
 ```
 
@@ -129,6 +137,7 @@ fi
 > Never drain because a reading failed. If `dcgmi` can't be read, print a warning and skip the temperature checks for that run.
 
 ```bash
+# dcgmi failed or printed nothing: warn and skip; never drain.
 if [[ $ret -ne 0 || -z "$GPU_TEMPS" ]]; then
     echo "  WARNING: could not read GPU temperatures (dcgmi said: $(echo "$raw" | head -1)). Temperature checks skipped."
     GPU_TEMPS=""
@@ -145,6 +154,7 @@ A real DCGM or GPU failure is caught by the other checks (GPU count, GPU health)
 Dana's 80 came from a feeling. The right place to start is the GPU itself:
 
 ```bash
+# -q full query, -d TEMPERATURE only the temperature section.
 nvidia-smi -q -d TEMPERATURE
 ```
 

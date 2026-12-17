@@ -23,6 +23,7 @@ relations:
 Yusuf's script checked a scratch folder, ran the site's `gpu-report` tool and stamped the time. Run by hand, perfect:
 
 ```text
+# run the script by its full path (needs the execute bit, see below)
 $ /home/alice/cleanup.sh
 scratch exists
 gpu report: 8 GPUs healthy
@@ -77,11 +78,13 @@ $ ./typo.sh          # first line: #!/bin/bashc
 A new file is not executable by default:
 
 ```text
+# ./ means: the script in the current folder
 $ ./nox.sh
 /bin/bash: line 6: ./nox.sh: Permission denied
 ```
 
 ```bash
+# u+x: add (+) execute permission (x) for the owner (u)
 chmod u+x my_script.sh
 ```
 
@@ -98,8 +101,12 @@ chmod u+x my_script.sh
 ### Three ways to run it, and why they differ
 
 ```bash
+# sh runs the file with the system's plain shell
 sh my_script.sh
+# bash runs it with bash, whatever the first line says
 bash my_script.sh
+# ./ runs it directly; the #! first line picks the interpreter (needs chmod
+# u+x)
 ./my_script.sh
 ```
 
@@ -112,9 +119,11 @@ They look the same. They are not:
 `./my_script.sh` reads the shebang. `bash my_script.sh` runs bash and ignores it. `sh my_script.sh` runs `/bin/sh`, and on Ubuntu `/bin/sh` is **dash** (`readlink -f /bin/sh` prints `/usr/bin/dash`), a small POSIX shell without bash's extras. A script with `[[ ]]` and an array, run three ways:
 
 ```text
+# ./ obeys the #! first line, so the file runs in bash
 $ ./feat.sh
 bash test ok
 array: b
+# sh ignores the #! line and uses its own shell
 $ sh feat.sh
 feat.sh: 2: [[: not found
 feat.sh: 3: Syntax error: "(" unexpected
@@ -132,6 +141,7 @@ A line starting with `#` is a comment, ignored by the interpreter; the shebang i
 
 ```bash
 #!/bin/bash
+# the first line (#!) names the program that runs this file
 
 # This line is a comment, and will not be executed
 # So try to say something usefull to illustrate the mess you are doing.
@@ -145,7 +155,9 @@ Bash variables hold strings; there are no declared types the way other languages
 #!/bin/bash
 
 # this is a variable to store a string
+# a variable: NAME=value, no spaces around the equals sign
 firstname=ahmed
+# quotes are only needed when the value has spaces or special characters
 lastname="yousri"
 ```
 
@@ -154,6 +166,7 @@ Quotes are optional for a value without spaces, and required with them. No space
 ```bash
 #!/bin/bash
 
+# $firstname gives the value stored in the variable
 echo $firstname
 ```
 
@@ -182,9 +195,12 @@ Read a file line by line with a `while` loop and a redirect:
 #!/bin/bash
 
 # Reading line by line from user
+# read takes one line of input into the variable "line"; the loop repeats
+# until none is left
 while read line
 do
   echo $line
+# < input.txt feeds the file into the loop, so read gets its lines
 done < input.txt
 ```
 
@@ -210,6 +226,7 @@ Arguments come in as `$1`, `$2` and so on, in the order given (`./my_script.sh a
 ```bash
 #!/bin/bash
 
+# $1 is the first argument given after the script name
 echo "Hello, $1!"
 ```
 
@@ -236,20 +253,26 @@ Any command's output can be redirected the same way: `ls > my_file.txt`.
 ```bash
 #!/bin/bash
 
+# [[ ]] tests a condition; then starts the block that runs when it is true
 if [[ condition ]]; then
   statement
+# elif = else if: tried only when the tests above were false
 elif [[ condition ]]; then
   statement
+# else runs when none of the tests matched
 else
   do this by default
+# fi (if backwards) closes the if block
 fi
 ```
 
 Combining conditions is where old examples break. This one is missing a space before `]`:
 
 ```text
+# a typo on purpose: there is no space before the closing ]
 $ a=70; b=50; if [ $a -gt 60 -a $b -lt 100]; then echo yes; fi
 [: missing `]'
+# $? is the exit status of the last command; 0 normally means success
 $ echo $?
 0
 ```
@@ -257,6 +280,7 @@ $ echo $?
 An error message, then **exit status 0**, and the script carries on as if the test were false. In bash, write combined tests with `[[ ]]` and `&&` / `||`, which is clearer than `-a` / `-o` inside `[ ]`:
 
 ```text
+# inside [[ ]], && means both tests must be true
 $ if [[ $a -gt 60 && $b -lt 100 ]]; then echo "both true"; fi
 both true
 ```
@@ -264,16 +288,20 @@ both true
 For many fixed patterns, `case` reads better than a chain of `elif`:
 
 ```bash
+# case compares the expression with each pattern in turn
 case expression in
+    # a pattern ends with ), its commands end with ;;
     pattern1)
         # code to execute if expression matches pattern1
         ;;
     pattern2)
         # code to execute if expression matches pattern2
         ;;
+    # * matches anything: the default branch
     *)
         # code to execute if none of the above patterns match expression
         ;;
+# esac (case backwards) closes the case
 esac
 ```
 
@@ -286,9 +314,12 @@ The test operators (`-d` directory, `-f` regular file, `-x` executable, and the 
 ```bash
 #!/bin/bash
 
+# start the counter at 1
 i=1
+# -le means less than or equal: repeat while i is at most 10
 while [[ $i -le 10 ]]; do
   echo $i
+  # (( )) does integer arithmetic: add 1 to i
   (( i += 1 ))
 done
 ```
@@ -298,6 +329,7 @@ done
 ```bash
 #!/bin/bash
 
+# {1..5} expands to 1 2 3 4 5; i takes each value in turn
 for i in {1..5}
 do
   echo $i
@@ -318,6 +350,7 @@ for i in [1..5]        ->  prints the text  [1..5]  once
 Blocks defined once and called many times:
 
 ```bash
+# define a function; call it later by its name
 function function_name {
     # Commands or code block
     # Within the function
@@ -330,6 +363,7 @@ A calculator, run with two numbers:
 #!/bin/bash
 
 function add {
+# $(( )) does integer arithmetic; $1 and $2 are the function's own arguments
 echo $(($1 + $2))
 }
 
@@ -349,6 +383,7 @@ echo $(($1 / $2))
 num1=$1
 num2=$2
 
+# $(add ...) calls the function and pastes what it prints
 echo "Addition: $(add $num1 $num2)"
 echo "Subtraction: $(subtract $num1 $num2)"
 echo "Multiplication: $(multiply $num1 $num2)"
@@ -356,6 +391,7 @@ echo "Division: $(divide $num1 $num2)"
 ```
 
 ```text
+# run with 7 and 2 (or 7 and 0) as the arguments $1 and $2
 $ bash calc.sh 7 2              $ bash calc.sh 7 0
 Addition: 9                     Addition: 7
 Division: 3                     calc.sh: line 3: 7 / 0: division by 0 (error token is "0")
@@ -373,6 +409,7 @@ Two lessons: bash arithmetic is integer-only (7 / 2 is 3), and the division by z
 ```bash
 #!/bin/bash
 
+# set -x: print every command, with a + in front, before it runs
 set -x
 # Your script commands here
 ```
@@ -380,6 +417,7 @@ set -x
 Run on the calculator:
 
 ```text
+# -x does the same as set -x without editing the script
 $ bash -x calc.sh 7 2
 + num1=7
 + num2=2
@@ -429,6 +467,8 @@ A command in an `if` condition is allowed to fail (that is what `if` is for), an
 ```bash
 #!/bin/bash
 
+# set -e: stop the script at the first command that fails (with some
+# exceptions)
 set -e
 # Your script commands here
 ```
@@ -438,6 +478,8 @@ set -e
 ```bash
 #!/bin/bash
 
+# trap runs the quoted commands when the ERR event fires (a command failed)
+# exit 1 then leaves the script with status 1
 trap 'echo "Error occurred"; exit 1' ERR
 
 # Your script commands here
@@ -466,6 +508,8 @@ crontab -l      # list them
 A line is five time fields and a command (field meanings in the [reference](/fields/system-administration/linux-basics/bash-reference.md)):
 
 ```bash
+# the five time fields: minute hour day-of-month month day-of-week; then the
+# command
 0 4 * * * /path/to/your/script.sh      # every day at 04:00
 ```
 
@@ -497,8 +541,13 @@ Four differences bit Yusuf, and the VM showed each:
 ### The fixed crontab
 
 ```bash
+# set the search path used by the jobs below
 PATH=/opt/tools/bin:/usr/bin:/bin
+# every minute (five stars); >> appends the output to a log; 2>&1 sends errors
+# there too
 * * * * * /home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1
+# % is special in a crontab, so it is escaped as \%; date +%F prints year-
+# month-day
 * * * * * echo "stamp $(date +\%F)" >> /home/alice/stamp.log
 ```
 
@@ -506,10 +555,12 @@ The `PATH` line sets the environment for every job below it; the script runs thr
 
 ```text
 CRON[2959]: (alice) CMD (/home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1)
+# cat prints the file
 $ cat cleanup.log
 scratch exists
 gpu report: 8 GPUs healthy
 done at 21:41
+# cat prints the file
 $ cat stamp.log
 stamp 2026-12-02
 ```

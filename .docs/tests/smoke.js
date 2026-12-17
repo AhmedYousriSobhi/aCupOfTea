@@ -261,6 +261,15 @@ async function run(browser, base, label, size, phone) {
   // Link previews (.docs/link-previews.js): resting the mouse on an internal link shows a card with the target's
   // summary (from the search index); an external link shows none; leaving the link closes it.
   await go('fields/schedulers/slurm-intro', 3000);
+  // timeline rail: the intro's Monday beats (bold times) get a dot each, and the beat at the reading line is marked
+  const rail = await page.evaluate(async () => {
+    const beats = Array.from(document.querySelectorAll('.markdown-section p.tl'));
+    if (beats.length < 3) return { beats: beats.length };
+    window.scrollTo(0, beats[2].getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38);
+    await new Promise((r) => setTimeout(r, 700));
+    return { beats: beats.length, now: beats.findIndex((p) => p.classList.contains('tl-now')), done: beats.filter((p) => p.classList.contains('tl-done')).length };
+  });
+  c('timeline rail marks the beat being read and the ones already read', rail.beats >= 3 && rail.now === 2 && rail.done === 2, JSON.stringify(rail));
   const lpSel = '.markdown-section a[href*="slurm-preemption-requeue-signals"]';
   const lpLink = await page.$(lpSel);
   if (lpLink && !phone) {   // a phone has no hover: the previews are for a mouse

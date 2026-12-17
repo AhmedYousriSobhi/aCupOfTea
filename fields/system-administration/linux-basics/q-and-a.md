@@ -41,6 +41,8 @@ A directory is only "where programs live" if the shell looks there. The shell se
 `/opt` is not in it. Whatever you install under `/opt` stays invisible by bare name until you add it (point 4 below).
 
 ```text
+# ls -l is the long listing; -d shows the folders themselves, not what is
+# inside
 $ ls -ld /opt /usr/local /mnt /tmp
 drwxr-xr-x   2 root root 4096 Sep 11  2024 /mnt
 drwxr-xr-x   8 root root 4096 Sep 21 07:19 /opt
@@ -57,11 +59,14 @@ drwxr-xr-x  13 root root 4096 Nov 30  2025 /usr/local
 
 1- To install a locally compiled program called my_program in the **/opt** directory, you would use the following command:
 ```bash
+# sudo runs the command as root (needed to write under /opt); cp copies the
+# file
 sudo cp my_program /opt/
 ```
 
 2- To create a subdirectory for a specific program in the **/opt** directory, you would use the following command:
 ```bash
+# mkdir creates the folder (as root here)
 sudo mkdir /opt/my_program
 ```
 
@@ -115,14 +120,19 @@ Guest OS 2
 A guest does not need to be told. The CPU says so. Hypervisors set a bit in the result of the `CPUID` instruction, and Linux shows it as the `hypervisor` flag. This is the guest (the throwaway VM):
 
 ```text
+# prints the virtualization type the system runs under, or none
 $ systemd-detect-virt
 kvm
+# lscpu lists CPU details; grep -i ignores case, -E allows | to mean "or"
 $ lscpu | grep -iE 'hypervisor|virtualization'
 Virtualization:                          VT-x
 Hypervisor vendor:                       KVM
 Virtualization type:                     full
+# -o prints only the match, -m1 stops after the first one, -w matches a whole
+# word
 $ grep -o -m1 -w hypervisor /proc/cpuinfo
 hypervisor
+# dmesg prints the kernel messages; grep keeps the matching line
 $ dmesg | grep 'Hypervisor detected'
 [    0.000000] Hypervisor detected: KVM
 ```
@@ -130,10 +140,13 @@ $ dmesg | grep 'Hypervisor detected'
 The last line comes from the first moment of boot: the kernel asks the CPU before it sets up anything else. On the physical machine the same commands answer differently, and show what the hypervisor itself needs:
 
 ```text
+# prints the virtualization type, or none
 $ systemd-detect-virt
 none
 $ grep -c -w -E 'vmx|svm' /proc/cpuinfo      # one per CPU thread; vmx = Intel VT-x, svm = AMD-V
 32
+# /dev/kvm is the device file of the kernel's KVM; ls -l shows type and
+# permissions
 $ ls -l /dev/kvm
 crw-rw----+ 1 root kvm 10, 232 Dec 11 08:34 /dev/kvm
 ```
@@ -144,6 +157,8 @@ crw-rw----+ 1 root kvm 10, 232 Dec 11 08:34 /dev/kvm
 
 The command to set the execute permissions to all the files and subdirectories within the directory /home/user1/direct is:
 ```bash
+# -R: the folder and everything under it; o+x: add execute for others (not
+# owner, not group)
 chmod -R o+x /home/user1/direct
 ```
 
@@ -153,6 +168,7 @@ chmod -R o+x /home/user1/direct
 
 To run this command, you would need to have sudo privileges. You can do this by typing sudo before the command. For example:
 ```bash
+# the same, run as root with sudo
 sudo chmod -R o+x /home/user1/direct
 ```
 
@@ -165,6 +181,7 @@ Be careful when using this command, as it can give too much power to users who d
 A small tree with the files at `640` and the directories at `750`:
 
 ```text
+# stat -c picks the output format: %A permission letters, %a octal, %n name
 $ stat -c '%A %a %n' d d/f d/sub d/sub/g
 drwxr-x--- 750 d
 -rw-r----- 640 d/f
@@ -175,12 +192,15 @@ drwxr-x--- 750 d/sub
 Now run the command under `strace`, which prints every call the program makes to the kernel:
 
 ```text
+# strace prints system calls; -f follows child processes, -e trace= keeps only
+# the listed calls
 $ strace -f -e trace=chmod,fchmodat,fchmodat2 chmod -R o+x d
 chmod("d", 0751)                        = 0
 fchmodat2(3, "f", 0641, AT_SYMLINK_NOFOLLOW) = 0
 fchmodat2(3, "sub", 0751, AT_SYMLINK_NOFOLLOW) = 0
 fchmodat2(4, "g", 0641, AT_SYMLINK_NOFOLLOW) = 0
 +++ exited with 0 +++
+# the same stat command again, to see the result
 $ stat -c '%A %a %n' d d/f d/sub d/sub/g
 drwxr-x--x 751 d
 -rw-r----x 641 d/f
@@ -229,6 +249,7 @@ FE80::2E0:81FF:FE9C:EA58                  all no
 (The last two rows are trimmed to the verdict: every IPv4 parser says no.) The surprise is the second row. `inet_aton` accepts `127.0.01` and turns it into `127.0.0.1`, and the system agrees:
 
 ```text
+# ping -c1 sends one echo request and stops
 $ ping -c1 127.0.01
 PING 127.0.01 (127.0.0.1) 56(84) bytes of data.
 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.037 ms
@@ -322,20 +343,24 @@ Here is an example of how to use the real interval timer to set an alarm:
 ```c
 #include <signal.h>
 
+// runs when the SIGALRM signal arrives
 void alarm_handler(int signum) {
   // Do something when the alarm expires
 }
 
 int main() {
   // Set the real interval timer to expire in 5 seconds
+  // timer: first SIGALRM after 5 seconds, then every 5 seconds
   setitimer(ITIMER_REAL, &(struct itimerval){ { 5, 0 }, { 5, 0 } }, NULL);
 
   // Install a signal handler for the SIGALRM signal
+  // when SIGALRM arrives, call alarm_handler
   signal(SIGALRM, alarm_handler);
 
   // Do something while the alarm is running
 
   // Wait for the alarm to expire
+  // sleep until any signal arrives
   pause();
 
   return 0;
@@ -355,13 +380,20 @@ Here is a version that compiles. It installs the handler first, arms a 1-second 
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
+// counter the handler increments; sig_atomic_t is safe to update inside a
+// handler
 static volatile sig_atomic_t n;
+// the handler: add 1 each time the signal arrives
 static void on_alarm(int s){ (void)s; n++; }
 int main(void){
+  // sigaction installs the handler for SIGALRM
   struct sigaction sa={0}; sa.sa_handler=on_alarm; sigaction(SIGALRM,&sa,NULL);
   struct itimerval it={{1,0},{1,0}};           /* interval, first expiry */
+  // start the timer
   setitimer(ITIMER_REAL,&it,NULL);
+  // sleep until a signal arrives; repeat until three have been counted
   while(n<3) pause();
+  // print the count
   printf("got SIGALRM %d times\n",(int)n);
   return 0; }
 ```
@@ -389,6 +421,8 @@ Read it top to bottom:
 How does the kernel know which signals a process handles? It keeps a bit mask per process, visible in `/proc`:
 
 ```text
+# SigCgt is the bitmask of signals the process catches (has a handler for);
+# <pid> is the process id
 $ grep -E '^SigCgt' /proc/<pid>/status
 SigCgt: 0000000000002000
 ```
@@ -423,6 +457,7 @@ There are two ways to execute each signal in Linux:
 
 The kill command is used to send signals to processes. To send a signal to a process, use the following syntax:
 ```bash
+# send the signal with that number to the process with that id
 kill -<signal number> <pid>
 ```
 Where:
@@ -431,22 +466,29 @@ Where:
 
 For example, to send the SIGINT signal to the process with the PID 1234, you would use the following command:
 ```bash
+# 2 = SIGINT (the signal Ctrl-C sends), sent to process 1234
 kill -2 1234
 ```
 
 You can also use the killall command to send a signal to all processes that match a given name. For example, to send the SIGKILL signal to all processes named my_process, you would use the following command:
 ```bash
+# killall works by process name; -9 = SIGKILL (cannot be caught)
 killall -9 my_process
 ```
 
 Stop, continue and kill a real process, and read what the kernel says about it:
 
 ```text
+# & runs sleep in the background; $! is the id of that last background job
 $ sleep 100 & P=$!
+# STOP freezes the process; its State line in /proc/<pid>/status shows it
 $ kill -STOP $P; grep '^State' /proc/$P/status
 State:	T (stopped)
+# CONT lets it run again
 $ kill -CONT $P; grep '^State' /proc/$P/status
 State:	S (sleeping)
+# KILL ends it; wait collects it; $? is the exit status (128 + signal number
+# after a signal)
 $ kill -KILL $P; wait $P; echo $?
 137
 ```
@@ -459,6 +501,7 @@ The signal() function is used to install a signal handler for a specific signal.
 
 To install a signal handler for a specific signal, use the following syntax:
 ```c
+# signal() tells the kernel which function to call when that signal arrives
 signal(<signal number>, <signal handler>)
 ```
 Where:
@@ -469,11 +512,13 @@ For example, to install a signal handler for the SIGINT signal, you would use th
 ```c
 #include <signal.h>
 
+// handler: called when SIGINT (Ctrl-C) arrives
 void sigint_handler(int signal) {
   // Do something when the SIGINT signal is received.
 }
 
 int main() {
+  // register sigint_handler for SIGINT
   signal(SIGINT, sigint_handler);
 
   // ...
@@ -494,6 +539,8 @@ The **ifconfig** command is a network administration tool that displays informat
 
 To view the IP address configuration for all network interfaces, simply run the following command:
 ```bash
+# ifconfig prints the network interfaces and their addresses (older tool; ip
+# replaces it)
 ifconfig
 ```
 
@@ -530,8 +577,11 @@ The IP address for the eth0 interface is 192.168.1.100, and the subnet mask is 2
 ### Under the hood: ip talks to the kernel over netlink
 
 ```text
+# ip is the modern network tool; -4 IPv4 only, -o one line per address, "addr
+# show lo" = addresses of lo
 $ ip -4 -o addr show lo
 1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+# -br prints a brief table
 $ ip -br -4 addr
 lo               UNKNOWN        127.0.0.1/8
 ...
@@ -580,6 +630,8 @@ AND             11000000 10101000 00000001 00000000  = 192.168.1.0
 Wherever the mask has a 1, the address bit is kept; wherever the mask has a 0, the bit is cleared. The same thing in the shell, one octet at a time:
 
 ```text
+# $(( )) does integer math; & is bitwise AND between each address byte and the
+# mask byte
 $ echo "$((192&255)).$((168&255)).$((1&255)).$((100&0))"
 192.168.1.0
 ```
@@ -610,10 +662,13 @@ The concept of everything being a file is one of the core principles of Linux, a
 The `ls -l` first character tells you what kind of file it really is:
 
 ```text
+# ls -l: the first letter shows the type, c = character device, b = block
+# device
 $ ls -l /dev/null /dev/tty /dev/nvme0n1
 crw-rw-rw- 1 root root   1, 3 Dec 10 22:35 /dev/null
 crw-rw-rw- 1 root tty    5, 0 Dec 10 22:35 /dev/tty
 brw-rw---- 1 root disk 259, 0 Dec 10 22:35 /dev/nvme0n1
+# stat -c: %F = file type, %n = file name
 $ stat -c '%F: %n' /bin/ls /home /dev/null /dev/log /proc/loadavg /dev/nvme0n1
 symbolic link: /bin/ls
 directory: /home
@@ -628,10 +683,14 @@ block special file: /dev/nvme0n1
 The most surprising line is the file that is "empty":
 
 ```text
+# %s = size in bytes
 $ stat -c '%s bytes' /proc/loadavg
 0 bytes
+# cat prints the file
 $ cat /proc/loadavg
 0.15 0.11 0.18 4/1574 100193
+# strace -e trace=openat,read: show only the open and read calls that cat
+# makes
 $ strace -e trace=openat,read cat /proc/loadavg
 openat(AT_FDCWD, "/proc/loadavg", O_RDONLY|O_CLOEXEC) = 3
 0.15 0.11 0.18 1/1577 100198
@@ -672,6 +731,7 @@ For more information on the rsyslog.conf file, please see the rsyslog documentat
 `rsyslogd -N1` checks a configuration without starting the daemon. The example above, dropped into `/etc/rsyslog.d/` on the VM (rsyslog 8.2512):
 
 ```text
+# -N1 only checks the configuration for errors; it does not start anything
 $ rsyslogd -N1
 rsyslogd: error during parsing file /etc/rsyslog.d/90-page.conf, on or before line 1: syntax error on token '{'
 rsyslogd: could not interpret master config file '/etc/rsyslog.conf'.
@@ -680,11 +740,15 @@ rsyslogd: could not interpret master config file '/etc/rsyslog.conf'.
 The `global { ... }` block is not valid rsyslog syntax, so rsyslog refuses to start with it. A single rule, the part that matters, is valid:
 
 ```text
+# print the rule file
 $ cat /etc/rsyslog.d/90-page.conf
 *.*  -/var/log/qa-demo.log
 $ rsyslogd -N1
 rsyslogd: End of config validation run. Bye.
+# restart rsyslog to load the rule; logger -t qa sends a test message tagged
+# qa
 $ systemctl restart rsyslog; logger -t qa "to the rule"
+# print the log file the rule writes to
 $ cat /var/log/qa-demo.log
 2026-12-11T07:30:34.246408+00:00 qa-lab qa: to the rule
 ```
@@ -694,6 +758,8 @@ $ cat /var/log/qa-demo.log
 How does the message get from `logger` to the file? Not through a file:
 
 ```text
+# /dev/log is the socket programs write syslog messages to; ls -l shows where
+# the link points
 $ ls -l /dev/log
 lrwxrwxrwx 1 root root 28 Dec 11 07:27 /dev/log -> /run/systemd/journal/dev-log
 ```
@@ -751,9 +817,11 @@ Here are some of the FSF's most notable contributions to the free software movem
 This one is about people and licences, not commands, but the work shows up on your own machine. Two tools from the list above, on Ubuntu 26.04:
 
 ```text
+# head -2 keeps only the first two lines
 $ gcc --version | head -2
 gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 Copyright (C) 2025 Free Software Foundation, Inc.
+# sed -n '1p;3p' prints only lines 1 and 3
 $ bash --version | sed -n '1p;3p'
 GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
@@ -779,6 +847,7 @@ MAIL_DIR /var/temp
 
 Once you have made this change, you can create the user account ram using the following command:
 ```bash
+# useradd creates a new user account
 sudo useradd ram
 ```
 
@@ -844,6 +913,8 @@ For example, if you want to make the system more secure, you can increase the mi
 What the file really says on Ubuntu 26.04:
 
 ```text
+# -n adds line numbers, -E allows | as "or"; \s* allows leading spaces; shows
+# the login defaults
 $ grep -nE '^\s*(MAIL_DIR|PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE|LOGIN_RETRIES)' /etc/login.defs
 27:MAIL_DIR        /var/mail
 97:PASS_MAX_DAYS	99999
@@ -865,6 +936,8 @@ The -h switch tells RPM to display a hash mark (#) for each file that is unpacke
 
 To use the -h switch, simply run the following command:
 ```bash
+# rpm = Red Hat package tool: -i install, -h print progress hashes, -v more
+# detail
 rpm -ihv <package_name>
 ```
 
@@ -882,12 +955,15 @@ This output shows that the vim package is being installed and that all of the fi
 A small RPM was built on the VM (RPM 6.0.1, 20 files in `/opt/hello-qa`) and installed three ways:
 
 ```text
+# which short options rpm knows for i, h and v
 $ rpm --help | grep -E '^ +-(i|h|v)\b'
   -h, --hash                         print hash marks as package installs
   -i, --install                      install package(s)
   -v, --verbose                      provide more detailed output
+# an option rpm does not know gives an error
 $ rpm -x
 rpm: -x: unknown option
+# -i installs; --nodeps skips the dependency check
 $ rpm -i --nodeps hello-qa-1.0-1.noarch.rpm      # silent: no output, exit 0
 $ rpm -ihv --nodeps hello-qa-1.0-1.noarch.rpm
 Updating / installing...
@@ -929,6 +1005,7 @@ nano -v my_file.txt
 Ask the program itself. `nano 8.7.1` says:
 
 ```text
+# keep only the help lines of these four options
 $ nano --help | grep -E '^ *-(i|h|v|x)[ ,]'
  -h             --help                  Show this help text and exit
  -i             --autoindent            Automatically indent new lines
@@ -969,6 +1046,7 @@ SUSv2 is the standard for UNIX operating systems, and it is used by a wide varie
 Two numbers are involved, and they are different things: how big a *pointer* is (the address space) and how big a *file offset* is (`off_t`). On this x86-64 machine:
 
 ```text
+# getconf prints a system setting; LONG_BIT = bits in a C long (the word size)
 $ getconf LONG_BIT
 64
 $ ./sz            # prints sizeof() for long, a pointer and off_t
@@ -989,6 +1067,7 @@ To create a new partition using fdisk, follow these steps:
 
 1- Open fdisk by typing the following command:
 ```bash
+# fdisk is the partition table editor; this opens it on the disk /dev/sda
 fdisk /dev/sda
 ```
 
@@ -996,6 +1075,7 @@ Replace /dev/sda with the device name of the disk that you want to partition.
 
 2- Once fdisk is open, type the following command to create a new partition:
 ```text
+# typed inside fdisk: n = new partition
 n
 ```
 
@@ -1003,6 +1083,7 @@ n
 
 For most cases, you will want to create a primary partition. To create a primary partition, type the following command:
 ```text
+# typed inside fdisk: p = primary partition
 p
 ```
 
@@ -1018,6 +1099,7 @@ Enter the partition number that you want to use and press Enter.
 
 8- To write the changes to the disk, type the following command:
 ```text
+# typed inside fdisk: w = write the table to the disk and quit
 w
 ```
 
@@ -1047,7 +1129,11 @@ This will create a new primary partition on the disk /dev/sda that is 1024MB in 
 You do not need a spare disk, or root, to try this: `fdisk` works on any file. A 64 MiB file stands in for a disk:
 
 ```bash
+# truncate -s 64M makes a file of 64 MiB to play the part of a disk
 truncate -s 64M disk.img
+# printf feeds fdisk its keys: o = new empty DOS table, n = new partition, p =
+# primary,
+# 1 = number, empty line = default first sector, +16M = size, w = write
 printf 'o\nn\np\n1\n\n+16M\nw\n' | fdisk disk.img
 ```
 
@@ -1065,6 +1151,8 @@ Created a new partition 1 of type 'Linux' and of size 16 MiB.
 Note `First sector (2048-131071)`: the first free sector is 2048, not 0, so the first 1 MiB is kept free for the table and boot code. A partition is "just" a start sector and a length. Where are they stored? In the first 512 bytes of the disk, the **MBR**. After the write, look at those bytes (the partition table starts at byte 446):
 
 ```text
+# xxd hex-dumps; -s 446 skips the first 446 bytes, -l 66 shows 66 bytes (table
+# and signature)
 $ xxd -s 446 -l 66 disk.img
 000001be: 0020 2100 832a 2802 0008 0000 0080 0000  . !..*(.........
 000001ce: 002a 2902 8328 2008 0088 0000 0078 0100  .*)..( ......x..
@@ -1092,11 +1180,13 @@ The lp command sends a file to the print queue. The print queue is a list of fil
 
 To use the lp command, simply type lp followed by the path to the file that you want to print. For example, to print the file myfile.txt, you would type the following command:
 ```bash
+# lp sends a file to the printer
 lp myfile.txt
 ```
 
 You can also use the lp command to print multiple files at once. For example, to print the files myfile1.txt and myfile2.txt, you would type the following command:
 ```bash
+# several files in one go
 lp myfile1.txt myfile2.txt
 ```
 
@@ -1104,6 +1194,7 @@ The lp command has a number of options that can be used to control how the file 
 
 For more information on the lp command, please see the man page:
 ```bash
+# man opens the manual page of lp
 man lp
 ```
 
@@ -1112,10 +1203,13 @@ man lp
 `lp` is a client. It hands the file to the CUPS scheduler, a daemon, and the daemon owns the queue. On a machine with the CUPS scheduler running but no printer set up:
 
 ```text
+# lpstat -r: is the print scheduler running?
 $ lpstat -r
 scheduler is running
+# lp without -d uses the default printer
 $ lp myfile.txt
 lp: Error - No default destination.
+# -n 2 = two copies, -d = the printer name to use
 $ lp -n 2 -d nosuch myfile.txt
 lp: Error - The printer or class does not exist.
 ```
@@ -1136,11 +1230,13 @@ The cd command is used to change the current working directory. The current work
 
 To use the cd command, simply type cd followed by the path to the new working directory. For example, to change the current working directory to the /home directory, you would type the following command:
 ```bash
+# cd = change directory
 cd /home
 ```
 
 You can also use the cd command to change the current working directory to a subdirectory. For example, to change the current working directory to the Documents subdirectory of the /home directory, you would type the following command:
 ```bash
+# cd = change directory
 cd /home/Documents
 ```
 
@@ -1149,6 +1245,8 @@ cd /home/Documents
 The working directory belongs to the **process**, and a child process cannot change its parent's. So `cd` has to run inside the shell itself. `strace` on a shell running `cd`:
 
 ```text
+# strace -f -e trace=chdir,getcwd: show only those calls; bash -c runs the
+# quoted text as a command
 $ strace -f -e trace=chdir,getcwd bash -c 'cd /tmp && pwd'
 chdir("/tmp")                           = 0
 /tmp
@@ -1158,6 +1256,7 @@ chdir("/tmp")                           = 0
 The `chdir` system call is made by the `bash` process, with no child involved. (`chdir` is the name of the *system call*, and not a shell command, which is why it is not the right answer.) And `type` shows what the shell knows `cd` to be:
 
 ```text
+# type tells what kind of command a name is
 $ type cd
 cd is a shell builtin
 ```
@@ -1188,16 +1287,19 @@ cd /home
 ### Under the hood: ask the shell, not the quiz
 
 ```text
+# type shows for each name whether it is a builtin or a program file
 $ type cd echo rm ls pwd
 cd is a shell builtin
 echo is a shell builtin
 rm is /usr/bin/rm
 ls is /usr/bin/ls
 pwd is a shell builtin
+# -a shows every match, not only the first
 $ type -a echo
 echo is a shell builtin
 echo is /usr/bin/echo
 echo is /bin/echo
+# compgen -b lists the shell builtins; wc -l counts the lines
 $ compgen -b | wc -l
 61
 ```
@@ -1218,9 +1320,12 @@ It is therefore generally best to avoid using filenames that are longer than 255
 ### Under the hood: bytes, not characters
 
 ```text
+# getconf prints a limit: NAME_MAX = longest file name, PATH_MAX = longest
+# path
 $ getconf NAME_MAX /; getconf PATH_MAX /
 255
 4096
+# touch creates the file
 $ touch <255 letters a>          # works
 $ touch <256 letters a>
 touch: setting times of 'aaa…': File name too long
@@ -1266,6 +1371,8 @@ VFS are used in a wide variety of applications, including operating systems, dat
 The kernel keeps a list of the file system types it can use. `nodev` marks the ones with no disk behind them:
 
 ```text
+# head -6 shows the first six lines; the file lists the filesystem types the
+# kernel knows
 $ head -6 /proc/filesystems
 nodev	sysfs
 nodev	tmpfs
@@ -1273,6 +1380,7 @@ nodev	proc
 nodev	cgroup
 nodev	cgroup2
 nodev	devtmpfs
+# df -T shows disk space with a Type column for the filesystem
 $ df -T / /proc /dev/shm
 Filesystem     Type    1K-blocks      Used Available Use% Mounted on
 /dev/nvme0n1p2 ext4    490617784 378519036  87103268  82% /
@@ -1283,6 +1391,8 @@ tmpfs          tmpfs     7784748         8   7784740   1% /dev/shm
 The root is ext4, `/proc` is `proc`, `/dev/shm` is memory (`tmpfs`): three different file systems, opened with the same `openat` (as in the `cat /proc/loadavg` trace earlier). That is the VFS at work. Each file system also reports its own name limit:
 
 ```text
+# stat -f asks about the filesystem, not the file: %T its type, %l its maximum
+# name length
 $ stat -f -c '%T name_max=%l' /mnt/v /       # /mnt/v is a vfat image, / is ext4
 msdos name_max=1530
 ext2/ext3 name_max=255
@@ -1332,12 +1442,16 @@ Here are some of the advantages of using LLIO:
 What does a boot loader look like physically? Read sector 0 of the VM's disk (`/dev/vda`), the first 512 bytes the firmware loads:
 
 ```text
+# dd copies raw bytes: if= is the input, one 512-byte block here; xxd hex-
+# dumps it; sed prints chosen lines
 $ dd if=/dev/vda bs=512 count=1 | xxd | sed -n '1p;28,32p'
 00000000: eb63 9000 0000 0000 0000 0000 0000 0000  .c..............
 000001b0: cd10 ac3c 0075 f4c3 0000 0000 0000 0000  ...<.u..........
 000001c0: 0200 eeff ffff 0100 0000 ffff 3f01 0000  ............?...
 000001d0: 0000 0000 0000 0000 0000 0000 0000 0000  ................
 000001f0: 0000 0000 0000 0000 0000 0000 0000 55aa  ..............U.
+# first 446 bytes (the boot code); strings keeps readable text; tail -2 the
+# last two lines
 $ dd if=/dev/vda bs=446 count=1 | strings | tail -2
 GRUB
 Geom
@@ -1372,8 +1486,11 @@ The other options are incorrect:
 The Bourne shell's name lives on as a file name. On this system:
 
 ```text
+# readlink -f follows the link to the real file
 $ readlink -f /bin/sh
 /usr/bin/dash
+# list the valid login shells without the comment lines (-v = invert the
+# match)
 $ grep -v '^#' /etc/shells
 /bin/sh
 /bin/bash

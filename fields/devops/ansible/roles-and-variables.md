@@ -51,10 +51,14 @@ A **role** is a folder with a fixed layout that bundles tasks, handlers, templat
 With part 1's `roles_path = roles` in `ansible.cfg`, the role lives in `roles/slurm/`, and the playbook shrinks to this (`playbooks/slurm.yml`):
 
 ```yaml
+# a play that applies one role to the controller and the nodes
 - name: Slurm controller and nodes
+  # hosts in the head group plus hosts in the nodes group
   hosts: head:nodes
   become: true
+  # still run queued handlers on a host that failed
   force_handlers: true
+  # roles to apply, looked up in the roles folder
   roles:
     - slurm
 ```
@@ -66,7 +70,9 @@ With part 1's `roles_path = roles` in `ansible.cfg`, the role lives in `roles/sl
 Ubuntu and Rocky package Slurm under different names. An earlier version of the [Ansible page](/fields/devops/ansible/getting-started.md) tried to pick OS-specific *task files* by building a path from a fact, and hit this. We reproduced it on 2.22:
 
 ```yaml
+# import_tasks reads the file before the run, so it cannot use host facts
 - name: Include OS-specific tasks
+  # the path uses a fact (os_family), which does not exist yet at that moment
   ansible.builtin.import_tasks: "../{{ ansible_os_family | lower }}/tasks/main.yml"
 ```
 
@@ -79,13 +85,18 @@ Ubuntu and Rocky package Slurm under different names. An earlier version of the 
 But usually you don't need different *tasks*, only different *names*. Same steps, different package names. So keep one set of tasks and load the OS-specific values:
 
 ```yaml
+# read variables from a file into this host
 - name: Load the variables for this OS
+  # lookup first_found returns the first of the listed files that exists
   ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', params) }}"
+  # variables local to this task
   vars:
     params:
+      # file names to try, most specific first
       files:
         - "{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_major_version'] }}.yml"
         - "{{ ansible_facts['os_family'] }}.yml"
+      # folders to search for them
       paths:
         - vars
 ```
@@ -94,8 +105,11 @@ But usually you don't need different *tasks*, only different *names*. Same steps
 
 ```yaml
 # Facts about the OS packaging, not site choices. Tested on Ubuntu 24.04.
+# packages that provide the controller daemon
 slurm_controller_packages: [slurmctld]
+# packages that provide the node daemon
 slurm_node_packages: [slurmd]
+# where the Slurm config lives
 slurm_config_dir: /etc/slurm
 ```
 
@@ -103,7 +117,9 @@ slurm_config_dir: /etc/slurm
 
 ```yaml
 # EPEL package names. Not tested in the lab (no Rocky image available).
+# controller package name on this OS family
 slurm_controller_packages: [slurm-slurmctld]
+# node package name on this OS family
 slurm_node_packages: [slurm-slurmd]
 slurm_config_dir: /etc/slurm
 ```
@@ -142,7 +158,9 @@ Rule of thumb: **`defaults/` is for choices, `vars/` is for facts.** Cluster nam
 ```yaml
 # Anything a site may want to change lives here: lowest precedence, so inventory wins.
 slurm_cluster_name: cluster
+# the first host of the head group
 slurm_controller: "{{ groups['head'] | first }}"
+# name of the default partition
 slurm_partition: batch
 slurm_node_cpus: 1
 slurm_node_memory_mb: 1000
@@ -155,6 +173,7 @@ slurm_node_memory_mb: 1000
 Now the bug from the story. Part 3's template had this loop:
 
 ```jinja
+# one NodeName line per host of the nodes group, sorted
 {% for node in groups['nodes'] | sort %}
 NodeName={{ node }} CPUs={{ slurm_node_cpus }} RealMemory={{ slurm_node_memory_mb }} State=UNKNOWN
 {% endfor %}
@@ -204,20 +223,27 @@ A side effect worth knowing: because `hostvars` doesn't see role variables at al
 `slurm.conf` must be identical everywhere. Slurm warns when it isn't, but only in a log. So make the role check it and fail the run instead. These two tasks go at the end of `tasks/main.yml`:
 
 ```yaml
+# stat module: read facts about a file
 - name: Read the checksum of slurm.conf
   ansible.builtin.stat:
+    # the file to look at
     path: "{{ slurm_config_dir }}/slurm.conf"
+    # also compute its sha256 hash
     checksum_algorithm: sha256
+  # keep the result in a variable
   register: slurm_conf_stat
 
 - name: Fail unless every host has the same slurm.conf
+  # fail the play when the condition is false
   ansible.builtin.assert:
+    # collect the checksum from every host, then count the distinct values
     that: >-
       ansible_play_hosts
       | map('extract', hostvars, ['slurm_conf_stat', 'stat', 'checksum'])
       | unique | length == 1
     fail_msg: "slurm.conf differs between hosts. Check that per-node values use hostvars[node]."
     quiet: true
+  # run this task once for the whole play, not once per host
   run_once: true
 ```
 
@@ -245,47 +271,61 @@ roles/slurm/
 `roles/slurm/tasks/main.yml`, between the `include_vars` task at the top and the two check tasks at the bottom (both shown above):
 
 ```yaml
+# package module: install with whatever package manager the OS uses
 - name: Install the controller packages
   ansible.builtin.package:
+    # list of package names, taken from the vars file of the OS
     name: "{{ slurm_controller_packages }}"
+    # present means installed; nothing happens if it already is
     state: present
+  # only on the controller
   when: inventory_hostname in groups['head']
 
 - name: Install the node packages
   ansible.builtin.package:
+    # list of package names, taken from the vars file of the OS
     name: "{{ slurm_node_packages }}"
     state: present
   when: inventory_hostname in groups['nodes']
 
 - name: Make sure Slurm's directories exist
+  # file module: make sure the path exists as a directory
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
+    # owner of the folder
     owner: slurm
     group: slurm
     mode: "0755"
+  # repeat for each folder in the list
   loop:
     - /var/lib/slurm
     - /var/log/slurm
 
 - name: Install slurm.conf
+  # template module: render the Jinja file and copy it to the node
   ansible.builtin.template:
     src: slurm.conf.j2
     dest: "{{ slurm_config_dir }}/slurm.conf"
     owner: root
     group: root
     mode: "0644"
+  # queue these handlers; they run only if this task changed the file
   notify:
     - Restart slurmctld
     - Restart slurmd
 
 - name: Restart now if the config changed, before the start tasks below
+  # run the queued handlers now, before the start tasks
   ansible.builtin.meta: flush_handlers
 
 - name: Run slurmctld on the controller
+  # systemd_service module: control a systemd unit
   ansible.builtin.systemd_service:
     name: slurmctld
+    # started means running; nothing happens if it already runs
     state: started
+    # also start at boot
     enabled: true
   when: inventory_hostname in groups['head']
 

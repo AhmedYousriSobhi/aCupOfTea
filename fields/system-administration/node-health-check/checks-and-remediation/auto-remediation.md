@@ -59,16 +59,20 @@ Several built-in checks take a fix action. The pattern is always the same: **the
 
 ```bash
 # Start sshd / munge if they're not running
+   # -u user running the daemon, -S start the service if it is missing.
    * || check_ps_service -u root -S sshd
    * || check_ps_service -u munge -d munged -S munge
 
 # Same idea, with your own start command instead of /sbin/service
+   # -e: run this command to fix it.
    * || check_ps_service -u chrony -d chronyd -e 'systemctl start chronyd' chronyd
 
 # Remount a missing NFS home (best effort, in the background)
+   # -r: try to remount; -o: mount options must match; -t type, -s source.
    * || check_fs_mount -r -t nfs -s 'nas01:/export/home' -o '*hard*' -f /home
 
 # Run anything when a mount is missing (here: restart the Lustre client service)
+   # -e: the command to run when the mount is missing.
    * || check_fs_mount_rw -t lustre -s '*@o2ib*:/scratch' -e '/usr/local/sbin/lustre-remount' -f /scratch
 ```
 
@@ -111,10 +115,12 @@ Prerequisites: `RebootProgram` set in `slurm.conf` (so `scontrol reboot` works),
 #!/bin/bash
 # /usr/local/sbin/nhc-node-doctor -- run from cron every 10 minutes on the controller.
 # Reads NHC drain reasons and reboots nodes whose failure is on the "safe to reboot" list.
+# Stop on unset variables and failed pipeline steps.
 set -uo pipefail
 
 STATE_DIR=/var/lib/nhc-doctor          # per-node attempt history: "<epoch> <reason>" lines
 MAX_ATTEMPTS=2                         # reboots per node per window
+# The 24 hour window, in seconds.
 WINDOW_SECS=$(( 24 * 3600 ))
 MAX_CONCURRENT=4                       # max doctor reboots started in the last 30 minutes
 DRY_RUN=${DRY_RUN:-1}                  # start in dry-run. Seriously.
@@ -124,17 +130,22 @@ REBOOTABLE='Xid|fallen off the bus|D-state|not mounted|nvidia-smi failed'
 
 mkdir -p "$STATE_DIR"
 now=$(date +%s)
+# Log to syslog and to the screen.
 log() { logger -t nhc-doctor "$*"; echo "$*"; }
 
 # How many reboots did we start recently? (concurrency guard)
+# Keep history timestamps newer than 30 minutes ago (now minus 1800 s).
 in_flight=$(cat "$STATE_DIR"/* 2>/dev/null | awk -v cut=$(( now - 1800 )) '$1 > cut' | wc -l)
 
+# Read lines of 'node|reason' (fed by the sinfo at the bottom).
 while IFS='|' read -r node reason; do
     [[ "$reason" == NHC:* ]] || continue                # only NHC-owned drains
     [[ "$reason" =~ $REBOOTABLE ]] || continue          # only known-rebootable failures
 
     hist="$STATE_DIR/$node"
+    # Attempts inside the 24 hour window, from this node's history file.
     attempts=$(awk -v cut=$(( now - WINDOW_SECS )) '$1 > cut' "$hist" 2>/dev/null | wc -l)
+    # Attempts in the last 30 minutes.
     recent=$(awk -v cut=$(( now - 1800 )) '$1 > cut' "$hist" 2>/dev/null | wc -l)
     (( recent == 0 )) || continue                       # reboot already requested, give it time
 
@@ -158,6 +169,8 @@ while IFS='|' read -r node reason; do
         scontrol reboot "$node"
     fi
     in_flight=$(( in_flight + 1 ))
+# sinfo: -h no header, -N one row per node, -R show the drain reason; sort -u
+# drops duplicates.
 done < <(sinfo -h -N -R -o '%N|%E' | sort -u)
 ```
 
@@ -175,6 +188,8 @@ How the loop closes:
 **Adding rung 2 (deep verify).** For failures like ECC errors, a clean boot isn't proof enough. Before rebooting, the doctor *claims* the node with its own reason, so NHC won't resume it after the reboot:
 
 ```bash
+# Mark the node so NHC will not resume it, then reboot (Slurm waits for running
+# jobs).
 scontrol update nodename="$node" reason="nhc-doctor: deep verify pending"
 scontrol reboot "$node"
 ```
@@ -182,6 +197,7 @@ scontrol reboot "$node"
 On a later round, once the node is back up, it runs the deep context and hands ownership back:
 
 ```bash
+# Run the deep context on the node over ssh; success is exit code 0.
 if ssh "$node" '/usr/sbin/nhc -n nhc-deep -l-'; then
     # NHC: prefix again -> NHC resumes it on its next clean periodic run
     scontrol update nodename="$node" reason="NHC: deep verify passed, awaiting periodic check"

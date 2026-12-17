@@ -54,6 +54,7 @@ Two details that save you an afternoon:
 - **The kubelet only manages containers that Kubernetes created.** If you start a container by hand with another tool on a node, the kubelet will ignore it. It's a landlord, not a bouncer.
 
 ```bash
+# list nodes with extra columns (IP, OS, runtime)
 kubectl get nodes -o wide
 kubectl describe node <node-name>      # read Conditions and Events at the bottom
 ```
@@ -86,6 +87,7 @@ What the documentation is careful to say, and what blog posts often aren't:
 - The prefix `kube-` is reserved for Kubernetes system namespaces. Don't name yours `kube-anything`.
 
 ```bash
+# list the namespaces
 kubectl get ns
 kubectl get pods -n kube-system        # the cluster's own machinery
 ```
@@ -99,7 +101,9 @@ When something happens, such as an image failing to pull, a pod failing to sched
 The catch is that events are short-lived. The API server keeps them for **one hour by default** (the `--event-ttl` flag on `kube-apiserver`, which an administrator can change). Come back after lunch and the explanation may be gone.
 
 ```bash
+# list only Warning events in all namespaces
 kubectl get events -A --field-selector type=Warning
+# events of one namespace, oldest first
 kubectl get events -n <ns> --sort-by=.lastTimestamp
 ```
 
@@ -114,6 +118,7 @@ Everything in a cluster goes through the **kube-apiserver**. It exposes the Kube
 You can watch it happen. Raise kubectl's verbosity and it prints the requests:
 
 ```bash
+# -v=6 makes kubectl print the HTTP requests it sends
 kubectl get pods -n kube-system -v=6
 # I... GET https://<server>:6443/api/v1/namespaces/kube-system/pods?limit=500 200 OK
 ```

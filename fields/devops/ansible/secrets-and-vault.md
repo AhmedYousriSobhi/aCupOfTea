@@ -46,8 +46,11 @@ So a leaked munge key means two jobs: stop storing secrets in plain text, **and*
 1. Keep the vault password **outside** the repo, readable only by you:
 
 ```bash
+# folder for the vault password, outside the git repository
 mkdir -p ~/.config/cluster-ansible
+# make a random password and save it in a file
 openssl rand -base64 32 > ~/.config/cluster-ansible/vault-pass
+# only the owner may read and write that file
 chmod 600 ~/.config/cluster-ansible/vault-pass
 ```
 
@@ -56,15 +59,20 @@ Share it with the other admins the way you share any admin password (a password 
 2. Tell Ansible where it is, in `ansible.cfg` under `[defaults]`:
 
 ```ini
+# ansible.cfg setting: where to read the vault password, so no prompt
 vault_password_file = ~/.config/cluster-ansible/vault-pass
 ```
 
 3. Put secret variables in their own **fully encrypted** file. Here, the password the Slurm accounting daemon would use, for the `head` group. A `group_vars` entry can be a folder instead of a file, so plain and secret variables sit side by side:
 
 ```bash
+# folder for the variables of the head group
 mkdir -p inventory/group_vars/head
+# write one variable into vault.yml (a test value, not a real password)
 printf 'slurmdbd_storage_pass: "Tr0ub4dor&3-not-real"\n' > inventory/group_vars/head/vault.yml
+# encrypt the file in place with the vault password
 ansible-vault encrypt inventory/group_vars/head/vault.yml
+# an encrypted file starts with a header line, show it
 head -1 inventory/group_vars/head/vault.yml
 ```
 
@@ -84,6 +92,7 @@ Day to day you use `ansible-vault view` and `ansible-vault edit` on that file, a
 Back to the key. Encrypting the file in place hides the *current* version. Git keeps every old one. In the lab we committed a plain key, then later replaced it with an encrypted file, then asked Git for the old commit:
 
 ```bash
+# show the key as it was in an old commit and print its md5 hash
 git show 0508587:roles/munge/files/munge.key | md5sum
 ```
 
@@ -96,7 +105,9 @@ Byte for byte, the leaked key. Rewriting history doesn't fix it either: the clon
 So the only real fix is a **new key**, made fresh, never committed in plain text:
 
 ```bash
+# create a new random 1 KB file to be the munge key
 dd if=/dev/urandom of=roles/munge/files/munge.key bs=1024 count=1
+# encrypt it, so only the vault password can read it
 ansible-vault encrypt roles/munge/files/munge.key
 ```
 
@@ -105,19 +116,24 @@ That's 1024 random bytes, 8192 bits, the top of the 256–8192-bit range `mungek
 The `copy` module decrypts a vault-encrypted `src` file automatically when it deploys it. The role (`roles/munge/tasks/main.yml`) doesn't mention vault at all:
 
 ```yaml
+# copy the key from the role files folder to the node
 - name: Install the cluster's munge key
   ansible.builtin.copy:
+    # the vault-encrypted file is decrypted on the way
     src: munge.key
     dest: /etc/munge/munge.key
     owner: munge
     group: munge
+    # only the owner can read it
     mode: "0400"
+  # restart munge when this file changed
   notify: Restart munge
 ```
 
 and `roles/munge/handlers/main.yml`:
 
 ```yaml
+# handler: runs only when notified
 - name: Restart munge
   ansible.builtin.systemd_service:
     name: munge
@@ -146,15 +162,20 @@ A minute later the controller had marked cn001 as not responding (`idle*` in `si
 So the playbook (`playbooks/munge.yml`) targets every host in one go, with no `serial`:
 
 ```yaml
+# a play that sends one munge key to all hosts
 - name: One munge key for the whole cluster, all hosts at once
+  # hosts in the head group plus hosts in the nodes group
   hosts: head:nodes
   become: true
+  # still run queued handlers on a host that failed
   force_handlers: true
+  # apply the munge role
   roles:
     - munge
 ```
 
 ```bash
+# run the play; the vault password file is read from ansible.cfg
 ansible-playbook playbooks/munge.yml
 ```
 
@@ -192,9 +213,12 @@ That last row is the gap: masking matches the exact secret strings it knows abou
 So for any task that handles a secret in a way you're not sure masking catches, and for anyone still on 2.21 or older, keep the old defence:
 
 ```yaml
+    # debug task that prints a value made from the secret
     - name: A value derived from the secret, hidden
       ansible.builtin.debug:
+        # b64encode is a Jinja filter that base64 encodes a string
         msg: "b64={{ slurmdbd_storage_pass | b64encode }}"
+      # do not show this task result in the log
       no_log: true
 ```
 
@@ -230,14 +254,21 @@ The leak happened because nothing stopped a plain key from being committed. This
 #!/usr/bin/env bash
 # Fail if any file that should hold a secret is not vault-encrypted.
 # Secret files: anything named *.key or vault.yml under roles/ or inventory/.
+# -u: unset variables are errors, pipefail: a pipe fails if any step fails
 set -uo pipefail
+# fail counts the unencrypted files found
 fail=0
+# read file names one by one; -d empty means names end with a NUL byte
 while IFS= read -r -d '' f; do
+  # an encrypted file starts with the text $ANSIBLE_VAULT; read its first 14 bytes
   if ! head -c 14 "$f" | grep -q '^\$ANSIBLE_VAULT'; then
     echo "NOT ENCRYPTED: $f"; fail=1
   fi
+# feed the loop with the secret-looking files found under roles and inventory
 done < <(find roles inventory -type f \( -name '*.key' -o -name 'vault.yml' \) -print0)
+# print ok only when nothing was flagged
 [ $fail -eq 0 ] && echo "secrets check: ok"
+# exit with 1 if any file was flagged, so a hook can block the commit
 exit $fail
 ```
 
@@ -253,7 +284,9 @@ NOT ENCRYPTED: inventory/group_vars/head/vault.yml
 Make Git run it before every commit:
 
 ```bash
+# make the script executable
 chmod +x tools/check-secrets.sh
+# link it as the git pre-commit hook, so it runs before every commit
 ln -sf ../../tools/check-secrets.sh .git/hooks/pre-commit
 ```
 

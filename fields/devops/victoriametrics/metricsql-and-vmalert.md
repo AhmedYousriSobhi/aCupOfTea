@@ -104,15 +104,24 @@ Grafana doesn't draw `NaN` either, so the first row usually looks identical on s
 Parts 2 to 4 each found a failure the database won't announce. Here they are as alert rules, in a file vmalert reads:
 
 ```yaml
+# vmalert rules file: a list of groups
 groups:
+  # name of this group of rules
   - name: vm-self
+    # how often the rules of the group are evaluated
     interval: 30s
+    # the rules of the group
     rules:
+      # alert rule name
       - alert: VMStorageReadOnly
+        # query to evaluate; the alert is active while it returns a result
         expr: vm_storage_is_read_only == 1
+        # the query must keep returning for this long before the alert fires
         for: 1m
+        # labels attached to the alert
         labels:
           severity: critical
+        # text sent with the alert; {{ ... }} is filled in with label values
         annotations:
           summary: "VictoriaMetrics at {{ $labels.instance }} is read-only and rejecting writes"
       - alert: VMScrapeConfigReloadFailed
@@ -123,6 +132,7 @@ groups:
         annotations:
           summary: "Scrape config reload failed on {{ $labels.instance }}; old config still active"
       - alert: VMAgentQueueBacklog
+        # 100e6 is 100 million bytes
         expr: sum by (instance) (vmagent_remotewrite_pending_data_bytes) > 100e6
         for: 15m
         labels:
@@ -149,23 +159,37 @@ Pick the 100 MB threshold from your own queue cap in part 3, not ours.
 **vmalert-tool** runs alert rules against fake series and checks what fires and when. The test file uses the Prometheus rule-test format, except that `promql_expr_test` is called `metricsql_expr_test`. Save this as `rules_test.yml` next to `rules.yml`:
 
 ```yaml
+# file with the rules to test
 rule_files:
   - rules.yml
+# default time step of rule evaluation in the test
 evaluation_interval: 30s
+# a list of test cases
 tests:
+  # name of the test case
   - name: read-only fires after 1m, not before
+    # time between two sample values of the fake series
     interval: 30s
+    # fake series the rules will see
     input_series:
+      # a series name and its labels
       - series: 'vm_storage_is_read_only{instance="vm1:8428",path="/var/lib/victoriametrics"}'
+        # one value per interval, in order: 0 then 0 then 1 ...
         values: '0 0 1 1 1 1'
+    # what we expect from the alerts at given times
     alert_rule_test:
+      # look at the alerts at 1 minute after the start
       - eval_time: 1m
+        # rule group to check
         groupname: vm-self
+        # alert to check
         alertname: VMStorageReadOnly
+        # no alert expected at that time
         exp_alerts: []
       - eval_time: 2m
         groupname: vm-self
         alertname: VMStorageReadOnly
+        # the alert is expected, with these labels and annotations
         exp_alerts:
           - exp_labels:
               severity: critical
@@ -209,6 +233,7 @@ tests:
 The `values` shorthand reads as one sample per `interval`: `'0 0 1 1 1 1'` with a 30s interval means 0 at 0s and 30s, then 1 from 60s on.
 
 ```bash
+# run the unit tests of the rules file; echo prints the exit code
 vmalert-tool-prod unittest --files rules_test.yml; echo "exit=$?"
 ```
 
@@ -221,6 +246,8 @@ exit=0
 A green test only proves something if a broken rule turns it red. So break the rules on purpose and make sure each break is caught. This script does that, and it's what we'd put in CI:
 
 ```bash
+# write a test script: it checks the tests pass, then breaks the rules on
+# purpose (mutants) and checks the tests fail
 cat > check-rules.sh <<'EOF'
 #!/usr/bin/env bash
 # Pass: the real rules pass their tests, and every deliberately broken copy fails them.
@@ -252,7 +279,9 @@ for m in "${mutants[@]}"; do
 done
 exit $fail
 EOF
+# make the script executable
 chmod +x check-rules.sh
+# run it; echo prints its exit code
 ./check-rules.sh; echo "exit=$?"
 ```
 
@@ -291,12 +320,17 @@ The pattern in all three: **a test written to pass will pass.** Write the "shoul
 Check the rules file the same way as the scrape file in part 2. A broken file exits 255; a good one exits 0:
 
 ```bash
+# only validate the rules file, then exit; echo prints the exit code
 vmalert-prod -rule=/etc/vmalert/rules.yml -dryRun; echo "exit=$?"
 ```
 
 Then run it against the **monitoring** instance, the one that scrapes your main database from outside:
 
 ```bash
+# vmalert flags: -rule = rules file; -datasource.url = where queries run;
+# -remoteWrite.url = where
+# alert state is stored; -notifier.url = Alertmanager to send alerts to;
+# -httpListenAddr = its web port
 vmalert-prod \
   -rule=/etc/vmalert/rules.yml \
   -datasource.url=http://10.0.0.6:8428 \
@@ -310,6 +344,7 @@ vmalert-prod \
 In the lab we replaced `-notifier.url` with `-notifier.blackhole` (no Alertmanager there), pointed a monitoring instance at a deliberately read-only one, and waited:
 
 ```bash
+# list the alerts vmalert knows about now
 curl -s http://127.0.0.1:8880/api/v1/alerts
 ```
 

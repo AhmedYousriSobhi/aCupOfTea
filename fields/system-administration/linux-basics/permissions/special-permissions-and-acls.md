@@ -30,8 +30,10 @@ The ticket after part 1's lost weekend was short: *make /proj/vision work for th
 He knew one special bit that does the first, set it, and tested with a scratch file. Here is what he got, with a team group and the common umask `022`:
 
 ```text
+# ls -ld: -d lists the directory itself instead of its content
 $ ls -ld /proj/vision
 drwxrwsr-x  root vision  /proj/vision
+# touch creates an empty file; && runs ls only if touch worked
 $ touch /proj/vision/a.pt && ls -l /proj/vision/a.pt
 -rw-r--r--  rafael vision  a.pt
 ```
@@ -53,6 +55,7 @@ Besides read, write and execute, every file has three more bits. They live in th
 The set-user-ID bit lets a user who runs the file temporarily gain the privileges of its owner for the duration of the program. The classic case is `passwd`, which lets users change their own password in files only root may write:
 
 ```text
+# shows the permission string of the passwd program (look at the owner x slot)
 $ ls -l /usr/bin/passwd
 -rwsr-xr-x 1 root root 93640 Feb  2  2026 /usr/bin/passwd
 ```
@@ -73,6 +76,8 @@ int main() {
 
 ```bash
 # Compile the program
+# gcc compiles myprogram.c into the program myprogram (-o names the output
+# file)
 gcc myprogram.c -o myprogram
 
 # Set the SUID bit on the executable
@@ -97,6 +102,8 @@ A SUID-root program is root code that any user can start with any input. One bug
 Know your list, so a new entry stands out:
 
 ```bash
+# find: look under /usr/bin, -xdev stay on this filesystem, -perm -4000 has
+# the SUID bit set, -type f only files
 find /usr/bin -xdev -perm -4000 -type f      # 13 SUID files on this machine
 ```
 
@@ -109,15 +116,18 @@ On a **file**, set-group-ID does for the group what SUID does for the owner: the
 mkdir sgid_example
 
 # Set the SGID bit on the directory
+# g+s adds the SGID bit for the group (s sits in the group x slot)
 chmod g+s sgid_example
 
 # Check the permissions of the directory
+# ls -ld lists the directory itself; look for s in the group x slot
 ls -ld sgid_example
 
 # Create a file within the directory
 touch sgid_example/myfile
 
 # Check the group ownership of the created file
+# the group column shows which group owns the new file
 ls -l sgid_example/myfile
 ```
 
@@ -128,6 +138,8 @@ Tested with a team group: the folder showed `drwxrwsr-x`, a new subfolder `drwxr
 On a directory, the sticky bit (the **restricted deletion flag** in [chmod(1)](https://man7.org/linux/man-pages/man1/chmod.1.html)) means: anyone with write on the folder may create files, but only a file's owner, the folder's owner or root may delete or rename it. Without it, write on a shared folder would let any user delete anyone's files (that is a hallway job, remember).
 
 ```text
+# stat prints file details; -c picks the format: %a octal mode, %A mode as
+# letters, %n name
 $ stat -c '%a %A %n' /tmp
 1777 drwxrwxrwt /tmp
 ```
@@ -153,8 +165,14 @@ POSIX **ACLs** (access control lists) add entries beyond owner, group and others
 Tested, folder with SGID and a default ACL, creator's umask `022`:
 
 ```bash
+# chgrp changes the directory group to "vision"
 chgrp vision /proj/vision
+# 2770: the 2 sets SGID (new files inherit the group); 770 = owner and group
+# all, others nothing
 chmod 2770   /proj/vision
+# setfacl -m modifies the ACL; d: entries are defaults that new files get.
+# u:: owner, g:: owning group, g:vision: the named group, m:: mask (cap), o::
+# others
 setfacl -m d:u::rwx,d:g::rwx,d:g:vision:rwx,d:m::rwx,d:o::--- /proj/vision
 ```
 
@@ -171,6 +189,7 @@ drwxrws---+  vision  /proj/vision/sub
 The `+` at the end of the mode means "this has an ACL; `ls` can't show it all". Read it with `getfacl`:
 
 ```text
+# getfacl -p prints the ACL; -p keeps the full path
 $ getfacl -p /proj/vision/b.pt
 group::rwx          #effective:rw-
 group:vision:rwx    #effective:rw-

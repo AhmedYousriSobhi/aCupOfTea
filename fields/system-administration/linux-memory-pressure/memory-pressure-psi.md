@@ -50,6 +50,8 @@ The scheduler doesn't see "programs", it sees things that can run on a CPU. The 
 ## Reading the file
 
 ```
+# some = share of time at least one task was stalled, full = all tasks stalled;
+# avg10/60/300 = averages over 10/60/300 s; total = stall time in microseconds.
 $ cat /proc/pressure/memory
 some avg10=0.00 avg60=0.00 avg300=0.00 total=687177
 full avg10=0.00 avg60=0.00 avg300=0.00 total=680771
@@ -156,10 +158,14 @@ A program that checks a file in a loop burns CPU even when nothing happens. `pol
 ```python
 import os, select
 
+# Open the pressure file for reading and writing, without blocking.
 fd = os.open("/proc/pressure/memory", os.O_RDWR | os.O_NONBLOCK)
+# Format: some|full, stall time in microseconds, window in microseconds.
 os.write(fd, b"some 150000 1000000\0")   # 150 ms of stall inside any 1-second window
 
+# poll() waits for events on a file.
 p = select.poll()
+# POLLPRI: the kernel signals this when the threshold is crossed.
 p.register(fd, select.POLLPRI)
 while True:
     for _fd, ev in p.poll():

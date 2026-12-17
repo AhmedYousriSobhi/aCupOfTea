@@ -106,9 +106,12 @@ The `%` in Slurm's `--array=0-15%4` "specifies a maximum number of simultaneousl
 Here is Noor's sweep as one object. It is built from the field examples in the Job docs. I haven't applied it to a cluster.
 
 ```yaml
+# API group and version of the Job kind
 apiVersion: batch/v1
+# a Job runs pods until they finish
 kind: Job
 metadata:
+  # name of the Job
   name: sweep
 spec:
   completionMode: Indexed       # each pod gets an index, like an array task
@@ -117,10 +120,13 @@ spec:
   backoffLimitPerIndex: 1       # one retry per index, independently
   maxFailedIndexes: 500         # stop the Job if this many indexes fail
   ttlSecondsAfterFinished: 3600 # delete the Job and its pods an hour after it ends
+  # the pod template each index runs
   template:
     spec:
       restartPolicy: Never      # required for per-index backoff
+      # containers of the pod
       containers:
+      # name of the container
       - name: task
         image: registry.example.org/sweep:1   # a placeholder image
         command: ["/bin/sh", "-c", "run-task --index $JOB_COMPLETION_INDEX"]

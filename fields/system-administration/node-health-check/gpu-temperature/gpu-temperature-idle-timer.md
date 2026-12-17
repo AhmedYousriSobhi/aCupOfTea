@@ -84,6 +84,7 @@ The rule applies only to a node that Slurm calls **idle**, and then only to a GP
 **Gate 1: the node state.** `scontrol show node` prints a `State=`.
 
 ```bash
+# The node's Slurm state, allocated GPUs and allocated resources.
 scontrol show node $(hostname -s) | grep -E 'State=|GresUsed|AllocTRES'
 ```
 
@@ -129,10 +130,12 @@ The mechanics, in order:
 - **If `dcgmi` or the Slurm state can't be read**, the rule warns and skips that run. It never drains on its own.
 
 ```bash
+    # Idle and hot, but not for long enough yet: warn only.
 if (( hot_min < GPU_IDLE_WINDOW_MIN )); then
     echo "  WARNING: GPU-$idx idle at ${temp}C for ${hot_min}m (window ${GPU_IDLE_WINDOW_MIN}m) - not drained yet."
 else
     msg="GPU_TEMP_IDLE_HIGH: GPU-$idx idle above ${GPU_IDLE_TEMP_MAX}C for ${hot_min}m (now ${temp}C)"
+    # Long enough: log it and record the error.
     flag_gpu_temp "GPU_TEMP_IDLE_HIGH" "warning" "$msg"
     record_error "15_check_gpu_temp_idle" "$msg"       # drains at the end of the run
 fi
@@ -166,13 +169,16 @@ Gating on the node state fixed the false positive, and it costs something.
 The scan script applies the same rules read-only and never drains. It connects to each node over ssh, reads the same `dcgmi dmon` fields and the node's `scontrol show node`, and prints what the check would do. Load the key once, then run it:
 
 ```bash
+# Start an ssh-agent and load your key, so the scan can log in to every node.
 eval "$(ssh-agent -s)"; ssh-add
+# Scan all the nodes in the list.
 ./gpu_temp_scan.sh nodelist.yml
 ```
 
 The node list is a small YAML file, one node per line:
 
 ```yaml
+# The nodes to scan.
 nodes:
   - gpu-node-01
   - gpu-node-02   # a trailing comment is fine
@@ -196,7 +202,10 @@ Reading it:
 Handy one-liners on the scan folder:
 
 ```bash
+# Sort by column 4 (-t, = comma separated), numeric, highest first: the 10
+# hottest GPUs.
 sort -t, -k4 -nr gpu_temp_scan_*/all_gpus.csv | head -10          # hottest GPUs
+# On a node: minutes since each idle timer was recorded.
 for f in /var/tmp/nhc_gpu_temp/*; do echo "$f: $(( ( $(date +%s) - $(cat $f) ) / 60 )) min since recorded"; done   # on a node
 ```
 

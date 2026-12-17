@@ -24,15 +24,20 @@ Often no. `check_cmd_output`, `check_cmd_status` and `check_file_contents` turn 
 
 ```bash
 # A licence server port must answer
+   # check_cmd_status runs a command: -t timeout in seconds, -r expected exit
+   # code.
    * || check_cmd_status -t 3 -r 0 /usr/bin/nc -z lic01 27000
 
 # SELinux must be off on compute (selinuxenabled returns 1 when disabled)
    * || check_cmd_status -t 1 -r 1 selinuxenabled
 
 # Transparent hugepages must be "madvise"
+   # check_file_contents: the file must contain text matching the regex.
    * || check_file_contents /sys/kernel/mm/transparent_hugepage/enabled '/\[madvise\]/'
 
 # CPU governor must be performance, with a human-friendly failure message
+   # -e command to run; -m pattern its output must not match (leading !); -M
+   # message shown on failure.
    * || check_cmd_output -t 5 -m '!/powersave/' -M 'CPU governor is not performance' -e 'cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor'
 ```
 
@@ -71,19 +76,25 @@ declare    ACME_THING_GATHERED=0
 
 # 2. Gather once, cache in globals
 function nhc_acme_thing_gather_data() {
+    # Split on newlines only.
     local IFS=$'\n'
+    # Run the tool with a 10 s timeout; one array element per output line,
+    # errors dropped.
     ACME_THING_DATA=( $(timeout 10 /usr/bin/thing-status 2>/dev/null) )
     ACME_THING_GATHERED=1
 }
 
 # 3. The check
 function check_acme_thing_ok() {
+    # Gather the data only the first time.
     (( ACME_THING_GATHERED )) || nhc_acme_thing_gather_data
 
+    # No data: fail the check with a message (die 1 ...).
     if (( ${#ACME_THING_DATA[@]} == 0 )); then
         die 1 "${FUNCNAME[0]}:  thing-status returned no data"
         return 1
     fi
+    # Success.
     return 0
 }
 ```
@@ -103,10 +114,14 @@ The most common GPU failure modes in production are boringly physical: a GPU **f
 declare -a ACME_GPU_ROWS=( )
 declare    ACME_GPU_GATHERED=0
 declare    ACME_GPU_RC=0
+# Path to nvidia-smi; an environment variable can override it (tests use a
+# fake).
 declare    ACME_NVSMI="${ACME_NVSMI:-/usr/bin/nvidia-smi}"
 
 function nhc_acme_gpu_gather_data() {
     local IFS=$'\n'
+    # Ask for index, PCI bus id and the uncorrected ECC total of every GPU, as
+    # CSV without header or units.
     ACME_GPU_ROWS=( $(timeout 20 "$ACME_NVSMI" \
         --query-gpu=index,pci.bus_id,ecc.errors.uncorrected.volatile.total \
         --format=csv,noheader,nounits 2>/dev/null) )
@@ -116,13 +131,16 @@ function nhc_acme_gpu_gather_data() {
 
 # check_acme_gpu_count <expected>
 function check_acme_gpu_count() {
+    # The first argument is the expected GPU count.
     local EXPECTED="$1"
     (( ACME_GPU_GATHERED )) || nhc_acme_gpu_gather_data
 
+    # nvidia-smi failed or timed out.
     if (( ACME_GPU_RC != 0 )); then
         die 1 "${FUNCNAME[0]}:  nvidia-smi failed or timed out (rc=$ACME_GPU_RC)"
         return 1
     fi
+    # One row per GPU, so the row count is the GPU count.
     if (( ${#ACME_GPU_ROWS[@]} != EXPECTED )); then
         die 1 "${FUNCNAME[0]}:  found ${#ACME_GPU_ROWS[@]} GPUs, expected $EXPECTED"
         return 1
@@ -135,8 +153,11 @@ function check_acme_gpu_ecc() {
     local MAX="${1:-0}" ROW IDX BUS ECC
     (( ACME_GPU_GATHERED )) || nhc_acme_gpu_gather_data
 
+    # One CSV row per GPU.
     for ROW in "${ACME_GPU_ROWS[@]}"; do
+        # Split the row on commas.
         IFS=',' read -r IDX BUS ECC <<< "$ROW"
+        # Strip the spaces.
         IDX="${IDX// /}" BUS="${BUS// /}" ECC="${ECC// /}"
         [[ "$ECC" == *N/A* || -z "$ECC" ]] && continue      # ECC disabled/unsupported
         if (( ECC > MAX )); then
@@ -151,6 +172,7 @@ function check_acme_gpu_ecc() {
 And in `nhc.conf`:
 
 ```bash
+   # 8 GPUs, and 0 uncorrected ECC errors allowed.
    {gpu[01-32]} || check_acme_gpu_count 8
    {gpu[01-32]} || check_acme_gpu_ecc 0
 ```
@@ -183,6 +205,9 @@ A check that runs the quick diagnostic and fails on any failing test:
 # acme_dcgm.nhc
 function check_acme_dcgm_diag() {
     local LEVEL="${1:-1}" TMO="${2:-60}"
+    # Run dcgmi diag at the given level: -t timeout, -r 0 exit code must be 0,
+    # -m '!/Fail/' fails if the output contains Fail, -M message, -e the
+    # command.
     check_cmd_output -C "${FUNCNAME[0]}" -t "$TMO" -r 0 \
         -m '!/Fail/' -M "dcgmi diag -r $LEVEL reported a failing test" \
         -e "dcgmi diag -r $LEVEL"
@@ -193,6 +218,7 @@ Because it reuses `check_cmd_output`, it inherits the timeout, the exit-code che
 
 ```bash
 # /etc/nhc/nhc-deep.conf
+   # Level 2, 300 s timeout.
    {gpu[01-32]} || check_acme_dcgm_diag 2 300
 ```
 
@@ -215,6 +241,8 @@ bash -n /etc/nhc/scripts/acme_gpu.nhc
 nhc -l- -e 'check_acme_gpu_count 8' MARK_OFFLINE=0; echo "rc=$?"
 
 # 3. Same, with debug output, and the bash trace in a separate file
+# BASH_XTRACEFD=33 33>file sends the bash trace (-x) to a file; -d debug, -v
+# verbose.
 BASH_XTRACEFD=33 33>/tmp/nhc-trace.out nhc -d -v -x -l- -e 'check_acme_gpu_ecc 0' MARK_OFFLINE=0
 
 # 4. Prove it FAILS when it should: expect 9 GPUs on an 8-GPU node

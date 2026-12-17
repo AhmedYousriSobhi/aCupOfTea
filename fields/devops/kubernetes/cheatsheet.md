@@ -89,6 +89,7 @@ Logs show what the program said. The pod status shows what Kubernetes saw: the e
 
 ```bash
 kubectl get pod POD -o yaml               # look at status.containerStatuses[].lastState.terminated
+# print each container name and the message of its last termination (a Go template)
 kubectl get pod POD -o go-template='{{range .status.containerStatuses}}{{.name}}: {{.lastState.terminated.message}}{{"\n"}}{{end}}'
 ```
 
@@ -136,6 +137,7 @@ What the test showed: all three forms worked. The ephemeral container appeared i
 
 ```bash
 kubectl get job JOB -o jsonpath='{.status.failedIndexes}'                 # which indexes failed
+# list the pods of one index of the Job
 kubectl get pods -l batch.kubernetes.io/job-name=JOB,batch.kubernetes.io/job-completion-index=417   # that index's pods
 kubectl logs -l batch.kubernetes.io/job-name=JOB,batch.kubernetes.io/job-completion-index=417       # what they said
 ```
