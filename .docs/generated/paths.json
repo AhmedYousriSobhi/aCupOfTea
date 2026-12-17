@@ -724,7 +724,7 @@
       "name": "Correlation",
       "steps": [
         {
-          "min": 4,
+          "min": 5,
           "path": "fields/tabular-data/data-eda/correlation/detect-multicollinearity",
           "title": "Two Columns That Said the Same Thing"
         },
