@@ -14,6 +14,10 @@ relations:
 echoes:
   fairshare: "a score that favours users and accounts who used less of the cluster than their agreed share"
   QOS: "a named bundle of limits and priority that a job can run under"
+context:
+  fairshare-why-alice-got-02: "Weights: fairshare 10000, QOS 5000, age 1000 · physics: alice, bob, admin · chem: carol · alice used ~1 min of CPU"
+  age-the-slow-climb: "Weights: fairshare 10000, QOS 5000, age 1000 · physics: alice, bob, admin · chem: carol"
+  qos-the-express-lane: "Weights: fairshare 10000, QOS 5000, age 1000 · physics: alice, bob, admin · chem: carol"
 ---
 
 # Who Goes First: Slurm's Priority Number, Taken Apart

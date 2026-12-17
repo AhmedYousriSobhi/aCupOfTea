@@ -8,6 +8,15 @@ level: intermediate
 type: concept
 domains: [systems-and-hpc, schedulers]
 tags: [slurm, gpu, hpc]
+echoes:
+  "heterogeneous job": "a job made of several components, each with its own full set of options such as partition, account and QOS"
+  "matching OR": "every node gets the same one of the listed features, but any of them is fine"
+  "plain OR": "can hand a multi-node job a blend of types: an accidental mixer"
+  feature: "lives on each node and is requested with a constraint; it answers which nodes"
+context:
+  way-2-constraints-and-the-trap-in-the-bar: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
+  way-3-heterogeneous-jobs-the-real-thing: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
+  the-four-ways-side-by-side: "Dana needs 16 GPUs: 4 nodes, 4 GPUs each · H100 queue 2 days, A100s busy · her h100|a100 got a 2 plus 2 blend"
 ---
 
 # Four Ways to Ask Slurm for Mixed GPUs

@@ -11,6 +11,13 @@ tags: [slurm, hpc]
 relations:
   prerequisites: [slurm-pending-reasons, slurm-accounting-multi-tenancy]
   related: [slurm-priority-multifactor]
+echoes:
+  QOS: "a named bundle of limits and priority that a job can run under"
+  association: "a user's place inside an account"
+context:
+  a-job-that-can-never-run: "gpu-normal QOS: 2 GPUs per user · physics account: 3 GPUs in total · users may still use the default normal QOS"
+  the-second-qos: "gpu-normal QOS: 2 GPUs per user · physics account: 3 GPUs in total · users may still use the default normal QOS"
+  closing-it-with-a-partition-qos: "gpu-normal QOS: 2 GPUs per user · physics account: 3 GPUs in total · users may still use the default normal QOS"
 ---
 
 # Limits That Wait Forever: QOS and Account Limits in Practice

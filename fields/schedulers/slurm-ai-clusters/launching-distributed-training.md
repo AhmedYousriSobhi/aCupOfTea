@@ -11,6 +11,13 @@ tags: [slurm, hpc, distributed-training, pytorch]
 relations:
   prerequisites: [slurm-topology-placement]
   related: [slurm-containers-pyxis, slurm-job-script-tale]
+echoes:
+  rank: "each training process's number, from 0 up"
+  "world size": "how many training processes there are in all"
+context:
+  way-1-srun-starts-every-rank: "Lab: Slurm 23.11.4 · four CPU nodes cn001 to cn004, 2 CPUs each · Gloo backend, no GPUs"
+  way-2-srun-starts-torchrun-torchrun-starts-the-ranks: "Lab: Slurm 23.11.4 · four CPU nodes cn001 to cn004, 2 CPUs each · Gloo backend, no GPUs"
+  three-ways-it-breaks: "Lab: Slurm 23.11.4 · four CPU nodes cn001 to cn004, 2 CPUs each · Gloo backend, no GPUs"
 ---
 
 # Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract

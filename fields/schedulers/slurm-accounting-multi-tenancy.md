@@ -10,6 +10,12 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc, gpu]
 relations:
   related: [slurm-mixed-gpus-overview, slurm-qos-preemption-setup, slurm-preemption-requeue-signals, slurm-sacct-job-forensics]
+echoes:
+  association: "the home of every rule: cluster, account, user and, optionally, partition"
+  fairshare: "priority adjusted by recent usage: heavy users are not blocked, they wait behind lighter ones"
+context:
+  limits-grp-versus-max: "Three labs share the cluster · vision is promised 16 GPUs · limits are stored in slurmdbd, enforced by slurmctld"
+  qos-and-fairshare-the-other-two-dials: "Three labs share the cluster · vision is promised 16 GPUs · limits only bite with AccountingStorageEnforce=limits"
 ---
 
 # Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them

@@ -20,6 +20,13 @@ relations:
     - slurm-qos-preemption-setup
     - slurm-cgroups-in-practice
     - slurm-accounting-multi-tenancy
+echoes:
+  verdict: "the job's main line in sacct; the step line under it is the evidence"
+  requeued: "sent back to the queue to start again from the beginning of its script"
+context:
+  four-jobs-four-verdicts: "Four suspects: a person, the clock, the code, the cluster · the verdict is the main line, the evidence the step line"
+  dying-of-old-age: "Four suspects: a person, the clock, the code, the cluster · the verdict is the main line, the evidence the step line"
+  the-job-that-was-evicted: "Four suspects: a person, the clock, the code, the cluster · the verdict is the main line, the evidence the step line"
 ---
 
 # Autopsy of a Job: Reading sacct Like a Coroner

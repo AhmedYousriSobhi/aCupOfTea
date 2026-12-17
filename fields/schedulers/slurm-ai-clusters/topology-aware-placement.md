@@ -12,6 +12,12 @@ labs:
   - topology-placement
 relations:
   related: [slurm-distributed-training, slurm-backfill-tuning]
+echoes:
+  "leaf switch": "a switch that nodes plug into directly; two nodes under one leaf talk without crossing the spine"
+context:
+  topologytree-prefer-one-switch: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
+  --switches-wait-for-one-switch: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
+  topologyblock-never-straddle: "Lab: cn[001-002] under one leaf, cn[003-004] under another · the network is invented, tests show placement not speed"
 ---
 
 # Keep the Job on One Switch: Topology-Aware Placement in Slurm

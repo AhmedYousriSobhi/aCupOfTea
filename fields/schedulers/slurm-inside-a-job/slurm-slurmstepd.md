@@ -16,6 +16,9 @@ relations:
     - slurm-kill-task-failed
     - slurm-cgroups-in-practice
     - slurm-spool-dir-full
+echoes:
+  stepd: "the small process that runs one job step, start to finish, on one node"
+  daemon: "a program that runs in the background on a machine and waits for work"
 ---
 
 # slurmstepd: The Small Daemon That Actually Runs Your Job

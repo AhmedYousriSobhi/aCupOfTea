@@ -10,6 +10,11 @@ domains: [systems-and-hpc, schedulers]
 tags: [slurm, hpc, gpu, nvidia]
 relations:
   related: [slurm-containers-pyxis, slurm-kill-task-failed, slurm-spool-dir-full]
+echoes:
+  drain: "a draining node finishes its running jobs and takes no new ones; setting it DOWN would kill them"
+context:
+  pulling-a-gpu-out: "Lab: Slurm 23.11.4 · gpu001 has four fake GPU device files · deleting one simulates a GPU falling off"
+  the-bug-it-overwrote-the-admins-reason: "Lab: Slurm 23.11.4 · gpu001 has four fake GPU device files · deleting one simulates a GPU falling off"
 ---
 
 # When a GPU Falls Off the Bus: Health Checks That Drain the Node

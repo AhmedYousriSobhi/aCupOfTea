@@ -21,6 +21,8 @@ relations:
     - slurm-reservations-and-maintenance
     - slurm-sacct-job-forensics
     - slurm-cgroups-in-practice
+keep: "aim for the latest point release of a supported version, not for a particular major."
+forget: "which release changed which default; every entry names its version, so look it up when you plan the hop."
 ---
 
 # The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05

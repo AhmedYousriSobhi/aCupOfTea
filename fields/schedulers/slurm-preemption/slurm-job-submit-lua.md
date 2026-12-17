@@ -18,6 +18,8 @@ relations:
     - slurm-backfill-tuning
     - slurm-preemption-requeue-signals
     - slurm-mixed-gpus-where-shine
+echoes:
+  Lua: "a small scripting language that Slurm can run inside its controller daemon"
 ---
 
 # The Receptionist Who Rewrites Your Badge: job_submit.lua

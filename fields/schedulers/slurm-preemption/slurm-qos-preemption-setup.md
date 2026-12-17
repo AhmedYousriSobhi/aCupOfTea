@@ -19,6 +19,13 @@ relations:
     - slurm-job-submit-lua
     - slurm-signals-cheatsheet
     - slurm-qos-limits
+echoes:
+  QOS: "a named bundle of limits and priority that a job can run under; here the names are the tiers"
+  preemptor: "the tier that may evict others; the Preempt setting goes on it"
+  victim: "the tier that gets evicted; PreemptMode, GraceTime and PreemptExemptTime go on it"
+context:
+  step-3-let-people-use-the-tiers: "Tiers: low (requeue, GraceTime 2 min) is evicted · high_bio and high_physics may evict low · Slurm 23.11.4"
+  step-4-prove-it-with-a-drill: "Tiers: low (requeue, GraceTime 2 min) is evicted · high_bio and high_physics may evict low · Slurm 23.11.4"
 ---
 
 # The Guest List: Setting Up QOS Preemption Without Starting a War
