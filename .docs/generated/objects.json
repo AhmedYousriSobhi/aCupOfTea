@@ -3137,7 +3137,7 @@
     "level": "beginner",
     "order": 3,
     "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
