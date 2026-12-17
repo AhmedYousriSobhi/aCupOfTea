@@ -500,6 +500,17 @@
     .markdown-section h2, .markdown-section h3, .markdown-section pre, .markdown-section table, .markdown-section img { break-inside: avoid; }
   }
 
+/* Scroll-position memory note (.docs/scroll-memory.js): fixed, out of the flow, gone after 6 seconds */
+.scroll-memory-note { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 56; max-width: calc(100vw - 24px);
+  padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; line-height: 1.4; text-align: center;
+  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  animation: scroll-memory-in .25s ease-out; }
+.scroll-memory-note button { all: unset; cursor: pointer; color: var(--theme-color); text-decoration: underline; }
+.scroll-memory-note button:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 2px; border-radius: 4px; }
+@keyframes scroll-memory-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-memory-note { animation: none; } }
+@media print { .scroll-memory-note { display: none !important; } }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
