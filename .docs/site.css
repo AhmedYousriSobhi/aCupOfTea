@@ -510,6 +510,13 @@
 @media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
 @media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
+  /* Keep note (.docs/tools/keep_note.py): an optional hand-written "hold onto / fine to forget" under the title */
+  .markdown-section .keep-note { margin: 0.2em 0 1em; padding: 0.15em 0 0.15em 0.8em; border-left: 2px solid var(--border-color, #ccc); font-size: 0.88em; line-height: 1.6; color: var(--color-text); opacity: 0.8; }
+  .markdown-section .keep-note .keep-label { font-weight: 400; font-style: italic; opacity: 0.85; margin-right: 0.3em; }
+  .markdown-section .keep-note .keep-label::after { content: ":"; }
+  .markdown-section .tag-chips + .keep-note, .markdown-section .reading-time + .keep-note, .markdown-section .lab-line + .keep-note { margin-top: 0; }
+  .markdown-section .keep-note + .related-strip { margin-top: 0; }
+  @media print { .markdown-section .keep-note { opacity: 1; border-left-color: #888; color: #000; } }
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
