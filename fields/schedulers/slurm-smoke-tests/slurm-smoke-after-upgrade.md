@@ -33,7 +33,9 @@ relations:
 
 Samira starts the upgrade at ten on Saturday night. The plan is the usual one: stop the accounting daemon, upgrade it, start it and let it convert its database, then the controller, then the nodes. By half past eleven the daemons are all running and she runs her smoke test. Everything passes except the last line. Jobs run, and the database has recorded none of them.
 
-Now she has a decision with a clock on it. She can fix forward, reading logs at midnight with an unknown number of causes. Or she can go back. The Slurm upgrade guide has a blunt sentence about going back: "Reverting an upgrade (or downgrading) is **not supported** once any of the Slurm daemons have been started." The only way back is the backup, and the backup, the guide adds, loses "anything that happened after the backups were created."
+Now she has a decision with a clock on it. She can fix forward, reading logs at midnight with an unknown number of causes. Or she can go back.
+
+The Slurm upgrade guide has a blunt sentence about going back: "Reverting an upgrade (or downgrading) is **not supported** once any of the Slurm daemons have been started." The only way back is the backup, and the backup, the guide adds, loses "anything that happened after the backups were created."
 
 ![Terminal panel. Samira has a nightly database dump but has never restored it. 23:30 on a Saturday is the wrong time to find out.](images/sm3-dump.svg ':class=story-sketch')
 
@@ -46,6 +48,8 @@ A copy of the whole database written to a file, so it can be loaded back later. 
 
 </details>
 
+So what does the guide say to test?
+
 ---
 
 ## What the guide says to test
@@ -54,12 +58,14 @@ A copy of the whole database written to a file, so it can be loaded back later. 
 
 The upgrade guide lists nine steps, and one of them is a smoke test with a different name:
 
-- Step 1: Prepare cluster for the upgrade (release notes, configuration changes, downtime). Covered in: [Version changes](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md).
-- Step 2: Create backups. Covered in: [Rung 1 below](#rung-1-a-backup-you-have-restored).
-- Step 3: Upgrade `slurmdbd`, then validate accounting. Covered in: [Rung 3](#rung-3-after-the-daemons-are-back).
-- Step 4 to 7: Upgrade `slurmctld`, `slurmd`, login nodes, customised plugins. Covered in: [Upgrade order](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md).
-- Step 8: **Test key functionality**. Covered in: The [control-plane smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), plus [Rung 3](#rung-3-after-the-daemons-are-back).
-- Step 9: Archive backup data, once the upgrade is confirmed. Covered in: After a few good days, not the same night.
+| Guide step | What | Covered in |
+| --- | --- | --- |
+| Step 1 | Prepare cluster for the upgrade (release notes, configuration changes, downtime). | [Version changes](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md). |
+| Step 2 | Create backups. | [Rung 1 below](#rung-1-a-backup-you-have-restored). |
+| Step 3 | Upgrade `slurmdbd`, then validate accounting. | [Rung 3](#rung-3-after-the-daemons-are-back). |
+| Step 4 to 7 | Upgrade `slurmctld`, `slurmd`, login nodes, customised plugins. | [Upgrade order](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md). |
+| Step 8 | **Test key functionality**. | The [control-plane smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), plus [Rung 3](#rung-3-after-the-daemons-are-back). |
+| Step 9 | Archive backup data, once the upgrade is confirmed. | After a few good days, not the same night. |
 
 Two sentences from the guide frame everything: "Always prepare and test configuration changes in a test environment before upgrading in production", and "Sites are encouraged to actively run pre-release versions on test machines before each major release." A smoke test on production tells you whether tonight went well. A smoke test on a test cluster tells you whether tonight is a good idea.
 
@@ -82,9 +88,13 @@ PASS  smoke_assoc_table        live=6 restored=6
 BACKUP RESTORES
 ```
 
-The tables are named after the cluster, here `smoke`, which is why the script looks them up instead of hard-coding them. Two limits are worth saying out loud. This ran while `slurmdbd` was up, using a transaction-consistent dump, which is fine for a rehearsal. The guide's own procedure takes the real dump with `slurmdbd` stopped, and the script's header says so. And matching row counts show the dump is complete, not that every row is right. It catches the failures that matter, an empty, truncated or unreadable dump, which are the ones nobody finds until they need it.
+The tables are named after the cluster, here `smoke`, which is why the script looks them up instead of hard-coding them. Two limits are worth saying out loud. This ran while `slurmdbd` was up, using a transaction-consistent dump, which is fine for a rehearsal.
+
+The guide's own procedure takes the real dump with `slurmdbd` stopped, and the script's header says so. And matching row counts show the dump is complete, not that every row is right. It catches the failures that matter, an empty, truncated or unreadable dump, which are the ones nobody finds until they need it.
 
 A second backup comes with the first: the controller's state directory (`StateSaveLocation`), which holds the queue and reservations. The [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) covers where that lives.
+
+Rung 2: take the snapshot.
 
 ---
 
@@ -100,6 +110,8 @@ Save what the cluster looks like before, so the morning after has something to c
 
 After the upgrade, run it again into another directory and `diff -ru` the two. Expect differences: the version on every node, and probably a few new default parameters in `config.txt`. What should not differ is the list of partitions, the QOS and association rules, and the reservations. If one does, it is either a consequence the release notes warned about or something to investigate before the users find it.
 
+Rung 3: after the daemons are back.
+
 ---
 
 ## Rung 3: after the daemons are back
@@ -108,12 +120,14 @@ After the upgrade, run it again into another directory and `diff -ru` the two. E
 
 Each of these takes seconds:
 
-- Version of every daemon: run `slurmctld -V`, `slurmdbd -V`, `slurmd -V`, `sinfo -V`. It should show: the target version. On the test cluster all four read `slurm-wlm 23.11.4`.
-- Version of every node, as the controller sees it: run `scontrol show node -o | grep -o 'NodeName=[^ ]*|Version=[^ ]*' | paste - -`. It should show: one line per node with the same version.
-- The control plane: run [`slurm-smoke.sh`](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), as an ordinary user. It should show: `ALL PASS`.
-- Accounting answers: run `sacctmgr ping` (24.11 and newer), and `sacct` for an old job. It should show: the old job is still readable, and the last smoke job is recorded.
-- The state matches before: run `diff -ru` of the two snapshots. It should show: only the expected differences.
-- Custom plugins and SPANK: run Submit a job that uses each one. It should show: they load. The 24.11 release notes say all SPANK plugins must be recompiled when upgrading from an earlier version.
+| Check | Run | It should show |
+| --- | --- | --- |
+| Version of every daemon | `slurmctld -V`, `slurmdbd -V`, `slurmd -V`, `sinfo -V`. | the target version. On the test cluster all four read `slurm-wlm 23.11.4`. |
+| Version of every node, as the controller sees it | `scontrol show node -o | grep -o 'NodeName=[^ ]*|Version=[^ ]*' | paste - -`. | one line per node with the same version. |
+| The control plane | [`slurm-smoke.sh`](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md), as an ordinary user. | `ALL PASS`. |
+| Accounting answers | `sacctmgr ping` (24.11 and newer), and `sacct` for an old job. | the old job is still readable, and the last smoke job is recorded. |
+| The state matches before | `diff -ru` of the two snapshots. | only the expected differences. |
+| Custom plugins and SPANK | Submit a job that uses each one. | they load. The 24.11 release notes say all SPANK plugins must be recompiled when upgrading from an earlier version. |
 
 The per-node line on the test cluster:
 
@@ -125,6 +139,8 @@ NodeName=node2	Version=23.11.4
 A node that was missed shows its old version here, which is the cheapest way to find the one `slurmd` that did not restart. A version mismatch is the first thing the [troubleshooting guide](https://slurm.schedmd.com/troubleshoot.html) suggests ruling out, with `sinfo -V` or `rpm -qa | grep slurm`.
 
 `sacctmgr ping` does not exist on 23.11. On the test cluster it answered `invalid keyword: ping`. It was added in 24.11, so the script from part 1 still uses `sacct`, which works on every version.
+
+One last question: do running jobs survive the restart?
 
 ---
 
@@ -144,7 +160,9 @@ The job was still running, and a smoke test straight after passed. That is one j
 
 ## Version notes
 
-Nothing on this page was run across two versions, so there are no measured differences. From the release notes read for the [version changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md): 24.11 can be upgraded directly from 23.02, 23.11 or 24.05, and the notes say to update `slurmdbd` first; 25.11 from 25.05, 24.11 or 24.05. The upgrade path for 26.05 was not checked. A jump from 23.11 to 26.05 is therefore several upgrades, and each one deserves its own backup and its own run of this page.
+Nothing on this page was run across two versions, so there are no measured differences. From the release notes read for the [version changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md): 24.11 can be upgraded directly from 23.02, 23.11 or 24.05, and the notes say to update `slurmdbd` first; 25.11 from 25.05, 24.11 or 24.05.
+
+The upgrade path for 26.05 was not checked. A jump from 23.11 to 26.05 is therefore several upgrades, and each one deserves its own backup and its own run of this page.
 
 ---
 
@@ -152,7 +170,9 @@ Nothing on this page was run across two versions, so there are no measured diffe
 
 Replay Saturday with a rehearsed Friday. On Friday afternoon Samira ran the backup check and saw `BACKUP RESTORES`, with the same row counts on both sides. She saved a snapshot. She stopped `slurmdbd`, took the real dump, and started.
 
-At half past eleven the smoke test fails on the last line, as before. This time the decision takes five minutes and not an hour. She has a dump she knows can be restored, a snapshot to compare against, and a clear question: is this a quick fix? She reads the accounting daemon's log, finds the cause, fixes it, and reruns the script. `ALL PASS`. She did not need the restore, and she knew exactly what it would have cost.
+At half past eleven the smoke test fails on the last line, as before. This time the decision takes five minutes and not an hour. She has a dump she knows can be restored, a snapshot to compare against, and a clear question: is this a quick fix?
+
+She reads the accounting daemon's log, finds the cause, fixes it, and reruns the script. `ALL PASS`. She did not need the restore, and she knew exactly what it would have cost.
 
 **Takeaway:** a Slurm upgrade cannot be rolled back once a daemon has started, so the real smoke test happens before it (a backup you have restored, a saved snapshot, a rehearsal on a test cluster) and after it (versions on every node, the control-plane smoke test, accounting, and a diff of the snapshots).
 

@@ -34,6 +34,8 @@ And it runs at almost exactly the speed it would have on 16 A100s. Her eight H10
 
 Nothing is broken. Slurm delivered precisely the allocation she asked for. The problem is the shape of the workload, and it has a name.
 
+Why not? The rowing boat rule.
+
 ---
 
 ## The rowing boat rule
@@ -58,6 +60,8 @@ So the rule is:
 > **A synchronous job runs at the speed of its slowest participant.**
 
 Every faster GPU in the job finishes early and waits at the all-reduce. The waiting doesn't show up as an error. It shows up as a GPU that's "allocated" and "busy" on your dashboards while doing no useful work.
+
+How much do the fast GPUs wait? The numbers.
 
 ---
 
@@ -120,6 +124,8 @@ Number formats a GPU does its math in. Fewer bits make the math faster and less 
 
 **Software paths.** Kernels, libraries and container images are often built and tuned per architecture. A mixed job needs one software stack that runs correctly, and ideally fast, on both. That's more testing for every upgrade, forever.
 
+Could you rebalance the work?
+
 ---
 
 ## Can you rebalance the work?
@@ -154,6 +160,8 @@ Teams that try this usually discover that the engineering time costs more than t
 **Same crew, math-bound, perfectly rebalanced:** about 33, a ceiling that someone has to build.
 
 </details>
+
+And co-scheduling has a price: the queue tax.
 
 ---
 
@@ -193,6 +201,8 @@ A second scheduling pass that looks for jobs that can start now without delaying
 | Requeue, suspend, resume per component | Leader only, applies to all |
 
 None of this means the feature is broken. It means co-scheduling is a hard problem, and Slurm makes you pay for it in queue time and flexibility.
+
+So is it "not functional"?
 
 ---
 

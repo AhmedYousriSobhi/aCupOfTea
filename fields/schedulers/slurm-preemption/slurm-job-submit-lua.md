@@ -24,7 +24,7 @@ echoes:
 
 # The Receptionist Who Rewrites Your Badge: job_submit.lua
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** Everything here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), including the failures. Names and stories are invented. Field names and return codes can differ between Slurm versions, so print what your version gives you (the probe in [What the script can see](#what-the-script-can-see)) before you build on it.
+> Everything here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), including the failures. Names and stories are invented. Field names and return codes can differ between Slurm versions, so print what your version gives you (the probe in [What the script can see](#what-the-script-can-see)) before you build on it.
 
 ---
 
@@ -54,6 +54,8 @@ To the scheduler, every one of those jobs is a boulder. The [backfill page](/fie
 
 Slurm has one. It is called the job submit plugin, and the version most people end up using is written in Lua.
 
+So what is this plugin?
+
 ---
 
 ## What the plugin is
@@ -72,10 +74,14 @@ flowchart LR
 
 Two functions make a script. Slurm calls them by name:
 
-- `slurm_job_submit(job_desc, part_list, submit_uid)`: called when a job is submitted. Typical use: defaults, routing, rejecting
-- `slurm_job_modify(job_desc, job_rec, part_list, modify_uid)`: called when a job is changed with `scontrol update`. Typical use: applying the same rules, so nobody bypasses them
+| Function | Called | Typical use |
+| --- | --- | --- |
+| `slurm_job_submit(job_desc, part_list, submit_uid)` | when a job is submitted | defaults, routing, rejecting |
+| `slurm_job_modify(job_desc, job_rec, part_list, modify_uid)` | when a job is changed with `scontrol update` | applying the same rules, so nobody bypasses them |
 
 This is the receptionist from the title. She sees every visitor, can write a different name on the badge, and can turn people away at the door. She does not decide who gets a seat (that is the scheduler), and she knows nothing about [preemption](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md). She only decides what the badge says.
+
+Turning it on.
 
 ---
 
@@ -104,6 +110,8 @@ grep job_submit /var/log/slurm/slurmctld.log | tail -3
 JobSubmitPlugins        = lua
 [2026-11-12T11:31:23.435] lua: job_submit.lua loaded
 ```
+
+What can the script see?
 
 ---
 
@@ -142,6 +150,8 @@ What the log showed for a plain `sbatch --hold` by a user whose default account 
 
 So "which account will this be charged to" is two lookups, `account` first and `default_account` as the fallback. Forgetting the fallback makes the script reject every user who relies on a default account.
 
+And what can it say back?
+
 ---
 
 ## What the script can say back
@@ -173,6 +183,8 @@ sbatch: error: Batch job submission failed: Requested time limit is invalid (mis
 
 The first line is `log_user`; the second is the standard text for the error code the script returned. Without `log_user` the user would get only the second line and write to you.
 
+Four recipes follow. Recipe 1: default the QOS.
+
 ---
 
 ## Recipe 1: default the QOS and route "high"
@@ -196,6 +208,8 @@ Users type one simple word. Behind it, every account has its own QOS, which mean
 > [!NOTE]
 > If you only need the *default*, no script is required: `sacctmgr modify user alice set DefaultQOS=low` made a job with no `--qos` come out as `low` in the test. Lua is for **rewriting** what the user typed.
 
+Recipe 2: demand a time limit.
+
 ---
 
 ## Recipe 2: demand a time limit
@@ -215,6 +229,8 @@ end
 ```
 
 The error text is the one shown earlier. If you would rather not be strict, the alternative is a `DefaultTime` on the partition, which is gentler but is also a guess about what each user meant.
+
+Recipe 3: make the victims requeueable.
 
 ---
 
@@ -238,6 +254,8 @@ with it:      37|low|PREEMPTED
 ```
 
 If your cluster has `JobRequeue=1` (a common default), this recipe changes nothing and you can leave it out.
+
+Recipe 4: defuse user-exclusive jobs.
 
 ---
 
@@ -346,6 +364,8 @@ end
 slurm.log_info("job_submit.lua loaded")
 ```
 
+Now break it on purpose.
+
 ---
 
 ## Breaking it on purpose
@@ -364,10 +384,13 @@ A script runs inside the controller, so a mistake in it is a mistake in the most
 
 The pattern is that a running controller forgives a bad edit, and a starting controller does not. That gives the rules:
 
-- Edit in place, never restart the controller to "apply" a change.
-- Run `luac -p` before saving, and keep the previous version next to it.
-- Test with a throwaway account and a held job (`sbatch --hold`) before you announce anything.
-- One small footnote: an edit saved in the same second as the previous load was not picked up on my first try. A pause of a couple of seconds fixed it, which matters only if you test by script.
+Edit in place, never restart the controller to "apply" a change.
+
+Run `luac -p` before saving, and keep the previous version next to it.
+
+Test with a throwaway account and a held job (`sbatch --hold`) before you announce anything.
+
+One small footnote: an edit saved in the same second as the previous load was not picked up on my first try. A pause of a couple of seconds fixed it, which matters only if you test by script.
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: edit the file in place, never restart to apply</summary>
@@ -376,14 +399,19 @@ A running controller forgives a broken edit; a starting one does not. Keep the p
 
 </details>
 
+And a few things the script is not.
+
 ---
 
 ## Things the script is not
 
-- **It is not free.** It runs on every submission, in the controller. Keep it short, with no file reads, no network calls and no waiting.
-- **It does not see jobs already in the queue.** Existing jobs keep what they had until someone modifies them, and then `slurm_job_modify` applies.
-- **It is not one call per job for heterogeneous jobs.** Slurm's documentation notes that it runs separately for each component; see [where hetjobs shine](/fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine.md).
-- **It does not do preemption.** It labels jobs. The [QOS setup](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) decides what the labels mean.
+**It is not free.** It runs on every submission, in the controller. Keep it short, with no file reads, no network calls and no waiting.
+
+**It does not see jobs already in the queue.** Existing jobs keep what they had until someone modifies them, and then `slurm_job_modify` applies.
+
+**It is not one call per job for heterogeneous jobs.** Slurm's documentation notes that it runs separately for each component; see [where hetjobs shine](/fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine.md).
+
+**It does not do preemption.** It labels jobs. The [QOS setup](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md) decides what the labels mean.
 
 ---
 

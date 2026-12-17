@@ -35,7 +35,9 @@ Node 17 spends a week at the repair shop and comes back with a new motherboard. 
 
 ![Terminal panel. With config_overrides the controller trusts the file. slurmd registers, sinfo says idle, the node is resumed, and jobs run at half speed.](images/sm5-idle.svg ':class=story-sketch')
 
-The admin plugs it in. The cluster's `slurm.conf` was copied from a cloud template and sets `config_overrides`, a setting that makes the controller believe the file and not the hardware. `slurmd` starts, registers with the controller, and `sinfo` prints `idle`. The admin is relieved and resumes the node. For the next two days a handful of jobs that asked for 64 CPUs on node 17 run half as fast as their siblings, and one time out. The users blame the filesystem. The admin blames the users. The node is exactly as broken as it was on arrival, and Slurm has been calling it idle the whole time.
+The admin plugs it in. The cluster's `slurm.conf` was copied from a cloud template and sets `config_overrides`, a setting that makes the controller believe the file and not the hardware. `slurmd` starts, registers with the controller, and `sinfo` prints `idle`. The admin is relieved and resumes the node.
+
+For the next two days a handful of jobs that asked for 64 CPUs on node 17 run half as fast as their siblings, and one time out. The users blame the filesystem. The admin blames the users. The node is exactly as broken as it was on arrival, and Slurm has been calling it idle the whole time.
 
 The word `idle` means that `slurmd` is running and has registered. It says nothing about whether the machine behind it is the machine the configuration describes.
 
@@ -46,17 +48,23 @@ A `slurm.conf` setting that makes the controller believe the numbers in the file
 
 </details>
 
+What does `idle` actually prove?
+
 ---
 
 ## What `idle` does and does not prove
 
 ![Terminal strip. Idle means slurmd is up and registered, not that the CPUs are the right CPUs. With config_overrides the controller believes the file. Idle says nothing about the hardware.](images/sm-idle.svg)
 
-- `idle` in `sinfo`: proves that `slurmd` is up and the controller heard from it. Does not prove: that the CPUs, memory or devices are what `slurm.conf` says.
-- A passing job on the node: proves that one task ran. Does not prove: that the node is *healthy*; the job may have been tiny.
-- `scontrol show node` numbers: proves that what the controller was **told**. Does not prove: what the node **has**, if `config_overrides` is on.
+| What you looked at | It proves | It does not prove |
+| --- | --- | --- |
+| `idle` in `sinfo` | that `slurmd` is up and the controller heard from it. | that the CPUs, memory or devices are what `slurm.conf` says. |
+| A passing job on the node | that one task ran. | that the node is *healthy*; the job may have been tiny. |
+| `scontrol show node` numbers | that what the controller was **told**. | what the node **has**, if `config_overrides` is on. |
 
 The third row is the sneaky one, and it is worth seeing happen.
+
+What does Slurm do by default?
 
 ---
 
@@ -76,6 +84,8 @@ node[1-2] Low socket*core*thread count, Low CPUs
 By default, Slurm compares what `slurmd` finds with what the file claims, and refuses to let a node with fewer resources than promised take jobs. That is exactly the protection node 17 would have had. `config_overrides` ("use the configuration file, ignore the hardware") is a legitimate setting, common in containers, test clusters and some cloud setups, and it turns the protection off. With it on, you do the comparison yourself.
 
 After the file was fixed to say `CPUs=2` and the daemons were restarted, the nodes came back as `idle` and the comparison below passed.
+
+Compare the hardware with the promise.
 
 ---
 
@@ -104,6 +114,8 @@ PASS  state   IDLE
 ```
 
 Memory is checked in one direction only: configured must not exceed what the node has. A node configured for less than it has is wasteful but safe, and sites often leave headroom for the operating system on purpose. The script covers CPUs and memory. Sockets, cores, threads, GPUs and other generic resources need their own lines, in the same shape.
+
+Then run a probe before the users do.
 
 ---
 
@@ -157,7 +169,11 @@ SLURMD_NODENAME=node2
 scontrol delete ReservationName=probe
 ```
 
-The `Duration=10` is a safety net: if you forget the last step, the fence expires on its own after ten minutes. Make the probe job honest. A one-line `hostname` proves the node accepts jobs; a real probe should exercise what the node is for: write a file to the shared filesystem, load the software stack, run a short GPU kernel, a network ping to another node. The [reservations page](/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md) explains what else a reservation does, including that it never kills jobs already running.
+The `Duration=10` is a safety net: if you forget the last step, the fence expires on its own after ten minutes. Make the probe job honest.
+
+A one-line `hostname` proves the node accepts jobs; a real probe should exercise what the node is for: write a file to the shared filesystem, load the software stack, run a short GPU kernel, a network ping to another node. The [reservations page](/fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md) explains what else a reservation does, including that it never kills jobs already running.
+
+Let a health check do the routine part.
 
 ---
 
@@ -174,11 +190,17 @@ HealthCheckInterval=300
 
 It is configured in `/etc/nhc/nhc.conf` with one check per line, for example `check_fs_mount_rw /`, `check_hw_cpuinfo 2 8 8` and `check_hw_physmem 1k 1TB`, which cover much of what `node-fit.sh` does by hand. NHC was not installed on the test cluster, so none of this was run. The `slurm.conf` it needs must match across the whole cluster, as its documentation notes.
 
+And the GPUs?
+
 ---
 
 ## And the GPUs?
 
-The test cluster has none, so this part is a plan and not a result. A node-fit check for a GPU node should compare the number of GPUs the machine reports (`nvidia-smi -L`) with the number configured for the node (the `Gres` line in `scontrol show node`), and the probe job should run something on each GPU, not only list them. A GPU that has "fallen off the bus" still has an entry in the configuration. The GPU health-check page has a tested version of the idea for a missing device.
+The test cluster has none, so this part is a plan and not a result. A node-fit check for a GPU node should compare the number of GPUs the machine reports (`nvidia-smi -L`) with the number configured for the node (the `Gres` line in `scontrol show node`), and the probe job should run something on each GPU, not only list them.
+
+A GPU that has "fallen off the bus" still has an entry in the configuration. The GPU health-check page has a tested version of the idea for a missing device.
+
+Version notes first, then back to node 17.
 
 ---
 
@@ -198,7 +220,9 @@ PASS  memory  hardware 512000 MB, configured 500000 MB
 FAIL  state   DRAIN
 ```
 
-(Node 17's numbers are invented. The shape is the output above. The `state` line fails because the node is still drained, which is expected before it is resumed. The `cpus` line is the one that matters.) The failure takes seconds to find and a trip into the BIOS to fix. Then the fence goes up, the node is resumed, a probe job runs from the reservation and writes to the shared filesystem, and the fence comes down. Two days later nobody has any theories about the filesystem.
+(Node 17's numbers are invented. The shape is the output above. The `state` line fails because the node is still drained, which is expected before it is resumed. The `cpus` line is the one that matters.) The failure takes seconds to find and a trip into the BIOS to fix.
+
+Then the fence goes up, the node is resumed, a probe job runs from the reservation and writes to the shared filesystem, and the fence comes down. Two days later nobody has any theories about the filesystem.
 
 **Takeaway:** `idle` only means the daemon registered, so before a node returns to service compare what `slurmd -C` finds with what the controller was told (especially with `config_overrides`, which hides the difference), then fence the node with a reservation and run a real probe job before users can.
 

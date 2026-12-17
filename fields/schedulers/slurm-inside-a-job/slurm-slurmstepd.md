@@ -23,7 +23,7 @@ echoes:
 
 # slurmstepd: The Small Daemon That Actually Runs Your Job
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
+> The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
 
 * * *
 
@@ -55,6 +55,8 @@ A better org chart looks like this:
 
 The Job Launch Design Guide says it in one dry sentence: each `slurmstepd` program executes a single job step. That sentence has consequences, and the rest of this page unpacks them.
 
+So how many of these managers are there?
+
 * * *
 
 ## One stepd per step per node
@@ -83,6 +85,8 @@ An invented but typical case: a two-node `sbatch` job that calls `srun` twice. O
 
 That count matters when you hear a story about a node with a job count of 40 and a process list that looks like a small town.
 
+And what does the stepd do before your code runs?
+
 * * *
 
 ## What it does before your code runs
@@ -108,11 +112,13 @@ The guide lists the stepd's functions in order. Between the fork and your first 
 
 And in between, it runs several SPANK plugin hooks at various points.
 
-Three observations that explain things people find odd:
+Three observations explain things people find odd.
 
-- **The stepd is why your job runs as you.** `slurmd` runs as root. The step changes to your UID in step 4, before any task starts. A root-owned `slurmd` never runs your code directly.
-- **The stepd owns the container.** Process tracking (and, with the cgroup plugins, the resource limits described on the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md)) is set up here, which is how "kill the job" later reaches every process.
-- **Output does not travel through `slurmd`.** The stepd sets up the I/O path itself, either writing to files or connecting back to `srun`.
+**The stepd is why your job runs as you.** `slurmd` runs as root. The step changes to your UID in step 4, before any task starts. A root-owned `slurmd` never runs your code directly.
+
+**The stepd owns the container.** Process tracking (and, with the cgroup plugins, the resource limits described on the [cgroups page](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md)) is set up here, which is how "kill the job" later reaches every process.
+
+**Output does not travel through `slurmd`.** The stepd sets up the I/O path itself, either writing to files or connecting back to `srun`.
 
 That is the whole shape of it: `slurmd` forks and steps back, and the stepd does the preparing. Which brings us back to Dana and her restart.
 
@@ -120,7 +126,9 @@ That is the whole shape of it: `slurmd` forks and steps back, and the stepd does
 
 ## Why restarting slurmd does not kill jobs
 
-Back to Dana's restart. An old SchedMD ticket answers the question she is asking, and every new admin eventually does: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there. And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
+Back to Dana's restart. An old SchedMD ticket answers the question she is asking, and every new admin eventually does: can I restart the daemons while jobs run? The reply is worth quoting in spirit. The controller keeps its state in the `StateSaveLocation` directory and the job information in the `SlurmdSpoolDir`, so as long as those directories exist, the information needed to restore state is there.
+
+And each job is administered by its stepd, which is forked from `slurmd` and responsible for monitoring the job and collecting its resource data. **The stepd is unaffected by a `slurmd` restart**, so restarting `slurmd` does not affect the job.
 
 ![On the left the first slurmd forks the stepd for 12345.batch, which runs job.sh with PID 4242. When slurmd is restarted the old one is gone and a new one starts. The stepd is still there with the same PID, and the new slurmd finds it.](images/sd-sc-restart.svg ':class=scrolly')
 
@@ -131,6 +139,8 @@ Back to Dana's restart. An old SchedMD ticket answers the question she is asking
 The reply adds a caveat in the same breath: lose the stepd and you lose the job. It also says that in practice this almost never happens, because the stepd is small and stable. The ticket dates from 2014, so treat the folklore with some age in mind, but the design has not changed in shape.
 
 This is why [the upgrade page](/fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md) can say that running jobs survive a `slurmd` upgrade, and why the same page warns that a job started before the upgrade keeps running with the old stepd.
+
+How does `slurmd` find a running step again? Through a socket.
 
 * * *
 
@@ -152,14 +162,19 @@ How does a freshly restarted `slurmd` find a stepd it did not start? Through the
 <SlurmdSpoolDir>/<nodename>_<jobid>.<stepid>
 ```
 
-Other tools use the same naming to talk to a running step. The stepd API describes scanning a directory for sockets whose names begin with the node name as the way to find running step daemons, and the request types on that socket include signalling tasks, asking for state and info, attaching, and listing PIDs in the container. The older source I read creates the socket world-accessible and enforces who may do what inside the request handler, which checks for root or `SlurmUser` on privileged requests.
+Other tools use the same naming to talk to a running step. The stepd API describes scanning a directory for sockets whose names begin with the node name as the way to find running step daemons, and the request types on that socket include signalling tasks, asking for state and info, attaching, and listing PIDs in the container.
 
-Two details from the source that matter in practice:
+The older source I read creates the socket world-accessible and enforces who may do what inside the request handler, which checks for root or `SlurmUser` on privileged requests.
 
-- **A stale socket is cleaned up with some patience.** If a connection to a socket is refused (nothing is listening), the client treats it as stray, and in the version I read it removes the socket if it is at least ten minutes old.
-- **A step cannot be created twice.** If a socket with the same name already exists, the stepd logs that the socket already exists and fails to start the step.
+Two details from the source matter in practice.
+
+**A stale socket is cleaned up with some patience.** If a connection to a socket is refused (nothing is listening), the client treats it as stray, and in the version I read it removes the socket if it is at least ten minutes old.
+
+**A step cannot be created twice.** If a socket with the same name already exists, the stepd logs that the socket already exists and fails to start the step.
 
 The practical rule that follows is a simple one, and the [spool directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) builds on it: **do not clean up `SlurmdSpoolDir` by hand while jobs are running.** The directory is where `slurmd` and its stepds find each other. That rule is my inference from the design rather than a sentence in the docs, so check with `ls` and a test node before you improvise.
+
+Sockets aside, who actually kills the job?
 
 * * *
 
@@ -178,6 +193,8 @@ A subtle point from the Job Launch Design Guide. When a job is cancelled or hits
 
 The stepd is the one holding the container that makes step 3 reach every process, and it is the one that reports when tasks exit. When step 4 never finishes, you get the drained node described in [Kill Task Failed](/fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md). One log line from a support ticket on that failure reads "STEPD TERMINATED ON <node> ... DUE TO JOB NOT ENDING WITH SIGNALS", which is the stepd's side of the same story.
 
+The stepd is small, but it has a memory footprint too.
+
 * * *
 
 ## The stepd has a memory footprint too
@@ -186,12 +203,17 @@ The stepd is the one holding the container that makes step 3 reach every process
 
 The stepd is small, but on a busy node there are a lot of them, and some jobs make theirs grow. Slurm's documentation makes a few separate points:
 
-- **Reserving memory for the daemons.** `MemSpecLimit` reserves memory for system use. The `slurm.conf` description says that, with `task/cgroup` and `ConstrainRAMSpace=yes`, the compute node daemons (`slurmd` plus `slurmstepd`) are allocated that limit, and the OOM killer is disabled for the daemons' memory cgroup.
-- **A version caveat.** The cgroups guide says that under cgroup v1 the reserved resources are also used by `slurmstepd`, while under cgroup v2 `slurmstepd` is **not** constrained by resource specialization. Its example is an MPI job whose PMI setup makes `slurmstepd` use a lot of memory. If those two statements seem to disagree on your version, trust a test over my summary.
-- **Pinning it in memory.** `slurmd -M` locks `slurmd` into memory, and the man page suggests setting `LaunchParameters=slurmstepd_memlock` in `slurm.conf` along with it. That helps on nodes that get marked DOWN during heavy swap activity.
-- **Limits are inherited.** The stepds, and so your tasks, run under the limits of the `slurmd` systemd service (`LimitNOFILE`, `LimitMEMLOCK`, `LimitSTACK`, `LimitCORE`), not the ones in `/etc/security/limits.conf`. Check them with `cat /proc/$(pgrep -u 0 slurmd)/limits`.
+**Reserving memory for the daemons.** `MemSpecLimit` reserves memory for system use. The `slurm.conf` description says that, with `task/cgroup` and `ConstrainRAMSpace=yes`, the compute node daemons (`slurmd` plus `slurmstepd`) are allocated that limit, and the OOM killer is disabled for the daemons' memory cgroup.
+
+**A version caveat.** The cgroups guide says that under cgroup v1 the reserved resources are also used by `slurmstepd`, while under cgroup v2 `slurmstepd` is **not** constrained by resource specialization. Its example is an MPI job whose PMI setup makes `slurmstepd` use a lot of memory. If those two statements seem to disagree on your version, trust a test over my summary.
+
+**Pinning it in memory.** `slurmd -M` locks `slurmd` into memory, and the man page suggests setting `LaunchParameters=slurmstepd_memlock` in `slurm.conf` along with it. That helps on nodes that get marked DOWN during heavy swap activity.
+
+**Limits are inherited.** The stepds, and so your tasks, run under the limits of the `slurmd` systemd service (`LimitNOFILE`, `LimitMEMLOCK`, `LimitSTACK`, `LimitCORE`), not the ones in `/etc/security/limits.conf`. Check them with `cat /proc/$(pgrep -u 0 slurmd)/limits`.
 
 A note from Niflheim's documentation adds a multiplication that is easy to forget: `LimitNOFILE` applies per job step, so a node running N jobs needs the kernel's `fs.file-max` to allow N times that value.
+
+There is also a variant: the step manager, a stepd with a promotion.
 
 * * *
 
@@ -199,9 +221,13 @@ A note from Niflheim's documentation adds a multiplication that is easy to forge
 
 ![Terminal comparison. Before, srun asks slurmctld to create the step. With the step manager, srun asks one stepd of the job instead, which means less load and locking on the controller. Check your version's release notes.](images/sd-mgr.svg)
 
-Newer Slurm releases changed who creates steps. Traditionally `srun` asks `slurmctld` for a step, and the controller does the work. SchedMD's SLUG 2024 slides describe a **step manager (stepmgr)** design that reduces RPC congestion and locking on the controller: one stepd of the job (the batch, extern or interactive one) is designated as the step manager, the job allocation tells clients which `slurmd` hosts it, and `srun` sends its step-create request there instead. The slides also say that `scontrol show steps` without a job ID lists the steps managed by the controller, including the extern, batch and interactive ones.
+Newer Slurm releases changed who creates steps. Traditionally `srun` asks `slurmctld` for a step, and the controller does the work. SchedMD's SLUG 2024 slides describe a **step manager (stepmgr)** design that reduces RPC congestion and locking on the controller: one stepd of the job (the batch, extern or interactive one) is designated as the step manager, the job allocation tells clients which `slurmd` hosts it, and `srun` sends its step-create request there instead.
+
+The slides also say that `scontrol show steps` without a job ID lists the steps managed by the controller, including the extern, batch and interactive ones.
 
 I have only read the slides, not the release notes, so check your version's release notes for how it is enabled and which commands behave differently.
+
+Last, how to find one on a real node.
 
 * * *
 

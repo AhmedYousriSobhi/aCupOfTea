@@ -45,6 +45,8 @@ python train.py
 > [!NOTE]
 > Lab: Slurm **23.11.4**, CPU nodes `cn001`–`cn004` (2 CPUs each), PyTorch **2.15.0** from PyPI in a venv at `/opt/torchenv` on every node, the **Gloo** backend on CPUs. No GPUs: the launch mechanics are what's tested here, and they don't depend on the device. Every output below is from the lab.
 
+Why? Because the batch script runs on one node only.
+
 ---
 
 ## The batch script runs on one node
@@ -69,6 +71,8 @@ cn002
 
 So every multi-node training job needs `srun` somewhere. The only question is what `srun` starts.
 
+So what does PyTorch need from Slurm?
+
 ---
 
 ## What PyTorch needs from Slurm
@@ -84,10 +88,12 @@ Each training process gets a number called its **rank**, from 0 up. The **world 
 
 `torch.distributed.init_process_group()` with the default `env://` method reads four environment variables. Slurm sets its own versions of them for each task:
 
-- `RANK`: this process's global number, 0..N-1. Slurm sets: `SLURM_PROCID`.
-- `WORLD_SIZE`: total number of processes. Slurm sets: `SLURM_NTASKS`.
-- `LOCAL_RANK`: number on this node, picks the GPU. Slurm sets: `SLURM_LOCALID`.
-- `MASTER_ADDR`, `MASTER_PORT`: where rank 0 listens. Slurm sets: Nothing. You choose: usually the first node, `scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1`.
+| PyTorch reads | What it is | Slurm sets |
+| --- | --- | --- |
+| `RANK` | this process's global number, 0..N-1. | `SLURM_PROCID`. |
+| `WORLD_SIZE` | total number of processes. | `SLURM_NTASKS`. |
+| `LOCAL_RANK` | number on this node, picks the GPU. | `SLURM_LOCALID`. |
+| `MASTER_ADDR`, `MASTER_PORT` | where rank 0 listens. | Nothing. You choose: usually the first node, `scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1`. |
 
 The test program: every rank adds its rank + 1, so with 4 ranks every rank must print `sum=10`.
 
@@ -106,6 +112,8 @@ print(f"rank {rank}/{world} on {socket.gethostname()} local_rank={os.environ.get
 # leave the group cleanly
 dist.destroy_process_group()
 ```
+
+There are two ways to give it that. Way 1: `srun` starts every rank.
 
 ---
 
@@ -145,6 +153,8 @@ The output also had a few lines like this, which are harmless in a container wit
 
 **Good for:** Slurm accounts for every rank as a task, `scancel` and time limits hit every process directly, and `sacct` shows one step with N tasks.
 
+Way 2 puts `torchrun` in the middle.
+
 ---
 
 ## Way 2: srun starts torchrun, torchrun starts the ranks
@@ -183,10 +193,14 @@ Same answer, 6 seconds of wall time. `torchrun` also printed a warning that it s
 
 **Good for:** scripts already written for `torchrun`, and `torchrun`'s elastic features (restarting workers on failure, `--max-restarts`).
 
-- **Slurm tasks**: way 1: one per process. Way 2: one per node.
-- **Who sets `RANK`**: way 1: your wrapper, from `SLURM_PROCID`. Way 2: `torchrun`.
-- **`--ntasks-per-node`**: way 1: = processes per node. Way 2: **1**.
-- **Rendezvous**: way 1: `MASTER_ADDR:MASTER_PORT`. Way 2: `--rdzv-endpoint` (c10d).
+| | Way 1 | Way 2 |
+| --- | --- | --- |
+| Slurm tasks | one per process. | one per node. |
+| Who sets `RANK` | your wrapper, from `SLURM_PROCID`. | `torchrun`. |
+| `--ntasks-per-node` | = processes per node. | **1**. |
+| Rendezvous | `MASTER_ADDR:MASTER_PORT`. | `--rdzv-endpoint` (c10d). |
+
+Either way can break, and the breaks look alike.
 
 ---
 
@@ -204,6 +218,8 @@ The third one is the nasty one: the training ran, then the job reported failure,
 
 Rule of thumb: **count the processes.** `nodes × ntasks-per-node × nproc-per-node` must equal the world size you meant.
 
+Real GPUs change a few things.
+
 ---
 
 ## On real GPUs
@@ -219,10 +235,13 @@ The libraries the training processes use to talk to each other. Gloo works on CP
 
 The same two scripts, with these changes. These are from the PyTorch and Slurm docs, not tested in this lab:
 
-- Backend `nccl` instead of `gloo`, and `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))` before creating the process group.
-- Ask for GPUs per node: `--gpus-per-node=8`. With Way 1, `--ntasks-per-node=8`; with Way 2, `--ntasks-per-node=1` and `--nproc-per-node=8`.
-- NCCL picks a network interface on its own and can pick the wrong one on multi-homed nodes. `NCCL_DEBUG=INFO` prints which interface and transport it chose; `NCCL_SOCKET_IFNAME` forces one.
-- If you use containers, [part 3](/fields/schedulers/slurm-ai-clusters/containers-with-pyxis.md) shows an Enroot hook that sets `RANK`, `WORLD_SIZE`, `MASTER_ADDR` and friends for you, tested in the lab.
+Backend `nccl` instead of `gloo`, and `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))` before creating the process group.
+
+Ask for GPUs per node: `--gpus-per-node=8`. With Way 1, `--ntasks-per-node=8`; with Way 2, `--ntasks-per-node=1` and `--nproc-per-node=8`.
+
+NCCL picks a network interface on its own and can pick the wrong one on multi-homed nodes. `NCCL_DEBUG=INFO` prints which interface and transport it chose; `NCCL_SOCKET_IFNAME` forces one.
+
+If you use containers, [part 3](/fields/schedulers/slurm-ai-clusters/containers-with-pyxis.md) shows an Enroot hook that sets `RANK`, `WORLD_SIZE`, `MASTER_ADDR` and friends for you, tested in the lab.
 
 ---
 

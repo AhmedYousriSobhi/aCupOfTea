@@ -234,7 +234,7 @@
           "title": "Why Mixed-GPU Training Disappoints"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine",
           "title": "Where Heterogeneous Jobs Shine"
         }
@@ -424,17 +424,17 @@
       "name": "",
       "steps": [
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending",
           "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-accounting-multi-tenancy",
           "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup",
           "title": "The Guest List: Setting Up QOS Preemption Without Starting a War"
         },
@@ -554,17 +554,17 @@
           "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change",
           "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade",
           "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
         },
         {
-          "min": 7,
+          "min": 8,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy",
           "title": "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption"
         },
@@ -839,7 +839,7 @@
       "name": "Cluster Operations",
       "steps": [
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance",
           "title": "Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit"
         },
@@ -869,7 +869,7 @@
           "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full",
           "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
         },
@@ -889,12 +889,12 @@
           "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
         },
         {
-          "min": 12,
+          "min": 13,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice",
           "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie",
           "title": "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking."
         }
@@ -904,7 +904,7 @@
       "name": "Preemption and Signals",
       "steps": [
         {
-          "min": 15,
+          "min": 16,
           "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals",
           "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
         },
@@ -914,7 +914,7 @@
           "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet",
           "title": "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It"
         },

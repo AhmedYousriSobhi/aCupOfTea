@@ -45,6 +45,8 @@ A smoke test is the habit that would have caught it in two minutes on Friday. It
 
 </details>
 
+So what is a smoke test, exactly?
+
 ---
 
 ## What a smoke test is, and is not
@@ -53,14 +55,18 @@ A smoke test is the habit that would have caught it in two minutes on Friday. It
 
 A smoke test answers one question: **is it basically working?** It does not measure performance, it does not test every option, and it does not replace a regression suite (that is [part 6](/fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites.md)). It earns its place by being cheap enough to run every time and by covering every layer a job passes through.
 
-- Authentication: proves that this host can make and read a MUNGE credential. The check: `munge -n | unmunge`.
-- Controller: proves that `slurmctld` answers. The check: `scontrol ping`.
-- Nodes: proves that no node is down, drained or silent. The check: `sinfo` states.
-- Launching: proves that a task really starts on every node. The check: `srun` across all nodes.
-- Batch path: proves that a script is accepted, scheduled, run, and writes output. The check: `sbatch` and a wait.
-- Accounting: proves that the database recorded what ran. The check: `sacct` for that job.
+| Layer | Proves that | The check |
+| --- | --- | --- |
+| Authentication | this host can make and read a MUNGE credential | `munge -n | unmunge`. |
+| Controller | `slurmctld` answers | `scontrol ping`. |
+| Nodes | no node is down, drained or silent | `sinfo` states. |
+| Launching | a task really starts on every node | `srun` across all nodes. |
+| Batch path | a script is accepted, scheduled, run, and writes output | `sbatch` and a wait. |
+| Accounting | the database recorded what ran | `sacct` for that job. |
 
 Each layer can fail while the one above it looks fine. Tarek's morning is the last row failing alone.
+
+Here is a script that checks all six layers.
 
 ---
 
@@ -84,11 +90,13 @@ PASS  sacct    job 85 recorded as COMPLETED
 ALL PASS
 ```
 
-A few choices in the script matter:
+A few choices in the script matter.
 
-- **`$SLURMD_NODENAME`, not `hostname`.** It is the name Slurm uses for the node. On the test cluster both nodes live on one machine, so `hostname` printed the same name twice and the check failed on a healthy cluster. It is also immune to fully qualified names that differ from the node name.
-- **`--immediate`.** A smoke test must not sit in the queue behind real work. With `--immediate`, `srun` gives up with a clear message instead of waiting.
-- **Cleanup.** The script cancels its own jobs on exit. The first version used `sbatch --wait` under `timeout`, and a timed-out run left a job pending in the queue.
+**`$SLURMD_NODENAME`, not `hostname`.** It is the name Slurm uses for the node. On the test cluster both nodes live on one machine, so `hostname` printed the same name twice and the check failed on a healthy cluster. It is also immune to fully qualified names that differ from the node name.
+
+**`--immediate`.** A smoke test must not sit in the queue behind real work. With `--immediate`, `srun` gives up with a clear message instead of waiting.
+
+**Cleanup.** The script cancels its own jobs on exit. The first version used `sbatch --wait` under `timeout`, and a timed-out run left a job pending in the queue.
 
 ---
 
@@ -98,12 +106,16 @@ A few choices in the script matter:
 
 A check you have never seen fail is a check you do not know works. Four failures were injected, one at a time, on the test cluster. The script ran as an ordinary user with a 15-second limit per step.
 
-- `slurmd` on `node2` killed. The script printed: `FAIL srun rc=233: srun: error: Task launch for StepId=92.0 failed on node node2: Communication connection failure`. Caught by: `srun` only. The `nodes` check **passed**, because the controller had not noticed yet
-- `slurmdbd` stopped. The script printed: `PASS sbatch job 101 ran and wrote its output`, then `FAIL sacct job 101 in the database: 'nothing'`. Caught by: `sacct` only. Jobs kept running; `srun` alone worked too
-- `slurmctld` stopped. The script printed: `FAIL ping Slurmctld(primary) at vm is DOWN`, `FAIL nodes sinfo: slurm_load_partitions: Unable to contact slurm controller (connect failure)`, `FAIL sbatch submit refused: ...`. Caught by: Three checks at once
-- `node2` drained. The script printed: `FAIL nodes node2 drained;`. Caught by: `nodes`. The batch job still passed, because it needed only one node
+| Injected failure | The script printed | Caught by |
+| --- | --- | --- |
+| `slurmd` on `node2` killed | `FAIL srun rc=233: srun: error: Task launch for StepId=92.0 failed on node node2: Communication connection failure`. | `srun` only. The `nodes` check **passed**, because the controller had not noticed yet |
+| `slurmdbd` stopped | `PASS sbatch job 101 ran and wrote its output`, then `FAIL sacct job 101 in the database: 'nothing'`. | `sacct` only. Jobs kept running; `srun` alone worked too |
+| `slurmctld` stopped | `FAIL ping Slurmctld(primary) at vm is DOWN`, `FAIL nodes sinfo: slurm_load_partitions: Unable to contact slurm controller (connect failure)`, `FAIL sbatch submit refused: ...`. | Three checks at once |
+| `node2` drained | `FAIL nodes node2 drained;`. | `nodes`. The batch job still passed, because it needed only one node |
 
 Two lessons come straight from the table. A dead `slurmd` is invisible to `sinfo` until the controller's own timeout notices it (`SlurmdTimeout`), so launching a task on every node is the only check that finds it quickly. And a stopped `slurmdbd` is Tarek's Friday: everything works except the record. Only the last row of the script sees it.
+
+And what about a failure that is not one: a cluster that is just busy?
 
 ---
 
@@ -122,10 +134,13 @@ INCONCLUSIVE (cluster busy, nothing failed)
 
 That is exit status 2, a third outcome next to pass and fail, and it means "I could not tell". It deserves its own colour on a dashboard. Two cautions from the tests:
 
-- **A dead node can look busy.** After a killed `slurmd`, the batch job sat pending with the reason `Resources`, the same text a full cluster shows. The `FAIL` from `srun` outranked it, but a `WAIT` on its own is not proof of health.
-- **A drained node reads as busy to `srun`.** In the drained run, `srun` reported "Requested nodes are busy", while the `nodes` check printed the real cause. Read the whole report, not one line.
+**A dead node can look busy.** After a killed `slurmd`, the batch job sat pending with the reason `Resources`, the same text a full cluster shows. The `FAIL` from `srun` outranked it, but a `WAIT` on its own is not proof of health.
+
+**A drained node reads as busy to `srun`.** In the drained run, `srun` reported "Requested nodes are busy", while the `nodes` check printed the real cause. Read the whole report, not one line.
 
 Run on a quiet partition, or give the smoke test its own lane (a canary partition, which [part 2](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md) builds), and `WAIT` becomes rare.
+
+Healthy clusters can fail a smoke test too.
 
 ---
 
@@ -133,20 +148,27 @@ Run on a quiet partition, or give the smoke test its own lane (a canary partitio
 
 ![Terminal strip. Reasons a healthy cluster fails the test: no time limit, so give the job a limit. Exit code 0:53, an unwritable directory. Running just after a restart, so wait a few seconds. An empty sacct, slurmdbd down or no accounting.](images/sm-false.svg)
 
-Real causes of false failures, all seen during these tests:
+Real causes of false failures, all seen during these tests, come in four kinds.
 
-- `sbatch: error: Please set --time, jobs without one are not accepted`: A [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) requires a time limit, and the test job had none. Fix: give the test job `-t`. The script's `SMOKE_TIME` does this.
-- Job `FAILED` with `ExitCode 0:53`, log says `Slurmd could not connect IO`: The submission directory was not writable by the user, so the output file could not be created. Fix: run from a writable directory, or give `-o` a path that is writable. The script uses a temporary directory.
-- A `WAIT` or odd result right after a restart: Probably nodes still settling after the daemons came back: a run two seconds after a restart reported `Requested nodes are busy`, and a run six seconds after did not. The cause was not isolated. Fix: wait several seconds after a restart before the check.
-- `sacct` empty for a job that finished: The database daemon is down, or accounting is not enabled on this cluster. Fix: that is exactly what check 6 is for. On a cluster without accounting, leave it out.
+`sbatch: error: Please set --time, jobs without one are not accepted`: A [submit script](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) requires a time limit, and the test job had none. Fix: give the test job `-t`. The script's `SMOKE_TIME` does this.
+
+Job `FAILED` with `ExitCode 0:53`, log says `Slurmd could not connect IO`: The submission directory was not writable by the user, so the output file could not be created. Fix: run from a writable directory, or give `-o` a path that is writable. The script uses a temporary directory.
+
+A `WAIT` or odd result right after a restart: Probably nodes still settling after the daemons came back: a run two seconds after a restart reported `Requested nodes are busy`, and a run six seconds after did not. The cause was not isolated. Fix: wait several seconds after a restart before the check.
+
+`sacct` empty for a job that finished: The database daemon is down, or accounting is not enabled on this cluster. Fix: that is exactly what check 6 is for. On a cluster without accounting, leave it out.
+
+So where should the script run?
 
 ---
 
 ## Where to run it
 
-- **After every change:** a restart, a reconfigure, an upgrade, a node coming back. [Part 2](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md) and [part 3](/fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md) cover the two big cases.
-- **On a schedule:** every few minutes from a login node, as a canary, with the result sent to your monitoring. The script's exit status is the signal. Watch the cost: each run submits a real job, so a one-minute check on a large cluster is a job per minute.
-- **Not as root.** Root bypasses the rules a user meets, which is where many failures live.
+**After every change:** a restart, a reconfigure, an upgrade, a node coming back. [Part 2](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md) and [part 3](/fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md) cover the two big cases.
+
+**On a schedule:** every few minutes from a login node, as a canary, with the result sent to your monitoring. The script's exit status is the signal. Watch the cost: each run submits a real job, so a one-minute check on a large cluster is a job per minute.
+
+**Not as root.** Root bypasses the rules a user meets, which is where many failures live.
 
 ---
 
