@@ -22,6 +22,14 @@ relations:
     - slurm-qos-preemption-setup
     - slurm-signals-cheatsheet
     - slurm-job-submit-lua
+echoes:
+  checkpoint: "a saved copy of a job's progress, so a restart can continue from it instead of from zero"
+  requeue: "Slurm puts the job back in the queue; when it runs again, its script starts from the top"
+context:
+  why-your-trap-never-fires: "Tested on Slurm 23.11.4, two nodes · GraceTime=30: srun steps got SIGTERM in about 1 s, the batch shell heard nothing"
+  a-requeue-safe-wrapper: "Tested on Slurm 23.11.4, two nodes · GraceTime=30: srun steps got SIGTERM in about 1 s, the batch shell heard nothing"
+keep: "requeue means start the script again, so your script has to find its own last checkpoint."
+forget: "the exact timings of each signal; they are for looking up when a trap misbehaves."
 ---
 
 # Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores

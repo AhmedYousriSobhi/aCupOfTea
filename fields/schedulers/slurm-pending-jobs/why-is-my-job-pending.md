@@ -11,6 +11,12 @@ tags: [slurm, hpc]
 labs: [pending-fate]
 relations:
   related: [slurm-backfill-tuning, slurm-accounting-multi-tenancy]
+echoes:
+  partition: "a named group of nodes with its own rules, such as a maximum time limit; every job is submitted to one"
+  reason: "Slurm's best single explanation of why a pending job is not running right now"
+context:
+  the-common-reasons-produced-on-purpose: "Lab: Slurm 23.11.4 · four CPU nodes in partition cpu, 2 CPUs each, 2-day MaxTime · one node in partition gpu"
+  rejected-before-it-ever-queues: "Lab: Slurm 23.11.4 · four CPU nodes in partition cpu, 2 CPUs each, 2-day MaxTime · one node in partition gpu"
 ---
 
 # Reading the Reason Column: Why Is My Slurm Job Pending?

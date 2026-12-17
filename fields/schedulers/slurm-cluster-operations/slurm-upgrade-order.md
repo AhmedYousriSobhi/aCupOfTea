@@ -15,6 +15,11 @@ relations:
   related:
     - slurm-accounting-multi-tenancy
     - slurm-pam-adopt-ssh-access
+context:
+  stage-1-slurmdbd-the-slow-one: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+  stage-2-slurmctld-with-the-timeouts-raised: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+  stage-3-slurmd-and-the-old-stepds: "Order: slurmdbd, then slurmctld, then slurmd, then clients and plugins · no undo once any daemon has started"
+keep: "a tested backup is the only way back, and it erases whatever happened after it was taken."
 ---
 
 # Upgrading Slurm: The Order, the Window, and the Parts That Bite

@@ -16,6 +16,11 @@ relations:
   related:
     - slurm-cgroups-in-practice
     - slurm-kill-task-failed
+echoes:
+  MIG: "cuts one GPU into hardware-separated slices that behave like small GPUs"
+  MPS: "lets several processes share one GPU's compute"
+  shards: "the loosest sharing: let several jobs share a GPU without fencing the processes on it"
+  socket: "Slurm tracks GRES affinity per socket, so the Cores field in gres.conf gives no core-level affinity when scheduling"
 ---
 
 # Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking.

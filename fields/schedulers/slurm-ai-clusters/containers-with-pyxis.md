@@ -11,6 +11,12 @@ tags: [slurm, hpc, containers, nvidia]
 relations:
   prerequisites: [slurm-distributed-training]
   related: [slurm-gpu-health-checks]
+echoes:
+  Enroot: "NVIDIA's tool that turns a container image into an unprivileged sandbox, no daemon"
+  Pyxis: "a Slurm SPANK plugin that adds the container options to srun and calls Enroot for each job step"
+context:
+  it-works-as-admin-fails-as-a-user: "Lab: Slurm 23.11.4 · Enroot v4.2.1, Pyxis v0.24.0 · cn001 and cn002 have them, cn003 does not, on purpose"
+  named-containers-outlive-the-job: "Lab: Slurm 23.11.4 · Enroot v4.2.1, Pyxis v0.24.0 · cn001 and cn002 have them, cn003 does not, on purpose"
 ---
 
 # Containers on Slurm with Pyxis and Enroot

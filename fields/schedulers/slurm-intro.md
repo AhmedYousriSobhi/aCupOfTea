@@ -12,6 +12,10 @@ relations:
 context:
   the-core-concepts-every-scheduler-shares: "Partition = pool of nodes with shared limits · Backfill fills idle gaps · Preemption off by default"
   the-slurm-architecture-at-a-glance: "slurmctld decides · slurmdbd remembers (accounting) · slurmd runs jobs, one per compute node"
+echoes:
+  partition: "a pool of nodes with its own limits: max walltime, max job size, who may submit"
+  fairshare: "the more of the cluster you used recently, the further back you stand in the queue"
+  slurmdbd: "the memory: keeps accounting data, accounts, limits and QOS in a database"
 ---
 # Schedulers: The Traffic Controller Nobody Thanks Until It Breaks
 

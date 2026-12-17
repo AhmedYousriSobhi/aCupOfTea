@@ -19,6 +19,12 @@ relations:
   related:
     - slurm-accounting-multi-tenancy
     - slurm-preemption-requeue-signals
+echoes:
+  backfill: "the planner that reserves future resources for a waiting big job so small jobs cannot steal them"
+  "time limits": "what backfill plans from, not how long jobs really run; reasonably accurate limits are important"
+context:
+  the-window-and-the-resolution: "Max time limit 7 days · default bf_window 1440 min (one day) · Dana's job: 64 nodes, 6-day limit"
+  backfill-is-only-as-honest-as-your-time-limits: "Max time limit 7 days · default bf_window 1440 min (one day) · Dana's job: 64 nodes, 6-day limit"
 ---
 
 # Backfill Tuning: The Planner That Can Only See One Day Ahead
