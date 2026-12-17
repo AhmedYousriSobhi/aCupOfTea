@@ -78,8 +78,10 @@ Local-config is the only sensible mode for a real cluster, and the testsuite REA
 The source of the version in use was cloned (the tag for 23.11.4, so the tests match the daemons), given a four-line config, and run as an ordinary user:
 
 ```bash
+# fetch the Slurm source at the release you run (--depth 1: latest snapshot only)
 git clone --depth 1 --branch slurm-23-11-4-1 https://github.com/SchedMD/slurm.git
 cd slurm/testsuite
+# tell the test suite where Slurm's source, build, install and config live
 cat > testsuite.conf <<'EOF'
 SlurmSourceDir=/path/to/slurm
 SlurmBuildDir=/path/to/slurm
@@ -87,6 +89,7 @@ SlurmInstallDir=/usr
 SlurmConfigDir=/etc/slurm
 EOF
 cd python
+# run the suite; -q = quiet, one dot per test and a summary at the end
 ./run-tests-python -q
 ```
 
@@ -117,7 +120,9 @@ The huge skip count is the local-config mode doing what the README says: most te
 The failing tests were saved to a file for each run, sorted, and compared:
 
 ```bash
+# failed test names from the log, the message after ' - ' cut off, sorted
 grep -E '^(FAILED|ERROR) tests/' run.log | sed -E 's/ - .*//' | sort > run.fails
+# comm compares two sorted files; -13 leaves the lines only the second has
 comm -13 baseline.fails after.fails      # the failures that are new
 ```
 
@@ -134,15 +139,21 @@ The 14 that remained with the policy off were not investigated. Their names sugg
 Installed into a virtualenv with `pip install reframe-hpc` (version 4.11.0 here), it needs two files. A settings file tells it how to reach Slurm:
 
 ```python
+# ReFrame reads this dictionary to learn about your cluster
 site_configuration = {
     'systems': [{
+        # a system called 'smoke'; the hostname pattern '.*' matches any host
         'name': 'smoke', 'descr': 'two-node test cluster', 'hostnames': ['.*'],
         'partitions': [{
+            # tests run through Slurm: jobs are submitted with sbatch, launched with srun
             'name': 'gpu', 'scheduler': 'slurm', 'launcher': 'srun',
+            # 'access' adds -p gpu to every job; at most 4 jobs at once
             'access': ['-p gpu'], 'environs': ['builtin'], 'max_jobs': 4,
         }],
     }],
+    # a do-nothing environment: these tests compile no code
     'environments': [{'name': 'builtin', 'cc': 'cc', 'cxx': '', 'ftn': ''}],
+    # print messages to the screen
     'logging': [{'handlers': [{'type': 'stream', 'name': 'stdout', 'level': 'info', 'format': '%(message)s'}]}],
 }
 ```
@@ -155,17 +166,19 @@ import reframe.utility.sanity as sn
 from reframe.core.builtins import sanity_function
 
 
+# @simple_test registers the class as a test; RunOnly = no compile step, just run
 @rfm.simple_test
 class OneTaskPerNode(rfm.RunOnlyRegressionTest):
     """A task starts on both nodes and reports its Slurm node name."""
-    valid_systems = ['*']
-    valid_prog_environs = ['*']
-    num_tasks = 2
-    num_tasks_per_node = 1
-    time_limit = '2m'
-    executable = 'bash'
-    executable_opts = ['-c', "'echo node=$SLURMD_NODENAME'"]
+    valid_systems = ['*']          # any system
+    valid_prog_environs = ['*']    # any environment
+    num_tasks = 2                  # two tasks in total...
+    num_tasks_per_node = 1         # ...one per node, so two nodes
+    time_limit = '2m'              # the job's wall-clock limit
+    executable = 'bash'            # the program the job runs
+    executable_opts = ['-c', "'echo node=$SLURMD_NODENAME'"]   # each task prints its node name
 
+    # the sanity function decides pass or fail from the job's output
     @sanity_function
     def two_nodes_answered(self):
         # one task per node, two tasks: two matching lines mean two nodes answered
@@ -179,14 +192,17 @@ class ThisOneShouldFail(rfm.RunOnlyRegressionTest):
     valid_prog_environs = ['*']
     time_limit = '1m'
     executable = 'echo'
-    executable_opts = ['hello']
+    executable_opts = ['hello']      # the job prints "hello"...
 
     @sanity_function
     def never(self):
+        # ...but we demand "goodbye" in the output, so this must fail
         return sn.assert_found(r'goodbye', self.stdout)
 ```
 
 ```bash
+# -C the site configuration, -c the test file, -r run it,
+# --prefix where ReFrame keeps its stage and output folders
 reframe -C settings.py -c smoke_checks.py -r --prefix /shared/path/rf
 ```
 

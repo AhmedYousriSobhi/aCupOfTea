@@ -56,6 +56,7 @@ A Slurm plugin that tells the scheduler how the nodes are wired together, so it 
 With no topology plugin, the scheduler treats nodes as a flat list. We filled `cn001` with a 2-CPU job, then asked for two nodes:
 
 ```bash
+# -w cn001: run on that node; -n2: two tasks; --wrap: run this string as the job
 sbatch -p cpu -w cn001 -n2 --wrap 'sleep 300'     # make cn001 busy
 # now ask for two nodes: where will Slurm put them?
 sbatch -p cpu -N2 --wrap 'sleep 30'
@@ -208,21 +209,21 @@ One cluster often has both: a switch tree for most nodes, and NVLink blocks for 
 
 ```yaml
 # /opt/slurm26/etc/topology.yaml
-- topology: fabric
-  cluster_default: true
+- topology: fabric            # a switch tree, named fabric
+  cluster_default: true      # used for the whole cluster unless a job picks another
   tree:
     switches:
-      - switch: leaf1
+      - switch: leaf1        # a leaf switch and the nodes under it
         nodes: s26a,s26b
       - switch: leaf2
         nodes: s26c
-      - switch: spine
+      - switch: spine        # the spine joins the two leaves
         children: leaf1,leaf2
-- topology: nvl
+- topology: nvl               # a second topology, in blocks
   block:
-    block_sizes: [2]
+    block_sizes: [2]         # block size, counted in nodes
     blocks:
-      - block: rack1
+      - block: rack1         # one block of two nodes
         nodes: s26a,s26b
 ```
 
