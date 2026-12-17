@@ -559,7 +559,7 @@
           "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade",
           "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
         },
@@ -839,7 +839,7 @@
       "name": "Cluster Operations",
       "steps": [
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance",
           "title": "Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit"
         },

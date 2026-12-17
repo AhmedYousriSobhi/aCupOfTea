@@ -52,6 +52,8 @@ And... it just works. No job context, no cgroup, no resource accounting. That SS
 
 None of this requires malicious intent — it's usually just someone debugging or checking on a running job the easy way. But the effect is the same: your scheduler's accounting is now a polite fiction.
 
+There is a fix, and it is one PAM module.
+
 ## Enter `pam_slurm_adopt`
 
 ![Terminal strip. pam_slurm_adopt has one rule: every login belongs to a job. A user with a job on this node is adopted into it and a user without one is denied.](images/pa-rule.svg)
@@ -76,6 +78,8 @@ A Linux feature that puts a group of processes under shared limits on CPU, memor
 
 > [!NOTE]
 > Official reference: [Slurm documentation — pam_slurm_adopt](https://slurm.schedmd.com/pam_slurm_adopt.html)
+
+How does it decide who gets in?
 
 ## How it actually decides who gets in
 
@@ -108,6 +112,8 @@ The practical upshot:
 - ✅ Only users with a **currently running job** on that specific node can log in.
 - ✅ Whatever they do once they're in — spawn processes, run a quick `htop`, debug something — stays **inside the job's resource allocation.** No more phantom, unaccounted-for work.
 
+Installing it is the easy part.
+
 ---
 
 ## Installing it
@@ -115,6 +121,8 @@ The practical upshot:
 ![Terminal strip. Install the libpam-slurm-adopt package on Ubuntu, on one node first, with a root session still open. Then roll it out.](images/pa-install.svg)
 
 Nothing exotic here — follow Slurm's own [installation guide](https://slurm.schedmd.com/pam_slurm_adopt.html#INSTALLATION). It typically ships alongside your Slurm build/package, so if you're already building Slurm from source with the standard contribs enabled, you likely already have the module available.
+
+Configuring it takes three changes in three places.
 
 ---
 
@@ -223,6 +231,8 @@ The two `action_..._failure=deny` options matter just as much. By default, if ad
 > [!CAUTION]
 > Test from a second session that's already open as root before you log out. A PAM mistake on sshd locks out everyone but root, and only if root SSH login is allowed.
 
+Then prove it on a node.
+
 ---
 
 ## Proving it on a node
@@ -231,11 +241,13 @@ The two `action_..._failure=deny` options matter just as much. By default, if ad
 
 With all five steps on one node, we ran the whole matrix:
 
-- admin (in `hpcadmins`), no job: logged in.
-- alice, job running on the node: logged in, inside `job_2/step_extern`.
-- alice, same job, just cancelled: denied.
-- bob, never had a job: denied.
-- Ansible (`admin`), `ansible cn001 -m ping`: `SUCCESS`.
+| Who, and when | Result |
+| --- | --- |
+| admin (in `hpcadmins`), no job | logged in. |
+| alice, job running on the node | logged in, inside `job_2/step_extern`. |
+| alice, same job, just cancelled | denied. |
+| bob, never had a job | denied. |
+| Ansible (`admin`), `ansible cn001 -m ping` | `SUCCESS`. |
 
 Roll it out like any risky change: one node first, this matrix, then the rest, with a root session open the whole time.
 

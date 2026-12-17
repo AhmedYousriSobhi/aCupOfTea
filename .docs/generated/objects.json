@@ -6313,7 +6313,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6434,7 +6434,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
