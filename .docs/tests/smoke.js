@@ -223,7 +223,7 @@ async function run(browser, base, label, size, phone) {
   await go('fields/schedulers/slurm-intro', 3000);
   const lpSel = '.markdown-section a[href*="slurm-preemption-requeue-signals"]';
   const lpLink = await page.$(lpSel);
-  if (lpLink) {
+  if (lpLink && !phone) {   // a phone has no hover: the previews are for a mouse
     await lpLink.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     await lpLink.hover();
