@@ -510,6 +510,15 @@
 @media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
 @media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
+/* Pinned context strip (.docs/context-strip.js): one line of facts under the top bar while a section that leans on them is in view */
+.ctx-strip { position: fixed; z-index: 54; top: 8px; left: 50%; transform: translateX(-50%); box-sizing: border-box; max-width: min(640px, calc(100vw - 600px)); padding: 3px 12px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+.ctx-strip.on { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+.ctx-strip b { color: var(--theme-color); }
+@media (max-width: 1100px) { .ctx-strip { max-width: calc(100vw - 300px); } }
+@media (max-width: 768px) { .ctx-strip { top: 56px; left: 8px; right: 8px; transform: none; max-width: none; border-radius: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ctx-strip, .ctx-strip.on { transition: none; } }
+@media print { .ctx-strip { display: none !important; } }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
