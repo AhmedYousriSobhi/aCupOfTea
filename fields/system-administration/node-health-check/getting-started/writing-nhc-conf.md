@@ -46,9 +46,13 @@ NHC's "match string" syntax shows up everywhere (targets, process names, mount s
 | **Negated** | leading `!` | `!login*` | everything *except* login nodes |
 
 ```bash
+# * = every node.
                   * || check_fs_mount_rw -f /
+# {range} = a node range.
           {cn[001-512]} || check_hw_cpuinfo 2 128 128
+# /regex/ = host names matching the pattern.
          /^gpu/ || check_nvsmi_healthmon
+# ! = every node except those matching the glob.
           !login* || check_ps_userproc_lineage log syslog
 ```
 
@@ -152,6 +156,7 @@ A fictional but realistic cluster: 512 CPU nodes `cn001-512`, 32 GPU nodes `gpu0
 #######################################################################
 
 ### Global settings (things allowed in the config file)
+# Add the site's tools to PATH.
                      * || export PATH="$PATH:/opt/acme/bin"
                      * || DF_FLAGS="-Tkal"
                      * || DFI_FLAGS="-Tial"
@@ -159,7 +164,9 @@ A fictional but realistic cluster: 512 CPU nodes `cn001-512`, 32 GPU nodes `gpu0
 
 ### 1. Cheapest, highest-signal checks first: is the OS sane?
                      * || check_fs_mount_rw -f /
+# tmpfs mounted at /dev/shm.
                      * || check_fs_mount_rw -t tmpfs -f /dev/shm
+# At least 5% free space in /tmp, and at least 1k free inodes.
                      * || check_fs_free /tmp 5%
                      * || check_fs_ifree /tmp 1k
                      * || check_ps_service -u root -S sshd
@@ -174,6 +181,7 @@ A fictional but realistic cluster: 512 CPU nodes `cn001-512`, 32 GPU nodes `gpu0
          {cn[001-512]} || check_hw_physmem 512GB 512GB 3%
          {gpu[01-32]}  || check_hw_cpuinfo 2 96 192
          {gpu[01-32]}  || check_hw_physmem 2TB 2TB 3%
+# No swap at all (minimum 0, maximum 0).
                      * || check_hw_swap 0 0
 
 ### 4. Fabric
@@ -182,10 +190,13 @@ A fictional but realistic cluster: 512 CPU nodes `cn001-512`, 32 GPU nodes `gpu0
                      * || check_net_ping -W 2 -c 2 slurmctl01
 
 ### 5. GPUs
+# GPU health check through nvidia-smi.
          {gpu[01-32]}  || check_nvsmi_healthmon
+# Fail if the kernel log shows a critical Xid; -M is the message shown.
          {gpu[01-32]}  || check_cmd_dmesg -m '!/NVRM: Xid \(PCI:[^)]*\): (48|79|94|95|119),/' -M 'Critical GPU Xid in kernel log'
 
 ### 6. Hygiene on compute nodes only: nobody runs outside Slurm
+# Only log (to syslog) stray processes; nothing is killed.
               !login* || check_ps_unauth_users log syslog
               !login* || check_ps_userproc_lineage log syslog
 ```
@@ -213,6 +224,7 @@ A *context* is a named configuration. The name comes from how NHC was invoked (d
 A tidy layout for the "four moments" from [part 1](/fields/system-administration/node-health-check/getting-started/why-node-health-check.md#four-moments-to-check-a-node):
 
 ```bash
+# NHC reads the config named after the name it is called as.
 ln -s nhc /usr/sbin/nhc-epilog     # fast post-job checks
 ln -s nhc /usr/sbin/nhc-deep       # slow diagnostics, run by hand or by remediation
 ```

@@ -115,12 +115,20 @@ A question you can't connect to a decision is a question you shouldn't ask. Each
 **The data bundle we asked for** (one node of each type, run as root):
 
 ```bash
+# Drained nodes and reasons; Slurm's health-check settings; node definitions in
+# slurm.conf.
 sinfo -R; scontrol show config | grep -i healthcheck; grep -i '^NodeName' /etc/slurm/slurm.conf
+# CPU layout (sockets, cores, threads, NUMA nodes) and memory in GiB.
 lscpu | grep -E 'Socket|Core|Thread|NUMA node\(s\)'; free -g
+# InfiniBand devices, their network interfaces, port state and link rate.
 ibdev2netdev; ibstat | grep -E 'CA |Rate|State|Link layer'
+# Mounted filesystems of the given types.
 findmnt -t nfs,nfs4,lustre,ext4,xfs
+# List the GPUs, then the NVLink fabric state and status per GPU.
 nvidia-smi -L; nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv,noheader
+# Are these services running?
 systemctl is-active nvidia-fabricmanager nvsm munge slurmd
+# The last 20 GPU Xid lines in the kernel log (-T = readable timestamps).
 dmesg -T | grep -i 'NVRM: Xid' | tail -20
 ```
 
@@ -192,13 +200,16 @@ Findings 2 and 8 needed new capabilities in the series' tools: a `service_map` a
 **Finding 4, as the generator reported it.** The node lines from the client's `slurm.conf`:
 
 ```ini
+# CPU nodes: 2 sockets x 96 cores, 1 thread per core, RealMemory in MB.
 NodeName=cpu[001-120] Sockets=2 CoresPerSocket=96 ThreadsPerCore=1 RealMemory=750000
+# GPU nodes: 2 sockets x 56 cores, 2 threads per core, 8 H100 GPUs (Gres).
 NodeName=dgx[01-16] Sockets=2 CoresPerSocket=56 ThreadsPerCore=2 RealMemory=2000000 Gres=gpu:h100:8
 ```
 
 The cross-check:
 
 ```text
+# Run the generator against the client's slurm.conf.
 $ python3 nhc_gen.py case-study-delta-cluster.yaml --out build --slurm-conf client-slurm.conf --strict
 ERROR:   class 'cpu-genoa' vs slurm.conf (cpu001 and others): slurm says 2/192/192 sockets/cores/threads, architecture says 2/192/384
 Nothing written.
@@ -207,6 +218,7 @@ Nothing written.
 The client checked `lscpu` on `cpu001`: 2 threads per core. They chose to fix `slurm.conf` (`ThreadsPerCore=2`, saved as `client-slurm-fixed.conf`) and use `--hint=nomultithread` where jobs need full cores. After that:
 
 ```text
+# Same run after the slurm.conf was fixed.
 $ python3 nhc_gen.py case-study-delta-cluster.yaml --out build --slurm-conf client-slurm-fixed.conf --strict
 OK: 138 nodes in 3 classes -> nhc.conf, nhc-epilog.conf, nhc-deep.conf in build/
 ```
@@ -214,18 +226,26 @@ OK: 138 nodes in 3 classes -> nhc.conf, nhc-epilog.conf, nhc-deep.conf in build/
 **The generated DGX block** (periodic context, target `{dgx[01-16]}` omitted):
 
 ```bash
+# Mounts: -t is the filesystem type, -s the source, last argument the mount
+# point.
 check_fs_mount_rw -t nfs -s 'nfs01:/export/home' -f /home
 check_fs_mount_rw -t lustre -s '*@o2ib*:/scratch' -f /lustre/scratch
 check_fs_mount_rw -t ext4 -s '/dev/md*' -f /raid
+# GPUs: count, then the NVLink fabric state of every GPU.
 check_arch_gpu_count 8
 check_arch_gpu_fabric
+# Fail if the kernel log shows a fatal Xid; -M is the message shown.
 check_cmd_dmesg -m '!/NVRM: Xid [(]PCI:[^)]*[)]: (48|64|74|79|95|119|120),/' -M 'Fatal GPU Xid in kernel log'
 check_ps_service -u root -d sshd -S sshd
 check_ps_service -u munge -d munged -S munge
+# The Fabric Manager daemon must be running.
 check_ps_service -u root -d nv-fabricmanager -S nvidia-fabricmanager
+# 2 sockets, 112 cores, 224 threads; 2 NUMA nodes online; 2TB RAM with a 3%
+# fudge.
 check_hw_cpuinfo 2 112 224
 check_arch_numa_nodes 2
 check_hw_physmem 2TB 2TB 3%
+# One InfiniBand link-rate check (400) per HCA.
 check_hw_ib 400 mlx5_0
 check_hw_ib 400 mlx5_3
 check_hw_ib 400 mlx5_4
@@ -242,6 +262,7 @@ check_ps_userproc_lineage log syslog
 **The test run**, real NHC 1.5 with fake GPUs and kernel logs ([part 9](/fields/system-administration/node-health-check/architecture-and-case-study/architecture-driven-nhc.md#step-4-prove-it-with-real-nhc-before-it-ships)):
 
 ```text
+# Run the test harness on the generated files.
 $ CI=true EXPECTED_FILE=case-study-delta-expected.txt GPU_HOST=dgx05 ./nhc_test_harness.sh build
 ok   - cpu007 nhc: 14 checks
 ok   - dgx05 nhc: 27 checks

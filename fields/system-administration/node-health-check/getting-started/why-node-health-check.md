@@ -85,6 +85,7 @@ This is the single most important idea in the series, so it gets its own section
 When NHC drains a node, it writes a reason that **starts with `NHC:`**:
 
 ```text
+# List drained nodes with the reason Slurm recorded.
 $ sinfo -R
 REASON                                   USER      TIMESTAMP           NODELIST
 NHC: check_fs_mount:  /scratch not mou   root      2026-10-27T23:10:42 cn042
