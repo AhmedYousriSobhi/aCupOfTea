@@ -206,6 +206,32 @@ async function run(browser, base, label, size, phone) {
   c('the first step opens the route list with every step', ser.open && ser.steps === 8, JSON.stringify(ser));
   c('series bar and route do not scroll the page sideways', !ser.wide);
 
+  // Scroll-position memory (.docs/scroll-memory.js): leave a long page mid-way, come back, land where you were with a
+  // quiet note; "Start from the top" undoes it; ?id= opens at the section; a page read to its end opens at the top.
+  {
+    const long = 'fields/schedulers/slurm-intro', other = 'fields/schedulers/slurm-sacct-job-forensics';
+    const wait = (ms) => page.waitForTimeout(ms);
+    const y = () => page.evaluate(() => Math.round(window.scrollY));
+    await go(long, 2500);
+    await page.evaluate(() => localStorage.removeItem('aCupOfTea-pos'));
+    await page.evaluate(() => window.scrollTo(0, 2500)); await wait(900);
+    await go(other, 2000);
+    await go(long, 2500);
+    const back = await y(), note = await page.evaluate(() => { const n = document.querySelector('.scroll-memory-note'); return n ? n.getAttribute('role') + '|' + n.textContent : ''; });
+    c('a page left mid-way opens where you stopped, with a status note', back > 2000 && back < 3000 && /^status\|Back where you left off/.test(note), back + ' ' + note);
+    await page.click('.scroll-memory-note button'); await wait(500);
+    c('"Start from the top" jumps to the top and removes the note', (await y()) === 0 && !(await page.$('.scroll-memory-note')));
+    await page.evaluate(() => window.scrollTo(0, 2500)); await wait(900);
+    await go(other, 2000);
+    await page.goto(base + '/#/' + long + '?id=the-job-scheduler-landscape'); await wait(2500);
+    c('a link naming a section opens at the section, not at the saved position', !(await page.$('.scroll-memory-note')));
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await wait(900);
+    await go(other, 2000);
+    await go(long, 2500);
+    c('a page read to its end opens at the top', (await y()) === 0 && !(await page.$('.scroll-memory-note')));
+    c('no position is kept for the home page', await page.evaluate(() => !/"\/"/.test(localStorage.getItem('aCupOfTea-pos') || '')));
+  }
+
   // A page is "read" only when its end was reached and it stayed 20 seconds; opening it is not enough. Each section
   // heading of a page with 3 or more sections shows "Section k of n" with a ten-cell meter.
   const where = await page.evaluate(() => [...document.querySelectorAll('.markdown-section h2[data-where]')].map((h) => h.getAttribute('data-where')));
