@@ -544,6 +544,14 @@ html[data-mode="dark"]:not([data-focus="off"]) .markdown-section > .rf-dim { opa
 @media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
 @media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
+  /* Keep note (.docs/tools/keep_note.py): an optional hand-written "hold onto / fine to forget" under the title */
+  .markdown-section .keep-note { margin: 0.2em 0 1em; padding: 0.15em 0 0.15em 0.8em; border-left: 2px solid color-mix(in srgb, var(--color-text) 30%, transparent); font-size: 0.88em; line-height: 1.6; color: var(--color-text); opacity: 0.8; }
+  .markdown-section .keep-note .keep-label { font-weight: 400; font-style: italic; opacity: 0.85; margin-right: 0.3em; }
+  .markdown-section .keep-note .keep-label::after { content: ":"; }
+  .markdown-section .tag-chips + .keep-note, .markdown-section .reading-time + .keep-note, .markdown-section .lab-line + .keep-note { margin-top: 0; }
+  .markdown-section .keep-note + .related-strip { margin-top: 0; }
+  @media print { .markdown-section .keep-note { opacity: 1; border-left-color: #888; color: #000; } }
+
 /* Pin this (.docs/pin-this.js): a thin tray of pinned notes under the top bar, and one pin button that
    appears at the block being pointed at (or as a "Pin" bubble below a selection on touch screens) */
 #pin-tray { position: fixed; top: 68px; left: 316px; right: 16px; max-width: 640px; z-index: 44; box-sizing: border-box; padding: 3px 6px;

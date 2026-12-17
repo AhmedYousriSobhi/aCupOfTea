@@ -57,6 +57,22 @@ fields:
       else the first) is left alone and the other uses (at most 4, one per line) get a dotted underline; hover, focus or
       tap shows the reminder. Not applied in code, headings, links, tables or folder indexes (.docs/tools/echoes.py).
       validate.py warns when a term is used fewer than 2 times.
+  keep:
+    type: string
+    required: false
+    one_line: true
+    note: >
+      Optional, hand-written, one short sentence (max 140 characters, plain text, no <, > or backticks): what to hold onto
+      from this page. Shown with `forget` as a quiet two-line note under the title on the deployed site only
+      (.docs/tools/keep_note.py). Never a routine block: add it only where the author has something true to say.
+  forget:
+    type: string
+    required: false
+    one_line: true
+    note: >
+      Optional, hand-written, one short sentence (same rules as `keep`): what is fine to forget from this page.
+      Either key alone is valid.
+
   context:
     type: mapping
     required: false

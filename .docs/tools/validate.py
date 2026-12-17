@@ -15,12 +15,13 @@ import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import echoes as echoes_mod  # noqa: E402
+import keep_note  # noqa: E402
 import context_strip as context_mod  # noqa: E402
 from common import (DupKeyLoader, ID_RE, RELATION_KEYS, fallback_id, list_pages,  # noqa: E402
                     read_text, split_front_matter, submodule_paths)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # set by the run (tests use their own root)
-ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs", "echoes", "context"}
+ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs", "echoes", "context", "keep", "forget"}
 SUMMARY_MAX = 200
 LABEL_WARN = 40
 MAX_TAGS = 5
@@ -201,6 +202,8 @@ def validate_page(path, text, tax, rep):
             for term in data["echoes"]:
                 if echoes_mod.count_uses(ebody, term) < 2:
                     rep.warn(path, el, f"echo {term!r} is used fewer than 2 times in the prose, so it never shows")
+    for msg in keep_note.problems(data):
+        rep.error(path, lines.get((msg.split()[0].rstrip(":"),), 1), msg)
     if "context" in data:
         cl = lines.get(("context",), 1)
         bad = context_mod.problems(data["context"])
