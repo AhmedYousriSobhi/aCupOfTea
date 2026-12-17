@@ -152,6 +152,13 @@ That is the trap behind "the old script with the new code". A pending job that h
 
 Even a running job can pick up a change, if the script later runs `source config.sh` or the Python process imports a module it has not loaded yet.
 
+<details class="callout tip hint ari">
+<summary>Ari's rule: the job freezes the letter, not the world it points to</summary>
+
+Edit your code as much as you like: jobs read it when they run. To change the script itself, cancel and resubmit; waiting never makes the copy update.
+
+</details>
+
 One more thing about that frozen text: how does `sbatch` read it in the first place?
 
 * * *
@@ -322,13 +329,6 @@ Two cautions that are my own, not from the docs.
 > 3. Then decide on `job_env`.
 >
 > **How to undo it.** Remove the flag from `AccountingStoreFlags` and reconfigure. Rows already stored probably stay in the database (my inference, untested).
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: the job freezes the letter, not the world it points to</summary>
-
-Edit your code as much as you like: jobs read it when they run. To change the script itself, cancel and resubmit; waiting never makes the copy update.
-
-</details>
 
 That is the whole tale. The Scroll below puts it on one card.
 
