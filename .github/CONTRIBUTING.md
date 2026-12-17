@@ -119,6 +119,22 @@ Press **Preview** to see what would be written, then **Create page**. Closed the
 
 Open the new file and replace the comments in the outline with your own words. Your own images go in an `images/` folder next to the page and are linked relative to it: `![what it shows](images/my-topic-01.png)` (the **Add pictures** tab does this for you).
 
+### Write it in the site's voice
+
+The site is read on coffee breaks, so a page should be easy to finish and easy to remember. These habits come from rewriting the Slurm pages one by one:
+
+- **Say it like someone who has done it.** Plain statement first, real output right after. No stock definitions, no filler openers, and no routine labels such as "So far:", "What to keep:" or "Part of the X directory". Wording that repeats from page to page reads as a template.
+- **Keep paragraphs short**, under about 60 to 70 words, one idea each.
+- **Use a table or short paragraphs, not bullets, for facts.** Parallel facts (setting, default, what it does; symptom, cause, check) go in a table. Explanations go in short paragraphs that open with a bold lead. Keep bullets for real checklists, numbered procedures and lists of links.
+- **End each section with a door**: one line that names the next section or asks the question it answers. Skip it where the section already ends on a hook, and vary the wording.
+- **Meet new terms gently.** If a name appears before it is explained, say so in a relaxed line ("a road sign for now: it is how long a finished job's record stays around"). Point to another page only if that page exists, and add no new fact in the aside.
+- **Comment the code, line by line, in plain words**, including shell sessions in `text` fences (put the `# comment` line above the `$ command`). Never put a comment inside a here-document, after a trailing backslash, in a YAML block scalar or in a docstring. If you only add comments, check that removing them gives back the original page.
+- **Keep warnings calm.** Show the one rule in the warning box and fold the reasons, the safer order and the undo into a `<details>` inside it.
+- **Put Ari's rule where the rule is taught**, not at the end by default.
+- **Check what you claim.** Verify a fact against the docs, say what the evidence is, and mark inference as inference. A rewrite for voice never changes a fact, a command or a link.
+
+Three optional reading aids live in the front matter and are never a template: `echoes` (a one-line reminder for a concept the page defines and reuses), `context` (the facts a later section leans on) and `keep` / `forget` (one hand-written sentence each, on long pages only). Their limits are in [`schema.yaml`](/.docs/metadata/schema.yaml) and the details in [`CLAUDE.md`](/CLAUDE.md).
+
 ## 5. Let the checker nag you
 
 ```bash
