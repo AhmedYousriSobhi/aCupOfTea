@@ -89,10 +89,15 @@ In Wen's table (the script at the top): `Insulin` has `338` zeros in 768 rows, a
 
 So for feasibility of the analysis, we replace all these 'missing' data with __nan__, and try to impute them again with more appropriate values.
 ```python
+# where the value is exactly 0.0, replace it with NaN (the real missing marker)
 df.loc[df["Glucose"] == 0.0, "Glucose"] = np.NAN
+# same for blood pressure
 df.loc[df["BloodPressure"] == 0.0, "BloodPressure"] = np.NAN
+# same for skin thickness
 df.loc[df["SkinThickness"] == 0.0, "SkinThickness"] = np.NAN
+# same for insulin
 df.loc[df["Insulin"] == 0.0, "Insulin"] = np.NAN
+# same for BMI
 df.loc[df["BMI"] == 0.0, "BMI"] = np.NAN
 
 # For better visulizing of missing values in each column

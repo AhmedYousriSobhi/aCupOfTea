@@ -10,6 +10,9 @@ domains: [systems-and-hpc, system-administration]
 relations:
   prerequisites: [linux-mem-reclaim]
   related: [linux-mem-psi, linux-mem-cgroup-v2]
+echoes:
+  overcommit: "the kernel promises memory and supplies a real page only when it is first touched, so malloc almost always succeeds"
+  last resort: "the OOM killer only fires after everything else, including all the reclaim, has failed"
 ---
 
 # The OOM Killer: Who Gets Thrown Overboard, and Why So Late

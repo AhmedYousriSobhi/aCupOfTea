@@ -23,6 +23,12 @@ relations:
     - slurm-preemption-requeue-signals
     - slurm-reboot-order
     - slurm-kill-task-failed
+echoes:
+  cordon: "marks the node unschedulable so nothing new arrives; Slurm's drain is Kubernetes's cordon"
+  drain: "cordon first, then evict every pod on the node through the Eviction API"
+  PDB: "a PodDisruptionBudget limits how many pods of a set may be down at once through voluntary disruptions, a drain among them"
+context:
+  a-maintenance-night-that-keeps-the-checkpoint: "node gpu-17 · three-day training run · default grace period 30 s · Job backoffLimit default 6"
 ---
 
 # Draining a GPU Node With a Three-Day Run on It

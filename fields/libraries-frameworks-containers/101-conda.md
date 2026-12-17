@@ -45,6 +45,7 @@ That's great, we have created our "cupoftea_env" environment.
 ## 1.5- Check Envrionment List
 Wait!! you forgot what was the name of your created environment?! HOW COULD YOU? but it is not a big deal yes, we simply can list all the available environments created in conda using:
 ```bash
+# list every conda environment; the active one is marked with *
 conda info --envs
 ```
 - You will have an asterisk next to the one we are currently in.
@@ -60,6 +61,7 @@ conda environments:
 ## 1.6- Exit an Environment
 and ofcourse, if you need to exit it, you can simply using the command "conda deactivate"
 ```bash
+# leave the current environment (back to the one you were in before)
 conda deactivate
 ```
 - This will deactivate the current used environment, and gets you back to the "base" environmemt.
@@ -73,9 +75,11 @@ Actually, you don't have to do this, and simply "activate" your next target env 
 ```bash
 # Go back to 'base' env
 conda activate
+# print the Python version of the base environment
 python --version
 
 conda activate cupoftea_env
+# print the Python version of the new environment (can differ from base)
 python --version
 ```
 > **Note**: Yes you will get an error running the previous code, telling you "there is no python installed in cupoftea_env". That's because, we did not tell conda to install a python packages in our cupoftea_env during creating it.
@@ -99,6 +103,7 @@ According to the [documentation](https://docs.conda.io/projects/conda/en/4.6.0/u
 ## 1.11- Sharing an Environment
 Following the steps [docs here](https://docs.conda.io/projects/conda/en/4.6.0/user-guide/tasks/manage-environments.html#sharing-an-environment), we can share an env using the environment.yml file;
 ```bash
+# write the current environment package list into environment.yml
 conda env export > environment.yml
 ```
 
@@ -118,11 +123,13 @@ This is not all!! you can also modify which remote channels are automatically se
 ## 2.1- Specifying Channels When Installing Packages
 From the command line use *--channel*
 ```bash
+# install scipy, looking in the conda-forge channel (a package repository)
 conda install scipy --channel conda-forge
 ```
 
 Specify multiple channels; note that priority decreases from left to right.
 ```bash
+# search two channels at once: conda-forge, then bioconda
 conda install scipy --channel conda-forge --channel bioconda
 ```
 
@@ -135,6 +142,7 @@ Here "--override-channels" comes to the rescue.
 
 From the command line use *--override-channels* to only search  the specified channel(s) rather than any channels confgiured in *.condarc*. This also ignored conda's default channels
 ```bash
+# search only the local channel folder; --override-channels ignores .condarc
 conda search scipy --channel file:/<path to>/local-channel --override-channels
 ```
   
@@ -148,12 +156,14 @@ Refer to ["*Using the .condarc conda configuration file*"](https://conda.io/proj
 **Note**: the .condarc file is not included by default, but it is automatically created in your home directory the first time you run the ***conda config*** command.
 ```bash
 # To create .condarc file.
+# conda config with no option just creates .condarc if missing
 conda config
 ```
 
 - [X] Important Actions to know:
 - To list all available channels in conda's .condarc:
   ```bash
+  # print the channels conda currently searches
   conda config --show channels
 
   # The output should be like:
@@ -245,18 +255,22 @@ There are two ways to do so:
 
 1.1. Via envrionment activation
 ```bash
+# switch into the environment
 conda activate cupoftea_env
+# install matplotlib into the active environment
 conda install matplotlib
 ```
 
 1.2 Via command line option
 ```bash
+# install matplotlib into the named environment, without activating it
 conda install --name cupoftea_env matplotlib
 ```
 
 You can define the target specified package version, install multiple packages together, and specifying channels
 ```bash
 # install scipy package version 0.15.0, and curl package
+# install scipy 0.15.0, curl (latest), and numpy taken from conda-forge
 conda install scipy=0.15.0 curl conda-forge::numpy
 ```
 - Tip: the documentation recommends that it is better to install multiple packages at once, so that all of the dependencies are installed at the same time.
@@ -275,6 +289,7 @@ Two methods actually!
 ## 3.3- Update Conda
 To update conda itself to the latest version use:
 ```bash
+# update conda itself to the newest version
 conda update conda
 ```
 

@@ -4,6 +4,11 @@ sidebar_label: HPL and the TOP500
 id: hpl
 relations:
   prerequisites: [three-kinds-of-parallelism]
+echoes:
+  Rpeak: "theoretical peak performance: what the silicon could do on paper, a product you compute"
+  DGEMM: "double-precision general matrix multiply; it eats 95 to 99 percent of HPL's runtime"
+  SIMD: "single instruction, multiple data: one instruction operates on many numbers at once"
+  FMA: "fused multiply-add: one multiply plus one add in a single instruction, 2 FLOPs"
 ---
 # HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)
 

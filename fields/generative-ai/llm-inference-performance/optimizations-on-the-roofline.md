@@ -10,6 +10,9 @@ domains: [generative-ai, systems-and-hpc, benchmarks-and-performance]
 tags: [gpu, llm, nvidia, transformers]
 relations:
   prerequisites: [llm-perf-sizing-70b]
+echoes:
+  PagedAttention: "stops KV memory being wasted by fragmentation and reservation, so more users fit and each weight fetch serves more of them"
+  tensor parallelism: "splits each layer across GPUs; two all-reduces per layer, so it usually stops at the edge of one NVLink server"
 ---
 
 # Optimizations, Mapped to the Roofline

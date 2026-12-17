@@ -75,13 +75,19 @@ The probabilities add to 1. This is the frequency table of part 2 with one chang
 The mean was the balance point of values weighted by frequency. Weight by probability and it becomes the **expected value**:
 
 ```python
+# exact fractions
 from fractions import Fraction as F
+# the statistics module
 import statistics as st
 
+# prize value -> probability of drawing it
 table = {0: F(5, 10), 5: F(3, 10), 10: F(1, 10), 20: F(1, 10)}
+# expected value: each prize times its probability, added up
 print(sum(x * p for x, p in table.items()))              # E[X], exact
 
+# the same ten cards as a plain list of values
 tray = [0] * 5 + [5] * 3 + [10] + [20]                   # the ten cards as data
+# plain average of the cards, then the weighted average of the table
 print(st.fmean(tray), st.fmean(list(table), weights=[0.5, 0.3, 0.1, 0.1]))
 ```
 
@@ -105,9 +111,13 @@ print(st.fmean(tray), st.fmean(list(table), weights=[0.5, 0.3, 0.1, 0.1]))
 The variance is the probability-weighted average of `(x − 4.5)²`; a shortcut gives the same answer, `E[X²] − (E[X])²`:
 
 ```python
+# E[X]: the expected value
 EX = sum(x * p for x, p in table.items())
+# E[X^2]: the average of the squared prizes
 EX2 = sum(x * x * p for x, p in table.items())
+# variance = E[X^2] minus E[X] squared
 var = EX2 - EX**2
+# print E[X^2], variance (fraction, decimal), SD, and the built-in check
 print(EX2, var, float(var), float(var) ** 0.5, st.pvariance(tray))
 ```
 
@@ -122,10 +132,15 @@ Variance 37.25 coins², SD about **6.1 coins**: a typical pull misses 4.5 by mor
 The expected value is a **long-run average**. Simulated pulls (`random.seed(9)`):
 
 ```python
+# random draws
 import random
+# fixed seed, so the run is repeatable
 random.seed(9)
+# three different numbers of pulls
 for n in (10, 1000, 100000):
+    # pull n cards at random with the given probabilities
     xs = random.choices(list(table), weights=[0.5, 0.3, 0.1, 0.1], k=n)
+    # print the average and the share of zero-prize pulls
     print(n, "pulls: mean", round(st.fmean(xs), 3), " share of zeros", round(xs.count(0) / n, 3))
 ```
 
@@ -142,15 +157,24 @@ Ten pulls are a full coin off; a hundred thousand are nearly 4.5. Why the averag
 Every customer pays 5, so the net is `X − 5`; two customers' pulls added are `X + Y` (all 16 card pairs listed):
 
 ```python
+# product gives every pair (a, b) from two lists
 from itertools import product
+# moments(): mean and variance of a table of value -> probability
 def moments(d):
+    # mean of the table
     m = sum(x * p for x, p in d.items())
+    # its variance: E[x^2] minus the mean squared
     return m, sum(x * x * p for x, p in d.items()) - m * m
 
+# shift every prize down by 5: the mean moves by 5, the variance stays
 print(moments({x - 5: p for x, p in table.items()}))
+# the table of the total of two independent pulls
 two = {}
+# every pair of prizes, with its joint probability
 for (a, pa), (b, pb) in product(table.items(), repeat=2):
+    # add that probability to the total's entry (0 if not seen yet)
     two[a + b] = two.get(a + b, 0) + pa * pb
+# the total's mean doubles and its variance doubles
 print(moments(two))
 ```
 
@@ -189,9 +213,13 @@ For **4** customers, each smoky with probability 0.3 independently, write every 
 The whole recipe: **probability of `k` = (ways to place `k` yeses) × (probability of one such way)**. The ways column is a row of Pascal's triangle. For 10 customers there are 1024 strings; the shorthand `comb(10, k) × 0.3^k × 0.7^(10−k)` gave a table identical to the brute-force enumeration:
 
 ```python
+# math.comb(n, k) counts the ways to choose k of n
 import math
+# success chance 3/10 on each of 10 tries
 p, n = F(3, 10), 10
+# P(k successes) for every k from 0 to n
 pmf = {k: math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)}
+# all probabilities add up to 1
 print(sum(pmf.values()))                 # 1
 ```
 

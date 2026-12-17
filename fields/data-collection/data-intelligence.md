@@ -159,27 +159,36 @@ here are some code examples for ODI and OSINT:
 
 1- SQL Query to retrieve data from a transactional database:
 ```sql
+-- get every column (*) of the orders table, only rows matching both conditions
 SELECT * FROM orders WHERE order_date = '2022-01-01' AND customer_id = 1234;
 ```
 This query retrieves all the orders placed on January 1st, 2022, by customer ID 1234 from the transactional database.
 
 2- Python script to extract data from a CRM system:
 ```python
+# an example library for talking to a CRM (customer database) system
 import api
 
+# connect to the CRM at this address
 crm = api.CRM('https://example.com')
 
+# ask the CRM for its list of leads (potential customers)
 leads = crm.get_leads()
 
+# go through the leads one by one
 for lead in leads:
+    # print each lead's name and email address
     print(lead['name'], lead['email'])
 ```
 This script uses an API to connect to a CRM system and extracts lead data, including names and email addresses.
 
 3- JavaScript code to track user behavior on a web application:
 ```java script
+// make a new <img> element (an invisible image used to count visits)
 const trackingPixel = document.createElement('img');
+// point it at the tracking address; loading the image sends the request
 trackingPixel.src = 'https://example.com/tracking pixel';
+// add it to the page, which makes the browser fetch it
 document.body.appendChild(trackingPixel);
 ```
 This code creates a tracking pixel that sends information about the user's behavior on the web application to a server for analysis.
@@ -188,37 +197,52 @@ This code creates a tracking pixel that sends information about the user's behav
 
 1- Web scraping using Beautiful Soup:
 ``` python
+# BeautifulSoup reads HTML and lets you search it
 from bs4 import BeautifulSoup
 
+# the web page to read
 url = 'https://www.example.com'
+# download the page (the requests library, imported elsewhere)
 page = requests.get(url)
+# parse the downloaded HTML so we can search it
 soup = BeautifulSoup(page.content, 'html.parser')
 
+# find the <title> tag and take its text
 title = soup.find('title').text
+# print the page title
 print(title)
 ```
 This script uses Beautiful Soup to scrape the title of a webpage and prints it to the console.
 
 2- Social media monitoring using Twitter API:
 ``` python
+# tweepy is a library for the Twitter/X API
 import tweepy
 
+# create an API client; the keys are placeholders for your own credentials
 api = tweepy.API(auth=tweepy.OAuthHandler("consumer_key", "consumer_secret"))
 
+# search for posts that contain this hashtag
 search_query = '#example'
+# ask the API for matching posts
 tweets = api.search_tweets(search_query)
 
+# go through the posts found
 for tweet in tweets:
+    # print who wrote each post and what it says
     print(tweet.user.screen_name, tweet.text)
 ```
 This script uses the Tweepy library to connect to the Twitter API and searches for tweets containing a specific hashtag. It then prints the username and text of each tweet.
 
 3- Data extraction from a public dataset using Pandas:
 ```python
+# pandas reads and handles tables of data
 import pandas as pd
 
+# download the CSV file and load it as a table
 data = pd.read_csv('https://example.com/data.csv')
 
+# print the first 5 rows (head shows 5 by default)
 print(data.head())
 ```
 

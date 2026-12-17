@@ -95,50 +95,65 @@ Continuting the __determineMissingValues__ markdown file, we saw that, there wer
 This is called __Catch-22__ a problematic situation for which the only solution is denied by a circumstance inherent in the problem or by a rule. It was taken from the show-business catch-22 "no work unless you have an agent, no agent unless you've worked Mary Murphy. also : the circumstance or rule that denies a solution."
 
 ```python
+# the five columns whose zeros were turned into NaN
 missing_columns = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
 ```
  
 We can avoid this Catch-22 situation by initially imputing all the variables with missing values using some trivial methods like Simple Random Imputation (we impute the missing data with random observed values of the variable) which is later followed by Regression Imputation of each of the variables iteratively.
 
 ```python
+# fill one column with random values drawn from its own observed values
 def random_imputation(df, feature):
 
+    # how many values are missing in this column
     number_missing = df[feature].isnull().sum()
     
+    # the values we do have
     observed_values = df.loc[df[feature].notnull(), feature]
     
+    # write a random observed value into each missing spot of the new copy column (_imp)
     df.loc[df[feature].isnull(), feature + '_imp'] = np.random.choice(observed_values, number_missing, replace = True)
     
+    # give the dataframe back
     return df
 ```
 
 Then we apply this function on each of column of the columns which contains missing values.
 
 ```python
+# for each column with gaps
 for feature in missing_columns:
+    # start the _imp copy as the original column
     df[feature + '_imp'] = df[feature]
+    # fill its gaps randomly
     df = random_imputation(df, feature)
 ```
 
 Now we have none missing columns, which will help us use the regression imputing on each target missing column, based on other features.
 
 ```python
+# an empty table to hold the regression-filled versions
 deter_data = pd.DataFrame(columns = ["Det" + name for name in missing_columns])
 
+# repeat for each column with gaps
 for feature in missing_columns:
         
+    # start from the randomly filled column
     deter_data["Det" + feature] = df[feature + "_imp"]
     
+    # the predictors: every column except the five with gaps and this feature copy
     parameters = list(set(df.columns) - set(missing_columns) - {feature + '_imp'})
     
     #Create a Linear Regression model to estimate the missing data
     model = linear_model.LinearRegression()
    
+    # learn the link between the predictors and the filled column
     model.fit(X = df[parameters], y = df[feature + '_imp'])
     
     #observe that I preserve the index of the missing data from the original dataframe
     deter_data.loc[df[feature].isnull(), "Det" + feature] = model.predict(df[parameters])[df[feature].isnull()]
 
+    # draw the missing-data map of the new table (it should have no gaps)
     mno.matrix(deter_data, figsize = (20,5))
 ```
 ### Disadvantage
@@ -151,6 +166,7 @@ Another point:
 When we compare both complete data with the incomplete data:
 - the complete data has a lesser standard deviation (thus lesser variability) than the incomplete data.
 ```python
+# side by side: the original columns and their regression-filled versions, with summary statistics
 pd.concat([df[["Insulin", "SkinThickness"]], deter_data[["DetInsulin", "DetSkinThickness"]]], axis = 1).describe().T
 ```
 

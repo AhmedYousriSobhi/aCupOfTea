@@ -32,6 +32,7 @@ relations:
 - **21:55** The first training job on the node dies in two seconds. So does the second. So does an NCCL test.
 
 ```text
+# 8 MPI processes, 1 GPU each; message sizes from 1 MB to 16 GB, doubling (-f 2)
 $ mpirun -np 8 ./all_reduce_perf -b 1M -e 16G -f 2 -g 1
 hgx07: Test CUDA failure common.cu:<line> 'system not yet initialized'
 ```
@@ -74,6 +75,7 @@ Fabric Manager only applies to NVSwitch (SXM) systems, not to PCIe GPUs.
 The usual cause is that the NVIDIA Fabric Manager system service (nvidia-fabricmanager) is down, misconfigured, or has a mismatched version relative to the base kernel driver: its version must match the driver's. Update the driver alone, and the old Fabric Manager refuses to work with it.
 
 ```bash
+# check the NVSwitch fabric service and the fabric state of every GPU
 systemctl status nvidia-fabricmanager        # running? errors about the driver version?
 nvidia-smi --query-gpu=fabric.state,fabric.status --format=csv
 ```
@@ -96,6 +98,7 @@ On an NVSwitch node, update `nvidia-fabricmanager` to the driver's exact version
 A different failure with a similar feel: the test dies at start-up, but with another message.
 
 ```text
+# 8 processes AND 8 GPUs per process: asks for 64 GPUs in total
 $ mpirun -np 8 ./all_reduce_perf -g 8
 hgx07: Test CUDA failure common.cu:<line> 'invalid device ordinal'
 ```
@@ -123,6 +126,7 @@ Total Physical GPUs Utilized = MPI Ranks (-np) × GPUs per Rank (-g)
 On each node, ranks on that node × `-g` (× `-t` threads, default 1) must not exceed the GPUs it has. The two correct ways to test one 8-GPU node:
 
 ```bash
+# test the 8 GPUs of one node in two valid ways
 mpirun -np 8 ./all_reduce_perf -g 1    # eight processes, one GPU each: how training runs
 mpirun -np 1 ./all_reduce_perf -g 8    # one process drives all eight GPUs
 ```

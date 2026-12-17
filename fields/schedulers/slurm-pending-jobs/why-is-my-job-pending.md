@@ -57,6 +57,7 @@ Slurm records one **reason** for every pending job: its best single explanation 
 
 ```bash
 squeue -u $USER -t PD -o "%.8i %.12j %.8Q %.24r"     # id, name, priority, reason
+# the full job record, cut down to the Reason=... part
 scontrol show job <jobid> | grep -o 'Reason=[^ ]*'
 squeue --start -j <jobid>                              # estimated start, if Slurm has one
 ```
@@ -182,6 +183,7 @@ scontrol release 18                              # their own hold: allowed
 Both ran as the job's owner in the lab, exit 0, and both jobs moved to `Priority`. Asking for *more* is refused:
 
 ```text
+# try to raise the limit of job 12 to 3 days as a normal user
 $ scontrol update jobid=12 timelimit=3-00:00:00
 Access/permission denied for job 12
 ```

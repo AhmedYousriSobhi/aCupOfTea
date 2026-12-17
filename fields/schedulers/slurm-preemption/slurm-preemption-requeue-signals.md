@@ -134,6 +134,7 @@ A few more things worth knowing:
 **Tested: it does not, unless the admin asks for it.** With `GraceTime=60` and `--signal=B:USR1@300`, the batch shell received no `USR1` at preemption and heard only the final `SIGTERM`. With `PreemptParameters=send_user_signal` set in `slurm.conf`, the same job received `USR1` about a second after the preemptor was submitted. That parameter is what turns `--signal` into a real preemption warning, and it is an admin setting. Format:
 
 ```bash
+# send SIGUSR1 to the batch shell (B:) 300 seconds before the time limit
 #SBATCH --signal=B:USR1@300
 ```
 
@@ -174,7 +175,9 @@ How this fits with the other clock, `KillWait`: on a cancel or a time limit, the
 Suppose the researcher adds a trap. Here is the bug that eats weekends. The script says:
 
 ```bash
+# ask Slurm for the early warning signal
 #SBATCH --signal=B:USR1@300
+# when USR1 arrives, run these commands (but only once the foreground command ends)
 trap 'echo caught it; ./save_checkpoint.sh' USR1
 python train.py        # runs for 11 hours
 ```
@@ -202,27 +205,38 @@ A sketch that combines everything above. It asks the trainer to checkpoint on `U
 #SBATCH --open-mode=append        # default is truncate: requeue would erase old logs
 #SBATCH --signal=B:USR1@300       # warn the batch shell ~5+ min before the limit
 
+# give up after this many requeues
 MAX_RESTARTS=10
+# will hold the process ID of the trainer
 child=""
 
+# runs when the batch shell receives USR1
 on_usr1() {
+    # log with a timestamp, then forward the signal to the trainer
     echo "[$(date)] USR1: asking trainer to checkpoint and exit"
     kill -USR1 "$child" 2>/dev/null
     wait "$child"                  # let it finish writing
+    # SLURM_RESTART_COUNT counts earlier requeues (0 if unset)
     if [ "${SLURM_RESTART_COUNT:-0}" -lt "$MAX_RESTARTS" ]; then
         echo "[$(date)] requeueing (restart #${SLURM_RESTART_COUNT:-0})"
+        # put this same job back in the queue
         scontrol requeue "$SLURM_JOB_ID"
     else
         echo "[$(date)] restart limit reached, not requeueing"
     fi
+    # leave the script cleanly
     exit 0
 }
+# connect the USR1 signal to the function above
 trap on_usr1 USR1
 
 # the trainer itself must resume from the newest checkpoint if one exists
 python train.py --resume-latest &
+# $! is the PID of the last background command
 child=$!
+# block here until the trainer ends
 wait "$child"
+# finish with the trainer exit code
 exit $?
 ```
 
@@ -280,15 +294,23 @@ Everything above assumes preemption is switched on, and it is off by default. Th
 
 ```text
 # slurm.conf
+# decide who preempts whom by comparing job QOS levels
 PreemptType=preempt/qos
+# default action on a preempted job: put it back in the queue
 PreemptMode=REQUEUE
+# make Slurm enforce limits and QOS rules from the accounting database
 AccountingStorageEnforce=associations,qos
 PreemptParameters=send_user_signal      # optional: makes --signal fire at preemption
 ```
 
 ```bash
+# -i = do not ask for confirmation
+# create a QOS called low
 sacctmgr -i add qos low
+# jobs in low can be requeued when preempted, get 120 s of grace,
+# and cannot be preempted during their first 30 minutes
 sacctmgr -i modify qos low set PreemptMode=requeue GraceTime=120 PreemptExemptTime=00:30:00
+# create high_bio, then let its jobs preempt jobs in low
 sacctmgr -i add qos high_bio
 sacctmgr -i modify qos high_bio set Preempt=low
 ```
