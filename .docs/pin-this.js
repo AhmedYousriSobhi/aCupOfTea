@@ -260,7 +260,17 @@
     e.preventDefault();
     toggle(b);
   });
-  window.addEventListener('scroll', function () { if (cur && !touch) hideNow(); else if (btn && !btn.hidden) hideNow(); }, { passive: true });
+  // while scrolling the button follows its block (the page can still be sliding after a jump); it goes when the block leaves the screen
+  var raf = 0;
+  window.addEventListener('scroll', function () {
+    if (!cur || !btn || btn.hidden || raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      if (!cur) return;
+      var r = cur.getBoundingClientRect();
+      if (touch || r.bottom < 80 || r.top > window.innerHeight) hideNow(); else showAt(cur);
+    });
+  }, { passive: true });
   window.addEventListener('hashchange', hideNow);
 
   // touch: a selection inside one block shows the "Pin" bubble below it
