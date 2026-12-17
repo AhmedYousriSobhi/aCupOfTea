@@ -227,14 +227,12 @@
       left = Math.min(Math.max(8, r.left), document.documentElement.clientWidth - bw - 8);
       top = r.bottom + 12;
     } else {
-      // at the left edge of the block; a list item or table row sits beside its whole list or table
-      var edge = block.closest('ul, ol, table') || block;
-      if (block.tagName === 'P' || block.tagName === 'DT' || block.tagName === 'DD') edge = block;
-      r = edge.getBoundingClientRect();
-      var b = block.getBoundingClientRect();
-      left = r.left - bw - 8;
-      if (left < 4) left = 4;
-      top = Math.max(b.top, 0);
+      // in the margin left of the text column (inside it where the margin is too narrow for the button)
+      var ms = document.querySelector('.markdown-section').getBoundingClientRect();
+      var side = document.querySelector('.sidebar'), sideRight = side && !document.body.classList.contains('close') ? side.getBoundingClientRect().right : 0;
+      left = ms.left - bw - 6;
+      if (left < sideRight + 2) left = ms.left + 2;
+      top = Math.max(block.getBoundingClientRect().top, 74);
     }
     btn.style.left = Math.round(left) + 'px';
     btn.style.top = Math.round(top) + 'px';
