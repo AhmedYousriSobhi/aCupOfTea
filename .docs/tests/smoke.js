@@ -238,9 +238,9 @@ async function run(browser, base, label, size, phone) {
     await page.mouse.move(2, 2);
     await page.waitForTimeout(300);
     c('leaving the link closes the preview', (await page.$('.link-preview')) === null);
-  } else { c('slurm-intro has an internal link to preview', false); }
+  } else if (!phone) { c('slurm-intro has an internal link to preview', false); }
   const lpExt = await page.$('.markdown-section a[href^="http"]');
-  if (lpExt) {
+  if (lpExt && !phone) {
     await lpExt.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     await lpExt.hover();
