@@ -594,6 +594,18 @@ body .pin-btn.bubble { width: auto; height: 36px; padding: 0 14px; border-radius
 @media (prefers-reduced-motion: reduce) { .ctx-strip, .ctx-strip.on { transition: none; } }
 @media print { .ctx-strip { display: none !important; } }
 
+/* Timeline rail (.docs/timeline-rail.js): a run of paragraphs that open with a bold time gets a line and a dot per beat on the left.
+   Beats read are filled, the beat at the reading line has a ring, the ones to come are hollow; the line fills as you go. */
+.markdown-section p.tl { position: relative; padding-left: 34px; margin-bottom: 1.5em; }
+.markdown-section p.tl::before { content: ""; position: absolute; left: 6px; top: 0.4em; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border-color); background: var(--color-bg); z-index: 1; transition: background-color .25s, border-color .25s, box-shadow .25s; }
+.markdown-section p.tl::after { content: ""; position: absolute; left: 11px; top: calc(0.4em + 12px); bottom: -1.5em; width: 2px; background: var(--border-color); transition: background-color .25s; }
+.markdown-section p.tl.tl-last::after { display: none; }
+.markdown-section p.tl.tl-done::before, .markdown-section p.tl.tl-now::before { background: var(--theme-color); border-color: var(--theme-color); }
+.markdown-section p.tl.tl-done::after { background: var(--theme-color); }
+.markdown-section p.tl.tl-now::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-color) 28%, transparent); }
+@media (prefers-reduced-motion: reduce) { .markdown-section p.tl::before, .markdown-section p.tl::after { transition: none; } }
+@media print { .markdown-section p.tl { padding-left: 0; } .markdown-section p.tl::before, .markdown-section p.tl::after { display: none; } }
+
 /* Search overlay (.docs/search.js) */
 .srch{padding:.4rem 15px .6rem}
 .srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
