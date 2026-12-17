@@ -116,9 +116,12 @@ Linux lets a program say "never evict these pages". The call is `mlockall`:
 import ctypes, os
 
 MCL_CURRENT, MCL_FUTURE = 1, 2           # values from <sys/mman.h>
+# Load the C library; use_errno lets us read the error code.
 libc = ctypes.CDLL(None, use_errno=True)
 
+# mlockall locks every current and future page of this process in RAM.
 if libc.mlockall(MCL_CURRENT | MCL_FUTURE) != 0:
+    # It failed: raise an error with the system's message.
     err = ctypes.get_errno()
     raise OSError(err, os.strerror(err))
 ```
@@ -254,7 +257,9 @@ For a systemd service, the limit comes from the unit file, not your shell:
 
 ```ini
 [Service]
+# Allow locking an unlimited amount of memory.
 LimitMEMLOCK=infinity
+# Make the OOM killer less likely to pick this service (scale -1000 to 1000).
 OOMScoreAdjust=-900
 ```
 

@@ -113,16 +113,23 @@ If that sounds like Slurm's [`KillWait`](/fields/schedulers/slurm-preemption/slu
 **1. Nobody answers the door.** The knock goes to PID 1, and PID 1 is special. Per `pid_namespaces(7)`, `init` receives a signal from inside its namespace or from an ancestor only if it installed a handler for it. A trainer with no SIGTERM handler never hears the eviction. Only SIGKILL is forced through. The usual accomplice is `command: ["sh", "-c", "python train.py"]`: the shell is PID 1 and Python never hears the knock. Use the exec form (`["python", "train.py"]`) or `exec python train.py`. A sketch of the trainer side (my own illustration, not from the Kubernetes docs, and not run):
 
 ```python
+# standard library module to catch signals
 import signal
 
+# flag the handler sets and the training loop reads
 stop = False
+# runs when the process receives SIGTERM
 def on_sigterm(signum, frame):
+    # assign to the module-level variable, not a new local one
     global stop
     stop = True                      # only set a flag: do NOT write the checkpoint in here
 
+# tell Python to call on_sigterm when SIGTERM arrives
 signal.signal(signal.SIGTERM, on_sigterm)
 
+# training loop; start_step lets a restarted job resume from a checkpoint
 for step in range(start_step, total_steps):
+    # one unit of work
     train_one_step()
     if stop:                         # the knock arrived: finish this step, then pack
         save_checkpoint(step)        # to the PVC, not to emptyDir
@@ -160,6 +167,7 @@ If you want a hard brake anyway, an integer `minAvailable` equal to the pod coun
 
 ```bash
 # 0. What is on the node? (all namespaces)
+# -o wide adds node and IP columns; the field selector keeps only pods on gpu-17
 kubectl get pods --all-namespaces --field-selector spec.nodeName=gpu-17 -o wide
 
 # 1. Hang the No Vacancy sign. This is Slurm's "drain".
@@ -168,18 +176,23 @@ kubectl cordon gpu-17
 # 2. Choose: wait for the run, or evict it on purpose.
 #    Waiting works because nothing new can arrive.
 #    --timeout defaults to 30s, so set it to cover the remaining run:
+# block until the Job reports complete, or the timeout ends
 kubectl wait --for=condition=complete job/train-llm --timeout=96h
 
 # 3. Rehearse the eviction without doing it.
+# --ignore-daemonsets skips pods that a DaemonSet puts back anyway;
+# --dry-run=server asks the API server what would happen, without doing it
 kubectl drain gpu-17 --ignore-daemonsets --dry-run=server
 
 # 4. Evict, with a timeout, and WITHOUT overriding the pod's grace period.
+# evict the pods and wait up to 30 minutes for them to leave
 kubectl drain gpu-17 --ignore-daemonsets --timeout=30m
 
 # 5. Maintain only after the command returns.
 
 # 6. Reopen, and confirm the GPUs are advertised again.
 kubectl uncordon gpu-17
+# show the node details and keep the GPU lines plus 2 lines after them
 kubectl describe node gpu-17 | grep -A2 'nvidia.com/gpu'
 ```
 
@@ -193,7 +206,9 @@ kind: Job
 metadata:
   name: train-llm
 spec:
+  # how many times the Job retries failed pods before giving up
   backoffLimit: 3
+  # rules that say how to treat a pod that ended in a given way
   podFailurePolicy:
     rules:
     - action: Ignore                 # evictions do not count as failures
@@ -201,21 +216,30 @@ spec:
       - type: DisruptionTarget
         status: "True"
   template:
+    # pod template: what each pod of the Job looks like
     spec:
       restartPolicy: Never           # required for podFailurePolicy
       terminationGracePeriodSeconds: 900   # measured worst-case checkpoint + margin
       containers:
+      # name of the container
       - name: trainer
+        # image to run
         image: registry.example/trainer:1.0
         command: ["python", "train.py", "--resume-latest", "--ckpt-dir", "/ckpt"]   # exec form: python is PID 1
+        # what the container asks from the node
         resources:
+          # hard limits; for a GPU the limit is also the request
           limits:
+            # ask for 8 GPUs, advertised by the NVIDIA device plugin
             nvidia.com/gpu: 8
+        # mount the volume declared below into the container
         volumeMounts:
         - name: ckpt
           mountPath: /ckpt
+      # volumes of the pod
       volumes:
       - name: ckpt
+        # use an existing PersistentVolumeClaim
         persistentVolumeClaim:
           claimName: train-llm-ckpt  # outlives the pod
 ```

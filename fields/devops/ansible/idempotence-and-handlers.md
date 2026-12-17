@@ -53,13 +53,19 @@ Rule of thumb: **a clean second run should be all `ok`.** If it isn't, the playb
 This is the playbook from the story, in miniature:
 
 ```yaml
+# a play: the hosts, the privilege and the tasks to run
 - name: The way it started
+  # run on every host of the nodes group
   hosts: nodes
+  # become root with sudo for all tasks
   become: true
+  # tasks run top to bottom
   tasks:
     - name: Write slurm.conf
+      # shell always runs the command, so it always reports changed
       ansible.builtin.shell: cat /tmp/slurm.conf.new > /etc/slurm/slurm.conf
     - name: Restart slurmd
+      # command also always runs, so a restart happens on every run
       ansible.builtin.command: systemctl restart slurmd
 ```
 
@@ -90,29 +96,45 @@ A **template** is a file with placeholders, filled in per host from variables. T
 
 ```jinja
 # Managed by Ansible (playbooks/slurm-config.yml). Local edits will be overwritten.
+# names come from variables in the inventory or group_vars
 ClusterName={{ slurm_cluster_name }}
+# which host runs slurmctld
 SlurmctldHost={{ slurm_controller }}
+# user the Slurm daemons run as
 SlurmUser=slurm
+# authenticate with munge
 AuthType=auth/munge
+# how Slurm tracks the processes of a job
 ProctrackType=proctrack/linuxproc
+# no task plugin loaded, so no CPU binding by Slurm
 TaskPlugin=task/none
+# no default MPI type
 MpiDefault=none
+# schedule cores, memory and GPUs as consumable resources
 SelectType=select/cons_tres
+# a DOWN node returns to service once it registers with a valid config
 ReturnToService=2
+# where slurmctld keeps its state across restarts
 StateSaveLocation=/var/lib/slurm/slurmctld
+# working folder of slurmd
 SlurmdSpoolDir=/var/lib/slurm/slurmd
+# log file of the controller
 SlurmctldLogFile=/var/log/slurm/slurmctld.log
+# log file of the node daemon
 SlurmdLogFile=/var/log/slurm/slurmd.log
 
+# write one NodeName line for every host in the nodes group, sorted
 {% for node in groups['nodes'] | sort %}
 NodeName={{ node }} CPUs={{ slurm_node_cpus }} RealMemory={{ slurm_node_memory_mb }} State=UNKNOWN
 {% endfor %}
+# one partition (queue) holding all those nodes
 PartitionName=batch Nodes={{ groups['nodes'] | sort | join(',') }} Default=YES MaxTime=INFINITE State=UP
 ```
 
 The node list comes from the inventory: add a host to `compute`, and it appears in every node's `slurm.conf` on the next run. The values go in `inventory/group_vars/all.yml`:
 
 ```yaml
+# variables the template reads
 slurm_cluster_name: acot
 slurm_controller: head01
 slurm_node_cpus: 1
@@ -149,6 +171,7 @@ RUNNING HANDLER [Restart slurmd] ***********************************************
 We changed `slurm_node_memory_mb` from 950 to 1000 and asked:
 
 ```bash
+# --check is a dry run, --diff shows the file changes, -l limits to cn001
 ansible-playbook playbooks/slurm-config.yml --check --diff -l cn001
 ```
 
@@ -194,6 +217,7 @@ Then we removed the failure and ran again. cn002 said `changed=0`, because the f
 The fix is one line at the play level:
 
 ```yaml
+  # run handlers even when a task failed earlier on that host
   force_handlers: true
 ```
 
@@ -239,41 +263,57 @@ Started, then immediately restarted, because the config was new. Harmless here, 
 Save as `playbooks/slurm-config.yml`:
 
 ```yaml
+# a play: deploy the config, restart only if it changed
 - name: Deploy slurm.conf everywhere and restart only what changed
+  # hosts in the head group plus hosts in the nodes group
   hosts: head:nodes
+  # become root with sudo
   become: true
+  # still run queued handlers on a host that failed
   force_handlers: true
   tasks:
     - name: Make sure Slurm's directories exist
+      # file module: make sure a path exists with this owner and mode
       ansible.builtin.file:
+        # the current item of the loop below
         path: "{{ item }}"
+        # state=directory means the path must be a directory
         state: directory
         owner: slurm
         group: slurm
         mode: "0755"
+      # repeat the task once per item in this list
       loop:
         - /var/lib/slurm
         - /var/log/slurm
 
     - name: Install slurm.conf
+      # template module: render the Jinja file and copy it to the node
       ansible.builtin.template:
         src: templates/slurm.conf.j2
         dest: /etc/slurm/slurm.conf
+        # only reports changed when the content differs from what is there
         owner: root
         group: root
         mode: "0644"
+      # queue these handlers; they run once at the end if this task changed
       notify:
         - Restart slurmctld
         - Restart slurmd
 
     - name: Restart now if the config changed, before the start tasks below
+      # run the queued handlers now instead of at the end of the play
       ansible.builtin.meta: flush_handlers
 
     - name: Run slurmctld on the controller
+      # systemd_service module controls a systemd unit
       ansible.builtin.systemd_service:
         name: slurmctld
+        # started means running; it does nothing if already running
         state: started
+        # also start the unit at boot
         enabled: true
+      # run only on the host(s) in the head group
       when: inventory_hostname in groups['head']
 
     - name: Run slurmd on compute and GPU nodes
@@ -283,10 +323,12 @@ Save as `playbooks/slurm-config.yml`:
         enabled: true
       when: inventory_hostname in groups['nodes']
 
+  # handlers run only when notified by a task that changed something
   handlers:
     - name: Restart slurmctld
       ansible.builtin.systemd_service:
         name: slurmctld
+        # restarted always restarts the unit
         state: restarted
       when: inventory_hostname in groups['head']
 
@@ -298,6 +340,7 @@ Save as `playbooks/slurm-config.yml`:
 ```
 
 ```bash
+# the first run applies the config
 ansible-playbook playbooks/slurm-config.yml
 ansible-playbook playbooks/slurm-config.yml   # again: should be changed=0 everywhere
 ```

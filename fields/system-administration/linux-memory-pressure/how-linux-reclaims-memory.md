@@ -225,8 +225,11 @@ Thrashing is also why the kernel's OOM killer, which only fires when it truly ca
 
 ```bash
 free -h                                           # the quick view; read the "available" column
+# Show only the /proc/meminfo lines that matter here.
 grep -E "MemTotal|MemFree|MemAvailable|^Cached|^Active|^Inactive|SwapTotal|SwapFree" /proc/meminfo
 sysctl vm.swappiness vm.min_free_kbytes           # the knob and the "min" watermark source
+# Page-scan counters: kswapd = background reclaim, direct and allocstall =
+# processes that had to reclaim memory themselves.
 grep -E "^(pgscan_kswapd|pgscan_direct|allocstall)" /proc/vmstat
 vmstat 1                                          # watch si/so (swap in/out per second) live
 ```

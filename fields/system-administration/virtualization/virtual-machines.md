@@ -110,9 +110,13 @@ This is the one from the run:
 
 ```ruby
 Vagrant.configure("2") do |config|
+  # Which box (base image) to start from.
   config.vm.box = "cloud-image/ubuntu-26.04"
+  # Host name inside the VM.
   config.vm.hostname = "perm-test"
+  # Turn off the default shared folder.
   config.vm.synced_folder ".", "/vagrant", disabled: true
+  # Settings for the libvirt provider: VM name prefix, memory in MB, CPU count.
   config.vm.provider :libvirt do |lv|
     lv.default_prefix = "permtest-"
     lv.memory = 2048
@@ -128,10 +132,13 @@ Two choices worth copying: a `default_prefix` that names the VM after the test (
 When you do want files inside the VM, the rsync type is the simple one:
 
 ```ruby
+# Share this host folder as /vagrant using rsync (a one-way copy), re-synced
+# when files change.
 config.vm.synced_folder "~/Workspace/vms/shared", "/vagrant", type: "rsync", rsync__auto: true
 ```
 
 ```bash
+# Watch the host folder and copy changes into the VM.
 vagrant rsync-auto
 ```
 
@@ -169,6 +176,8 @@ cleanup() {                                                    # 3. always runs
     || virsh -c qemu:///system net-define vagrant-libvirt-net.xml
 }
 trap cleanup EXIT
+# Boot the VM, then run checks.sh as root inside it (bash -s reads the script
+# from stdin).
 vagrant up --provider=libvirt && vagrant ssh -c "sudo bash -s" < checks.sh
 ```
 

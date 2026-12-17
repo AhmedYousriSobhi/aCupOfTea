@@ -101,9 +101,12 @@ So the launch itself is settled. Which leaves Ticket 2, the one about cores.
 ☕ Ten seconds. One 32-core node, this script:
 
 ```bash
+# One node, 4 tasks (MPI ranks).
 #SBATCH --nodes=1
 #SBATCH --ntasks=4
+# 8 OpenMP threads per rank.
 export OMP_NUM_THREADS=8
+# srun starts the ranks; --mpi=pmix uses the PMIx plugin to set up MPI.
 srun --mpi=pmix ./sim
 ```
 

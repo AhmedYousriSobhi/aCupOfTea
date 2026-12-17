@@ -40,10 +40,16 @@ You need: a Linux x86-64 host, root, and outbound HTTPS to GitHub. The examples 
 Pin the version, download the tarball and its checksum file, and check one against the other before you run anything.
 
 ```bash
+# version to install; change it here to upgrade
 VM_VERSION=v1.156.0
+# work in /tmp
 cd /tmp
+# download the archive (-f fail on HTTP errors, -s quiet, -S show errors, -L
+# follow redirects, -O keep file name)
 curl -fsSLO https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz
+# download the checksum list of the same release
 curl -fsSLO https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-amd64-${VM_VERSION}_checksums.txt
+# check the archive against its published sha256
 grep "victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz" victoria-metrics-linux-amd64-${VM_VERSION}_checksums.txt | sha256sum --check
 ```
 
@@ -63,8 +69,11 @@ sha256sum: WARNING: 1 computed checksum did NOT match
 Then install the binary and confirm the version:
 
 ```bash
+# unpack the archive here
 tar -xzf victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz
+# copy the binary into the PATH with mode 0755 (owner writes, everyone runs)
 install -m 0755 victoria-metrics-prod /usr/local/bin/victoria-metrics-prod
+# print the version to confirm the install
 /usr/local/bin/victoria-metrics-prod --version
 ```
 
@@ -82,8 +91,11 @@ victoria-metrics-20261106-174742-tags-v1.156.0-0-g0c1bf87a0c
 The database should own its data and nothing else.
 
 ```bash
+# system user for the service: no home folder and no login shell
 useradd --system --no-create-home --shell /usr/sbin/nologin victoriametrics
+# data folder owned by that user, mode 0750 (no access for others)
 install -d -o victoriametrics -g victoriametrics -m 0750 /var/lib/victoriametrics
+# config folder, readable by everyone
 install -d -m 0755 /etc/victoriametrics
 ```
 
@@ -98,6 +110,8 @@ Put `/var/lib/victoriametrics` on its own filesystem if you can. When the disk f
 Single-node VictoriaMetrics reads a normal Prometheus `scrape_configs` file. Start with node_exporter and the database itself:
 
 ```bash
+# write the scrape config: scrape every 30s the node exporters and
+# VictoriaMetrics itself
 cat > /etc/victoriametrics/scrape.yml <<'EOF'
 global:
   scrape_interval: 30s
@@ -114,8 +128,10 @@ EOF
 Check the file before the database ever sees it:
 
 ```bash
+# check the scrape config only (dryRun), then exit; show only errors in the log
 /usr/local/bin/victoria-metrics-prod -promscrape.config=/etc/victoriametrics/scrape.yml \
   -promscrape.config.dryRun -loggerLevel=ERROR
+# print the exit code of the check (0 means the config is fine)
 echo "exit=$?"
 ```
 
@@ -134,7 +150,9 @@ Keep this command. You'll use it before every reload.
 Several endpoints can delete or copy your data, and each can be protected by a key. Make two: one for deleting series, one for snapshots. They're separate on purpose. The backup tool in part 4 needs the snapshot key, and it prints that key in its logs, so a leaked backup log mustn't be able to delete anything.
 
 ```bash
+# make one random key per file name: delete.key and snapshot.key
 for k in delete snapshot; do
+  # 48 hex characters from openssl, saved readable only by the owner and the group
   openssl rand -hex 24 | install -m 0640 -g victoriametrics /dev/stdin /etc/victoriametrics/$k.key
 done
 ```
@@ -146,6 +164,12 @@ Success: `ls -l /etc/victoriametrics/` shows both files as `-rw-r----- root vict
 ## Step 5: the systemd unit
 
 ```bash
+# write the systemd unit. Its ExecStart flags: -storageDataPath = where data lives,
+# -retentionPeriod = how long samples are kept, -httpListenAddr = address and
+# port to serve on,
+# -promscrape.config = the scrape config file, -deleteAuthKey / -snapshotAuthKey
+# = keys read from
+# the files made above, which protect the delete and snapshot endpoints
 cat > /etc/systemd/system/victoriametrics.service <<'EOF'
 [Unit]
 Description=VictoriaMetrics single-node
@@ -193,7 +217,9 @@ victoriametrics.service:19: Failed to parse service restart specifier, ignoring:
 So check its output, not its exit code:
 
 ```bash
+# run the linter and keep its output in a variable
 out=$(systemd-analyze verify /etc/systemd/system/victoriametrics.service 2>&1)
+# print LINT OK when the output is empty, otherwise print it and fail
 [ -z "$out" ] && echo "LINT OK" || { echo "LINT FAIL: $out"; false; }
 ```
 
@@ -204,14 +230,18 @@ Success: `LINT OK`. On the typo'd copy, the same check printed `LINT FAIL` and r
 ## Step 6: start it and check it
 
 ```bash
+# make systemd read the new unit file
 systemctl daemon-reload
+# start the service now and at every boot
 systemctl enable --now victoriametrics
+# ask the health endpoint; echo prints the exit code of curl
 curl -fsS http://10.0.0.5:8428/health; echo " exit=$?"
 ```
 
 Success: `OK exit=0`. Then look at the targets:
 
 ```bash
+# list the scrape targets with their health (small Python script, read as is)
 curl -s http://10.0.0.5:8428/api/v1/targets | python3 -c '
 import json, sys
 for t in json.load(sys.stdin)["data"]["activeTargets"]:
@@ -226,6 +256,7 @@ node up
 And ask a real question:
 
 ```bash
+# run the query up (1 per target that answers its scrape), --data-urlencode encodes it
 curl -s http://10.0.0.5:8428/api/v1/query --data-urlencode 'query=up'
 ```
 
@@ -264,6 +295,7 @@ The process stays up, targets stay the same, and nobody notices your new target 
 3. **Confirm** the reload took:
 
 ```bash
+# read the metric that says whether the last config reload worked (1 = yes)
 curl -s http://10.0.0.5:8428/metrics | grep '^vm_promscrape_config_last_reload_successful '
 ```
 
@@ -283,6 +315,7 @@ In the lab this metric went to `0` after the bad HUP and back to `1` after a goo
 Back to the intern. Without `-deleteAuthKey`, we imported a scratch series and deleted it with one unauthenticated request. HTTP 204, series gone:
 
 ```bash
+# ask the server to delete the series that match; -w prints the HTTP status
 curl -s -X POST 'http://127.0.0.1:8428/api/v1/admin/tsdb/delete_series' \
   --data-urlencode 'match[]=scratch_metric' -w '%{http_code}\n'
 ```

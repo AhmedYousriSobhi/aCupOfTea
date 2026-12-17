@@ -82,7 +82,9 @@ The rule of thumb: **stripe big shared files wide; leave small files at 1.** A 2
 You set striping per directory, so new files inherit it:
 
 ```bash
+# lfs setstripe: -c number of OSTs to spread over, -S chunk size.
 lfs setstripe -c 8 -S 4M /lustre/project/shards   # new files: 8 OSTs, 4 MiB chunks
+# Show how an existing file is striped.
 lfs getstripe /lustre/project/shards/shard-0001.tar
 ```
 
