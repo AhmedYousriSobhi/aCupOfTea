@@ -151,6 +151,10 @@ Bring anything up out of order — say, compute nodes before the controller is c
 Most reboots aren't whole-cluster events. A kernel or driver update on the compute nodes doesn't need the controller, the database or the login nodes to go anywhere. For that, Slurm has a rolling reboot built in:
 
 ```bash
+# ASAP         = stop new jobs on these nodes, reboot each as it empties
+# nextstate=   = state to return to after the reboot (RESUME = back in service)
+# reason=      = note that shows up in sinfo -R, so others know why
+# cn[001-400]  = the 400 nodes, written as a Slurm node range
 scontrol reboot ASAP nextstate=RESUME reason="kernel CHG-2001" cn[001-400]
 ```
 

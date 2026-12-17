@@ -73,6 +73,8 @@ Two timers, two different questions:
 Defaults have moved between versions and many sites change them, so ask your own cluster:
 
 ```bash
+# dump the running config, keep the two timeout settings
+# (-E regex, -i ignore case)
 scontrol show config | grep -Ei 'killwait|unkillable'
 ```
 
@@ -144,16 +146,22 @@ A sketch of what such a script might gather. This is a suggestion, not a Slurm-p
 ```bash
 #!/bin/bash
 # UnkillableStepProgram sketch: record evidence, change nothing.
+# one evidence file per run: host name + Unix time in the file name
 OUT=/var/log/slurm/unkillable.$(hostname).$(date +%s)
-{
+{                                  # everything inside goes to $OUT
+  # the job's SLURM_* environment variables, sorted
   echo "== job info =="; env | grep -E '^SLURM_' | sort
+  # every process; awk keeps rows whose 4th column (STAT) starts with D
+  # (D = uninterruptible sleep, usually stuck waiting on I/O)
   echo "== processes in D state =="
   ps -eo pid,ppid,user,stat,wchan:32,etime,cmd | awk '$4 ~ /^D/'
+  # kernel log with readable timestamps; the last 20 hung-task warnings
   echo "== kernel hung-task messages =="
   dmesg -T | grep -i 'blocked for more than' | tail -20
+  # network and cluster filesystems are the usual suspects
   echo "== mounts that might be unhappy =="
   mount | grep -E 'nfs|lustre|beegfs|gpfs'
-} > "$OUT" 2>&1
+} > "$OUT" 2>&1                    # stdout and stderr both land in the file
 ```
 
 Set it in `slurm.conf`:
@@ -174,9 +182,11 @@ First make sure the culprit is really gone. If it is, return the node to service
 
 ```bash
 # is anything still in D state?
+# (same filter as above: the 3rd column here is STAT)
 ps -eo pid,user,stat,wchan:32,cmd | awk '$3 ~ /^D/'
 
 # the node looks clean; put it back
+# (State=RESUME lifts the DRAIN so jobs can land on it again)
 scontrol update NodeName=gpu-node-17 State=RESUME
 ```
 

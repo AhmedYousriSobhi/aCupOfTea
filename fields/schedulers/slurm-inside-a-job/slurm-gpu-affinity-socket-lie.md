@@ -31,7 +31,9 @@ relations:
 Dana, the admin, writes this in `gres.conf`:
 
 ```
+# GPU 0 sits next to cores 0-15
 Name=gpu File=/dev/nvidia0 Cores=0-15
+# GPU 1 sits next to cores 16-31
 Name=gpu File=/dev/nvidia1 Cores=16-31
 ```
 
@@ -106,7 +108,7 @@ nvidia-smi topo -m
 If one of the options lines the socket count and cores per socket up with the GPU affinity you see in `nvidia-smi topo -m`, make it permanent. Per node is the recommended form when only some nodes need it:
 
 ```
-# slurm.conf, per node
+# slurm.conf, per node (each L3 cache group is declared as one socket)
 NodeName=node0 CPUs=32 Boards=1 SocketsPerBoard=8 CoresPerSocket=2 ThreadsPerCore=2 Parameters=l3cache_as_socket Gres=gpu:a100:2
 
 # or globally
@@ -118,7 +120,9 @@ Then let `AutoDetect=nvml` in `gres.conf` pick up the affinity. The socket count
 The manual alternative is to turn AutoDetect off for that node and write `Cores=` yourself, still aligned to socket boundaries or it gets rejected:
 
 ```
+# autodetect off on node0, GPU 0's cores written by hand
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia0 Cores=0-15
+# same for GPU 1
 NodeName=node0 Autodetect=off Name=gpu Type=a100 File=/dev/nvidia1 Cores=16-31
 ```
 
@@ -201,11 +205,13 @@ On the plus side, with `AccountingStorageTRES=gres/gpu` and `AutoDetect=nvml`, S
 
 ![Terminal list of three ways to share a GPU. MIG gives hardware slices that are isolated. MPS gives each job a percentage and users are time-sliced. Shards give a share but no fence. The same GPU is allocated as gpu or as mps or shard, never both.](images/ga-share.svg)
 
-Three ways to put more than one job on a GPU, with very different guarantees.
+Three ways to put more than one job on a GPU. The real question is how much fence you want between the jobs.
 
-- **MIG**: Hardware-isolated GPU instances (up to seven on an A100), each treated as a GPU with cgroup isolation and task binding. The catch, per the docs: Partitions must already exist, because Slurm does not do dynamic MIG partitioning. No `gpumem`/`gpuutil` accounting for MIG.
-- **MPS**: Several jobs sharing a GPU, each given a percentage. The catch, per the docs: A request must fit on one GPU. A job cannot request both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
-- **Shards**: A generic way to let several jobs share a GPU. The catch, per the docs: Does **not** fence the processes on the GPU. Works best with homogeneous workloads.
+**MIG** gives the most. The hardware splits the GPU into isolated instances (up to seven on an A100), and Slurm treats each one as a GPU, with cgroup isolation and task binding. The catch, per the docs: the partitions must already exist, because Slurm does not do dynamic MIG partitioning, and MIG gets no `gpumem`/`gpuutil` accounting.
+
+**MPS** shares one GPU between several jobs, each given a percentage. A request must fit on one GPU, and a job cannot ask for both `gpu` and `mps`. Only one user can have an active MPS server on a system, so different users are **time-sliced**, not truly concurrent.
+
+**Shards** are the loosest: a generic way to let several jobs share a GPU. They do **not** fence the processes on it, and they work best with homogeneous workloads.
 
 A few notes that save debugging time:
 
@@ -226,10 +232,14 @@ A job allocation is one thing and a job step is another. By default a step is gi
 The consequence shows up when you launch parallel steps inside one allocation. The docs' own example is a batch script that starts several `srun` steps in the background, each asking for its own count:
 
 ```bash
+# the job: four GPUs, four tasks, one node
 #SBATCH --gres=gpu:4 -n4 -N1-1
+# step 1: two of the four GPUs, in the background
 srun --gres=gpu:2 -n2 --exclusive show_device.sh &
+# steps 2 and 3: one GPU each, also in the background
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
 srun --gres=gpu:1 -n1 --exclusive show_device.sh &
+# wait for all three steps to finish
 wait
 ```
 
