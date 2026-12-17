@@ -109,6 +109,8 @@ Give every automated drain a **recognizable signature**, for example a reason th
 In Slurm, the drain reason is that signature:
 
 ```bash
+# Drain the node: running jobs finish, no new jobs start. The reason text starts
+# with GPUPRED:.
 scontrol update NodeName=cn042 State=DRAIN Reason="GPUPRED: GpuFatalXid gpu3 drain_now"
 ```
 
