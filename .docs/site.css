@@ -511,7 +511,7 @@
 @media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
 
   /* Keep note (.docs/tools/keep_note.py): an optional hand-written "hold onto / fine to forget" under the title */
-  .markdown-section .keep-note { margin: 0.2em 0 1em; padding: 0.15em 0 0.15em 0.8em; border-left: 2px solid var(--border-color, #ccc); font-size: 0.88em; line-height: 1.6; color: var(--color-text); opacity: 0.8; }
+  .markdown-section .keep-note { margin: 0.2em 0 1em; padding: 0.15em 0 0.15em 0.8em; border-left: 2px solid color-mix(in srgb, var(--color-text) 30%, transparent); font-size: 0.88em; line-height: 1.6; color: var(--color-text); opacity: 0.8; }
   .markdown-section .keep-note .keep-label { font-weight: 400; font-style: italic; opacity: 0.85; margin-right: 0.3em; }
   .markdown-section .keep-note .keep-label::after { content: ":"; }
   .markdown-section .tag-chips + .keep-note, .markdown-section .reading-time + .keep-note, .markdown-section .lab-line + .keep-note { margin-top: 0; }
