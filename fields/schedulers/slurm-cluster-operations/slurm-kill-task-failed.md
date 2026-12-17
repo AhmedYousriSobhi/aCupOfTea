@@ -19,7 +19,7 @@ relations:
 
 # Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** Option names and the kill sequence come from the Slurm documentation and from support tickets and mailing-list threads where SchedMD staff and site admins describe the behavior. Nothing here was run on a live cluster for this page. Scenarios are invented for illustration.
+> Option names and the kill sequence come from the Slurm documentation and from support tickets and mailing-list threads where SchedMD staff and site admins describe the behavior. Nothing here was run on a live cluster for this page. Scenarios are invented for illustration.
 
 * * *
 

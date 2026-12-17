@@ -20,7 +20,7 @@ context:
 
 # Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The [intro](/fields/schedulers/slurm-intro.md#the-slurm-architecture-at-a-glance) sketched Slurm's three daemons. This page zooms in on the part that makes a shared cluster fair: accounts, limits and usage history. By the end you'll know which daemon stores the rules, which one enforces them, what `sacctmgr` actually is, and the one missing line in `slurm.conf` that makes every limit you set do nothing.
+> The [intro](/fields/schedulers/slurm-intro.md#the-slurm-architecture-at-a-glance) sketched Slurm's three daemons. This page zooms in on the part that makes a shared cluster fair: accounts, limits and usage history. By the end you'll know which daemon stores the rules, which one enforces them, what `sacctmgr` actually is, and the one missing line in `slurm.conf` that makes every limit you set do nothing.
 
 ---
 

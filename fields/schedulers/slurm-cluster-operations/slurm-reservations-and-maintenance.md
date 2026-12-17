@@ -22,7 +22,7 @@ relations:
 
 # Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** Every command and output here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine). The names, dates and the story are invented. Reservation flags have many options, so this page covers the maintenance and "hold it for me" cases and points to the man page for the rest.
+> Every command and output here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine). The names, dates and the story are invented. Reservation flags have many options, so this page covers the maintenance and "hold it for me" cases and points to the man page for the rest.
 
 ---
 

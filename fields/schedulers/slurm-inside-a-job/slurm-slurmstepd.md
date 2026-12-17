@@ -23,7 +23,7 @@ echoes:
 
 # slurmstepd: The Small Daemon That Actually Runs Your Job
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
+> The intro draws `slurmctld` and `slurmd` and then waves at "the job". This page is about the process that sits between `slurmd` and your code. Facts come from SchedMD's Job Launch Design Guide, support tickets, slurmd man pages and the Slurm source as I read it. Nothing was run on a live cluster for this page, and some details (such as socket handling) are from source files of different versions, so they are marked where it matters.
 
 * * *
 

@@ -21,7 +21,7 @@ relations:
 
 # Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The timings below were measured on a two-node test cluster (Slurm 23.11.4, `KillWait=30`, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), with a probe script that logged every signal it received and ignored `SIGTERM` on purpose, so the kill deadline could be seen. Each number is one run, so read them as a shape and not as a specification. Another Slurm version may behave differently, and the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) quotes the newer 26.05 guide. Run the probe in [Measure it yourself](#measure-it-yourself) on your own cluster.
+> The timings below were measured on a two-node test cluster (Slurm 23.11.4, `KillWait=30`, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine), with a probe script that logged every signal it received and ignored `SIGTERM` on purpose, so the kill deadline could be seen. Each number is one run, so read them as a shape and not as a specification. Another Slurm version may behave differently, and the [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) quotes the newer 26.05 guide. Run the probe in [Measure it yourself](#measure-it-yourself) on your own cluster.
 
 ---
 

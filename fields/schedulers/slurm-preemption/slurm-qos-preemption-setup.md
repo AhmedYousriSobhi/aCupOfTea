@@ -30,7 +30,7 @@ context:
 
 # The Guest List: Setting Up QOS Preemption Without Starting a War
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** The [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) explains what preemption *is*. This page is the other half: the commands that switch it on. Everything here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine) and then adapted to read well. The names are invented. Your site's defaults, and your Slurm version, may differ, so run the drill in step 4 before you trust it.
+> The [preemption page](/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md) explains what preemption *is*. This page is the other half: the commands that switch it on. Everything here was run on a two-node test cluster (Slurm 23.11.4, accounting on, both `slurmd` daemons on one Ubuntu 24.04 machine) and then adapted to read well. The names are invented. Your site's defaults, and your Slurm version, may differ, so run the drill in step 4 before you trust it.
 
 ---
 

@@ -27,7 +27,7 @@ forget: "which release changed which default; every entry names its version, so 
 
 # The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05
 
-> **Part of the [schedulers](/fields/schedulers/slurm-intro.md) directory.** This page was assembled from SchedMD's changelogs and release notes, read through a web fetch and summarized, so it quotes short lines and names the version each one belongs to. Nothing here was run: the tested pages in this directory ran on Slurm 23.11.4, and the [sources and coverage](#sources-and-coverage) section says exactly what was and was not read. For a real upgrade, read the official notes for every version you cross.
+> This page was assembled from SchedMD's changelogs and release notes, read through a web fetch and summarized, so it quotes short lines and names the version each one belongs to. Nothing here was run: the tested pages in this directory ran on Slurm 23.11.4, and the [sources and coverage](#sources-and-coverage) section says exactly what was and was not read. For a real upgrade, read the official notes for every version you cross.
 
 ## The config that survived three upgrades
 

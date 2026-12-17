@@ -19,7 +19,7 @@ relations:
 
 # The SSH Backdoor Every Slurm Cluster Has (Until You Close It)
 
-> **Part of the `schedulers/` series.** By the end you'll have SSH on compute nodes limited to users with a job there, their sessions inside the job's limits, and your admins still able to log in.
+> By the end you'll have SSH on compute nodes limited to users with a job there, their sessions inside the job's limits, and your admins still able to log in.
 >
 > Tested with Slurm **23.11.4** and `libpam-slurm-adopt` on Ubuntu 24.04 nodes (cgroup v1), against the pam_slurm_adopt documentation for Slurm 26.11.
 
