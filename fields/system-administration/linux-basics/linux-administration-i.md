@@ -52,159 +52,122 @@ Linux administration is the art and science of efficiently managing Linux-based 
   - [Editing with a window: `gedit` and `mousepad`](#editing-with-a-window-gedit-and-mousepad)
     - [Interview round](#interview-round-1)
 - [Chapter 5: Managing Local Linux Users and Groups](#chapter-5-managing-local-linux-users-and-groups)
-  - [Abstract Introduction](#abstract-introduction)
-  - [Section 1: Users and Groups](#section-1-users-and-groups)
-    - [Info](#info)
-    - [Tips](#tips)
-  - [Section 2: Gaining Superuser Access](#section-2-gaining-superuser-access)
-    - [Info](#info-1)
-    - [Command: su](#command-su)
-    - [Tips](#tips-1)
-  - [Section 3: Managing Local User Accounts](#section-3-managing-local-user-accounts)
-    - [Info](#info-2)
-    - [Commands: useradd, usermod, userdel, passwd](#commands-useradd-usermod-userdel-passwd)
-    - [Tips](#tips-2)
-    - [Steps to add User to a Group?](#steps-to-add-user-to-a-group)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
+  - [Users and groups](#users-and-groups)
+  - [Becoming root: `su`](#becoming-root-su)
+  - [Creating the account](#creating-the-account)
+  - [Giving him the group](#giving-him-the-group)
+    - [Account questions](#account-questions)
 - [Chapter 6: Controlling Access to Files with Linux File System Permissions](#chapter-6-controlling-access-to-files-with-linux-file-system-permissions)
 - [Chapter 7: Monitoring and Managing Linux Processes](#chapter-7-monitoring-and-managing-linux-processes)
-  - [Section 1: Processes](#section-1-processes)
-    - [Command: ps](#command-ps)
-      - [Illustration](#illustration)
-    - [Command: pstree](#command-pstree)
-    - [Tips](#tips-3)
-  - [Section 2: Controlling Jobs](#section-2-controlling-jobs)
-    - [Commands: bg, fg](#commands-bg-fg)
-      - [Illustration](#illustration-1)
-      - [Why to run jobs on Foreground \& Background?](#why-to-run-jobs-on-foreground--background)
-    - [Command: jobs](#command-jobs)
-  - [Section 3: Killing Processes](#section-3-killing-processes)
-    - [Command: kill](#command-kill)
-      - [Illustration:](#illustration-2)
-    - [Command: pkill](#command-pkill)
-    - [Examples of command kill](#examples-of-command-kill)
-      - [Terminating a Process by PID](#terminating-a-process-by-pid)
-      - [Sending a Specific Signal](#sending-a-specific-signal)
-      - [Terminating Processes by Name](#terminating-processes-by-name)
-      - [Forcibly Terminating a Process](#forcibly-terminating-a-process)
-    - [Available Signals](#available-signals)
-    - [Caution on Kill -9](#caution-on-kill--9)
-    - [Tips to Fix kill-9 Problems](#tips-to-fix-kill-9-problems)
-    - [Command: fsck (File System Check)](#command-fsck-file-system-check)
-      - [Command Syntax](#command-syntax)
-      - [Switches](#switches)
-      - [Key Features](#key-features)
-      - [Example Code](#example-code)
-      - [Example Usage](#example-usage)
-  - [Section 4: Monitoring Process Activity](#section-4-monitoring-process-activity)
-    - [Command: top](#command-top)
-      - [Illustration](#illustration-3)
-    - [Adjust Process Priority using Command: nice](#adjust-process-priority-using-command-nice)
-      - [Why the priority level vary from -20 to 19 ?](#why-the-priority-level-vary-from--20-to-19-)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
+  - [Find it: `ps` and `pstree`](#find-it-ps-and-pstree)
+  - [Juggle your own jobs: `bg`, `fg`, `jobs`](#juggle-your-own-jobs-bg-fg-jobs)
+  - [Stop it: `kill` and `pkill`](#stop-it-kill-and-pkill)
+    - [The signals you will meet](#the-signals-you-will-meet)
+    - [Why `kill -9` is the last resort](#why-kill--9-is-the-last-resort)
+    - [When the file system took the hit: `fsck`](#when-the-file-system-took-the-hit-fsck)
+  - [Watch it: `top` and `nice`](#watch-it-top-and-nice)
+    - [Process questions](#process-questions)
 - [Chapter 8: Controlling Services and Daemons](#chapter-8-controlling-services-and-daemons)
-  - [Info](#info-3)
-  - [What is a Daemon?](#what-is-a-daemon)
-  - [Command Definitions](#command-definitions)
-  - [Illustration](#illustration-4)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
+  - [What is a daemon?](#what-is-a-daemon)
+  - [`systemctl`, the control panel](#systemctl-the-control-panel)
+    - [Service questions](#service-questions)
 - [Chapter 9: Configuring and Securing OpenSSH Service](#chapter-9-configuring-and-securing-openssh-service)
-  - [Info](#info-4)
-  - [Command Definitions](#command-definitions-1)
-  - [Illustration](#illustration-5)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-3)
+  - [Info](#info)
+  - [Command Definitions](#command-definitions)
+  - [Illustration](#illustration)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
 - [Chapter 10: Analyzing and Storing Logs](#chapter-10-analyzing-and-storing-logs)
-  - [Info](#info-5)
-  - [Command Definitions](#command-definitions-2)
-  - [Illustration](#illustration-6)
+  - [Info](#info-1)
+  - [Command Definitions](#command-definitions-1)
+  - [Illustration](#illustration-1)
     - [Viewing Journal Entries](#viewing-journal-entries)
     - [Searching for Specific Entries](#searching-for-specific-entries)
     - [Persistent Journal](#persistent-journal)
     - [Maintaining Accurate Time](#maintaining-accurate-time)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-4)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
 - [Chapter 11: Managing Red Hat Enterprise Linux Networking](#chapter-11-managing-red-hat-enterprise-linux-networking)
-  - [Info](#info-6)
-  - [Command Definitions](#command-definitions-3)
-  - [Illustration](#illustration-7)
+  - [Info](#info-2)
+  - [Command Definitions](#command-definitions-2)
+  - [Illustration](#illustration-2)
     - [List Available Connections](#list-available-connections)
     - [Create a New Connection](#create-a-new-connection)
     - [Modify Connection Settings](#modify-connection-settings)
     - [Activate a Connection](#activate-a-connection)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-5)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
 - [Chapter 12: Archiving and Copying Files Between Systems](#chapter-12-archiving-and-copying-files-between-systems)
-  - [Abstract Introduction](#abstract-introduction-1)
+  - [Abstract Introduction](#abstract-introduction)
   - [Section 1: Managing Compressed tar Archives](#section-1-managing-compressed-tar-archives)
     - [Command: tar](#command-tar)
       - [Code Example](#code-example)
       - [Switchs](#switchs)
-      - [Key Features](#key-features-1)
+      - [Key Features](#key-features)
   - [Section 2: Copying Files Between Systems Securely with scp](#section-2-copying-files-between-systems-securely-with-scp)
     - [Command: scp](#command-scp)
       - [Commonly Used Switches](#commonly-used-switches)
-    - [Key Features](#key-features-2)
+    - [Key Features](#key-features-1)
       - [Basic Usage](#basic-usage)
   - [Section 3: Synchronizing Files Between Systems Securely with rsync](#section-3-synchronizing-files-between-systems-securely-with-rsync)
     - [Command: rsync](#command-rsync)
-      - [Command Syntax](#command-syntax-1)
-    - [Switches](#switches-1)
-      - [Key Features](#key-features-3)
-      - [Example Usage](#example-usage-1)
+      - [Command Syntax](#command-syntax)
+    - [Switches](#switches)
+      - [Key Features](#key-features-2)
+      - [Example Usage](#example-usage)
       - [Code Example](#code-example-1)
   - [Additional Important Notes](#additional-important-notes)
     - [When to Use \[scp, rsync\]](#when-to-use-scp-rsync)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-6)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-3)
 - [Chapter 13: Installing and Updating Software Packages](#chapter-13-installing-and-updating-software-packages)
   - [Chapter Info](#chapter-info)
   - [Section 1: Attaching Systems to Subscriptions for Software Updates](#section-1-attaching-systems-to-subscriptions-for-software-updates)
-    - [Info](#info-7)
+    - [Info](#info-3)
     - [Command: subscription-manager](#command-subscription-manager)
       - [Syntax](#syntax)
-      - [Example Usage](#example-usage-2)
-      - [Key Features](#key-features-4)
+      - [Example Usage](#example-usage-1)
+      - [Key Features](#key-features-3)
   - [Section 2: RPM Software Packages and Yum](#section-2-rpm-software-packages-and-yum)
-    - [Info](#info-8)
+    - [Info](#info-4)
     - [Command: rpm, yum](#command-rpm-yum)
       - [Syntax](#syntax-1)
-      - [Example Usage](#example-usage-3)
-      - [Key Features](#key-features-5)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-7)
+      - [Example Usage](#example-usage-2)
+      - [Key Features](#key-features-4)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-4)
 - [Chapter 14: Accessing Linux File Systems](#chapter-14-accessing-linux-file-systems)
-  - [Info](#info-9)
+  - [Info](#info-5)
   - [Commands Used: \[ds, lsblk, mount, unmount, ln, find\]](#commands-used-ds-lsblk-mount-unmount-ln-find)
   - [Additional Notes](#additional-notes)
   - [Section 1: Identifying File Systems and Devices](#section-1-identifying-file-systems-and-devices)
     - [Commands Used: df, lsblk](#commands-used-df-lsblk)
-    - [Example Usage](#example-usage-4)
+    - [Example Usage](#example-usage-3)
     - [Illustration the Usage](#illustration-the-usage)
     - [Section Note](#section-note)
   - [Section 2: Mounting and Unmounting File Systems](#section-2-mounting-and-unmounting-file-systems)
     - [Commands Used: mount, unmount](#commands-used-mount-unmount)
-    - [Example Usage](#example-usage-5)
+    - [Example Usage](#example-usage-4)
     - [Illustration of Usage](#illustration-of-usage)
     - [What is the Default File system Type in Mount Command?](#what-is-the-default-file-system-type-in-mount-command)
     - [Section Note](#section-note-1)
   - [Section 3: Making Links Between Files](#section-3-making-links-between-files)
     - [Commands Used: ln](#commands-used-ln)
     - [Code Example](#code-example-2)
-    - [Example Usage](#example-usage-6)
-    - [Illustration](#illustration-8)
+    - [Example Usage](#example-usage-5)
+    - [Illustration](#illustration-3)
     - [Key Notes](#key-notes)
     - [Section Note](#section-note-2)
   - [Section 4: Locating Files on the System](#section-4-locating-files-on-the-system)
-    - [Info](#info-10)
+    - [Info](#info-6)
     - [Commands Used: find. locate](#commands-used-find-locate)
-    - [Illustration](#illustration-9)
+    - [Illustration](#illustration-4)
     - [Key Notes](#key-notes-1)
     - [Section Note](#section-note-3)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-8)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-5)
 - [Chapter 15: Using Virtualized Systems](#chapter-15-using-virtualized-systems)
-  - [Info](#info-11)
+  - [Info](#info-7)
   - [Section: Installing a New Virtual Machine](#section-installing-a-new-virtual-machine)
     - [Commands: virt-install](#commands-virt-install)
-    - [Example Usage](#example-usage-7)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-9)
+    - [Example Usage](#example-usage-6)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-6)
 - [Chapter 16: Comprehensive Review](#chapter-16-comprehensive-review)
-  - [Info](#info-12)
+  - [Info](#info-8)
   - [Commands Summerize](#commands-summerize)
 - [Credits](#credits)
 
@@ -804,70 +767,44 @@ Rafael got his file, and Sam got a lesson: output goes where you point it, and t
 # Chapter 5: Managing Local Linux Users and Groups
 ![Section title card with the prompt line managing_local_linux_users_and_groups](images/linux-administration-i-25.png)
 
-## Abstract Introduction
-Chapter 5 explores the fundamental concepts of user and group management in Red Hat Enterprise Linux. Proper user and group management is essential for system security and access control. This chapter covers creating, managing, and configuring user accounts and groups.
+Monday, 09:00. Bard starts today. By 09:30 he needs an account, a password and a seat in the `developers` group, and the only person who can give him all three is whoever has superuser access. Today that is Sam.
 
-## Section 1: Users and Groups
-### Info
+Users and groups are how Linux decides who may do what, so this chapter is system security in its smallest unit: one person, one account, a few groups.
 
-|Info|Details|
-|-|-|
-Motivation| Understand the role of users and groups in Linux and why they are essential for system administration.
-Objective| Learn the concepts of user and group management in Linux.
-Explanation|In Linux, users and groups play a vital role in system security and access control.</br>Users are individual accounts, while groups are collections of users with similar privileges.</br>Users and groups are essential for controlling file access, permissions, and resource allocation.
+## Users and groups
 
-|Term|	Description|
-|-|-|
-|Users|	Individual accounts that can log in to the system.
-|Groups|	Collections of users with similar privileges.
+| Term | What it is |
+|---|---|
+| User | An individual account that can log in to the system. |
+| Group | A collection of users with similar privileges. |
 
-### Tips
-- Effective user and group management is crucial for ensuring system security and access control.
-- Regularly review and audit user accounts and group memberships to maintain system security.
+Users are the people (and services) that act; groups let you grant something to many of them at once. Together they control file access, permissions and resource allocation. A group is how you say "all the developers may read this" without listing them one by one every time.
 
-## Section 2: Gaining Superuser Access
-### Info
+Effective management is what keeps this safe, and it never ends: review user accounts and group memberships regularly, and audit them.
 
-|Info|Details|
-|-|-|
-Motivation| Understand the concept of superuser access and how it differs from regular user privileges.
-Objective| Learn how to gain superuser access to perform administrative tasks.
-Explanation|The superuser, often referred to as "root," has elevated privileges and can perform administrative tasks that regular users cannot. To gain superuser access, you can use the su (substitute user) command or log in directly as the root user.
+## Becoming root: `su`
 
-### Command: su
-
-|Command	|Description|
-|-|-|
-|su|	Substitute user command for gaining superuser access.
+The superuser, usually called **root**, has elevated privileges and can do the administrative tasks that regular users cannot. You gain access with `su` (substitute user), or by logging in as root directly.
 
 ```bash
 # su switches user (root by default); the - gives a full login environment
 su -
 ```
 
-- This command allows you to switch to the root user, provided you know the root password.
+It switches you to root, provided you know the root password. Be careful once you are there: root has unrestricted access to the system, so log in as root sparingly, and leave when the task is done.
 
-### Tips
-- Exercise caution when using superuser privileges, as they allow unrestricted access to the system.
-- Logging in as the root user should be done sparingly and with care.
+## Creating the account
 
-## Section 3: Managing Local User Accounts
-### Info
+Four commands do the whole job of looking after accounts:
 
-|Info|Details|
-|-|-|
-Motivation| Understand how to create and manage user accounts for system users.
-Objective| Learn how to create, modify, and delete user accounts using command-line tools.
-Explanation|You can create, modify, and delete user accounts in Linux using commands like useradd, usermod, and userdel. For example, to create a new user:
+| Command | What it does |
+|---|---|
+| `useradd` | creates a new user account |
+| `usermod` | modifies a user account's properties |
+| `userdel` | deletes a user account |
+| `passwd` | sets or changes a user's password |
 
-### Commands: useradd, usermod, userdel, passwd
-
-Command|	Description|
-|--|--|
-useradd|	Create a new user account.
-usermod|	Modify user account properties.
-userdel|	Delete a user account.
-passwd|	Set or change a user's password.
+For Bard, two lines:
 
 ```bash
 # To create new user:
@@ -877,18 +814,11 @@ useradd username
 passwd username
 ```
 
-### Tips
-- Properly configure user account properties, including home directories, default shells, and group memberships.
-- Regularly audit and manage user accounts to ensure system security.
+Set up the account's properties properly: home directory, default shell and group memberships. And audit them now and then, so accounts nobody uses do not pile up.
 
-### Steps to add User to a Group?
-To add a user to a group in Linux, you can use the usermod command. The usermod command allows you to modify the properties of a user account, including the groups that the user belongs to.
+## Giving him the group
 
-To add a user to a group using the usermod command, you must specify the following:
-- The name of the user to add to the group
-- The name of the group to add the user to
-
-For example, to add the user bard to the group developers, you would run the following command:
+To put an existing user into a group, `usermod` takes the user's name and the group's name. To add `bard` to `developers`:
 
 ```bash
 # usermod changes a user: -a appends, -G names the extra groups; bard joins
@@ -896,79 +826,59 @@ For example, to add the user bard to the group developers, you would run the fol
 usermod -a -G developers bard
 ```
 
-- The -G option tells the usermod command to modify the user's group memberships. The developers argument is the name of the group to add the user to.
-- The -a option in the usermod command tells the command to append the group to the list of groups that the user belongs to. This means that the user will be added to the group, but they will not be removed from any other groups that they belong to.
+Two options, and the second one matters: `-G` says "change this user's group memberships", and `-a` says "append". With `-a`, Bard joins `developers` and keeps every other group he is in. Leave it out, and the groups you list *replace* his current ones.
 
-You can also use the groupadd command to add a user to a group. The groupadd command allows you to create and modify groups.
-
-To add a user to a group using the groupadd command, you must specify the following:
-- The name of the group to create or modify
-- The name of the user to add to the group
-
-For example, to add the user bard to the group developers, you would run the following command:
-
-```bash
-# groupadd creates a group; -f means no error if it already exists
-groupadd -f -m developers
-```
-
-The -f option tells the groupadd command to force the creation of the group, even if it already exists. The -m option tells the groupadd command to create a home directory for the group.
-
-Once you have added the user to the group, you can check to make sure that the user has been added to the group by running the following command:
+Check that it worked:
 
 ```bash
 # groups lists the groups a user belongs to
 groups bard
 ```
 
-This command will print a list of the groups that the user bard belongs to.
+It prints the groups `bard` belongs to.
 
-## Frequently Asked Questions (FAQ)
-Interview questions may assess a candidate's knowledge of user and group management in Linux, a critical skill for system administration. Here are some common interview questions related to this chapter:
+The other half of the story is making the group itself, if it does not exist yet. That is `groupadd`:
 
-Q: Explain the purpose of user accounts and groups in Linux. Why is it essential to manage them effectively?
-- Answer: User accounts provide individual access to the system, while groups allow for the management of user privileges. Effective management is essential for security, access control, and resource allocation.
+```bash
+# groupadd creates a group; -f means no error if it already exists
+groupadd -f developers
+```
 
-Q: What is the difference between a user and a group in Linux, and how do they work together for access control?
-- Answer: Users are individual accounts, while groups are collections of users. Groups are used to grant permissions to multiple users simultaneously, simplifying access control.
+`-f` makes the command succeed quietly when the group is already there. `groupadd` creates groups; it does not put users into them. That is `usermod`'s job, as above.
 
-Q: How can you create a new user account in Linux, and what command would you use for this?
-- Answer: To create a new user account, you can use the useradd command. For example, sudo useradd newuser creates a new user account named "newuser."
+Bard is in, and he can log in. Now: what exactly may he touch once he does? That is permissions, and it has a series of its own.
 
-Q: Explain the concept of superuser access in Linux. How do you gain superuser access, and what precautions should be taken when using it?
-- Answer: The superuser, often referred to as "root," has elevated privileges. To gain superuser access, you can use the su command. Precautions include using it sparingly, as it provides unrestricted access to the system.
+### Account questions
 
-Q: Describe how to set or change a user's password in Linux. What command is used, and what security considerations should be kept in mind when managing passwords?
-- Answer: To set or change a user's password, you can use the passwd command. Security considerations include using strong passwords, ensuring regular password changes, and protecting password hashes.
+| Question | Answer |
+|---|---|
+| Why do user accounts and groups matter, and why manage them well? | Accounts give individual access; groups manage privileges. Good management is essential for security, access control and resource allocation. |
+| User versus group, and how do they work together? | Users are individual accounts, groups are collections of users. Groups grant permissions to many users at once, which simplifies access control. |
+| How do you create a user? | With `useradd`: `sudo useradd newuser` creates an account named `newuser`. |
+| What is superuser access, how do you get it, and what are the precautions? | The superuser, "root", has elevated privileges. Use `su`, and use it sparingly, because it gives unrestricted access. |
+| How do you set or change a password? | With `passwd`. Use strong passwords, change them regularly and protect the password hashes. |
 
 # Chapter 6: Controlling Access to Files with Linux File System Permissions
 ![Section title card with the prompt line controlling_access_to_files_with_linux_file_system_permissions](images/linux-administration-i-26.png)
 
-This chapter now has its own two-part series, rewritten with tested examples and the corrections listed there (the umask digits and how deletion is decided):
+Bard is in the `developers` group. Which files can that group read, write or run? Permissions answer that, and the answer grew too big for a chapter of notes. It now has its own series, rewritten with tested examples and the corrections listed there (the umask digits and how deletion is decided):
 
-- [Part 1: Linux file permissions](/fields/system-administration/linux-basics/permissions/file-permissions.md): read, write and execute for owner, group and others, symbolic and numeric `chmod`, `chown`, `chgrp` and `umask`.
-- [Part 2: SUID, SGID, sticky bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md): special bits, a shared team folder with a default ACL, and NFS root squash.
-- [Quick guide](/fields/system-administration/linux-basics/permissions/quick-guide.md): just the steps.
+| Page | What it covers |
+|---|---|
+| [Part 1: Linux file permissions](/fields/system-administration/linux-basics/permissions/file-permissions.md) | read, write and execute for owner, group and others, symbolic and numeric `chmod`, `chown`, `chgrp` and `umask` |
+| [Part 2: SUID, SGID, sticky bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md) | special bits, a shared team folder with a default ACL, and NFS root squash |
+| [Quick guide](/fields/system-administration/linux-basics/permissions/quick-guide.md) | just the steps |
 
 # Chapter 7: Monitoring and Managing Linux Processes
 ![Section title card with the prompt line monitoring_and_managing_linux_processes](images/linux-administration-i-31.png)
 
-|Info|Details|
-|--|--|
-|Chapter Introduction| In Chapter 7, we delve into the world of Linux processes. Understanding how to monitor and manage processes is crucial for system administrators and users alike. This chapter covers the basics of processes, controlling jobs, killing processes, and monitoring process activity.
-|Motivation|Processes are fundamental to the functioning of a Linux system. Monitoring and managing processes help ensure system stability, efficient resource utilization, and a responsive environment for users.
-|Objective|In this chapter, we aim to provide a comprehensive understanding of Linux processes, including how to monitor them, control jobs, kill processes, and gather information about their activity.
-|Workspace|Let's explore the key sections of this chapter and the essential commands and concepts you'll encounter.
+Friday, 16:05. The build server crawls. Something is eating a whole CPU, and Sam has about four jobs of his own running too. To fix it he needs to do four things, in order: find the process, tame the jobs he owns, stop the one that misbehaves, and watch the machine while it recovers.
 
-## Section 1: Processes
-### Command: ps
+Processes are how a Linux system does everything, so monitoring and managing them is how you keep it stable, use resources well and keep it responsive for users. This chapter takes those four steps one by one.
 
-|Command|Description|
-|--|--|
-|ps|Used to list the currently running processes.</br>Provides valuable information about each process, including its process ID (PID), CPU, and memory usage, and more.</br>You can customize the output to view specific details.
+## Find it: `ps` and `pstree`
 
-#### Illustration
-Imagine you need to find the PID of a misbehaving process consuming too much CPU. The ps command can help you identify it and take appropriate action.
+`ps` lists the running processes: each one's process ID (PID), CPU and memory use, and more, and you can customize the output to view specific details. To find the PID of a process that eats too much CPU:
 
 ```bash
 # ps aux lists all processes (a = all users, u = user format, x = also those
@@ -977,62 +887,53 @@ Imagine you need to find the PID of a misbehaving process consuming too much CPU
 ps aux | grep <process_name>
 ```
 
-Here's a breakdown of what each part of the command does:
+Read it left to right:
 
-|Code Breakdown|Description|
-|--|--|
-ps| The ps command stands for "process status" and is used to list information about running processes on a Linux system.
-aux| These are options and arguments passed to the ps command. In this context:</br>**a**: This option stands for "all processes" and is used to list all processes, including those that are not associated with the terminal. It's particularly useful for viewing processes from all users.</br>**u**: This option stands for "user-oriented" and provides additional information about the processes, such as the user who started each process and the resource usage (CPU and memory).</br>**x**: This option stands for "extended information" and is used to display information about processes that are not associated with a terminal, which includes background and daemon processes.
-|\| (Pipe)| The pipe symbol (\|) is used to send the output of the ps command as input to the grep command. It allows you to filter and search for specific information within the output of the previous command.
-|grep <process_name>| The grep command is used for searching and filtering text. In this context, it is used to find lines in the ps command's output that match the specified <process_name>.
+| Piece | What it does |
+|---|---|
+| `ps` | "process status": lists information about running processes |
+| `a` | processes of all users that have a terminal |
+| `u` | user-oriented format: who started each process, plus CPU and memory usage |
+| `x` | adds the processes that have no terminal, such as background and daemon processes |
+| `\|` (pipe) | sends the output of `ps` as input to the next command |
+| `grep <process_name>` | keeps only the lines that match the name you give it |
 
-Here's how the command works:
-- ps aux generates a list of all running processes with detailed information. This output includes details like process IDs (PIDs), users, CPU and memory usage, and the command associated with each process.
-- The | (pipe) symbol takes the output of ps aux and forwards it as input to the grep command.
-- grep <process_name> searches the input (which is the output of ps aux) for lines that contain the specified <process_name>. This can be any string you want to search for within the process information.
-
-When you run this command with the <process_name> replaced by the name of the process you want to find, it filters the output of ps aux and displays only the lines that match the specified name. This is especially useful when you need to locate specific processes among a long list of running processes.
-
-For example, if you want to find a process named "myapp," you would run:
+So `ps aux` produces the full list, with PIDs, users, CPU, memory and the command, and the pipe hands it to `grep`, which filters it down to the one you care about. With a process named "myapp":
 
 ```bash
 # list all processes, keep the lines that mention myapp
 ps aux | grep myapp
 ```
+
+Here is `ps` and `ps aux` on a real machine:
+
 ![Terminal output of ps and ps aux listing running processes](images/linux-administration-i-32.png)
+
+And `ps aux` piped through `grep bash`, which leaves only the matching lines, each with its PID, owner and other details:
 
 ![Terminal output of ps aux piped through grep bash, showing matching bash processes](images/linux-administration-i-33.png)
 
-The resulting output will display information about the "myapp" process, including its PID, owner, and other details, making it easier to identify and manage that specific process.
-
-### Command: pstree
-
-|Command|Description|
-|--|--|
-|pstree| The pstree command displays processes in a hierarchical tree structure, making it easier to visualize the relationships between parent and child processes.
+For who started what, `pstree` draws the processes as a tree, which makes parents and children easy to see:
 
 ![Terminal output of pstree showing the process tree rooted at systemd](images/linux-administration-i-34.png)
 
-### Tips
-- Using ps and pstree commands can assist in diagnosing issues and understanding how processes are connected in your system.
+`ps` and `pstree` together help you diagnose issues and understand how the processes on your system are connected. Sam has the PID. Before he stops it, a word on the jobs in his own terminal.
 
-## Section 2: Controlling Jobs
-### Commands: bg, fg
-The bg and fg commands are used to control jobs running in the background and foreground, respectively. This allows you to switch jobs between these states, helping manage multiple tasks.
+## Juggle your own jobs: `bg`, `fg`, `jobs`
 
-|Command|Description|
-|-|-|
-|bg|The bg command is used to move a currently stopped (background) job to the background, allowing it to continue running without interaction.</br>This can be helpful when a job was accidentally stopped or when you want to start a job in the background from the beginning.|
-|fg|The fg command is used to move a background job to the foreground, allowing you to interact with it directly.</br>This can be useful when you want to bring a background job back to the foreground to view its output or provide input.|
+A **job** is a command running under your current shell. Three commands move jobs between the foreground, where you interact with them, and the background, where they run without you:
 
-#### Illustration
-If you accidentally run a process in the foreground, you can use Ctrl+Z to stop it and then bg to resume it in the background.
+| Command | What it does |
+|---|---|
+| `bg` | resumes a stopped job in the background, so it continues without interaction |
+| `fg` | brings a background job to the foreground, to see its output or give it input |
+| `jobs` | lists the jobs of your current shell session, background or stopped, with their job IDs |
 
-In this example, we started a job called "myjob" in the background using &, suspended it with Ctrl+Z, and then resumed it in the background with bg.
+Say you ran a command in the foreground by accident and it is hogging your terminal. Press `Ctrl+Z` to stop it, then `bg` to let it carry on in the background:
 
 ```bash
-# Start a job in the background
-myjob &
+# Run a job in the foreground
+myjob
 
 # Suspend the job (press Ctrl+Z)
 [1]+  Stopped    myjob
@@ -1044,11 +945,11 @@ bg
 # The job is now running in the background.
 ```
 
-In this example, we started "myjob" in the background, suspended it with Ctrl+Z, and then brought it to the foreground with fg. Now you can interact with the job directly.
+Or bring it back to interact with it directly, with `fg`:
 
 ```bash
-# Start a job in the background
-myjob &
+# Run a job in the foreground
+myjob
 
 # Suspend the job (press Ctrl+Z)
 [1]+  Stopped    myjob
@@ -1059,32 +960,9 @@ fg
 # You can now interact with the job.
 ```
 
-#### Why to run jobs on Foreground & Background?
-Running jobs in the foreground and background has several benefits, and the choice depends on the specific use case and your preferences. Here are some advantages of running jobs in the foreground and background:
-
-Running Jobs in the Foreground:
-- Direct Interaction: Running a job in the foreground allows you to interact with it directly. You can view its output in real-time and provide input when necessary. This is particularly useful for tasks that require your attention.
-- Immediate Feedback: You receive immediate feedback from the job, including error messages and progress updates. This can be essential for debugging and monitoring tasks.
-- Control: You have fine-grained control over foreground jobs. You can pause, resume, and terminate them easily using keyboard shortcuts and commands.
-- Resource Utilization: Foreground jobs typically use system resources more efficiently as they are prioritized for CPU time. This is crucial for tasks that require substantial computational power.
-
-Running Jobs in the Background:
-- Multitasking: Running jobs in the background allows you to multitask. You can initiate multiple tasks simultaneously, such as downloading files, running scripts, or compiling code, without waiting for one to finish before starting the next.
-- Efficiency: Background jobs don't require your constant attention. This is beneficial when you want to continue working on other tasks or when certain processes take a long time to complete.
-- Long-Running Jobs: Background jobs are suitable for tasks that take a considerable amount of time to complete, like large file transfers, backups, or system updates. You can initiate such tasks and continue using your terminal or computer for other purposes.
-- Script Automation: Background jobs are often used in scripts and automation to execute tasks without blocking the script's execution.
-
-In summary, choosing whether to run a job in the foreground or background depends on your workflow and the nature of the task. Foreground jobs are suited for tasks that require direct interaction and quick feedback, while background jobs are ideal for multitasking and managing long-running or automated tasks efficiently. The flexibility to control when a job runs in the foreground or background allows you to tailor your workflow to your specific needs.
-
-### Command: jobs
-
-|Command|Description|
-|--|--|
-jobs| Used to list the jobs that are currently running in the background or stopped. It provides information about these jobs, including their job IDs.</br>The jobs command lists the jobs associated with your current shell session, making it easier to keep track of running tasks.
+To start a job in the background right away, end the command with `&`. Then `jobs` lists what is running:
 
 ![Terminal output of sleep 60 in the background followed by jobs showing it running](images/linux-administration-i-35.png)
-
-ere's a code example of how to use the jobs command:
 
 ```bash
 # Start a job in the background
@@ -1094,172 +972,156 @@ sleep 60 &
 jobs
 ```
 
-In this example, we start a simple job using the sleep command, which will sleep for 60 seconds. We append & to run it in the background. Then, we use the jobs command to list the background jobs. The output might look like this:
+`sleep 60` waits for 60 seconds, and `&` keeps it out of your way. The output looks like this:
 
 ```bash
 [1]+  Running                 sleep 60 &
 ```
 
-Here, [1]+ indicates the job's job ID (which is 1 in this case), and it is currently running in the background. The job name is "sleep 60," and it's associated with the process running in the background. You can use this information to manage or manipulate jobs, such as bringing them to the foreground or sending signals to them.
+`[1]+` is the job ID (1 here), and the job is running in the background. You can use that number to bring the job to the foreground or send it signals.
 
-## Section 3: Killing Processes
-### Command: kill
+Which one when? It depends on whether you need to talk to the job:
 
-|Command|Description|
-|-|-|
-|kill| The kill command is used to terminate processes by sending signals. It's a powerful tool for managing misbehaving or unresponsive processes.
+| Run it in the foreground when... | Run it in the background when... |
+|---|---|
+| you need to interact with it directly, watch its output live and give it input | you want to multitask: start several things, like a download, a script and a compile, without waiting for each |
+| you want immediate feedback, such as error messages and progress, for debugging | it does not need your constant attention, or it takes a long time (big transfers, backups, updates) |
+| you want fine-grained control: pause, resume and stop it with shortcuts | a script should start it without blocking its own execution |
 
-#### Illustration:
-To gracefully terminate a process with a specific PID, you can use the following command:
+Sam's own jobs are tidy now. Time for the one that is not.
+
+## Stop it: `kill` and `pkill`
+
+`kill` ends a process by sending it a signal. It is a powerful tool for processes that misbehave or stop responding. `pkill` does the same, but it finds processes by name or other attributes instead of by number, which is more convenient for ending several at once.
+
+| Command | What it does |
+|---|---|
+| `kill` | terminates a process by sending a signal, by PID |
+| `pkill` | terminates processes by name or other attributes |
+
+The polite way first. To ask the process with a given PID to end:
 
 ```bash
 # kill sends a signal (SIGTERM by default) to the process with that id
 kill <PID>
 ```
 
-### Command: pkill
-
-|Command|Description|
-|-|-|
-|pkill| The pkill command allows you to kill processes based on their name or other attributes, making it more convenient for terminating multiple processes at once.|
-
-### Examples of command kill
-The kill command is used to send signals to processes, allowing you to manage and control them. Here are some code examples of how to use the kill command:
-
-#### Terminating a Process by PID
-You can use the kill command to terminate a specific process by specifying its process ID (PID). In this example, we'll terminate a process with a PID of 1234.
+With a real PID, 1234:
 
 ```bash
 # send the default signal (SIGTERM) to process 1234
 kill 1234
 ```
 
-#### Sending a Specific Signal
-By default, kill sends the TERM (terminate) signal. You can specify a different signal by using the -s option followed by the signal name or number. For example, to send the HUP (hang-up) signal to a process with PID 5678:
+By default `kill` sends TERM. A different signal goes after `-s`, by name or by number. To send HUP (hang-up) to process 5678:
+
 ```bash
 # -s HUP names the signal to send to process 5678
 kill -s HUP 5678
 ```
 
-You can also use the signal number. For the HUP signal, the number is 1:
+Or the same signal by its number (HUP is 1):
+
 ```bash
 # the same signal by number: 1 = HUP
 kill -1 5678
 ```
 
-#### Terminating Processes by Name
-The kill command can also terminate processes by name. Here, we'll terminate all processes with the name "myprocess."
+To end every process with a given name, use `pkill`:
+
 ```bash
 # pkill finds processes by name instead of id
 pkill myprocess
 ```
-This is useful when you want to terminate multiple processes with the same name.
 
-#### Forcibly Terminating a Process
-If a process doesn't respond to the TERM signal, you can use the KILL signal (signal number 9) to forcefully terminate it. Be cautious when using this, as it doesn't allow the process to perform cleanup operations.
+And the last resort. If the process does not answer TERM, the KILL signal (number 9) ends it by force:
+
 ```bash
 # -9 = SIGKILL: the process cannot catch it
 kill -9 1234
 ```
 
-Remember to replace 1234 with the actual PID of the process you want to terminate or specify the correct signal and process name in the examples. Always use the kill command with caution, as terminating processes can affect system stability.
+Replace 1234 with the real PID, and remember that stopping processes can affect system stability, so use these with care.
 
-### Available Signals
-The kill command can send various signals to processes by specifying their signal names or signal numbers. Here are some common signals used with the kill command:
+### The signals you will meet
 
-|Signal|Descripition|
-|-|-|
-SIGHUP (1)| The hang-up signal is often used to instruct a process to reload its configuration or restart. For example, to send the SIGHUP signal to a process with PID 5678
-SIGINT (2)| This is the interrupt signal. It's sent to terminate a process when you press Ctrl+C in the terminal.
-SIGKILL (9)| The KILL signal forcefully terminates a process without allowing it to perform any cleanup operations. It's a last-resort option to stop a process.
-SIGTERM (15)| The **TERM signal** is used to ask a process to terminate gracefully. It allows the process to perform cleanup operations before exiting.
-SIGUSR1 (30) and SIGUSR2 (31)| These are user-defined signals that can be used for custom actions within a process.
-SIGSTOP (19) and SIGCONT (18)| The STOP signal pauses a process, and the CONT signal resumes a paused process.
-SIGQUIT (3)| This is similar to SIGINT but also produces a core dump of the process, which can be useful for debugging.
-SIGALRM (14)| The alarm signal is used to set a timer that triggers an action after a specified time.
-SIGPIPE (13)| This signal is generated when a process attempts to write to a pipe with no readers. It's often used to detect broken pipes.
+| Signal | What it does |
+|---|---|
+| `SIGHUP` (1) | the hang-up signal, often used to tell a process to reload its configuration or restart |
+| `SIGINT` (2) | the interrupt signal: what you send with `Ctrl+C` |
+| `SIGQUIT` (3) | like SIGINT, but it also produces a core dump, which can help with debugging |
+| `SIGKILL` (9) | forcefully terminates a process, with no cleanup: a last resort |
+| `SIGUSR1` (10), `SIGUSR2` (12) | user-defined signals, for custom actions inside a process |
+| `SIGPIPE` (13) | generated when a process writes to a pipe with no readers, which is how broken pipes are detected |
+| `SIGALRM` (14) | the alarm signal: sets a timer that triggers an action after a specified time |
+| `SIGTERM` (15) | asks a process to terminate gracefully, so it can clean up before exiting |
+| `SIGCONT` (18), `SIGSTOP` (19) | `STOP` pauses a process and `CONT` resumes a paused one |
 
-### Caution on Kill -9
-In the context of the kill -9 command, "Be cautious when using this, as it doesn't allow the process to perform cleanup operations" means that when you forcefully terminate a process with the KILL signal (signal number 9), the process is abruptly stopped without giving it a chance to perform any final cleanup tasks or release any resources it might be using.
+### Why `kill -9` is the last resort
 
-Here's a more detailed explanation:
-- **Normal Termination (TERM signal)**: When you use the kill command with the TERM signal (signal number 15), it sends a termination signal to the process. This signal allows the process to perform cleanup operations, save its state, release resources, and gracefully exit. This is the preferred way to terminate a process, as it allows the process to shut down properly.
-- **Forceful Termination (KILL signal)**: In contrast, when you use the KILL signal (signal number 9), it sends a signal that forcefully terminates the process immediately. The process doesn't have the opportunity to perform any cleanup operations or release resources. It's essentially halted abruptly, which can lead to data loss, corruption, or other undesirable consequences, especially for critical applications or services.
+TERM asks. KILL does not. With TERM, the process can clean up, save its state, release its resources and exit properly, which is why it is the preferred way. With KILL it is halted at once, with no chance to finish what it was doing. The advice is: try TERM first, and use `kill -9` only when the process is unresponsive and nothing else works.
 
-The reason for caution is that using kill -9 should be a last resort when a process is unresponsive or can't be terminated through regular means. While it ensures that the process is stopped, it does so in a way that can potentially lead to undesirable outcomes. It's generally better to try the TERM signal first and give the process a chance to shut down gracefully.
+The price of the shortcut:
 
-Here are some considerations:
+| What can go wrong | Why |
+|---|---|
+| Data corruption | The process was in the middle of writing or changing data, and it is left inconsistent. |
+| Resource leaks | Memory, file handles or network sockets it had allocated may not be released properly, which can affect performance. |
+| Incomplete transactions | Operations that need proper cleanup, such as database updates, can be left half done. |
 
-|Consideration|Details|
-|-|-|
-Data Corruption| If the process was in the middle of writing or modifying data, abruptly terminating it using "kill -9" can leave the data in an inconsistent state, potentially leading to data corruption.
-Resource Leaks| The process may have allocated system resources (such as memory, file handles, or network sockets) that are not released properly when terminated with "kill -9." This can result in resource leaks that can affect system performance.
-Incomplete Transactions| If the process was involved in transactions or operations that require proper cleanup, such as database updates, files may be left in an inconsistent state.
+If it already happened, here is what to do about each damage. Not all of it can be fixed, and how bad it is depends on what the process was doing when it died:
 
-In summary, "Be cautious when using this, as it doesn't allow the process to perform cleanup operations" is a reminder to use the KILL signal sparingly and only when there are no other options for terminating a process.
+| Problem | What to do |
+|---|---|
+| Corrupted data | Restore it from backups, if you have them. Consistency matters most for critical data. |
+| Leaked resources | Close the file handles, release the memory and close the sockets the process allocated. The system sometimes cleans up some of them on its own, but not all. |
+| Applications with their own recovery (databases, for example) | Follow the recovery procedure in the application's documentation. |
+| Damaged file system | Run a file system check, for example `fsck` on ext4 (next). |
+| Stopped service | Once data and resources are sorted, restart the application or service. |
+| It happening again | Better process management, monitoring and error handling; regular backups and data validation; better monitoring and logging, to catch issues earlier and avoid needing `kill -9` at all. |
 
-### Tips to Fix kill-9 Problems
-Fixing the problems that may arise after using "kill -9" to forcefully terminate a process can be challenging because the process was abruptly terminated without an opportunity to clean up or release resources. Here are some steps you can take to address potential issues:
+### When the file system took the hit: `fsck`
 
-|Issue|Solution|
-|-|-|
-|Data Recovery|If data corruption occurred, you may need to restore data from backups, if available. Data consistency is crucial, especially if the process was working with critical data.
-Resource Cleanup|Identify and release any system resources that were allocated by the terminated process. This can include closing file handles, releasing memory, and closing network sockets.</br>Sometimes, the system may automatically clean up certain resources when a process is terminated, but not all resources will be handled this way.
-Application-Specific Actions|For applications that have their own recovery mechanisms, such as databases, you may need to follow specific recovery procedures provided by the application's documentation.
-Prevention|To prevent similar issues in the future, consider implementing better process management practices, monitoring, and error handling in your applications.</br>Implementing regular backups and proper data validation can also help recover from data corruption.
-File System Check|If the abrupt termination of a process affected the file system, it may be necessary to run a file system check (e.g., fsck for ext4) to correct any file system errors.
-Monitoring and Logging|Improve system monitoring and logging to detect and address issues earlier, reducing the need for "kill -9."
-Application Restart|After addressing data and resource issues, you may need to restart the application or service that was abruptly terminated.
+`fsck` (file system consistency check) examines a file system and repairs inconsistencies. The exact tool depends on the file system type (ext4, xfs, btrfs...); `e2fsck` is the one for ext2, ext3 and ext4.
 
-It's important to note that not all problems resulting from using "kill -9" can be easily fixed, and the extent of damage depends on the specific process and what it was doing when terminated. Prevention and early detection are key to minimizing the impact of such issues in the first place. Additionally, regular backups and robust system monitoring can be invaluable for system recovery.
+| Command | What it does |
+|---|---|
+| `fsck` | checks and repairs file systems for errors and inconsistencies |
 
-### Command: fsck (File System Check)
-A file system check, often referred to as fsck (File System Consistency Check), is used to examine and repair inconsistencies in a file system. The command you use depends on the file system type (e.g., ext4, xfs, btrfs). Let's use an example with the e2fsck command, which is typically used for ext2, ext3, and ext4 file systems. **Note that you should run fsck on an unmounted file system or during system boot** (depending on the specific scenario).
+> [!WARNING]
+> Run `fsck` on an unmounted file system, or during system boot. Checking a mounted one can cause data corruption. For the root file system that means during boot or from a rescue environment, because you cannot unmount the root while you are using it.
 
-|Command|Description|
-|-|-|
-|fsck| used to check and repair filesystems for errors and inconsistencies.
+The syntax, with `[options]` and `[device]` as placeholders you replace (switches such as `-f` and `-y` each have their own function):
 
-#### Command Syntax
 ```bash
 # fsck checks and repairs a filesystem; [options] and [device] are
 # placeholders
 sudo fsck [options] [device]
 ```
-Replace [options] with the specific options you want to use, and [device] with the device or partition you want to check.
 
-#### Switches
-Options can include various switches such as -f, -y, and others, each with its specific functionality.
+A basic check of the root file system, repairing automatically where possible:
 
-#### Key Features
-
-|Feature|Destails|
-|-|-|
-Filesystem Consistency Check|fsck checks the filesystem for errors and inconsistencies and attempts to repair them.
-
-#### Example Code
-To perform a basic check on the root filesystem with automatic repair if possible:
 ```bash
 # fsck -y checks / and answers yes to every repair question
 sudo fsck -y /
 ```
+
+And the ext-family tool directly:
 
 ```bash
 # e2fsck checks an ext2/3/4 filesystem; -f forces a check even if it looks
 # clean
 sudo e2fsck -f /dev/sdXY
 ```
-- sudo: Run the command with superuser privileges as file system checks require elevated permissions.
-- e2fsck: The command for checking and repairing ext2, ext3, and ext4 file systems.
-- -f: This option forces e2fsck to check the file system even if it appears clean (i.e., without asking for confirmation).
-- /dev/sdXY: Replace sdXY with the appropriate device and partition you want to check. For example, if you want to check the first partition on the first SATA drive, it could be /dev/sda1.
 
-**Expected Output**
-When you run the e2fsck command, it will display messages indicating the progress of the file system check. If it finds and repairs any inconsistencies, it will report the actions taken. The output can vary depending on the state of the file system.
+- `sudo`: runs with superuser privileges, which file system checks require.
+- `e2fsck`: checks and repairs ext2, ext3 and ext4.
+- `-f`: forces the check even if the file system appears clean.
+- `/dev/sdXY`: replace it with the device and partition you want to check; the first partition on the first SATA drive would be `/dev/sda1`.
 
-Here's a simplified example of what the output might look like:
+It prints its progress, and what it repaired. A simplified example of the output (the placeholders stand for real numbers):
 
-```yaml
+```text
 e2fsck 1.45.6 (20-Mar-2020)
 /dev/sdXY: clean, XXX/YYY files, ZZZ/TTT blocks
 [...]
@@ -1275,180 +1137,134 @@ Pass 5: Checking group summary information
 [...]
 ```
 
-The output will indicate the number of files checked, blocks checked, and any actions taken to fix issues. The "FILE SYSTEM WAS MODIFIED" message indicates that changes were made to the file system to correct inconsistencies.
+The output tells you how many files and blocks were checked and what was fixed. "FILE SYSTEM WAS MODIFIED" means changes were made to correct inconsistencies. You reach for `fsck` when you suspect file system errors, for maintenance, and as part of system recovery.
 
-Please replace /dev/sdXY with the correct device and partition that you want to check. Running file system checks on mounted partitions can lead to data corruption, so it's crucial to unmount the file system or perform checks during system boot.
+The process is gone. Did the machine recover?
 
-#### Example Usage
-The fsck command is typically used in scenarios where you suspect filesystem errors, want to perform maintenance, or as part of system recovery procedures.
+## Watch it: `top` and `nice`
 
-## Section 4: Monitoring Process Activity
-### Command: top
-
-|Command|Description|
-|--|--|
-|top| The top command is a dynamic and interactive tool that provides real-time information about system processes. It displays CPU and memory usage, process details, and more.
-
-![Terminal output of top showing system summary and processes sorted by CPU usage](images/linux-administration-i-36.png)
-
-#### Illustration
-Running the top command allows you to monitor the system's performance in real time, helping you identify processes consuming excessive resources.
-
-The top command is a powerful tool for monitoring system performance and displaying information about running processes. Here's a code example of how to use the top command:
+`top` is a dynamic, interactive tool with real-time information about the system's processes: CPU and memory use, process details and more. It is how you see which processes use too many resources, right now.
 
 ```bash
 # top shows the running processes live
 top
 ```
 
-When you run the top command without any options, it opens an interactive real-time system monitoring screen. Here's an explanation of some key features and interactions within the top interface:
+![Terminal output of top showing system summary and processes sorted by CPU usage](images/linux-administration-i-36.png)
 
-|Key Feature|Details|
-|--|--|
-Load Averages| At the top of the screen, you'll see load averages, which provide an overview of system activity.
-Tasks| The list of running processes is displayed, sorted by various criteria (e.g., CPU usage by default). You can interact with this list using keyboard shortcuts:</br>Use the arrow keys to navigate.</br>Press "k" to send a signal to a selected process (e.g., "15" for SIGTERM).</br>Press "r" to renice a process (change its priority).</br>Press "q" to quit top.
-|System Information| Various system information, including memory usage, CPU statistics, and more, is displayed in the header.
-|Color Coding| Processes can be color-coded based on their resource usage.
-|Column Sorting| You can sort the list of processes by different columns. For example, press "P" to sort by CPU usage or "M" to sort by memory usage.
-|Filtering| Press "o" to interactively filter the displayed processes based on a specific attribute (e.g., user or command name).
-|Search| Press "F" to search for processes by name.
-|Settings| You can customize top by pressing "z" to access the setup menu, where you can configure which information is displayed and how it's updated.
-|Help| Press "h" to view the help screen, which provides a list of keyboard shortcuts.
+Without options it opens a live screen, with the summary at the top and the processes below. What to look at, and the keys to use:
 
-### Adjust Process Priority using Command: nice
+| On the screen | What it tells you, and what to press |
+|---|---|
+| Load averages | at the top: an overview of system activity |
+| System information | memory usage, CPU statistics and more, in the header |
+| Process list | sorted by CPU usage by default. Arrow keys to move; `k` to send a signal to the selected process (`15` for SIGTERM); `r` to renice it (change its priority); `q` to quit |
+| Sorting | `P` sorts by CPU usage, `M` by memory usage |
+| Filtering | `o` filters the processes by an attribute such as user or command name |
+| Searching | `L` locates a string |
+| Colours and settings | processes can be colour-coded by resource usage; `z` toggles colour, `Z` changes the colour mapping, and `W` writes your settings to the configuration file |
+| Help | `h` shows the list of keyboard shortcuts |
 
-|Command|Details|
-|-|-|
-|nice| used to adjust the scheduling priority of processes in Linux. It allows you to control the execution priority of a command or process. 
+If a process is not misbehaving, only greedy, you do not need to kill it. Give it a lower priority and let it yield: that is `nice`.
 
-Here's a code example of how to use the nice command:
+| Command | What it does |
+|---|---|
+| `nice` | adjusts the scheduling priority of a process: how it competes for CPU |
 
 ```bash
 # nice -n 10 runs the command with niceness 10 (a lower priority)
 nice -n 10 mycommand
 ```
 
-In this example:
-- nice is the command for adjusting process priority.
-- -n 10 specifies the priority level. The value can range from -20 (highest priority) to 19 (lowest priority), with 0 being the default priority. In this case, we set the priority to 10, which is a lower priority.
-- mycommand is the command you want to execute with the adjusted priority. Replace this with the actual command or script you want to run.
+`-n 10` sets the niceness to 10, and `mycommand` is the command or script to run. The value goes from -20 (highest priority) to 19 (lowest), with 0 the default. A process with a lower priority yields the CPU to higher-priority ones when they compete. Note that raising a process's priority (giving it more CPU time) typically needs superuser privileges, since lowering it is the thing a regular user is more commonly allowed to do.
 
-By using nice, you can influence the scheduling priority of a process. Lower values like -20 or -10 represent higher priorities, while higher values like 10 or 19 represent lower priorities. Lower priority processes will yield the CPU to higher priority processes when competing for resources.
+Why -20 to 19? The range is inherited from Unix, where it has been used for decades, which is why Unix-like systems read the same values the same way:
 
-**Note** that to use nice to increase the priority of a process (give it more CPU time), you typically need superuser privileges or root access, as lowering the priority is more commonly allowed for regular users.
+| Value | Meaning |
+|---|---|
+| negative (down to -20) | higher priority: -20 is the highest, and -1 beats the default |
+| 0 | the default: neither favoured nor penalized |
+| positive (up to 19) | lower priority: 19 is the lowest, and it yields CPU time to the rest |
 
-#### Why the priority level vary from -20 to 19 ?
-The priority level in the nice command varies from -20 to 19 for historical and compatibility reasons. This range is based on the traditional Unix and Linux process scheduling model, which uses a priority value that can be adjusted within this range. Here's why the range extends from -20 to 19:
+The feel of it is intuitive: a lower number says "this one is important". In practice you meet this range with `nice` and with `renice`, which changes the priority of a process that is already running.
 
-|Reason|Details|
-|-|-|
-|Compatibility with Unix| The priority range was inherited from the Unix operating system, where it has been used for decades. This compatibility allows Unix and Unix-like systems to understand and interpret the same priority values.
-|Negative Values for High Priority| In this range, lower values (i.e., negative values) indicate higher priority. So, -20 represents the highest priority, while -1 is higher priority than 0 (the default) and -19 is the lowest priority. This system makes it intuitive to set priorities. A negative number suggests that a process is important and should be given more CPU time.
-|0 for Default Priority| The value 0 is the default priority. Processes with this priority level are neither favored nor penalized in terms of CPU allocation.
-|Positive Values for Lower Priority| Positive values (up to 19) are used to set lower priorities. Positive numbers suggest that a process is less important and should yield CPU time to higher-priority processes.
+Sam's build server is calm again. The next time something eats the CPU, he knows the four steps: find, tame, stop, watch. Next chapter: the processes that should always be running, and who starts them.
 
-This priority range and convention have been well-established in Unix and Linux and are commonly understood by system administrators and users. It provides a flexible way to adjust process priorities to ensure that critical tasks receive the necessary CPU time and that non-critical tasks do not monopolize the CPU.
+### Process questions
 
-In practice, you'll most often encounter priority adjustments within this -20 to 19 range when using the nice command or system utilities like renice for process management.
-
-## Frequently Asked Questions (FAQ)
-Q: What is the difference between ps and top commands?
-- Answer: ps is a static command for listing processes, while top provides dynamic real-time information about processes and system performance. top is interactive and updates continuously.
-
-Q: When should I use the kill command, and when should I use pkill?
-- Answer: Use the kill command when you know the PID of the process you want to terminate. Use pkill when you need to kill processes based on their name or other attributes.
-
-Q: How can you prioritize a specific process over others without killing them?
-- Answer: You can use the nice command to change the priority of a process. A higher nice value gives lower priority, while a lower nice value gives higher priority. For example, to increase the priority of a process with PID 123, you can use nice -n -10 -p 123.
+| Question | Answer |
+|---|---|
+| `ps` versus `top`? | `ps` is static: it lists processes once. `top` is dynamic: it gives real-time information about processes and system performance, is interactive, and updates continuously. |
+| `kill` or `pkill`? | `kill` when you know the PID of the process. `pkill` to kill processes by name or other attributes. |
+| How do you prioritize a process over others without killing them? | Change its nice value: a higher value gives lower priority, a lower value gives higher priority. For a process that is already running, use `renice`, for example `renice -n -10 -p 123` for PID 123. |
 
 # Chapter 8: Controlling Services and Daemons
 ![Section title card with the prompt line controlling_services_and_daemons](images/linux-administration-i-37.png)
 
-## Info
+Saturday, 02:00. The web server is down, and Sam starts it by hand. It works. At 03:00 the server reboots after an update, and the web server is down again. Sam started the service, but he never *enabled* it, and those are two different things.
 
-|Info|Description|
-|-|-|
-Abstract|In this chapter, you'll learn how to manage system services and daemons on a Linux system. System services are background processes that run continuously and provide various functionalities. You'll explore how to identify automatically started system processes, control system services, and use the systemctl command for managing services.
-|Motivation|Controlling services and daemons is essential for ensuring the proper functioning of a Linux system. You may need to start, stop, restart, enable, or disable various services to meet the system's requirements. Understanding how to manage services is a fundamental part of Linux administration.
-Objective| This chapter covers the following key tasks:</br>- Identifying automatically started system processes.</br>- Controlling system services using the systemctl command.</br>- Enabling and disabling services.</br>- Managing service units.</br>- Investigating service unit status and logs.
+This chapter is about the background processes that keep a machine useful, and about `systemctl`, the command that starts, stops and enables them.
 
-## What is a Daemon?
-A daemon (pronounced "dee-mun") is a background process or service in a computer's operating system that runs without direct interaction with a user. Daemons perform various tasks and functions, such as handling system services, background jobs, or providing network services. They typically run continuously, waiting for specific events or conditions to trigger their actions. Daemons are an essential part of the Unix-like operating systems, and they play a crucial role in managing and maintaining the system's functionality.
+## What is a daemon?
 
-Some common examples of daemons in Unix-like systems include:
-- HTTP Daemon (httpd): Responsible for serving web pages and handling HTTP requests, like Apache or Nginx.
-- SSH Daemon (sshd): Manages Secure Shell (SSH) connections and allows remote access to the system securely.
-- Print Spooler Daemon: Handles print jobs sent to printers on the system.
-- Cron Daemon (cron): Executes scheduled tasks at specified times.
-- Systemd (systemd): Acts as a system and service manager, controlling the boot process and managing system services.
+A **daemon** (pronounced "dee-mun") is a background process, or service, that runs without direct interaction with a user. It typically runs continuously and waits for specific events or conditions to trigger its action. Daemons handle system services, background jobs and network services, and they are essential for the proper functioning and automation of many services and tasks. They run in the background, have no user interface, and their names typically end in "d" (`httpd`, `sshd`).
 
-Daemons often run in the background, don't have a user interface, and typically have names ending with the letter "d" to indicate that they are daemons (e.g., httpd, sshd). They are essential for the proper functioning and automation of many services and tasks on a computer or server.
+| Daemon | What it does |
+|---|---|
+| HTTP daemon (`httpd`) | serves web pages and handles HTTP requests, like Apache or Nginx |
+| SSH daemon (`sshd`) | manages Secure Shell connections and allows secure remote access |
+| Print spooler | handles the print jobs sent to printers |
+| Cron daemon (`cron`) | runs scheduled tasks at specified times |
+| `systemd` | the system and service manager: it controls the boot process and manages system services |
 
-## Command Definitions
-Here are some commands and their descriptions that you'll encounter in this chapter:
+In this chapter you learn to identify the processes the system starts automatically, to control system services with `systemctl`, to enable and disable them, to manage service units, and to investigate a service's status. You may need to start, stop, restart, enable or disable services to meet the system's requirements, which makes it a fundamental part of Linux administration.
 
-|Command	|Description|
-|-|-|
-systemctl|	A command used to control and manage system services.
-systemctl start \<service>|	Starts a service.
-systemctl stop \<service>|	Stops a service.
-systemctl restart \<service>|	Restarts a service.
-systemctl enable \<service>|	Enables a service to start at boot.
-systemctl disable \<service>|	Disables a service from starting at boot.
+## `systemctl`, the control panel
 
-## Illustration
-To better understand how to control services and daemons, let's consider an example. Suppose you want to manage the httpd service, which is the Apache HTTP server. You can use systemctl to control it:
+`systemctl` controls and manages system services. The commands you need, with `<service>` standing for the service's name:
 
-To start the httpd service:
+| Command | What it does |
+|---|---|
+| `systemctl start <service>` | starts a service now |
+| `systemctl stop <service>` | stops a service now |
+| `systemctl restart <service>` | restarts a service |
+| `systemctl enable <service>` | makes a service start at boot |
+| `systemctl disable <service>` | stops it from starting at boot |
+| `systemctl status <service>` | shows its status, log lines and other details |
+
+Take the `httpd` service, the Apache HTTP server, as the example:
+
 ```bash
 # start the service now
 systemctl start httpd
-```
 
-To stop the httpd service:
-```bash
 # stop the service now
 systemctl stop httpd
-```
 
-To restart the httpd service:
-
-```bash
 # stop it and start it again
 systemctl restart httpd
-```
 
-To enable the httpd service to start at boot:
-
-```bash
 # make it start at boot
 systemctl enable httpd
-```
 
-To disable the httpd service from starting at boot:
-
-```bash
 # do not start it at boot
 systemctl disable httpd
 ```
 
-These commands allow you to control the httpd service, making it start, stop, or restart as needed, and configure it to run automatically at system boot or not.
+Those five commands make `httpd` start, stop or restart as needed, and configure it to run automatically at boot, or not.
 
-## Frequently Asked Questions (FAQ)
-Q1: What is the purpose of enabling or disabling a service at boot?
-- A1: Enabling a service means it will start automatically when the system boots up, ensuring it's available. Disabling a service prevents it from starting automatically, which can be useful for services that are only needed on-demand.
+That is Sam's mistake, in one line each. **Starting** a service means it runs immediately. **Enabling** it means it starts automatically during boot, so it is there after a reboot. Disabling is the opposite, which suits services that are only needed on demand. The fix for the 03:00 outage is `systemctl enable httpd`, on top of the `start`. `systemctl status httpd` shows how it is doing.
 
-Q2: How can I check the status of a service?
-- A2: You can use the systemctl status \<service> command to check the status and view detailed information about a service.
+One more door: service startup options live in the service's **unit file**, usually found in `/etc/systemd/system/`, and you can edit it to set specific behaviors for a service.
 
-Q3: What's the difference between starting and enabling a service?
-- A3: Starting a service means that it will run immediately, while enabling a service ensures it starts automatically during system boot.
+### Service questions
 
-Q4: How can I check the status of a service?
-- A4: You can use the systemctl status <service> command to view the status, log, and other information about a service.
-
-Q5: Can I customize service startup options?
-- A5: Yes, you can customize service startup options by editing the service unit file. These files are usually found in /etc/systemd/system/ and can be adjusted to set specific behaviors for services.
+| Question | Answer |
+|---|---|
+| Why enable or disable a service at boot? | Enabling means the service starts automatically when the system boots, so it is available. Disabling prevents that, which suits services only needed on demand. |
+| How do you check the status of a service? | `systemctl status <service>`: the status, the log and other information about the service. |
+| Starting versus enabling a service? | Starting runs it immediately. Enabling makes it start automatically during system boot. |
+| Can you customize a service's startup options? | Yes, by editing its service unit file, usually found in `/etc/systemd/system/`, to set specific behaviors. |
 
 # Chapter 9: Configuring and Securing OpenSSH Service
 ![Section title card with the prompt line configuring_and_securing_openssh_service](images/linux-administration-i-38.png)
