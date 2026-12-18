@@ -300,6 +300,12 @@ Versions changed a few things.
 
 The drill output on this page came from Slurm 23.11.4. Since then: 24.05 treats a job that was signalled during `GraceTime` as preempted for `CANCEL` and `REQUEUE`; 25.05 adds a `PRIORITY` option and removes a deleted QOS from other QOSes' preempt lists; 26.05 applies `PreemptExemptTime` to `suspend,gang` under `preempt/partition_prio`. Rerun the drill after any upgrade. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#preemption) has the list.
 
+The drill was run again on Slurm 26.05.5, on a throwaway two-node cluster with accounting on, with the commands of steps 1 to 4 and the `qos` and `sacctmgr` output unchanged. It still ends with `PREEMPTED`, the high job `COMPLETED`, and `Requeue=1 Restarts=1`; `Invalid qos specification` and "nothing is evicted without `Preempt=`" (the high job waited `Resources` for 75 s, longer than the grace) also held. What differed:
+
+- **The victim does not run again at once.** After the requeue it sat `PENDING` with reason `BeginTime` for about 2 minutes (eligible 2 minutes 1 second after the eviction, started 29 seconds after that). A `sacct -D` taken right after the high job ends shows `PENDING`, not the second `RUNNING`; look again after a couple of minutes.
+- **Grace timing, observed only.** With `GraceTime=30`, the evicted job ended 32 seconds after the preemptor was submitted in one run (`--wrap='sleep 600'`) and 54 seconds after in another (`--wrap='exec sleep 600'`). The preemptor never started before the grace had run out. The cause was not found, so treat these as two observations.
+- **The `grep` in step 1 prints more.** It now also matches `PreemptParameters` and a cluster-wide `PreemptExemptTime`.
+
 ---
 
 ## Back to the Thursday

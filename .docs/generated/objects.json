@@ -6250,7 +6250,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "slurm-accounting-multi-tenancy"
