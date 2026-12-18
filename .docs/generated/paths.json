@@ -549,7 +549,7 @@
       "name": "Smoke Tests",
       "steps": [
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane",
           "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
         },
@@ -559,7 +559,7 @@
           "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade",
           "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
         },
