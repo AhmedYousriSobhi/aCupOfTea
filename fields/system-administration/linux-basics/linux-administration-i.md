@@ -22,99 +22,57 @@ Linux administration is the art and science of efficiently managing Linux-based 
 - [What is RedHat?](#what-is-redhat)
 - [RedHat Book Chapters](#redhat-book-chapters)
 - [Chapter 1: Accessing the Command Line](#chapter-1-accessing-the-command-line)
-  - [Section 1: Accessing the Command Line Using the Local Console](#section-1-accessing-the-command-line-using-the-local-console)
-    - [Info](#info)
-    - [Command: Ctrl + Alt + F3](#command-ctrl--alt--f3)
-    - [Tips](#tips)
-  - [Section 2: Accessing the Command Line Using the Desktop](#section-2-accessing-the-command-line-using-the-desktop)
-    - [Info](#info-1)
-    - [Command: Ctrl + Alt + T](#command-ctrl--alt--t)
-    - [Tips](#tips-1)
-  - [Section 3: Executing Commands Using the Bash Shell](#section-3-executing-commands-using-the-bash-shell)
-    - [Info](#info-2)
-    - [Commands: ls, pwd](#commands-ls-pwd)
-    - [Tips](#tips-2)
-  - [Section 4: Lab: Accessing the Command Line](#section-4-lab-accessing-the-command-line)
-    - [Info](#info-3)
-  - [Tips](#tips-3)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
+  - [The console, when the desktop is gone](#the-console-when-the-desktop-is-gone)
+  - [The desktop, when it works](#the-desktop-when-it-works)
+  - [The shell: two commands for when you are lost](#the-shell-two-commands-for-when-you-are-lost)
+    - [Try it before you go on](#try-it-before-you-go-on)
+    - [Asked in interviews](#asked-in-interviews)
 - [Chapter 2: Managing Files From the Command Line](#chapter-2-managing-files-from-the-command-line)
-  - [Section 1: The Linux File System Hierarchy](#section-1-the-linux-file-system-hierarchy)
-    - [Info](#info-4)
-    - [The Linux File System Hierarchy](#the-linux-file-system-hierarchy)
-    - [Tips](#tips-4)
-  - [Section 2: Locating Files by Name](#section-2-locating-files-by-name)
-    - [Info](#info-5)
-    - [Command: find](#command-find)
-    - [Tips](#tips-5)
-  - [Section 3: Managing Files Using Command-Line Tools](#section-3-managing-files-using-command-line-tools)
-    - [Info](#info-6)
-    - [Commands: cp, mv, rm](#commands-cp-mv-rm)
-    - [Bash Codes Examples](#bash-codes-examples)
-    - [Tips](#tips-6)
-  - [Section 4: Matching File Names Using Path Name Expansion](#section-4-matching-file-names-using-path-name-expansion)
-    - [Info](#info-7)
-    - [Wildcards](#wildcards)
-    - [Bash Code Examples using Wildcards](#bash-code-examples-using-wildcards)
-    - [Tips](#tips-7)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
+  - [The map: the file system hierarchy](#the-map-the-file-system-hierarchy)
+    - [The root](#the-root)
+    - [Programs and libraries](#programs-and-libraries)
+    - [Boot, hardware and settings](#boot-hardware-and-settings)
+    - [People and their data](#people-and-their-data)
+    - [The moving parts](#the-moving-parts)
+    - [Plugging things in](#plugging-things-in)
+  - [Finding a file: `find`](#finding-a-file-find)
+  - [Copy, move, remove: `cp`, `mv`, `rm`](#copy-move-remove-cp-mv-rm)
+  - [Wildcards: saying "all of those"](#wildcards-saying-all-of-those)
+    - [Quick-fire round](#quick-fire-round)
 - [Chapter 3: Getting Help in Red Hat Enterprise Linux](#chapter-3-getting-help-in-red-hat-enterprise-linux)
-  - [Abstarct Introduction](#abstarct-introduction)
-  - [Section 1: Reading Documentation Using man Command](#section-1-reading-documentation-using-man-command)
-    - [Info](#info-8)
-    - [Command: man](#command-man)
-    - [Tips](#tips-8)
-  - [Section 2: Reading Documentation Using info Command](#section-2-reading-documentation-using-info-command)
-    - [Info](#info-9)
-    - [Command: info](#command-info)
-    - [Tips](#tips-9)
-  - [Section 3: Reading Documentation in /usr/share/doc](#section-3-reading-documentation-in-usrsharedoc)
-    - [Info](#info-10)
-    - [Commands: cd, ls, less](#commands-cd-ls-less)
-    - [Tips](#tips-10)
-  - [Section 4: Getting Help From Red Hat](#section-4-getting-help-from-red-hat)
-    - [Info](#info-11)
-    - [Command: sosreport](#command-sosreport)
-    - [Tips](#tips-11)
-  - [Summarize How to search for Command Information](#summarize-how-to-search-for-command-information)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
+  - [`man`: the manual page](#man-the-manual-page)
+  - [`info`: the longer read](#info-the-longer-read)
+  - [`/usr/share/doc`: what the package shipped with](#usrsharedoc-what-the-package-shipped-with)
+  - [Help from Red Hat itself](#help-from-red-hat-itself)
+  - [Where to look first](#where-to-look-first)
+    - [Interview round](#interview-round)
 - [Chapter 4: Creating, Viewing, and Editing Text Files](#chapter-4-creating-viewing-and-editing-text-files)
-  - [Abstract Introduction:](#abstract-introduction)
-  - [Section 1: Redirecting Output to a File or Program](#section-1-redirecting-output-to-a-file-or-program)
-    - [Info](#info-12)
-    - [Commands: \>, \>\>](#commands--)
-    - [Tips](#tips-12)
-  - [Section 2: Editing Text Files from the Shell Prompt](#section-2-editing-text-files-from-the-shell-prompt)
-    - [Info](#info-13)
-    - [Commands: vi, nano](#commands-vi-nano)
-    - [Tips:](#tips-13)
-  - [Section 3: Editing Text Files with a Graphical Editor](#section-3-editing-text-files-with-a-graphical-editor)
-    - [Info](#info-14)
-    - [Command: getit, mousepad](#command-getit-mousepad)
-    - [Tips](#tips-14)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-3)
+  - [Sending output into a file: `\>` and `\>\>`](#sending-output-into-a-file--and-)
+  - [Editing in the terminal: `vi` and `nano`](#editing-in-the-terminal-vi-and-nano)
+  - [Editing with a window: `gedit` and `mousepad`](#editing-with-a-window-gedit-and-mousepad)
+    - [Interview round](#interview-round-1)
 - [Chapter 5: Managing Local Linux Users and Groups](#chapter-5-managing-local-linux-users-and-groups)
-  - [Abstract Introduction](#abstract-introduction-1)
+  - [Abstract Introduction](#abstract-introduction)
   - [Section 1: Users and Groups](#section-1-users-and-groups)
-    - [Info](#info-15)
-    - [Tips](#tips-15)
+    - [Info](#info)
+    - [Tips](#tips)
   - [Section 2: Gaining Superuser Access](#section-2-gaining-superuser-access)
-    - [Info](#info-16)
+    - [Info](#info-1)
     - [Command: su](#command-su)
-    - [Tips](#tips-16)
+    - [Tips](#tips-1)
   - [Section 3: Managing Local User Accounts](#section-3-managing-local-user-accounts)
-    - [Info](#info-17)
+    - [Info](#info-2)
     - [Commands: useradd, usermod, userdel, passwd](#commands-useradd-usermod-userdel-passwd)
-    - [Tips](#tips-17)
+    - [Tips](#tips-2)
     - [Steps to add User to a Group?](#steps-to-add-user-to-a-group)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-4)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
 - [Chapter 6: Controlling Access to Files with Linux File System Permissions](#chapter-6-controlling-access-to-files-with-linux-file-system-permissions)
 - [Chapter 7: Monitoring and Managing Linux Processes](#chapter-7-monitoring-and-managing-linux-processes)
   - [Section 1: Processes](#section-1-processes)
     - [Command: ps](#command-ps)
       - [Illustration](#illustration)
     - [Command: pstree](#command-pstree)
-    - [Tips](#tips-18)
+    - [Tips](#tips-3)
   - [Section 2: Controlling Jobs](#section-2-controlling-jobs)
     - [Commands: bg, fg](#commands-bg-fg)
       - [Illustration](#illustration-1)
@@ -143,38 +101,38 @@ Linux administration is the art and science of efficiently managing Linux-based 
       - [Illustration](#illustration-3)
     - [Adjust Process Priority using Command: nice](#adjust-process-priority-using-command-nice)
       - [Why the priority level vary from -20 to 19 ?](#why-the-priority-level-vary-from--20-to-19-)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-5)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
 - [Chapter 8: Controlling Services and Daemons](#chapter-8-controlling-services-and-daemons)
-  - [Info](#info-18)
+  - [Info](#info-3)
   - [What is a Daemon?](#what-is-a-daemon)
   - [Command Definitions](#command-definitions)
   - [Illustration](#illustration-4)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-6)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
 - [Chapter 9: Configuring and Securing OpenSSH Service](#chapter-9-configuring-and-securing-openssh-service)
-  - [Info](#info-19)
+  - [Info](#info-4)
   - [Command Definitions](#command-definitions-1)
   - [Illustration](#illustration-5)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-7)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-3)
 - [Chapter 10: Analyzing and Storing Logs](#chapter-10-analyzing-and-storing-logs)
-  - [Info](#info-20)
+  - [Info](#info-5)
   - [Command Definitions](#command-definitions-2)
   - [Illustration](#illustration-6)
     - [Viewing Journal Entries](#viewing-journal-entries)
     - [Searching for Specific Entries](#searching-for-specific-entries)
     - [Persistent Journal](#persistent-journal)
     - [Maintaining Accurate Time](#maintaining-accurate-time)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-8)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-4)
 - [Chapter 11: Managing Red Hat Enterprise Linux Networking](#chapter-11-managing-red-hat-enterprise-linux-networking)
-  - [Info](#info-21)
+  - [Info](#info-6)
   - [Command Definitions](#command-definitions-3)
   - [Illustration](#illustration-7)
     - [List Available Connections](#list-available-connections)
     - [Create a New Connection](#create-a-new-connection)
     - [Modify Connection Settings](#modify-connection-settings)
     - [Activate a Connection](#activate-a-connection)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-9)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-5)
 - [Chapter 12: Archiving and Copying Files Between Systems](#chapter-12-archiving-and-copying-files-between-systems)
-  - [Abstract Introduction](#abstract-introduction-2)
+  - [Abstract Introduction](#abstract-introduction-1)
   - [Section 1: Managing Compressed tar Archives](#section-1-managing-compressed-tar-archives)
     - [Command: tar](#command-tar)
       - [Code Example](#code-example)
@@ -194,24 +152,24 @@ Linux administration is the art and science of efficiently managing Linux-based 
       - [Code Example](#code-example-1)
   - [Additional Important Notes](#additional-important-notes)
     - [When to Use \[scp, rsync\]](#when-to-use-scp-rsync)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-10)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-6)
 - [Chapter 13: Installing and Updating Software Packages](#chapter-13-installing-and-updating-software-packages)
   - [Chapter Info](#chapter-info)
   - [Section 1: Attaching Systems to Subscriptions for Software Updates](#section-1-attaching-systems-to-subscriptions-for-software-updates)
-    - [Info](#info-22)
+    - [Info](#info-7)
     - [Command: subscription-manager](#command-subscription-manager)
       - [Syntax](#syntax)
       - [Example Usage](#example-usage-2)
       - [Key Features](#key-features-4)
   - [Section 2: RPM Software Packages and Yum](#section-2-rpm-software-packages-and-yum)
-    - [Info](#info-23)
+    - [Info](#info-8)
     - [Command: rpm, yum](#command-rpm-yum)
       - [Syntax](#syntax-1)
       - [Example Usage](#example-usage-3)
       - [Key Features](#key-features-5)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-11)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-7)
 - [Chapter 14: Accessing Linux File Systems](#chapter-14-accessing-linux-file-systems)
-  - [Info](#info-24)
+  - [Info](#info-9)
   - [Commands Used: \[ds, lsblk, mount, unmount, ln, find\]](#commands-used-ds-lsblk-mount-unmount-ln-find)
   - [Additional Notes](#additional-notes)
   - [Section 1: Identifying File Systems and Devices](#section-1-identifying-file-systems-and-devices)
@@ -233,20 +191,20 @@ Linux administration is the art and science of efficiently managing Linux-based 
     - [Key Notes](#key-notes)
     - [Section Note](#section-note-2)
   - [Section 4: Locating Files on the System](#section-4-locating-files-on-the-system)
-    - [Info](#info-25)
+    - [Info](#info-10)
     - [Commands Used: find. locate](#commands-used-find-locate)
     - [Illustration](#illustration-9)
     - [Key Notes](#key-notes-1)
     - [Section Note](#section-note-3)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-12)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-8)
 - [Chapter 15: Using Virtualized Systems](#chapter-15-using-virtualized-systems)
-  - [Info](#info-26)
+  - [Info](#info-11)
   - [Section: Installing a New Virtual Machine](#section-installing-a-new-virtual-machine)
     - [Commands: virt-install](#commands-virt-install)
     - [Example Usage](#example-usage-7)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-13)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-9)
 - [Chapter 16: Comprehensive Review](#chapter-16-comprehensive-review)
-  - [Info](#info-27)
+  - [Info](#info-12)
   - [Commands Summerize](#commands-summerize)
 - [Credits](#credits)
 
@@ -363,219 +321,205 @@ Let's break down how you might approach learning the content of the first four c
 # Chapter 1: Accessing the Command Line
 ![Section title card with the prompt line accessing_the_command_line](images/linux-administration-i-01.png)
 
-Let's dive deeper into the first chapter, "Accessing the Command Line." This chapter serves as an introduction to the command-line interface in Linux, an essential skill for any Linux administrator. I'll provide you with a tutorial-style breakdown of the key topics covered in this chapter.
+Friday, 17:40. Sam's laptop boots to a black screen and a blinking cursor. The desktop died in an update: no windows, no mouse, nothing to click. What is left is the keyboard and the one door that never closes, the command line.
 
-## Section 1: Accessing the Command Line Using the Local Console
-### Info
+There are two ways to it, and an admin keeps both in their fingers:
 
-|Info|Details|
-|-|-|
-|**Motivation**| Understanding how to access the command line from the local console is crucial. It provides you with a direct way to interact with your Linux system, which is essential for both system administrators and power users.
-|**Objective**| To introduce you to accessing the command line from the local console.
-|**Workspace**|Press **Ctrl + Alt + F3 or Ctrl + Alt + F4** (or other function keys) to access a virtual terminal.</br>You'll be presented with a text-based login prompt, where you can enter your username and password to access the command line.</br>At the command prompt, you can execute various Linux commands.
+| Where you are | Keys | What you get |
+|---|---|---|
+| The desktop is broken or absent | `Ctrl+Alt+F3` (or F4, F5...) | a plain text login on a virtual terminal |
+| The desktop works (GNOME) | `Ctrl+Alt+T` | a terminal emulator in a window |
 
-### Command: Ctrl + Alt + F3
-- Pressing Ctrl + Alt + F3 switches to the third virtual terminal, where you can log in and access the command line interface.
-- You can switch back to the graphical interface with Ctrl + Alt + F2.
+## The console, when the desktop is gone
 
-### Tips 
-- Keep in mind that the command line is a powerful tool. Always double-check your commands before hitting Enter to prevent unintended consequences.
-- It's essential to keep your username and password secure as this method of access provides full control of the system.
-- Use strong, unique passwords for security.
-- Remember to log out properly when done to free up system resources.
+`Ctrl+Alt+F3` switches to the third virtual terminal. You get a text login prompt: type your username and password, and you land at a command prompt where any Linux command works. `Ctrl+Alt+F2` takes you back to the graphical session (some distributions keep the desktop on F1, so try both).
 
-## Section 2: Accessing the Command Line Using the Desktop
-### Info
+This is the door for recovery and maintenance, because it needs no desktop at all. It also gives full control of the system, so keep the password strong and unique, and log out when you are done, which frees the resources the session holds.
 
-|Info|Details|
-|-|-|
-|**Motivation**| Accessing the command line from the desktop environment is valuable when working on Linux systems with a graphical user interface (GUI). It allows you to switch between graphical and command-line tasks seamlessly.
-|**Objective**| To teach you how to access the command line from the desktop environment (GNOME).
-|**Workspace**|Open a terminal emulator from the GNOME desktop, you can typically find it in the applications menu or by using a keyboard shortcut, often **Ctrl + Alt + T**. 
+## The desktop, when it works
+
+Open the applications menu and look for the terminal, or press `Ctrl+Alt+T`. A terminal emulator is the command line in a window. You run exactly the same commands as on the console, and you can jump between graphical and command-line work without logging out.
 
 ![Empty Ubuntu terminal window showing only the shell prompt](images/linux-administration-i-02.png)
 
-### Command: Ctrl + Alt + T
-- The terminal emulator provides a graphical interface for the command line.
-- You can run commands in the terminal just like you would in the local console.
+Fonts, colours and shortcuts are all yours to change. Learn the launch shortcut first: you will press it all day.
 
-### Tips
-- Terminal emulators are highly customizable. You can change fonts, colors, and keyboard shortcuts to suit your preferences.
-- Familiarize yourself with keyboard shortcuts to launch the terminal quickly.
-- Learning to navigate the GUI using the command line can enhance your efficiency.
+## The shell: two commands for when you are lost
 
-## Section 3: Executing Commands Using the Bash Shell
-### Info
+Whichever door you used, you are now talking to a shell, and on most distributions it is Bash. Two commands answer the only two questions you have when lost: where am I, and what is here?
 
-|Info|Details|
-|-|-|
-|**Motivation**| The Bash shell is the workhorse of the command line. It provides a powerful environment for executing commands, scripting, and automation. Understanding how to use it is essential for effective Linux administration.
-|**Objective**| To introduce you to the Bash shell and executing basic commands.
-|**Workspace**|Learn to run simple commands like ls (list files) and pwd (print working directory) to navigate and inspect the file system.</br>Understand command structure and options.
+| Command | What it does | Usage |
+|---|---|---|
+| `ls` | lists files and directories in the current directory | `ls [options] [directory]` |
+| `ls -l` | the same in long format | `ls -l [directory]` |
+| `pwd` | prints the current working directory | `pwd` |
 
-### Commands: ls, pwd
-
-|Command|	Description|	Usage|
-|--|--|--|
-|ls|	List files and directories in the current directory.|	ls [options] [directory]
-|ls -l|	List files and directories in long format.|	ls -l [directory]
-|pwd|	Print the current working directory.|	pwd
-
-The Bash shell is your command-line interface. You'll use it to execute commands and manage the system.
-
-Example commands include ls (list files) and pwd (print working directory). These commands help you navigate and inspect the file system.
+`ls` first, the home directory in colour:
 
 ![Terminal output of ls listing home directory files and folders in colour](images/linux-administration-i-03.png)
 
+Then `ls -l`, which adds permissions, owners, sizes and dates:
+
 ![Terminal output of ls -l showing permissions, owners, sizes and dates for home directory entries](images/linux-administration-i-04.png)
+
+And `pwd`, which says where you are:
 
 ![Terminal output of pwd printing the path /home/yousri](images/linux-administration-i-05.png)
 
-### Tips
-- Create aliases for frequently used commands to save time and reduce typing errors. For example, alias ll='ls -l' makes ll equivalent to ls -l.
-- Mastering basic Bash commands is crucial; these skills form the foundation of your Linux administration knowledge.
-- Use descriptive and meaningful file and directory names to make your work more manageable.
+Typing `ls -l` a hundred times a day? An alias does it for you: `alias ll='ls -l'` makes `ll` mean `ls -l`. Mastering these basics matters more than it looks, since every later chapter stands on them. And name your files and directories so you can still read them in a month.
 
-## Section 4: Lab: Accessing the Command Line
-### Info
+### Try it before you go on
 
-|Info|Details|
-|-|-|
-|**Motivation**| Hands-on labs are essential for reinforcing your learning and building confidence in your command-line skills.
-|**Objective**| A practical exercise to solidify your understanding of accessing the command line.
-|**Workspace**|Exercise accessing the command line both from the local console and within the GNOME desktop environment.</br>Practice running basic commands and navigating the file system to become comfortable with the command-line interface.
-|**Clean Code Advice**| In your commands and scripts, use meaningful and self-explanatory variable and file names. Writing clear and concise code makes it easier to understand and maintain.
-|**Pro Programmer's Tips**|Document your commands and their results for reference.</br>Use version control tools to track changes in your scripts and configurations.
+Do the whole thing once, both ways: reach the command line from the console and from the GNOME desktop, then run `ls`, `ls -l` and `pwd` in each and get comfortable moving around. Write down the commands and what they printed, and keep your scripts in version control once you have some. Use clear names for variables and files, so the next person (you, in a month) can follow.
 
-## Tips
-- Practice Regularly: The more you practice, the more proficient you become. Make the command line your playground and test various commands.
-- Embrace Mistakes: Don't be afraid to make mistakes on the command line. It's a great way to learn. If you make an error, you can often recover or start over.
-- Seek Additional Resources: Complement your learning with books, online tutorials, and Linux forums. Learning from a variety of sources can provide different perspectives and insights.
-- Keep a Cheat Sheet: Many Linux administrators maintain a list of common commands and shortcuts for quick reference. This can save you time and effort in your daily tasks.
+Three habits help from day one:
 
-## Frequently Asked Questions (FAQ)
-What is the command line, and why is it important in a Linux environment?
-- Answer: The command line is a text-based interface to interact with a computer's operating system. It's important in Linux for tasks like system administration, automation, and efficient file management.
+- **Read the line before you press Enter.** The command line is powerful, and it does what you typed.
+- **Make mistakes here.** It is the cheapest place to make them, and you can often recover or start over.
+- **Keep a cheat sheet.** Many administrators keep a list of common commands and shortcuts. Add books, tutorials and forums for other points of view.
 
-Explain the difference between the local console and the desktop environment when accessing the command line.
-- Answer: The local console is a text-based interface directly on the system, while the desktop environment is a graphical user interface. The console is useful for system recovery and maintenance, whereas the desktop environment provides a user-friendly interface.
+Sam is in, and the prompt is blinking. Now the real question: where is anything? That is the file system, and it is the next chapter.
 
-What is the purpose of the Bash shell, and how does it differ from other shells?
-- Answer: Bash is a command-line shell used for executing commands and scripts. It's the default shell in most Linux distributions. Differences between shells include syntax and features.
+### Asked in interviews
 
-How do you navigate through directories using the command line, and what are some common commands for file management?
-- Answer: Use commands like cd to change directories and ls to list files. File management commands include cp, mv, and rm.
+| Question | Short answer |
+|---|---|
+| What is the command line, and why does it matter in Linux? | A text-based interface to the operating system. It is how you do system administration, automation and efficient file management. |
+| Local console or desktop: what is the difference? | The console is a text interface directly on the system, useful for recovery and maintenance. The desktop is the graphical interface, friendlier day to day. |
+| What is Bash, and how does it differ from other shells? | A command-line shell for running commands and scripts, the default in most distributions. Shells differ in syntax and features. |
+| How do you move around and manage files? | `cd` to change directory, `ls` to list. `cp`, `mv` and `rm` to manage files. |
 
 # Chapter 2: Managing Files From the Command Line
 ![Section title card with the prompt line managing_files_from_command_line](images/linux-administration-i-06.png)
 
-In this chapter, you'll embark on a journey through the intricacies of managing files from the Linux command line. Effective file management is a fundamental skill for Linux administrators and users alike. Understanding the structure of the Linux file system, how to locate files, and mastering key file management commands are essential. From organizing your own projects to finding important data efficiently, these skills will serve you well in your Linux journey.
+Monday, 09:00. The ticket says: "where does this server keep its logs?" There is no search box to ask. There is a map, though, and once you have it you stop guessing: everything on a Linux system hangs off one tree that starts at `/`, and every branch has a job. Logs live in `/var`, settings in `/etc`, your files in `/home`.
 
-## Section 1: The Linux File System Hierarchy
-### Info
+This chapter is the map, then three tools to work with it: `find` to locate things, `cp`, `mv` and `rm` to move them around, and wildcards to say "all of those" in one go.
 
-|Info|Details|
-|-|-|
-**Motivation**| Understanding the Linux file system hierarchy is fundamental to effective file and system management. It provides the structure for where data and system files are located.
-**Objective**| Gain a deep understanding of the Linux file system hierarchy.
-**Workspace**|Open a terminal emulator to access the command line, as you learned in the previous chapter.
+## The map: the file system hierarchy
 
-### The Linux File System Hierarchy
-The Linux File System is organized logically into a hierarchical structure, which aims to ensure user-friendly and secure usage of the system. The organization provides both system-level protection and individual user privacy. Each direcotry serving a specific purpose. 
-
-- The Linux file system hierarchy is a structured layout of directories and files, starting with the root directory /.
-- Key directories include /bin (system binaries), /home (user home directories), and /etc (system configuration files).
+The Linux file system is one hierarchy, organized logically to be friendly and safe: system-level protection on one side, each user's privacy on the other. Every directory serves one purpose. It starts at the root directory `/`.
 
 ![filesystem](https://www.linuxfoundation.org/hs-fs/hubfs/Imported_Blog_Media/standard-unix-filesystem-hierarchy-1.png?width=1817&height=1001&name=standard-unix-filesystem-hierarchy-1.png)
-Common directories in the Linux file system hierarchy include:
 
-|Directory|Details|
-|--|--|
-|/ (Root Directory)| The root of the file system. Everything on a Linux system, including all files and directories, stems from this directory.</br>![Terminal output of ls / listing the top-level root directories](images/linux-administration-i-07.png)
-|/bin (Binary Programs)| Essential binary files required for booting and repairing the system. It contains fundamental commands, such as ls (list files), cp (copy), and mv (move).</br>![Terminal output of ls /bin listing executable programs in columns](images/linux-administration-i-08.png)
-|/boot (Boot Files)| Contains boot loader and kernel files necessary for system startup.</br>![Terminal output of ls /boot listing kernel, initrd and grub files](images/linux-administration-i-09.png)
-|/dev (Device Files)| Contains special files representing devices connected to the system, such as hard drives, partitions, and peripheral devices.</br>Within the /dev directory, you can find various devices, including disks and disk drives, which are known as block devices in Linux. The hard disks (mass storage devices) connected to the system are represented by device files such as /dev/sda (1,2,3, etc.), while USB devices are denoted by device files like /dev/usb (1,2,3, etc.).</br>![Terminal output of ls /boot listing kernel, initrd and grub files](images/linux-administration-i-10.png)
-|/etc (System Configuration Files)| Houses system-wide configuration files and scripts. Important system configuration files, including network settings and software configurations, are stored here. These configuration files control various aspects of the Linux system, including network configuration, authentication, services, and hardware settings.</br>![Terminal output of ls /etc listing configuration files and directories](images/linux-administration-i-11.png)</br>Important files housed in the /etc direcotry:</br>&ensp;&ensp;&ensp;passwd: contains user account information.</br>&ensp;&ensp;&ensp;hosts: responsible for Domain Name System (DNS) resolution.</br>&ensp;&ensp;&ensp;fstab: contains file system mount information.</br>&ensp;&ensp;&ensp;Sudoers: contains the information for sudo users.
-|/home (User Home Directories)| Contains user home directories. Each user has a subdirectory in /home where they can store personal files and configuration settings.</br>![Terminal output of ls /home showing the single user directory yousri](images/linux-administration-i-12.png)
-|/lib (Libraries)| Essential shared libraries, including the C programming code library, and kernel modules used by various programs. These files are essential in booting the file system and executing commands within the root file system.</br>Shared libraries are identified by their file extension *.so. The Windows equivalent would be a Dynamic Link Library (.DLL). These libraries are vital for the normal functioning of the system.</br>![Terminal output of ls /lib listing library directories and files](images/linux-administration-i-13.png)
-|/media (Removable Media)| Used for mounting removable media devices like USB drives and optical discs. When a removable device is attached, it is typically mounted in a subdirectory here.</br>![Terminal output of ls /media showing the yousri mount directory](images/linux-administration-i-14.png)
-|/mnt (Mount Points)| A directory often used for mounting temporary file systems or network shares. System administrators can choose to mount various resources in subdirectories under /mnt.
-|/opt (Optional Software)| A location for optional or add-on software packages, often from third-party sources.</br>![Terminal output of ls /opt listing installed application folders such as docker-desktop and google](images/linux-administration-i-15.png)
-|/proc (Kernel and Process Information)| A pseudo-file system that provides information about running processes and kernel parameters. It is used for interacting with and monitoring system processes.
-|/root (Root User's Home)| The home directory of the root user, typically used for system administration tasks.</br>![Terminal output of sudo ls /root with a password prompt, listing the snap directory](images/linux-administration-i-16.png)
-|/sbin (System Binaries)| Contains essential system administration binaries. These binaries are required for system maintenance and recovery.
-|/srv (Service Data)| This directory is used for data related to services provided by the system, such as web server content.
-|/tmp (Temporary Files)| A directory for storing temporary files created by various applications and users. The contents of /tmp are typically volatile and often deleted on system reboot.</br>By using the /tmp directory, programs can share temporary data without encumbering other directories, thus promoting system stability.</br>![Terminal output of ls /tmp listing temporary files and directories](images/linux-administration-i-17.png)
-|/usr (User Binaries and Libraries)| Contains user binaries, libraries, and data files. This directory can be shared among multiple systems over a network. The contents within the /usr directory are usually read-only. </br>![Terminal output of ls /usr listing bin, lib, share, src and other subdirectories](images/linux-administration-i-18.png)</br>Important Direcotries found in the /usr directory include the following:</br>&ensp;&ensp;&ensp;~ /usr/bin: non-essential binary files for user programs (if you can’t find a user binary under /bin, look in /usr/bin)</br>&ensp;&ensp;&ensp;~ /usr/sbin: non-essential binaries intended for use by the system administrator (if you can’t find a system binary under /sbin, look in /usr/sbin).</br>&ensp;&ensp;&ensp;~ /usr/lib: shared libraries used by /usr/bin and /usr/sbin</br>&ensp;&ensp;&ensp;~ /usr/include: C++ header files for C++ development</br>&ensp;&ensp;&ensp;~ /usr/local: user programs that you install from source (e.g., when you install Apache from source, it goes under /usr/local/apache2)</br>&ensp;&ensp;&ensp;~ /usr/src: Linux kernel sources, header-files, and documentation</br>&ensp;&ensp;&ensp;~ /usr/share: architecture-dependent data that is shared by applications
-|/var (Variable Data)| Used for variable data files that change during the operation of the system, such as log files, mail spools, and other frequently changing data. It also includes system and application logs.</br>Other subdirectories within the /var directory include /var/spool for storing data that is awaiting processing by programs or users, such as print jobs queues and mail queues; /var/tmp for holding temporary files that are typically not preserved during system reboots; and /var/cache, which contains cached data from applications.</br>![Terminal output of ls /var listing backups, cache, log, spool and other directories](images/linux-administration-i-19.png)
+Open a terminal, as you learned in Chapter 1, and look at the top of the tree. It is easier to remember by job than as one long list, so here it is in five groups.
 
-### Tips
-- Use descriptive and well-organized directory structures for your own projects.
-- When navigating the file system, use tab completion to save time and reduce the risk of typos.
+### The root
 
-## Section 2: Locating Files by Name
-### Info
+| Directory | What lives there |
+|---|---|
+| `/` (root directory) | The root of the file system. Everything on a Linux system, every file and directory, stems from this directory.<br>![Terminal output of ls / listing the top-level root directories](images/linux-administration-i-07.png) |
 
-|Info|Details|
-|-|-|
-|**Motivation**| The ability to locate files by name is essential for efficient file management and data retrieval. This skill saves time and effort when dealing with a large number of files.
-**Objective**| Learn how to locate files by name.
-**Workspace**| Continue using the terminal emulator.
+### Programs and libraries
 
-### Command: find
+| Directory | What lives there |
+|---|---|
+| `/bin` (binary programs) | Essential binaries needed to boot and repair the system: the fundamental commands such as `ls` (list files), `cp` (copy) and `mv` (move).<br>![Terminal output of ls /bin listing executable programs in columns](images/linux-administration-i-08.png) |
+| `/sbin` (system binaries) | Essential system administration binaries, required for maintenance and recovery. |
+| `/lib` (libraries) | Essential shared libraries, including the C programming library, and the kernel modules used by various programs. They are needed to boot and to run commands on the root file system. Shared libraries end in `.so`; the Windows equivalent is the Dynamic Link Library (`.DLL`).<br>![Terminal output of ls /lib listing library directories and files](images/linux-administration-i-13.png) |
+| `/usr` (user binaries and libraries) | User binaries, libraries and data files. It can be shared by several systems over a network, and its contents are usually read-only.<br>![Terminal output of ls /usr listing bin, lib, share, src and other subdirectories](images/linux-administration-i-18.png) |
+| `/opt` (optional software) | A home for optional, add-on software packages, often from third parties.<br>![Terminal output of ls /opt listing installed application folders such as docker-desktop and google](images/linux-administration-i-15.png) |
 
-|Command|Description|
-|-|-|
-|find|Used to locate files by its name|
+`/usr` has a lot inside, and the rule of thumb is simple: if you cannot find a binary under `/bin` or `/sbin`, look in the `/usr` twin.
 
-The find command is a powerful tool for locating files by name. For example, find / -name myfile.txt searches for a file named myfile.txt starting from the root directory /.
+| Inside `/usr` | What it holds |
+|---|---|
+| `/usr/bin` | non-essential binaries for user programs (not under `/bin`? look here) |
+| `/usr/sbin` | non-essential binaries for the system administrator (not under `/sbin`? look here) |
+| `/usr/lib` | shared libraries used by `/usr/bin` and `/usr/sbin` |
+| `/usr/include` | header files for C and C++ development |
+| `/usr/local` | programs you install from source (Apache from source goes under `/usr/local/apache2`) |
+| `/usr/src` | Linux kernel sources, header files and documentation |
+| `/usr/share` | architecture-independent data shared by applications |
 
-You can refine your search by specifying directories, file types, and more.
+### Boot, hardware and settings
+
+| Directory | What lives there |
+|---|---|
+| `/boot` (boot files) | The boot loader and kernel files needed for system startup.<br>![Terminal output of ls /boot listing kernel, initrd and grub files](images/linux-administration-i-09.png) |
+| `/dev` (device files) | Special files that represent the devices connected to the system: hard drives, partitions, peripherals. Disks are block devices in Linux, shown as device files such as `/dev/sda` (with `1`, `2`, `3`... for partitions; NVMe disks look like `/dev/nvme0n1p1`), and USB devices appear under `/dev/bus/usb`. |
+| `/etc` (system configuration) | System-wide configuration files and scripts: network settings, authentication, services, hardware, software.<br>![Terminal output of ls /etc listing configuration files and directories](images/linux-administration-i-11.png) |
+
+The `b` at the start of each line below marks a block device, here an NVMe disk and its first partition:
+
+```text
+$ ls -l /dev/nvme0n1 /dev/nvme0n1p1
+brw-rw---- 1 root disk 259, 0 Dec 18 10:43 /dev/nvme0n1
+brw-rw---- 1 root disk 259, 1 Dec 18 10:56 /dev/nvme0n1p1
+```
+
+Four files in `/etc` that you will meet again and again:
+
+| File | What it holds |
+|---|---|
+| `passwd` | user account information |
+| `hosts` | a local table that maps host names to IP addresses, without asking DNS |
+| `fstab` | file system mount information |
+| `sudoers` | who may use `sudo` |
+
+### People and their data
+
+| Directory | What lives there |
+|---|---|
+| `/home` (home directories) | One subdirectory per user, for personal files and settings.<br>![Terminal output of ls /home showing the single user directory yousri](images/linux-administration-i-12.png) |
+| `/root` (the root user's home) | The home directory of the root user, typically used for system administration tasks.<br>![Terminal output of sudo ls /root with a password prompt, listing the snap directory](images/linux-administration-i-16.png) |
+| `/srv` (service data) | Data for services the system provides, such as web server content. |
+
+### The moving parts
+
+| Directory | What lives there |
+|---|---|
+| `/proc` (kernel and process information) | A pseudo-file system with information about running processes and kernel parameters. You use it to inspect and monitor them. |
+| `/var` (variable data) | Files that change while the system runs: log files, mail spools, other frequently changing data.<br>![Terminal output of ls /var listing backups, cache, log, spool and other directories](images/linux-administration-i-19.png) |
+| `/tmp` (temporary files) | Scratch space for applications and users. Contents are typically volatile and often deleted on reboot. Programs can share temporary data there without cluttering other directories, which helps keep the system stable.<br>![Terminal output of ls /tmp listing temporary files and directories](images/linux-administration-i-17.png) |
+
+`/var` has its own sub-areas: `/var/spool` for data waiting to be processed (print queues, mail queues), `/var/tmp` for temporary files that are typically not preserved across reboots, and `/var/cache` for cached application data. That is where the ticket's answer lives: logs are in `/var`.
+
+### Plugging things in
+
+| Directory | What lives there |
+|---|---|
+| `/media` (removable media) | Where removable devices such as USB drives and optical discs are typically mounted, in a subdirectory.<br>![Terminal output of ls /media showing the yousri mount directory](images/linux-administration-i-14.png) |
+| `/mnt` (mount points) | A directory often used for temporary file systems or network shares. An administrator can mount resources in subdirectories under it. |
+
+Two habits for this map: keep your own projects in clear, well-organized directories, and use Tab completion when you navigate, which saves time and typos.
+
+The map says where things should be. Next: what to do when you cannot remember.
+
+## Finding a file: `find`
+
+`find` looks for files by name, starting from a directory you choose and going through every subdirectory below it.
+
+| Command | What it does |
+|---|---|
+| `find` | locates files by name (and, as you will see, by other criteria too) |
 
 ```bash
 # find looks through a folder tree; -name matches the file name
 find /path/to/search -name 'filename'
 ```
-In this Command:
-- '/path/to/search/': Replace this with the directory where you want to start your search. The command will search for the specified file name and its variations starting from directory and its subdirectories.
-- '"filename"': Replace this with the name of file you're looking for. You can use wildcards to search for files with a specific pattern. For example; if you want to find all files with a '.txt' extention, you can use '**"*.txt"**'.
 
-Here is an example to find all text files (files with a '.txt' extention) in the users's home directory
+Replace `/path/to/search/` with the directory where the search should start, and `filename` with the name you want. A wildcard works too: to find every file with a `.txt` extension, use `"*.txt"`. For example, `find / -name myfile.txt` starts from the root directory `/` and looks for a file called `myfile.txt`. Here is every text file in a user's home directory:
+
 ```bash
 # every file ending in .txt under /home/user (quotes stop the shell expanding
 # *)
 find /home/user -name "*.txt"
 ```
-This command will search the /home/user directory and its subdirectories for files with names ending in .txt.
 
-Keep in mind that the find command is very flexible and can be used to search for files using various criteria, not just by name. It's a versatile tool for locating and working with files in a Linux or Unix system.
+It searches `/home/user` and everything below it for names that end in `.txt`. `find` is a flexible tool: you can refine a search by directory, file type and more, and for more complex patterns you can use regular expressions. One warning from the book: starting from `/` can take a while to finish.
 
-### Tips
-- Use regular expressions to create more flexible and complex file search patterns.
-- Be cautious when searching from the root directory (/), as it may take some time to complete.
+You can find things. Now you can move them, and, with one wrong flag, lose them.
 
-## Section 3: Managing Files Using Command-Line Tools
-### Info
+## Copy, move, remove: `cp`, `mv`, `rm`
 
-|Info|Details|
-|-|-|
-**Motivation**| Learning to manage files using command-line tools is vital for Linux administrators. These tools provide efficient ways to handle files and directories.
-**Objective**| Understand how to manage files using command-line tools.
-**Workspace**| Stay within the terminal emulator.
+| Command | What it does |
+|---|---|
+| `cp` | Copies files or directories from one location to another. The source stays; the destination gets a duplicate. |
+| `mv` | Moves or renames files or directories: it changes the location or the name of the source. |
+| `rm` | Removes (deletes) files or directories. Deleted files are typically not recoverable. |
 
-### Commands: cp, mv, rm
-
-|Command|	Description|
-|--|--|
-|cp|	Copies files or directories from one location to another.</br>It creates a duplicate of the source file or directory in the destination.
-|mv|	Moves or renames files or directories from one location to another.</br>It changes the location or name of the source file or directory.
-|rm|	Removes (deletes) files or directories.</br>Be cautious, as deleted files are typically not recoverable.
-
-Commands like cp (copy), mv (move), and rm (remove) are used for common file management tasks.
-
-For example, cp file1.txt /path/to/destination copies a file, mv file1.txt newname.txt renames a file, and rm file1.txt deletes a file.
-
-### Bash Codes Examples
+In one line each: `cp file1.txt /path/to/destination` copies a file, `mv file1.txt newname.txt` renames one, and `rm file1.txt` deletes one. The full set:
 
 ```bash
 # Copy a file from the current directory to another directory
@@ -603,196 +547,134 @@ rm -f file.txt
 rm -r directory/
 ```
 
-### Tips
-- Please exercise caution when using the rm command, especially with the -r (recursive) option, as it can permanently delete files and directories. Double-check the paths and consider using -i (interactive) option to confirm each file deletion.
-- Use the -r option with cp and mv to work with directories and their contents.
-- Be cautious with the rm command, as deleted files are not typically recoverable.
+Use `-r` with `cp` to work on a directory and everything in it.
 
-## Section 4: Matching File Names Using Path Name Expansion
-### Info
+> [!WARNING]
+> `rm`, and `rm -r` most of all, deletes permanently: there is no trash can on the command line. Check the path twice before you press Enter, and consider `-i` (interactive), which asks before each deletion.
 
-|Info|Details|
-|-|-|
-**Motivation**| Path name expansion is a handy feature for quickly working with files based on their names. It simplifies file operations and saves time.
-**Objective**| Explore path name expansion to match file names efficiently.
-**Workspace**| Continue using the terminal emulator.
+Typing one file name at a time gets old fast. There is a shortcut.
 
-### Wildcards
-In the Bash shell, there are several wildcards, also known as glob patterns, that you can use to match files and directories based on patterns. Here are the most commonly used wildcards:
+## Wildcards: saying "all of those"
 
-|Wildcard|Description|
-|--|--|
-|* (Asterisk)| Matches any sequence of characters. For example, *.txt matches all files with a .txt extension.
-|? (Question Mark)| Matches any single character. For example, file?.txt matches files like file1.txt and fileA.txt.
-|[ ] (Square Brackets)| Matches a single character from a specified range or set. For example, [0-9] matches any single digit.
-|[! ] (Exclamation Mark within Square Brackets)| Matches any single character that is not in the specified range or set. For example, [!aeiou] matches any character that is not a vowel.
-|{ } (Braces)| Allows you to specify multiple patterns or options. For example, {file1,file2}.txt matches either file1.txt or file2.txt.
-|** (Double Asterisk)| Used for recursive globbing. It matches directories and their contents recursively. For example, **/*.txt matches all .txt files in subdirectories.
+Before the command runs, the shell expands patterns such as `*.txt` into the matching file names. That is path name expansion, also known as **wildcards** or glob patterns, and it works with `ls`, `cp`, `mv`, `rm` and more. For example, `cp *.txt /path/to/destination` copies every file with a `.txt` extension.
 
-These wildcards provide powerful pattern-matching capabilities when working with files and directories in the command line. You can use them with various commands, such as ls, cp, mv, and rm, to perform operations on files that match specific patterns.
+| Wildcard | Matches | Example |
+|---|---|---|
+| `*` | any sequence of characters | `*.txt` matches every file with a `.txt` extension |
+| `?` | any single character | `file?.txt` matches `file1.txt` and `fileA.txt` |
+| `[ ]` | a single character from a range or set | `[0-9]` matches any single digit |
+| `[! ]` | any single character *not* in the range or set | `[!aeiou]` matches any character that is not a vowel |
+| `{ }` | several patterns or options | `{file1,file2}.txt` matches `file1.txt` or `file2.txt` |
+| `**` | recursive: directories and their contents | `**/*.txt` matches all `.txt` files in subdirectories |
 
-**Command Explanation**:
-- Path name expansion is also known as "**wildcards**." Common wildcards include * (matches any characters) and ? (matches a single character).
-- For example, cp *.txt /path/to/destination copies all files with the .txt extension to the destination directory.
+Five patterns in action, each built on the one before.
 
-### Bash Code Examples using Wildcards
-
-1- Matching All Files in the Current Directory:
-- To list all files in the current directory, you can use the * wildcard character, which matches any sequence of characters.
+List everything in the current directory with `*`, which matches any run of characters:
 
 ```bash
 # * matches any run of characters: lists every name here
 ls *
 ```
 
-2- Matching Files with a Specific Extension:
-- If you want to list all files with a specific file extension (e.g., .txt), you can use the * wildcard with the extension.
+List only the files with one extension, with `*` and the extension:
 
 ```bash
 # *.txt matches every name that ends in .txt
 ls *.txt
 ```
 
-3- Matching Files with Variable Names:
-- You can use the ? wildcard character to match a single character. For example, to list files with names like file1.txt and file2.txt, you can use:
+Match names like `file1.txt` and `file2.txt` with `?`, which stands for one character:
 
 ```bash
 # ? matches exactly one character: file1.txt, fileA.txt, ...
 ls file?.txt
 ```
 
-4- Matching Files with Variable Characters:
-- To match files with variable characters, you can use character classes in square brackets. For example, to list files with names like fileA.txt and fileB.txt, you can use:
+Match `fileA.txt` and `fileB.txt` with a character class in square brackets:
 
 ```bash
 # [A-B] matches one character from the range A to B
 ls file[A-B].txt
 ```
 
-5- Combining Wildcards:
-- You can also combine multiple wildcards to create more complex patterns. For example, to list all files with a single-digit number in the name and a .txt extension, you can use:
+And combine them: every file with a single-digit number just before the `.txt`:
 
 ```bash
 # any name that ends with a digit before .txt
 ls *[0-9].txt
 ```
 
-### Tips
-- Be careful when using wildcards to avoid unintended operations.
-- Use the ls command with wildcards to preview which files will be affected by a command.
+One catch: in Bash, `**` only recurses after `shopt -s globstar`. Without it, `**` is just two `*` and only reaches one directory down.
 
-## Frequently Asked Questions (FAQ)
-Q: What is the default directory structure of the Linux File System?
-- The default structure of the Linux File System is a hierarchical structure that begins with the root directory. All other directories stem from the root directory.
+The rule that saves careers: a wildcard is only as careful as you are. **Preview with `ls` before you destroy.** `ls *.txt` shows exactly the files that `rm *.txt` would take, so look first.
 
-Q: What is an inode and how is it used in the Linux File System?
-- An inode is an index node. It serves as a unique identifier for a specific piece of metadata on a given filesystem. Each piece of metadata describes what we think of as a file.
+Sam's ticket is closed: logs are in `/var`, and the lesson is that the map, plus `find`, plus a careful wildcard, gets you anywhere. But where do you read about a command you have never seen? That is Chapter 3.
 
-Q: How do I manage disk space in the Linux File System?
-- You can manage disk space using the Graphical User Interface (GUI). Disk space management can be done using a file manager, but you can also use the du (disk usage), and df (disk free) commands in the terminal.
+### Quick-fire round
 
-Q: How is data organized in the Linux File System?
-- Linux uses devices to receive, send, and store data. Typically, devices correspond to physical hardware components like hard disks, USB sticks, or input/output devices such as a keyboard. However, some devices may not have a hardware component, and in such cases, the kernel provides pseudodevices that you can access as if they were physical devices.
-- When formatting a partition on a disk, the operating system writes the filesystem, as we have previously discussed, so that you can efficiently organize data within the logical filesystem hierarchy provided by Linux.
-
-Q: What is the difference between the root directory and the home directory in Linux?
-- The root directory is the top most level of the Linux File System, and everything, including the home directory, falls under the root directory. The home directory contains the data for a particular user. Every user registered on the system will have their own named directory under the home directory.
-
-Q: How do you create and delete files and directories in the Linux File System?
-- The creation and deletion of files and folders are possible through both the GUI and the command-line terminal. The GUI provides an intuitive approach where you can simply right-click anywhere and create a new folder.
-- Alternatively, in the terminal, you can use the mkdir command to create a new directory. Similarly, to create a new file, you can use the touch command.
-
-Q: How do you locate files by name using the find command, and provide an example?
-- Answer: The find command searches for files by name in a specified directory. For example, to find all .txt files in the /home/user directory, you can use find /home/user -name "*.txt".
-
-Q: What is path name expansion, and how can you use wildcards to match file names?
-- Answer: Path name expansion allows you to use wildcards like *, ?, [ ], and { } to match file names based on patterns. For example, *.txt matches all files with a .txt extension.
-
-Q: Explain the purpose of file permissions in Linux and provide an example of changing file permissions.
-- Answer: File permissions control who can access and modify files. You can change file permissions using the chmod command. For example, chmod 644 file.txt sets read and write permissions for the owner and read-only permissions for others.
+| Question | Answer |
+|---|---|
+| What is the default directory structure of the Linux file system? | A hierarchy that begins with the root directory. Every other directory stems from it. |
+| What is an inode? | An index node: the unique identifier for the metadata that describes what we think of as a file, on a given file system. |
+| How do you manage disk space? | With a file manager in the GUI, or in the terminal with `du` (disk usage) and `df` (disk free). |
+| How is data organized? | Linux uses devices to receive, send and store data. Devices usually map to hardware (disks, USB sticks, keyboards); where none exists, the kernel offers pseudodevices you use as if they were physical. Formatting a partition writes a file system onto it, which organizes the data inside the Linux hierarchy. |
+| Root directory versus home directory? | The root directory is the top of everything, and the home directory sits under it. A home directory holds one user's data; every registered user gets their own under `/home`. |
+| How do you create and delete files and directories? | In the GUI (right-click, new folder) or the terminal: `mkdir` creates a directory, `touch` creates a file, `rm` deletes. |
+| How do you locate files by name? | `find`: for all `.txt` files in `/home/user`, `find /home/user -name "*.txt"`. |
+| What is path name expansion? | Wildcards such as `*`, `?`, `[ ]` and `{ }` match file names by pattern. `*.txt` matches every file with a `.txt` extension. |
+| What are file permissions for, and how do you change them? | They control who can access and modify files. With `chmod`: `chmod 644 file.txt` gives the owner read and write, everyone else read-only. |
 
 # Chapter 3: Getting Help in Red Hat Enterprise Linux
 ![Section title card with the prompt line getting_help_in_redhat_enterprise_linux](images/linux-administration-i-20.png)
-## Abstarct Introduction
-In Chapter 3, we explore the essential skill of seeking help and documentation in Red Hat Enterprise Linux. As a system administrator, it's crucial to know how to access and utilize various resources to find solutions, troubleshoot problems, and learn about the system.
 
-## Section 1: Reading Documentation Using man Command
-### Info
+Wednesday, 02:15. A server in a rack room, no browser, and Sam needs to remember what a flag on `tar` does. Nobody to ask, and no search engine to ask either. But the manual is on the machine, and so is a lot more. A good administrator is not the one who remembers every option; it is the one who knows where the answer is, and reaches it in ten seconds.
 
-|Info|Details|
-|-|-|
-Motivation| Accessing the built-in manual pages is fundamental for understanding command usage and options.
-Objective| Learn how to use the man command to access command documentation.
-Explanation|The man command is a vital tool for accessing manual pages in Linux. These pages provide detailed information about command usage, options, and functionality. 
+Here are the places to look, from the quickest to the most official.
 
-### Command: man
+## `man`: the manual page
 
-|Command|	Description|
-|-|-|
-|man|	Displays the manual page for a specified command.
+`man` displays the manual page for a command: usage, options and what it does.
 
-To use man, simply type man followed by the command you want to learn about:
 ```bash
 # man opens the manual page of ls
 man ls
 ```
-This command displays the manual page for the ls command. You can navigate through the manual using arrow keys, and press 'q' to exit.
+
+Move through the page with the arrow keys, and press `q` to exit.
+
 ![Manual page for the ls command opened with man ls, showing name, synopsis and options](images/linux-administration-i-21.png)
 
-### Tips
-- Use the man command to quickly access command documentation.
-- Manual pages are organized into sections, so you may need to specify the section number (e.g., man 5 passwd for file format descriptions).
+Manual pages are organized into sections, so a name can exist in more than one. If the first match is not the one you wanted, give the section number: `man 5 passwd` shows the file format description rather than the command.
 
-## Section 2: Reading Documentation Using info Command
-### Info
+## `info`: the longer read
 
-|Info|Details|
-|-|-|
-Motivation| Learn about an alternative documentation system, "info," which provides more extensive documentation for certain commands.
-Objective| Learn how to use the info command to access detailed documentation.
-Explanation|The info command provides a more extensive documentation system compared to man. It's often used for commands and concepts that require in-depth explanations. 
+`info` is a second documentation system, with more extensive explanations for some commands and concepts.
 
-### Command: info
-
-|Command|	Description|
-|-|-|
-|info|	Displays detailed documentation for a specified command or concept.|
-
-To access info pages, use:
 ```bash
 # info opens the GNU info manual of a command
 info command
 ```
 
-For example:
+For example, the `tar` manual:
+
 ```bash
 # the info manual of tar
 info tar
 ```
+
 ![Info page for tar opened with info tar, showing its synopsis and usage forms](images/linux-administration-i-22.png)
 
-### Tips
-- info pages are structured, and you navigate them using arrow keys and commands like 'n' (next) and 'p' (previous).
-- Some commands may have both man and info pages, allowing you to choose the depth of information you need.
+Info pages are structured: use the arrow keys, `n` for the next page and `p` for the previous one. When a command has both, `man` gives you the short answer and `info` the deep one, so choose by how much you need.
 
-## Section 3: Reading Documentation in /usr/share/doc
-### Info
+## `/usr/share/doc`: what the package shipped with
 
-|Info|Details|
-|-|-|
-|Motivation| Discover additional documentation stored in the /usr/share/doc directory.
-|Objective| Learn how to find and read package-specific documentation.
-|Explanation|Many Linux packages come with additional documentation stored in the /usr/share/doc directory. This documentation includes README files, changelogs, and usage guides. 
+Many packages install more documentation than a manual page: README files, changelogs, usage guides. It all lives under `/usr/share/doc`, mostly as plain text, so you can read it with any viewer.
 
-### Commands: cd, ls, less
-
-|Command|	Description|
-|-|-|
-|cd|	Change directory to access package documentation.
-|ls|	List available documentation packages.
-|less|	View the content of specific documentation files.
-
-To access this documentation, you can navigate to the directory and view the files.
+| Command | What it does here |
+|---|---|
+| `cd` | changes into the documentation directory |
+| `ls` | lists the available documentation packages |
+| `less` | shows one documentation file, a screen at a time |
 
 ```bash
 # cd = change directory
@@ -802,118 +684,65 @@ ls
 # less shows a file one screen at a time (package_name is a placeholder)
 less package_name/README
 ```
-Example of reading gcc/README.Debian documentation:
+
+A real one, the `README.Debian` of the GCC package, read with `less`:
 
 ![README.Debian text for the GCC setup read with less, listing default compiler versions](images/linux-administration-i-23.png)
 
-### Tips
-- /usr/share/doc contains valuable information about installed packages, configurations, and usage.
-- Documentation files are often in plain text format, making them easy to read.
+## Help from Red Hat itself
 
-## Section 4: Getting Help From Red Hat
-### Info
-
-|Info|Details|
-|--|--|
-|Motivation|Learn how to access support and resources from Red Hat for assistance with Red Hat Enterprise Linux.|
-|Objective| Discover how to obtain support from Red Hat and create an SOS report.
-|Explanation|Red Hat offers various resources for support and assistance. You can access Red Hat's customer support portal for documentation, knowledge base articles, and support tickets. Additionally, you can create an SOS report to provide system information for troubleshooting.
-
-### Command: sosreport
-
-|Command|	Description|
-|--|--|
-|sosreport|	Generate an SOS report for troubleshooting.
-
-To create an SOS report, use:
+Red Hat has its own support: the customer support portal, with documentation, knowledge base articles and support tickets. When a problem is too complex to explain in a ticket, there is a command that explains it for you: `sosreport` gathers system information into a compressed tarball you can send to Red Hat support. It is a report on the system, an **SOS report**, and it can be what resolves a complex issue.
 
 ```bash
 # sosreport collects system information into an archive, for support
 sosreport
 ```
 
-This generates a compressed tarball containing system information that can be shared with Red Hat support.
+## Where to look first
 
-### Tips
-- Red Hat provides extensive support, including documentation, knowledge base articles, and customer support.
-- Creating an SOS report can be crucial for resolving complex system issues.
+A short route for any command you meet, from the quickest to the widest:
 
-## Summarize How to search for Command Information
-Searching for information about a command in Linux is a common task, especially when you need to understand its usage, options, and examples. Here's how you can search for information about a command:
+| Step | Where | How |
+|---|---|---|
+| 1 | The command itself | `ls --help` (or `-h`) prints a short usage summary |
+| 2 | Manual pages | `man ls` |
+| 3 | Info pages | `info cp`: often more detailed and structured than man |
+| 4 | Online documentation | Many distributions publish command references and guides; search for "Linux command name documentation" |
+| 5 | Forums and communities | Stack Exchange, Linux forums, Reddit's Linux subreddits |
+| 6 | Books and guides | The in-depth explanation of each command's use |
 
-**1- Man Pages (Manual Pages)**:
-- The primary source of information for most Linux commands is the manual pages, or man pages. You can access the man page for a command by typing man followed by the command's name. For example:  
-  ```bash
-  # man opens the manual page of ls
-  man ls
-  ```
+The `--help` one-liner, since it is the fastest:
 
-- This will display a detailed manual page with information about the command's usage, options, and often examples.
+```bash
+# --help prints a short usage summary of the command itself
+ls --help
+```
 
-**2- Info Pages**:
-- Some commands have info pages in addition to man pages. You can access info pages by typing info followed by the command's name. For example:
-  ```bash
-  # info opens the GNU info manual of cp
-  info cp
-  ```
-- Info pages often provide more detailed and structured information compared to man pages.
+Sam found the flag in the `tar` manual and went back to bed. Reading is half of it. The other half is writing: saving what a command prints, and editing files. That is Chapter 4.
 
-**3- Online Documentation**:
-- Many Linux distributions provide online documentation that includes command references and guides. You can often access these resources via a web browser or by searching for "Linux command name documentation" in your favorite search engine.
+### Interview round
 
-**4- Command Help**:
-- Many commands have built-in help options that you can access by using the --help or -h switch. For example:
-  ```bash
-  # --help prints a short usage summary of the command itself
-  ls --help
-  ```
-- This will provide a brief overview of the command's options.
-
-**5- Online Forums and Communities**:
-- If you're facing a specific issue or have questions about a command, you can search online forums and communities like Stack Exchange, Linux forums, and Reddit's Linux-related subreddits. Many experienced Linux users are willing to help.
-
-**6- Books and Documentation**:
-- Linux books, guides, and documentation often include detailed explanations of various commands and their usage. You can consult these resources for in-depth information.
-
-## Frequently Asked Questions (FAQ)
-Interview questions may focus on a candidate's knowledge of accessing and utilizing various resources for seeking help and documentation. Here are some common interview questions related to this chapter:
-
-Q: What is the purpose of the man command in Linux, and how do you use it to access command documentation?
-- Answer: The man command is used to access manual pages that provide detailed information about command usage, options, and functionality. To use it, you type man followed by the command you want to learn about. For example, man ls displays the manual page for the ls command.
-
-Q: What is the difference between man and info documentation in Linux, and when would you use one over the other?
-- Answer: man and info are both documentation systems. man provides concise command documentation, while info offers more extensive documentation, often used for in-depth explanations. The choice depends on the depth of information required for a particular command.
-
-Q: Explain how to access package-specific documentation stored in the /usr/share/doc directory.
-- Answer: Package-specific documentation is often stored in the /usr/share/doc directory. To access it, navigate to the directory and list available documentation packages with 'ls'. You can then use commands like 'less' to view specific documentation files.
-
-Q: What resources does Red Hat provide for obtaining support and assistance with Red Hat Enterprise Linux?
-- Answer: Red Hat offers various resources, including the customer support portal for documentation, knowledge base articles, and support tickets. You can also create an SOS report to provide system information for troubleshooting.
-
-Q: What is the purpose of an SOS report, and how do you generate one in Red Hat Enterprise Linux?
-- Answer: An SOS report is used to gather system information for troubleshooting complex issues. To generate an SOS report, you can use the sosreport command. It creates a compressed tarball containing system information that can be shared with Red Hat support.
+| Question | Answer |
+|---|---|
+| What does `man` do, and how do you use it? | It shows the manual page of a command: usage, options, functionality. Type `man` and the command, for example `man ls`. |
+| `man` versus `info`: when do you use which? | Both are documentation systems. `man` is concise; `info` is more extensive, for in-depth explanations. Choose by the depth you need. |
+| How do you reach package-specific documentation? | It is stored in `/usr/share/doc`. Go there, list the packages with `ls`, and read a file with `less`. |
+| What does Red Hat offer for support? | A customer support portal with documentation, knowledge base articles and support tickets, plus the SOS report for troubleshooting. |
+| What is an SOS report, and how do you make one in RHEL? | A collection of system information for troubleshooting complex issues. The `sosreport` command creates a compressed tarball you can share with Red Hat support. |
 
 # Chapter 4: Creating, Viewing, and Editing Text Files
 ![Section title card with the prompt line creating_viewing_and_editing_text_files](images/linux-administration-i-24.png)
 
-## Abstract Introduction:
-Chapter 4 delves into working with text files in Red Hat Enterprise Linux. Text files are fundamental components for configuration, scripting, and system management. This chapter covers creating, viewing, and editing text files using command-line and graphical tools.
+Thursday, 11:30. Rafael wants to see exactly what the server printed, and Sam is not going to paste forty lines into a chat. So the output goes into a file, and the file goes to Rafael. Text files are how Linux is configured, scripted and administered, so this chapter is about three things: sending output into files, editing them in the terminal, and editing them with a window.
 
-## Section 1: Redirecting Output to a File or Program
-### Info
+## Sending output into a file: `>` and `>>`
 
-|Info|Details|
-|-|-|
-Motivation| Understand how to capture and redirect command output to a file.
-Objective| Learn how to use redirection to save command output to a file or send it to another program.
-Explanation|Redirecting output allows you to save the results of a command or send them to another program or file. The **>** and **>>** operators are used for this purpose. Use **>** to create a new file or overwrite an existing one, and **>>** to append to an existing file.
+By default a command prints to the screen. Redirection sends that output to a file, or on to another program. Two operators do the file part:
 
-### Commands: >, >>
-
-|Command|	Description|
-|-|-|
-|>|	Redirect output to a file (overwrite if it exists).
-|>>|	Append output to an existing file.
+| Operator | What it does |
+|---|---|
+| `>` | Redirects output to a file, and overwrites the file if it exists. |
+| `>>` | Appends output to the end of an existing file. |
 
 ```bash
 # Redirect the output of a command to a file (overwrite if it exists)
@@ -923,27 +752,16 @@ command > output.txt
 command >> output.txt
 ```
 
-### Tips
-- Use > to create a new file or replace the content of an existing file.
-- Use >> to add output to an existing file without overwriting it.
+The difference is one character, and it matters: `>` creates a file or replaces what was in it, while `>>` adds to it without touching what is already there. When in doubt, ask yourself which of the two you would rather get wrong.
 
-## Section 2: Editing Text Files from the Shell Prompt
-### Info
+## Editing in the terminal: `vi` and `nano`
 
-|Info|Details|
-|-|-|
-Motivation| Learn how to create and edit text files directly from the command line.
-Objective| Understand the basics of text editing with command-line tools.
-Explanation|Linux provides text editors like vi and nano for creating and editing text files from the command line. For example, to create a new file or edit an existing one:
+Linux has text editors that run in the terminal, both popular, and both open (or create) the file you name:
 
-### Commands: vi, nano
-
-|Command|	Description|
-|-|-|
-vi (vim)|	Opens the Vim text editor for file editing.</br>Vim is a powerful, modal text editor with modes for navigating, inserting, and command execution.
-nano|	Opens the nano text editor for file editing.</br>Nano is a straightforward and user-friendly text editor that provides basic editing capabilities.
-
-To create or edit a file with Vim or nano:
+| Command | What it is |
+|---|---|
+| `vi` (vim) | A powerful, modal editor, with modes for navigating, inserting and running commands. |
+| `nano` | A straightforward, user-friendly editor with basic editing capabilities. |
 
 ```bash
 # vi is a terminal text editor
@@ -953,52 +771,35 @@ vi filename.txt
 nano filename.txt
 ```
 
-### Tips:
-- vi and nano are popular text editors in Linux.
-- Use i in vi to enter insert mode for editing, and press Esc to exit insert mode.
+Nano shows you what to do. Vi does not, so here is the first thing to know: in `vi` you press `i` to enter insert mode and type, and `Esc` to leave it. Vim has three primary modes (Normal, Insert and Visual), and `Esc` takes you back to Normal mode, where you run commands. To save and exit, go to Normal mode and type `:wq`, then press `Enter`.
 
-## Section 3: Editing Text Files with a Graphical Editor
-### Info
+## Editing with a window: `gedit` and `mousepad`
 
-|Info|Details|
-|-|-|
-Motivation| Explore the use of graphical text editors for editing text files.
-Objective| Learn how to use graphical editors to work with text files.
-Explanation|In a graphical environment, tools like Gedit or Mousepad provide a user-friendly way to edit text files. To open a file using Gedit:
+In a graphical environment, editors such as Gedit and Mousepad do the same job with menus and keyboard shortcuts.
 
-### Command: getit, mousepad
-
-|Command|	Description|
-|-|-|
-|gedit|	Opens the Gedit graphical text editor for file editing.
-|mousepad|	Opens the Mousepad graphical text editor for file editing.
+| Command | What it opens |
+|---|---|
+| `gedit` | the Gedit graphical text editor |
+| `mousepad` | the Mousepad graphical text editor |
 
 ```bash
 # gedit is a graphical text editor
 gedit filename.txt
 ```
 
-### Tips
-- Graphical editors provide a more user-friendly interface for text editing.
-- Use keyboard shortcuts and menu options for common editing tasks.
+Graphical editors are the friendlier choice for long edits. `vi` and `nano` are what you reach for in a terminal session, for a quick change on a server that has no desktop at all.
 
-## Frequently Asked Questions (FAQ)
-Interview questions may focus on a candidate's ability to work with text files and text editors in Linux. Here are some common interview questions related to this chapter:
+Rafael got his file, and Sam got a lesson: output goes where you point it, and text is the language of the system. Files are readable by someone, though. Who is that someone? That is Chapter 5: users and groups.
 
-Q: Explain the purpose of text files in Linux and why they are essential for system administration.
-- Answer: Text files are fundamental for storing configuration data, scripts, and system-related information. They are essential for system administration because they allow for easy configuration management and automation.
+### Interview round
 
-Q: Describe the differences between command-line text editors like vi and nano and graphical text editors like Gedit. When would you use one over the other?
-- Answer: Command-line text editors are typically used in terminal environments, while graphical editors provide a user-friendly interface. vi and nano are often used in terminal sessions for quick edits, while graphical editors are preferred for more extensive editing tasks.
-
-Q:How can you create a new text file using the command line, and what command would you use to open and edit it with vi?
-- Answer: You can create a new text file with touch and edit it with vi using the command vi filename.txt. To open and edit an existing file with vi, you'd use vi existing_file.txt.
-
-Q: Explain the modes in the vi (Vim) text editor and how you switch between them.
-- Answer: Vim has three primary modes: Normal, Insert, and Visual. You switch between modes by pressing 'Esc' to go from Insert to Normal mode and 'i' to enter Insert mode. In Normal mode, you can execute commands.
-
-Q: What are the advantages of using vim over other text editors, and how would you save and exit a file in Vim?
-- Answer: Vim is highly configurable, provides powerful text manipulation features, and has a strong community. To save and exit a file in Vim, press 'Esc' to enter Normal mode and then type :wq and press 'Enter'.
+| Question | Answer |
+|---|---|
+| Why are text files essential for system administration? | They store configuration data, scripts and system information, which allows easy configuration management and automation. |
+| Command-line editors (`vi`, `nano`) versus graphical ones (Gedit): when do you use which? | Command-line editors are for terminal sessions and quick edits. Graphical editors have a friendlier interface and are preferred for more extensive editing. |
+| How do you create a text file, and open it in `vi`? | Create it with `touch` and edit it with `vi filename.txt`. For an existing file, `vi existing_file.txt`. |
+| What are the modes in Vim, and how do you switch? | Normal, Insert and Visual. `Esc` goes from Insert to Normal, and `i` enters Insert. Commands run in Normal mode. |
+| Why use Vim, and how do you save and exit? | It is highly configurable, with powerful text manipulation and a strong community. Press `Esc`, type `:wq`, press `Enter`. |
 
 # Chapter 5: Managing Local Linux Users and Groups
 ![Section title card with the prompt line managing_local_linux_users_and_groups](images/linux-administration-i-25.png)
