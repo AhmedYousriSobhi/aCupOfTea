@@ -160,9 +160,16 @@ The job was still running, and a smoke test straight after passed. That is one j
 
 ## Version notes
 
-Nothing on this page was run across two versions, so there are no measured differences. From the release notes read for the [version changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md): 24.11 can be upgraded directly from 23.02, 23.11 or 24.05, and the notes say to update `slurmdbd` first; 25.11 from 25.05, 24.11 or 24.05.
+The commands above were run once across two versions: a throwaway two-node cluster upgraded in place from Slurm 25.11.9 to 26.05.5, in the guide's order (`slurmdbd`, `slurmctld`, `slurmd`, then the login node) with a job running through it. What that run showed:
 
-The upgrade path for 26.05 was not checked. A jump from 23.11 to 26.05 is therefore several upgrades, and each one deserves its own backup and its own run of this page.
+- **The job survived.** It stayed `RUNNING`, and its `slurmstepd` kept the same process ID while `slurmd` restarted from the old version to the new one. The test above did the same on one version; this is the same result across a version change.
+- **The versions line up.** `slurmctld -V`, `slurmdbd -V`, `slurmd -V` and `sinfo -V` all read `26.05.5`, and the per-node `Version=` line printed the same in the page's format.
+- **The snapshot diff showed what the page promised.** Besides `SLURM_VERSION`, `config.txt` gained six new keys (`HealthCheckTimeout`, `LicenseParameters`, `MetricsAuthUsers`, `MetricsParameters`, `SlurmctldHttpAuthParameters`, `SlurmdHttpAuthParameters`), `HttpParserType` and `UrlParserType` went from `libhttp_parser` to `(null)`, and the partition line changed from `ExclusiveUser=NO ExclusiveTopo=NO` to `Exclusive=NO`.
+- **The backup check passed on both versions**, with matching row counts. On a database server of MariaDB 11.8 the dump program is `mariadb-dump`; the script calls `mysqldump`, which is no longer installed under that name there, so give it an alias or change the one line.
+
+Not covered by that run: `sacctmgr ping` (24.11 and newer), and upgrading by a package manager instead of copying the new release in. From the release notes read for the [version changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md): 24.11 can be upgraded directly from 23.02, 23.11 or 24.05, and the notes say to update `slurmdbd` first; 25.11 from 25.05, 24.11 or 24.05.
+
+The upgrade path to 26.05 was checked only from 25.11; from 25.05 or older it was not. A jump from 23.11 to 26.05 is therefore several upgrades, and each one deserves its own backup and its own run of this page.
 
 ---
 

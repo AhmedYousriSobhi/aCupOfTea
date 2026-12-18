@@ -174,6 +174,8 @@ So where should the script run?
 
 ## Version notes
 
+The script was run again on Slurm 25.11.9 and 26.05.5, on a throwaway two-node cluster with accounting on, from a login node that is a different machine from the compute nodes. Both versions gave `ALL PASS`, with one condition the test cluster above could not show: **the `sbatch` check reads the job's output file from the login node**, and the script writes it under `mktemp -d` (in `/tmp` by default). On a cluster where `/tmp` is not shared with the compute nodes, that check fails with `job N left the queue but wrote no output`, although the cluster is fine. Point it at a directory every node can see, for example `TMPDIR=/scratch/$USER ./slurm-smoke.sh`.
+
 Everything above ran on Slurm 23.11.4. `sacctmgr ping` appeared in 24.11 and queries the status of `slurmdbd` directly, so on newer clusters it makes a cheaper accounting check than a full job. Whether it replaces the `sacct` round trip is a judgment: it proves the daemon answers, while the `sacct` check proves a job was recorded. The [version-changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md) lists what else moved.
 
 ---
