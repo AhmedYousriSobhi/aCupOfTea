@@ -8,19 +8,18 @@ relations:
 ---
 # System Administration - Linux Administration
 
-Linux administration is the art and science of efficiently managing Linux-based computer systems. At its core, Linux administration involves overseeing and maintaining the health, security, and performance of Linux servers and workstations. It encompasses a wide range of tasks, from the installation and configuration of the Linux operating system to the management of users, software, and network services.
+Somebody has to keep the servers alive: install the system, add the users, patch the software, and take the call when something stops at 3 a.m. That somebody is the Linux administrator. These are study notes that follow the Red Hat book chapter by chapter, from the command line and files, through users, services and networking, to packages and virtualization. Each chapter opens with a small scene from a week in the life of Sam, a sysadmin, because commands stick better when they have a reason.
 
 # Table of Contents
 - [System Administration - Linux Administration](#system-administration---linux-administration)
 - [Table of Contents](#table-of-contents)
-- [Indtrocution](#indtrocution)
-- [What is System Administration?](#what-is-system-administration)
-- [History of Operating Systems](#history-of-operating-systems)
-  - [Unix \& Linux](#unix--linux)
-- [Linux System Layers](#linux-system-layers)
-- [Linux System Startup process](#linux-system-startup-process)
-- [What is RedHat?](#what-is-redhat)
-- [RedHat Book Chapters](#redhat-book-chapters)
+- [Why this job exists](#why-this-job-exists)
+- [What a system administrator does](#what-a-system-administrator-does)
+- [Where Linux came from](#where-linux-came-from)
+  - [Unix and Linux, side by side](#unix-and-linux-side-by-side)
+- [The layers of a Linux system](#the-layers-of-a-linux-system)
+- [From the power button to the login](#from-the-power-button-to-the-login)
+- [The book behind these notes](#the-book-behind-these-notes)
 - [Chapter 1: Accessing the Command Line](#chapter-1-accessing-the-command-line)
   - [The console, when the desktop is gone](#the-console-when-the-desktop-is-gone)
   - [The desktop, when it works](#the-desktop-when-it-works)
@@ -95,169 +94,117 @@ Linux administration is the art and science of efficiently managing Linux-based 
   - [Which one, when?](#which-one-when)
     - [Questions about archives and copies](#questions-about-archives-and-copies)
 - [Chapter 13: Installing and Updating Software Packages](#chapter-13-installing-and-updating-software-packages)
-  - [Chapter Info](#chapter-info)
-  - [Section 1: Attaching Systems to Subscriptions for Software Updates](#section-1-attaching-systems-to-subscriptions-for-software-updates)
-    - [Info](#info)
-    - [Command: subscription-manager](#command-subscription-manager)
-      - [Syntax](#syntax)
-      - [Example Usage](#example-usage)
-      - [Key Features](#key-features)
-  - [Section 2: RPM Software Packages and Yum](#section-2-rpm-software-packages-and-yum)
-    - [Info](#info-1)
-    - [Command: rpm, yum](#command-rpm-yum)
-      - [Syntax](#syntax-1)
-      - [Example Usage](#example-usage-1)
-      - [Key Features](#key-features-1)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
+  - [Allowed to update: `subscription-manager`](#allowed-to-update-subscription-manager)
+  - [Installing: `rpm` and `yum`](#installing-rpm-and-yum)
+    - [Packaging questions](#packaging-questions)
 - [Chapter 14: Accessing Linux File Systems](#chapter-14-accessing-linux-file-systems)
-  - [Info](#info-2)
-  - [Commands Used: \[ds, lsblk, mount, unmount, ln, find\]](#commands-used-ds-lsblk-mount-unmount-ln-find)
-  - [Additional Notes](#additional-notes)
-  - [Section 1: Identifying File Systems and Devices](#section-1-identifying-file-systems-and-devices)
-    - [Commands Used: df, lsblk](#commands-used-df-lsblk)
-    - [Example Usage](#example-usage-2)
-    - [Illustration the Usage](#illustration-the-usage)
-    - [Section Note](#section-note)
-  - [Section 2: Mounting and Unmounting File Systems](#section-2-mounting-and-unmounting-file-systems)
-    - [Commands Used: mount, unmount](#commands-used-mount-unmount)
-    - [Example Usage](#example-usage-3)
-    - [Illustration of Usage](#illustration-of-usage)
-    - [What is the Default File system Type in Mount Command?](#what-is-the-default-file-system-type-in-mount-command)
-    - [Section Note](#section-note-1)
-  - [Section 3: Making Links Between Files](#section-3-making-links-between-files)
-    - [Commands Used: ln](#commands-used-ln)
-    - [Code Example](#code-example)
-    - [Example Usage](#example-usage-4)
-    - [Illustration](#illustration)
-    - [Key Notes](#key-notes)
-    - [Section Note](#section-note-2)
-  - [Section 4: Locating Files on the System](#section-4-locating-files-on-the-system)
-    - [Info](#info-3)
-    - [Commands Used: find. locate](#commands-used-find-locate)
-    - [Illustration](#illustration-1)
-    - [Key Notes](#key-notes-1)
-    - [Section Note](#section-note-3)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
+  - [Identify: `df` and `lsblk`](#identify-df-and-lsblk)
+  - [Mount and unmount: `mount` and `umount`](#mount-and-unmount-mount-and-umount)
+    - [Do you have to say which type?](#do-you-have-to-say-which-type)
+  - [Links: `ln`](#links-ln)
+  - [Locate: `find` and `locate`](#locate-find-and-locate)
+    - [File system questions](#file-system-questions)
 - [Chapter 15: Using Virtualized Systems](#chapter-15-using-virtualized-systems)
-  - [Info](#info-4)
-  - [Section: Installing a New Virtual Machine](#section-installing-a-new-virtual-machine)
-    - [Commands: virt-install](#commands-virt-install)
-    - [Example Usage](#example-usage-5)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
+  - [Building the machine: `virt-install`](#building-the-machine-virt-install)
+    - [Virtual machine questions](#virtual-machine-questions)
 - [Chapter 16: Comprehensive Review](#chapter-16-comprehensive-review)
-  - [Info](#info-5)
-  - [Commands Summerize](#commands-summerize)
 - [Credits](#credits)
 
-# Indtrocution
-Linux, an open-source operating system known for its robustness and flexibility, powers a substantial portion of the world's computing infrastructure, from web servers to supercomputers. As a Linux administrator, your responsibilities include setting up and maintaining servers, ensuring data security, resolving system issues, and optimizing performance to meet the demands of modern computing.
+# Why this job exists
+Linux runs a large part of the world's computing, from web servers to supercomputers, from cloud computing to Internet of Things devices. Somebody sets those machines up, keeps them secure, fixes them when they break and tunes them when they crawl. That somebody is the Linux administrator.
 
-This discipline offers a rich and diverse landscape of knowledge and skills, ranging from mastering command-line tools and scripting to configuring network services and handling software deployment and updates. Linux administration is essential for businesses and organizations of all sizes, as it provides a stable and cost-effective foundation for their IT infrastructure.
+Businesses and organizations of every size lean on Linux as a stable, cost-effective base for their IT infrastructure, and the field keeps moving: new tools, new security patches, new software to roll out. If you like open-source technology and enjoy learning, the work does not run out.
 
-As the guardians of the Linux ecosystem, administrators play a pivotal role in ensuring the reliable and efficient operation of Linux systems. They troubleshoot problems, automate routine tasks, and keep the Linux environment up to date with the latest security patches and software upgrades.
+# What a system administrator does
+A system administrator (sysadmin) manages, configures and maintains computer systems and networks, so that IT infrastructure and services run smoothly for the people who depend on them. In practice the day is a mix of fifteen jobs, which fall into five groups:
 
-With the ever-expanding use of Linux in various domains, from cloud computing to Internet of Things (IoT) devices, Linux administration continues to be a critical and dynamic field. It offers a rewarding and challenging career path for those with a passion for open-source technology and a dedication to maintaining the digital engines that power the modern world. Whether you're a seasoned professional or just beginning your journey into Linux administration, this field promises continuous learning and opportunities to contribute to the ever-evolving landscape of open-source computing.
+| Group | The jobs in it |
+|---|---|
+| **The machines** | Hardware maintenance: upkeep, repair and replacement of servers, desktops, laptops and network devices. Server administration: web, file, database and email servers, set up, configured and tuned. Virtualization: virtual machines for efficient resource allocation, server consolidation and scalability. |
+| **The software** | Installation and maintenance of applications and operating systems on servers and workstations. Patch management: security patches, bug fixes and updates, to close vulnerabilities. |
+| **The network, the people and the rules** | Network management: LANs, WANs and internet connectivity, with routers, switches and firewalls configured and secured. Security management: protecting systems and data from unauthorized access and cyber threats. User and group management: accounts, permissions and access control. Compliance and documentation: systems that meet industry standards and regulations, and configurations and procedures that are written down. |
+| **Keeping it running** | Monitoring and performance tuning: finding bottlenecks and optimizing resources. Capacity planning: analyzing current and future needs so systems can handle growing workloads. Data backup and recovery: strategies that keep data safe and recoverable after failures, corruption or disasters. Disaster recovery planning: plans that are tested, to minimize downtime and data loss in emergencies. |
+| **Time and people** | User support: helping end-users with hardware and software problems. Automation and scripting: scripts for routine tasks, so processes are more efficient and less error-prone. |
 
-# What is System Administration?
-System administration, often referred to as sysadmin or system administration, is a critical discipline in the field of information technology (IT). It involves the management, configuration, maintenance, and overall operation of computer systems and networks. System administrators, or sysadmins, are responsible for ensuring that IT infrastructure and services are running smoothly and efficiently to meet the needs of organizations and users.
+Whether it is an enterprise, a government agency or a small business, the result of all that is the same: computers and networks that work, less downtime, protected data, and people who can get on with their tasks.
 
-The core tasks and responsibilities of a system administrator may include:
+# Where Linux came from
+The story of operating systems is short, and Linux sits at the end of one particular line of it:
 
-|Task/Responsibilities|Description|
-|--|--|
-Hardware Maintenance| Sysadmins are responsible for the upkeep, repair, and replacement of hardware components such as servers, desktops, laptops, and network devices. This includes routine maintenance, hardware upgrades, and troubleshooting hardware issues.
-|Software Installation and Maintenance| Installing, configuring, updating, and maintaining software applications and operating systems on servers and workstations. This involves keeping software up-to-date with patches and security updates.
-|Network Management| Managing local area networks (LANs), wide area networks (WANs), and internet connectivity. Sysadmins are responsible for configuring routers, switches, firewalls, and ensuring network security.
-|Security Management| Implementing security measures to protect systems and data from unauthorized access and cyber threats. This includes managing user accounts, setting up access controls, and monitoring for security breaches.
-|Data Backup and Recovery| Developing and implementing data backup strategies to ensure data is safe and recoverable in case of system failures, data corruption, or disasters.
-|User Support| Providing technical support to end-users, helping them with hardware and software issues, troubleshooting problems, and resolving technical challenges.
-|Server Administration| Managing and maintaining servers, including web servers, file servers, database servers, and email servers. This includes server setup, configuration, and optimization for performance.
-|Virtualization| Utilizing virtualization technologies to create virtual machines (VMs) for efficient resource allocation, server consolidation, and scalability.
-|Monitoring and Performance Tuning| Monitoring system performance, identifying bottlenecks, and optimizing system resources to ensure efficiency and reliability.
-|Automation and Scripting| Creating and maintaining scripts to automate routine administrative tasks, making processes more efficient and less error-prone.
-|User and Group Management| Managing user accounts, permissions, and access control for various systems and services.
-|Compliance and Documentation| Ensuring that systems and processes adhere to industry standards and regulatory requirements. Maintaining comprehensive documentation of system configurations and procedures.
-|Disaster Recovery Planning| Developing and testing disaster recovery plans to minimize downtime and data loss in case of emergencies.
-|Capacity Planning| Analyzing current and future needs to allocate resources effectively, ensuring that systems can handle increasing workloads.
-|Patch Management| Keeping systems and software up-to-date with security patches, bug fixes, and updates to mitigate vulnerabilities.
+| When | What happened |
+|---|---|
+| 1950s - 1960s | The earliest computers had no operating systems. Users talked to the hardware directly, in machine language. Batch processing systems were developed to automate tasks. |
+| 1960s - early 1970s | IBM's OS/360 gave a family of operating systems. MIT built the Compatible Time-Sharing System (CTSS), an early interactive OS. |
+| Late 1960s - early 1970s | AT&T's Bell Labs created Unix. It was written in C, which made it portable across different hardware platforms. |
+| 1970s - 1980s | Personal computers and workstations multiplied, and with them operating systems such as Apple's MacOS, Microsoft's MS-DOS and Microsoft Windows. |
+| Late 1980s - early 1990s | Linus Torvalds created Linux, a Unix-like OS built on the principles of Unix. It is open source, and it became a dominant force in servers and embedded systems. |
+| 1990s - 2000s | Windows (95, 98, NT, 2000, XP and later) became the dominant OS for personal computers. |
+| 2000s - now | iOS and Android became essential on phones and tablets. Virtualization, cloud computing and containers reshaped the landscape. |
 
-Sysadmins play a vital role in maintaining the reliability, security, and functionality of IT environments, whether in an enterprise setting, government agency, or small business. Their work ensures that computers and networks operate smoothly, reducing downtime, protecting data, and enabling users to perform their tasks effectively.
+## Unix and Linux, side by side
 
-# History of Operating Systems
+Unix is the original, and Linux is the descendant in spirit. The key difference: "Unix" names the original OS from Bell Labs and its descendants, including commercial Unix versions, while Linux is a Unix-like kernel that is part of a complete operating system, which usually comes from a Linux distribution.
 
-|Year|Release|
-|-|-|
-1950s - 1960s| The earliest computers had no operating systems. Users interacted directly with the hardware using machine language. Batch processing systems were developed to automate tasks.
-1960s - Early 1970s| IBM's OS/360 was a significant development during this period, providing a family of operating systems. Meanwhile, MIT developed the Compatible Time-Sharing System (CTSS), an early interactive OS.
-Late 1960s - Early 1970s| AT&T's Bell Labs created Unix, a groundbreaking operating system. Unix was written in C, making it portable across different hardware platforms.
-1970s - 1980s| The rise of personal computers and workstations led to various operating systems, including Apple's MacOS, Microsoft's MS-DOS, and Microsoft Windows.
-Late 1980s - Early 1990s| Linux, a Unix-like OS, was created by Linus Torvalds, based on the principles of Unix. It's open-source and has since become a dominant force in the world of servers and embedded systems.
-1990s - 2000s| The Windows operating system, with Windows 95, 98, NT, 2000, XP, and later versions, became the dominant OS for personal computers.
-2000s - Present| Mobile operating systems like iOS and Android became essential for smartphones and tablets. Virtualization technologies, cloud computing, and containerization have reshaped the landscape.
+| | Unix | Linux |
+|---|---|---|
+| Born | the late 1960s, at AT&T's Bell Labs | 1991, by Linus Torvalds |
+| Licence | typically commercial, and may have licensing costs | open source, and often free to use |
+| Known for | multitasking and multi-user capabilities; it introduced the shell, pipelines and the hierarchical file system | running on a wide range of hardware, which makes it highly portable |
+| What you install | a commercial Unix | a **distribution** (distro): the Linux kernel packaged with additional software and tools, such as Ubuntu, Fedora and CentOS |
+| Where you find it | the basis for many other operating systems, such as Linux and macOS | servers, embedded systems and supercomputers |
+| Community | | more diverse and active, which leads to rapid innovation and adaptation |
 
-## Unix & Linux
+# The layers of a Linux system
+Linux, like other modern operating systems, is organized in layers, and each one builds on the services of the layer below it:
 
-|Aspect|Information|
-|-|-|
-Unix|Unix is an operating system developed in the late 1960s at AT&T's Bell Labs.</br>Unix is known for its multitasking and multi-user capabilities.</br>It introduced many fundamental concepts in computing, like the shell, pipelines, and the hierarchical file system.</br>Unix became the basis for many other operating systems, such as Linux and macOS.
-|Linux|Linux is a Unix-like operating system created by Linus Torvalds in 1991.</br>It is open-source and can run on a wide range of hardware, making it highly portable.</br>Linux distributions, or distros, package the Linux kernel with additional software and tools to create complete operating systems. Examples include Ubuntu, Fedora, and CentOS.</br>Linux is widely used in servers, embedded systems, and supercomputers.
-|Key Differences|Unix refers to the original operating system developed at AT&T's Bell Labs and its various descendants, including commercial Unix versions.</br>Linux is a Unix-like kernel that is part of a complete operating system, usually provided by a Linux distribution.</br>Unix systems are typically commercial and may have licensing costs, while Linux is open-source and often free to use.</br>Linux has a more diverse and active development community, leading to rapid innovation and adaptation.
+| Layer | What it is |
+|---|---|
+| **Hardware** | The lowest layer: the physical components, such as the CPU, memory, storage devices and peripherals. |
+| **Kernel** | The core of the operating system. It talks to the hardware and manages the resources (CPU, memory, I/O devices), with process management, memory management and device drivers, and it keeps the system stable and secure. |
+| **System libraries** | Functions that applications use to talk to the kernel and perform common tasks. They are an abstraction, which makes it easier to write software that runs on different hardware and distributions. |
+| **Shell** | The command-line interface that lets users and scripts talk to the system. It interprets commands and runs programs. Common shells are Bash (Bourne Again Shell), Zsh and Fish. |
+| **User-space applications** | All the software that runs on top: system utilities, user interfaces, web browsers, text editors, office suites, development tools. They use the kernel and libraries to reach hardware and services. |
+| **User layer** | The top: user-generated data and configuration files, such as home directories, documents, settings and preferences. This is what users create, change and manage directly. |
 
-# Linux System Layers
+The kernel is the heart of the system, managing hardware and providing the essential services. The applications and the user layer on top of it are what make Linux useful for so many different jobs.
 
-Linux, like other modern operating systems, is organized into several layers, each serving a specific role in the system's operation. These layers are typically organized as follows:
+# From the power button to the login
+When a computer is powered on or restarted, a series of steps runs, the boot process. A simplified version:
 
-|Layer|Description|
-|-|-|
-Hardware Layer|This is the lowest layer and consists of the physical hardware components of the computer, such as the CPU, memory, storage devices, and peripherals.
-Kernel Layer|The kernel is the core of the Linux operating system. It directly interacts with the hardware and manages system resources, including CPU, memory, and I/O devices.</br>It provides essential services like process management, memory management, and device drivers.</br>The kernel is responsible for maintaining system stability and security.
-System Libraries Layer|Above the kernel, system libraries provide a collection of functions and libraries that applications can use to interact with the kernel and perform common tasks.</br>These libraries offer a level of abstraction for developers, making it easier to write software that can run on different hardware and Linux distributions.
-Shell Layer|The shell is a command-line interface that allows users and scripts to interact with the operating system.</br>It interprets commands and acts as a user interface to access system resources and execute programs.</br>Common shells include Bash (Bourne Again Shell), Zsh, and Fish.
-User Space Applications Layer|This layer includes all the software applications that run on top of the lower layers. These applications serve various purposes, from system utilities to user interfaces.</br>Common user space applications include web browsers, text editors, office suites, and development tools.</br>User space applications may interact with the kernel and system libraries to access hardware and system services.
-User Layer|This is the topmost layer and includes user-generated data and configuration files.</br>It encompasses user home directories, documents, settings, and preferences.</br>Users directly interact with this layer to create, modify, and manage their data.
+| Step | What happens |
+|---|---|
+| 1. **BIOS / UEFI** | The firmware is the first software to run. It does a Power-On Self-Test (POST) of the CPU, memory and storage, and then locates the boot device, typically a hard drive or SSD. |
+| 2. **Boot loader** | It loads the operating system. On Linux, the most common is GRUB (Grand Unified Bootloader). It shows a menu if several operating systems are installed, and loads the kernel into memory after you choose. |
+| 3. **Kernel initialization** | The kernel, now in memory, initializes the hardware, sets up memory and prepares the system for user-space programs. Kernel parameters can be passed to control its behavior. |
+| 4. **Init system** | Traditional Unix systems used an init process (SysV init) to start services. Modern distributions use `systemd`, which manages the system services and runs scripts. |
+| 5. **User-space initialization** | The init system starts the services and daemons: network connections, hardware drivers and other system-level tasks. |
+| 6. **Login screen** (optional) | If graphical login is configured, a display manager (GDM or LightDM, for example) shows a login screen. After a successful login, a desktop environment starts. |
+| 7. **User session** | In a graphical environment, the desktop environment or window manager starts. In a text-based one, you work at a command-line interface (CLI). |
+| 8. **User login** | You log in and start using the system, and user-specific services and applications can start. |
 
-These layers are interconnected, with each layer building on the capabilities and services provided by the layers below it. The kernel is the heart of the system, managing hardware resources and providing essential services, while user space applications and the user layer make Linux a versatile and powerful platform for a wide range of tasks and use cases.
+The details vary with the distribution and the system's configuration, since some distributions use a different init system and the hardware makes a difference, but the overall sequence is the same on most Linux systems.
 
-# Linux System Startup process 
-The startup process of a Linux system, also known as the boot process, is a series of steps that occur when the computer is powered on or restarted. Here's a simplified version of what happens during the boot process:
+# The book behind these notes
+Red Hat is a leading provider of open-source software, best known for Red Hat Enterprise Linux (RHEL). These notes follow a Red Hat guide for learning Linux administration with RHEL, chapter by chapter:
 
-process|details|
-|-|-|
-BIOS/UEFI Initialization|When you power on your computer, the Basic Input/Output System (BIOS) or Unified Extensible Firmware Interface (UEFI) firmware is the first software that runs.</br>The firmware conducts a Power-On Self-Test (POST) to check hardware components like the CPU, memory, and storage devices.</br>It then locates the boot device, typically a hard drive or SSD.
-Boot Loader|The boot loader is responsible for loading the operating system. The most commonly used boot loader on Linux systems is GRUB (Grand Unified Bootloader).</br>The boot loader displays a menu (if multiple operating systems are installed) and allows you to choose which OS to load.</br>After selection, the boot loader loads the Linux kernel into memory.
-Kernel Initialization|The Linux kernel is loaded into memory. It's the core of the operating system.</br>The kernel initializes hardware, sets up memory, and prepares the system for user-space programs.</br>Kernel parameters can be passed to control its behavior.
-Init System (Systemd)|In traditional Unix systems, the init process (e.g., SysV init) was responsible for starting system services.</br>Modern Linux distributions use systemd as the init system. It's responsible for managing system services and running scripts.
-User Space Initialization|The init system (or systemd) starts the user space services and daemons.</br>This includes setting up network connections, initializing hardware drivers, and other system-level tasks.
-|Login Screen (Optional)|If the Linux system is configured for graphical login, the display manager (e.g., GDM, LightDM) starts and presents a login screen to the user.</br>The user enters their credentials, and upon successful login, a desktop environment is launched.
-User Session (Desktop Environment)|In a graphical environment, the user's desktop environment or window manager starts, providing the user with a graphical interface.</br>In a text-based environment, the user interacts with a command-line interface (CLI).
-User Login|The user logs in and can start using the system.</br>At this point, user-specific services and applications can be initiated.
-
-The specific details of the boot process can vary depending on the Linux distribution and the system's configuration. Some distributions use different init systems, and variations in the boot process may occur based on the hardware and software installed. However, the overall sequence remains consistent across most Linux systems.
-
-# What is RedHat?
-Red Hat is a leading provider of open-source software solutions, particularly known for its Red Hat Enterprise Linux (RHEL) operating system. The book you mentioned appears to be a guide or training material for learning Linux administration using Red Hat Enterprise Linux. 
-
-# RedHat Book Chapters
-Let's break down how you might approach learning the content of the first four chapters in detail:
-
-|Chapter|Content|
-|--|--|
-|Chapter 1: Accessing the Command Line|This chapter is a fundamental starting point for Linux administration. It introduces you to accessing the command line, which is essential for managing Linux systems.</br>You'll learn how to use the local console and the GNOME desktop environment to interact with the command line.</br>Understanding basic Bash shell commands and keyboard shortcuts is crucial for working in a command-line environment.
-|Chapter 2: Managing Files From the Command Line|This chapter covers the Linux file system hierarchy, which is critical for understanding where data and system files are located.</br>You'll learn how to locate files by name and use command-line tools for managing and manipulating files.</br>Path name expansion and shell expansion are explored, which help you efficiently work with files and directories.
-|Chapter 3: Getting Help in Red Hat Enterprise Linux|Learning how to access and read documentation is crucial. You'll explore commands like man and pinfo for accessing manual pages and other documentation.</br>You'll also discover how to get help from Red Hat, which includes creating and viewing system reports (SoS reports).
-|Chapter 4: Creating, Viewing, and Editing Text Files|Text file management is a fundamental skill. This chapter explores how to redirect output to files or programs, edit text files from the command line, and use graphical editors.</br>You'll work with tools like Vim for text editing.
-|Chapter 5: Managing Local Linux Users and Groups|Managing user accounts and groups is a key responsibility of a Linux administrator. This chapter covers user and group concepts, how to gain superuser access, and creating users and managing groups using command-line tools.
-|Chapter 6: Controlling Access to Files with Linux File System Permissions|Understanding file system permissions is crucial for securing your Linux system. You'll learn how to interpret and manage file and directory permissions.
-|Chapter 7: Monitoring and Managing Linux Processes|Process management is a core task of a Linux administrator. This chapter delves into processes, controlling jobs, and killing processes.</br>Monitoring process activity is essential for troubleshooting and performance optimization.
-|Chapter 8: Controlling Services and Daemons|Managing system services and daemons is a critical responsibility. You'll explore how to identify automatically started processes and control system services using tools like systemctl.
-|Chapter 9: Configuring and Securing OpenSSH Service|This chapter covers configuring and securing the SSH service for remote access.</br>SSH key-based authentication and customizing SSH service configuration are essential for securing remote access.
-|Chapter 10: Analyzing and Storing Logs|Understanding system logs is vital for monitoring and troubleshooting. You'll learn about system log architecture, reviewing log files, and preserving the systemd journal.</br>Maintaining accurate system time is also addressed.
-|Chapter 11: Managing Red Hat Enterprise Linux Networking|Networking is a fundamental part of Linux administration. This chapter introduces networking concepts, validating network configurations, configuring networking with nmcli, and editing network configuration files.
-|Chapter 12: Archiving and Copying Files Between Systems|Archiving and file transfer are practical skills. You'll learn about managing compressed tar archives and securely copying files between systems.
-|Chapter 13: Installing and Updating Software Packages|Software management is a crucial aspect of Linux administration. This chapter covers attaching systems to subscriptions for software updates, managing RPM packages, and using yum for software installation and updates.
-|Chapter 14: Accessing Linux File Systems|Understanding file systems and devices is important. This chapter explores how to identify and mount file systems, make links between files, and locate files on the system.
-|Chapter 15: Using Virtualized Systems|Virtualization is a technology widely used in server environments. This chapter introduces managing local virtualization hosts and installing new virtual machines.
-|Chapter 16: Comprehensive Review|A comprehensive review chapter helps you consolidate and test your knowledge of the topics covered in the preceding chapters.
+| Chapter | What you learn |
+|---|---|
+| 1. Accessing the Command Line | How to use the local console and the GNOME desktop to reach the command line, plus the basic Bash commands and shortcuts you need to work there. |
+| 2. Managing Files From the Command Line | The file system hierarchy, so you know where data and system files are; locating files by name; command-line tools for managing files; path name and shell expansion. |
+| 3. Getting Help in Red Hat Enterprise Linux | Reading documentation with commands such as `man` and `pinfo`, and getting help from Red Hat, including SoS reports. |
+| 4. Creating, Viewing, and Editing Text Files | Redirecting output to files or programs, editing text files from the command line with tools such as Vim, and graphical editors. |
+| 5. Managing Local Linux Users and Groups | Users and groups, how to gain superuser access, and creating users and managing groups with command-line tools. |
+| 6. Controlling Access to Files with Linux File System Permissions | Interpreting and managing the permissions of files and directories. |
+| 7. Monitoring and Managing Linux Processes | Processes, controlling jobs, killing processes, and monitoring process activity for troubleshooting and performance. |
+| 8. Controlling Services and Daemons | Identifying automatically started processes and controlling system services with `systemctl`. |
+| 9. Configuring and Securing OpenSSH Service | Remote access with SSH, key-based authentication and customizing the service configuration. |
+| 10. Analyzing and Storing Logs | System log architecture, reviewing log files, preserving the systemd journal and keeping accurate system time. |
+| 11. Managing Red Hat Enterprise Linux Networking | Networking concepts, validating the configuration, configuring networking with `nmcli` and editing network configuration files. |
+| 12. Archiving and Copying Files Between Systems | Compressed `tar` archives and securely copying files between systems. |
+| 13. Installing and Updating Software Packages | Attaching systems to subscriptions for software updates, managing RPM packages and using `yum`. |
+| 14. Accessing Linux File Systems | Identifying and mounting file systems, making links between files, and locating files on the system. |
+| 15. Using Virtualized Systems | Managing local virtualization hosts and installing new virtual machines. |
+| 16. Comprehensive Review | A review of everything above, to consolidate and test your knowledge. |
 
 # Chapter 1: Accessing the Command Line
 ![Section title card with the prompt line accessing_the_command_line](images/linux-administration-i-01.png)
@@ -1591,479 +1538,384 @@ The weekend backup is a good `rsync`: one command, and from Saturday on only wha
 # Chapter 13: Installing and Updating Software Packages
 ![Section title card with the prompt line installing_and_updating_software_packages](images/linux-administration-i-42.png)
 
-## Chapter Info
+Thursday, 10:00. A security patch is announced for a library that every server uses. Sam has to get it onto the machines today, and that depends on two things he may have skipped: whether the system is allowed to receive updates at all, and which tool installs them. Software is the heart of the system, and managing it properly is vital for stability and security.
 
-|Info|Details|
-|-|-|
-Abstract Introduction|Chapter 13 dives into the critical task of managing software packages on a Linux system. Efficiently installing, updating, and maintaining software is essential for a well-functioning system. In this chapter, you'll learn how to attach systems to subscriptions, work with RPM software packages, and use Yum for software management.
-Chapter Motivation|Software is the heart of a computer system, and its proper management is vital for system administrators and users. Knowing how to attach systems to subscriptions for software updates, work with RPM packages, and use package managers like Yum is crucial for maintaining system stability and security.
+This chapter has three parts: attaching a system to a subscription, working with RPM packages, and letting Yum do the heavy lifting.
 
-## Section 1: Attaching Systems to Subscriptions for Software Updates
-### Info
+## Allowed to update: `subscription-manager`
 
-|Info|Details|
-|-|-|
-Motivation| Attaching systems to subscriptions allows you to receive software updates, security patches, and support from software providers.
-Objective| By the end of this section, you will know how to attach your system to software subscriptions.
-Workspace| You'll need a system running a Linux distribution that uses subscription-based software management.
-Illustration| We'll illustrate the process of attaching a system to a Red Hat subscription, including the commands to use.
-
-### Command: subscription-manager
-
-|Command| Description|
-|-|-|
-|subscription-manager| is a command-line tool for attaching systems to subscriptions.        
-        
-#### Syntax
+Attaching a system to a subscription is what lets it receive software updates, security patches and support from the software provider. On Red Hat, the tool is `subscription-manager`, a command-line tool for attaching systems to subscriptions, and this chapter needs a system running a distribution that uses subscription-based software management.
 
 ```bash
 # subscription-manager registers and manages Red Hat subscriptions
 subscription-manager [options]
 ```
 
-#### Example Usage
-- Attach a system to a Red Hat subscription:
+To register a system with a Red Hat account:
 
-  ```bash
-  # register this system with a Red Hat account
-  subscription-manager register --username=myusername --password=mypassword
-  ```
-
-#### Key Features
-
-|Feature|Details|
-|-|-|
-register| Register a system.
---username and --password| Provide authentication credentials.
-
-## Section 2: RPM Software Packages and Yum
-### Info
-
-|Info|Details|
-|-|-|
-Motivation| RPM packages are a common way to distribute software on Linux. Yum is a package manager that simplifies package installation, update, and removal.
-Objective| After completing this section, you will understand RPM packages and how to manage software using Yum.
-Workspace| Ensure you have a Linux system with Yum installed.
-Illustration| We'll explore how to work with RPM packages, install software, and use Yum for software management.
-
-### Command: rpm, yum
-
-|Command| Description| 
-rpm| is a command-line tool for working with RPM packages. 
-yum| is a package manager for software installation and management.
-
-#### Syntax
 ```bash
-rpm [options] package.rpm, yum [options] command.
+# register this system with a Red Hat account
+subscription-manager register --username=myusername --password=mypassword
 ```
-#### Example Usage
-- Install an RPM package:
-  ```bash
-  # rpm -ivh installs a package file: i install, v verbose, h progress hashes
-  rpm -ivh package.rpm
-  ```
 
-- Update software with Yum:
-  ```bash
-  # yum updates an installed package from the repositories
-  yum update package-name
-  ```
+Replace `myusername` and `mypassword` with your own credentials. `register` registers the system, and `--username` and `--password` provide the credentials. One caution: a password typed in a command line stays in your shell history, and others can see it while the command runs, so prefer to leave `--password` out and let the tool ask for it.
 
-#### Key Features
+## Installing: `rpm` and `yum`
 
-|Feature|Details|
-|-|-|
-|rpm -i| This switch indicates that you want to install the specified package.
-|rpm -v| This switch enables verbose mode, providing more detailed information about the installation process.
-|rpm -h| This switch displays hash marks (#) as the package installation progresses, giving you a visual indication of the installation progress.
-|yum update| Update installed packages.
+RPM packages are a common way to distribute software on Linux, and Yum is a package manager that simplifies installing, updating and removing them. Two tools, two levels:
 
-## Frequently Asked Questions (FAQ)
-Q: How do I attach a Linux system to a subscription for software updates using subscription-manager?
-- Answer: You can attach a system to a subscription using a command like: 
-  ```bash
-  subscription-manager register --username=myusername --password=mypassword, 
-  ```
+| Tool | What it is |
+|---|---|
+| `rpm` | the low-level command-line tool for working with individual RPM packages |
+| `yum` | the high-level package manager: it handles dependencies and simplifies package installation and updates on Red Hat-based systems |
 
-- where myusername and mypassword should be replaced with your credentials.
+(On recent Red Hat releases `yum` is the older name for `dnf`, and the commands carry over.)
 
-Q: What is the basic syntax for installing an RPM package using rpm?
-- Answer: To install an RPM package, you can use the rpm -ivh package.rpm command, replacing package.rpm with the name of the RPM package you want to install.
+The shapes:
 
-Q: How can I update software packages using Yum?
-- Answer: To update software packages with Yum, use the yum update package-name command, where package-name is the name of the package you want to update.
+```bash
+rpm [options] package.rpm
+yum [options] command
+```
 
-Q: How do I register my system for Red Hat software updates?
-- A: You can use the subscription-manager command to register your system. Replace myuser and mypassword with your Red Hat account credentials.
-  
-Q: What is RPM and Yum, and how do they differ in package management?
-- A: RPM is a low-level package manager for individual packages, while Yum is a high-level package manager that handles dependencies and simplifies package installation and updates on Red Hat-based systems.
+To install an RPM package file:
+
+```bash
+# rpm -ivh installs a package file: i install, v verbose, h progress hashes
+rpm -ivh package.rpm
+```
+
+The three switches in `-ivh` do one job each:
+
+| Switch | What it does |
+|---|---|
+| `rpm -i` | installs the specified package |
+| `rpm -v` | verbose mode: more detail about the installation |
+| `rpm -h` | shows hash marks (`#`) as the installation progresses, as a visual indication of progress |
+
+To update an installed package with Yum, from the repositories:
+
+```bash
+# yum updates an installed package from the repositories
+yum update package-name
+```
+
+`yum update` updates installed packages, and `package-name` is the package you want to update. That is Sam's patch: a single line, run on each server.
+
+The software is current. Now, where does it all live on disk? Next chapter: file systems.
+
+### Packaging questions
+
+| Question | Answer |
+|---|---|
+| How do you attach a system to a subscription for updates? | With `subscription-manager`: `subscription-manager register --username=myusername --password=mypassword`, with your own credentials in place of `myusername` and `mypassword`. This is also how you register a system for Red Hat software updates. |
+| What is the syntax to install an RPM package? | `rpm -ivh package.rpm`, with the name of your package in place of `package.rpm`. |
+| How do you update packages with Yum? | `yum update package-name`, with the package you want to update. |
+| What are RPM and Yum, and how do they differ? | RPM is a low-level package manager for individual packages. Yum is a high-level one that handles dependencies and simplifies installation and updates on Red Hat-based systems. |
 
 # Chapter 14: Accessing Linux File Systems
 ![Section title card with the prompt line accessing_linux_file_systems](images/linux-administration-i-43.png)
 
-## Info
-
-|Info|Detials|
-|-|-|
-|Abstract Introduction|Chapter 14 focuses on accessing and interacting with Linux file systems. Understanding how to identify, mount, unmount, make links, and locate files on the system is crucial for effective system administration.
-Motivation|Accessing and managing file systems is a fundamental aspect of Linux system administration. It enables the organization of data, storage management, and efficient data retrieval.
-|Objective|By the end of this chapter, you should be able to identify different file systems and devices, mount and unmount file systems, create links between files, and locate files on the Linux system.
-|Workspace|This chapter covers the following sections and topics:</br>- Identifying File Systems and Devices</br>- Mounting and Unmounting File Systems</br>- Making Links Between Files</br>- Locating Files on the System
-|Illustration|In this chapter, you'll learn how to interact with file systems and devices, perform various file operations, and efficiently locate files on your Linux system.
-
-## Commands Used: [ds, lsblk, mount, unmount, ln, find]
-Here are the key commands used in this chapter:
-
-|Command|Detials|
-|-|-|
-|df| Display disk space usage.
-|lsblk| List block devices.
-|mount| Mount a file system.
-|umount| Unmount a file system.
-|ln| Create links between files.
-|find| Search for files and directories.
-
-## Additional Notes
-- Properly identifying and managing file systems is essential for storage management.
-- Creating symbolic and hard links allows for efficient data organization and access.
-- The find command is a powerful tool for locating files on the system based on various criteria.
-
-## Section 1: Identifying File Systems and Devices
-
-|Info|Details|
-|-|-|
-|Motivation|Identifying file systems and devices is crucial for understanding the storage infrastructure of a Linux system. This knowledge is fundamental for effective system administration.
-|Objective|In this section, you will learn how to identify different file systems and block devices used on your Linux system.
-
-### Commands Used: df, lsblk
-
-|Command|Description|Syntax|Key Feature|Switchs|
-|-|-|-|-|-|
-df| Stands for "disk free" and is used to display information about disk space usage on your system. It provides details about the file system, total space, used space, available space, and mount points.|df [options] [file\|directory]|- Helps you monitor disk space usage on mounted file systems.</br>- Useful for identifying file systems and their mount points.|-h: Human-readable format. Display sizes in a more understandable format, such as kilobytes, megabytes, etc.
-lsblk| Used to list information about block devices in a tree-like structure. It provides details about disks, partitions, and their relationships.|lsblk [options]|- Lists block devices in a structured format, making it easy to understand the hierarchy.</br>- Useful for identifying disks and partitions on your system.|    -a: Show all devices.</br>-b: Display sizes in bytes.</br>-d: List all entries, including empty ones.</br>-f: Display full device names.
-
-### Example Usage 
-**df command**: 
-- Display disk space usage for all mounted file systems in human-readable format:
-  ```bash
-  # df shows free space of the mounted filesystems; -h human-readable sizes
-  df -h
-  ```
-- Display disk space usage for a specific directory:
-  ```bash
-  # the filesystem that holds this directory
-  df -h /path/to/directory
-  ```
-
-**lsblk command**:
-
-- List all block devices, including empty ones:
-  ```css
-  # lsblk lists block devices; -a also shows empty ones
-  lsblk -a
-  ```
-
-- Display sizes in bytes for all block devices:
-  ```css
-  # -b prints sizes in bytes
-  lsblk -b
-  ```
-
-- Show full device names for all block devices:
-  ```
-  # -f shows filesystem type, label and UUID
-  lsblk -f
-  ```
-
-### Illustration the Usage
-Let's illustrate the use of these commands:
-
-- Running df -h will display information about disk space usage, showing the file systems, their sizes, and mount points.
-- Using lsblk will list the block devices, providing information about disks, partitions, and their relationships.
-
-### Section Note
-Properly identifying file systems and block devices is the first step in managing storage efficiently. This knowledge helps administrators make informed decisions about disk space allocation and organization.
-
-## Section 2: Mounting and Unmounting File Systems
-
-|Info|Details|
-|-|-|
-|Motivation|Mounting and unmounting file systems are essential tasks for a Linux system administrator. Understanding how to attach and detach file systems ensures efficient data management and accessibility.
-|Objective|In this section, you will learn how to mount and unmount file systems in Linux.
-
-### Commands Used: mount, unmount
-
-|Command|Description|Syntax|Key Feature|Swithes|
-|-|-|-|-|-|
-mount| used to attach (mount) a file system to the system's directory tree. It allows you to access and interact with the files and directories within that file system.|mount [options] device_name directory|- Enables access to data stored on a device or partition.</br>- Important for incorporating external drives, network shares, and additional storage.|-t: Specify the file system type.</br>-o: Mount options.
-umount| used to detach (unmount) a previously mounted file system from the system's directory tree. This operation is necessary before physically removing a storage device or unmounting network shares.|umount [options] directory|- Safely unmounts file systems, ensuring data integrity.</br>- Necessary before disconnecting removable media or network shares.|-l: Lazy unmount. Detach the file system as soon as it is not in use.</br>-f: Force unmount. Detach the file system forcibly, even if it's in use.
-
-### Example Usage 
-For mount command:
-
-- Mount an ext4 file system on /dev/sdb1 to the directory /mnt/data:
-  ```bash
-  # mount attaches the filesystem on /dev/sdb1 at /mnt/data; -t gives the
-  # filesystem type
-  mount -t ext4 /dev/sdb1 /mnt/data
-  ```
-
-- Mount an NFS share from a remote server with specific options:
-  ```bash
-  # mount an NFS share from a server; -o gives mount options (rw = read-write)
-  mount -t nfs -o rw,hard,intr server:/share /mnt/nfs
-  ```
-
-For umount command:
-- Unmount a file system:
-  ```bash
-  # umount detaches the filesystem mounted at /mnt/data
-  umount /mnt/data
-  ```
-
-- Forcefully unmount a file system:
-  ```bash
-  # -f forces it
-  umount -f /mnt/data
-  ```
-
-### Illustration of Usage
-Let's illustrate how to use these commands:
-- To mount a file system from a device, use the mount command with the appropriate device name and target directory.
-- To unmount a file system, use the umount command followed by the directory where the file system is mounted.
-
-### What is the Default File system Type in Mount Command?
-In this Example: mounts the file system on /dev/sdb1 to the directory /mnt/data.
-  ```bash
-  # mount without -t: the type is detected
-  mount /dev/sdb1 /mnt/data
-  ```
-
-The mount command does not have a default file system type. When you use the mount command without specifying the file system type with the -t switch, it typically relies on the /etc/fstab file to determine the correct file system type based on the device or file you are trying to mount.
-
-The /etc/fstab file is a system configuration file that contains information about disk drives and partitions and their associated file system types. It's used by the mount command to determine the appropriate file system type when mounting devices.
-
-For example, if you have an entry in /etc/fstab that specifies that a particular device is formatted as ext4, when you use mount to mount that device, it will automatically recognize the file system type as ext4.
-
-So, in summary, the default file system type for the mount command is determined based on the information provided in the /etc/fstab file. If no matching entry is found in /etc/fstab, you will need to explicitly specify the file system type using the -t switch when using the mount command.
-
-### Section Note
-Properly mounting and unmounting file systems is crucial to avoid data corruption and maintain system stability.
-
-## Section 3: Making Links Between Files
-
-|Info|Details|
-|-|-|
-Motivation|Creating links between files in Linux allows you to reference and access the same data from multiple locations. This can be useful for creating shortcuts or managing files efficiently.
-Objective|In this section, you will learn how to create hard and symbolic links between files and directories.
-
-### Commands Used: ln
-
-|Command|Description|Syntax|Key Feature|Switches|
-|-|-|-|-|-|
-ln|used to create links between files and directories. There are two main types of links in Linux:</br>- **Hard Links**: Hard links are essentially multiple directory entries that point to the same inode, which contains the file's data. Changes made to one hard link affect all other hard links to the same inode.</br>- **Symbolic Links (Symlinks)**: Symbolic links, also known as symlinks, are special files that point to another file or directory. They are more like shortcuts in Windows. Changes made to the original file do not affect symlinks.|ln [options] target link_name</br></br>SoflLink: ln -s target link_name|- Hard links don't occupy additional disk space.</br>- Changes made to one hard link are reflected in all hard links.</br>- Symlinks occupy their own disk space.</br>- Changes to the original file do not affect symlinks.|-s: Create symbolic links (symlinks) instead of hard links.</br>-t: Specify the target directory where the link should be created.
-
-### Code Example
-
-- Hard Link:
-  ```bash
-  # ln makes a hard link: a second name for the same file
-  ln /path/to/original-file /path/to/hard-link
-  ```
-
-- Soft Link:
-  ```bash
-  # ln -s makes a symbolic link: a small file that points to a path
-  ln -s /path/to/original-file /path/to/symlink
-  ```
-
-### Example Usage
-1. Create a hard link named "backup.txt" for an existing file named "data.txt" in the same directory:
-  ```bash
-  # This creates a hard link in the same directory.
-  ln data.txt backup.txt
-  ```
-
-2. Create a symbolic link named "shortcut" for an existing file named "document.pdf" in a specific directory, /home/user/documents:
-  ```bash
-  # This creates a symbolic link in a different directory.
-  ln -s /home/user/documents/document.pdf /path/to/shortcut
-  ```
-
-3. Create a symbolic link for a directory, specifying the target directory using the -t switch:
-  ```bash
-  # This creates a symbolic link in the specified target directory.
-  ln -s -t /path/to/target-directory /path/to/symlink-directory
-  ```
-
-### Illustration
-Let's illustrate the creation of hard and symbolic links:
-- To create a hard link, use the ln command with the target file and the desired link name.
-- To create a symbolic link, use the ln -s command with the target file or directory and the symlink name.
-
-### Key Notes
-- Hard links are created by default when you use the ln command without the -s switch. To create symbolic links, use the -s switch.
-- When creating symlinks, make sure to provide the full path to the target file or directory.
-- Hard links cannot span different file systems, while symlinks can.
-
-### Section Note
-Creating links allows you to access and manage files more efficiently, and it's an important concept for Linux administrators.
-
-## Section 4: Locating Files on the System
-### Info
-
-|Info|Details|
-|-|-|
-Motivation|Locating files on the Linux system is an essential skill for system administrators. Whether you're searching for configuration files or specific data, understanding how to locate files efficiently is crucial.
-Objective|In this section, you will learn how to search for files and directories using commands like find and locate.
-
-### Commands Used: find. locate
-
-|Command|Description|Syntax|Key Feature|Switches|
-|-|-|-|-|-
-|find| The find command is a powerful tool for searching and locating files and directories on the file system.</br>It searches for files and directories based on various criteria like names, types, sizes, and more.|find [path] [expression]</br></br>[path] is the directory to start the search from, and [expression] specifies the search criteria.| - Powerful and flexible file search and location capabilities.</br>- Supports various search criteria like name, type, size, and timestamps.</br>- Allows executing commands on the found items using -exec.| -name pattern: Search for files and directories with a specific name pattern.</br>-type type: Specify the type of files to search for (e.g., -type f for files, -type d for directories).</br>-size size: Search for files of a specific size.</br>-exec command {} \;: Execute a command on the found items.</br>-ctime n: Search for files created within the last n days.</br>-mtime n: Search for files modified within the last n days.</br>-maxdepth levels: Limit the search depth to a specified number of directory levels.</br>-mindepth levels: Specify the minimum directory depth for the search.
-|locate| The locate command is used for quickly searching for files on the system using a pre-built database.</br>It is faster than find but may not have the most up-to-date results.|locate [options] pattern</br></br>[options] are various search options, and pattern is the search pattern.| - Fast file search using a pre-built database.</br>- Case-insensitive and regular expression search support.</br>- Can limit the number of results with -l.</br>- Shows statistics about the database using -S.| -i: Perform a case-insensitive search.</br>-r: Treat the search pattern as a regular expression.</br>-e: Treat the search pattern as an exact match.</br>-b: Match the pattern only at the beginning of the filename.</br>-l n: Limit the number of results to n.</br>-S: Show statistics about the database.
-
-### Illustration
-Let's illustrate the usage of the find and locate commands:
-
-- To find all files and directories with a specific name, you can use the find command:
-
-  ```bash
-  # find searches from this folder; -name matches the file name
-  find /path/to/search -name "filename"
-  ```
-
-- To search for files containing a particular text pattern, you can use the grep command with find:
-
-  ```bash
-  # -type f only files; -exec runs grep -l on each one ({} is the file name,
-  # \; ends the command);
-  # grep -l prints the names of the files that contain the pattern
-  find /path/to/search -type f -exec grep -l "pattern" {} \;
-  ```
-
-- To use the locate command to quickly find files with a given pattern:
-
-  ```bash
-  # locate searches a prebuilt file-name database (fast)
-  locate pattern
-  ```
-
-- Update the locate database if it's not up-to-date:
-  ```bash
-  # updatedb rebuilds that database (needs root)
-  sudo updatedb
-  ```
-
-**find Comand**:
-
-- Search for all files and directories with the name "file.txt" under the current directory:
-
-  ```bash
-  # search from the current folder (.) for files named file.txt
-  find . -name "file.txt"
-  ```
-
-- Find all files modified in the last 7 days in the /data directory and execute the ls -l command on them:
-  ```bash
-  # -type f only files; -mtime -7 modified within the last 7 days; -exec ...
-  # {} \; runs ls -l on each match
-  find /data -type f -mtime -7 -exec ls -l {} \;
-  ```
-
-- Search for all files larger than 10MB under the home directory:
-  ```bash
-  # ~/ is your home folder; -size +10M means bigger than 10 MiB
-  find ~/ -type f -size +10M
-  ```
-
-**locate Command:**
-- Search for all files and directories containing "document" in their name:
-
-  ```bash
-  # find paths containing the word document
-  locate document
-  ```
-
-- Perform a case-insensitive search for files containing "backup" at the beginning of their names:
-  ```bash
-  # -i ignore case; -b match only the file name (not the folder path); ^ =
-  # starts with
-  locate -i -b "^backup"
-  ```
-
-- Show statistics about the database:
-  ```bash
-  # -S prints statistics about the locate database
-  locate -S
-  ```
-
-### Key Notes
-- The find command provides more advanced and flexible search capabilities compared to locate.
-- Use find when you need to search for files with specific criteria.
-- Use locate for quick searches based on filenames.
-- The find command offers more granular control over file searches, while locate is faster but may not have the most up-to-date results.
-  
-find Comand:
-- Powerful and flexible file search and location capabilities.
-- Supports various search criteria like name, type, size, and timestamps.
-- Allows executing commands on the found items using -exec.
-
-locate Command:
-- Use -r with locate for regular expression search.
-- Use -i for case-insensitive searches with locate.
-  
-### Section Note
-Mastering these commands is essential for efficiently locating files and directories on a Linux system.
-
-## Frequently Asked Questions (FAQ)
-Q1: What is the purpose of identifying file systems and devices?
-- Answer: Identifying file systems and devices is essential for managing storage in Linux. It helps you understand which file systems are available, what devices are connected, and how they are organized. This knowledge is crucial for tasks such as mounting, unmounting, and managing storage effectively.
-
-Q2: When should I use the mount command?
-- Answer: You should use the mount command when you need to make the content of a storage device accessible to your file system. It's typically used to mount partitions, external drives, network shares, and other storage devices to specific directories in your file system.
-
-Q3: What's the difference between mounting and unmounting a file system?
-- Answer: Mounting is the process of making the content of a storage device accessible by attaching it to a directory in the file system hierarchy. Unmounting, on the other hand, is the process of detaching the mounted file system, making it inaccessible. Mounting makes data available, while unmounting removes that accessibility.
-
-Q4: How can I identify the file systems and devices on my Linux system?
-- Answer: You can identify file systems and devices using commands like df and lsblk. The df command provides information about disk space usage and mounted file systems. The lsblk command displays information about block devices, including disks and partitions.
-
-Q5: What are symbolic links (symlinks)?
-- Answer: Symbolic links, often referred to as symlinks, are files that act as pointers or references to other files or directories. They provide a convenient way to reference files and directories without duplicating data. Symlinks are created using the ln command with the -s switch.
+Tuesday, 14:00. The monitoring warns that a disk is nearly full, and a new one is waiting in the box. Before Sam touches anything he needs four skills, which are the four sections of this chapter: to **identify** the file systems and devices, to **mount** and unmount them, to **link** files so the same data can be reached from several places, and to **locate** files on the system. Together they enable the organization of data, storage management and efficient retrieval.
+
+| Command | What it does |
+|---|---|
+| `df` | displays disk space usage |
+| `lsblk` | lists block devices |
+| `mount` | mounts a file system |
+| `umount` | unmounts a file system |
+| `ln` | creates links between files |
+| `find` | searches for files and directories |
+
+## Identify: `df` and `lsblk`
+
+Identifying file systems and devices is the first step in managing storage, and it is what lets an administrator make informed decisions about disk space allocation and organization.
+
+`df` ("disk free") shows disk space usage: the file system, total, used and available space, and the mount point. It helps you monitor space on mounted file systems and identify them and where they are mounted.
+
+```bash
+# df shows free space of the mounted filesystems; -h human-readable sizes
+df -h
+```
+
+For the file system that holds one directory:
+
+```bash
+# the filesystem that holds this directory
+df -h /path/to/directory
+```
+
+Syntax: `df [options] [file|directory]`. The `-h` switch gives sizes in a human-readable format, such as kilobytes and megabytes.
+
+`lsblk` lists block devices in a tree, with disks, partitions and how they relate, which makes the hierarchy easy to understand. Syntax: `lsblk [options]`.
+
+| Switch | What it does |
+|---|---|
+| `-a` | shows all devices, including empty ones |
+| `-b` | prints sizes in bytes |
+| `-d` | does not list the devices that sit under a disk, such as its partitions (no slaves or holders) |
+| `-f` | shows information about the file systems: type, label and UUID |
+
+```bash
+# lsblk lists block devices; -a also shows empty ones
+lsblk -a
+```
+
+```bash
+# -b prints sizes in bytes
+lsblk -b
+```
+
+```bash
+# -f shows filesystem type, label and UUID
+lsblk -f
+```
+
+`df -h` shows the file systems, their sizes and where they are mounted. `lsblk` shows the disks and partitions and how they relate. With both, Sam knows where the new disk is.
+
+## Mount and unmount: `mount` and `umount`
+
+Mounting attaches a file system to the directory tree so you can use its files, and unmounting detaches it. Mounting makes the data available, and unmounting removes that access. You use `mount` for partitions, external drives, network shares and other storage, and you need `umount` before physically removing a device or disconnecting a network share. Doing both properly avoids data corruption and keeps the system stable.
+
+| Command | Syntax | Switches |
+|---|---|---|
+| `mount` | `mount [options] device_name directory` | `-t` the file system type; `-o` mount options |
+| `umount` | `umount [options] directory` | `-l` lazy unmount: detach the file system as soon as it is not in use; `-f` force unmount, even if it is in use |
+
+To mount an ext4 file system on `/dev/sdb1` at the directory `/mnt/data`:
+
+```bash
+# mount attaches the filesystem on /dev/sdb1 at /mnt/data; -t gives the
+# filesystem type
+mount -t ext4 /dev/sdb1 /mnt/data
+```
+
+To mount an NFS share from a remote server, with options:
+
+```bash
+# mount an NFS share from a server; -o gives mount options (rw = read-write)
+mount -t nfs -o rw,hard,intr server:/share /mnt/nfs
+```
+
+(The `intr` option is kept for backward compatibility; Linux has ignored it since kernel 2.6.25.) To unmount:
+
+```bash
+# umount detaches the filesystem mounted at /mnt/data
+umount /mnt/data
+```
+
+And to force it:
+
+```bash
+# -f forces it
+umount -f /mnt/data
+```
+
+### Do you have to say which type?
+
+Not necessarily. Without `-t`, `mount` guesses the file system type itself, by looking at the device:
+
+```bash
+# mount without -t: the type is detected
+mount /dev/sdb1 /mnt/data
+```
+
+There is no fixed default type. `/etc/fstab` comes in elsewhere: it is the system configuration file that lists disk drives and partitions, their mount points and their file system types, and `mount` reads it when you name only the device or only the directory. If neither works, say the type explicitly with `-t`.
+
+## Links: `ln`
+
+Links let you reach the same data from several places, as a shortcut or a more efficient way to organize files. `ln` creates them, in two kinds:
+
+| | Hard link | Symbolic link (symlink) |
+|---|---|---|
+| What it is | another directory entry that points to the same inode, which holds the file's data | a special file that points to another file or directory, more like a shortcut in Windows |
+| Disk space | doesn't occupy additional disk space | occupies its own disk space |
+| Changes | a change made through one hard link shows in all the others | the symlink points at the original, so it follows the file; if the original goes away, the symlink is left pointing at nothing |
+| Across file systems | cannot span different file systems | can |
+| Command | `ln target link_name` (the default) | `ln -s target link_name` |
+
+Syntax: `ln [options] target link_name`. `-s` makes symbolic links instead of hard links, and `-t` names the directory where the link is created.
+
+```bash
+# ln makes a hard link: a second name for the same file
+ln /path/to/original-file /path/to/hard-link
+```
+
+```bash
+# ln -s makes a symbolic link: a small file that points to a path
+ln -s /path/to/original-file /path/to/symlink
+```
+
+Three real examples. A hard link `backup.txt` for `data.txt`, in the same directory:
+
+```bash
+# This creates a hard link in the same directory.
+ln data.txt backup.txt
+```
+
+A symbolic link `shortcut`, for `document.pdf` in `/home/user/documents`:
+
+```bash
+# This creates a symbolic link in a different directory.
+ln -s /home/user/documents/document.pdf /path/to/shortcut
+```
+
+And a symbolic link created in a chosen directory with `-t`:
+
+```bash
+# This creates a symbolic link in the specified target directory.
+ln -s -t /path/to/target-directory /path/to/symlink-directory
+```
+
+When you make symlinks, give the full path to the target file or directory.
+
+## Locate: `find` and `locate`
+
+Locating files, configuration files or specific data, efficiently, is an essential skill. There are two tools with different strengths: `find` walks the file system and checks each file against your criteria, and `locate` looks up a pre-built database, which makes it faster, but it may not have the most up-to-date results.
+
+| | `find` | `locate` |
+|---|---|---|
+| Syntax | `find [path] [expression]`: `[path]` is where to start, `[expression]` the criteria | `locate [options] pattern` |
+| Strength | powerful and flexible: criteria such as name, type, size and timestamps, and it can run commands on what it finds with `-exec` | fast: it searches a pre-built database; case-insensitive and regular-expression search; statistics about the database |
+| Catch | slower; granular control | results may be out of date until the database is rebuilt |
+
+The `find` switches:
+
+| Switch | What it does |
+|---|---|
+| `-name pattern` | files and directories with a specific name pattern |
+| `-type type` | the type of file to search for: `-type f` for files, `-type d` for directories |
+| `-size size` | files of a specific size |
+| `-exec command {} \;` | executes a command on the found items |
+| `-ctime n`, `-mtime n` | files whose status changed (`-ctime`) or data was modified (`-mtime`) `n` days ago; write `-n` (for example `-mtime -7`) for "within the last n days" |
+| `-maxdepth levels` | limits the search depth to that number of directory levels |
+| `-mindepth levels` | the minimum directory depth for the search |
+
+The `locate` switches:
+
+| Switch | What it does |
+|---|---|
+| `-i` | case-insensitive search |
+| `-r` | treats the pattern as a regular expression |
+| `-e` | prints only the entries that still exist |
+| `-b` | matches the pattern only against the file name, not the folder path |
+| `-l n` | limits the number of results to `n` |
+| `-S` | shows statistics about the database |
+
+To find files with a specific name:
+
+```bash
+# find searches from this folder; -name matches the file name
+find /path/to/search -name "filename"
+```
+
+To find the files that contain a text pattern, combine `find` with `grep`:
+
+```bash
+# -type f only files; -exec runs grep -l on each one ({} is the file name,
+# \; ends the command);
+# grep -l prints the names of the files that contain the pattern
+find /path/to/search -type f -exec grep -l "pattern" {} \;
+```
+
+Some concrete searches. Every file called `file.txt` under the current directory:
+
+```bash
+# search from the current folder (.) for files named file.txt
+find . -name "file.txt"
+```
+
+The files modified in the last 7 days in `/data`, listed with `ls -l`:
+
+```bash
+# -type f only files; -mtime -7 modified within the last 7 days; -exec ...
+# {} \; runs ls -l on each match
+find /data -type f -mtime -7 -exec ls -l {} \;
+```
+
+Every file larger than 10 MB under the home directory:
+
+```bash
+# ~/ is your home folder; -size +10M means bigger than 10 MiB
+find ~/ -type f -size +10M
+```
+
+And `locate`. Anything with "document" in its name, fast:
+
+```bash
+# locate searches a prebuilt file-name database (fast)
+locate pattern
+```
+
+```bash
+# find paths containing the word document
+locate document
+```
+
+A case-insensitive search for names that begin with "backup" (the `^` means "starts with", which needs `-r`, the regular expression switch):
+
+```bash
+# -i ignore case; -r the pattern is a regular expression; -b match only the
+# file name (not the folder path); ^ = starts with
+locate -i -r -b "^backup"
+```
+
+The database statistics:
+
+```bash
+# -S prints statistics about the locate database
+locate -S
+```
+
+If the database is out of date, rebuild it, which needs root:
+
+```bash
+# updatedb rebuilds that database (needs root)
+sudo updatedb
+```
+
+Reach for `find` when you need specific criteria and want current results, and for `locate` for a quick search by file name.
+
+Sam found the disk, mounted it and linked the old path to the new one. One more thing the data centre does for him: it lets him pretend to have more machines than he does.
+
+### File system questions
+
+| Question | Answer |
+|---|---|
+| Why identify file systems and devices? | It is essential for managing storage: you learn which file systems are available, which devices are connected and how they are organized, which you need for mounting, unmounting and managing storage. |
+| When do you use `mount`? | When you need to make the content of a storage device accessible to your file system: partitions, external drives, network shares and other storage, attached to specific directories. |
+| Mounting versus unmounting? | Mounting attaches a storage device's content to a directory in the hierarchy, which makes the data available. Unmounting detaches it, which makes it inaccessible. |
+| How do you identify file systems and devices? | With `df` (disk space usage and mounted file systems) and `lsblk` (block devices, including disks and partitions). |
+| What are symbolic links? | Files that act as pointers to other files or directories: a convenient way to reference them without duplicating data. They are created with `ln -s`. |
 
 # Chapter 15: Using Virtualized Systems
 ![Section title card with the prompt line using_virtualized_systems](images/linux-administration-i-44.png)
-## Info
 
-|Info|Details|
-|-|-|
-|Abstract Introduction|Chapter 15 explores the world of virtualization on Linux. Virtualization allows you to run multiple operating systems on a single physical machine. It's widely used for server consolidation, testing environments, and development. This chapter delves into managing and creating virtual machines using tools like **KVM (Kernel-Based Virtual Machine)**.
-|Motivation|Understanding virtualization is crucial in modern IT environments. It offers flexibility, resource optimization, and efficient management of infrastructure. Whether you're an administrator or developer, virtualization skills are valuable.
-|Objective|In this chapter, you'll learn how to manage a local virtualization host, install a new virtual machine, and grasp the fundamental concepts of virtualization in Linux.
-|Workspace|We'll explore various commands and tools related to virtualization, primarily focusing on KVM. You'll work with virtual machines, understand their configuration, and get hands-on experience in managing these virtualized systems.
-|Illustration|Throughout this chapter, you'll gain practical knowledge of virtualization concepts and tools. By the end, you'll be capable of running and managing virtual machines on your Linux system.
-|Commands|virsh: A command-line utility for managing virtual machines using libvirt.</br>virt-install: A tool for creating virtual machines.</br>virsh list: Lists running virtual machines.</br>virsh start: Starts a virtual machine.</br>virt-viewer: A graphical tool for accessing virtual machines.
-|Key Features|Creating and managing virtual machines.</br>Understanding KVM and libvirt.</br>Practical experience in virtualization.
+Wednesday, 16:00. Sam needs a throwaway machine to test tonight's change, and there is no spare hardware. He does not need any. Virtualization lets you run several operating systems on one physical machine, which is why it is used for server consolidation, test environments and development, and why it brings flexibility, resource optimization and efficient infrastructure management.
 
-## Section: Installing a New Virtual Machine
+This chapter is about managing a local virtualization host and installing a new virtual machine, mostly with **KVM** (Kernel-Based Virtual Machine) and its tools.
 
-|Info|Detials|
-|-|-|
-Motivation|In this section, you'll learn how to install a new virtual machine. Whether you're setting up a testing environment, running a different Linux distribution, or creating a dedicated development environment, understanding the process is essential.
-|Objective|By the end of this section, you'll be able to create a new virtual machine using the virt-install command, install an operating system of your choice, and manage its basic configuration.
-|Workspace|We'll work with the virt-install command to create a new virtual machine. You'll need an ISO image of the operating system you want to install. We'll go through the command's syntax, explore options, and provide code examples.
-|Illustration|You'll understand how to use the virt-install command to create a virtual machine and install an operating system. The provided code examples will guide you through the process.
+| Tool | What it does |
+|---|---|
+| `virsh` | a command-line utility for managing virtual machines using libvirt |
+| `virsh list` | lists the running virtual machines |
+| `virsh start` | starts a virtual machine |
+| `virt-install` | creates virtual machines |
+| `virt-viewer` | a graphical tool for accessing virtual machines |
 
-### Commands: virt-install
+## Building the machine: `virt-install`
 
-|Command|Description|Syntax|Key Features|Switches|
-|-|-|-|-|-|
-virt-install|Command-line tool for creating and installing virtual machines. It provides a convenient way to create, configure, and install virtualized instances of various operating systems. It's commonly used in KVM (Kernel-Based Virtual Machine) environments.|virt-install [OPTIONS]|- Creating a new virtual machine.</br>- Installing an operating system.</br>-Customizing virtual machine settings.|--name: Specifies the name of the virtual machine.</br>--memory: Sets the amount of memory allocated to the virtual machine.</br>--vcpus: Specifies the number of virtual CPUs.</br>--cdrom: Points to the ISO image for the operating system installation.</br>--disk: Defines the virtual disk's storage.</br>--network NETWORK: Configures the virtual machine's network.
+`virt-install` is a command-line tool for creating and installing virtual machines: it creates, configures and installs virtualized instances of various operating systems, and it is commonly used in KVM environments. You need the ISO image of the operating system you want to install. Syntax: `virt-install [OPTIONS]`.
 
-### Example Usage
+| Switch | What it does |
+|---|---|
+| `--name` | the name of the virtual machine |
+| `--memory` | the amount of memory allocated to it |
+| `--vcpus` | the number of virtual CPUs |
+| `--cdrom` | the ISO image to install the operating system from |
+| `--disk` | the virtual disk's storage |
+| `--network NETWORK` | the virtual machine's network |
+
 ```bash
 # virt-install creates a virtual machine: --name its name, --memory in MiB,
 # --vcpus CPU count,
@@ -2075,62 +1927,53 @@ virt-install --name my-vm \
   --disk size=10
 ```
 
-In the example above, we create a virtual machine named "my-vm" with 1GB of memory, 2 virtual CPUs, an OS ISO image for installation, and a 10GB virtual disk.
+That creates a virtual machine named `my-vm` with 1 GB of memory, 2 virtual CPUs, an OS ISO image to install from and a 10 GB virtual disk.
 
-## Frequently Asked Questions (FAQ)
-Q1: What is the primary purpose of creating a virtual machine?
-- Answer: The primary purpose of creating a virtual machine is to simulate a separate, self-contained computing environment within a physical host. This allows you to run multiple operating systems on a single physical server, making efficient use of hardware resources, facilitating testing and development, and enhancing system management.
+By the end of the chapter you can create a new virtual machine with `virt-install`, install an operating system of your choice and manage its basic configuration.
 
-Q2: Can I install any operating system on a virtual machine using virt-install?
-- Answer: Yes, you can install a wide range of operating systems using virt-install. As long as you have the ISO image of the desired operating system, you can use virt-install to create a virtual machine and install it.
+Sam's test machine is running, and the week is nearly over. One last chapter is left: the review.
 
-Q3: How can I manage the resources of a virtual machine created with virt-install?
-- Answer: You can manage the resources of a virtual machine by specifying options such as memory, CPU cores, and disk size when using virt-install. Additionally, you can later modify these settings using tools like virsh to adapt to the virtual machine's requirements.
+### Virtual machine questions
 
-Q4: Is it possible to install multiple virtual machines on the same physical server?
-- Answer: Yes, you can create and run multiple virtual machines on a single physical server. The number of virtual machines you can run depends on the server's hardware resources, but virtualization platforms like KVM are designed to support multiple virtual machines on a single host.
-
-Q5: How can I access the virtual machine after it's created?
-- Answer: Once a virtual machine is created, you can access it through various methods, including remote desktop access or SSH. The specific method depends on the operating system you installed and its configuration.
+| Question | Answer |
+|---|---|
+| What is the main purpose of creating a virtual machine? | To simulate a separate, self-contained computing environment inside a physical host. You can run several operating systems on one physical server, use the hardware efficiently, and make testing, development and system management easier. |
+| Can you install any operating system with `virt-install`? | A wide range, yes. If you have the ISO image of the operating system, you can create a virtual machine and install it. |
+| How do you manage a virtual machine's resources? | By the options (memory, CPU cores, disk size) you give `virt-install`, and later you can change them with tools such as `virsh`. |
+| Can several virtual machines share one physical server? | Yes. How many depends on the server's hardware resources, but platforms like KVM are designed to support multiple virtual machines on one host. |
+| How do you reach a virtual machine after you create it? | Through methods such as remote desktop access or SSH, depending on the operating system you installed and how it is configured. |
 
 # Chapter 16: Comprehensive Review
 ![Section title card with the prompt line comprehensive_review](images/linux-administration-i-45.png)
 
-## Info
+Friday, 17:55. Sam closes the laptop and looks back over the week: he has logged in two ways, found files, made accounts, stopped a runaway process, locked down SSH, read the logs, patched a server, mounted a disk and started a virtual machine. This last chapter is the review. It has no sections of its own: it is a series of questions and tasks that test your knowledge of system administration, file management, users and groups, permissions, processes, networking and more.
 
-|Info|Details|
-|-|-|
-Abstract Introduction|In this chapter, you will engage in a comprehensive review of the concepts, commands, and techniques you've learned throughout the course. It's an opportunity to test your knowledge and skills in system administration, file management, user and group management, permissions, process management, networking, and much more.
-|Motivation|The motivation behind this chapter is to reinforce your understanding of the material and prepare you for real-world Linux system administration tasks. It's a chance to validate your knowledge and ensure you're well-equipped to manage Linux systems effectively.
-Objective|By the end of this chapter, you should be able to confidently tackle Linux system administration tasks, troubleshoot common issues, and demonstrate your proficiency in working with Linux systems.
-Sections|This chapter doesn't have specific sections, but it's structured as a series of questions and tasks that test your knowledge across various topics.
-Key Features|Self-assessment: You can assess your understanding of the material.</br>Practical exercises: You can practice solving real-world Linux system administration challenges.</br>Solidifying knowledge: It's an opportunity to reinforce your expertise in Linux administration.
+The point is to reinforce what you know and to prepare you for real administration tasks: to assess your understanding, to practise real-world problems, and to consolidate your expertise, so that you can tackle Linux system administration tasks with confidence, troubleshoot common issues and show your proficiency.
 
-## Commands Summerize
+Here are the commands from the course on one table:
 
-Command|	Description|	Syntax|	Switches|	Key Features|
-|-|-|-|-|-|
-|cd|	Change the current working directory.|	cd [directory]|	N/A|	Navigating between directories.
-|pwd|	Print the current working directory.|	pwd|	N/A|	Display the absolute path of the current directory.
-|ls	|List files and directories in a directory.|	ls [options] [directory]|	-l (long format)</br>-a (all files)</br> -h (human-readable size)|	Display file and directory information.
-|find|	Search for files and directories.|	find [path] [expression]|	-name (search by name)</br> -type (search by type)</br> -exec (execute a command)|Searching for files and directories.
-|cp|	Copy files and directories.|	cp [options] <source> <destination>|	-r (recursive)</br> -i (interactive)</br> -u (update)|	Copying files and directories.|
-|mv|	Move or rename files and directories.|	mv [options] <source> <destination>|-i (interactive)</br> -u (update)|	Moving and renaming files and directories.
-|rm|	Remove files and directories.|	rm [options] <file(s)>|	-r (recursive)</br> -i (interactive)|	Deleting files and directories.
-|nano|	A simple text editor.|	nano [options] [file]|	N/A|	Editing text files in the terminal.
-|vim|	A powerful text editor.|	vim [options] [file]|	N/A|	Advanced text editing with Vim.
-|man|	Read manual pages.|	man [command]|	N/A|	Accessing documentation and help.
-|ps|	List information about processes.|	ps [options]|	aux (list all processes)</br> -ef (extended format)|	Viewing information about running processes.
-|kill|	Terminate processes.|	kill [options] <process ID>|	-9 (forceful termination)</br> -15 (graceful termination)|	Terminating processes with different signals.
-|chmod|	Change file permissions.|	chmod [options] <permissions> <file>|	+x (add execute permission)</br> -w (remove write permission)|	Modifying file permissions.
-|chown|	Change file ownership.|	chown [options] \<user:group> <file>|	N/A|	Changing the owner of a file.|
-|df|	Display disk space usage.|	df [options] [filesystem]|	-h (human-readable size)|	Checking disk space usage.
-|lsblk|	List block devices.|	lsblk [options] [device]|	N/A|	Listing information about block devices.
-|mount|	Mount a file system.|	mount [options] <device> <mountpoint>|	N/A|	Mounting file systems.
-|umount|	Unmount a file system.|	umount [options] <mountpoint>|	N/A|	Unmounting file systems.
-|ln|	Create links (hard or symbolic) between files.|	ln [options] <source> <destination>|	-s (symbolic link)</br> -T (treat link as file)|	Creating hard and symbolic links.
-|find|	Search for files and directories.|	find [path] [expression]|	-name (search by name)</br> -type (search by type)</br> -exec (execute a command)|	Searching for files and directories.
-|locate|	Quickly find files and directories.|	locate [options] <file>|	N/A|	Searching for files using a pre-built index.
+| Command | What it does | Syntax | Switches |
+|---|---|---|---|
+| `cd` | changes the current working directory | `cd [directory]` | |
+| `pwd` | prints the current working directory (its absolute path) | `pwd` | |
+| `ls` | lists files and directories in a directory | `ls [options] [directory]` | `-l` long format, `-a` all files, `-h` human-readable size |
+| `find` | searches for files and directories | `find [path] [expression]` | `-name` by name, `-type` by type, `-exec` execute a command |
+| `locate` | quickly finds files and directories, using a pre-built index | `locate [options] <file>` | |
+| `cp` | copies files and directories | `cp [options] <source> <destination>` | `-r` recursive, `-i` interactive, `-u` update |
+| `mv` | moves or renames files and directories | `mv [options] <source> <destination>` | `-i` interactive, `-u` update |
+| `rm` | removes files and directories | `rm [options] <file(s)>` | `-r` recursive, `-i` interactive |
+| `nano` | a simple text editor, for editing text files in the terminal | `nano [options] [file]` | |
+| `vim` | a powerful text editor, for advanced text editing | `vim [options] [file]` | |
+| `man` | reads manual pages: documentation and help | `man [command]` | |
+| `ps` | lists information about processes | `ps [options]` | `aux` lists all processes, `-ef` lists every process in full format |
+| `kill` | terminates processes, with different signals | `kill [options] <process ID>` | `-9` forceful termination, `-15` graceful termination |
+| `chmod` | changes file permissions | `chmod [options] <permissions> <file>` | `+x` add execute permission, `-w` remove write permission |
+| `chown` | changes file ownership | `chown [options] <user:group> <file>` | |
+| `df` | displays disk space usage | `df [options] [filesystem]` | `-h` human-readable size |
+| `lsblk` | lists block devices | `lsblk [options] [device]` | |
+| `mount` | mounts a file system | `mount [options] <device> <mountpoint>` | |
+| `umount` | unmounts a file system | `umount [options] <mountpoint>` | |
+| `ln` | creates links (hard or symbolic) between files | `ln [options] <source> <destination>` | `-s` symbolic link, `-T` treat the link name as a normal file |
 
 # Credits
 - RedHat Documentation
