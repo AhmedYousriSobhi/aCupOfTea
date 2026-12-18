@@ -434,7 +434,7 @@
           "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup",
           "title": "The Guest List: Setting Up QOS Preemption Without Starting a War"
         },
