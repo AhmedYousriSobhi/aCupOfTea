@@ -72,102 +72,80 @@ Linux administration is the art and science of efficiently managing Linux-based 
   - [`systemctl`, the control panel](#systemctl-the-control-panel)
     - [Service questions](#service-questions)
 - [Chapter 9: Configuring and Securing OpenSSH Service](#chapter-9-configuring-and-securing-openssh-service)
-  - [Info](#info)
-  - [Command Definitions](#command-definitions)
-  - [Illustration](#illustration)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
+  - [The pieces](#the-pieces)
+  - [Four steps to key-based login](#four-steps-to-key-based-login)
+  - [Locking the door further](#locking-the-door-further)
+    - [Questions about SSH](#questions-about-ssh)
 - [Chapter 10: Analyzing and Storing Logs](#chapter-10-analyzing-and-storing-logs)
-  - [Info](#info-1)
-  - [Command Definitions](#command-definitions-1)
-  - [Illustration](#illustration-1)
-    - [Viewing Journal Entries](#viewing-journal-entries)
-    - [Searching for Specific Entries](#searching-for-specific-entries)
-    - [Persistent Journal](#persistent-journal)
-    - [Maintaining Accurate Time](#maintaining-accurate-time)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
+  - [Where the diary lives](#where-the-diary-lives)
+  - [Reading the journal: `journalctl`](#reading-the-journal-journalctl)
+  - [Keeping the diary across reboots](#keeping-the-diary-across-reboots)
+  - [Keeping the clock honest](#keeping-the-clock-honest)
+  - [Not letting the diary eat the disk: log rotation](#not-letting-the-diary-eat-the-disk-log-rotation)
+    - [Questions about logs](#questions-about-logs)
 - [Chapter 11: Managing Red Hat Enterprise Linux Networking](#chapter-11-managing-red-hat-enterprise-linux-networking)
-  - [Info](#info-2)
-  - [Command Definitions](#command-definitions-2)
-  - [Illustration](#illustration-2)
-    - [List Available Connections](#list-available-connections)
-    - [Create a New Connection](#create-a-new-connection)
-    - [Modify Connection Settings](#modify-connection-settings)
-    - [Activate a Connection](#activate-a-connection)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
+  - [The tools](#the-tools)
+  - [Four `nmcli` steps](#four-nmcli-steps)
+  - [A name for the machine](#a-name-for-the-machine)
+    - [Questions about networking](#questions-about-networking)
 - [Chapter 12: Archiving and Copying Files Between Systems](#chapter-12-archiving-and-copying-files-between-systems)
-  - [Abstract Introduction](#abstract-introduction)
-  - [Section 1: Managing Compressed tar Archives](#section-1-managing-compressed-tar-archives)
-    - [Command: tar](#command-tar)
-      - [Code Example](#code-example)
-      - [Switchs](#switchs)
-      - [Key Features](#key-features)
-  - [Section 2: Copying Files Between Systems Securely with scp](#section-2-copying-files-between-systems-securely-with-scp)
-    - [Command: scp](#command-scp)
-      - [Commonly Used Switches](#commonly-used-switches)
-    - [Key Features](#key-features-1)
-      - [Basic Usage](#basic-usage)
-  - [Section 3: Synchronizing Files Between Systems Securely with rsync](#section-3-synchronizing-files-between-systems-securely-with-rsync)
-    - [Command: rsync](#command-rsync)
-      - [Command Syntax](#command-syntax)
-    - [Switches](#switches)
-      - [Key Features](#key-features-2)
-      - [Example Usage](#example-usage)
-      - [Code Example](#code-example-1)
-  - [Additional Important Notes](#additional-important-notes)
-    - [When to Use \[scp, rsync\]](#when-to-use-scp-rsync)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-3)
+  - [Bundling: `tar`](#bundling-tar)
+  - [One-time delivery: `scp`](#one-time-delivery-scp)
+  - [Keeping in step: `rsync`](#keeping-in-step-rsync)
+  - [Which one, when?](#which-one-when)
+    - [Questions about archives and copies](#questions-about-archives-and-copies)
 - [Chapter 13: Installing and Updating Software Packages](#chapter-13-installing-and-updating-software-packages)
   - [Chapter Info](#chapter-info)
   - [Section 1: Attaching Systems to Subscriptions for Software Updates](#section-1-attaching-systems-to-subscriptions-for-software-updates)
-    - [Info](#info-3)
+    - [Info](#info)
     - [Command: subscription-manager](#command-subscription-manager)
       - [Syntax](#syntax)
-      - [Example Usage](#example-usage-1)
-      - [Key Features](#key-features-3)
+      - [Example Usage](#example-usage)
+      - [Key Features](#key-features)
   - [Section 2: RPM Software Packages and Yum](#section-2-rpm-software-packages-and-yum)
-    - [Info](#info-4)
+    - [Info](#info-1)
     - [Command: rpm, yum](#command-rpm-yum)
       - [Syntax](#syntax-1)
-      - [Example Usage](#example-usage-2)
-      - [Key Features](#key-features-4)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-4)
+      - [Example Usage](#example-usage-1)
+      - [Key Features](#key-features-1)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
 - [Chapter 14: Accessing Linux File Systems](#chapter-14-accessing-linux-file-systems)
-  - [Info](#info-5)
+  - [Info](#info-2)
   - [Commands Used: \[ds, lsblk, mount, unmount, ln, find\]](#commands-used-ds-lsblk-mount-unmount-ln-find)
   - [Additional Notes](#additional-notes)
   - [Section 1: Identifying File Systems and Devices](#section-1-identifying-file-systems-and-devices)
     - [Commands Used: df, lsblk](#commands-used-df-lsblk)
-    - [Example Usage](#example-usage-3)
+    - [Example Usage](#example-usage-2)
     - [Illustration the Usage](#illustration-the-usage)
     - [Section Note](#section-note)
   - [Section 2: Mounting and Unmounting File Systems](#section-2-mounting-and-unmounting-file-systems)
     - [Commands Used: mount, unmount](#commands-used-mount-unmount)
-    - [Example Usage](#example-usage-4)
+    - [Example Usage](#example-usage-3)
     - [Illustration of Usage](#illustration-of-usage)
     - [What is the Default File system Type in Mount Command?](#what-is-the-default-file-system-type-in-mount-command)
     - [Section Note](#section-note-1)
   - [Section 3: Making Links Between Files](#section-3-making-links-between-files)
     - [Commands Used: ln](#commands-used-ln)
-    - [Code Example](#code-example-2)
-    - [Example Usage](#example-usage-5)
-    - [Illustration](#illustration-3)
+    - [Code Example](#code-example)
+    - [Example Usage](#example-usage-4)
+    - [Illustration](#illustration)
     - [Key Notes](#key-notes)
     - [Section Note](#section-note-2)
   - [Section 4: Locating Files on the System](#section-4-locating-files-on-the-system)
-    - [Info](#info-6)
+    - [Info](#info-3)
     - [Commands Used: find. locate](#commands-used-find-locate)
-    - [Illustration](#illustration-4)
+    - [Illustration](#illustration-1)
     - [Key Notes](#key-notes-1)
     - [Section Note](#section-note-3)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-5)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-1)
 - [Chapter 15: Using Virtualized Systems](#chapter-15-using-virtualized-systems)
-  - [Info](#info-7)
+  - [Info](#info-4)
   - [Section: Installing a New Virtual Machine](#section-installing-a-new-virtual-machine)
     - [Commands: virt-install](#commands-virt-install)
-    - [Example Usage](#example-usage-6)
-  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-6)
+    - [Example Usage](#example-usage-5)
+  - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq-2)
 - [Chapter 16: Comprehensive Review](#chapter-16-comprehensive-review)
-  - [Info](#info-8)
+  - [Info](#info-5)
   - [Commands Summerize](#commands-summerize)
 - [Credits](#credits)
 
@@ -1269,442 +1247,346 @@ One more door: service startup options live in the service's **unit file**, usua
 # Chapter 9: Configuring and Securing OpenSSH Service
 ![Section title card with the prompt line configuring_and_securing_openssh_service](images/linux-administration-i-38.png)
 
-## Info
+Tuesday, 22:10. Sam is on a train, and the server he has to fix is in a rack three cities away. Between the two sits the one door every Linux machine leaves open on purpose: SSH. It is also the door strangers try first, so the question is not whether to open it, but how to lock it properly.
 
-|Info|Details|
-|-|-|
-|Abstract|Chapter 9 delves into configuring and securing the OpenSSH service, which is a critical component of remote access and management in Linux. You'll learn how to set up secure remote connections using SSH (Secure Shell), configure SSH key-based authentication for improved security, and customize the OpenSSH service to fit your specific requirements.
-|Motivation| Secure and controlled remote access to a Linux system is crucial for system administrators. Configuring and securing the OpenSSH service ensures that remote connections are safe and efficient. This chapter equips you with the knowledge to manage access and protect your system from unauthorized access.
-|Objective| This chapter covers the following key tasks:</br>1- Accessing the remote command line with SSH.</br>2- Configuring SSH key-based authentication for enhanced security.</br>3- Customizing SSH service configuration.</br> 4- Implementing restrictions to control SSH logins.
+OpenSSH is the critical component of remote access and management. This chapter covers four things: reaching a remote command line with SSH, logging in with keys instead of passwords, customizing the SSH service, and restricting who may log in.
 
-## Command Definitions
-Here are some commands and their descriptions that you'll encounter in this chapter:
+## The pieces
 
-Command	|Description|
-|-|-|
-ssh	|A command used to connect to a remote system using SSH.
-ssh-keygen|	A tool for generating SSH key pairs.
-sshd_config (configuration file)|	The main configuration file for the OpenSSH server.
-sshd|	The OpenSSH server daemon.
-authorized_keys (file)|	A file used to store public keys for SSH key-based authentication.
-sshd_config (configuration file)|	The main configuration file for the OpenSSH server.
+| Name | What it is |
+|---|---|
+| `ssh` | the command that connects to a remote system using SSH |
+| `ssh-keygen` | the tool that generates SSH key pairs |
+| `sshd` | the OpenSSH server daemon |
+| `sshd_config` | the main configuration file of the OpenSSH server (`/etc/ssh/sshd_config`) |
+| `authorized_keys` | the file that stores the public keys allowed to log in (`~/.ssh/authorized_keys`) |
 
-## Illustration
-To illustrate the concepts in this chapter, let's consider configuring SSH key-based authentication, a common security practice. This provides a more secure way to log in to a remote system:
+## Four steps to key-based login
 
-1- **Generate SSH Key Pair**:
-- You can generate an SSH key pair using the ssh-keygen command:
-  ```bash
-  # ssh-keygen creates a key pair; -t is the key type, -b the size in bits
-  ssh-keygen -t rsa -b 2048
-  # This command generates an RSA key pair with a key length of 2048 bits.
-  ```
+Key-based authentication is the common security practice. It is more secure than a password: it relies on cryptographic keys, which are hard to guess and resistant to brute-force attacks, and you can protect a key with a passphrase for another layer. You get rid of the passwords altogether. Four steps:
 
-2- **Copy the Public Key**:
+**1. Generate the key pair.** `ssh-keygen` makes a private key (which stays with you) and a public key (which you give away):
 
-- After generating the key pair, you should copy the public key to the remote server. You can use the ssh-copy-id command or manually copy the contents of the public key file to the ~/.ssh/authorized_keys file on the remote server.
+```bash
+# ssh-keygen creates a key pair; -t is the key type, -b the size in bits
+ssh-keygen -t rsa -b 2048
+# This command generates an RSA key pair with a key length of 2048 bits.
+```
 
-3- **Configure SSH**:
+(Ed25519, with `-t ed25519`, is the modern alternative to RSA.)
 
-- You can customize the SSH service by editing the /etc/ssh/sshd_config file. For example, you can change the default SSH port, disable password authentication, and enforce specific security settings.
+**2. Copy the public key to the server.** Use `ssh-copy-id`, or copy the contents of the public key file into `~/.ssh/authorized_keys` on the remote server yourself.
 
-4- **Restart SSH Service**:
+**3. Configure SSH.** Edit `/etc/ssh/sshd_config`. You can change the default SSH port, turn off password authentication and enforce other security settings.
 
-- To apply the changes made to the SSH configuration, you'll need to restart the SSH service using a command like systemctl restart sshd.
+**4. Restart the service**, to apply the change: `systemctl restart sshd`. (The service is `sshd` on Red Hat systems and `ssh` on Debian and Ubuntu.)
 
-By following these steps, you can configure SSH key-based authentication, which enhances the security of your remote connections by eliminating the need for passwords and relying on cryptographic keys.
+After these four steps, nobody needs a password to log in, and nobody can guess one.
 
-## Frequently Asked Questions (FAQ)
-Q1: Why is SSH key-based authentication more secure than password authentication?
-- A1: SSH key-based authentication is more secure because it relies on cryptographic keys rather than passwords. It's resistant to brute-force attacks, and keys can be protected with passphrases for an additional layer of security.
+## Locking the door further
 
-Q2: What is the purpose of customizing the SSH service configuration?
-- A2: Customizing the SSH service allows you to adapt it to your organization's security policies and requirements. You can control access, enforce security settings, and improve the service's performance.
+The same `sshd_config` is where you adapt the service to your organization's security policies:
 
-Q3: What is SSH key-based authentication, and why is it more secure?
-- A3: SSH key-based authentication involves using cryptographic keys for authentication instead of passwords. It's more secure because keys are difficult to guess, and you can protect them with passphrases.
+- **Restrict who may log in.** The `AllowUsers` and `AllowGroups` directives name the users or groups that are allowed. Everyone else is refused before anything else happens.
+- **Change the default port (22).** It makes your SSH service harder to find for unauthorized users, which minimizes exposure to common attacks. It is a basic measure, not a replacement for keys.
+- **Customizing the service** also lets you control access, enforce security settings and improve the service's performance.
 
-Q4: How do I restrict SSH logins to specific users or groups?
-- A4: You can restrict SSH logins by modifying the sshd_config file. For example, you can use the AllowUsers or AllowGroups directives to specify which users or groups are allowed to log in.
+Sam's train is nearly at the station, and the door now opens for exactly one person. Next chapter: when something does go wrong in the night, the machine keeps a diary, and it is worth knowing how to read it.
 
-Q5: What is the purpose of changing the default SSH port?
-- A5: Changing the default SSH port (22) is a security measure to make it harder for unauthorized users to find your SSH service. It's a basic security practice to minimize exposure to common attacks.
+### Questions about SSH
+
+| Question | Answer |
+|---|---|
+| Why is key-based authentication more secure than passwords? | It relies on cryptographic keys, which are difficult to guess and resistant to brute-force attacks. Keys can also be protected with passphrases. |
+| Why customize the SSH service configuration? | To adapt it to your organization's security policies and requirements: control access, enforce security settings, improve performance. |
+| How do you restrict SSH logins to certain users or groups? | In `sshd_config`, with the `AllowUsers` or `AllowGroups` directives. |
+| Why change the default port? | Port 22 is where everyone looks first. Moving it makes the service harder to find, a basic practice to minimize exposure to common attacks. |
 
 # Chapter 10: Analyzing and Storing Logs
 ![Section title card with the prompt line analyzing_and_storing_logs](images/linux-administration-i-39.png)
 
-## Info
+Wednesday, 03:40. The monitoring says the server restarted at 03:00, and nobody pressed anything. Sam does not have to guess: the machine wrote down what happened. Logs are how you diagnose system issues, watch security and show compliance, and knowing how to reach, read and keep them is vital for an administrator.
 
-|Info|Details|
-|-|-|
-Abstract|Chapter 10 explores the world of system logs and how to analyze and store them effectively. Logs are crucial for troubleshooting, monitoring, and maintaining a healthy Linux system. You'll learn about the system log architecture, various log files, and tools for reviewing and preserving log data.
-Motivation| Logs are essential for diagnosing system issues, security monitoring, and compliance. Understanding how to access, analyze, and store log data is vital for system administrators.
-Objective| This chapter covers the following key tasks:</br>1- Understanding the system log architecture.</br>2- Reviewing various log files and their contents.</br>3- Using tools like journalctl to access log entries.</br>4- Configuring persistent logging.</br>5- Maintaining accurate system time for effective log analysis.
+This chapter has four jobs: understand how logging is built, find the right log, query the journal, and make sure the diary survives a reboot and carries the right time.
 
-## Command Definitions
-Here are some commands and their descriptions that you'll encounter in this chapter:
+## Where the diary lives
 
-Command	|Description|
-|-|-|
-journalctl|	A command for querying and displaying log entries from the systemd journal.
-logrotate|	A tool for rotating, compressing, and managing log files.
-timedatectl|	A command for viewing and configuring system time and date settings.
-rsyslogd|	The system log daemon responsible for managing traditional system logs.
-syslog-ng|	An alternative system log daemon with enhanced features for log management.
-log files (e.g., /var/log/messages, /var/log/syslog)|	Files that store various log data from system services and applications.
+| What | What it is |
+|---|---|
+| Log files, such as `/var/log/messages` and `/var/log/syslog` | files that store log data from system services and applications |
+| `rsyslogd` | the system log daemon that manages the traditional system logs |
+| `syslog-ng` | an alternative log daemon, with enhanced log management features |
+| `journalctl` | queries and displays entries from the systemd journal |
+| `logrotate` | rotates, compresses and manages log files |
+| `timedatectl` | views and configures the system time and date |
 
-## Illustration
-To understand the concepts related to log analysis and storage, let's look at an example of using the journalctl command to access and view log entries:
+## Reading the journal: `journalctl`
 
-### Viewing Journal Entries
-- You can use journalctl to display log entries from the systemd journal. For instance, to view the last 50 log entries, you can use the following command:
-  
-  ```bash
-  # journalctl reads the systemd log; -n 50 shows the last 50 lines
-  journalctl -n 50
-  ```
+To see the last 50 entries:
 
-### Searching for Specific Entries
-To search for log entries related to a specific service or application, you can use the -u option. For example, to see logs for the SSH service:
-  
-  ```bash
-      # -u shows the log of one unit (the ssh service)
-      journalctl -u ssh
-  ```
+```bash
+# journalctl reads the systemd log; -n 50 shows the last 50 lines
+journalctl -n 50
+```
 
-### Persistent Journal
-You can configure your system to maintain a persistent journal that stores log entries across reboots. This can be set using systemd and journalctl options, ensuring log data is preserved for historical analysis.
+To see the log of one service or application, filter by unit with `-u`. For the SSH service:
 
-### Maintaining Accurate Time
-Accurate system time is critical for log analysis. You can use the timedatectl command to view and configure system time settings, such as time zones and NTP synchronization.
+```bash
+# -u shows the log of one unit (the ssh service)
+journalctl -u ssh
+```
 
-Understanding these commands and practices is crucial for effective log analysis and management, which, in turn, helps maintain a healthy and secure Linux system.
+Another filter, `-t`, selects by the syslog identifier: the name a program logs under.
 
-## Frequently Asked Questions (FAQ)
-Q1: Why are logs important for system administration?
-- A1: Logs provide a record of system events and activities, which is crucial for diagnosing issues, monitoring system performance, and ensuring security. They offer insights into what's happening on a Linux system.
+## Keeping the diary across reboots
 
-Q2: What is log rotation, and why is it necessary?
-- A2: Log rotation is the process of archiving and managing log files to prevent them from consuming too much disk space. It's necessary to ensure that log files don't fill up the file system and to preserve historical log data. Tools like logrotate automate this process.
+Depending on the setup, the journal may live in memory only, and then a reboot erases the very evidence Sam needs. A persistent journal stores entries across reboots, so log data is preserved for historical analysis. You set it in the journal's configuration, the `Storage=` setting in `/etc/systemd/journald.conf` (`persistent` stores it on disk, under `/var/log/journal`).
 
-Q3: How can I search for specific log entries in the systemd journal using journalctl?
-- A3: You can search for specific log entries using options like -u (for filtering by unit) or -t (for filtering by message ID). For example, journalctl -u ssh shows SSH-related logs.
+## Keeping the clock honest
 
-Q4: What's the purpose of log rotation?
-- A4: Log rotation is necessary to manage log files efficiently. It archives older logs, compresses them, and ensures that log files don't consume excessive disk space. It also helps in preserving historical log data for analysis.
+Accurate system time is critical for log analysis: a log entry is only as useful as the time it carries. `timedatectl` views and configures the system's time settings, such as the time zone and NTP synchronization.
 
-Q5: How can I configure log rotation for specific log files?
-- A5: You can configure log rotation for specific log files by creating custom log rotation configuration files in /etc/logrotate.d/. These files define rules for rotating and managing specific log files.
+## Not letting the diary eat the disk: log rotation
+
+**Log rotation** is archiving and managing log files so they do not consume too much disk space. It archives older logs, compresses them and starts a fresh file, which keeps log files from filling the file system and also preserves historical log data. `logrotate` automates it. To configure rotation for specific log files, add your own configuration files in `/etc/logrotate.d/`, which define the rules for rotating and managing those files.
+
+Sam found the 03:00 restart in `journalctl`, with the right time on it. What about the network the server restarted into? That is next.
+
+### Questions about logs
+
+| Question | Answer |
+|---|---|
+| Why do logs matter for system administration? | They record system events and activities, which is crucial for diagnosing issues, monitoring performance and ensuring security. |
+| What is log rotation, and why is it needed? | Archiving and managing log files so they do not use too much disk space: older logs are archived and compressed, the file system does not fill up, and history is preserved. `logrotate` automates it. |
+| How do you search the journal for specific entries? | With options such as `-u` (filter by unit) or `-t` (filter by syslog identifier). For example, `journalctl -u ssh` shows the SSH-related logs. |
+| How do you configure rotation for specific log files? | With custom configuration files in `/etc/logrotate.d/`. |
 
 # Chapter 11: Managing Red Hat Enterprise Linux Networking
 ![Section title card with the prompt line managing_redhat_enterprice_linux_networking](images/linux-administration-i-40.png)
 
-## Info
+Monday, 11:00. A new server is racked, powered on and perfectly healthy, and nobody can reach it. A well-configured network is what lets servers talk to each other, stay connected and reach the internet, so this chapter is about validating a network configuration, configuring it with `nmcli`, and the pieces around it: hostnames and name resolution.
 
-|Info|Details|
-|-|-|
-Abstract|Chapter 11 focuses on managing networking in Red Hat Enterprise Linux. Networking is a fundamental aspect of system administration, and understanding how to configure, validate, and troubleshoot network settings is essential for maintaining a smoothly functioning Linux system.
-Motivation| Networking is a critical component of system administration. A well-configured network is vital for server communication, connectivity, and internet access. It's essential to understand network concepts and how to manage them in Linux.
-Objective| This chapter covers the following key tasks:</br>1- Exploring networking concepts.</br>2- Validating network configuration.</br>3- Configuring networking using nmcli.</br>4- Editing network configuration files.</br>5- Configuring hostnames and name resolution.
+## The tools
 
-## Command Definitions
-Here are some commands and their descriptions that you'll encounter in this chapter:
+| Tool | What it does |
+|---|---|
+| `nmcli` | the command-line client for NetworkManager, used for network configuration |
+| `nm-connection-editor` | the graphical tool for editing network connections |
+| `hostnamectl` | views and configures the system's hostname |
+| `resolv.conf` | the configuration file for DNS name resolution settings |
+| `ifconfig` | the older command for viewing and configuring network interfaces |
 
-Command|	Description|
-|-|-|
-ifconfig|	A command for viewing and configuring network interfaces.
-nmcli|	A command-line client for NetworkManager, used for network configuration.
-hostnamectl|	A command for viewing and configuring the system's hostname.
-resolv.conf|	A configuration file for DNS name resolution settings.
-nm-connection-editor|	A GUI tool for editing network connections.
+NetworkManager is the utility that manages network connections. It simplifies network configuration, with an intuitive way to manage interfaces and connections. (`ifconfig` is the older tool; `ip addr` is the modern way to see addresses.)
 
-## Illustration
-To grasp the concepts in this chapter, let's look at configuring a network connection using the nmcli command:
+## Four `nmcli` steps
 
-### List Available Connections
-You can use the following command to list available network connections:
+**List the connections that exist:**
 
 ```bash
 # nmcli is the NetworkManager command line; this lists the connections
 nmcli connection show
 ```
 
-### Create a New Connection
-To create a new network connection, you can use a command like this:
+**Create a new one.** To add an Ethernet connection on the interface `eth0`:
 
 ```bash
 # add a new ethernet connection on the interface eth0
 nmcli connection add type ethernet ifname eth0
 ```
 
-- This command creates a new Ethernet connection named eth0.
+This creates a new Ethernet connection for `eth0`. If you do not name it, NetworkManager picks a name itself (for example `ethernet-eth0`), and the next commands, which call it `eth0`, would not find it. Add `con-name eth0` to give it that name:
 
-### Modify Connection Settings
-To modify connection settings, use the nmcli connection modify command. For instance, to set a static IP address:
+```bash
+# the same, with the connection named eth0 as well
+nmcli connection add type ethernet con-name eth0 ifname eth0
+```
+
+**Modify its settings.** To set a static IP address, use `nmcli connection modify`:
 
 ```bash
 # set the IPv4 address (with prefix length) of the connection eth0
 nmcli connection modify eth0 ipv4.addresses 192.168.1.10/24
 ```
 
-### Activate a Connection
-After configuring a connection, you can activate it using the nmcli connection up command:
+The address comes with a prefix length (`/24`, not a subnet mask), and the gateway goes in the same way, in `ipv4.gateway`. For a fully static setup also set `ipv4.method manual`.
+
+**Activate it:**
 
 ```bash
 # bring the connection eth0 up
 nmcli connection up eth0
 ```
 
-By understanding these commands, you can effectively manage network connections in Red Hat Enterprise Linux, ensuring that your system is properly connected and able to communicate with other devices.
+With those four commands, the system is properly connected and able to communicate with other devices.
 
-## Frequently Asked Questions (FAQ)
-Q1: What is NetworkManager, and why is it used in Red Hat Enterprise Linux?
-- A1: NetworkManager is a utility used for managing network connections. It simplifies network configuration, providing an intuitive way to manage network interfaces and connections in Linux.
+## A name for the machine
 
-Q2: How can I configure a static IP address using nmcli?
-- A2: To configure a static IP address, use the nmcli connection modify command, as shown in the illustration. You can set the IP address, subnet mask, and gateway in the command.
+The hostname identifies a system on a network, so setting it is essential for system identification and proper network communication (`hostnamectl` does it). `resolv.conf` is where the DNS settings live: the DNS servers and search domains used to resolve host names. And if you prefer clicking to typing, `nm-connection-editor` configures connections through a graphical interface.
 
-Q3: What is the purpose of setting the hostname in Linux?
-- A3: The hostname identifies a system on a network. Setting the hostname is essential for system identification and proper network communication.
+The server is reachable, and it has a name. Now the question every administrator gets next: how do I move files to it?
 
-Q4: What is the resolv.conf file used for?
-- A4: The resolv.conf file contains DNS name resolution settings. It specifies the DNS servers and search domains used for hostname resolution.
+### Questions about networking
 
-Q5: Can I configure network connections through a graphical interface in Red Hat Enterprise Linux?
-- A5: Yes, you can use the nm-connection-editor tool to configure network connections through a graphical interface, making it more user-friendly for those who prefer GUI interactions.
+| Question | Answer |
+|---|---|
+| What is NetworkManager, and why use it in RHEL? | A utility for managing network connections. It simplifies network configuration and manages interfaces and connections in an intuitive way. |
+| How do you configure a static IP address with `nmcli`? | With `nmcli connection modify`, as above: the address with its prefix length, and the gateway. |
+| Why set the hostname? | It identifies a system on a network, which is essential for system identification and proper network communication. |
+| What is `resolv.conf` for? | It holds the DNS name resolution settings: the DNS servers and search domains used for host name resolution. |
+| Can you configure connections graphically in RHEL? | Yes, with `nm-connection-editor`. |
 
 # Chapter 12: Archiving and Copying Files Between Systems
 ![Section title card with the prompt line archiving_and_copying_files_between_systems](images/linux-administration-i-41.png)
 
-## Abstract Introduction
-In this chapter, you'll learn about archiving and copying files between systems, a fundamental skill for system administrators. You'll understand how to create compressed archives using tar, copy files securely using scp, and synchronize directories with rsync. These tools are essential for backing up, transferring, and managing files efficiently.
+Friday, 17:30. The project folder has to be on the backup server before the weekend. Sam needs three tools, and each does a different job: `tar` bundles many files into one, `scp` carries something across securely, and `rsync` keeps two places in step. They are essential for backing up, transferring and managing files efficiently.
 
-## Section 1: Managing Compressed tar Archives
+## Bundling: `tar`
 
-|Info|Details|
-|-|-|
-Motivation| Efficiently store and transfer groups of files and directories while preserving file permissions and structure.
-Objective| Learn how to create and manage tar archives.
-Illustration| Imagine you have a directory with multiple files, and you want to create an archive of these files.
+`tar` creates, extracts and manages archive files. The name stands for "**tape archive**", and it is commonly used on Unix-like systems. An archive stores groups of files and directories efficiently, preserving the structure, so it is easy to store and transfer.
 
-### Command: tar
+To create an archive of the `files/` directory (`-c` create, `-v` verbose, `-f` the archive file's name):
 
-Command|	Description|
-|--|--|
-**tar**|Used for creating, extracting, and managing archive files. It stands for "**tape archive**" and is commonly used on Unix-like operating systems.
-**tar** -cvf archive.tar files/|	Create a tar archive (-c for create, -v for verbose, -f to specify the archive file) from the "files/" directory.
-
-#### Code Example
 ```bash
 # tar: -c create an archive, -v list files as it goes, -f archive file name
 tar -cvf archive.tar files/
 ```
 
-Expected Output: The command will create an archive named "archive.tar" containing the files from the "files/" directory.
+You get an archive named `archive.tar` containing the files from `files/`. The switches you will use, with an example each:
 
-#### Switchs
-The tar command in Linux and Unix-like operating systems supports various switches (options) that allow you to control its behavior when creating, extracting, or managing archive files. Here's an explanation of some commonly used tar switches:
+| Switch | What it does | Example |
+|---|---|---|
+| `-c` | creates a new archive | `tar -cf archive.tar file1.txt file2.txt` |
+| `-x` | extracts the contents of an archive | `tar -xf archive.tar` |
+| `-t` | lists the contents without extracting | `tar -tf archive.tar` |
+| `-f` | names the archive file; give it every time, followed by the name | `tar -cf mydata.tar files...` |
+| `-v` | verbose mode: shows what is being archived or extracted, which tracks progress | `tar -cvf archive.tar files...` |
+| `-z` | gzip compression: a `.tar.gz` or `.tgz` file | `tar -czf archive.tar.gz files...` |
+| `-C` | a different directory as the extraction destination | `tar -xf archive.tar -C /path/to/destination` |
+| `-r` | appends files to an existing archive | `tar -rf archive.tar additional_file.txt` |
+| `--delete` | removes specific files from an existing archive | `tar --delete -f archive.tar files...` |
+| `--exclude` | leaves out files that match a pattern | `tar --exclude='*.log' -cf archive.tar directory` |
+| `--preserve-permissions` | when extracting, sets file permissions to those recorded in the archive (this is the default for the superuser) | `tar --preserve-permissions -xf archive.tar` |
 
-|Switch|Description|
-|-|-|
-|-c (Create)|Description: This switch is used to create a new archive file. You typically use it when you want to bundle a set of files or directories into a single archive.</br>Example: tar -cf archive.tar file1.txt file2.txt
-|-x (Extract)|Description: Use this switch to extract the contents of an existing archive. It's employed when you want to retrieve the files and directories from an archive.</br>Example: tar -xf archive.tar
-|-t (List)|Description: This switch is used to list the contents of an archive without extracting them. It provides an inventory of the files and directories within the archive.</br>Example: tar -tf archive.tar
-|-z (gzip Compression)|Description: When creating an archive, you can use the -z switch to enable gzip compression. This results in a compressed archive file with a ".tar.gz" or ".tgz" extension.</br>Example: tar -czf archive.tar.gz files...
-|-v (Verbose)|Description: The -v switch activates verbose mode, which displays detailed information about the archiving or extracting process. It's useful for tracking progress.</br>Example: tar -cvf archive.tar files...
-|-f (File)|Description: The -f switch is used to specify the archive file's name. You should always provide this switch followed by the archive file's name when creating, extracting, or working with archives.</br>Example: tar -cf mydata.tar files...
-|-C (Change Directory)|Description: The -C switch allows you to specify a different directory as the extraction destination. This is useful when you want to extract files to a specific location.</br>Example: tar -xf archive.tar -C /path/to/destination
-|--delete (Remove Files)|Description: The --delete switch enables you to remove specific files from an existing archive. You provide the names of the files you want to remove after this switch.</br>Example: tar --delete -f archive.tar files...
-|--preserve-permissions|Description: When creating an archive, using --preserve-permissions preserves the original file permissions and ownership information. This is crucial for maintaining file integrity.</br>xample: tar --preserve-permissions -cf archive.tar files...
-|--exclude (Exclude Files)|Description: The --exclude switch allows you to specify a pattern for excluding files based on filenames or patterns when creating an archive.</br>Example: tar --exclude='*.log' -cf archive.tar directory
-|-r (Append)|Description: The -r switch is used for appending files to an existing archive. It's handy when you need to add more files to an archive without creating a new one.</br>Example: tar -rf archive.tar additional_file.txt
+Real examples: `tar -czf mydata.tar.gz file1.txt file2.txt` makes a compressed archive, `tar -xf mydata.tar -C /mydata/backup` extracts one into another directory, and `tar --exclude='*.log' -cf mydata.tar mydata_directory` leaves the logs out.
 
-#### Key Features
-Command Description: The tar command is used for creating, extracting, and managing archive files. It stands for "tape archive" and is commonly used on Unix-like operating systems.
+## One-time delivery: `scp`
 
-|Feature|Description|
-|-|-|
-Create an Archive|Syntax: tar -cf archive.tar files...</br>Description: This command creates a new archive file named archive.tar and adds the specified files to it.</br>Example: tar -cf mydata.tar file1.txt file2.txt</br>Key Note: You can use the -c option to create a new archive.
-|Extract an Archive|Syntax: tar -xf archive.tar</br>Description: This command extracts the contents of the archive.tar archive file into the current directory.</br>Example: tar -xf mydata.tar</br>Key Note: Use the -x option to extract an archive.
-|List Archive Contents|Syntax: tar -tf archive.tar</br>Description: This command lists the contents of the archive.tar archive file without extracting them.</br>Example: tar -tf mydata.tar</br>Key Note: The -t option is used to list archive contents.
-|Compress with gzip|Syntax: tar -czf archive.tar.gz files...</br>Description: This command creates a compressed archive using gzip compression. It adds the specified files to the archive.</br>Example: tar -czf mydata.tar.gz file1.txt file2.txt</br>Key Note: The -z option enables gzip compression during archiving.
-|Verbose Output|Syntax tar -cvf archive.tar files...</br>Description: This command displays detailed information about the archiving process. It's useful for tracking progress.</br>Example: tar -cvf mydata.tar file1.txt file2.txt</br>Key Note: The -v option enables verbose mode.
-|Extract to a Different Directory|Syntax: tar -xf archive.tar -C /path/to/destination</br>Description: This command extracts the contents of the archive.tar archive file to the specified destination directory.</br>Example: tar -xf mydata.tar -C /mydata/backup</br>Key Note: Use the -C option to specify the destination directory.
-|Remove Files|Syntax: tar --delete -f archive.tar files...</br>Description: This command allows you to remove specific files from an existing archive</br>Example: tar --delete -f mydata.tar file1.txt</br>Key Note: The --delete option is used for file removal within an archive.
-|Preserve Permissions and Ownership|Syntax: tar --preserve-permissions -cf archive.tar files...</br>Description: This command preserves file permissions and ownership when creating an archive.</br>Example: tar --preserve-permissions -cf mydata.tar file1.txt</br>Key Note: Use the --preserve-permissions option to maintain original permissions.
-|Exclude Files|Syntax: tar --exclude=pattern -cf archive.tar directory</br>Description: You can exclude files based on a pattern when creating an archive.</br>Example: tar --exclude='*.log' -cf mydata.tar mydata_directory</br>Key Note: The --exclude option filters out files matching the pattern.
-|Append Files to an Archive|Syntax: tar -rf archive.tar files...</br>Description: This command appends new files to an existing archive.</br>Example: tar -rf mydata.tar additional_file.txt</br>Key Note: Use the -r option to append files to an archive.
-
-## Section 2: Copying Files Between Systems Securely with scp
-
-|Info|Details|
-|-|-|
-Motivation| Safely and securely copy files between local and remote systems using secure shell (SSH).
-Objective| Learn how to use the scp command for secure file copy.
-Illustration| You need to copy a file from your local system to a remote server.
-
-### Command: scp
-
-Command|	Description|
-|-|-|
-|scp|Stands for "secure copy," and it is a command-line utility in Unix-like operating systems used for securely copying files and directories between local and remote hosts. It uses the SSH (Secure Shell) protocol for secure data transfer.
-scp localfile.txt user@remote_server:/path/to/destination/|	Copy "localfile.txt" to a remote server using the SSH protocol. Replace "user," "remote_server," and the destination path as needed.
-
-Code Example:
+`scp` stands for "secure copy": it copies files and directories between local and remote hosts, using SSH for the transfer, so the data travels over an encrypted connection and suits sensitive data. Current OpenSSH versions use the SFTP protocol under the hood. The shape is `user@host:path` for the remote side:
 
 ```bash
 # scp = secure copy over SSH; user@host:path is the remote side
 scp localfile.txt user@remote_server:/path/to/destination/
 ```
 
-Expected Output: The file "localfile.txt" is securely copied to the specified destination on the remote server.
+Replace `user`, `remote_server` and the destination path as needed. The file is securely copied to the destination on the remote server. It works in both directions, local to remote:
 
-#### Commonly Used Switches
-Here are some commonly used switches with scp:
+```bash
+# copy a local file to the remote host
+scp file.txt user@remote-host:/path/to/destination
+```
 
-|Switch|Details|
-|-|-|
--P (Port)|Syntax: -P port</br>Description: Use this switch to specify a custom SSH port when connecting to the remote host. The default SSH port is 22.</br>Example: scp -P 2222 local_file.txt remote_user@remote_host:/path/
--p (Preserve File Attributes)|Syntax: -p</br>Description: The -p switch preserves file attributes, including permissions, timestamps, and ownership.</br>Example: scp -p local_file.txt remote_user@remote_host:/path/
-|-r (Recursive)|Syntax: -r</br>Description: The -r switch is used to recursively copy directories and their contents. It's essential when dealing with directories.</br>Example: scp -r local_directory remote_user@remote_host:/path/
-|-q (Quiet Mode)|Syntax: -q</br>Description: In quiet mode, scp suppresses non-error messages, making the operation less verbose.</br>Example: scp -q local_file.txt remote_user@remote_host:/path/
-|-v (Verbose Mode)|Syntax: -v</br>Description: The -v switch activates verbose mode, providing detailed information about the transfer process.</br>Example: scp -v local_file.txt remote_user@remote_host:/path/
-|-C (Compression)|Syntax: -C</br>Description: This switch enables compression during the transfer, reducing the bandwidth used in the process.</br>Example: scp -C local_file.txt remote_user@remote_host:/path/
-|-l (Limit Bandwidth)|Syntax: -l limit</br>Description: Use the -l switch to limit the bandwidth of the scp transfer, ensuring it doesn't consume the entire available bandwidth.</br>Example: scp -l 1000 local_file.txt remote_user@remote_host:/path/
-|-F (SSH Config File)|Syntax: -F ssh_config_file</br>Description: You can specify an alternative SSH configuration file with the -F switch.</br>Example: scp -F /path/to/ssh_config local_file.txt remote_user@remote_host:/path/
--i (Identity File)|Syntax: -i identity_file</br>Description: The -i switch allows you to specify the path to an SSH identity (private key) file for authentication.</br>Example: scp -i /path/to/private_key local_file.txt remote_user@remote_host:/path/
+and remote to local:
 
-### Key Features
+```bash
+# copy a remote file to a local folder
+scp user@remote-host:/path/to/file.txt /local/destination
+```
 
-|Feature|Description|
-|-|-|
-|Secure File Transfer|scp ensures secure file transfers over an encrypted SSH connection, making it suitable for sensitive data.
-Support for Remote Copy|scp can copy files and directories from the local system to a remote system or from a remote system to the local system.
-Preservation of Permissions|scp can preserve file permissions and ownership during file transfer, ensuring that file attributes are maintained.
-|Password or Key Authentication|scp supports both password and SSH key-based authentication for connecting to remote hosts.
-|Copying Between Hosts|Description: scp allows you to copy files between different hosts, including remote-to-local, local-to-remote, and even remote-to-remote transfers.</br>Example: scp user1@host1:/path/to/file user2@host2:/destination/
-|Preserve File Attributes|Description: When copying files, scp can preserve file attributes like permissions, timestamps, and ownership.</br>Example: scp -p local_file.txt remote_user@remote_host:/path/
-|Recursively Copy Directories|Description: The -r switch (explained later) allows you to recursively copy entire directories and their contents.</br>Example: scp -r local_directory remote_user@remote_host:/path/
+It can even copy between two remote hosts: `scp user1@host1:/path/to/file user2@host2:/destination/`. It supports both password and SSH key-based authentication, and it can preserve permissions, timestamps and ownership.
 
-#### Basic Usage
-- Copy from Local to Remote:
-  
-  ```typescript
-  # copy a local file to the remote host
-  scp file.txt user@remote-host:/path/to/destination
-  ```
+If the SSH port is not the default 22, give it with `-P` (capital P for `scp`):
 
-- Copy from Remote to Local:
+```bash
+# -P gives the SSH port (capital P for scp)
+scp -P 2222 file.txt user@remote-host:/path/to/destination
+```
 
-  ```perl
-  # copy a remote file to a local folder
-  scp user@remote-host:/path/to/file.txt /local/destination
-  ```
+| Switch | What it does | Example |
+|---|---|---|
+| `-P port` | a custom SSH port (the default is 22) | `scp -P 2222 local_file.txt remote_user@remote_host:/path/` |
+| `-p` | preserves permissions, timestamps and ownership | `scp -p local_file.txt remote_user@remote_host:/path/` |
+| `-r` | copies directories and their contents recursively | `scp -r local_directory remote_user@remote_host:/path/` |
+| `-q` | quiet mode: suppresses non-error messages | `scp -q local_file.txt remote_user@remote_host:/path/` |
+| `-v` | verbose mode: details of the transfer | `scp -v local_file.txt remote_user@remote_host:/path/` |
+| `-C` | compression during the transfer, which reduces the bandwidth used | `scp -C local_file.txt remote_user@remote_host:/path/` |
+| `-l limit` | limits the bandwidth, in Kbit/s, so the transfer does not use it all | `scp -l 1000 local_file.txt remote_user@remote_host:/path/` |
+| `-F file` | an alternative SSH configuration file | `scp -F /path/to/ssh_config local_file.txt remote_user@remote_host:/path/` |
+| `-i file` | the SSH identity (private key) file to authenticate with | `scp -i /path/to/private_key local_file.txt remote_user@remote_host:/path/` |
 
-**Example with Custom Port**:
+## Keeping in step: `rsync`
 
-- Copy with Custom SSH Port:
-  ```typescript
-  # -P gives the SSH port (capital P for scp)
-  scp -P 2222 file.txt user@remote-host:/path/to/destination
-  ```
-
-## Section 3: Synchronizing Files Between Systems Securely with rsync
-
-|Info|Details|
-|-|-|
-Motivation| Keep files and directories in sync between systems efficiently.
-Objective| Learn how to use rsync for synchronization.
-Illustration| You have a directory with critical files on your local system, and you want to synchronize it with a remote server regularly.
-
-### Command: rsync
-
-|Command|	Description|
-|-|-|
-|rsync|a command-line utility for efficiently copying and synchronizing files and directories between a source and a destination. It is particularly useful for remote file synchronization and for maintaining the same data on multiple systems.|
-rsync -avz source/ user@remote_server:/path/to/destination/|	Synchronize files and directories from "source/" to the remote server using SSH. Options include archive mode (-a), verbose output (-v), and compression (-z).
-
-#### Command Syntax
+`rsync` copies and synchronizes files and directories between a source and a destination, efficiently. It is particularly useful for remote synchronization, and for keeping the same data on several systems. The general shape:
 
 ```bash
 # rsync copies files, sending only the differences
 rsync [options] source destination
 ```
 
-### Switches
+What makes it different from `scp`:
 
-|Switch|Details|
-|-|-|
-|-a, --archive|Syntax: rsync -a source destination</br>Description: The -a switch stands for archive mode and is a common choice for most synchronization tasks. It preserves permissions, timestamps, and other file attributes.
-|-v, --verbose|Syntax: rsync -v source destination</br>Description: The -v switch enables verbose mode, which provides detailed output, including the names of the files being transferred.
--r, --recursive|Syntax: rsync -r source destination</br>Description: The -r switch is used to copy directories and their contents recursively.
--z, --compress|Syntax: rsync -z source destination</br>Description: The -z switch enables compression during the data transfer, which can reduce network traffic for remote synchronization.
--h, --human-readable|Syntax: rsync -h source destination</br>Description: The -h switch displays file sizes in a human-readable format, making it easier to understand.
--n, --dry-run|Syntax: rsync -n source destination</br>Description: The -n switch performs a dry run, showing what would be done without actually making changes. It's useful for previewing the synchronization operation.
+| Feature | What it means |
+|---|---|
+| Incremental transfer | only the differences between source and destination are transferred, which reduces transfer time |
+| Remote synchronization | works between local and remote systems, using SSH |
+| Partial transfers | an interrupted transfer can resume where it left off (with `--partial`) |
+| Bandwidth limitation | you can limit the bandwidth `rsync` uses |
+| Filtering | include or exclude specific files or directories |
 
-#### Key Features
+The switches that matter first:
 
-|Feature|Description|
-|-|-|
-Incremental Transfer| Rsync only transfers the differences between the source and destination, reducing data transfer time.
-Remote Synchronization| Rsync can synchronize files between local and remote systems using SSH.
-Partial Transfers| If a transfer is interrupted, rsync can resume from where it left off.
-Bandwidth Limitation| You can limit the bandwidth used by rsync during transfers.
-Filtering| Rsync allows you to include or exclude specific files or directories from synchronization.
+| Switch | What it does |
+|---|---|
+| `-a`, `--archive` | archive mode, the common choice for most synchronization tasks: preserves permissions, timestamps and other attributes |
+| `-v`, `--verbose` | detailed output, including the names of the files being transferred |
+| `-r`, `--recursive` | copies directories and their contents recursively |
+| `-z`, `--compress` | compression during the transfer, which can reduce network traffic |
+| `-h`, `--human-readable` | file sizes in a human-readable format |
+| `-n`, `--dry-run` | a dry run: shows what would be done without changing anything, for previewing |
 
-#### Example Usage
+To synchronize a local directory to a remote server:
 
-- Synchronize a local directory to a remote server:
-  ```ruby
-  # -a archive mode (keeps permissions, times, links), -v verbose, -z compress
-  # while sending
-  rsync -avz /local/directory/ user@remote_server:/remote/directory/
-  ```
+```bash
+# -a archive mode (keeps permissions, times, links), -v verbose, -z compress
+# while sending
+rsync -avz /local/directory/ user@remote_server:/remote/directory/
+```
 
-- Synchronize a remote directory to a local directory:
-  ```ruby
-  # the same, in the other direction: remote to local
-  rsync -avz user@remote_server:/remote/directory/ /local/directory/
-  ```
+And the other way, remote to local:
 
-#### Code Example
+```bash
+# the same, in the other direction: remote to local
+rsync -avz user@remote_server:/remote/directory/ /local/directory/
+```
+
+Mind the slash at the end of the source:
 
 ```bash
 # trailing / on source/ means: copy its contents, not the folder itself
 rsync -avz source/ user@remote_server:/path/to/destination/
 ```
 
-- Expected Output: Files and directories from the "source/" directory are synchronized with the specified location on the remote server.
+The files and directories from `source/` are synchronized with the location on the remote server. It works for two local directories too: just give local paths as the source and the destination.
 
-## Additional Important Notes
-- When using scp and rsync, it's essential to have the appropriate SSH key or password access for secure file transfer.
-- Both scp and rsync provide progress indicators during the file transfer process.
-- Use Cases: 
-  - scp is suitable for secure, point-to-point file transfers, such as sending a single file or a few files securely to another system.
-  - rsync is ideal for regular backups, mirroring directories, and keeping multiple systems in sync. It's also good for remote synchronization over SSH.
+## Which one, when?
 
-### When to Use [scp, rsync]
+| Reach for... | When |
+|---|---|
+| `scp` | a one-time secure copy; you are sending a single file or a few files to another system; the task is simple and needs no ongoing synchronization |
+| `rsync` | you synchronize directories regularly and want minimal data transfer; the files are many and change over time; you want backups or a mirror where source and destination end up identical |
 
-|Command|Use Case|
-|-|-|
-|Use scp when|You need to perform a one-time secure file copy.</br> You want to send a single or a few files securely to another system.</br> The task is simple and doesn't require ongoing synchronization.
-Use rsync when|You need to synchronize directories or files regularly, efficiently, and with minimal data transfer.</br> You're working with a large number of files that may change over time.</br> You want to perform backups or mirror data to ensure that source and destination are identical.</br> You want to transfer data between systems securely using SSH.
+Both need SSH key or password access to the remote system. `scp` shows a progress indicator as it copies, and `rsync` does with `--progress`. (`scp` is not the only secure way: SFTP is another, and so is `rsync` over SSH.)
 
-## Frequently Asked Questions (FAQ)
-Q: What is the difference between archiving and compressing files?
-- Answer: Archiving involves bundling multiple files or directories into a single file, preserving their structure and permissions. Compression, on the other hand, reduces the size of a file or archive to save storage space. Often, archiving and compression are combined, as seen in tools like tar.
+The weekend backup is a good `rsync`: one command, and from Saturday on only what changed travels. The files are safe. Next chapter: getting software onto the machine in the first place.
 
-Q: How do I extract the contents of a tar archive?
-- Answer: To extract the contents of a tar archive, use the tar -xvf archive.tar command. The -x option stands for extract. This will unpack the files and directories from the archive.
+### Questions about archives and copies
 
-Q: Is scp the only way to securely copy files between systems?
-- Answer: scp is a widely used method for secure file copy, but there are other options, such as using SFTP (SSH File Transfer Protocol) or tools like rsync with SSH. The choice depends on your specific requirements and preferences.
-
-Q: Can I use rsync to synchronize files between two local directories?
-- Answer: Yes, rsync can be used to synchronize files between local directories. You can specify local paths as the source and destination in the rsync command.
-
-Q: What are the advantages of using compression when creating tar archives?
-- Answer: Using compression with tar archives reduces the size of the archive, making it more efficient for storage and transfer. Compression can also save bandwidth and time during file transfers.
+| Question | Answer |
+|---|---|
+| Archiving versus compressing? | Archiving bundles multiple files or directories into one file, preserving their structure and permissions. Compressing reduces the size of a file or archive to save storage space. The two are often combined, as in `tar`. |
+| How do you extract a tar archive? | `tar -xvf archive.tar`: `-x` extracts, and the files and directories are unpacked from the archive. |
+| Is `scp` the only secure way to copy files between systems? | No. There are also SFTP (SSH File Transfer Protocol) and `rsync` over SSH. The choice depends on your requirements. |
+| Can `rsync` synchronize two local directories? | Yes: give local paths as the source and destination. |
+| Why compress tar archives? | The archive is smaller, which is more efficient for storage and transfer, and it can save bandwidth and time during transfers. |
 
 # Chapter 13: Installing and Updating Software Packages
 ![Section title card with the prompt line installing_and_updating_software_packages](images/linux-administration-i-42.png)
