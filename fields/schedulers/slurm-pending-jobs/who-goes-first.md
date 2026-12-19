@@ -255,6 +255,14 @@ Weights are integers, so use large ones (like 10000) to leave room for fine dist
 
 ---
 
+## Version notes
+
+The priority drills were run again on Slurm 26.05.5, on a throwaway cluster with weights of fairshare 10000, QOS 1000 and age 100 (not the lab weights above), two users and three accounts (`physics` with earlier usage, `chem` with none, and a default one). The shape holds: `sprio` showed alice's job at 5000 (fairshare 0.5 of 10000), bob's job in the idle `chem` account at 10000, and bob's job under an `urgent` QOS of priority 100 at 10000 plus 1000, the full QOS weight. The top job got `Resources` and the other two `Priority`. `sshare` showed one more thing the page does not say: **fairshare belongs to the association, not to the person**. The same user had 0.5 in one account and 0.167 in another, and bob had 1.0 in `chem`, 0.667 in `physics` and 0.333 in `sim`, so the account a job is charged to (`-A`) changes its priority.
+
+Just after the cluster started, every job showed priority 1 until the first priority calculation had run (the period is `PriorityCalcPeriod`, 5 minutes by default), so read `sprio` on a cluster that has been up a few minutes. Not run: the age part (`PriorityMaxAge` is 7 days, so age stays 0 for minutes of waiting), all weights at 0, and a five-user fair tree.
+
+---
+
 ## Back to the complaint
 
 ![Terminal strip. Dana's reply to Alice with numbers: her priority is 2000 and carol's 10000, physics used the share and chem did not, and her usage halves every 7 days. Alice can check it herself with sprio and sshare.](images/pj2-reply.svg)

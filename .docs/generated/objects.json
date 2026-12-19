@@ -6092,7 +6092,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6188,7 +6188,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-pending-jobs/who-goes-first.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-pending-reasons"
@@ -6219,7 +6219,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-accounting-multi-tenancy",

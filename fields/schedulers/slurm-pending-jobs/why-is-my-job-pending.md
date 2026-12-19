@@ -277,6 +277,16 @@ True, and useless: it was second in line. Slurm breaks priority ties by submissi
 
 ---
 
+## Version notes
+
+The drills were run again on Slurm 26.05.5, on a throwaway cluster with four CPU nodes, one GPU node and accounting on, as alice and bob. The reasons `Resources`, `Priority`, `Dependency`, `DependencyNeverSatisfied`, `BeginTime`, `JobHeldUser` (priority 0), `PartitionTimeLimit` and `ReqNodeNotAvail` all appeared as described. The three rejections at `sbatch` use the same words, lowering a limit and releasing a hold exit 0 and move the job to `Priority`, and raising a limit is still refused with `Access/permission denied`. The `whypending` script ran as written, and an unknown job ID still prints `Invalid job id specified` with exit 1.
+
+One difference. A job pinned with `-w cn004` to a **drained** node showed `ReqNodeNotAvail, May be reserved for other job`, in a busy queue and on an empty one, where the table above says `ReqNodeNotAvail, Unavail`. A node marked `down` was not tried successfully (the state stayed `drain`), so the cause of the wording is not known.
+
+A test-cluster tip: give every drill job `--mem=1G`. Without `--mem`, one job there took all the memory of its node, and the next job waited on `Resources` although CPUs and GPUs were free.
+
+---
+
 ## Back to the two days
 
 ![Terminal strip. The student runs whypending, lowers the time limit with scontrol update, and the job now reads PD Priority: it only waits in line.](images/pj1-back.svg)

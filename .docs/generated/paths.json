@@ -424,7 +424,7 @@
       "name": "",
       "steps": [
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending",
           "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
         },
@@ -439,12 +439,12 @@
           "title": "The Guest List: Setting Up QOS Preemption Without Starting a War"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-pending-jobs/who-goes-first",
           "title": "Who Goes First: Slurm's Priority Number, Taken Apart"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever",
           "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
         }
