@@ -6375,7 +6375,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [

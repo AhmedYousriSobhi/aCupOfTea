@@ -207,7 +207,21 @@ Submit it as the victim (`--exclusive`, requeueable, on a node you can spare), l
 
 ## Version notes
 
-Every timing above is from 23.11.4. The changelogs add: a default `UnkillableStepTimeout` of 60 s (24.05); `SIGKILL` through the `cgroup.kill` interface (25.05); and in 26.05 "KillWait will be honored when the task does not end with the TERM signal", `srun --ignore-signals`, and no delay in cancelling a job while `slurmstepd` is launching a task. The `KillWait` line concerns exactly the case measured here, so rerun the probe first. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#signals-and-killing-jobs) has the list.
+Every timing above is from 23.11.4. The changelogs add: a default `UnkillableStepTimeout` of 60 s (24.05); `SIGKILL` through the `cgroup.kill` interface (25.05); and in 26.05 "KillWait will be honored when the task does not end with the TERM signal", `srun --ignore-signals`, and no delay in cancelling a job while `slurmstepd` is launching a task. The `KillWait` line concerns exactly the case measured here, so rerun the probe first.
+
+**Rerun on 26.05.5.** On a throwaway two-node cluster, one run per row, the probe gave:
+
+| Case | 23.11.4 (above) | 26.05.5 |
+| --- | --- | --- |
+| `GraceTime` 0, trainer under `srun` | signals at 0.6 s, preemptor at 33.7 s | signals at 1.1 s, preemptor at 32.9 s |
+| `GraceTime` 30, trainer under `srun` | step warned at 0.9 s, batch shell at 54.9 s, preemptor at 87.5 s | step warned at 0.9 s, batch shell at 49.9 s, preemptor at 81.4 s |
+| `GraceTime` 30, trainer in the batch shell only | shell warned at 41.3 s, preemptor at 71.2 s | shell warned at 41.3 s, preemptor at 71.3 s |
+| `--signal=B:USR1@90` on a 120 s job | `USR1` at 68 s | `USR1` at 29.0 s, 1 s early (two runs) |
+| `--signal=USR1@90`, without `B:` | not measured | `USR1` reached the steps only, at 27.7 s; the batch shell got nothing; `TERM` reached both at 147.7 s |
+| `scancel -s USR1`, and with `--batch` | steps only; shell only | the same |
+| `scancel` of a job that ignores `SIGTERM` | `SIGKILL` after `KillWait` | `SIGKILL` 29.8 s to 31.8 s after `SIGTERM` (four measurements): `KillWait` held |
+
+So the grace and `scancel` rows hold on 26.05.5, and only the `--signal` lead time changed: it came on time instead of late. One more thing to know when reading `sacct`: for a cancelled job `Elapsed` stops at the `scancel`, so the 30 s of `KillWait` is not counted. The two `send_user_signal` rows were not rerun. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#signals-and-killing-jobs) has the list.
 
 ---
 
