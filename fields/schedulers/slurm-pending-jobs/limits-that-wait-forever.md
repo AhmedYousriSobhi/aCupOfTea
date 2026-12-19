@@ -251,6 +251,14 @@ A new limit changes what runs tomorrow, so treat it as a change, not a command:
 
 ---
 
+## Version notes
+
+The drills of this page were run again on Slurm 26.05.5, on a throwaway cluster with accounting on and `AccountingStorageEnforce=associations,limits,qos`, one GPU node of eight GPUs, the `gpu-normal` QOS (two GPUs per user) and a `physics` account capped at three GPUs. Everything came out as written: `QOSMaxGRESPerUser` cleared when the other job ended, a 4-GPU job pended on a 2-GPU cap, and with `DenyOnLimit` the same submission failed with `sbatch: error: QOSMaxGRESPerUser` and `Job violates accounting/QOS policy (job submit limit, user's size and/or time limits)`. A job over the cap only because of the user's running jobs was still accepted. Bob's job without a QOS ran under `normal`, and only the account cap stopped his next one (`AssocGrpGRES`). With `qos=gpu-normal` set on the `gpu` partition (`scontrol update partitionname=gpu qos=gpu-normal`, no `slurm.conf` edit), the same sneak-in waited on `QOSMaxGRESPerUser`. `scontrol show assoc_mgr` printed `gres/gpu=2(2)` for alice, `gres/gpu=2(0)` for bob and `gres/gpu=3(2)` for the account.
+
+Two cautions from that run. Check `scontrol show config | grep AccountingStorageEnforce` before you trust a limit: the test cluster started with it at `none`, and it needed `associations,limits,qos` for these limits to be part of the run. (The `none` case was not tried, so what it does to a limit is not measured here.) And give each job `--mem`: a job without it took the memory of a whole node and the next one waited on `Resources`, not on a limit.
+
+---
+
 ## Back to the cap
 
 ![Terminal strip. With the cap on a partition QOS and DenyOnLimit, a 4-GPU job is rejected at submission with a message naming the limit, so the user resubmits as two 2-GPU jobs or asks for an exception. Nothing waits forever any more.](images/pj3-backcap.svg)
