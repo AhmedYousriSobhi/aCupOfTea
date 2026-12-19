@@ -339,6 +339,43 @@ That is the whole tale. The Scroll below puts it on one card.
 
 * * *
 
+## Version notes
+
+The page was written from manuals, tickets and mailing lists and said so. Its claims were then run on a throwaway cluster (Slurm 26.05.5, accounting on), as an ordinary user unless noted. Everything below matched what the page says unless it is listed under "What the page leaves out".
+
+**The snapshot.**
+
+- A job submitted held and a job already running both ran `script says ONE` and the old `TAGVAR=old` after the file was edited to say TWO and the variable was changed in the shell. `scontrol write batch_script` printed the frozen ONE copy afterwards, to stdout (`-`), to the default `slurm-<id>.sh` and to a named file, for a pending job and a running one.
+- The controller keeps it where the page says: `<StateSaveLocation>/hash.<last digit of the id>/job.<id>/` holding `script` and `environment`. An array of three tasks had one such directory, not three.
+- A job that was `scontrol requeue`d ran the original text again (`rq says ONE restart=1`) after the file had been edited. The page said it expected this but had no source.
+- A user other than the owner got `job script retrieval failed: Invalid user id`; root could read it.
+- After `MinJobAge` (300 seconds here) the same command gave `job script retrieval failed: Invalid job id specified`, while a job that had ended later was still readable. `sacct` still listed the job.
+
+**Reading the script.**
+
+- A `#SBATCH --time=1` below the first command was ignored: the job kept the 5 minutes from the line above it.
+- `#SBATCH --output=$HOME/out-%j.txt` produced the literal path `.../$HOME/out-13.txt` with the job id filled in, so `%j` works and `$HOME` does not.
+- `SBATCH_PARTITION=cpu` in the environment beat `#SBATCH -p gpu` in the script, and `-p gpu` on the command line beat the variable.
+- `Command=` in `scontrol show job` showed only the path of the script.
+
+**Changing a pending job.** As the owner, `scontrol update` accepted `TimeLimit` (lowered and then raised), `Partition`, `JobName`, `Account`, `Dependency`, `QOS` and `Comment`, with no error. The page's "site policy" caveat stands; this cluster has no limits that stop a user from raising a time limit.
+
+**The afterlife.** With the default `AccountingStoreFlags` empty, `sacct` showed an empty `Comment` for a job submitted with `--comment`, and `-B` printed nothing. With `AccountingStoreFlags=job_script,job_env,job_comment`:
+
+- `Comment` came back (`git abc1234`).
+- `sacct -j <id> --batch-script`, run as root, printed the script of a `--wrap` job (including the `# This script was created by sbatch --wrap.` line), and printed `NONE` for a job started with plain `srun`, as the man page says.
+- `--env-vars` printed the stored environment, 36 lines for that job, including `TAGVAR=stored`.
+- After the flags were removed again and the controller restarted, the stored script of the earlier job was still returned: the rows do stay, which the page had marked as an untested inference.
+
+**What the page leaves out.**
+
+- On this cluster the same `sacct -B` run as an ordinary user printed nothing and no error, while `slurmdbd` logged `couldn't get information for this user (null)(1001)`: its host could not resolve the user name. If your users get an empty answer, check that the `slurmdbd` host knows them.
+- The page's tip about `job_comment` was right: without it `--comment` never reaches `sacct`.
+
+Not run: `job_env` on a database that is already large, and what a user sees through `sacct -B` when the hosts resolve users correctly.
+
+* * *
+
 ## 📜 The Scroll (keep this)
 
 ```text
