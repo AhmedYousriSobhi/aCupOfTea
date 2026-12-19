@@ -6182,7 +6182,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
-    "reading_time_min": 16,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [],
       "related": [

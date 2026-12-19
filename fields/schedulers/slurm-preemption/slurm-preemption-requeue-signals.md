@@ -363,6 +363,19 @@ The signal measurements on this page were taken on 23.11.4. Between 23.11 and 26
 
 No changelog entry mentions the `GraceTime` signal targets or `send_user_signal`, so rerun the probe on your version. The full list is on [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#preemption).
 
+**Rerun on 26.05.5.** On a throwaway two-node cluster (QOS preemption, `KillWait=30`), one run per row, the page's tests gave the same results, and the one claim this page left untested is now measured:
+
+| Page statement | Result on 26.05.5 |
+| --- | --- |
+| A victim without `--requeue` and with `JobRequeue=0` ends `PREEMPTED` and is gone | Same, for `--no-requeue` on a job and for `JobRequeue=0` on the cluster. A job with `--requeue` waits in `PENDING` (`BeginTime`) with `Restarts` 1 in both cases |
+| `preempt/none` with `PreemptMode=REQUEUE` is refused | Same: `slurmctld` stops at `fatal: Unable to process configuration file`. With `PreemptMode=OFF` it starts, and a `high_bio` job waited on `Resources` behind a running `low` job for 70 s |
+| The batch shell hears nothing early (`GraceTime=30`, trainer a child of the batch shell) | Same: `SIGTERM` reached the batch shell and the trainer together at 37.9 s |
+| A trainer started with `srun` hears `SIGTERM` after about 1 s | `SIGTERM` at 0.8 s |
+| A clean exit inside the grace period counts as preempted | The trainer saved and exited with 0 at 0.8 s. The job showed `Restarts` 1 and `PENDING`, not `COMPLETED`, and the preemptor started at 1.1 s instead of after the grace period. The second run had `SLURM_RESTART_COUNT=1` and resumed from the checkpoint (the first run had it unset) |
+| `send_user_signal` gives the batch shell `USR1` at preemption | `USR1` at 1.0 s with the trainer as a child, 0.7 s with `srun`. The wrapper on this page ran as written (with a small shell script as the trainer): it forwarded `USR1`, the trainer saved, `scontrol requeue` inside the handler worked, and the job resumed from the checkpoint |
+
+Two more things from the same runs. A `PreemptExemptTime` of 1 minute on the victim's QOS held the preemptor back until the victim was 72.8 s old. A requeued victim waited about 130 to 150 s in `BeginTime` before it ran again, longer than a short hold. Not run: `WITHIN`, heterogeneous jobs, `reclaim_licenses`, and the two loop guards.
+
 <details class="callout tip hint ari">
 <summary>Ari's rule: requeue means start again, so teach the script to resume</summary>
 
