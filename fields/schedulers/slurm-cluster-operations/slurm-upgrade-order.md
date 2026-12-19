@@ -320,6 +320,18 @@ Every hop starts from a cluster you have checked. A backup is only useful if you
 
 * * *
 
+## Version notes
+
+The page was written from the upgrade guide and ran nothing. Three of its claims were checked on throwaway containers built from Slurm 25.05.9, 25.11.9 and 26.05.5.
+
+- **A newer `slurmd` cannot register with an older `slurmctld`, which is why the controller goes first.** With a 25.05.9 controller, a 26.05.5 `slurmd` stayed `UNKNOWN+NOT_RESPONDING` and retried with `Protocol authentication error`, while the controller logged `unpack_header: protocol_version 11520 not supported` and `Incompatible versions of client and server code`. A 25.11.9 `slurmd` against the same controller failed the same way (`protocol_version 11264 not supported`). A 26.05.5 `slurmd` against a 25.11.9 controller failed too, with `Insane message length` on the node and `Invalid HTTP method` on the controller.
+- **An older `slurmd` under a newer controller works, with a warning.** A 25.05.9 `slurmd` registered with a 26.05.5 controller, the node went `IDLE`, `scontrol show node` printed `Version=25.05.9`, and the controller logged `Node n1 appears to have a different version of Slurm than ours.  Please update at your earliest convenience.` That is the mixed window the page tells you to keep short.
+- **Running jobs and their `slurmstepd` survive the upgrade of the daemons.** In an in-place 25.11.9 to 26.05.5 upgrade of a small cluster (`slurmdbd`, then `slurmctld`, then `slurmd`, then the login node), a job kept running and its `slurmstepd` kept the same PID while `slurmd` was replaced; the details are on the [after-upgrade smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md#version-notes).
+
+Not run: the `slurmdbd` rule (same or newer than `slurmctld`), a jump outside the compatibility window, the backups and restores, and the plugin recompile stage. The window table was not tested beyond the pairs above.
+
+* * *
+
 ## References
 
 - [Slurm: Upgrade Guide](https://slurm.schedmd.com/upgrades.html)
