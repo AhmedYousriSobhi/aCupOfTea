@@ -5587,6 +5587,34 @@
       "reference"
     ]
   },
+  "slurm-conf-change-approaches": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "slurm-conf-change-approaches",
+    "level": "intermediate",
+    "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
+    "reading_time_min": 11,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "slurm-smoke-config-change",
+        "slurm-spool-dir-full",
+        "slurm-upgrade-order"
+      ]
+    },
+    "status": "stable",
+    "summary": "How a slurm.conf change reaches every node (shared file, push, configless), what scontrol reconfigure can and cannot apply, why there is no conf.d override, and what Include really does.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "One slurm.conf, Many Nodes: Changing It Without Drift",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "slurm-containers-pyxis": {
     "domains": [
       "schedulers",
