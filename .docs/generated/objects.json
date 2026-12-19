@@ -5441,7 +5441,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-accounting-multi-tenancy.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6433,7 +6433,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
-    "reading_time_min": 12,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
