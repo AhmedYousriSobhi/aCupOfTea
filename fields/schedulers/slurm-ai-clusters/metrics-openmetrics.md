@@ -289,6 +289,18 @@ Back to the half-empty cluster.
 
 ---
 
+## Version notes
+
+The drills were run again on Slurm 26.05.6, the version of the lab above, on a throwaway cluster of three nodes (8 CPUs and `RealMemory=4096` each) with accounting on. That cluster is scraped by Prometheus, not VictoriaMetrics, one scrape job per endpoint, and `up` was 1 for all of them.
+
+What came out the same: `curl http://<controller>:6817/metrics` printed the same index of five endpoints, and every endpoint answered `200` with no credentials (`PrivateData = none`, no `MetricsAuthUsers`). The trap reproduced: three 1-CPU jobs without `--mem`, one per node, then a fourth. The fourth pended on `Resources` while every node was `mixed` with 7 CPUs idle and `slurm_node_memory_alloc_bytes` equal to `slurm_node_memory_bytes` (4096 and 4096, the node's `RealMemory` in MiB, so `_bytes` held MiB). With a default of 400 MB per CPU, the same jobs got `400M` each and all four ran. The `SlurmStrandedCPUs` expression returned all three nodes while they were stranded, with the idle-CPU count as the value, and nothing after the jobs ended.
+
+The unit test was run with `promtool test rules` 2.53.0, not `vmalert-tool`. The rule and the test file passed once the `groupname` lines were removed: `promtool` refuses that key (`field groupname not found`) and only `vmalert-tool` accepts it. The two failures behave as described above: with the sides of `and` swapped the summary reads `1000 CPUs idle`, and with `for: 25m` the result is `got:[]`.
+
+Two limits. The default was set on the partition at runtime (`scontrol update partitionname=cpu DefMemPerCPU=400`), not in `slurm.conf`, because that cluster's config is generated: `scontrol reconfigure` reset it, and `scontrol show config` still printed `DefMemPerNode = UNLIMITED`. So the cluster-wide setting was not tested. Not run at all: `PrivateData` and `MetricsAuthUsers`, VictoriaMetrics and `vmalert-tool`, Alertmanager, and the 26.11 change from MiB to bytes (26.11 was not available).
+
+---
+
 ## Back to the half-empty cluster
 
 With `slurm_node_cpus_idle` and `slurm_node_memory_alloc_bytes` on the same graph, the answer to the screenshots takes one look: the CPUs were free, the memory wasn't, because every job without `--mem` got a whole node's worth. `DefMemPerCPU` fixed the default, the queue drained, and the `SlurmStrandedCPUs` alert now catches the next time it happens, for example a partition someone adds without a memory default.
