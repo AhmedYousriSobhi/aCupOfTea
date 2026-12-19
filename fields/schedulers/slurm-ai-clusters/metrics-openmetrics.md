@@ -299,6 +299,13 @@ The unit test was run with `promtool test rules` 2.53.0, not `vmalert-tool`. The
 
 Two limits. The default was set on the partition at runtime (`scontrol update partitionname=cpu DefMemPerCPU=400`), not in `slurm.conf`, because that cluster's config is generated: `scontrol reconfigure` reset it, and `scontrol show config` still printed `DefMemPerNode = UNLIMITED`. So the cluster-wide setting was not tested. Not run at all: `PrivateData` and `MetricsAuthUsers`, VictoriaMetrics and `vmalert-tool`, Alertmanager, and the 26.11 change from MiB to bytes (26.11 was not available).
 
+**A second run on 26.05.5 closed two of those gaps.**
+
+- **The cluster-wide default.** With `DefMemPerCPU=400` in `slurm.conf` itself (the lines went in through the cluster's extra-lines file, and `scontrol show config` printed `DefMemPerCPU = 400`), four 1-CPU jobs without `--mem` all started, each with `mem=400M` in `TRES`. `slurm_node_memory_alloc_bytes` for the busy node read 1600 against `slurm_node_memory_bytes` 4096, so the stranding is gone with the setting in the file, not only on the partition.
+- **`MetricsAuthUsers` alone does nothing useful on 26.05.5.** With `MetricsAuthUsers=alice` set, every endpoint, the index included, answered `401` with no credentials, and also `401` ("Invalid authentication credential") when `alice` presented a valid token from `scontrol token`, in both header forms tried (`X-SLURM-USER-NAME` plus `X-SLURM-USER-TOKEN`, and `Authorization: Bearer`). With `SlurmctldHttpAuthParameters=jwt_key=<the same key file as AuthAltParameters>` added, the result became the one the guide describes: no credentials `401`, `alice` with her token `200` (the `nodes` endpoint returned its `slurm_` lines), `bob` with his own valid token `403`, and root with a root token `200`. So a scraper that authenticates needs both settings, or the key file named for the HTTP listener, and the page's advice to list the scraper's user in `MetricsAuthUsers` is only half of it.
+
+`PrivateData` was not run: the cluster's launcher keeps that key for itself, so neither `PrivateData=jobs` nor `MetricsParameters=ignore_private_data` could be set. Not run at all: VictoriaMetrics and `vmalert-tool`, Alertmanager, and 26.11.
+
 ---
 
 ## Back to the half-empty cluster
