@@ -262,6 +262,21 @@ Let the script take a node out and write the reason, but leave putting it back t
 
 ---
 
+## Version notes
+
+**Rerun on 26.05.5.** The page's check ran as the node's `HealthCheckProgram` (every 30 seconds) on a throwaway GPU node with eight stand-in device files, with the device path changed to match. The results were the page's:
+
+- With the plain `slurmd` and one device file removed, a restart gave `error: Waiting for gres.conf file ...`, then about 19 seconds later `fatal: can't stat gres.conf file ...: No such file or directory`, in a loop, and the node went `DOWN+NOT_RESPONDING`.
+- With the check installed and a 1-GPU job running, removing one device made the node `draining` with `gpu-health: 7/8 GPUs visible` within about 16 to 24 seconds. The running job kept going. A second 1-GPU job from another user waited with `Nodes required for job are DOWN, DRAINED or reserved for jobs in higher priority partitions`, while seven GPUs were idle.
+- With the device back for 40 seconds the node stayed drained. After `scontrol update ... state=resume` the waiting job started.
+- The bug reproduces: with version 1 (no "already drained" line), a node drained by hand with `CHG-2044 firmware update` had its reason replaced by `gpu-health: 7/8 GPUs visible` at the next run, and with version 2 the reason survived. After a resume with the GPU still missing, the next run drained the node again with the health check's reason.
+
+Docs-only still: the per-device drain and `DEGRADED` state of 26.11, a check built on `nvidia-smi`, and the 60-second limit on the program.
+
+---
+
+---
+
 ## References
 
 - [slurm.conf(5)](https://slurm.schedmd.com/slurm.conf.html#OPT_HealthCheckProgram): `HealthCheckProgram`, `HealthCheckInterval`, `HealthCheckNodeState`.

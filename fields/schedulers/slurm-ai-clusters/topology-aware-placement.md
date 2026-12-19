@@ -314,6 +314,21 @@ Slurm only avoids slow nights it knows about. Describe the real switches in `top
 
 ---
 
+## Version notes
+
+**Rerun on 26.05.5.** On a throwaway cluster of four 8-CPU nodes with a generated switch tree (two leaves: `cn001` and `cn003` under one, `cn002` and `cn004` under the other, so the pairs differ from the page's), the placements matched the page, with every job a whole-node, two-node job:
+
+- With no topology plugin, `cn001` busy: the job went to `cn[002-003]`, the next free nodes in list order. The plugin is named `topology/flat` in 26.05, where the page's 23.11 run printed `topology/default`.
+- `topology/tree`, `cn001` busy: `cn[002,004]`, both under one leaf. With one busy node under each leaf the job straddled (`cn[003-004]`) at once, and with `--switches=1@00:01:00` it waited 83 seconds (the page: 98) and then took the same two nodes.
+- `topology/block`, `cn001` busy: `cn[002,004]`. With one busy node in each block, the 2-node job stayed `PENDING` for the 131 seconds watched while two nodes sat idle, with the reason `No suitable topology unit found`; `scontrol show topology` printed `BlockName=leaf1 BlockIndex=0 Nodes=cn[001,003],gpu001 BlockSize=2`.
+- `--segment=2` is accepted by `sbatch` on 26.05.5 (the page's 23.11 run refused it), and a 2-node block job with it landed in one block.
+
+Not run: `topology.yaml` with two topologies, the fatal block-size mismatch, and the effect of `-w` on block placement.
+
+---
+
+---
+
 ## References
 
 - [Slurm: Topology Guide](https://slurm.schedmd.com/topology.html): `tree`, `block`, `BlockSizes`, block limitations, `topology.yaml`, `--segment`, configuration generators.
