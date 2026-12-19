@@ -429,7 +429,7 @@
           "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/schedulers/slurm-accounting-multi-tenancy",
           "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
         },
@@ -884,7 +884,7 @@
       "name": "Inside a Slurm Job",
       "steps": [
         {
-          "min": 12,
+          "min": 14,
           "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd",
           "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
         },

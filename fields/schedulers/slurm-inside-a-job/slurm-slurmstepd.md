@@ -275,6 +275,19 @@ Every process of your job lives under one stepd. Find that one first, and the lo
 
 * * *
 
+## Version notes
+
+Nothing was run when this page was written. On a throwaway two-node cluster (Slurm 26.05.5), a two-node `sbatch` job that ran two `srun` steps at the same time gave these results:
+
+- **The count.** Node 1 had three stepds, `[N.batch]`, `[N.0]` and `[N.1]`, and node 2 had two, `[N.0]` and `[N.1]`, each with parent PID 1. The page's extern stepds were not there, because the cluster does not set `PrologFlags=contain`, which matches the page's own table. A first attempt showed one `srun` step waiting (`StepId=N.TBD`) because the first step took the job's whole memory; `srun --mem=100M --exact` for each step fixed it.
+- **A `slurmd` restart does not touch the stepds.** After `pkill slurmd` on node 1 (the supervisor started a new one, PID 61 then 1577) the stepds kept their PIDs and the job stayed `RUNNING`.
+- **The sockets.** `SlurmdSpoolDir` held `cn001_<jobid>.0`, `cn001_<jobid>.1` and `cn001_<jobid>.4294967291` for the batch step (`4294967291` is the batch step's id), plus `cred_state` and a `job0000N` directory. `scontrol listpids <jobid>` on the node listed the batch and step PIDs, and `scontrol show steps <jobid>` showed each step with its node list.
+- **The page's inference about the spool directory holds, with a sharp edge.** With the three socket files moved out of the directory and `slurmd` restarted, the stepds and their `sleep` tasks stayed alive, but the new `slurmd` answered `scontrol listpids` with "JobId does not exist on node". After `scancel`, the controller showed the job `CANCELLED` and the node idle, but two stepds and their tasks were still running on that node a minute later, invisible to Slurm. The batch step did end. The node with its sockets in place cleaned up normally.
+
+Not run: the extern stepd, a restart during an `srun` I/O phase, `slurmstepd_memlock`, the stepmgr behaviour, and the limits that `slurmd` passes on (inside the container `/proc/<pid>/limits` showed almost everything unlimited, so there was nothing to compare).
+
+---
+
 ## 📜 The Scroll (keep this)
 
 ```text
