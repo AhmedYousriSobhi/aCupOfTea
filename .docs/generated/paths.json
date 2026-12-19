@@ -329,7 +329,7 @@
       "name": "Slurm for AI Clusters",
       "steps": [
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-ai-clusters/topology-aware-placement",
           "title": "Keep the Job on One Switch: Topology-Aware Placement in Slurm"
         },
