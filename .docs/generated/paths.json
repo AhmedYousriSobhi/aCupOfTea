@@ -554,7 +554,7 @@
           "title": "The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change",
           "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
         },
@@ -849,7 +849,7 @@
           "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
         },
         {
-          "min": 13,
+          "min": 15,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order",
           "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
         },

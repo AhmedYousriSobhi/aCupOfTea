@@ -6494,7 +6494,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6749,7 +6749,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md",
-    "reading_time_min": 13,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [],
       "related": [
