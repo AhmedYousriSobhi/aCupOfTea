@@ -5441,7 +5441,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-accounting-multi-tenancy.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5587,6 +5587,34 @@
       "reference"
     ]
   },
+  "slurm-conf-change-approaches": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "slurm-conf-change-approaches",
+    "level": "intermediate",
+    "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
+    "reading_time_min": 12,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "slurm-smoke-config-change",
+        "slurm-spool-dir-full",
+        "slurm-upgrade-order"
+      ]
+    },
+    "status": "stable",
+    "summary": "How a slurm.conf change reaches every node (shared file, push, configless), what scontrol reconfigure can and cannot apply, why there is no conf.d override, and what Include really does.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "One slurm.conf, Many Nodes: Changing It Without Drift",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "slurm-containers-pyxis": {
     "domains": [
       "schedulers",
@@ -5693,7 +5721,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-ai-clusters/gpu-health-checks.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5754,7 +5782,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
-    "reading_time_min": 14,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [
         "slurm-intro"
@@ -5786,7 +5814,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-preemption/slurm-job-submit-lua.md",
-    "reading_time_min": 11,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -5996,7 +6024,7 @@
     "level": "intermediate",
     "order": 5,
     "path": "fields/schedulers/slurm-ai-clusters/metrics-openmetrics.md",
-    "reading_time_min": 7,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "vm-metricsql-vmalert",
@@ -6092,7 +6120,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6154,7 +6182,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
-    "reading_time_min": 16,
+    "reading_time_min": 17,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6188,7 +6216,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-pending-jobs/who-goes-first.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-pending-reasons"
@@ -6219,7 +6247,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-accounting-multi-tenancy",
@@ -6250,7 +6278,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "slurm-accounting-multi-tenancy"
@@ -6284,7 +6312,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6313,7 +6341,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6344,7 +6372,7 @@
     "level": "beginner",
     "order": 4,
     "path": "fields/schedulers/slurm-sacct-job-forensics.md",
-    "reading_time_min": 12,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6375,7 +6403,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6405,7 +6433,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
-    "reading_time_min": 12,
+    "reading_time_min": 14,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6434,7 +6462,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6466,7 +6494,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6498,7 +6526,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6561,7 +6589,7 @@
     "level": "intermediate",
     "order": 4,
     "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [
         "slurm-smoke-control-plane"
@@ -6661,7 +6689,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
-    "reading_time_min": 11,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6691,7 +6719,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-ai-clusters/topology-aware-placement.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6721,7 +6749,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md",
-    "reading_time_min": 13,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [],
       "related": [

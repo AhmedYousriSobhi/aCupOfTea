@@ -267,6 +267,21 @@ A limit you stored is only a note until `AccountingStorageEnforce` tells the con
 
 ---
 
+## Version notes
+
+The page's commands were not run on a live cluster when it was written. They were run on a throwaway cluster (Slurm 26.05.5, accounting on, 2 CPU nodes and 3 GPU nodes of 8 GPUs):
+
+- **The opening story reproduces.** With the default `AccountingStorageEnforce = none`, `GrpTRES=gres/gpu=16` on `vision` (under `research`) was stored and shown by `sacctmgr show assoc`, and alice ran three 8-GPU jobs at once, 24 GPUs, with no pending reason.
+- **`limits` makes it real.** With `AccountingStorageEnforce=associations,limits`, alice's two 8-GPU jobs ran and bob's 4-GPU job waited with `AssocGrpGRES` while a whole node sat idle, which is the "Try it before you scroll" answer.
+- **Grp against Max.** `MaxTRESPerJob=gres/gpu=4` on the account left an 8-GPU job waiting with `AssocMaxGRESPerJob`, while five 4-GPU jobs from the same user ran together (20 GPUs): a per-job limit does not cap the lab.
+- **`associations` blocks unknown users.** After `sacctmgr remove user bob`, his jobs were refused at submit with `Invalid account or account/partition combination specified`.
+- **`safe`.** With `AccountingStorageEnforce=safe,associations,limits` and `GrpTRESMins=cpu=10`, a 1-CPU 5-minute job ran and a 1-CPU 60-minute job waited with `AssocGrpCPUMinutesLimit`. (`scontrol show config` prints the list as `associations,limits,safe`.)
+- **When `slurmdbd` goes down.** With the container stopped, a limit that was already known was still enforced (bob's job waited with `AssocGrpGRES`), jobs could be submitted and a CPU job ran to completion, and `sacctmgr` and `sacct` failed with `failed to open persistent connection to host:slurmdbd:6819`. After `slurmdbd` came back, `sacct` listed the jobs from the outage, including the completed one.
+
+Not run: that a change to `AccountingStorageEnforce` needs a restart rather than `scontrol reconfigure` (the throwaway cluster's launcher restarts the controller itself), and the preemption lines (those are covered on the [QOS setup page](/fields/schedulers/slurm-preemption/slurm-qos-preemption-setup.md#version-notes)).
+
+---
+
 ## References
 - [Slurm: Accounting and Resource Limits](https://slurm.schedmd.com/accounting.html)
 - [Slurm: Resource Limits (associations, enforcement options)](https://slurm.schedmd.com/resource_limits.html)

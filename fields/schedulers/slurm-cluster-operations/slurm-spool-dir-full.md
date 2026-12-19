@@ -250,6 +250,24 @@ Do not clear the spool directory. Look one level up for the real culprit, usuall
 
 * * *
 
+## Version notes
+
+The page was written from documentation, and it can now be checked against a run. On a throwaway cluster (Slurm 26.05.5) one compute node was started with a 1 MB tmpfs mounted as its `SlurmdSpoolDir`, and the filesystem was filled with one file. The container's own disk was untouched, which is the page's point: the directory was innocent and the filesystem was full.
+
+What the run showed, matching the page:
+
+- A job sent to that node made `slurmd` log `error: write /var/spool/slurmd/cred_state.new error No space left on device` twice, and the node went to `IDLE+DRAIN` with `Reason=SlurmdSpoolDir is full`, which `sinfo -R` printed cut to `SlurmdSpoolDir is fu`.
+- `df -h` showed 100 % on the spool mount and `df -i` showed almost no inodes used, so only the space was gone. `du` over the directory named the culprit file at once.
+- After the space was freed, the node stayed `IDLE+DRAIN` with the same reason for the 40 seconds checked. `scontrol update NodeName=<node> State=RESUME` brought it back (it briefly showed `idle*` first), and a new job then ran and completed on it.
+
+What the page does not say:
+
+- **The job that hit the full disk was not lost, it was held.** It went back to `PENDING` with reason `launch failed requeued held` (`Restarts=1`). After `scontrol release` it waited the usual two minutes in `BeginTime`, started on the node again and failed again with `slurmstepd return code -1: Unspecified error`, back in the same held state. The cause of the second failure was not found; a fresh job on the same node ran fine, and so did the job after it was cancelled and resubmitted. After a spool-full drain, look for held jobs (`squeue -t PD -o '%i %r'`) and expect to resubmit them.
+
+Setup notes, for anyone repeating it: a Docker `--tmpfs` is mounted `noexec` unless `exec` is added, which made every job fail with `execve(): .../slurm_script: Permission denied` and looked like the disk problem at first. Not run: deleted-but-open files (`lsof +L1`), the `job_container` settings, and a core file in the spool directory.
+
+---
+
 ## 📜 The Scroll (keep this)
 
 ```text

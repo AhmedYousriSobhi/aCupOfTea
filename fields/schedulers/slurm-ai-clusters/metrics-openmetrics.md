@@ -289,6 +289,25 @@ Back to the half-empty cluster.
 
 ---
 
+## Version notes
+
+The drills were run again on Slurm 26.05.6, the version of the lab above, on a throwaway cluster of three nodes (8 CPUs and `RealMemory=4096` each) with accounting on. That cluster is scraped by Prometheus, not VictoriaMetrics, one scrape job per endpoint, and `up` was 1 for all of them.
+
+What came out the same: `curl http://<controller>:6817/metrics` printed the same index of five endpoints, and every endpoint answered `200` with no credentials (`PrivateData = none`, no `MetricsAuthUsers`). The trap reproduced: three 1-CPU jobs without `--mem`, one per node, then a fourth. The fourth pended on `Resources` while every node was `mixed` with 7 CPUs idle and `slurm_node_memory_alloc_bytes` equal to `slurm_node_memory_bytes` (4096 and 4096, the node's `RealMemory` in MiB, so `_bytes` held MiB). With a default of 400 MB per CPU, the same jobs got `400M` each and all four ran. The `SlurmStrandedCPUs` expression returned all three nodes while they were stranded, with the idle-CPU count as the value, and nothing after the jobs ended.
+
+The unit test was run with `promtool test rules` 2.53.0, not `vmalert-tool`. The rule and the test file passed once the `groupname` lines were removed: `promtool` refuses that key (`field groupname not found`) and only `vmalert-tool` accepts it. The two failures behave as described above: with the sides of `and` swapped the summary reads `1000 CPUs idle`, and with `for: 25m` the result is `got:[]`.
+
+Two limits. The default was set on the partition at runtime (`scontrol update partitionname=cpu DefMemPerCPU=400`), not in `slurm.conf`, because that cluster's config is generated: `scontrol reconfigure` reset it, and `scontrol show config` still printed `DefMemPerNode = UNLIMITED`. So the cluster-wide setting was not tested. Not run at all: `PrivateData` and `MetricsAuthUsers`, VictoriaMetrics and `vmalert-tool`, Alertmanager, and the 26.11 change from MiB to bytes (26.11 was not available).
+
+**A second run on 26.05.5 closed two of those gaps.**
+
+- **The cluster-wide default.** With `DefMemPerCPU=400` in `slurm.conf` itself (the lines went in through the cluster's extra-lines file, and `scontrol show config` printed `DefMemPerCPU = 400`), four 1-CPU jobs without `--mem` all started, each with `mem=400M` in `TRES`. `slurm_node_memory_alloc_bytes` for the busy node read 1600 against `slurm_node_memory_bytes` 4096, so the stranding is gone with the setting in the file, not only on the partition.
+- **`MetricsAuthUsers` alone does nothing useful on 26.05.5.** With `MetricsAuthUsers=alice` set, every endpoint, the index included, answered `401` with no credentials, and also `401` ("Invalid authentication credential") when `alice` presented a valid token from `scontrol token`, in both header forms tried (`X-SLURM-USER-NAME` plus `X-SLURM-USER-TOKEN`, and `Authorization: Bearer`). With `SlurmctldHttpAuthParameters=jwt_key=<the same key file as AuthAltParameters>` added, the result became the one the guide describes: no credentials `401`, `alice` with her token `200` (the `nodes` endpoint returned its `slurm_` lines), `bob` with his own valid token `403`, and root with a root token `200`. So a scraper that authenticates needs both settings, or the key file named for the HTTP listener, and the page's advice to list the scraper's user in `MetricsAuthUsers` is only half of it.
+
+`PrivateData` was not run: the cluster's launcher keeps that key for itself, so neither `PrivateData=jobs` nor `MetricsParameters=ignore_private_data` could be set. Not run at all: VictoriaMetrics and `vmalert-tool`, Alertmanager, and 26.11.
+
+---
+
 ## Back to the half-empty cluster
 
 With `slurm_node_cpus_idle` and `slurm_node_memory_alloc_bytes` on the same graph, the answer to the screenshots takes one look: the CPUs were free, the memory wasn't, because every job without `--mem` got a whole node's worth. `DefMemPerCPU` fixed the default, the queue drained, and the `SlurmStrandedCPUs` alert now catches the next time it happens, for example a partition someone adds without a memory default.

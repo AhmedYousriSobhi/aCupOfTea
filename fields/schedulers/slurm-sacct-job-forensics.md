@@ -372,6 +372,21 @@ Side notes, kept out of the main path:
 
 ---
 
+## Version notes
+
+**Rerun on 26.05.5.** On a throwaway cluster (accounting on, 2 CPU and 3 GPU nodes), jobs were created to end each way and read back with the page's commands. These matched: `COMPLETED 0:0`, `FAILED 3:0` for `exit 3`, `FAILED 0:9` for `kill -9 $$`, and a `scancel` by a user as `CANCELLED by 1001` with job `0:0` and the `.batch` step `CANCELLED 0:15` (the numeric user ID is still what is printed). `MaxRSS` was filled in for the step (3308K), so the cluster gathers it. A victim that was requeued showed `PENDING` in plain `sacct -X` and two lives with `-D` (`PREEMPTED`, then `PENDING`), and one that could not be requeued ended `PREEMPTED`.
+
+What differed:
+
+- **The `TIMEOUT` row is less alarming than the page's.** A two-minute job that ignored `SIGTERM` showed `TIMEOUT`, `ExitCode 0:0` and `Elapsed 00:02:08` on the job line, against the page's `0:9` and `00:02:26`. The `.batch` step line carries the rest: `CANCELLED`, `0:9`, `Elapsed 00:02:37`. The job line stops its clock when Slurm first signals the job, the step line runs on through `KillWait` (30 seconds here) until the `SIGKILL`. To see how long a job really held its node, read the step.
+- **Two causes the page left unreproduced were run.** A job on a node whose container was stopped ended `NODE_FAIL` with `ExitCode 1:0` after about 30 seconds, the node showed `Not responding`, and a job that could be requeued had a second `PENDING` line (`-D`). A job that allocated 600 MB against `--mem=100M` ended `FAILED 137:0` after 1 second, not `OUT_OF_MEMORY`: on this cluster the kill came from the node container's own memory limit, not from Slurm's cgroup plugin, so it says nothing about how `OUT_OF_MEMORY` appears on a real node.
+
+Not run: `OUT_OF_MEMORY` through the Slurm cgroup plugin, `BOOT_FAIL`, and the 26.11 change to who is recorded as having cancelled.
+
+---
+
+---
+
 ## References
 
 - [Slurm: sacct](https://slurm.schedmd.com/sacct.html) (job states, `--duplicates`, format fields)

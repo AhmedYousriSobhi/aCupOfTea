@@ -519,6 +519,7 @@
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
       "slurm-cluster-operations-quick",
+      "slurm-conf-change-approaches",
       "slurm-containers-pyxis",
       "slurm-distributed-training",
       "slurm-gpu-affinity-socket-lie",

@@ -201,6 +201,16 @@ Which one to use depends on what you are rebooting.
 
 ---
 
+## Version notes
+
+**Rerun on 26.05.5.** On a throwaway cluster with two idle compute nodes and `RebootProgram` set, the page's command `scontrol reboot ASAP nextstate=RESUME reason='kernel CHG-2001' cn[001-002]` was run with cn001 idle and cn002 running a 40-second job. The states followed the page: cn001 went to `reboot^` ("reboot issued") within about 12 seconds, cn002 showed `draining@` until its job finished (`COMPLETED 0:0`) and then went to `reboot^`, and no job was killed.
+
+The last step differs from the lab run above: both nodes came back to `idle` with the reason cleared on their own, cn001 about 6 seconds after `reboot^` and cn002 about 12 seconds after. This cluster's "reboot" is a power cycle that restarts `slurmd` (the containers themselves kept running), so it says nothing about a real kernel boot, but it shows the controller completing the sequence when the node registers again.
+
+Two details about `nextstate`: `scontrol reboot ASAP` with no `nextstate` also ended with the node `idle` and the reason cleared on 26.05.5, and `nextstate=bogus` is refused with `Invalid state: bogus. Valid states: DOWN, RESUME`, so `UNDRAIN` is not accepted here. Not run: the `ResumeTimeout` path for a node that does not reboot, and the health check before registration.
+
+---
+
 ## The honest caveat
 
 This exact sequence scales down cleanly to a handful of nodes and a weekend maintenance window. On genuinely large systems, expect the process to stretch, and expect pressure from whoever's paying the bills — **every hour of downtime on a large cluster can cost thousands of euros**, and that pressure is real regardless of how careful you're being.
