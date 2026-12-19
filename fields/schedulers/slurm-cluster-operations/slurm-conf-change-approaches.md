@@ -13,7 +13,7 @@ relations:
 
 # One slurm.conf, Many Nodes: Changing It Without Drift
 
-> Everything here comes from SchedMD's own pages (the `slurm.conf`, `scontrol`, configless and dynamic-nodes docs, version 26.11 at the time of writing) and has **not been run on a live cluster**. The one script is plain bash and was run on sample files only. The story and the names are invented. Where the docs were not read in full, the page says so.
+> The rules come from SchedMD's own pages (the `slurm.conf`, `scontrol`, configless and dynamic-nodes docs, version 26.11 at the time of writing). Each one was then run on throwaway Slurm containers, not on a production cluster: Slurm 25.05.9, 25.11.9, 26.05.5 and 26.05.6 for the file and node tests, 26.05.5 alone for the rest. Every result says which. The story and the names are invented. Where the docs were not read in full, the page says so.
 
 ---
 
@@ -23,7 +23,7 @@ Dana's team runs nginx, sshd and sudo, and all three have a habit she loves: lea
 
 Nothing changes. Nothing breaks either, which is worse, because for ten minutes she assumes the new value is live.
 
-None of the docs pages I read mention such a folder, and that is the whole answer. This page is about what Slurm gives you instead: one file, a way to get it to every node, and a reload that can apply most of it.
+None of the docs pages I read mention such a folder, and nothing in the test containers read one either. This page is about what Slurm gives you instead: one file, a way to get it to every node, and a reload that can apply most of it.
 
 What does `Include` do, then?
 
@@ -33,22 +33,24 @@ What does `Include` do, then?
 
 The man page describes it in one sentence: a line that begins with the word `Include`, whitespace and a file name makes that file "included inline with the current configuration file". It is pasting, not layering.
 
-Three things are worth knowing.
+Four things came out of running it, on all four releases unless said otherwise.
 
-**It takes modifiers in the path.** The page's example is `include /home/slurm/etc/%c_config`, where `%c` becomes the cluster name. A path that is not absolute is read relative to the directory holding `slurm.conf`. Both details came from a summary of the page, and the "INCLUDE MODIFIERS" section itself was not read in full, so check it for your version.
+**The path can be relative, in a subfolder, absolute, or use `%c`.** `Include extra.conf`, `Include conf.d/extra.conf`, `Include /etc/slurm/extra.conf` and `Include %c.conf` (the cluster name) all loaded and the value inside took effect. A relative path is read from the folder holding `slurm.conf`. The man page's own INCLUDE MODIFIERS section was not read in full, so `%c` is the only modifier tested.
 
-**There is no wildcard for it, as far as the pages read show.** The only glob in the text is for `Prolog`, which says a glob pattern "may also be used" and gives `/etc/slurm/prolog.d/*`. So `Include slurm.conf.d/*.conf` is not a thing to rely on. Name each file.
+**A wildcard is fatal.** `Include conf.d/*.conf` stopped `slurmctld` with `Slurm does not support glob parsing ... will be skipped over`, then `"Include" failed` and `fatal: Unable to process configuration file`. The message even suggests `DebugFlags=GLOB_SILENCE`. Putting that flag on the line before the `Include` changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`). Name each file.
 
-**A repeated key has no general rule.** No page I read says which value wins when an ordinary setting appears twice. What the docs do say is per key:
+**A missing file is retried, then fatal.** `Include nothere.conf` printed `cannot stat file ... retrying in 1sec up to 60sec`, and after the minute `slurmctld` gave up (26.05.5).
+
+**A repeated key takes the last value, and complains.** `MaxJobCount=20000` then `MaxJobCount=30000` gave 30000 and `error: MaxJobCount 1 specified more than once, latest value used`. With one of the two inside an `Include`, the one that comes later in the reading order won, whichever file it sat in. Slurm still starts, so the message is easy to miss. The docs say what happens for some keys, and the repeated-key rule is not one of them:
 
 | What is repeated | What the docs say |
 |---|---|
 | `NodeName` or `PartitionName` | A name may not be listed twice; "duplicate node name records will be ignored", so the first one stays |
-| `NodeName=DEFAULT` | Each new `DEFAULT` line "will replace or add to previous default values" |
+| `NodeName=DEFAULT` | Each new `DEFAULT` line "will replace or add to previous default values" (not tested here) |
 | `Prolog`, `Epilog`, `PrologSlurmctld` | Repeating the option on several lines is the way to run several scripts |
 | `SlurmctldHost` | The first entry is the primary, the others are standby backups |
 
-So an override-by-later-file design would be an accident waiting for a version bump. If you want fragments, join them yourself and refuse duplicates before Slurm ever sees them.
+So the nearest thing to an override is "put it later", and it works, but it leaves an `error:` line in the log on every start and every reload. If you want fragments, join them yourself and refuse duplicates before Slurm ever sees them.
 
 ---
 
@@ -100,10 +102,12 @@ The docs call it important, for a non-dynamic setup, "that the slurm.conf is syn
 
 Configless is switched on with `SlurmctldParameters=enable_configless`, followed by a `slurmctld` restart. Each `slurmd` then asks the controller for its files, either with `--conf-server` (a comma-separated list, highest priority first, which "takes precedence over the DNS record") or through DNS SRV records. The cache `slurmd` keeps is the `conf-cache/` folder you can meet in the [spool-directory page](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md).
 
-Two rules in the configless page bite people who split their config:
+Two rules in the configless page bite people who split their config, and both were run on 26.05.5:
 
 - An included file is shipped **only** if its `Include` reference "has no path separators" and the file sits next to `slurm.conf`. A `conf.d/` subfolder is therefore not shipped. The page adds that other files "will need to be shared a different way or added to the parent config". The same rule holds for `Prolog`, `Epilog`, `TaskProlog` and `TaskEpilog` scripts.
-- Nodes learn of a change only "through an scontrol reconfig or a slurmd restart". Since 25.11, `SlurmctldParameters=reconfig_on_restart` makes a `slurmctld` restart send that request to every `slurmd` and `sackd`. The same page warns to take care with rolling upgrades, since daemons could be upgraded sooner than expected.
+
+  In the test, `Include extra.conf` reached the node's cache. `Include conf.d/sub.conf` did not, and after the next reconfigure each `slurmd` logged `cannot stat file ... conf-cache/conf.d/sub.conf ... retrying in 1sec up to 60sec`, then `fatal`, and exited. Both nodes showed `down*`. The controller itself was fine with the same file, so the mistake does not show where you edit.
+- Nodes learn of a change only "through an scontrol reconfig or a slurmd restart". Since 25.11, `SlurmctldParameters=reconfig_on_restart` makes a `slurmctld` restart send that request to every `slurmd` and `sackd`. In the test, a file edited and the controller restarted left the nodes with the old cached copy; with the flag on, the next restart brought the new one. The same page warns to take care with rolling upgrades, since daemons could be upgraded sooner than expected.
 
 Built file, delivered. Now the reload.
 
@@ -122,11 +126,13 @@ The docs list a few things it cannot do:
 | `SwitchType` | Daemons, commands and running jobs must be restarted or reconfigured |
 | Adding nodes or changing their processor count | "require restarting or reconfiguring all slurmctld and slurmd daemons" |
 
-The last row does not say which of the two is enough. I did not find a page that settles it, so plan the longer path and treat anything shorter as a bonus to test.
+The last row does not say which of the two is enough, so it was run. On all four releases, with two `slurmd` running: adding a third node to the shared file and running `scontrol reconfigure` on the controller was enough for the new `slurmd` to register. Raising a node's `CPUs` from 2 to 4 showed `CPUTot=4` after the same reload, and removing the node from the file made it vanish (`Node n3 has vanished from configuration` in the log). No `slurmd` was restarted for the first two. A `slurmctld` restart afterwards gave the same picture. That is a small rig with `config_overrides` on, so on a cluster with real hardware keep the longer path in mind for the day a `slurmd` complains.
 
 Every other setting is covered by "unless otherwise noted" in the man page, so read the entry of the key you are changing before you trust a reload with it.
 
-And `scontrol update`? It is for changes you can afford to lose. The `scontrol` page says that "not all" values can be changed that way, and that a partition which also lives in `slurm.conf` "will be recreated the next time the controller is restarted or reconfigured" even after you delete it. Copy anything that must last into the file.
+And `scontrol update`? It is for changes you can afford to lose. The `scontrol` page says that "not all" values can be changed that way, and that a partition which also lives in `slurm.conf` "will be recreated the next time the controller is restarted or reconfigured" even after you delete it.
+
+The test on 26.05.5 matches: `MaxTime=60` and `State=DOWN` on a partition, and `Weight` and a feature on a node, were back to the file's values after `scontrol reconfigure`, and again after a `slurmctld` restart. With `ReconfigFlags=KeepPartInfo` the partition edit survived both. The node edits were not tried with the flag. Copy anything that must last into the file.
 
 ---
 
@@ -135,6 +141,8 @@ And `scontrol update`? It is for changes you can afford to lose. The `scontrol` 
 For one case Slurm does have a path that skips the edit: dynamic nodes. A `slurmd` started with `-Z` and `--conf` registers and is "automatically added to the system", as in the docs' example `slurmd -Z --conf "RealMemory=80000 Gres=gpu:2 Feature=f1"`.
 
 They need `MaxNodeCount` set in `slurm.conf` and `SelectType=select/cons_tres`. You can also create one with `scontrol` using `State=CLOUD`, `EXTERNAL` or `FUTURE`, all-or-nothing. Removal is `scontrol delete nodename=<nodelist>`, allowed "only" for dynamic nodes with no running jobs and no reservation. A node named in `slurm.conf` still goes the long way: edit, deliver, reload.
+
+On 26.05.5 with `MaxNodeCount=20`, `scontrol create NodeName=dyn1 CPUs=2 RealMemory=500 State=CLOUD` made a node that was still there after a reconfigure and after a `slurmctld` restart, and `scontrol delete NodeName=dyn1` removed it. `State=UNKNOWN` was refused ("Only State=FUTURE, CLOUD, or EXTERNAL allowed"), and so was deleting a node that is in the file (`Invalid node state specified`). A `State=FUTURE` node was created without an error but did not appear in `scontrol -a show node`; I did not chase why. The `slurmd -Z --conf` route was not run.
 
 ---
 
@@ -153,12 +161,10 @@ Dana's version of step 1 is now a git repo with three fragments and the script a
 
 ## Still unchecked
 
-- The "INCLUDE MODIFIERS" section of the man page was not read in full: whether `Include` takes any glob, and its exact path rules.
-- Which release added `Include`.
-- Whether adding nodes needs a restart or a reconfigure alone, on your version.
-- Whether partition changes made with `scontrol update` survive a reconfigure: the page was read only in part and two summaries disagreed. `ReconfigFlags=KeepPartInfo` appears to exist for this.
-
-Each of these is a good job for a throwaway VM before the page is trusted.
+- The "INCLUDE MODIFIERS" section of the man page beyond `%c`, and which release added `Include`.
+- Configless, `scontrol update`, `KeepPartInfo` and dynamic nodes were run on 26.05.5 only; the file and node-reload tests on all four releases.
+- `NodeName=DEFAULT` layering, a reload while jobs are running, and `slurmd -Z --conf`.
+- A real cluster: the node tests used a small container rig, not hardware.
 
 ---
 
