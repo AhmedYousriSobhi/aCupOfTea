@@ -564,7 +564,7 @@
           "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy",
           "title": "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption"
         },
@@ -909,7 +909,7 @@
           "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
         },
         {
-          "min": 11,
+          "min": 14,
           "path": "fields/schedulers/slurm-preemption/slurm-job-submit-lua",
           "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
         },

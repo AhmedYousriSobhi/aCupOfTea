@@ -139,6 +139,15 @@ Run stage 1 whenever anything near the rules changes: a QOS edit, a new Lua file
 
 Run on 23.11.4. For the preemption settings this page exercises, the changelogs read for the [version changes page](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#preemption) record: 24.05 treats a job signalled during `GraceTime` as preempted under `CANCEL` and `REQUEUE`; 25.05 adds a `PRIORITY` preemption option; 26.05 applies `PreemptExemptTime` to `suspend,gang` under `preempt/partition_prio`. None of those were tried. Run the drill after an upgrade before trusting any of them.
 
+**Rerun on 26.05.5.** `slurm-policy-smoke.sh` ran unchanged as an ordinary user on a throwaway two-node cluster with accounting, QOS preemption with requeue, `JobRequeue=0` and the page's `job_submit.lua`, with `TMPDIR` on a path the nodes share (the same caveat as the [control-plane page](/fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md)). Result: `7 passed, 0 failed`, in about two and a half minutes. The log showed the page's three lines: `START restart=0`, `CANCELLED ... DUE TO PREEMPTION`, `START restart=1`. Two details differ from the table above:
+
+- The victim restarted about two minutes after the cancel (12:47:40 to 12:49:44), in the page's "late restart" range. `squeue` showed the requeued job as `PENDING` with reason `BeginTime` in between, which is the hold Slurm puts on a requeued job, so a `WAIT` below about 130 seconds can fail a correct policy.
+- The eviction came 2 seconds after the high job arrived, because that test QOS had no `GraceTime`.
+
+The by-hand check the page left undone, a user with no account asking for `--qos=high`, was run: the submit script refused it with `--qos=high needs an account; add --account=<name>`, and so did a plain job (`Invalid account or account/partition combination`).
+
+A policy broken on purpose turned stage 1 red as the page says it should: with a submit script that does nothing, all three checks failed (`no --qos gave 'normal'`, `--qos=high gave ''`, and the job without `--time` was accepted and given a start time). Stage 2 was not run in that state.
+
 ---
 
 ## Back to the monitor that was refused

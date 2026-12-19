@@ -419,6 +419,23 @@ And a few things the script is not.
 
 The script on this page was tested on Slurm 23.11.4. Later versions add: `curr_dependency` (24.05.2); `assoc_qos` and `slurm.get_qos_priority()` (24.11); a crash fix when reading `assoc_qos` for an association that does not exist (25.05.3); and, in 26.05, a stack trace in the log on runtime errors plus `core_spec` and `thread_spec` in `job_desc`. 26.05 also replaces `ExclusiveUser` and `ExclusiveTopo` in partition definitions with `Exclusive=[NO|NODE|USER|TOPO]`, which is worth knowing for Recipe 4. None of these were tested here. [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#job_submitlua) has the details.
 
+**Rerun on 26.05.5.** The script on this page ran unchanged, as one file, on a throwaway two-node cluster with accounting (QOS `low` and `high_physics`, `JobRequeue=0`), and the failure table was reproduced on a separate controller with no accounting. What matched:
+
+- No `--time` is refused with the page's two lines. `--test-only` is refused the same way.
+- No QOS becomes `low` and the job shows `Requeue=1` while a job under `normal` shows `Requeue=0`. `--qos=high` becomes `high_physics`, with `-A physics` and through the default account. `--qos=normal` passes through. `scontrol update jobid=N qos=high` is routed too.
+- A user with no account asking for `--qos=high` gets `--qos=high needs an account; add --account=<name>`, then the standard "Invalid account" line.
+- `--exclusive=user` prints the page's message and plain `--exclusive` is left alone.
+- Editing the file while `slurmctld` runs is picked up by the next submission with no reconfigure. A syntax error saved while it runs gives `error: job_submit/lua: ... syntax error near 'is', using previous script`, and the old rules keep applying. A restart with a broken script gives `fatal: failed to initialize job_submit plugin`. The plugin on with the file missing gives `Unable to stat .../job_submit.lua: No such file or directory`, then the same `fatal`. In both cases `sbatch` says "Unable to contact slurm controller".
+- The footnote about two edits in one second holds: a second edit made within the same second as the first load was never picked up, even by a submission a second later.
+
+What differed:
+
+- **`scontrol reconfigure` with a broken script killed the controller.** It printed nothing and exited 0, and `slurmctld` then logged `fatal: failed to initialize job_submit plugin` and went down, so `sbatch` failed with "Unable to contact slurm controller" (repeated from a clean start, same result). The page's 23.11.4 run got `Unspecified error` and a controller that stayed up. So on 26.05.5 the rule "a running controller forgives a bad edit" holds for an edit picked up at submit time, not for a reconfigure.
+- **`scontrol show job` shows exclusivity on a new field.** A held `--exclusive=user` job shows `OverSubscribe=NO Exclusive=USER` with a script that does nothing, and `Exclusive=NODE` with Recipe 4's rule. The page's check (`OverSubscribe=USER`, then `NO`) needs `Exclusive` instead of `OverSubscribe`.
+- **Numbers print with a decimal in the log.** The probe shows `time_limit=5.0` and `shared=65534.0`; the values are the same.
+
+The newer `job_desc` fields in the table above, as seen with a probe: `assoc_qos` holds the association's QOS list (`high_physics,low,normal`), `slurm.get_qos_priority("high_physics")` returned 1000, `core_spec` and `thread_spec` showed `1.0` for `-S 1` and `--thread-spec=1` (the options themselves were ignored with `AllowSpecResourcesUsage = No`), and `dependency` was set on submit and on `scontrol update`. `curr_dependency` stayed `nil` in `job_desc` on modify, even for a job that had a dependency, so it may live elsewhere. A runtime error in the script gave the user `file:line: attempt to index a nil value` and "Lua function execution failed due to runtime error", and the log held one `error:` line with the same text and no longer trace. Not run: the 25.05.3 `assoc_qos` crash fix.
+
 ---
 
 ## Back to the seven-day job
