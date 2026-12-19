@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Two Columns That Said the Same Thing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-eda/correlation/detect-multicollinearity/">
+<meta name="description" content="How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Two Columns That Said the Same Thing">
+<meta property="og:description" content="How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-eda/correlation/detect-multicollinearity/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-eda/correlation/detect-multicollinearity/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/tabular-data/data-eda/correlation/detect-multicollinearity"></script>
+<main>
+<h1>Two Columns That Said the Same Thing</h1>
+<p><em>How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity.</em></p>
+<blockquote><p><strong>Part of [data EDA](/fields/tabular-data/data-eda/README.md).</strong> Two features that carry the same information can break a linear model without a single error message. By the end you will know how to find them with a correlation matrix, and what they do to a model if you leave them in. Tariq and his house prices are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Tariq&#x27;s two nearly identical columns</h2>
+<p>Tariq models house prices from the area, the number of rooms and the age. Every time he refits on a slightly different sample, the coefficient of <code>rooms</code> jumps around, once even negative, while the model&#x27;s predictions stay fine. The reason is that rooms are almost a function of the area: a model cannot tell which of the two deserves the credit.</p>
+<p>Two or more input features that move together so closely that one can be predicted from the others. The model still predicts well, but the share of credit between the features becomes unstable.</p>
+<pre><code class="language-python">import numpy as np                              # arrays and random numbers
+
+rng = np.random.default_rng(34)                 # seeded: every run matches
+n = 300                                         # rows
+area = rng.normal(100, 20, n)                   # house area in square metres
+rooms = area / 25 + rng.normal(0, 0.25, n)      # rooms: almost the same info
+age = rng.normal(30, 10, n)                     # an unrelated feature
+price = 3 * area + 2 * rooms * 10 - age + rng.normal(0, 30, n)   # the target
+names = [&quot;area&quot;, &quot;rooms&quot;, &quot;age&quot;, &quot;price&quot;]       # column names
+X = np.column_stack([area, rooms, age, price])  # one table
+corr = np.corrcoef(X, rowvar=False)             # step 1: correlation matrix
+
+pairs = [(names[i], names[j], corr[i, j])       # step 3: one row per pair,
+         for i in range(4) for j in range(i + 1, 4)]  # upper triangle only
+pairs.sort(key=lambda p: -abs(p[2]))            # sort by absolute value
+print(&quot;feature1 feature2 correlation&quot;)          # header
+for a, b, c in pairs:                           # print every pair
+    flag = &quot;  &lt;- above 0.8&quot; if abs(c) &gt; 0.8 else &quot;&quot;   # step 5: threshold
+    print(f&quot;{a:&lt;8} {b:&lt;8} {c:11.2f}{flag}&quot;)     # the row and the flag
+
+coef = []                                       # coefficients per resample
+for _ in range(200):                            # 200 bootstrap resamples
+    i = rng.integers(0, n, n)                   # rows drawn with replacement
+    A = np.column_stack([np.ones(n), area[i], rooms[i], age[i]])  # + intercept
+    coef.append(np.linalg.lstsq(A, price[i], rcond=None)[0])   # least squares
+coef = np.array(coef)                           # shape (200, 4)
+print(&quot;coefficient spread over 200 resamples (std):&quot;)   # stability
+for k, name in enumerate([&quot;intercept&quot;, &quot;area&quot;, &quot;rooms&quot;, &quot;age&quot;]):
+    print(f&quot;  {name:&lt;9} {coef[:, k].std():6.2f}&quot;)   # rooms and area swing</code></pre>
+<pre><code class="language-text">feature1 feature2 correlation
+area     rooms           0.95  &lt;- above 0.8
+area     price           0.91  &lt;- above 0.8
+rooms    price           0.89  &lt;- above 0.8
+age      price          -0.11
+area     age            -0.03
+rooms    age            -0.02
+coefficient spread over 200 resamples (std):
+  intercept  14.11
+  area        0.31
+  rooms       7.49
+  age         0.19</code></pre>
+<p>The first table is the five steps of the page below, in miniature: correlations, sorted by size, and the ones above <code>0.8</code> flagged. <code>area</code> and <code>rooms</code> (<code>0.95</code>) are the pair to worry about. The second part is why: over 200 resamples of the same data, the coefficient of <code>area</code> moves by <code>0.31</code> (standard deviation) and the one of <code>rooms</code> by <code>7.49</code>, against <code>0.19</code> for the unrelated <code>age</code>. The collinear pair splits the credit differently each time.</p>
+<blockquote><p><strong>Takeaway:</strong> a high correlation between two features is a warning about the coefficients, not about the predictions. Find the pairs first, then decide whether to drop, combine or keep.</p></blockquote>
+<p>A heatmap of 40 features is a wall. Sort the pairs by absolute correlation and read the top of that list.</p>
+<h2>How to detect correlation between features?</h2>
+<ol><li>Correlation is measured between numeric features only.<ul><li>Starting with calculating the correlation metric between numeric features <code>`</code>python # correlation of every numeric column with every other one (a square table) corr_matrix = df.select_dtypes(&#x27;number&#x27;).corr() <code>`</code></li></ul></li></ol>
+<ol><li>Secondly, visualizing the metric using heatmap <code>`</code>python # create an empty 10 x 8 inch plot and keep its axes _, ax = plt.subplots(figsize =(10,8)) # draw the table as coloured cells, thin lines between them sns.heatmap(corr_matrix,ax = ax, linewidths = 0.1) # add the title plt.title(&#x27;Features Correlation&#x27;) # save the picture to a file plt.savefig(&#x27;../report/plots/correlation.jpg&#x27;) # show it on screen plt.show() <code>`</code> <img src="https://vitalflux.com/wp-content/uploads/2020/09/Screenshot-2020-09-29-at-11.19.40-AM.png" alt="Correlation_metric" loading="lazy"></li></ol>
+<ul><li>Heatmap is not very easily to be visualized, So for better interpreting, we will jump to third step.</li></ul>
+<p>In Tariq&#x27;s run (the script at the top): <code>area</code> and <code>rooms</code> correlate at <code>0.95</code>, and each correlates with <code>price</code> at <code>0.91</code> and <code>0.89</code>; <code>age</code> is the quiet one (<code>-0.11</code> with <code>price</code>, about <code>0</code> with the others).</p>
+<ol><li>Thirdly, Calculating the correlation between each feature and all the other features. <code>`</code>python # Simplify by emptying all the data below the diagonal # np.tril_indices_from will return the indecies diagonal and below (lower triangle) tril_index = np.tril_indices_from(corr_matrix)</li></ol>
+<p># Make the unused values NaNs for coord in zip(*tril_index): corr_matrix.iloc[coord[0], coord[1]] = np.NaN</p>
+<p># Stack the data and convert to a dataframe corr_values = (corr_matrix .stack() .to_frame() .reset_index() .rename(columns={&#x27;level_0&#x27;:&#x27;feature1&#x27;, &#x27;level_1&#x27;:&#x27;feature2&#x27;, 0:&#x27;correlation&#x27;}))</p>
+<p># Get the absolute values for sorting corr_values[&#x27;abs_correlation&#x27;] = corr_values.correlation.abs()</p>
+<pre><code>
+   - This will output a dataframe, containing each feature and its correlation coefficient with other features.
+
+      |feature1|feature2|correlation|abs_correlation|
+      |--|--|--|--|
+      |f1|f2|-0.52|0.52|
+      |f1|f3|0.89|0.89|
+      |f2|f3|-0.023|0.023|
+
+4. Fourthly, Ploting a histplot to get an overview of the features correlation.</code></pre>
+<p># histogram of the absolute correlations in 50 bars ax = corr_values.abs_correlation.hist(bins=50, figsize=(12, 8)) # label the two axes ax.set(xlabel=&#x27;Absolute Correlation&#x27;, ylabel=&#x27;Frequency&#x27;)</p>
+<pre><code>
+In Tariq&#x27;s run, step 5 prints three pairs above `0.8`: `area`-`rooms`, `area`-`price` and `rooms`-`price`. Only the first is a problem between two features; the other two are features that predict the target, which is what you want.
+
+5. Lastly, Check which of the featueres has a correlation above certain threshold like 0.8</code></pre>
+<p># pairs sorted from the highest correlation, keeping only those above 0.8 in absolute value corr_values.sort_values(&#x27;correlation&#x27;, ascending=False).query(&#x27;abs_correlation&gt;0.8&#x27;)</p>
+<pre><code>
+&gt; [!NOTE]
+&gt; The code in step 3 writes `np.NaN`. NumPy 2.0 removed that spelling: on NumPy 2.5.5 it raises `AttributeError`, and only `np.nan` works. The original code is kept as written.
+
+## Never again
+
+- Never read multicollinearity off the predictions: they stay good. Read it from the coefficients and the correlation pairs.
+- Never drop a feature just because it correlates with the target above 0.8: that is the feature you wanted.
+- Never run the correlation on the whole table and call it done: it covers numeric columns only, and categorical ones need another check.
+
+**Next:** whether to drop the pair, in [extreme correlation](/fields/tabular-data/data-eda/correlation/extreme-correlation.md).
+
+## 📜 The Scroll (keep this)
+</code></pre>
+<p>step 1   corr_matrix = df.select_dtypes(&quot;number&quot;).corr() step 2   heatmap (hard to read past 15 features) step 3   keep the upper triangle, stack into pairs, sort by absolute value step 4   histogram of the absolute values (an overview) step 5   query abs_correlation &gt; 0.8 (a threshold, not a law) in the script   area-rooms 0.95; coefficient std: rooms 7.49 vs age 0.19</p>
+<pre><code>
+**Takeaway:** find the pairs first. A correlated pair makes coefficients unstable, not predictions bad.</code></pre>
+<p><a href="../../../../../#/fields/tabular-data/data-eda/correlation/detect-multicollinearity">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

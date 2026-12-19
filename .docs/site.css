@@ -1,0 +1,714 @@
+/* Site styles. Self-hosted fonts first (Inter, PT Sans, JetBrains Mono: SIL Open Font License, see fonts/README.md), then the page, then the search overlay. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url(./fonts/inter.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url(./fonts/inter.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(./fonts/jetbrains-mono-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'PT Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(./fonts/pt-sans-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+  /* Apply fonts */
+  .markdown-section {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+  }
+  code, pre {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.92em !important;
+  }
+  /* Themes: .docs/theme-toggle.js sets data-theme (which one) and data-mode (light or dark) on <html>. */
+  html[data-mode="dark"] .markdown-section code {
+    color: #ff8fc0; /* default pink is 3.3:1 on the code background */
+  }
+  /* Mermaid draws arrows and lines in black, invisible on the dark page */
+  html[data-mode="dark"] .mermaid .flowchart-link,
+  html[data-mode="dark"] .mermaid .edgePath path {
+    stroke: #c9d4de !important;
+  }
+  html[data-mode="dark"] .mermaid marker path {
+    fill: #c9d4de !important;
+    stroke: #c9d4de !important;
+  }
+  /* Phones: one top bar that stays on screen, links on the left and the theme
+     button at its right end (where phone readers look for settings). The
+     GitHub corner would cover that spot, so on phones the GitHub link moves to
+     the end of the side menu (.docs/config.js). */
+  @media (max-width: 768px) {
+    :root { --scroll-padding-top: 72px; }
+    nav.app-nav {
+      top: 0 !important; left: 0 !important; right: 0 !important; margin: 0 !important;
+      height: 52px !important; min-height: 52px; padding: 4px 100px 4px 78px !important; border-radius: 0 !important;
+      flex-wrap: nowrap !important; overflow: hidden; box-sizing: border-box;
+      justify-content: flex-start !important; align-items: center; gap: 4px 12px !important;
+      border-bottom: 1px solid var(--border-color); z-index: 45;
+    }
+    .github-corner { display: none !important; }
+    html body #theme-toggle { position: fixed; top: 4px; right: 8px; left: auto; }
+    html body #theme-menu { position: fixed; top: 54px; right: 8px; left: auto; max-height: calc(100vh - 70px); overflow-y: auto; }
+    /* Menu button: Docsify makes the whole left edge (35px, full height) the tap
+       target, so taps on text near the edge opened the menu. Keep it 44px wide
+       but only over its button at the bottom; while the menu is open it still
+       covers the rest of the screen, so a tap outside closes the menu. */
+    body:not(:has(.sidebar.show)) .sidebar-toggle {
+      width: 74px; top: 0 !important; bottom: auto; left: 0; height: 52px;
+      display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 0 0 14px; z-index: 46;
+    }
+    body:not(:has(.sidebar.show)) .sidebar-toggle::after { content: "Menu"; font: 600 0.95rem/1 'Inter', sans-serif; color: var(--color-text); }
+    /* the phone bar holds Home and Map; the side menu lists every category and ends with the GitHub link */
+    nav.app-nav > ul { display: flex; flex-wrap: nowrap; margin: 0; padding: 0; }
+    nav.app-nav > ul > li { margin: 0 4px; }
+    nav.app-nav > ul > li:nth-child(n+3) { display: none; }
+    body:has(.sidebar.show) #theme-toggle, body:has(.sidebar.show) #theme-menu { display: none; }
+    section.content { padding-top: 52px !important; }
+  }
+  .markdown-section .math-block { overflow-x: auto; padding: 0.2em 0; }
+  /* Ari's rule: <details class="callout tip hint ari">, the tip box with Ari's avatar instead of the bulb */
+  .markdown-section details.ari::before { background: url(icons/ari.svg) center / cover no-repeat; border-radius: 50%; width: 30px; height: 30px; top: 9px; }
+  .markdown-section details.ari > summary { padding-left: 2px; }
+  /* Story sketches: ![alt](images/x.svg ':class=story-sketch') before a story paragraph. Wide screens: beside the text; phones: above it */
+  .markdown-section img.story-sketch { display: block; width: 100%; max-width: 340px; margin: 0.4em auto 0.8em; border-radius: 12px; }
+  @media (min-width: 900px) {
+    .markdown-section img.story-sketch { float: right; width: 40%; max-width: 300px; margin: 0.2em 0 1em 1.5em; }
+    .markdown-section p:has(> img.story-sketch) { clear: right; margin: 0; } /* each story beat starts level with its own sketch */
+    .markdown-section h2, .markdown-section h3, .markdown-section table, .markdown-section hr { clear: both; }
+  }
+  /* Diagram beside its paragraph: ![alt](images/x.svg ':class=fig-side') right before the text it explains, so the reader keeps the words in view.
+     Wide screens: floated right at half width (click zooms); phones: one full-width figure above the text. */
+  .markdown-section img.fig-side { display: block; width: 100%; max-width: 340px; margin: 0.4em auto 0.8em; border-radius: 12px; }
+  @media (min-width: 900px) {
+    .markdown-section img.fig-side { float: right; width: 50%; max-width: 360px; margin: 0.2em 0 1em 1.5em; }
+    .markdown-section p:has(> img.fig-side) { clear: right; margin: 0; } /* each figure starts level with its own text */
+    .markdown-section h4, .markdown-section pre, .markdown-section blockquote, .markdown-section details, .markdown-section .math-block { clear: both; }
+  }
+  /* Quick hints: <details class="callout note hint">, Docsify's own info callout (icon, colours, themes) folded to one line */
+  .markdown-section details.hint { padding-block: 12px; }
+  .markdown-section details.hint::before { top: 12px; }
+  .markdown-section details.hint > summary { display: flex; align-items: center; gap: 8px; min-height: 26px; cursor: pointer; list-style: none; font-weight: 600; }
+  .markdown-section details.hint > summary::-webkit-details-marker { display: none; }
+  .markdown-section details.hint > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s; opacity: 0.7; }
+  .markdown-section details.hint[open] > summary::after { transform: rotate(45deg); }
+  .markdown-section details.hint[open] > summary { margin-bottom: 0.5em; }
+  @media (prefers-reduced-motion: reduce) { .markdown-section details.hint > summary::after { transition: none; } }
+  /* Links to related pages, one line under the page title (added when the site is built) */
+  /* Readers who ask for less motion: no sliding menu, fades or smooth scrolling */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  }
+  /* Reading progress bar and back-to-top button (.docs/reading-progress.js) */
+  #read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
+  #read-progress[hidden] { display: none; }
+  #read-progress span { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+  #read-progress .read-main { background: #2e9d5b; }
+  #read-progress .read-extra { background: #9aa3b2; }
+  #back-to-top { position: fixed; right: 16px; bottom: 20px; z-index: 55; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-color, #ddd); background: var(--color-bg); color: var(--theme-color); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  /* the Previous/Next links end the page: keep room below them so the button never covers Next */
+  .docsify-pagination-container { margin-bottom: 72px; }
+  #back-to-top svg { flex: none; }
+  #back-to-top[hidden] { display: none; }
+  @media (max-width: 768px) { body:has(.sidebar.show) #back-to-top { display: none; } }
+  /* Code blocks: a card with a slim header bar that names the language.
+     Docsify's own pre rules use !important, so these do too. */
+  body .markdown-section pre[data-lang] {
+    margin: 1.2em 0; padding: 2.5em 0 0 !important; overflow: hidden;
+    border: 1px solid var(--border-color); border-radius: 10px !important;
+    background: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+  }
+  body .markdown-section pre[data-lang]::after {
+    content: attr(data-lang); position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box;
+    height: 2.5em; padding: 0 16px; line-height: 2.5em; font-size: 0.75em; letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 600; color: var(--color-text); opacity: 0.8;
+    background: color-mix(in srgb, var(--color-text) 8%, var(--color-bg));
+    border-bottom: 1px solid var(--border-color); pointer-events: none;
+  }
+  body .markdown-section pre[data-lang] > code {
+    display: block; overflow-x: auto; padding: 1em 16px 1.1em !important; line-height: 1.6; tab-size: 4;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 35%, transparent) transparent;
+  }
+  body .markdown-section pre[data-lang] > code::-webkit-scrollbar { height: 8px; }
+  body .markdown-section pre[data-lang] > code::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: 4px; }
+  body .markdown-section pre[data-lang=""] { padding-top: 0 !important; }
+  body .markdown-section pre[data-lang=""]::after { display: none; }
+  /* Pages built for code files and notebooks (see .docs/tools/code_pages.py) */
+  .markdown-section h1 { overflow-wrap: anywhere; }
+  .markdown-section .code-file p { margin: 0 0 1.4em; padding: 0.35em 0.8em; border-left: 3px solid var(--theme-color); font-size: 0.92em; }
+  body .markdown-section pre[data-lang="output"] { background: transparent; margin-top: -0.6em; }
+  .markdown-section pre[data-lang="output"]::after { content: "Output"; }
+  .markdown-section .nb-output { overflow-x: auto; max-width: 100%; margin: -0.4em 0 1em; font-size: 0.9em; }
+  /* Page header added when the site is built: breadcrumb above the title, a meta line and tag chips under it */
+  .markdown-section .crumbs { margin: 0 0 0.3em; font-size: 0.8em; opacity: 0.8; }
+  .markdown-section .crumbs a { font-weight: 400; }
+  .markdown-section .crumbs a.palace-pin { margin-left: 0.8em; white-space: nowrap; }
+  .markdown-section .crumbs + h1 { margin-top: 0; }
+  .markdown-section .reading-time { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin: -0.4em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
+  .markdown-section .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 1em; }
+  .markdown-section .tag-chips .chip { padding: 0.1em 0.6em; border: 1px solid var(--border-color); border-radius: 999px; font-size: 0.78em; font-weight: 400; text-decoration: none; }
+  .markdown-section .tag-chips + .related-strip, .markdown-section .reading-time + .related-strip { margin-top: 0; }
+  .markdown-section .see-also, .markdown-section .mentioned-in { margin: 2.2em 0 1em; padding-top: 0.8em; border-top: 1px solid var(--border-color); font-size: 0.92em; }
+  .markdown-section .see-also p, .markdown-section .mentioned-in p { margin: 0 0 0.3em; }
+  .markdown-section .see-also ul, .markdown-section .mentioned-in ul { margin: 0; }
+  .markdown-section .see-also + .mentioned-in { margin-top: 1.2em; }
+  /* Realm around a page (.docs/realm.js): a folded wide-angle view of the page's neighbours */
+  .markdown-section details.realm { margin: 2.2em 0 1em; padding: 0.6em 0.9em; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.92em; }
+  .markdown-section details.realm > summary { cursor: pointer; font-weight: 600; }
+  .markdown-section .realm-inner { margin-top: 0.8em; }
+  .markdown-section .realm button { font: inherit; color: inherit; cursor: pointer; text-align: left; background: none; border: 1px solid var(--border-color); border-radius: 8px; }
+  .markdown-section .realm button:hover, .markdown-section .realm button:focus-visible { border-color: var(--theme-color); }
+  .markdown-section .realm h3, .markdown-section .realm h4 { margin: 0 0 0.3em; border: 0; padding: 0; font-size: 1em; }
+  .markdown-section .realm h4 { font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
+  .markdown-section .realm p { margin: 0 0 0.4em; }
+  .markdown-section .realm-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; margin: 0 0 0.8em; font-size: 0.88em; }
+  .markdown-section .realm-step { padding: 0.1em 0.55em; }
+  .markdown-section .realm-here { font-weight: 600; }
+  .markdown-section .realm-sep { opacity: 0.55; }
+  .markdown-section .realm-palace { display: inline-block; margin-top: 0.6em; font-size: 0.9em; }
+  .markdown-section .realm-back, .markdown-section .realm-leave { padding: 0.1em 0.6em; margin-left: 0.2em; }
+  .markdown-section .realm-leave { border-color: var(--theme-color); }
+  .markdown-section .realm-card { margin: 0 0 1em; padding: 0.7em 0.9em; border-left: 3px solid var(--theme-color); background: color-mix(in srgb, var(--theme-color) 7%, transparent); border-radius: 0 8px 8px 0; }
+  .markdown-section .realm-facts, .markdown-section .realm-hint, .markdown-section .realm-none, .markdown-section .realm-more { font-size: 0.85em; opacity: 0.75; }
+  .markdown-section .realm-worlds { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  .markdown-section .realm-worlds .chip { padding: 0.1em 0.6em; border: 1px solid var(--border-color); border-radius: 999px; font-size: 0.8em; font-weight: 400; text-decoration: none; }
+  .markdown-section .realm-open { display: inline-block; margin-top: 0.3em; font-weight: 600; }
+  .markdown-section .realm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9em; margin-bottom: 1em; }
+  .markdown-section .realm-col { display: flex; flex-direction: column; gap: 0.4em; }
+  .markdown-section .realm-col .realm-hint { margin: -0.2em 0 0.1em; }
+  .markdown-section .realm-item { box-sizing: border-box; display: flex; flex-direction: column; gap: 0.1em; width: 100%; padding: 0.4em 0.6em; line-height: 1.35; }
+  .markdown-section .realm-item-title { font-weight: 600; }
+  .markdown-section .realm-item-meta { font-size: 0.8em; opacity: 0.7; }
+  .markdown-section .realm-branch { display: grid; grid-template-columns: minmax(7em, 11em) repeat(auto-fill, minmax(11em, 1fr)); gap: 0.5em; align-items: start; margin: 0 0 0.6em; }
+  .markdown-section .realm-world { font-weight: 600; padding-top: 0.4em; }
+  .markdown-section .realm-more { align-self: center; }
+  .markdown-section .realm-return { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; margin: 0 0 1em; padding: 0.4em 0.8em; border: 1px solid var(--border-color); border-left: 3px solid var(--theme-color); border-radius: 8px; font-size: 0.88em; }
+  .markdown-section .realm-return a { font-weight: 600; }
+  .markdown-section .realm-return button { margin-left: auto; font: inherit; color: inherit; cursor: pointer; background: none; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.05em 0.6em; }
+  @media (max-width: 768px) {
+    .markdown-section .realm-cols { grid-template-columns: 1fr; }
+    .markdown-section .realm-branch { grid-template-columns: 1fr; }
+  }
+  @media print { .markdown-section details.realm { display: none; } }
+  .markdown-section .related-strip { margin: 0.4em 0 1.4em; font-size: 0.92em; line-height: 1.7; color: var(--color-text); opacity: 0.95; }
+  .markdown-section .related-strip p { margin: 0; padding: 0.35em 0.8em; border-left: 3px solid var(--border-color, #ccc); }
+    /* Footer under each page: edit link and last-updated date */
+  .markdown-section .page-footer {
+    margin-top: 3em;
+    padding-top: 0.8em;
+    border-top: 1px solid var(--border-color, #ddd);
+    font-size: 0.85em;
+    opacity: 0.8;
+  }
+  /* Tables on phones: 2-4 column tables become cards (see .docs/phone-tables.js),
+     wider ones scroll sideways instead of squeezing every column. */
+  @media (max-width: 768px) {
+    .markdown-section table:not(.stack) { display: block; overflow-x: auto; }
+    .markdown-section table.stack,
+    .markdown-section table.stack tbody,
+    .markdown-section table.stack tr,
+    .markdown-section table.stack td { display: block; width: 100%; box-sizing: border-box; }
+    .markdown-section table.stack thead { display: none; }
+    .markdown-section table.stack tr {
+      border: 1px solid var(--border-color, #ddd);
+      border-radius: 8px;
+      margin: 0 0 12px;
+      padding: 8px 14px;
+    }
+    .markdown-section table.stack td { border: 0; padding: 4px 0; text-align: left; }
+    .markdown-section table.stack td:first-child { font-weight: 600; font-size: 1.05em; }
+    .markdown-section table.stack td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.72em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .markdown-section table.stack tr:nth-child(2n) { background: transparent; }
+  }
+  /* Colours. Docsify 5 reads --color-bg, --color-text and --theme-color; the
+     older names below are what the rest of this page and .docs/search.js use. */
+  :root {
+    --theme-color: #42b983;
+    --color-bg: #ffffff;
+    --color-text: #34495e;
+    --font-family: 'PT Sans', system-ui, sans-serif;
+    --font-family-mono: 'JetBrains Mono', monospace; /* Docsify's vue.css sets Roboto Mono and imports it from Google, which the policy blocks */
+    --font-size: 17px;
+    --sidebar-toggle-alignment: end;
+    --sidebar-toggle-bg: transparent;
+    --sidebar-toggle-color: var(--theme-color);
+    --sidebar-toggle-margin-block: 12px;
+  }
+  /* One block per theme. --link is the text colour for links (4.5:1 or better on that ground). */
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="sepia"] {
+    --color-bg: #f4ecd8; --color-text: #3b2f20; --border-color: #d9cbb0; --link: #7a4a0e;
+    --blockquote-color: #5c4d3a; color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --color-bg: #16181c; --color-text: #d3d6da; --border-color: #3a3f46; --link: #5cc99a; color-scheme: dark;
+  }
+  html[data-theme="midnight"] {
+    --color-bg: #091a28; --color-text: #c4ccd3; --border-color: #2b4257; --link: #5cc99a; color-scheme: dark;
+  }
+  html[data-theme="black"] {
+    --color-bg: #000000; --color-text: #d4d4d4; --border-color: #383838; --link: #5cc99a; color-scheme: dark;
+  }
+  .sidebar-nav li.active > a, .sidebar-nav a.active { color: var(--link) !important; }
+  /* "You are here" in the menu: set by .docs/sidebar-groups.js from the address */
+  .sidebar-nav a.here {
+    color: var(--link) !important; font-weight: 700;
+    background: color-mix(in srgb, var(--link) 14%, transparent);
+    border-left: 3px solid var(--link); border-radius: 0 6px 6px 0; padding-left: 8px; margin-left: -11px;
+  }
+  /* On a folder's index page the menu already lists the folder's pages, so its own
+     section list (shown under the folder heading on narrow screens) would repeat them */
+  .sidebar-nav li.group > .app-sub-sidebar { display: none; }
+  /* Light theme text that was under 4.5:1 */
+  html[data-mode="light"] { --blockquote-color: #55616d; }
+  html[data-mode="light"] .markdown-section code { color: #a8420a; }
+  :root { --link: #1a7f52; } /* 5:1 on white; the old green was 2.5:1 */
+  /* Say the page colours outright, so nothing around the page (an embedding
+     frame, a browser default) can leave dark text on a dark ground or the reverse. */
+  html, body { background: var(--color-bg); color: var(--color-text); }
+  .sidebar input::placeholder, .search input::placeholder { color: var(--color-text); opacity: 0.7; }
+  /* Docsify 5 layout: keep the text column inside the screen. */
+  .markdown-section {
+    width: auto !important;
+    max-width: min(900px, calc(100% - 32px)) !important;
+    margin-inline: auto !important;
+    padding: 30px 0 40px !important;
+  }
+  @media (max-width: 768px) {
+    app-nav, nav.app-nav { display: flex; flex-wrap: wrap; }
+    /* last, so it wins over the general rule above: the first line of the page sits 16px under the bar */
+    html body .markdown-section { margin-top: 0 !important; padding-top: 16px !important; }
+  }
+  /* Page outline (1100px and wider): a minimal rail of ticks on the right edge, halfway down the window;
+     hover, focus or a tap opens it into a card of section names. See .docs/page-outline.js */
+  aside.page-outline {
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 20;
+    width: 34px; padding: 10px 0; outline: none;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  }
+  aside.page-outline .po-list { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-right: 10px; max-height: 70vh; overflow: hidden; }
+  aside.page-outline p { display: none; margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+  /* collapsed: each section is a short tick (the text is hidden but stays readable by screen readers) */
+  aside.page-outline a {
+    display: block; width: 12px; height: 2px; border-radius: 2px; overflow: hidden; white-space: nowrap; text-indent: -999px;
+    background: var(--border-color, #bbb); opacity: 0.9; transition: width .15s, background-color .15s;
+  }
+  aside.page-outline a.sub { width: 7px; }
+  aside.page-outline a.active { width: 20px; height: 3px; background: var(--link); opacity: 1; }
+  aside.page-outline a.sub.active { width: 14px; }
+  /* open: a small card, current section in green */
+  aside.page-outline:hover, aside.page-outline:focus-within { width: 250px; }
+  aside.page-outline:hover .po-list, aside.page-outline:focus-within .po-list {
+    align-items: stretch; gap: 0; padding: 10px 14px 10px 12px; margin-right: 10px; overflow-y: auto;
+    background: var(--color-bg, #fff); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: 0.8rem; line-height: 1.35;
+  }
+  aside.page-outline:hover p, aside.page-outline:focus-within p { display: block; }
+  aside.page-outline:hover a, aside.page-outline:focus-within a {
+    width: auto; height: auto; padding: 4px 0; border-radius: 0; background: none; text-indent: 0; overflow: visible; white-space: normal;
+    color: var(--color-text, inherit); opacity: 0.7; text-decoration: none;
+  }
+  aside.page-outline:hover a.sub, aside.page-outline:focus-within a.sub { padding-left: 12px; width: auto; }
+  aside.page-outline:hover a:hover, aside.page-outline:focus-within a:hover { opacity: 1; }
+  aside.page-outline:hover a.active, aside.page-outline:focus-within a.active { opacity: 1; color: var(--link); font-weight: 600; height: auto; }
+  @media (prefers-reduced-motion: reduce) { aside.page-outline a { transition: none; } }
+  /* Narrow screens: a round button above the back-to-top button opens a bottom sheet */
+  .po-fab { position: fixed; right: 16px; bottom: 76px; z-index: 55; width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-color, #ddd); background: var(--color-bg); color: var(--theme-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .po-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.4); display: none; }
+  aside.po-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 65vh; display: none;
+    background: var(--color-bg); border-top: 1px solid var(--border-color, #ddd); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px rgba(0,0,0,.25); }
+  aside.po-sheet .po-list { display: flex; flex-direction: column; max-height: 65vh; overflow-y: auto; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); font-size: 1rem; line-height: 1.35; }
+  aside.po-sheet p { margin: 0 0 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
+  aside.po-sheet a { display: block; padding: 11px 0; border-bottom: 1px solid var(--border-color, #eee); color: var(--color-text, inherit); text-decoration: none; opacity: 0.85; }
+  aside.po-sheet a.sub { padding-left: 16px; font-size: 0.94rem; }
+  aside.po-sheet a.active { color: var(--link); font-weight: 600; opacity: 1; }
+  body.po-open .po-scrim, body.po-open aside.po-sheet { display: block; }
+  body.po-open .po-fab, body.po-open #back-to-top { display: none; }
+  body:has(.sidebar.show) .po-fab { display: none; }
+  .markdown-section pre, .markdown-section table, .markdown-section .math-block { max-width: 100%; box-sizing: border-box; }
+  html, body { overflow-x: clip; }  /* clip, not hidden: hidden would make <body> the scroller and window scroll events would stop */
+  /* the top menu and the GitHub corner stay on screen while the page scrolls */
+  nav.app-nav, .github-corner { position: fixed; }
+  /* A section link (?id=) scrolls its heading to the top of the window; the fixed top menu ends at 68px on
+     desktop, so leave room for it (Docsify's default 1.2em put headings under the menu). Phones set 72px above. */
+  @media (min-width: 769px) { :root { --scroll-padding-top: 84px; } }
+  /* The top menu stays on screen in Docsify 5; give it a background so text does not run through it */
+  nav.app-nav { background: var(--color-bg); border-radius: 8px; padding: 2px 10px; }
+  /* Copy button on code blocks (.docs/copy-code.js) */
+  body .markdown-section pre[data-lang] .code-copy {
+    position: absolute; top: 4px; right: 8px; z-index: 2; display: flex; align-items: center; gap: 6px;
+    height: 28px; padding: 0 7px; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--color-text); font: 600 12px/1 'Inter', sans-serif;
+    opacity: 0; transition: opacity 0.15s, background 0.15s;
+  }
+  body .markdown-section pre[data-lang] .code-copy svg { display: block; flex: none; }
+  body .markdown-section pre[data-lang] .code-copy:focus-visible, body .markdown-section pre[data-lang] .code-copy[data-note], body .markdown-section pre[data-lang]:hover .code-copy { opacity: 0.85; }
+  body .markdown-section pre[data-lang] .code-copy:hover { background: color-mix(in srgb, var(--color-text) 14%, transparent); opacity: 1; }
+  body .markdown-section pre[data-lang] .code-copy[data-note]::after { content: attr(data-note); }
+  body .markdown-section pre[data-lang] .code-copy[data-note="Copied"] { color: var(--link); }
+  @media (hover: none) { body .markdown-section pre[data-lang] .code-copy { opacity: 0.6; } }
+  /* Wrap-lines button next to Copy */
+  body .markdown-section pre[data-lang] .code-wrap {
+    position: absolute; top: 4px; right: 44px; z-index: 2; display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--color-text); opacity: 0; transition: opacity 0.15s, background 0.15s;
+  }
+  body .markdown-section pre[data-lang]:hover .code-wrap, body .markdown-section pre[data-lang] .code-wrap:focus-visible,
+  body .markdown-section pre[data-lang] .code-wrap[aria-pressed="true"] { opacity: 0.85; }
+  body .markdown-section pre[data-lang] .code-wrap:hover { background: color-mix(in srgb, var(--color-text) 14%, transparent); opacity: 1; }
+  @media (hover: none) { body .markdown-section pre[data-lang] .code-wrap { opacity: 0.6; } }
+  .markdown-section pre.wrapped code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Copy-a-link button after h2/h3 (.docs/section-links.js) */
+  .markdown-section .section-link-copy { background: transparent !important; box-shadow: none; position: relative; margin-left: 0.35em; padding: 4px; border: 0; background: transparent; color: var(--link); vertical-align: middle; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+  .section-link-copy svg { display: block; }
+  .markdown-section button.load-retry { padding: 0.5em 1.2em; min-height: 44px; border: 1px solid var(--border-color); border-radius: 6px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+  h2:hover .section-link-copy, h3:hover .section-link-copy, .section-link-copy:focus-visible, .section-link-copy[data-note] { opacity: 0.8; }
+  @media (hover: none) { .section-link-copy { opacity: 0.45; } }
+  .section-link-copy[data-note]::after { content: attr(data-note); position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; padding: 2px 8px; border-radius: 6px; background: var(--color-text); color: var(--color-bg); font-size: 12px; font-weight: 400; white-space: nowrap; }
+  #surprise-me { display: block; margin: 0 20px 0.8em; padding: 8px 12px; border: 1px dashed var(--border-color); border-radius: 8px; color: var(--link); font-weight: 600; text-decoration: none; text-align: center; font-size: 0.95em; }
+  #surprise-me:hover { border-style: solid; }
+  #continue-reading { display: block; margin: -0.3em 20px 0.8em; padding: 4px 12px; color: var(--link); font-size: 0.9em; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #continue-reading:hover { text-decoration: underline; }
+  #saved-pages { margin: 0 20px 0.8em; font-size: 0.9em; }
+  #saved-pages summary { cursor: pointer; padding: 6px 0; color: var(--link); font-weight: 600; }
+  #saved-pages ul { list-style: none; margin: 0; padding: 0; }
+  #saved-pages li { display: flex; align-items: center; gap: 4px; }
+  #saved-pages li a { flex: 1; min-width: 0; padding: 6px 0; }
+  #saved-pages li button { flex: none; width: 32px; height: 32px; border: 0; background: none; color: inherit; font-size: 1.2em; cursor: pointer; opacity: 0.6; }
+  #saved-pages li button:hover, #saved-pages li button:focus-visible { opacity: 1; }
+  .page-footer .share-link { padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; cursor: pointer; }
+  .page-footer .share-link:hover { text-decoration: underline; }
+  .save-page { display: block; margin: -0.2em 0 1em auto; padding: 4px 10px; min-width: 36px; min-height: 36px; border: 1px solid var(--border-color); border-radius: 8px; background: none; color: var(--link); font: inherit; font-size: 1.1em; line-height: 1; cursor: pointer; }
+  .reading-time .save-page { margin: 0; flex: none; padding: 0; width: 36px; }
+  .save-page[aria-pressed="true"] { border-color: var(--link); }
+  /* Pages already read (see .docs/reading-history.js): a small check after the title, text keeps full contrast */
+  .sidebar-nav li:not(.group) > a.read:not(.here)::after { content: ' ✓'; content: ' ✓' / ''; font-size: 0.8em; opacity: 0.55; }
+  #menu-github { display: none; margin: 1.5em 20px 2em; padding-top: 1em; border-top: 1px solid var(--border-color); font-size: 0.9em; }
+  @media (max-width: 768px) { #menu-github { display: block; } }
+  /* Theme button (see .docs/theme-toggle.js) */
+  #theme-toggle {
+    position: absolute; top: 74px; right: 16px; z-index: 60;
+    width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--color-text); cursor: pointer; opacity: 0.8;
+  }
+  #theme-toggle:hover { opacity: 1; }
+  #theme-menu {
+    position: absolute; top: 122px; right: 16px; z-index: 61; min-width: 170px; padding: 6px;
+    background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color);
+    border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  #theme-menu[hidden] { display: none; }
+  #theme-menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px;
+    background: transparent; color: inherit; font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer;
+  }
+  #theme-menu button:hover { background: var(--color-mono-2, rgba(128, 128, 128, 0.15)); }
+  #theme-menu button[aria-checked="true"] { font-weight: 700; color: var(--link); }
+  #theme-menu .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-color); flex: none; }
+  #theme-toggle svg { display: block; }
+  #theme-menu .size-row { display: flex; align-items: center; gap: 2px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
+  #theme-menu .size-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
+  #theme-menu .size-row button { width: 34px; height: 34px; padding: 0; justify-content: center; line-height: 1; }
+  #theme-menu .focus-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); }
+  #theme-menu .focus-row button { justify-content: space-between; }
+  #theme-menu .focus-row .state { font-size: 0.85rem; opacity: 0.75; }
+  /* Text size from the theme menu; the top menu keeps its size so it fits on a phone */
+  html[data-size="s"] { --font-size: 15px; }
+  html[data-size="l"] { --font-size: 19px; }
+  html[data-size="xl"] { --font-size: 21px; }
+  nav.app-nav, nav.app-nav a, nav.app-nav li, nav.app-nav p { font-size: 17px !important; }
+  /* Sidebar groups (see .docs/sidebar-groups.js) */
+  .sidebar-nav li.group { position: relative; }
+  .sidebar-nav li.group > strong { cursor: pointer; }
+  /* The chevron is a real button (keyboard, screen reader) with a 34x34px tap area left of the title */
+  .sidebar-nav li.group > button.fold {
+    position: absolute; left: -24px; top: 0; width: 34px; height: 34px; padding: 0; margin: 0;
+    border: 0; background: none; color: inherit; cursor: pointer;
+  }
+  .sidebar-nav li.group > button.fold::before {
+    content: ''; position: absolute; left: 12px; top: 12px; width: 6px; height: 6px;
+    border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
+    transform: rotate(45deg); opacity: 0.6; transition: transform 0.1s;
+  }
+  .sidebar-nav li.group > button.fold:focus-visible { outline: 2px solid var(--theme-color); outline-offset: -2px; border-radius: 4px; }
+  .sidebar-nav li.group.collapsed > button.fold::before { transform: rotate(-45deg); }
+  .sidebar-nav li.group.collapsed > ul { display: none; }
+  /* Look of Docsify 4 kept: green bold links, no underline, compact menu */
+  .markdown-section a:not(.anchor) {
+    color: var(--link); font-weight: 400; background: none !important;
+    text-decoration: underline !important; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
+  }
+  .markdown-section a:not(.anchor):hover { text-decoration-color: var(--link); }
+  .markdown-section .tag-chips a, .markdown-section .crumbs a { text-decoration: none !important; }
+  :root { --sidebar-font-size: 15px; }
+  /* Homepage actions (added when the site is built; .docs/reading-history.js) */
+  .markdown-section .home-actions { margin: 0.8em 0 0.4em; display: flex; flex-wrap: wrap; gap: 10px; }
+  .markdown-section .home-actions a.home-map { text-decoration: none !important; font-weight: inherit; line-height: 1.2 !important; box-sizing: border-box; height: 44px; }
+  .markdown-section .home-search { box-sizing: border-box; line-height: 1.2; margin: 0; }
+  .markdown-section .home-search, .markdown-section a.home-map { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+  .markdown-section .home-continue { margin: 0.4em 0 1em; }
+  /* Learning paths: Next step at the end of a page, progress on Start here (.docs/reading-history.js) */
+  .markdown-section .series-next { margin: 2em 0 1em; padding: 0.9em 1em; border: 1px solid var(--border-color); border-left: 4px solid var(--link); border-radius: 8px; }
+  .markdown-section .series-next p { margin: 0 0 0.6em; font-size: 0.9em; opacity: 0.85; }
+  .markdown-section .series-next a.next-btn { display: inline-block; padding: 0.55em 1em; border-radius: 8px; background: var(--link); color: var(--color-bg) !important; font-weight: 600; text-decoration: none !important; }
+  /* Series bar above the title and the route list under it (.docs/reading-history.js) */
+  .markdown-section .series-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 0.5em; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--link); }
+  .markdown-section .series-pos { white-space: nowrap; }
+  .markdown-section .series-min { opacity: 0.6; color: var(--color-text); white-space: nowrap; }
+  .markdown-section .series-dots { display: flex; flex: 1 1 140px; max-width: 360px; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .markdown-section .series-dots li { flex: 1 1 0; min-width: 6px; margin: 0; padding: 0; list-style: none; }
+  .markdown-section .series-dots li a:not(.anchor) { display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 22%, transparent) !important; text-decoration: none !important; position: relative; overflow: hidden; }
+  .markdown-section .series-dots .done a:not(.anchor) { background: var(--link) !important; }
+  .markdown-section .series-dots .current a:not(.anchor) { background: linear-gradient(90deg, var(--link) var(--fill, 0%), color-mix(in srgb, var(--color-text) 22%, transparent) var(--fill, 0%)) !important; outline: 2px solid var(--link); outline-offset: 1px; }
+  .markdown-section .series-dots a:focus-visible, .markdown-section .series-steps a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .markdown-section h2[data-where]::before { content: attr(data-where); display: block; margin-bottom: 0.25em; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: pre; color: var(--link); opacity: 0.85; }
+  .markdown-section .series-route { margin: 0.4em 0 1.2em; padding: 0.4em 1em; border: 1px solid var(--border-color); border-radius: 10px; }
+  .markdown-section .series-route summary { cursor: pointer; font-weight: 600; padding: 0.3em 0; }
+  .markdown-section .series-steps { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0.6em 0 0.4em; padding: 0; list-style: none; }
+  .markdown-section .series-steps li { flex: 0 0 25%; min-width: 120px; margin: 0; padding: 0 6px 0 0; list-style: none; position: relative; box-sizing: border-box; }
+  .markdown-section .series-steps a { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none !important; color: var(--color-text); font-size: 0.82rem; line-height: 1.25; }
+  .markdown-section .series-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); font-weight: 700; font-size: 0.85rem; background: var(--color-bg); position: relative; z-index: 1; }
+  .markdown-section .series-steps li::before { content: ''; position: absolute; top: 14px; left: 30px; right: 0; height: 2px; background: var(--border-color); }
+  .markdown-section .series-steps li:last-child::before { display: none; }
+  .markdown-section .series-steps .done .series-num { background: var(--link); border-color: var(--link); color: var(--color-bg); }
+  .markdown-section .series-steps .current .series-num { border-color: var(--link); color: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 25%, transparent); }
+  .markdown-section .series-steps .current .series-title { font-weight: 700; }
+  .markdown-section .series-time { opacity: 0.6; font-size: 0.75rem; }
+  @media (max-width: 768px) {
+    .markdown-section .series-steps { flex-direction: column; }
+    .markdown-section .series-steps li { flex: none; width: 100%; padding: 0 0 10px 0; }
+    .markdown-section .series-steps a { flex-direction: row; align-items: center; gap: 10px; }
+    .markdown-section .series-steps li::before { top: 30px; bottom: -4px; left: 14px; right: auto; width: 2px; height: auto; }
+    .markdown-section .series-dots { max-width: none; }
+  }
+  .markdown-section .path-progress { margin: -0.3em 0 0.6em; font-size: 0.85em; opacity: 0.85; }
+  #theme-menu .data-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding: 8px 4px 2px 10px; border-top: 1px solid var(--border-color); }
+  #theme-menu .data-row span { flex: 1; font-size: 0.85rem; opacity: 0.75; }
+  #theme-menu .data-row button { width: auto; padding: 6px 10px; font-size: 0.85rem; border: 1px solid var(--border-color); }
+  /* Desktop: the theme button sits in the top bar, left of the GitHub corner, not on the page */
+  @media (min-width: 769px) {
+    html body #theme-toggle { position: fixed; top: 6px; right: 84px; }
+    html body #theme-menu { position: fixed; top: 54px; right: 84px; max-height: calc(100vh - 70px); overflow-y: auto; }
+    nav.app-nav { margin-right: 186px; }
+  }
+  /* Print: only the page */
+  @media print {
+    nav.app-nav, .github-corner, aside.sidebar, button.sidebar-toggle, #theme-toggle, #theme-menu, aside.page-outline,
+    .save-page, .code-copy, .code-wrap, .section-link-copy, .page-footer, .pagination-item, #back-to-top, #read-progress, .po-fab, .po-sheet, .po-scrim { display: none !important; }
+    section.content, .markdown-section { position: static !important; left: 0 !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    html, body { background: #fff !important; color: #000 !important; }
+    .markdown-section pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+    .markdown-section a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }
+    .markdown-section h2, .markdown-section h3, .markdown-section pre, .markdown-section table, .markdown-section img { break-inside: avoid; }
+  }
+
+/* Scroll-position memory note (.docs/scroll-memory.js): fixed, out of the flow, gone after 6 seconds */
+.scroll-memory-note { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 56; max-width: calc(100vw - 24px);
+  padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; line-height: 1.4; text-align: center;
+  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  animation: scroll-memory-in .25s ease-out; }
+.scroll-memory-note button { all: unset; cursor: pointer; color: var(--theme-color); text-decoration: underline; }
+.scroll-memory-note button:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 2px; border-radius: 4px; }
+@keyframes scroll-memory-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-memory-note { animation: none; } }
+@media print { .scroll-memory-note { display: none !important; } }
+
+/* Link previews (.docs/link-previews.js): a small card by an internal link, only with a mouse */
+.link-preview { position: fixed; z-index: 70; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; box-sizing: border-box;
+  background: var(--color-bg, #fff); color: var(--color-text, #222); border: 1px solid var(--border-color, #ddd); border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.22); pointer-events: none; opacity: 0; transform: translateY(3px);
+  transition: opacity .12s ease, transform .12s ease; font-size: 14px; line-height: 1.45; }
+.link-preview.open { opacity: 1; transform: none; }
+.link-preview .lp-title { font-weight: 700; color: var(--link, var(--theme-color)); margin-bottom: 2px; }
+.link-preview .lp-meta { font-size: 12px; opacity: .7; margin-bottom: 5px; }
+.link-preview .lp-summary { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .link-preview { transition: none; transform: none; } }
+@media print { .link-preview { display: none !important; } }
+
+/* Reading focus (.docs/reading-focus.js): the block you are reading is bright, the rest of the text a little dimmer.
+   Dim steps keep the text readable: about 4.5:1 or more on the light themes, more on the dark ones. */
+.markdown-section > .rf-dim { transition: opacity 0.3s ease; }
+html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.78; }
+html[data-mode="dark"]:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 0.68; }
+@media (prefers-reduced-motion: reduce) { .markdown-section > .rf-dim { transition: none; } }
+@media print { html:not([data-focus="off"]) .markdown-section > .rf-dim { opacity: 1; } }
+
+/* Memory echoes (.docs/echoes.js, marked by .docs/tools/echoes.py): a concept met again, with its reminder card */
+.markdown-section .echo { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--link, currentColor); cursor: help; border-radius: 3px; }
+.markdown-section .echo:focus-visible { outline: 2px solid var(--link, currentColor); outline-offset: 2px; }
+.echo-card { position: fixed; z-index: 70; max-width: min(300px, calc(100vw - 16px)); padding: 7px 10px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); font-size: 0.85rem; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
+.echo-card.open { opacity: 1; }
+.echo-card .echo-term { font-weight: 700; }
+.echo-card .echo-term::after { content: ":"; }
+@media (prefers-reduced-motion: reduce) { .echo-card { transition: none; } }
+@media print { .echo-card { display: none; } .markdown-section .echo { text-decoration: none; } }
+
+  /* Keep note (.docs/tools/keep_note.py): an optional hand-written "hold onto / fine to forget" under the title */
+  .markdown-section .keep-note { margin: 0.2em 0 1em; padding: 0.15em 0 0.15em 0.8em; border-left: 2px solid color-mix(in srgb, var(--color-text) 30%, transparent); font-size: 0.88em; line-height: 1.6; color: var(--color-text); opacity: 0.8; }
+  .markdown-section .keep-note .keep-label { font-weight: 400; font-style: italic; opacity: 0.85; margin-right: 0.3em; }
+  .markdown-section .keep-note .keep-label::after { content: ":"; }
+  .markdown-section .tag-chips + .keep-note, .markdown-section .reading-time + .keep-note, .markdown-section .lab-line + .keep-note { margin-top: 0; }
+  .markdown-section .keep-note + .related-strip { margin-top: 0; }
+  @media print { .markdown-section .keep-note { opacity: 1; border-left-color: #888; color: #000; } }
+
+/* Pin this (.docs/pin-this.js): a thin tray of pinned notes under the top bar, and one pin button that
+   appears at the block being pointed at (or as a "Pin" bubble below a selection on touch screens) */
+#pin-tray { position: fixed; top: 68px; left: 316px; right: 16px; max-width: 640px; z-index: 44; box-sizing: border-box; padding: 3px 6px;
+  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); font-size: 0.82rem; line-height: 1.3; }
+body.close #pin-tray { left: 16px; }
+#pin-tray[hidden], body .pin-btn[hidden] { display: none; }
+#pin-tray .pin-list { list-style: none; margin: 0; padding: 0; }
+body #pin-tray .pin-item { display: flex; align-items: center; gap: 4px; height: 32px; margin: 0; padding: 0; line-height: 1.3; }
+#pin-tray .pin-item::before { content: '\1F4CC' / ''; font-size: 0.8em; flex: none; opacity: 0.7; }
+body #pin-tray .pin-note { flex: 1 1 auto; min-width: 0; height: 28px; margin: 0; text-align: left; background: none; border: 0; padding: 0 6px; color: inherit; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 5px; }
+#pin-tray .pin-note:hover { background: var(--border-color); }
+#pin-tray .pin-note.lost { opacity: 0.6; cursor: default; text-decoration: line-through; text-decoration-color: transparent; font-style: italic; }
+body #pin-tray .pin-x { flex: none; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; border-radius: 50%; opacity: 0.7; }
+#pin-tray .pin-x:hover { opacity: 1; background: var(--border-color); }
+#pin-tray .pin-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 4px 2px; font-size: 0.78rem; opacity: 0.85; }
+body #pin-tray .pin-clear { background: none; border: 0; margin: 0; padding: 2px 4px; width: auto; height: auto; color: var(--link, var(--theme-color)); font: inherit; cursor: pointer; text-decoration: underline; }
+#pin-tray button:focus-visible, .pin-btn:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 1px; }
+/* the page text starts below the tray, and a section link stops below it too */
+body.has-pins .markdown-section { padding-top: calc(var(--pin-h, 0px) + 8px); }
+body.has-pins { --scroll-padding-top: calc(84px + var(--pin-h, 0px)); }
+body .pin-btn { position: fixed; z-index: 54; display: flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 28px; height: 28px; margin: 0; padding: 0; border: 1px solid var(--border-color); border-radius: 14px; background: var(--color-bg); color: var(--theme-color); font: inherit; font-size: 0.78rem; cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,0.15); }
+.pin-btn:hover { opacity: 1; }
+.pin-btn .pin-btn-label { display: none; }
+body .pin-btn.bubble { width: auto; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 0.9rem; }
+.pin-btn.bubble .pin-btn-label { display: inline; }
+.pin-btn[aria-pressed="true"] { background: var(--theme-color); color: var(--color-bg); border-color: var(--theme-color); }
+.markdown-section .pin-flash { outline: 2px solid var(--theme-color); outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 768px) {
+  #pin-tray, body.close #pin-tray { top: 52px; left: 8px; right: 8px; max-width: none; }
+  body.has-pins { --scroll-padding-top: calc(72px + var(--pin-h, 0px)); }
+  body:has(.sidebar.show) #pin-tray { display: none; }
+}
+@media print { #pin-tray, .pin-btn { display: none !important; } }
+
+/* Pinned context strip (.docs/context-strip.js): one line of facts under the top bar while a section that leans on them is in view */
+.ctx-strip { position: fixed; z-index: 54; top: 66px; left: calc(50% + 150px); transform: translateX(-50%); box-sizing: border-box; max-width: min(860px, calc(100vw - 380px)); padding: 3px 12px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--border-color); border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+.ctx-strip.on { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+.ctx-strip b { color: var(--theme-color); }
+@media (max-width: 768px) { .ctx-strip { top: 56px; left: 8px; right: 8px; transform: none; max-width: none; border-radius: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ctx-strip, .ctx-strip.on { transition: none; } }
+@media print { .ctx-strip { display: none !important; } }
+
+/* Timeline rail (.docs/timeline-rail.js): a run of paragraphs that open with a bold time gets a line and a dot per beat on the left.
+   Beats read are filled, the beat at the reading line has a ring, the ones to come are hollow; the line fills as you go. */
+.markdown-section p.tl { position: relative; padding-left: 34px; margin-bottom: 1.5em; }
+.markdown-section p.tl::before { content: ""; position: absolute; left: 6px; top: 0.4em; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border-color); background: var(--color-bg); z-index: 1; transition: background-color .25s, border-color .25s, box-shadow .25s; }
+.markdown-section p.tl::after { content: ""; position: absolute; left: 11px; top: calc(0.4em + 12px); bottom: -1.5em; width: 2px; background: var(--border-color); transition: background-color .25s; }
+.markdown-section p.tl.tl-last::after { display: none; }
+.markdown-section p.tl.tl-done::before, .markdown-section p.tl.tl-now::before { background: var(--theme-color); border-color: var(--theme-color); }
+.markdown-section p.tl.tl-done::after { background: var(--theme-color); }
+.markdown-section p.tl.tl-now::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-color) 28%, transparent); }
+@media (prefers-reduced-motion: reduce) { .markdown-section p.tl::before, .markdown-section p.tl::after { transition: none; } }
+@media print { .markdown-section p.tl { padding-left: 0; } .markdown-section p.tl::before, .markdown-section p.tl::after { display: none; } }
+
+/* Calm warnings: a warning callout is a margin note, not an alarm. One thin amber bar on the left and a faint warm tint
+   instead of a four-sided border and a badge; inline code inside it is muted so it does not fight the amber. */
+.markdown-section .callout.warning { border: none; border-left: 2px solid rgba(234, 179, 8, 0.55); border-radius: 0 6px 6px 0; background: rgba(234, 179, 8, 0.05); padding: 14px 18px; }
+.markdown-section .callout.warning::before { display: none; }
+.markdown-section .callout.warning code { background: rgba(128, 128, 128, 0.16); color: inherit; padding: 2px 6px; border-radius: 4px; }
+.markdown-section .callout.warning details { margin-top: 8px; }
+.markdown-section .callout.warning summary { cursor: pointer; font-size: 0.9em; opacity: 0.8; }
+.markdown-section .callout.warning summary:hover { opacity: 1; }
+
+/* Search overlay (.docs/search.js) */
+.srch{padding:.4rem 15px .6rem}
+.srch input{box-sizing:border-box;width:100%;margin:0;padding:.65rem .8rem;font:inherit;font-size:16px;cursor:pointer;color:inherit;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.7rem;outline:none;-webkit-appearance:none;appearance:none}
+.srch input::placeholder{color:inherit;opacity:.55}
+#search-toggle{position:fixed;z-index:60;top:4px;right:52px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:transparent;color:var(--color-text);cursor:pointer;opacity:.8}
+#search-toggle:hover{opacity:1}
+#search-toggle svg{display:block}
+@media(min-width:769px){#search-toggle{top:6px;right:130px}}
+@media(max-width:768px){body:has(.sidebar.show) #search-toggle{display:none}}
+html.sp-lock{overflow:hidden}
+#sp{position:fixed;inset:0;z-index:10000;display:flex;justify-content:center;align-items:flex-start;background:rgba(0,0,0,.5)}
+#sp[hidden]{display:none}
+.sp-box{display:flex;flex-direction:column;box-sizing:border-box;width:100%;height:100%;background:var(--color-bg);color:var(--color-text);overflow:hidden}
+@media(min-width:769px){.sp-box{width:min(720px,92vw);height:auto;max-height:80vh;margin-top:10vh;border:1px solid var(--border-color);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.4)}}
+.sp-top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border-color)}
+.sp-top svg{flex:none;opacity:.6}
+.sp-top input{flex:1;min-width:0;padding:8px 4px;font:inherit;font-size:18px;color:inherit;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none}
+.sp-close{flex:none;min-width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:.8rem;cursor:pointer;opacity:.75}
+.sp-filters{padding:8px 14px 6px;border-bottom:1px solid var(--border-color)}
+.sp-row{display:flex;align-items:center;gap:6px;margin:3px 0;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.sp-row>span{flex:none;width:4.6em;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.sp-chip{flex:none;min-height:30px;padding:0 12px;font:inherit;font-size:.8rem;color:inherit;background:transparent;border:1px solid var(--border-color);border-radius:999px;cursor:pointer}
+.sp-chip[aria-pressed=true]{background:var(--link);color:var(--color-bg);border-color:var(--link);font-weight:600}
+.sp-results{flex:1;overflow:auto;padding:4px 14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sp-group h3{display:flex;justify-content:space-between;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:1rem 0 .35rem;opacity:.7}
+.sp-group h3 span{font-weight:400}
+.sp-item{display:block;padding:.5rem .6rem;margin:0 -.6rem;border-radius:.5rem;color:inherit;text-decoration:none}
+.sp-item:hover,.sp-item:focus{background:rgba(128,128,128,.14);outline:none}
+.sp-item b{display:block;font-weight:600;line-height:1.3;color:var(--link)}
+.sp-path,.sp-desc,.sp-more,.sp-none,.sp-hint,.sp-lead{display:block;font-size:.8rem;line-height:1.45;opacity:.78;overflow-wrap:anywhere}
+.sp-path{font-size:.72rem;opacity:.55;margin-top:.1rem}
+.sp-none,.sp-hint{padding:.3rem 0;font-style:italic}
+.sp-lead{margin:.8rem 0 .2rem;font-weight:600;opacity:.6}
+.sp-code{display:block;margin-top:.15rem;font-size:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.85}
+.sp-page-name{display:block;font-size:.72rem;font-weight:600;opacity:.6;margin:.8rem 0 .15rem;overflow-wrap:anywhere}
+.sp-more{padding-left:.6rem;opacity:.55}
+.sp-all{width:100%;margin:.7rem 0;padding:.55rem;font:inherit;font-size:.85rem;color:inherit;cursor:pointer;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.3);border-radius:.6rem}
+#sp a,#sp a *{border-bottom:0!important;text-decoration:none!important;background-image:none}
+.sp-top input::-webkit-search-cancel-button{display:none}
+#sp mark{background:rgba(201,166,107,.4);color:inherit;border-radius:2px;padding:0 1px}
+@media print{#search-toggle,#sp{display:none!important}}
+
+.markdown-section .offline-series { margin: 1.6em 0 0.4em; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em 1em; font-size: 0.9em; }
+.markdown-section .offline-series button { min-height: 44px; padding: 0 1.1em; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+.markdown-section .offline-series button:disabled { opacity: 0.6; cursor: progress; }
+.markdown-section .offline-series .offline-status { opacity: 0.8; }
+@media print { .markdown-section .offline-series { display: none; } }
+/* Pictures carry width and height (so the page does not jump); keep their shape when the column is narrower */
+.markdown-section img[height] { height: auto; }
+
+/* Glossary terms (added when the site is built): a dotted underline, so they read as terms, not as loud links */
+.markdown-section a[href*="references/glossary?id="] { border-bottom: 1px dotted currentColor; text-decoration: none; }
+
+/* Embedded labs (.docs/lab-embed.js): a card with the lab's name and two controls; the sandboxed frame appears on demand */
+.markdown-section figure.lab-embed { margin: 1.4em 0; }
+.markdown-section figure.lab-embed .lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--color-bg); }
+.markdown-section figure.lab-embed .lab-name { flex: 1 1 12em; font-weight: 600; }
+.markdown-section figure.lab-embed .lab-open { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--theme-color); border-radius: 10px; background: var(--theme-color); color: var(--color-bg); font: inherit; font-weight: 600; cursor: pointer; }
+.markdown-section figure.lab-embed .lab-full { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+.markdown-section figure.lab-embed iframe { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--color-bg); }
+@media (max-width: 480px) { .markdown-section figure.lab-embed .lab-open { flex: 1 1 100%; } }
+
+/* Scrolly figures (.docs/scrolly.js): the picture stays in view while the numbered steps scroll past it */
+.markdown-section .scrolly { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 1.4em 0; }
+.markdown-section .scrolly-fig { position: sticky; top: 62px; z-index: 5; margin: 0; padding: 6px 0 4px; background: var(--color-bg); }
+.markdown-section .scrolly-fig svg { display: block; width: 100%; height: auto; max-height: 36vh; border-radius: 12px; }
+.markdown-section .scrolly-dots { display: flex; justify-content: center; gap: 8px; padding-top: 6px; }
+.markdown-section .scrolly-dots button { width: 26px; height: 26px; padding: 0; border: 2px solid var(--theme-color); border-radius: 50%; background: transparent; color: var(--color-text); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.markdown-section .scrolly-dots button.on { background: var(--theme-color); color: var(--color-bg); }
+.markdown-section .scrolly-steps ol { list-style: none; counter-reset: sc; margin: 0; padding: 0; }
+.markdown-section .scrolly-steps ol > li { counter-increment: sc; position: relative; min-height: 22vh; margin: 0; padding: 0.3em 0 1em 2.5em; opacity: 0.45; transition: opacity 0.3s; }
+.markdown-section .scrolly-steps ol > li.on { opacity: 1; }
+.markdown-section .scrolly-steps ol { position: relative; }
+.markdown-section .scrolly-track { position: absolute; width: 2px; background: var(--border-color); transition: background-color 0.3s; }
+.markdown-section .scrolly-track.done { background: var(--theme-color); }
+@media print { .markdown-section .scrolly-track { display: none; } }
+.markdown-section .scrolly-steps ol > li::before { content: counter(sc); position: absolute; left: 0; top: 0.25em; width: 1.7em; height: 1.7em; border: 2px solid var(--theme-color); border-radius: 50%; text-align: center; font-weight: 700; font-size: 0.9em; line-height: 1.55em; }
+.markdown-section .scrolly-steps ol > li.on::before { background: var(--theme-color); color: var(--color-bg); }
+@media (min-width: 900px) {
+  .markdown-section .scrolly { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 30px; align-items: start; }
+  .markdown-section .scrolly-steps { grid-column: 1; grid-row: 1; }
+  .markdown-section .scrolly-fig { grid-column: 2; grid-row: 1; top: max(80px, 17vh); align-self: start; } /* pinned level with the step being read, not at the very top */
+  .markdown-section .scrolly-fig svg { max-height: 60vh; }
+  .markdown-section .scrolly-steps ol > li { min-height: 26vh; }
+}
+/* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
+.markdown-section .scrolly-steps ol > li:last-child { min-height: 40vh; }
+@media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li, .markdown-section .scrolly-track { transition: none; } }
+
+/* Reading measure: only the text blocks are capped (about 70 characters a line, left-aligned); tables, code, figures, callouts, labs and the scrolly layout keep the full column. Phones are unchanged. */
+@media (min-width: 769px) {
+  .markdown-section > p:not(:has(> img)):not(.tip):not(.warn):not(.callout),
+  .markdown-section > ul, .markdown-section > ol,
+  .markdown-section > blockquote:not(.callout) { max-width: 70ch; }
+}
+/* Breathing room: the last paragraphs can scroll up to eye level (print drops it with the rest of the padding) */
+@media screen { html body .markdown-section { padding-bottom: 30vh !important; } }

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ninety-Nine Percent Accurate, and It Found Nobody</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification/">
+<meta name="description" content="Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Ninety-Nine Percent Accurate, and It Found Nobody">
+<meta property="og:description" content="Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification"></script>
+<main>
+<h1>Ninety-Nine Percent Accurate, and It Found Nobody</h1>
+<p><em>Supervised classification concepts, from the confusion matrix and metrics like precision, recall, F1 and ROC AUC to choosing an error metric, with KNN and other classifiers.</em></p>
+<blockquote><p><strong>Part of [machine learning concepts](/fields/tabular-data/concept-in-machine-learning/README.md).</strong> A classifier can score 99% and be useless, and the way out is a handful of metrics, a threshold you choose, and some care with rare classes. By the end you&#x27;ll know which metric to read for which question, how KNN, SVM, trees and ensembles differ, what to do with unbalanced classes, and how to explain a model. Rana and her patients are invented. The numbers are real, from scripts on this page (Python 3.14.4, numpy 2.5.5, no other library; logistic regression, KNN and the metrics are written by hand).</p></blockquote>
+<h2>Rana&#x27;s screening model</h2>
+<p>Rana builds a classifier to flag a rare disease from two lab values: 10000 invented patients, about 1 in 100 sick. She tests five models on 3000 patients the models never saw. Her first, a model that says &quot;healthy&quot; to everyone, scores <code>0.988</code>. Her proper model scores <code>0.990</code>. The difference is small, and the first model finds nobody.</p>
+<p>Recall: of the patients who are really sick, how many did the model flag. Precision: of the patients it flagged, how many are really sick. The threshold is the probability above which the model says &quot;sick&quot;: lower it and you flag more people, catching more sick patients and raising more false alarms.</p>
+<pre><code class="language-python">import numpy as np            # arrays and random numbers
+
+rng = np.random.default_rng(2)  # seeded: every run matches
+n = 10000                     # 10000 patients
+y = (rng.random(n) &lt; 0.01).astype(int)  # 1 = leukemia, about 1 in 100
+x = rng.normal(size=(n, 2)) + y[:, None] * [2.0, 1.5]  # two lab values, shifted
+tr, te = slice(0, 7000), slice(7000, n)  # train on 7000, test on 3000
+
+
+def fit(X, t, steps=3000, lr=0.5):  # logistic regression by hand
+    A = np.column_stack([np.ones(len(X)), X])  # add the intercept column
+    w = np.zeros(A.shape[1])  # start from zero weights
+    for _ in range(steps):    # plain gradient descent
+        p = 1 / (1 + np.exp(-A @ w))  # predicted probabilities
+        w -= lr * A.T @ (p - t) / len(t)  # step downhill on the loss
+    return w                  # the learned weights
+
+
+def prob(w, X):               # probability of leukemia
+    return 1 / (1 + np.exp(-(np.column_stack([np.ones(len(X)), X]) @ w)))
+
+
+def row(name, truth, pred):   # one line of metrics
+    tp = np.sum((pred == 1) &amp; (truth == 1))  # sick and flagged
+    fp = np.sum((pred == 1) &amp; (truth == 0))  # healthy but flagged
+    fn = np.sum((pred == 0) &amp; (truth == 1))  # sick but missed
+    tn = np.sum((pred == 0) &amp; (truth == 0))  # healthy and cleared
+    prec = f&quot;{tp / (tp + fp):9.3f}&quot; if tp + fp else &quot;        -&quot;  # TP/(TP+FP)
+    f1 = 2 * tp / (2 * tp + fp + fn)  # harmonic mean of the two
+    print(f&quot;{name:&lt;18} {(tp + tn) / len(truth):8.3f} {tp / (tp + fn):7.3f} &quot;
+          f&quot;{prec} {tn / (tn + fp):11.3f} {f1:6.3f} {tp:3} {fp:4}&quot;)  # a row
+
+
+xt, yt = x[tr], y[tr]         # training rows
+w = fit(xt, yt)               # model on the raw, unbalanced rows
+p_test = prob(w, x[te])       # test probabilities
+print(f&quot;{&#x27;model&#x27;:&lt;18} {&#x27;accuracy&#x27;:&gt;8} {&#x27;recall&#x27;:&gt;7} {&#x27;precision&#x27;:&gt;9} &quot;
+      f&quot;{&#x27;specificity&#x27;:&gt;11} {&#x27;F1&#x27;:&gt;6} {&#x27;TP&#x27;:&gt;3} {&#x27;FP&#x27;:&gt;4}&quot;)  # header
+row(&quot;always healthy&quot;, y[te], np.zeros(3000, int))  # the 99% model
+row(&quot;logistic, 0.5&quot;, y[te], (p_test &gt; 0.5).astype(int))  # usual threshold
+row(&quot;logistic, 0.1&quot;, y[te], (p_test &gt; 0.1).astype(int))  # lower threshold
+sick, well = np.where(yt == 1)[0], np.where(yt == 0)[0]  # row numbers per class
+up = np.concatenate([well, rng.choice(sick, len(well))])  # copy the sick rows
+w_up = fit(xt[up], yt[up])    # model after oversampling
+row(&quot;oversampled, 0.5&quot;, y[te], (prob(w_up, x[te]) &gt; 0.5).astype(int))  # row
+keep = rng.choice(well, len(sick), replace=False)  # as many healthy as sick
+down = np.concatenate([sick, keep])  # the trimmed training rows
+w_dn = fit(xt[down], yt[down])  # model after undersampling
+row(&quot;undersampled, 0.5&quot;, y[te], (prob(w_dn, x[te]) &gt; 0.5).astype(int))  # row
+
+pos, neg = p_test[y[te] == 1], p_test[y[te] == 0]  # scores by true class
+auc = np.mean(pos[:, None] &gt; neg[None, :])  # chance a sick one outranks
+print(&quot;ROC AUC of the logistic model:&quot;, round(auc, 3))  # 0.5 = coin flip
+print(&quot;sick patients in the test rows:&quot;, int(y[te].sum()))  # the denominator</code></pre>
+<pre><code class="language-text">model              accuracy  recall precision specificity     F1  TP   FP
+always healthy        0.988   0.000         -       1.000  0.000   0    0
+logistic, 0.5         0.990   0.297     0.786       0.999  0.431  11    3
+logistic, 0.1         0.982   0.622     0.365       0.987  0.460  23   40
+oversampled, 0.5      0.876   0.838     0.078       0.877  0.143  31  365
+undersampled, 0.5     0.898   0.838     0.094       0.899  0.169  31  299
+ROC AUC of the logistic model: 0.94
+sick patients in the test rows: 37</code></pre>
+<p>Read it row by row. <code>always healthy</code> has <code>0.988</code> accuracy and <code>0.000</code> recall: it misses all 37 sick patients. <code>logistic, 0.5</code> has the best accuracy (<code>0.990</code>) but finds only <code>0.297</code> of the sick (11 of 37). Lowering the threshold to <code>0.1</code> finds <code>0.622</code>, at the price of 40 false alarms instead of 3. Rebalancing the training rows (oversampled and undersampled) finds <code>0.838</code> but raises hundreds of false alarms, and precision drops to under <code>0.1</code>. The AUC, <code>0.94</code>, says the model ranks sick patients above healthy ones well, whatever the threshold.</p>
+<blockquote><p><strong>Takeaway:</strong> accuracy rewarded the model for ignoring the sick. Recall, precision and a threshold you choose on purpose tell you what the model actually does. Everything below is the toolbox around that table.</p></blockquote>
+<p>Ask what a missed sick patient costs and what a false alarm costs, then choose the metric and the threshold that match. Never let the default (accuracy, 0.5) choose for you.</p>
+<h2>One against all the others</h2>
+<p>One technique to accomplish multi class classification is One-vs-All, with One-vs-All we would take one class, and declared that all else is going to be our other class and apply Logistic Regression, and we do so for the rest of the classes.</p>
+<p>We&#x27;ll end up with Logistic models splitting out (say 3 classes) the 3 probabilities one for each class, and the estimated category is going to be the class with the highest estimated probabiliy for each one of those One-vs-All, and end up with a 3 separate decision boundaries, the highest given probability for each one of our separate 3 Logistic Regression problems.</p>
+<h2>Accuracy is not the right metric</h2>
+<p>The choice of the right error metric depends heavily on the question and the data available; for example building a classifier to predict whether   individual have leukemia, in our training data, a large majority 99% of patients are healthy; lets say we built a classifier that uses accuracy as our error metric, then a simple model could be built that always predicts healthy, and although this is a useless model it will result in 99% accuracy.</p>
+<p>Thus we see the importance in understanding our data and choosing the appropriate metric, accuracy is often not the right metric for a binary classification problem.</p>
+<p>Note: Check markdown note regarding accuracy failure in classification in &#x27;tabularData/dataEvaluation/classificationAccuracy&#x27;.</p>
+<h2>The confusion matrix and the metrics inside it</h2>
+<table><thead><tr><th></th><th>Positive Prediction</th><th>Negative Prediction</th></tr></thead><tbody><tr><td>Actual Positive</td><td>True Positive (TP)</td><td>False Negative (FN)</td></tr><tr><td>Actual Negative</td><td>False Positive (FP)</td><td>True Negative (TN)</td></tr></tbody></table>
+<p>The Vertical axis in our confusion matrix contains columns that correspond to the predicted values (Predicted Positive/Predicted Negative), where the Horizontal axis so each one of our rows that correspond to the ground truth (Actual Positive/Actual Negative).</p>
+<p>The Diagonal is going to contain the elements that are correctly predicted values, and the Off-Diagonal is going to contain the elements correspond to the errors.</p>
+<p>The False Positive (FP) &quot;bottom left&quot; called Type I error, where the False Negative (FN) &quot;top right&quot; called Type II error.</p>
+<h3>Accuracy</h3>
+<p>In Rana&#x27;s table (the script at the top): always-healthy <code>0.988</code>, logistic at 0.5 <code>0.990</code>, logistic at 0.1 <code>0.982</code>, oversampled <code>0.876</code>, undersampled <code>0.898</code>. Accuracy barely tells them apart, and the worst model by it looks best. It&#x27;s the total correct prediction over all of our samples.</p>
+<p>We can calculate accuracy as the some of both correct predictions &quot;True Positive + True Negative&quot; (TP + TN) &quot;the Diagonal&quot; over the denominator which is the total number of samples (TP + TN + FP + FN)</p>
+<h3>Recall (Sensitivity)</h3>
+<p>In Rana&#x27;s table: always healthy <code>0.000</code>, logistic at 0.5 <code>0.297</code>, at 0.1 <code>0.622</code>, oversampled and undersampled <code>0.838</code>. Of 37 sick patients, the plain model finds 11. Which is the ability to identify all the <strong>actual positive incidents</strong>, so when we&#x27;re trying to recall all the actual positive instances, recall measures the percentage of the actual positive class that is correctly predicted. So out of the first row how many did we predict correctly?</p>
+<p>In other words, this is going to be the capture rate, in our leukemia example, what percentage of the true leukemia cases is our model capturing?. Note that, you can easily achieve 100% recall by predicting everything to be positive, in our example if everyone has leukemia, so out of all of our actual positives, we got those all correct (because we predicted everyone has leukemia)</p>
+<p>Note this is the first row in Confusion matrix</p>
+<h3>Precision</h3>
+<p>In Rana&#x27;s table: logistic at 0.5 <code>0.786</code>, at 0.1 <code>0.365</code>, oversampled <code>0.078</code>, undersampled <code>0.094</code>. The always-healthy model never says &quot;sick&quot;, so it has no precision at all (<code>-</code>). With precision, we are identifying out of all our <strong>positive predictions</strong> how many did we get correct?. When the model predicts leukimia, how often is it right? so if you always predict leukemia then your recall will be 100%, but the precision here (all of your predictions) alot of them will be wrong.</p>
+<p>Note that you can predict one really showcase to be leukemia and every thing else you can predict to be non-leukemia and end up achieving a 100% precision, and in that case you recall would be very low, as you only captured one of the two cases out of all of them.</p>
+<p>Precision is the true postivies over the predicted positve values.</p>
+<p>Note this is the first column in Confusion matrix</p>
+<p>So there&#x27;s a trade-off between recall and precision; If you trained a classifier to detect videos that are safe for kids, you would probably prefer a classifier that rejects many good videos (low recall), but keeps only safe ones (high precision.)</p>
+<p>Illustration Example: Assume we have #5 detector which is used to detect number 5</p>
+<ul><li>Precision: Is this a 5? How much accurate is your prediction?</li><li>Recall: How many 5 will model predict.</li></ul>
+<h3>Specifity</h3>
+<p>In Rana&#x27;s table: always healthy <code>1.000</code>, logistic at 0.5 <code>0.999</code>, at 0.1 <code>0.987</code>, oversampled <code>0.877</code>, undersampled <code>0.899</code>. Also called True Negative Rate, which is trying to avoid false alarms, here we are only looking at the bottom row of actual negative classes, and specificity is concerned with how correctly is the actual negative class is predicted.</p>
+<p>In other words, it&#x27;s going to be the recall for classes zero out of all the cases where we do not have leukemia how often do we correctly identify those patients as not have leukemia?. We can see how it would be much important for our leukemia example to have higher recall which identify all true positives correctly than any of our other measures.</p>
+<p>Note:</p>
+<ul><li>This is the second row in the confusion matrix.</li><li>A highly specific test means that there are few false positive results</li></ul>
+<h3>F1-score</h3>
+<p>In Rana&#x27;s table: always healthy <code>0.000</code>, logistic at 0.5 <code>0.431</code>, at 0.1 <code>0.460</code>, oversampled <code>0.143</code>, undersampled <code>0.169</code>. Also called the harmonic mean, the F1-score is a nice metric to use because it uses both the precision and the recall, and it tries to capture this trade-off between recall and precision, so optimizing F1-score will not allow for the corner cases like predicting everything to be one.</p>
+<h3>Receiver Operating Characteristic curve (ROC curve):</h3>
+<p><img src="../../../../fields/tabular-data/concept-in-machine-learning/images/ml-supervised-classification-01.png" alt="ROC Curve" loading="lazy"></p>
+<p>The ROC curve indicates the senstivity or the recall out of all of our actual positives (how many did we get correct on y-axis),and then the false positive rate or (1 - Specificity) on our x-axis.</p>
+<p>Remember that Specificity is our true negative rate, thus one minus this value gives us the false positive rate, so if we got all of our negatives correctly identified then our false positive rate is zero, and then <strong>for every actual negative we predict incorrectly as positive, we increase this false positive rate</strong>.</p>
+<p>The ROC looks at the predictive probabilities that we output which is just going to be a list of scores not a list of classes, so rather than outputing 1 or 0, it&#x27;s going to output a value such as 0.9 meaning it&#x27;s pretty certain that the value is 1, or 0.1 meaning it&#x27;s pretty certain the value should have been 0.</p>
+<p>It&#x27;s then going to plot both the sensitivity (TPR) vs (1 - Specificity) (FPR) for various score thresholds, so here we can start consider thresholds other than the 0.5 that we&#x27;ve been using for Logistic Regression.</p>
+<p>We can think to our trade-off if our threshold for predicting positive is really high such as 0.99, then we will have a high true positive rate, but also high false positive rate. If we pick a very low threshold say 0.01 then we will have a low false positive rate, but also a low true positive rate.</p>
+<h3>ROC AUC (ROC Area Under the Curve)</h3>
+<p>Gives a measure of how well we are separating the two classes; if the area is 1 it means we have a perfect classification and will be close the top left corner of the curve (high TPR and low FPR). Having the AUC = 0.5 is essentially as good as picking one of the two classes at random.</p>
+<p>In Rana&#x27;s table: the logistic model&#x27;s ROC AUC is <code>0.94</code>, even though at the 0.5 threshold it finds only a third of the sick patients. AUC scores the ranking; the threshold decides what you catch.</p>
+<h3>Precision-Recall Curve</h3>
+<p><img src="https://i.stack.imgur.com/lCMZJ.png" alt="precision_recall curve vs ROC" loading="lazy"></p>
+<p>This is an unbalanced metric, this will mostly be a decreasing curve.</p>
+<p>The AUC will depend on how unbalanced our dataset is.</p>
+<h3>Choosing The Right Approach</h3>
+<p>The ROC curve will generally do better with data with balanced classes.</p>
+<p>The Precision-Recall curve will better suited for data with imbalanced classes. (like the leukemia example)</p>
+<p>The right curve however, will depend in trying our results (true positive vs true negative, etc) to our outcomes (relative cost of false positive vs false negative)</p>
+<ul><li>If we want to predict whether a customer is likely to churn and initiate intervention if that customer does churn, the prediction threshold takes that customer&#x27;s value, loss if the customer churns, and the cost of intervention both into account when tryig to come up with that threshold</li></ul>
+<p>The curves compare classifiers generally (across possible decision thrsholds), which may be less relevant to business objectives, and since business outcomes relative cost of false positive vs false negative will probabily lead to a specific decision threshold for an appliction, results at that threshold may be more relevant than results across all thresholds, which what we&#x27;re getting with both the ROC and the Precision-Recall curves. So we may just look at precision, just look at recall, just look at the F1-score.</p>
+<p>Now there is no generalization of ROC, or Precision-Recall, but we can look at both Precision-Recall, Specificity, etc. for each class as a one-vs-all approach.</p>
+<h2>KNN: ask the neighbours</h2>
+<p>Non-Parametric Supervised Learning classifier, which uses proximity to make classifications or predictions about the grouping of an individual data point.</p>
+<h3>Defining the KNN</h3>
+<p>Three things we need to know</p>
+<ul><li>The first thing, we&#x27;re going to need is to determine the value of K; how many neighbors are we going to choose between.</li></ul>
+<ul><li>The second thing, is we need to know how to measure the distance between each one of our neighbors, as there are different measures that we can use, also we need to keep in mind how will those measures extrapolate to be on two dimensions.</li></ul>
+<ul><li>Finally, we need to know if some neighbors should perhaps be weighted more heavily than others, perhaps say according to how close they are to the value that we&#x27;re trying to predict.</li></ul>
+<h3>Determing K-value</h3>
+<p>When we make predictions with KNN, we can draw a &#x27;decision boundray&#x27;; which is a line that divides the data based on different prediction values. Setting the K=1; this line &#x27;decision boundray&#x27; will follow nearly every single example in the training set, and conceptually, it would seem that we are probably overfitting.</p>
+<p>So Setting the K=m, where <strong>m is number of samples</strong>, essentially all we&#x27;re doing is classifying each one point identically according to a majority vote of our training set, and this is probably underfitting.</p>
+<p>The right value for K depends on which error metric is more improtant [Do we want to ensure we capture all true positives, then focus more on Recall? Or do we need to ensure that our predicted positives are actually correct, then we may focus more on Precision? Or a balance between them so we use F1-score].</p>
+<p>A common approach is to use <strong>&#x27;elbow&#x27; method</strong>, which emphasizes kinks in a curve of error rate as a function of K.</p>
+<p><img src="https://www.researchgate.net/publication/339823520/figure/fig3/AS:867521741733888@1583844709013/The-elbow-method-of-k-means.png" alt="elbow" loading="lazy"></p>
+<p>The prediction of multiple classes is quite simple for KNNs, for other ML methods sometimes modifications are required to handle multiple classes, but here it&#x27;ll be as simple as just choosing between more potential classes which one class has the majority votes in regards to which one of those classes is closest to the point that we&#x27;re trying to predict or has a majority vote in the class that we&#x27;re trying to predict.</p>
+<p>Note that in multiple classes, choosing a K is preferred to be equal to a multiple of the number of labels (classes), for example a 3 label data we choose some multiples of 3 aka n3 + 1, that + 1 to ensure that one always has the majority vote.</p>
+<blockquote><p>[!NOTE] A K that is a multiple of the number of classes plus one does not guarantee a majority. With 3 classes, K = 7 (2 x 3 + 1) can split 3-3-1, a tie between two classes, and K = 4 (1 x 3 + 1) can split 2-2-0. The advice is kept as originally written.</p></blockquote>
+<h3>Too small a K and too big a K, measured</h3>
+<p>The two extremes above, on 101 training points from two overlapping groups and 2000 fresh test points. <code>K = 101</code> means &quot;all the training points&quot;:</p>
+<pre><code class="language-python">import numpy as np            # arrays and distances
+
+rng = np.random.default_rng(9)  # seeded: every run matches
+
+
+def make(n):                  # two overlapping groups of points
+    y = rng.integers(0, 2, n)  # the true class of each point
+    pts = rng.normal(size=(n, 2)) + y[:, None] * 1.5  # class 1 shifted right
+    return pts, y  # the points and their classes
+
+
+xa, ya = make(101)            # 101 training points
+xb, yb = make(2000)           # 2000 fresh test points
+
+
+def knn_accuracy(x, y, k, xs, ys):  # K nearest neighbours, by hand
+    d = np.linalg.norm(xs[:, None] - x[None], axis=2)  # all distances
+    nearest = np.argsort(d, axis=1)[:, :k]  # the k closest training rows
+    vote = y[nearest].mean(axis=1) &gt; 0.5  # majority vote of their classes
+    return np.mean(vote == ys)  # share of points voted correctly
+
+
+print(&quot;K     train  test&quot;)    # table header
+for k in [1, 5, 15, 51, 101]:  # 101 = all the training points
+    train_acc = knn_accuracy(xa, ya, k, xa, ya)  # a point is its own neighbour
+    test_acc = knn_accuracy(xa, ya, k, xb, yb)  # fresh points
+    print(f&quot;{k:&lt;4} {train_acc:6.3f} {test_acc:6.3f}&quot;)  # one row per K</code></pre>
+<pre><code class="language-text">K     train  test
+1     1.000  0.773
+5     0.911  0.832
+15    0.891  0.838
+51    0.871  0.830
+101   0.594  0.499</code></pre>
+<p><code>K = 1</code> scores a perfect <code>1.000</code> on the training points (each point is its own nearest neighbour) and <code>0.773</code> on fresh ones: the overfit. <code>K = 101</code> gives every point the same answer, the majority class of the training set, so it scores <code>0.594</code> on training and <code>0.499</code> on fresh points, no better than a coin: the underfit. The middle, <code>5</code> to <code>51</code>, does best on fresh data (<code>0.830</code> to <code>0.838</code>).</p>
+<h3>Pros and Cons of KNN:</h3>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Pros</td><td>Simple to implement (doesn&#x27;t rquire estimation).&lt;br&gt;Adapts well on new data.&lt;br&gt;Easy to interpret.&lt;br&gt;The fitting is fast since with KNN the training data is the model and there&#x27;s going to be no computation needed at fit time (no parameters to learn, no iteration process), just store the data.</td></tr><tr><td>Cons</td><td>Slow to predict because many distance calculations.&lt;br&gt;Does not generate insights into data generating process (no model).&lt;br&gt;Can requires lots of memory if dataset is large (or as it grows).&lt;br&gt;When there are many predictors (features), KNN accuracy can break down due to curse of dimensionality.</td></tr></tbody></table>
+<h2>SVM: the widest margin</h2>
+<p>SVM are linear classifier that won&#x27;t return probabilities, but they&#x27;ll return labels either 1 or 0, and those labels are decided by which size of a certain decision boundary they fall on, that decision boundary was initially found by determining the hyperplane or line that minimize errors, as well as finding the widest margin between our two classes. The boundary was decided purely by the support vectors in our data.</p>
+<p>In case of Logistic Regression; the cost function smooths out and kind of never really reaches zero unless we get exact prediction of one, which is rarely the case, because with Logistic Regression we&#x27;re predicting probabilities, so there&#x27;s almost always a penalization even when we get the labeling correct.</p>
+<p>For SVM we&#x27;re going to depend on the <strong>hinge loss</strong>, which will not penalize values outside of our margin assuming that we predicted them correctly, but we&#x27;ll more heavily penalize those values that are further and further away from that margin.</p>
+<p>Sometimes the best boundary which minimizes our misclassifications (hinge loss) might overfit the data, so we need to add a regularization term; which is an added cost to the SVM cost be able to have a bit more of a complex decision boundary with higher coefficients.</p>
+<p>Each one of our coeffiecents represents the vector orthogonal to the hyperplane (the decision boundary), and recall that these coefficients multiplied by their respective features (dot product) will ultimately determine which side of the decision boundary our label will fall in, with values greater than zero for this dot product being a certain class, and values less than zero being the other class, and the dot product adding up to exaclty zero represents where this decision boundary actually lies.</p>
+<p>So that orthogonal line will be the value that we compute, with values further away being larger positive or negative depending on which direction that line points.</p>
+<p>The higher those coefficients are, the larger the effect each feature has on determining that positive or negative class.</p>
+<p>So support vectors are data points that are closer to the hyperplane and influence the position and orientation of the hyperplane.</p>
+<p>SVM only depends on those support vectors, and then comes up with the largest margin using those support vectors, that means that SVM maybe more sensitive to values that fall within our margin, but they will not be affected at all by those large values classified correctly while outside our margin, that was a major problem that Logistic Regression was meant to solve and SVM can be even stronger as they are going to completely ignore these outliers that are correctly identified.</p>
+<h3>Kernal SVM:</h3>
+<p>Non-linear data can be made linear with the right transformation into higher dimensional space, this transformation proves us that magic, that is going to be the main idea behind how we come up with a non-linear classification, built off of a linear classifier such as SVM, so SVM will still be linear, where we&#x27;re just coming up with that linear decision boundary in a higher deminsional space. We&#x27;ll essentially map our original data to higher dimensions with the knowledge that as we increase dimensions we should be able to eventually find some linear decision boundary.</p>
+<p>Our goal in kernal SVM is to come up with a boundary that&#x27;s going to seperate out our classes (in higher dimension) we can achieve that via:</p>
+<ul><li>Our fisrt approach is going to be to create features from the ones that we already have (polynomial features).</li></ul>
+<ul><li>The second approach which is more sophisticated approach is to define similarity functions and then use those similarity functions to transform our space to higher dimensions, what does this similarity function look like?.<ul><li>We may use a Gaussian function for the targets we want to apply the transformation on <ul><li>(ex: a movie Spiderman in the train dataset then we see the distance for each one of the our different features -movies- to the feature of Spiderman; we may do the same for Batman and Superman), </li></ul></li><li>now we need to leverage these new functions (Gaussian) in order to map our data that we started off with into a higher dimensional space. </li><li>These different similarity measures are determined by Radial Basis Function (RBF Kernal), which will help us create the clusters that are close together in higher dimensional space, where those clusters will be linearly separable.</li></ul></li></ul>
+<ul><li>In reality, we did not do this for three random points (movies), but rather for every point in our dataset, what actually makes the kernal trick with SVM special is that we can get the calculations in that higher dimensional space (the deminsions of every single one of our rows) without the computational inefficiencies that are required to actually map our data to those higher dimensional spaces.</li></ul>
+<p>The concept of mapping up to higher dimensions and then finding that linear separation is great conceptually, but in real life it may not scale very well.</p>
+<p>SVM with RBF kernals are very slow to train when we have alot of data, these we&#x27;ll have to be applying the kernal for every single data point many times over and that can take a really long time.</p>
+<p>In practice, one does not need to be very rigorous to achieve good enough results, so we can construct an approximate kernal mapping and that&#x27;s usually going to be good enough, and our goal is to buy a lot of computational ease and time in exchange for minimal drop-off in performance.</p>
+<p>Some methods to approximate the kernal map are: SGD using Nystroem or RBF sampler; the idea beng to use a kernal map to actually create a dataset in higher dimensional space. These methods will just perform mapping and not the classification step.</p>
+<p>Support Vector Machine models rarely overfit on training data.</p>
+<h2>Decision trees, and forests of them</h2>
+<p>Decision trees will seek to split up the dataset into two datasets at every set for which the decision is going to be easier, and then continue to iterate.</p>
+<p>Decision trees can have categories in its leaves, will play or will not play, and it&#x27;ll use the majority class on that leave to predict the class that followed the steps down this decision tree, so it still a classification algorithm trying to classify according to the majority class. This idea can be used in predicting quanities instead of classes as well, and rather than decision trees, it will be called Regression Trees.</p>
+<p>In Regression Trees we keep splitting up our dataset into smaller subsets (like we did in classification), we will then have the outcome variables which are going to be continuous values for each one of these subsets, and then with that subsets, we can average out within that subset what is going to be the average (target variable) and that is going to be our prediction.</p>
+<p>The possible outputs of a regression tree are going to be bound by the number of splits, so those are going to be the number of values that we can have, so we&#x27;ll not get an output of a linear function that can basically spin out any value but rather limited to whatever amount of leaves we have at the end of our tree.</p>
+<ul><li>Depth of 2 =&gt; 4 values; 5 =&gt; 25 values</li></ul>
+<h3>Building a Decision Tree:</h3>
+<p>First step is to select the feature, and ask a question with a true, or false answer to first start rolling out tree.</p>
+<p>Then, we continue splitting with our available features to create further subsets of our data and can continue to spilt, and think about when can we actually stop splitting and declare we&#x27;ve made a decision.</p>
+<h3>When to Stop Splitting?</h3>
+<p>|| |-| | One idea in terms of determining when we should stop splitting is to continue splitting until the leaves are pure (only one class remains).| | Another idea is we can enter a max depth and then stop or prune our tree at that depth, and at that depth we don&#x27;t allow it to grow any further, as a result, leaves are probably not going to be pure in this example, and we can make our best guess at that point by determining what class in that subset is more dominant, which one has the majority, and we can assign that class to that leaf.| | A third idea is we can keep going until a predefined performance metrics is achieved, for example if the classification has a certain accuracy, then we would stop.| | In practice, the first idea will often overfit, so if we allow it to keep going until all of our leaves are pure, then we will often overfit our training set, and the second and third ideas are in order to avoid that overfitting; either pruning at a maximum depth or setting once we get to a certain accuracy we stop.|</p>
+<h3>Condtion for Splitting</h3>
+<p>So how exactly do we find the right splits? We need a way to evaluate all the possible splits, then we can use greedy search to find the best split, greedy search here means that at every step we find the best split regardless of what happened in prior steps or what would happen in future steps.</p>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>Information theory</strong></td><td>we&#x27;re going to find the split that induces the biggest information gain, lets start by first trying classification error, just seeing if we can decrease the overall average error when we split our data, in other words, we&#x27;re doing (1 - the overall accuracy).</td></tr><tr><td><strong>Entropy</strong></td><td>To find the best split we&#x27;ll use the entropy equation; p(i|t) is going to be the probability of a class given the certain subset of data we&#x27;re currently working in.&lt;br&gt;Splitting based on entropy allows further splits to occur.&lt;br&gt;Can evantually reach goal of homogenous nodes.</td></tr><tr><td>Gini Index</td><td>it&#x27;s similar to the entropy characteristics but doesn&#x27;t contain logarithm, so in practice Gini index is often used.</td></tr></tbody></table>
+<h3>Entropy and Gini on one split, computed</h3>
+<p>A node holds 10 yes and 10 no. A candidate split sends 8 yes and 2 no to one child, and 2 yes and 8 no to the other. Three ways to score how mixed a node is, and how much the split removes:</p>
+<pre><code class="language-python">import numpy as np            # logs and arrays
+
+
+def impurity(yes, no):        # three ways to score a node
+    p = np.array([yes, no]) / (yes + no)  # share of each class
+    p = p[p &gt; 0]              # drop empty classes (log of 0)
+    return (1 - p.max(),      # classification error
+            -np.sum(p * np.log2(p)),  # entropy, in bits
+            1 - np.sum(p ** 2))  # Gini index, no logarithm
+
+
+parent = (10, 10)             # a node: 10 yes, 10 no
+split = [(8, 2), (2, 8)]      # candidate split: two child nodes
+print(&quot;node        error  entropy   gini&quot;)  # table header
+nodes = [(&quot;parent&quot;, parent), (&quot;child A&quot;, split[0]),
+         (&quot;child B&quot;, split[1])]  # the three rows to print
+for name, node in nodes:
+    print(f&quot;{name:&lt;9} &quot; + &quot; &quot;.join(f&quot;{v:7.3f}&quot; for v in impurity(*node)))  # row
+avg = [sum(impurity(*c)[i] * sum(c) for c in split) / 20  # weighted mean
+       for i in range(3)]  # of the children, per measure
+gain = [impurity(*parent)[i] - avg[i] for i in range(3)]  # impurity removed
+print(&quot;gain      &quot; + &quot; &quot;.join(f&quot;{v:7.3f}&quot; for v in gain))  # split gain</code></pre>
+<pre><code class="language-text">node        error  entropy   gini
+parent      0.500   1.000   0.500
+child A     0.200   0.722   0.320
+child B     0.200   0.722   0.320
+gain        0.300   0.278   0.180</code></pre>
+<p>All three agree the split helps: the parent is as mixed as it gets (<code>0.500</code> error, <code>1.000</code> bit of entropy, <code>0.500</code> Gini) and each child is much purer. The Gini index gets there without a logarithm, which is the reason the text above gives for its popularity.</p>
+<h3>Decision Trees Pros and Cons:</h3>
+<p>Decision trees tend to add high variance, that is they tend to overfit, now since it doesn&#x27;t make any stronger assumption such as linearly separable classes, it tends to find structures that explain the training set too well, so small changes in data end up greatly affecting the prediction, so one solution is to impose a max depth to help prune our trees, and this allows for our tree to only make a certain amount of splits.</p>
+<p>We can prune our trees based on: certain threshold of information gain, minimum amount of rows in a subset which we&#x27;re no longer allowing  further splits, and so on.</p>
+<p>Some strengths of decision trees is that since it&#x27;s a sequence of questions and answers, it turns out that it&#x27;ll be very easy to interpret and visualize assuming that we don&#x27;t have too large of a tree which can get a bit more complex, but even for those we can look at the roots where those larger decisions are made. Also, it&#x27;s pretty easy to use it with various types of data, the algorithm will fairly easily turn any of your features into binary features on its own.</p>
+<p>Then as opposed to the distance or linear-based algorithms, <strong>there&#x27;s no scaling required</strong>, scaling would simply change the question at the nodes, but the ordering of those values, if we scaled them, would remain the same, so it had no impact on creating those splits.</p>
+<h3>Techniques in decision trees</h3>
+<h4>Bagging</h4>
+<p>bootstrap aggregation, where the bootstrapping set being the step where we get random subsets of the original training set to build our classifiers, and the aggregation step being the step where we aggregate the classifications together using a majority vote.</p>
+<p>For example we can create bootstrap samples followed by building independent decision trees on each one of these samples, here the decision trees can be fairly deep.</p>
+<p>Random Forest and Extra Trees classifiers are based on bagging, they are powerful models in regards to actually greatly improving our accuracy for a stratified data in which predictor variables rarely have a linear, or a log-linear, or a polynomial relationship with our target variable, and it&#x27;s going to be able to do so similar to decision trees while managing the overfitting unlike decision trees. So it&#x27;ll be managing the variance while coming up with a decision boundary that&#x27;s not necessarily linear, log-linear, or polynomial.</p>
+<p>To leverage all these different decision trees based off bootstrap samples, the key is that each tree gets a vote for that final decision and by doing this for all different rows in dataset we get the majority class results which is called meta classification, as it uses several classifiers in order to take their outputs and decide on the class by combining or aggregating -voting- on which one is the majority class.</p>
+<p>How&#x27;s the actual number of trees going to be decided? This will end up being another hyperparameter that we can tune, where the bigger the number of trees, the less overfit our decision trees will be or bagging -techniquly-, in practice, there&#x27;s a point of diminishing return, usually around 50 trees should do the trick.</p>
+<h4>Bagging and Decision Trees similarities</h4>
+<ul><li>Easy to interpret and implement.</li><li>Can easy send in different datatypes with no preprocessing required (Hetrogenous input data allowed).</li></ul>
+<h4>Specific to bagging</h4>
+<ul><li>There will not be as much variability, as we are reducing the variance and thus the chances of overfitting once we introduced bagging</li><li>Can grow trees in parallel, where each tree is not dependent on any other tree because it&#x27;s just specific to its own dataset.</li></ul>
+<h3>Random Forest</h3>
+<p>If normal bagging produced n independent trees, each with variance Sigma squared, then the bagged variance is (Sigma squared/n), so the larger n is the more we can reduce this overall variance, but in reality these trees are not independent, since we&#x27;re sampling with replacement they are likely to be highly correlated, and as the correlation is close to one, we end up with no reduction in variance, which should make sense if we keep using the same or very similar trees, we&#x27;re not gaining any new information. We need to ensure that each one of these decision trees are somewhat different that one another</p>
+<p>Solutions for that would be; introducing more randomness, to achieve this, we restrict the number of features the trees are allowed to be built from, as each tree will be built from a random subset of not just rows, but of a random subset of columns as well, and by default our classification model we&#x27;ll limit that subset of features to the square root of the total number of features available and regression will tale one-third of the total number of features that are available. This will force different decisions for each tree depending on which one of the features are now still available for that tree (that subset)</p>
+<p>This resulting algorithm is what is called Random Forest; so <strong>random forest is essentially the bagging (bootstrapping and aggregating) with not only the subset of the rows being random, but also the subset of the features or columns also being random</strong>.</p>
+<h3>Why the trees need to differ, simulated</h3>
+<p>The variance formula above, run on random numbers: the variance of the average of <code>n</code> trees, each with variance 1, when the trees share a fraction <code>rho</code> of their predictions.</p>
+<pre><code class="language-python">import numpy as np            # random numbers
+
+rng = np.random.default_rng(1)  # seeded: every run matches
+print(&quot;trees  rho=0  rho=0.5  rho=0.9  rho=1&quot;)  # correlation between the trees
+for n_trees in [1, 10, 50]:   # how many trees we average
+    row = []                  # one variance per correlation
+    for rho in [0, 0.5, 0.9, 1]:  # independent ... identical trees
+        shared = rng.normal(size=(100000, 1))  # what all trees share
+        own = rng.normal(size=(100000, n_trees))  # what each tree adds
+        preds = np.sqrt(rho) * shared + np.sqrt(1 - rho) * own  # each has var 1
+        row.append(preds.mean(axis=1).var())  # variance of the average
+    print(f&quot;{n_trees:&gt;5}  &quot; + &quot;  &quot;.join(f&quot;{v:6.2f}&quot; for v in row))  # one row</code></pre>
+<pre><code class="language-text">trees  rho=0  rho=0.5  rho=0.9  rho=1
+    1    1.00    0.99    1.00    1.00
+   10    0.10    0.55    0.91    1.00
+   50    0.02    0.51    0.90    0.99</code></pre>
+<p>Independent trees (<code>rho=0</code>) shrink the variance from <code>1.00</code> to <code>0.10</code> with 10 trees and <code>0.02</code> with 50: the <code>1/n</code> of the text. Trees that are 90% alike barely improve (<code>0.91</code>, <code>0.90</code>), and identical trees (<code>rho=1</code>) do not improve at all (<code>1.00</code>, <code>0.99</code>). That is why Random Forest restricts each tree to a random subset of columns.</p>
+<h3>Extra Trees</h3>
+<p>What about the cases where Random Forest does not reduce the variance enough (overfitting)?</p>
+<p>We can introduce even more randomness, we can randomly select the actual splits in each one of our decision trees, recall that decision tree typically use a greedy search to find a best split, so if a certain feature is available in a given subset, that feature may always be chosen as that first split at the top of the decision tree, so we oppose thos method and we select features randomly and create splits randomly and won&#x27;t choose greedily and that&#x27;s what we call Extra Random Trees.</p>
+<p>The hope with Extra Trees is with enough random splits, we still have majority classes in each one of these leaf nodes and the vote will still be a good classifier when all aggregated together, even if those individual components are a bit weaker.</p>
+<h3>Boosting</h3>
+<p>While it does help with reducing variance like Bagging, it&#x27;s more meant for business problems where we may want to continue to better fit or correct our model, to ensure that we get even rare events correct.</p>
+<p>Unlike with Bagging, it will be easily possible to overfit our dataset.</p>
+<p>The decision trees in Boosting will have only one split, so no deep trees, we can call it <strong>decision stump</strong>, the idea here is we&#x27;re trying to build from our original decision stump, further smaller decision stumps in order to improve our original decision boundary, each one of these stumps are going to be called the weak learners, and with boosting, we create a new way to decide on and stack together many weak learners intelligently to ultimately come up with a strong classification algorithm.</p>
+<p>Example Lets create an initial decision stump with one node and two leaves, this split will have some mistakes in it, and it would be a good idea to weight these mistakes more heavily in our next weak learner, as we in weighting those mistakes more heavily, a larger error if we got those mistakes wrong again with the next weak learner, and also the next weak learner should be rewarded more, if we got them right. So we lower the weights of the records that the first model got right, and increase the weights of the ones that are wrongly classified.</p>
+<p>Doing that for every next weak learner (reduce the weights of rights and increase the weights of wrongs) if we continue to do this based on the errors made by each one of the prior learners and combine those decisions to form a single strong classifier.</p>
+<p>This final decision boundary will be created by weighting how well each decision boundary did, and correctly classifying at each step, so better classifiers gets more weight, as well as incorporating a learning rate to say how much we allow to correct our errors at each one of these steps (how much we will allow each step to move towards correcting the prior tree)</p>
+<p>Generally speaking, we&#x27;ll want more trees if we&#x27;re working with a lower learning rate, as that would mean that we are correcting our errors at a very slow pace. (small learnig rate =&gt; less overfit, higher bias, and lower variance) On the other hand, if the learning rate is too high, then we can easily overfit by allowing each successive tree to have too much influence on our final decision.</p>
+<h4>Boosting Specifics</h4>
+<ul><li>Boosting utilizes different loss functions.</li><li>At each stage (each of our weak learners), the margin is determined for each point.</li><li>Margin is positive for correctly classified points, and negative for misclassifications.</li><li>The value of the margin can be thought of as the distance from margin (from decision boundary); we can penalize misclassified faraway points heavily or not and the loss function gives us the penalization and determines what type of boosting algorithm we&#x27;re actually going to use.</li></ul>
+<h4>Boosting Loss Functions: 0 - 1 Loss Function</h4>
+<ul><li>This function returns 1 for incorrectly classified points and ignores correctly classified points, this is a theoretical loss function due to the fact that it&#x27;s not differentiable (non-smooth and convex which is diffecult to optimize).</li></ul>
+<blockquote><p>[!NOTE] The 0-1 loss is not convex, and that is part of why it is hard to optimize. A counterexample: at margin <code>-2</code> the loss is <code>1</code>, at margin <code>0.001</code> it is <code>0</code>, but at their midpoint (<code>-0.9995</code>) it is <code>1</code>, which is above the average of the two (<code>0.5</code>), so the convexity condition fails. The text says &quot;non-smooth and convex&quot;. It is kept as originally written.</p></blockquote>
+<h4>AdaBoost (Adaptive Boosting)</h4>
+<ul><li>it uses an exponential loss function e^(- margin), where very negative points can strongly affect the loss; so if the distance from our margin is large and incorrect, we end up with a large contribution to that overall error for that given point.</li><li>Thus AdaBoost is more sensitie to outliers that other types of boosting.</li></ul>
+<h4>Gradient Boosting</h4>
+<ul><li>Generalized boosting method that can use different loss functions.</li><li>Common implementation uses binomial log likelihood loss function (deviance: log(1 + e^(- margin))), the reduced value of the log likelihood loss function for large margins (for misclassified points) makes this version of boosting more robust to outliers than AdaBoost.</li></ul>
+<h3>Bagging vs. Boosting</h3>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>Bagging</strong></td><td>We use subsamples that we would only train each classifier on one bootstrapped sample.&lt;br&gt;Base learners (each one of those smaller trees) are independent from one another, and usually they are not going to be stumps but rather full trees&lt;br&gt;Bagging only takes into account the data of the bootstrapped sample.&lt;br&gt;All samples are going to be equal and comming up with that final classification, so it can be an equal vote.&lt;br&gt;We don&#x27;t have to worry about excess trees causing overfitting</td></tr><tr><td>Boosting</td><td>We can use the entire dataset to train each of our classifiers.&lt;br&gt;Base learners are going to be weak learners and they&#x27;re created successively, where each learner builds on top of the previous steps.&lt;br&gt;Boosting takes into account not only the current data, but it also accounts for residuals from previous models when building each one of the successive learners.&lt;br&gt;At each iteration, the previous mistakes are trying to correct by weighting them more heavily, so we&#x27;re going to have different weights for each one of our weak learners.&lt;br&gt;We do have be aware of overfitting with excess trees.</td></tr></tbody></table>
+<h3>Stacking</h3>
+<p>In stacking base learners can be anything (SVM, LR, RF, ...), so there&#x27;s no bias here towards needing to use a decision tree.</p>
+<p>The idea is to fit several algorithms to our training set and use their predictions (scores) of each of these individual base learners as a new traing set where they become a Meta Features (each one of the outputs of each of these base learners), then we pass those through to one final classifier (Meta Classifier) to come up with a single prediction.</p>
+<p>Stacking is like Bagging, but not limited to decision trees.</p>
+<p>Output of base learners creates features to be fed into the final classifier, one option for that classifier is we can do a majority vote or a weighted vote, another option it can be its own model; we can run a linear regression, logistic regression, SVM, or random forest using the output of each of these base learners as the input into that final learner.</p>
+<p>Note that in order to optimize the meta step parameters (optimize each of the parameters for our base learners) we need to be careful and scientific about our approach; meaning we need a hold-out data (test set) for our base learners as well, we can&#x27;t just have a hold-our set for our final classification method in order to properly learn the parameters for each of our base learners we need to ensure we have a hold-out set for those as well.</p>
+<p>We want to be aware that such models can get pretty complex pretty quickly, and as usual, higher complexity generally means that we are more likely to overfit.</p>
+<h3>Addtional Explaining about XGBOOST</h3>
+<p>For More exploration about these techniques and how XGBOOST works, Please Jumpt to this topic of XGBOOST Model located <a href="../../../../fields/tabular-data/data-modeling/xgboost/">here</a>.</p>
+<h2>More than two classes</h2>
+<p>MultiClass Classifier (aka : multinomial classifiers) is used to distinguish between More than Two classes.</p>
+<p>Some Algorithms are capable of handling MultiClass directly Like : Random Forest , Naive Bayes Classifier. Others are strictly binary classifiers Like : Support Vector Machine , Linear Classifier.</p>
+<p>Strategies to perform multiclass classification using binary classifiers.</p>
+<p>Case : Train model to classify an image of number from 0 to 9</p>
+<ul><li>Train 10 Binary classifier, one for each digit (one digit detector : each detector detects whether it is a number 5 or not), so to classify an image, get the decision score from each classifier, and select the class whose classifier outputs the highest score :  One-Versus-All (aka: One-Versus-Rest).</li></ul>
+<ul><li>Train a Binary Classifier for every pair of digits (0-1 detector, 0-2 detector …. 8-9 detector), So if there is N class, a [N*(N-1)]/2 Classifiers needed (in our case 10 digits: 45 Classifier), Advantages: that each classifier only needs to be trained on the part of the training set for the two classes that it must distinguish : One-Versus-One.</li></ul>
+<p>For most binary classification algorithms, however, OvA is preferred. Special Case: SVM prefers to use OvO as it scales poorly with large datasets sizes, So OvO train many classifiers on small training sets than training few classifiers on large training sets.</p>
+<p>Scikit-Learn detects when you try to use a binary classification algorithm for a multi‐class classification task, and it automatically runs OvA (except for SVM classifiers for which it uses OvO)</p>
+<p>Using SGDClassifier to Train 10 number of images : Scikit-Learn actually trained 10 binary classifiers, got their decision scores for the image, and selected the class with the highest score.</p>
+<p>If you want to force Scikit-Learn to use one-versus-one or one-versus-all, you can use the OneVsOneClassifier or OneVsRestClassifier classes.</p>
+<h2>When one class is rare</h2>
+<p>Classifiers are usually built to optimize accuracy, and hence will often perform poorly on unbalanced classes.</p>
+<p>For unbalanced datasets, the idea is to find a way to actually balance our datasets before fitting our model;</p>
+<p>One option is to downsample, downsampling here means only taking as many of the larger class (majority class) as there are available of our smaller class (minority).</p>
+<p>Upsampling is essentially creating copies of the smaller outcomes until we have a balanced sample set, so rather than bring down the majority class, we bring up the minority</p>
+<p>Finally, we can do a mix of downsampling and upsampling (Resampling)</p>
+<h3>Steps for unbalanced datasets</h3>
+<p>Do a stratified train-test split, just to ensure we keep the balance for both our train and test sets in regards to those unbalanced classes.</p>
+<p>We can then go ahead and either undersample or oversample to our training set, doing this step second to the stratified train-test split will ensure that we don&#x27;t have those same values in our train and test set, if we were to actually oversample and then do the split (now we have duplicates from our minority class), then we can have those samples in both our train and test set.</p>
+<p>Finally, once we have our training set and we&#x27;ve over/undersmples then we can fit the model using that new balanced dataset in order to come up with a prediction.</p>
+<p>In Rana&#x27;s table, the two rows that did this (resampling only the training rows, after the split): the oversampled model has recall <code>0.838</code>, precision <code>0.078</code> and <code>365</code> false alarms; the undersampled one has recall <code>0.838</code>, precision <code>0.094</code> and <code>299</code> false alarms. Plain logistic at 0.5 had recall <code>0.297</code>, precision <code>0.786</code> and <code>3</code> false alarms.</p>
+<p>With unbalanced classes, the data often isn&#x27;t easily separable, we have to choose to make sacrifice to one class or the other, meaning; by either upsampling the minority, or downsampling the majority we are in danger of adding more weight to the features relating to minority (more weight to the minority), thus we become more likely to wrongly label a few majority class points as the minority.</p>
+<p>So as our ability to catch all the minority classes goes up (Recall increases), as a propotion of our predicted values of our actual predictions, we&#x27;re more likely to have a given value predicted incorrectly (Precision decreases)</p>
+<h3>Downsampling vs. Upsampling</h3>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>Downsampling</strong></td><td>Downsampling will add tremendous importance to our minority class, but will typically raise up our recall, but also brings down precision, we&#x27;re definitely going to be increasing the ability of our model to correctly predict that minority class, but at the cost of losing a lot of valuable data that can help us predict that majority class.</td></tr><tr><td><strong>Upsampling</strong></td><td>It mitigates some of the excessive weight of the minority class, Recall is still typically higher than Precision, but the gap between them is a little bit lesser than of Downsampling.&lt;br&gt;&lt;br&gt;The downside of Upsampling is that we are fitting to duplications of the same data in the minority class, and thus given more weight and thus overfitting to those repeated rows of data.</td></tr></tbody></table>
+<p>In Rana&#x27;s run, recall rose and precision fell for both, as the table above says. The gap between them was about the same for the two methods (<code>0.838</code> against <code>0.078</code> for upsampling, <code>0.838</code> against <code>0.094</code> for downsampling), so this run does not show upsampling&#x27;s gap being clearly smaller.</p>
+<h3>Unbalanced classes methodology</h3>
+<p>Every classifier used will produce a different model.</p>
+<p>Every dataset we use (produced by various sampling methods) will produce a different model.</p>
+<p>We can choose the best model using any criteria (accuracy here is not a good option) including AUC &quot;Area Under the Curve&quot;, but remember that every model will produce a different ROC curve.</p>
+<p>Once a model is choosen, you can walk along the ROC curve and pick any point on it (threshold), each point has different precision/recall  values you can pick what best suits your business objectives.</p>
+<h3>Oversampling Techniques</h3>
+<table><thead><tr><th>Technique</th><th>Details</th></tr></thead><tbody><tr><td><strong>Random Oversampling</strong></td><td>Simplest Oversampling approach, what we do is that we just randomly resample with replacement the rows from our minority class.&lt;br&gt;&lt;br&gt;In this approach there is no concerns about where these points (new data) lie in feature space, and whether cerain points will be more or less indicative of the cluster of the actual minority class.&lt;br&gt;&lt;br&gt;This random Oversampling will work best for categorical data where our features distance from other samples may not have as much interpretive underlying similarity, so we don&#x27;t have to worry about whether or not there&#x27;s a cluster and whether or not we&#x27;re trying to define that cluster as correctly when we&#x27;re working with categorical data.</td></tr><tr><td><strong>Synthetic Oversampling</strong></td><td>Here we actually creating new samples of that minority class that don&#x27;t yet exist, the first step is to start with one of the points in that minority class, then we choose one of the K nearest neighbors, then we create a new point randomly between the line connecting the two points, and then we repeat this for each one of the number of neighbors that we have set out.</td></tr></tbody></table>
+<p>There&#x27;s two main approaches for the synthetic Oversampling both based on K nearest neighbors as its foundation:</p>
+<p><strong>SMOTE (Synthetic Minority Oversampling Technique)</strong>:</p>
+<table><thead><tr><th>Technique</th><th>Details</th></tr></thead><tbody><tr><td>Regular SMOTE</td><td>Regular SMOTE is where we connect to the minority class points to any neighbors even those of other classes as long as they are nearest neighbors.&lt;br&gt;&lt;br&gt;We use those connected lines to randomly generate our new points somewhere in between those connected lines.</td></tr><tr><td>Borderline SMOTE</td><td>Borderline SMOTE is where we have to first classify our points as outliers, safe, or in-danger. &lt;br&gt;&lt;br&gt;Where <strong>outliers</strong> will refer to those points where all neighbors are from a different class; so we start off with a point from a minority class and we will look at &quot;let&#x27;s say 3 neighbors&quot; and all 3 of those neighbors are from a different class that would be an outlier.&lt;br&gt;&lt;br&gt;<strong>Safe</strong>: which refers to those values for which all neighbors are from the same class, let&#x27;s say we have 3 neighbors, and we are looking at a minority class point, all 3 of of the points nearby are all from the same class.&lt;br&gt;&lt;br&gt;<strong>In-danger</strong>: where at least half of the nearest neighbors are from the same class, but they&#x27;re not all from the same class so from 3 neighbors 2 out of the 3 are from the same class.&lt;br&gt;&lt;br&gt;<strong>Borderline 1</strong>: Where we connects minority in-danger points only to minority points and then use those connections to generate our new samples.&lt;br&gt;&lt;br&gt;<strong>Borderline 2</strong>: Where we connect minority in-danger points to whatever&#x27;s nearby no matter what the class is.&lt;br&gt;&lt;br&gt;<strong>SVM SMOTE</strong>: SVM SMOTE uses an underlying support vector machines classifier to find support vectors, and it uses that to generate samples considering those support vectors.&lt;br&gt;&lt;br&gt;<strong>Notes</strong>: For both Borderline and SVM SMOTE, a neighborhood is defined using the parameter n neighbors to decide the number of neighbors to use, to decide whether a sample is in-danger, safe, or an outlier.</td></tr><tr><td><strong>ADASYN (ADAptive SYNthetic sampling)</strong></td><td>It works very similarly to SMOTE, it starts off by looking at the classes in the neighborhood of each minority point.&lt;br&gt;&lt;br&gt;However, the number of samples generated for each point is going to be proportional to the number of samples which are not from the same class as that point in a given neighborhood.&lt;br&gt;&lt;br&gt;Therefore, with ADASYN more samples will be generated in the area that the nearest neighbor rule is not respected, thus putting more weight on values that would have been originally misclassified.</td></tr></tbody></table>
+<h3>Undersampling Techniques: NearMiss Methods</h3>
+<table><thead><tr><th>Technique</th><th>Details</th></tr></thead><tbody><tr><td><strong>NearMiss-1</strong></td><td>Here we&#x27;ll look through different means of keeping points that are closest to nearby minority points, consider positive is the majority class and negative is the minority class, the goal here is to only select the positive samples (from the majority class) for which the average distance to the N closest samples of the negative class are the smallest. We&#x27;re generally trying to keep points that are near our decision boundaries.&lt;br&gt;&lt;br&gt;Remove the majority samples which close enough to minority class.&lt;br&gt;&lt;br&gt;Be aware that, with this type of downsampling, it can easily be skewed by the presence of some outliers or noise that may cause those clusters to stick together far from that boundary.</td></tr><tr><td><strong>NearMiss-2</strong></td><td>It&#x27;s going to select the positive samples for which the average distance to the farthest samples of the negative class is the smallest.&lt;br&gt;&lt;br&gt;So NearMiss-2 will not be as affected by outliers since it does not focus on minimizing distance to the nearest samples, but rather minimizing the distance from the farthest samples.</td></tr><tr><td><strong>NearMiss-3</strong></td><td>It&#x27;s going to be a two-step algorithm; first, it&#x27;s going to be for each negative sample we&#x27;re going to find the K-nearest neighbors of the positive class, then the positive samples selected are going to be the ones for which the average distance to the N-nearest neighbors is the largest.&lt;br&gt;&lt;br&gt;Thus we are taking points that are a bit further apart from one another, and due to that NearMiss-3 is probably the version which will be less affected by outliers.</td></tr><tr><td><strong>Tomek Links (Mixed Mutual Nearest Neighbors)</strong></td><td>A Tomek link exists if two samples from different classes are the nearest neighbors of one another, we can remove either the majority class point or both points.&lt;br&gt;&lt;br&gt;The idea being that this will remove the points that are too close together, and create more distinct classes.</td></tr><tr><td><strong>Edited Nearest Neighbors</strong></td><td>Essentially, all we do here is run K-nearest neighbors with K=1, then if we misclassify a point in one of the majority classes, that point will be removed.</td></tr></tbody></table>
+<h3>Blagging (Balanced Bagging):</h3>
+<p>The idea here is to ensure to continuosly downsample each of our bootstrap samples (each of the majority class ofcourse), and then use these balanced samples to learn each one of our individual decision trees.</p>
+<p>This will allow for more weight to be attributed to that minority class, ensuring that we have more balanced decision being made.</p>
+<h2>Can you explain the model?</h2>
+<p>Model interpretability refers to the extent to which a machine learning or statistical model&#x27;s predictions can be understood and explained in a human-readable way. It&#x27;s a critical aspect of machine learning, particularly when deploying models in real-world applications where transparency and trust are essential.</p>
+<p>Model interpretability refers to the ability to understand and explain the decisions made by a machine learning model. It is the capacity to provide insight into how the model works, why it makes certain predictions or recommendations, and what factors it considers most important when making those predictions or recommendations.</p>
+<p>Interpretability is an important aspect of machine learning because it allows data scientists, analysts, and other stakeholders to have confidence in the results produced by a model. It also enables them to identify biases, errors, or limitations in the model, which can lead to improvements in the model&#x27;s performance and fairness.</p>
+<h3>Important of Model Interpretability</h3>
+<p>Model interpretability is crucial for several reasons:</p>
+<table><thead><tr><th>Reason</th><th>Details</th></tr></thead><tbody><tr><td>Transparency</td><td>Understanding how a model arrives at predictions is important for building trust with users, stakeholders, and regulatory bodies.</td></tr><tr><td>Debugging</td><td>interpretability helps identigy and rectify erros or biases in a model&#x27;s decisions.</td></tr><tr><td>Compliance</td><td>In regulated domains like finance and healthcare, interpretable models are neccessary to comply with legal requirements.</td></tr><tr><td>Bias and Fairness</td><td>Interpretability can reveal if a model is biased or making unfair predictions.</td></tr></tbody></table>
+<h3>Types of Model Interpretability</h3>
+<p>There are various ways to achieve model interpretability, including:</p>
+<table><thead><tr><th>Way</th><th>Details</th></tr></thead><tbody><tr><td>Feature Importance</td><td>Identifying which features or variables are most influential in a model&#x27;s predictions.</td></tr><tr><td>Local Interpretability</td><td>Understanding how a model&#x27;s decision was reached for a specific instance or prediction.</td></tr><tr><td>Global Interpretability</td><td>Understanding the overall behavior of the model and its key drivers.</td></tr><tr><td>Sensitivity Analaysis</td><td>Assessing how changes in input variables impact model output.</td></tr><tr><td>Rule-Based Models</td><td>Building models with explicit, interpretable rules (e.g., decision  trees or linear model).</td></tr><tr><td>Visualizations</td><td>Using charts, graphs, and plots to explain model behavior.</td></tr></tbody></table>
+<h3>Techniques of Model Interpretability</h3>
+<p>There are several techniques used to improve model interpretability, such as:</p>
+<table><thead><tr><th>Technique</th><th>Details</th></tr></thead><tbody><tr><td>Feature importance</td><td>This method helps to identify the most influential features in a model, allowing users to understand which variables the model relies on most heavily when making predictions.</td></tr><tr><td>Partial dependence plots</td><td>These plots show the relationship between a specific feature and the predicted outcome, while holding all other features constant. This helps users to understand how changes in that feature affect the prediction.</td></tr><tr><td>SHAP values (SHapley Additive exPlanations)</td><td>This technique assigns a value to each feature for a given instance, indicating its contribution to the predicted outcome. This helps users to understand how the model is using each feature to make predictions.</td></tr><tr><td>Local interpretable model-agnostic explanations (LIME)</td><td>This method generates an explanation of a model&#x27;s predictions by approximating the behavior of the model using a simpler, interpretable model, such as a linear model.</td></tr><tr><td>TreeExplainer</td><td>This technique uses decision trees to approximate the behavior of a complex model and generate explanations for its predictions.</td></tr><tr><td>Anchors Reference Points</td><td>Anchors are reference points that help users understand how the model is making predictions. For example, an anchor might be a representative case or a typical instance of a particular class.</td></tr><tr><td>Model-agnostic interpretability (MAGIC)</td><td>MAGIC is a framework for building interpretable models that provides insights into both the input features and the learned relationships between them.</td></tr><tr><td>Gradient-weighted class activation mapping (Grad-CAM)</td><td>This technique highlights the regions of an image that contribute most significantly to the predicted output.</td></tr><tr><td>Saliency maps</td><td>Saliency maps visualize the parts of an input that the model is focusing on when making a prediction.</td></tr></tbody></table>
+<p>These techniques can be applied to various types of machine learning models, including neural networks, decision trees, random forests, and gradient boosting machines. By using these techniques, data scientists and analysts can gain a better understanding of their models&#x27; strengths and weaknesses, leading to improved model performance and more informed business decisions.</p>
+<h4>Technique Explain: Anchors</h4>
+<p>In machine learning, a model is said to be interpretable if we can understand how it makes predictions. One way to achieve interpretability is by using anchors - reference points that help us understand how the model is making predictions.</p>
+<p>An anchor is a reference point that represents a typical instance or a representative case of a particular class. In other words, it&#x27;s a point of reference that helps us understand what the model considers &quot;normal&quot; or &quot;typical&quot; for a given class.</p>
+<table><thead><tr><th>Example</th></tr></thead><tbody><tr><td>let&#x27;s say we have a model that predicts whether a person will buy a car based on their age, income, and education level. We want to know how the model arrives at its predictions, so we use an anchor to get a better understanding.</td></tr><tr><td>We choose a representative case, let&#x27;s call it &quot;John,&quot; who has an average age, income, and education level. John becomes our anchor. Now, whenever the model makes a prediction for a new individual, we compare their characteristics to John&#x27;s.</td></tr><tr><td>If the new individual has similar characteristics to John, the model will likely predict that they will also behave like John (i.e., buy a car). If their characteristics are very different from John&#x27;s, the model may predict that they won&#x27;t behave like John (i.e., not buy a car).</td></tr><tr><td>By comparing the new individual&#x27;s characteristics to John&#x27;s, we can understand how the model is making predictions. We can see which characteristics are most important for the model&#x27;s predictions and how they relate to the anchor (John).</td></tr></tbody></table>
+<p>Using anchors can help us identify patterns in the data that we wouldn&#x27;t have noticed otherwise. It&#x27;s especially useful when dealing with complex models like neural networks, where it&#x27;s difficult to understand how the model arrived at its predictions without some additional context.</p>
+<h3>Model Complexity vs. Interpretability</h3>
+<p>There is often a trade-off between model complexity and interpretability. Simple models like linear regression are highly interpretable but may not capture complex patterns. Complex models like deep neural networks can offer high accuracy but are less interpretable.</p>
+<p><img src="../../../../fields/tabular-data/concept-in-machine-learning/images/ml-supervised-classification-02.png" alt="Curves of interpretability, model performance and required training data against model complexity" loading="lazy"></p>
+<p>Note: As the model complexity increases, the required amount of training data increases as well.</p>
+<h3>Model Interpretability Vs. Accuracy</h3>
+<p>The trade-off between accuracy and interpretability is a fundamental consideration in machine learning and model development. It involves finding the right balance between building highly accurate but complex models and models that are more interpretable but potentially less accurate.</p>
+<p><img src="../../../../fields/tabular-data/concept-in-machine-learning/images/ml-supervised-classification-03.png" alt="Scatter of models: interpretability falls as accuracy rises from linear regression to neural nets" loading="lazy"></p>
+<p>Here&#x27;s a detailed description of this trade-off:</p>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Accuracy</td><td>Accuracy refers to how well a model can make predictions or classify data points correctly. In machine learning, the ultimate goal is often to build models that achieve the highest possible accuracy, especially in applications where performance is critical, such as medical diagnosis or autonomous vehicles.</td></tr><tr><td>Model Complexity</td><td>More complex models, such as deep neural networks or ensemble methods, have a greater capacity to learn intricate patterns and relationships in data. This can lead to higher accuracy, as complex models can approximate complex, nonlinear functions.</td></tr><tr><td>Interpretability</td><td>Interpretability refers to the extent to which a model&#x27;s predictions and decision-making process can be easily understood and explained by humans. Interpretable models are typically simpler and have transparent rules or relationships between inputs and outputs.</td></tr></tbody></table>
+<h4>Trade-off Considerations</h4>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Transparency vs. Black-Box Models</td><td>Simple, interpretable models like linear regression or decision trees are often transparent and easy to understand. However, they may lack the complexity to capture subtle patterns in data.&lt;br&gt;&lt;br&gt;Complex models like deep neural networks can achieve remarkable accuracy but are often considered black-box models because their internal workings are less transparent and harder to explain.</td></tr><tr><td>Domain and Application</td><td>The trade-off&#x27;s significance depends on the specific domain and application. In some cases, interpretability is critical due to regulatory requirements, ethical concerns, or the need for human intervention (e.g., healthcare). In other cases, maximizing accuracy is the top priority (e.g., image recognition in self-driving cars).</td></tr><tr><td>Data Availability</td><td>The amount and quality of data available can influence the choice between accuracy and interpretability. In situations with limited data, simpler models may generalize better and provide more reliable results.</td></tr><tr><td>User Needs and Trust</td><td>Consider the end-users of the model. If users need to trust and understand the model&#x27;s decisions, interpretability is essential. Conversely, if users primarily care about predictive accuracy, a more complex model may be acceptable.</td></tr><tr><td>Model Validation</td><td>It&#x27;s crucial to validate models carefully to ensure that increased complexity leads to actual gains in accuracy. Complex models may overfit to noise in the training data, reducing their generalization performance.</td></tr></tbody></table>
+<h4>Strategies to Balance Accuracy and Interpretability:</h4>
+<table><thead><tr><th>Strategy</th><th>Description</th></tr></thead><tbody><tr><td>Feature Engineering</td><td>Careful feature selection and engineering can improve the accuracy of interpretable models by providing relevant information.</td></tr><tr><td>Ensemble Models</td><td>Combining multiple simple models (ensemble methods) can sometimes achieve higher accuracy while maintaining some level of interpretability.</td></tr><tr><td>Hybrid Models</td><td>Create models that consist of interpretable components for decision-making and complex submodels for specific tasks.</td></tr><tr><td>Post-Hoc Interpretability</td><td>Apply interpretability techniques to complex models after they have been trained to gain insights into their behavior.</td></tr><tr><td>Model Documentation</td><td>Provide documentation, explanations, and visualizations to help users understand complex models&#x27; outputs.</td></tr></tbody></table>
+<p>In summary, the trade-off between accuracy and interpretability is a critical consideration in machine learning and depends on the specific goals and constraints of each project. Finding the right balance often requires careful evaluation and domain-specific considerations.</p>
+<h3>Business and Regulatory Impact:</h3>
+<p>In some industries, regulations and standards require model interpretability. For example, in healthcare, models for patient diagnosis and treatment must be interpretable to ensure patient safety and regulatory compliance.</p>
+<h2>Never again</h2>
+<ul><li>Never judge a classifier by accuracy when one class is rare. Read recall and precision, and plot the curve.</li><li>Never leave the threshold at 0.5 by habit. Pick it from the cost of a miss against the cost of a false alarm.</li><li>Never oversample or undersample before the train-test split. Split first (stratified), then resample the training rows only.</li><li>Never run K = 1 or K = all and call it a model. Choose K on fresh data.</li><li>Never explain a black box with one technique and treat it as the truth. Compare with a simple model first.</li></ul>
+<p><strong>Next:</strong> the same two failure modes (too simple, too flexible), told on one fitted curve, are in <a href="../../../../fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off/">bias and variance</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">accuracy       (TP+TN)/all; misleading when one class is rare (99% by always saying healthy)
+recall         TP/(TP+FN): of the really sick, how many caught        (first row)
+precision      TP/(TP+FP): of the flagged, how many really sick       (first column)
+specificity    TN/(TN+FP): of the really healthy, how many cleared    (second row)
+F1             harmonic mean of precision and recall
+ROC / AUC      TPR vs FPR across thresholds; 0.5 = coin flip, 1 = perfect
+rare class     stratified split first; then over/undersample training rows only; choose the threshold last
+K in KNN       K=1 overfits, K=all underfits; choose on fresh data
+trees          split by information gain (entropy) or Gini; bagging averages deep trees, boosting adds weak ones</code></pre>
+<p><strong>Takeaway:</strong> choose the metric from the cost of each mistake, choose the threshold last, and never trust a number you cannot explain.</p>
+<h2>Credits</h2>
+<ul><li>IBM Coursera Specialization</li></ul>
+<p><a href="../../../../#/fields/tabular-data/concept-in-machine-learning/ml-supervised-classification">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="566" viewBox="0 0 480 566" role="img" aria-label="Who may write a cgroup's files, shown as hotel keys. An ordinary user's key opens only the delegated subtree user.slice/user-1000.slice/user@1000.service, and only the controllers systemd enabled for it, such as cpu memory pids; system services and containers stay locked. A member of the docker group can pause or stop containers through the Docker API, and that membership is effectively root because it can start a privileged container. Root's key opens every group: freeze, throttle, reclaim and kill.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.box{fill:var(--card);stroke:var(--edge);stroke-width:1.5}.sm{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:600}@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@keyframes h_user{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.h_user{animation:h_user 15s infinite}@keyframes h_dock{0%,33%{opacity:0}34%,65%{opacity:1}66%,100%{opacity:0}}.h_dock{animation:h_dock 15s infinite}@keyframes h_all{0%,66%{opacity:0}67%,100%{opacity:1}}.h_all{animation:h_all 15s infinite}@keyframes lk_sshd{0%,0%{opacity:0}0%,65%{opacity:1}66%,100%{opacity:0}}.lk_sshd{animation:lk_sshd 15s infinite}@keyframes lk_dock{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.lk_dock{animation:lk_dock 15s infinite}@keyframes lk_user{0%,33%{opacity:0}34%,65%{opacity:1}66%,100%{opacity:0}}.lk_user{animation:lk_user 15s infinite}@keyframes r0{0%,0%{opacity:0}0%,32%{opacity:1}33%,100%{opacity:0}}.r0{animation:r0 15s infinite}@keyframes r1{0%,33%{opacity:0}34%,65%{opacity:1}66%,100%{opacity:0}}.r1{animation:r1 15s infinite}@keyframes r2{0%,66%{opacity:0}67%,100%{opacity:1}}.r2{animation:r2 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.h_user,.h_dock,.lk_sshd,.lk_dock,.lk_user,.r0,.r1{animation:none;opacity:0}.c2,.h_all,.r2{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Who holds which key</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Your key: only your delegated floor</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. docker group: containers, via the API</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. root: every block, the full ladder</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<g filter="url(#sh)"><rect class="box" x="24" y="92" width="212" height="206" rx="9"/></g><text x="36" y="114" class="sm">system.slice</text>
+<g filter="url(#sh)"><rect class="box" x="38" y="126" width="184" height="54" rx="9"/></g><text x="130.0" y="157" class="sm" text-anchor="middle">sshd.service</text>
+<g filter="url(#sh)"><rect class="box" x="38" y="196" width="184" height="86" rx="9"/></g><text x="130.0" y="230" class="sm" text-anchor="middle">docker-&lt;id&gt;.scope</text>
+<text x="130" y="258" class="hint" text-anchor="middle">a container</text>
+<g filter="url(#sh)"><rect class="box" x="244" y="92" width="212" height="206" rx="9"/></g><text x="256" y="114" class="sm">user.slice</text>
+<g filter="url(#sh)"><rect class="box" x="256" y="124" width="188" height="162" rx="9"/></g><text x="268" y="146" class="sm">user-1000.slice</text>
+<g filter="url(#sh)"><rect class="box" x="266" y="156" width="168" height="116" rx="9"/></g><text x="350.0" y="178" class="sm" text-anchor="middle">user@1000.service</text>
+<text x="350" y="204" class="hint" text-anchor="middle" style="font-style:normal">controllers:</text>
+<text x="350" y="226" class="sm" text-anchor="middle" style="fill:var(--ok)">cpu memory pids</text>
+<text x="350" y="254" class="hint" text-anchor="middle">delegated to you</text>
+<rect class="h_user" x="262" y="152" width="176" height="124" rx="11" fill="none" stroke="var(--ok)" stroke-width="3.5"/>
+<rect class="h_dock" x="34" y="192" width="192" height="94" rx="11" fill="none" stroke="var(--thrd)" stroke-width="3.5"/>
+<rect class="h_all" x="20" y="88" width="220" height="214" rx="11" fill="none" stroke="var(--walld)" stroke-width="3.5"/>
+<rect class="h_all" x="240" y="88" width="220" height="214" rx="11" fill="none" stroke="var(--walld)" stroke-width="3.5"/>
+<g class="lk_sshd"><g transform="translate(210,114)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--muted)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--muted)"/></g></g>
+<g class="lk_dock"><g transform="translate(210,184)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--muted)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--muted)"/></g></g>
+<g class="lk_user"><g transform="translate(422,144)"><path d="M4 9 V5 a6 6 0 0 1 12 0 V9" fill="none" stroke="var(--muted)" stroke-width="2.6"/><rect x="1" y="9" width="18" height="13" rx="3" fill="var(--muted)"/></g></g>
+<rect class="r0" x="18" y="314" width="444" height="76" rx="10" fill="var(--chip)"/>
+<g transform="translate(30,338)"><circle cx="7" cy="7" r="6.5" fill="none" stroke="var(--ok)" stroke-width="3"/><path d="M13 7 H28 M23 7 v6 M28 7 v5" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<text x="72" y="340" class="big">Ordinary user</text>
+<text x="72" y="362" class="txt">its own delegated subtree,</text><text x="72" y="382" class="txt" style="font-weight:400;fill:var(--fg)">only the controllers enabled</text>
+<rect class="r1" x="18" y="392" width="444" height="76" rx="10" fill="var(--chip)"/>
+<g transform="translate(30,416)"><circle cx="7" cy="7" r="6.5" fill="none" stroke="var(--thrd)" stroke-width="3"/><path d="M13 7 H28 M23 7 v6 M28 7 v5" stroke="var(--thrd)" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<text x="72" y="418" class="big">docker group</text>
+<text x="72" y="440" class="txt">pause, stop via the Docker API:</text><text x="72" y="460" class="txt" style="font-weight:700;fill:var(--walld)">effectively root</text>
+<rect class="r2" x="18" y="470" width="444" height="76" rx="10" fill="var(--chip)"/>
+<g transform="translate(30,494)"><circle cx="7" cy="7" r="6.5" fill="none" stroke="var(--walld)" stroke-width="3"/><path d="M13 7 H28 M23 7 v6 M28 7 v5" stroke="var(--walld)" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<text x="72" y="496" class="big">root</text>
+<text x="72" y="518" class="txt">every group: freeze, throttle,</text><text x="72" y="538" class="txt" style="font-weight:400;fill:var(--fg)">reclaim and kill</text>
+</svg>

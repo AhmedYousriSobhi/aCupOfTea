@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Administration - Linux Administration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration-i/">
+<meta name="description" content="Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="System Administration - Linux Administration">
+<meta property="og:description" content="Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration-i/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration-i/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/linux-basics/linux-administration-i"></script>
+<main>
+<h1>System Administration - Linux Administration</h1>
+<p><em>Study notes on Linux administration that follow the Red Hat book chapter by chapter, from the command line, files and users to services, networking, packages and virtualization.</em></p>
+<p>Somebody has to keep the servers alive: install the system, add the users, patch the software, and take the call when something stops at 3 a.m. That somebody is the Linux administrator. These are study notes that follow the Red Hat book chapter by chapter, from the command line and files, through users, services and networking, to packages and virtualization. Each chapter opens with a small scene from a week in the life of Sam, a sysadmin, because commands stick better when they have a reason.</p>
+<h1>Table of Contents</h1>
+<ul><li>System Administration - Linux Administration</li><li>Table of Contents</li><li>Why this job exists</li><li>What a system administrator does</li><li>Where Linux came from<ul><li>Unix and Linux, side by side</li></ul></li><li>The layers of a Linux system</li><li>From the power button to the login</li><li>The book behind these notes</li><li>Chapter 1: Accessing the Command Line<ul><li>The console, when the desktop is gone</li><li>The desktop, when it works</li><li>The shell: two commands for when you are lost<ul><li>Try it before you go on</li><li>Asked in interviews</li></ul></li></ul></li><li>Chapter 2: Managing Files From the Command Line<ul><li>The map: the file system hierarchy<ul><li>The root</li><li>Programs and libraries</li><li>Boot, hardware and settings</li><li>People and their data</li><li>The moving parts</li><li>Plugging things in</li></ul></li><li>Finding a file: <code>find</code></li><li>Copy, move, remove: <code>cp</code>, <code>mv</code>, <code>rm</code></li><li>Wildcards: saying &quot;all of those&quot;<ul><li>Quick-fire round</li></ul></li></ul></li><li>Chapter 3: Getting Help in Red Hat Enterprise Linux<ul><li><code>man</code>: the manual page</li><li><code>info</code>: the longer read</li><li><code>/usr/share/doc</code>: what the package shipped with</li><li>Help from Red Hat itself</li><li>Where to look first<ul><li>Interview round</li></ul></li></ul></li><li>Chapter 4: Creating, Viewing, and Editing Text Files<ul><li>Sending output into a file: <code>\&gt;</code> and <code>\&gt;\&gt;</code></li><li>Editing in the terminal: <code>vi</code> and <code>nano</code></li><li>Editing with a window: <code>gedit</code> and <code>mousepad</code><ul><li>Interview round</li></ul></li></ul></li><li>Chapter 5: Managing Local Linux Users and Groups<ul><li>Users and groups</li><li>Becoming root: <code>su</code></li><li>Creating the account</li><li>Giving him the group<ul><li>Account questions</li></ul></li></ul></li><li>Chapter 6: Controlling Access to Files with Linux File System Permissions</li><li>Chapter 7: Monitoring and Managing Linux Processes<ul><li>Find it: <code>ps</code> and <code>pstree</code></li><li>Juggle your own jobs: <code>bg</code>, <code>fg</code>, <code>jobs</code></li><li>Stop it: <code>kill</code> and <code>pkill</code><ul><li>The signals you will meet</li><li>Why <code>kill -9</code> is the last resort</li><li>When the file system took the hit: <code>fsck</code></li></ul></li><li>Watch it: <code>top</code> and <code>nice</code><ul><li>Process questions</li></ul></li></ul></li><li>Chapter 8: Controlling Services and Daemons<ul><li>What is a daemon?</li><li><code>systemctl</code>, the control panel<ul><li>Service questions</li></ul></li></ul></li><li>Chapter 9: Configuring and Securing OpenSSH Service<ul><li>The pieces</li><li>Four steps to key-based login</li><li>Locking the door further<ul><li>Questions about SSH</li></ul></li></ul></li><li>Chapter 10: Analyzing and Storing Logs<ul><li>Where the diary lives</li><li>Reading the journal: <code>journalctl</code></li><li>Keeping the diary across reboots</li><li>Keeping the clock honest</li><li>Not letting the diary eat the disk: log rotation<ul><li>Questions about logs</li></ul></li></ul></li><li>Chapter 11: Managing Red Hat Enterprise Linux Networking<ul><li>The tools</li><li>Four <code>nmcli</code> steps</li><li>A name for the machine<ul><li>Questions about networking</li></ul></li></ul></li><li>Chapter 12: Archiving and Copying Files Between Systems<ul><li>Bundling: <code>tar</code></li><li>One-time delivery: <code>scp</code></li><li>Keeping in step: <code>rsync</code></li><li>Which one, when?<ul><li>Questions about archives and copies</li></ul></li></ul></li><li>Chapter 13: Installing and Updating Software Packages<ul><li>Allowed to update: <code>subscription-manager</code></li><li>Installing: <code>rpm</code> and <code>yum</code><ul><li>Packaging questions</li></ul></li></ul></li><li>Chapter 14: Accessing Linux File Systems<ul><li>Identify: <code>df</code> and <code>lsblk</code></li><li>Mount and unmount: <code>mount</code> and <code>umount</code><ul><li>Do you have to say which type?</li></ul></li><li>Links: <code>ln</code></li><li>Locate: <code>find</code> and <code>locate</code><ul><li>File system questions</li></ul></li></ul></li><li>Chapter 15: Using Virtualized Systems<ul><li>Building the machine: <code>virt-install</code><ul><li>Virtual machine questions</li></ul></li></ul></li><li>Chapter 16: Comprehensive Review</li><li>Credits</li></ul>
+<h1>Why this job exists</h1>
+<p>Linux runs a large part of the world&#x27;s computing, from web servers to supercomputers, from cloud computing to Internet of Things devices. Somebody sets those machines up, keeps them secure, fixes them when they break and tunes them when they crawl. That somebody is the Linux administrator.</p>
+<p>Businesses and organizations of every size lean on Linux as a stable, cost-effective base for their IT infrastructure, and the field keeps moving: new tools, new security patches, new software to roll out. If you like open-source technology and enjoy learning, the work does not run out.</p>
+<h1>What a system administrator does</h1>
+<p>A system administrator (sysadmin) manages, configures and maintains computer systems and networks, so that IT infrastructure and services run smoothly for the people who depend on them. In practice the day is a mix of fifteen jobs, which fall into five groups:</p>
+<table><thead><tr><th>Group</th><th>The jobs in it</th></tr></thead><tbody><tr><td><strong>The machines</strong></td><td>Hardware maintenance: upkeep, repair and replacement of servers, desktops, laptops and network devices. Server administration: web, file, database and email servers, set up, configured and tuned. Virtualization: virtual machines for efficient resource allocation, server consolidation and scalability.</td></tr><tr><td><strong>The software</strong></td><td>Installation and maintenance of applications and operating systems on servers and workstations. Patch management: security patches, bug fixes and updates, to close vulnerabilities.</td></tr><tr><td><strong>The network, the people and the rules</strong></td><td>Network management: LANs, WANs and internet connectivity, with routers, switches and firewalls configured and secured. Security management: protecting systems and data from unauthorized access and cyber threats. User and group management: accounts, permissions and access control. Compliance and documentation: systems that meet industry standards and regulations, and configurations and procedures that are written down.</td></tr><tr><td><strong>Keeping it running</strong></td><td>Monitoring and performance tuning: finding bottlenecks and optimizing resources. Capacity planning: analyzing current and future needs so systems can handle growing workloads. Data backup and recovery: strategies that keep data safe and recoverable after failures, corruption or disasters. Disaster recovery planning: plans that are tested, to minimize downtime and data loss in emergencies.</td></tr><tr><td><strong>Time and people</strong></td><td>User support: helping end-users with hardware and software problems. Automation and scripting: scripts for routine tasks, so processes are more efficient and less error-prone.</td></tr></tbody></table>
+<p>Whether it is an enterprise, a government agency or a small business, the result of all that is the same: computers and networks that work, less downtime, protected data, and people who can get on with their tasks.</p>
+<h1>Where Linux came from</h1>
+<p>The story of operating systems is short, and Linux sits at the end of one particular line of it:</p>
+<table><thead><tr><th>When</th><th>What happened</th></tr></thead><tbody><tr><td>1950s - 1960s</td><td>The earliest computers had no operating systems. Users talked to the hardware directly, in machine language. Batch processing systems were developed to automate tasks.</td></tr><tr><td>1960s - early 1970s</td><td>IBM&#x27;s OS/360 gave a family of operating systems. MIT built the Compatible Time-Sharing System (CTSS), an early interactive OS.</td></tr><tr><td>Late 1960s - early 1970s</td><td>AT&amp;T&#x27;s Bell Labs created Unix. It was written in C, which made it portable across different hardware platforms.</td></tr><tr><td>1970s - 1980s</td><td>Personal computers and workstations multiplied, and with them operating systems such as Apple&#x27;s MacOS, Microsoft&#x27;s MS-DOS and Microsoft Windows.</td></tr><tr><td>Late 1980s - early 1990s</td><td>Linus Torvalds created Linux, a Unix-like OS built on the principles of Unix. It is open source, and it became a dominant force in servers and embedded systems.</td></tr><tr><td>1990s - 2000s</td><td>Windows (95, 98, NT, 2000, XP and later) became the dominant OS for personal computers.</td></tr><tr><td>2000s - now</td><td>iOS and Android became essential on phones and tablets. Virtualization, cloud computing and containers reshaped the landscape.</td></tr></tbody></table>
+<h2>Unix and Linux, side by side</h2>
+<p>Unix is the original, and Linux is the descendant in spirit. The key difference: &quot;Unix&quot; names the original OS from Bell Labs and its descendants, including commercial Unix versions, while Linux is a Unix-like kernel that is part of a complete operating system, which usually comes from a Linux distribution.</p>
+<table><thead><tr><th></th><th>Unix</th><th>Linux</th></tr></thead><tbody><tr><td>Born</td><td>the late 1960s, at AT&amp;T&#x27;s Bell Labs</td><td>1991, by Linus Torvalds</td></tr><tr><td>Licence</td><td>typically commercial, and may have licensing costs</td><td>open source, and often free to use</td></tr><tr><td>Known for</td><td>multitasking and multi-user capabilities; it introduced the shell, pipelines and the hierarchical file system</td><td>running on a wide range of hardware, which makes it highly portable</td></tr><tr><td>What you install</td><td>a commercial Unix</td><td>a <strong>distribution</strong> (distro): the Linux kernel packaged with additional software and tools, such as Ubuntu, Fedora and CentOS</td></tr><tr><td>Where you find it</td><td>the basis for many other operating systems, such as Linux and macOS</td><td>servers, embedded systems and supercomputers</td></tr><tr><td>Community</td><td></td><td>more diverse and active, which leads to rapid innovation and adaptation</td></tr></tbody></table>
+<h1>The layers of a Linux system</h1>
+<p>Linux, like other modern operating systems, is organized in layers, and each one builds on the services of the layer below it:</p>
+<table><thead><tr><th>Layer</th><th>What it is</th></tr></thead><tbody><tr><td><strong>Hardware</strong></td><td>The lowest layer: the physical components, such as the CPU, memory, storage devices and peripherals.</td></tr><tr><td><strong>Kernel</strong></td><td>The core of the operating system. It talks to the hardware and manages the resources (CPU, memory, I/O devices), with process management, memory management and device drivers, and it keeps the system stable and secure.</td></tr><tr><td><strong>System libraries</strong></td><td>Functions that applications use to talk to the kernel and perform common tasks. They are an abstraction, which makes it easier to write software that runs on different hardware and distributions.</td></tr><tr><td><strong>Shell</strong></td><td>The command-line interface that lets users and scripts talk to the system. It interprets commands and runs programs. Common shells are Bash (Bourne Again Shell), Zsh and Fish.</td></tr><tr><td><strong>User-space applications</strong></td><td>All the software that runs on top: system utilities, user interfaces, web browsers, text editors, office suites, development tools. They use the kernel and libraries to reach hardware and services.</td></tr><tr><td><strong>User layer</strong></td><td>The top: user-generated data and configuration files, such as home directories, documents, settings and preferences. This is what users create, change and manage directly.</td></tr></tbody></table>
+<p>The kernel is the heart of the system, managing hardware and providing the essential services. The applications and the user layer on top of it are what make Linux useful for so many different jobs.</p>
+<h1>From the power button to the login</h1>
+<p>When a computer is powered on or restarted, a series of steps runs, the boot process. A simplified version:</p>
+<table><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody><tr><td>1. <strong>BIOS / UEFI</strong></td><td>The firmware is the first software to run. It does a Power-On Self-Test (POST) of the CPU, memory and storage, and then locates the boot device, typically a hard drive or SSD.</td></tr><tr><td>2. <strong>Boot loader</strong></td><td>It loads the operating system. On Linux, the most common is GRUB (Grand Unified Bootloader). It shows a menu if several operating systems are installed, and loads the kernel into memory after you choose.</td></tr><tr><td>3. <strong>Kernel initialization</strong></td><td>The kernel, now in memory, initializes the hardware, sets up memory and prepares the system for user-space programs. Kernel parameters can be passed to control its behavior.</td></tr><tr><td>4. <strong>Init system</strong></td><td>Traditional Unix systems used an init process (SysV init) to start services. Modern distributions use <code>systemd</code>, which manages the system services and runs scripts.</td></tr><tr><td>5. <strong>User-space initialization</strong></td><td>The init system starts the services and daemons: network connections, hardware drivers and other system-level tasks.</td></tr><tr><td>6. <strong>Login screen</strong> (optional)</td><td>If graphical login is configured, a display manager (GDM or LightDM, for example) shows a login screen. After a successful login, a desktop environment starts.</td></tr><tr><td>7. <strong>User session</strong></td><td>In a graphical environment, the desktop environment or window manager starts. In a text-based one, you work at a command-line interface (CLI).</td></tr><tr><td>8. <strong>User login</strong></td><td>You log in and start using the system, and user-specific services and applications can start.</td></tr></tbody></table>
+<p>The details vary with the distribution and the system&#x27;s configuration, since some distributions use a different init system and the hardware makes a difference, but the overall sequence is the same on most Linux systems.</p>
+<h1>The book behind these notes</h1>
+<p>Red Hat is a leading provider of open-source software, best known for Red Hat Enterprise Linux (RHEL). These notes follow a Red Hat guide for learning Linux administration with RHEL, chapter by chapter:</p>
+<table><thead><tr><th>Chapter</th><th>What you learn</th></tr></thead><tbody><tr><td>1. Accessing the Command Line</td><td>How to use the local console and the GNOME desktop to reach the command line, plus the basic Bash commands and shortcuts you need to work there.</td></tr><tr><td>2. Managing Files From the Command Line</td><td>The file system hierarchy, so you know where data and system files are; locating files by name; command-line tools for managing files; path name and shell expansion.</td></tr><tr><td>3. Getting Help in Red Hat Enterprise Linux</td><td>Reading documentation with commands such as <code>man</code> and <code>pinfo</code>, and getting help from Red Hat, including SoS reports.</td></tr><tr><td>4. Creating, Viewing, and Editing Text Files</td><td>Redirecting output to files or programs, editing text files from the command line with tools such as Vim, and graphical editors.</td></tr><tr><td>5. Managing Local Linux Users and Groups</td><td>Users and groups, how to gain superuser access, and creating users and managing groups with command-line tools.</td></tr><tr><td>6. Controlling Access to Files with Linux File System Permissions</td><td>Interpreting and managing the permissions of files and directories.</td></tr><tr><td>7. Monitoring and Managing Linux Processes</td><td>Processes, controlling jobs, killing processes, and monitoring process activity for troubleshooting and performance.</td></tr><tr><td>8. Controlling Services and Daemons</td><td>Identifying automatically started processes and controlling system services with <code>systemctl</code>.</td></tr><tr><td>9. Configuring and Securing OpenSSH Service</td><td>Remote access with SSH, key-based authentication and customizing the service configuration.</td></tr><tr><td>10. Analyzing and Storing Logs</td><td>System log architecture, reviewing log files, preserving the systemd journal and keeping accurate system time.</td></tr><tr><td>11. Managing Red Hat Enterprise Linux Networking</td><td>Networking concepts, validating the configuration, configuring networking with <code>nmcli</code> and editing network configuration files.</td></tr><tr><td>12. Archiving and Copying Files Between Systems</td><td>Compressed <code>tar</code> archives and securely copying files between systems.</td></tr><tr><td>13. Installing and Updating Software Packages</td><td>Attaching systems to subscriptions for software updates, managing RPM packages and using <code>yum</code>.</td></tr><tr><td>14. Accessing Linux File Systems</td><td>Identifying and mounting file systems, making links between files, and locating files on the system.</td></tr><tr><td>15. Using Virtualized Systems</td><td>Managing local virtualization hosts and installing new virtual machines.</td></tr><tr><td>16. Comprehensive Review</td><td>A review of everything above, to consolidate and test your knowledge.</td></tr></tbody></table>
+<h1>Chapter 1: Accessing the Command Line</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-01.png" alt="Section title card with the prompt line accessing_the_command_line" loading="lazy"></p>
+<p>Friday, 17:40. Sam&#x27;s laptop boots to a black screen and a blinking cursor. The desktop died in an update: no windows, no mouse, nothing to click. What is left is the keyboard and the one door that never closes, the command line.</p>
+<p>There are two ways to it, and an admin keeps both in their fingers:</p>
+<table><thead><tr><th>Where you are</th><th>Keys</th><th>What you get</th></tr></thead><tbody><tr><td>The desktop is broken or absent</td><td><code>Ctrl+Alt+F3</code> (or F4, F5...)</td><td>a plain text login on a virtual terminal</td></tr><tr><td>The desktop works (GNOME)</td><td><code>Ctrl+Alt+T</code></td><td>a terminal emulator in a window</td></tr></tbody></table>
+<h2>The console, when the desktop is gone</h2>
+<p><code>Ctrl+Alt+F3</code> switches to the third virtual terminal. You get a text login prompt: type your username and password, and you land at a command prompt where any Linux command works. <code>Ctrl+Alt+F2</code> takes you back to the graphical session (some distributions keep the desktop on F1, so try both).</p>
+<p>This is the door for recovery and maintenance, because it needs no desktop at all. It also gives full control of the system, so keep the password strong and unique, and log out when you are done, which frees the resources the session holds.</p>
+<h2>The desktop, when it works</h2>
+<p>Open the applications menu and look for the terminal, or press <code>Ctrl+Alt+T</code>. A terminal emulator is the command line in a window. You run exactly the same commands as on the console, and you can jump between graphical and command-line work without logging out.</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-02.png" alt="Empty Ubuntu terminal window showing only the shell prompt" loading="lazy"></p>
+<p>Fonts, colours and shortcuts are all yours to change. Learn the launch shortcut first: you will press it all day.</p>
+<h2>The shell: two commands for when you are lost</h2>
+<p>Whichever door you used, you are now talking to a shell, and on most distributions it is Bash. Two commands answer the only two questions you have when lost: where am I, and what is here?</p>
+<table><thead><tr><th>Command</th><th>What it does</th><th>Usage</th></tr></thead><tbody><tr><td><code>ls</code></td><td>lists files and directories in the current directory</td><td><code>ls [options] [directory]</code></td></tr><tr><td><code>ls -l</code></td><td>the same in long format</td><td><code>ls -l [directory]</code></td></tr><tr><td><code>pwd</code></td><td>prints the current working directory</td><td><code>pwd</code></td></tr></tbody></table>
+<p><code>ls</code> first, the home directory in colour:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-03.png" alt="Terminal output of ls listing home directory files and folders in colour" loading="lazy"></p>
+<p>Then <code>ls -l</code>, which adds permissions, owners, sizes and dates:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-04.png" alt="Terminal output of ls -l showing permissions, owners, sizes and dates for home directory entries" loading="lazy"></p>
+<p>And <code>pwd</code>, which says where you are:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-05.png" alt="Terminal output of pwd printing the path /home/yousri" loading="lazy"></p>
+<p>Typing <code>ls -l</code> a hundred times a day? An alias does it for you: <code>alias ll=&#x27;ls -l&#x27;</code> makes <code>ll</code> mean <code>ls -l</code>. Mastering these basics matters more than it looks, since every later chapter stands on them. And name your files and directories so you can still read them in a month.</p>
+<h3>Try it before you go on</h3>
+<p>Do the whole thing once, both ways: reach the command line from the console and from the GNOME desktop, then run <code>ls</code>, <code>ls -l</code> and <code>pwd</code> in each and get comfortable moving around. Write down the commands and what they printed, and keep your scripts in version control once you have some. Use clear names for variables and files, so the next person (you, in a month) can follow.</p>
+<p>Three habits help from day one:</p>
+<ul><li><strong>Read the line before you press Enter.</strong> The command line is powerful, and it does what you typed.</li><li><strong>Make mistakes here.</strong> It is the cheapest place to make them, and you can often recover or start over.</li><li><strong>Keep a cheat sheet.</strong> Many administrators keep a list of common commands and shortcuts. Add books, tutorials and forums for other points of view.</li></ul>
+<p>Sam is in, and the prompt is blinking. Now the real question: where is anything? That is the file system, and it is the next chapter.</p>
+<h3>Asked in interviews</h3>
+<table><thead><tr><th>Question</th><th>Short answer</th></tr></thead><tbody><tr><td>What is the command line, and why does it matter in Linux?</td><td>A text-based interface to the operating system. It is how you do system administration, automation and efficient file management.</td></tr><tr><td>Local console or desktop: what is the difference?</td><td>The console is a text interface directly on the system, useful for recovery and maintenance. The desktop is the graphical interface, friendlier day to day.</td></tr><tr><td>What is Bash, and how does it differ from other shells?</td><td>A command-line shell for running commands and scripts, the default in most distributions. Shells differ in syntax and features.</td></tr><tr><td>How do you move around and manage files?</td><td><code>cd</code> to change directory, <code>ls</code> to list. <code>cp</code>, <code>mv</code> and <code>rm</code> to manage files.</td></tr></tbody></table>
+<h1>Chapter 2: Managing Files From the Command Line</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-06.png" alt="Section title card with the prompt line managing_files_from_command_line" loading="lazy"></p>
+<p>Monday, 09:00. The ticket says: &quot;where does this server keep its logs?&quot; There is no search box to ask. There is a map, though, and once you have it you stop guessing: everything on a Linux system hangs off one tree that starts at <code>/</code>, and every branch has a job. Logs live in <code>/var</code>, settings in <code>/etc</code>, your files in <code>/home</code>.</p>
+<p>This chapter is the map, then three tools to work with it: <code>find</code> to locate things, <code>cp</code>, <code>mv</code> and <code>rm</code> to move them around, and wildcards to say &quot;all of those&quot; in one go.</p>
+<h2>The map: the file system hierarchy</h2>
+<p>The Linux file system is one hierarchy, organized logically to be friendly and safe: system-level protection on one side, each user&#x27;s privacy on the other. Every directory serves one purpose. It starts at the root directory <code>/</code>.</p>
+<p><img src="https://www.linuxfoundation.org/hs-fs/hubfs/Imported_Blog_Media/standard-unix-filesystem-hierarchy-1.png?width=1817&amp;height=1001&amp;name=standard-unix-filesystem-hierarchy-1.png" alt="filesystem" loading="lazy"></p>
+<p>Open a terminal, as you learned in Chapter 1, and look at the top of the tree. It is easier to remember by job than as one long list, so here it is in five groups.</p>
+<h3>The root</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/</code> (root directory)</td><td>The root of the file system. Everything on a Linux system, every file and directory, stems from this directory.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-07.png" alt="Terminal output of ls / listing the top-level root directories" loading="lazy"></td></tr></tbody></table>
+<h3>Programs and libraries</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/bin</code> (binary programs)</td><td>Essential binaries needed to boot and repair the system: the fundamental commands such as <code>ls</code> (list files), <code>cp</code> (copy) and <code>mv</code> (move).&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-08.png" alt="Terminal output of ls /bin listing executable programs in columns" loading="lazy"></td></tr><tr><td><code>/sbin</code> (system binaries)</td><td>Essential system administration binaries, required for maintenance and recovery.</td></tr><tr><td><code>/lib</code> (libraries)</td><td>Essential shared libraries, including the C programming library, and the kernel modules used by various programs. They are needed to boot and to run commands on the root file system. Shared libraries end in <code>.so</code>; the Windows equivalent is the Dynamic Link Library (<code>.DLL</code>).&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-13.png" alt="Terminal output of ls /lib listing library directories and files" loading="lazy"></td></tr><tr><td><code>/usr</code> (user binaries and libraries)</td><td>User binaries, libraries and data files. It can be shared by several systems over a network, and its contents are usually read-only.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-18.png" alt="Terminal output of ls /usr listing bin, lib, share, src and other subdirectories" loading="lazy"></td></tr><tr><td><code>/opt</code> (optional software)</td><td>A home for optional, add-on software packages, often from third parties.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-15.png" alt="Terminal output of ls /opt listing installed application folders such as docker-desktop and google" loading="lazy"></td></tr></tbody></table>
+<p><code>/usr</code> has a lot inside, and the rule of thumb is simple: if you cannot find a binary under <code>/bin</code> or <code>/sbin</code>, look in the <code>/usr</code> twin.</p>
+<table><thead><tr><th>Inside <code>/usr</code></th><th>What it holds</th></tr></thead><tbody><tr><td><code>/usr/bin</code></td><td>non-essential binaries for user programs (not under <code>/bin</code>? look here)</td></tr><tr><td><code>/usr/sbin</code></td><td>non-essential binaries for the system administrator (not under <code>/sbin</code>? look here)</td></tr><tr><td><code>/usr/lib</code></td><td>shared libraries used by <code>/usr/bin</code> and <code>/usr/sbin</code></td></tr><tr><td><code>/usr/include</code></td><td>header files for C and C++ development</td></tr><tr><td><code>/usr/local</code></td><td>programs you install from source (Apache from source goes under <code>/usr/local/apache2</code>)</td></tr><tr><td><code>/usr/src</code></td><td>Linux kernel sources, header files and documentation</td></tr><tr><td><code>/usr/share</code></td><td>architecture-independent data shared by applications</td></tr></tbody></table>
+<h3>Boot, hardware and settings</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/boot</code> (boot files)</td><td>The boot loader and kernel files needed for system startup.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-09.png" alt="Terminal output of ls /boot listing kernel, initrd and grub files" loading="lazy"></td></tr><tr><td><code>/dev</code> (device files)</td><td>Special files that represent the devices connected to the system: hard drives, partitions, peripherals. Disks are block devices in Linux, shown as device files such as <code>/dev/sda</code> (with <code>1</code>, <code>2</code>, <code>3</code>... for partitions; NVMe disks look like <code>/dev/nvme0n1p1</code>), and USB devices appear under <code>/dev/bus/usb</code>.</td></tr><tr><td><code>/etc</code> (system configuration)</td><td>System-wide configuration files and scripts: network settings, authentication, services, hardware, software.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-11.png" alt="Terminal output of ls /etc listing configuration files and directories" loading="lazy"></td></tr></tbody></table>
+<p>The <code>b</code> at the start of each line below marks a block device, here an NVMe disk and its first partition:</p>
+<pre><code class="language-text">$ ls -l /dev/nvme0n1 /dev/nvme0n1p1
+brw-rw---- 1 root disk 259, 0 Dec 18 10:43 /dev/nvme0n1
+brw-rw---- 1 root disk 259, 1 Dec 18 10:56 /dev/nvme0n1p1</code></pre>
+<p>Four files in <code>/etc</code> that you will meet again and again:</p>
+<table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><code>passwd</code></td><td>user account information</td></tr><tr><td><code>hosts</code></td><td>a local table that maps host names to IP addresses, without asking DNS</td></tr><tr><td><code>fstab</code></td><td>file system mount information</td></tr><tr><td><code>sudoers</code></td><td>who may use <code>sudo</code></td></tr></tbody></table>
+<h3>People and their data</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/home</code> (home directories)</td><td>One subdirectory per user, for personal files and settings.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-12.png" alt="Terminal output of ls /home showing the single user directory yousri" loading="lazy"></td></tr><tr><td><code>/root</code> (the root user&#x27;s home)</td><td>The home directory of the root user, typically used for system administration tasks.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-16.png" alt="Terminal output of sudo ls /root with a password prompt, listing the snap directory" loading="lazy"></td></tr><tr><td><code>/srv</code> (service data)</td><td>Data for services the system provides, such as web server content.</td></tr></tbody></table>
+<h3>The moving parts</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/proc</code> (kernel and process information)</td><td>A pseudo-file system with information about running processes and kernel parameters. You use it to inspect and monitor them.</td></tr><tr><td><code>/var</code> (variable data)</td><td>Files that change while the system runs: log files, mail spools, other frequently changing data.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-19.png" alt="Terminal output of ls /var listing backups, cache, log, spool and other directories" loading="lazy"></td></tr><tr><td><code>/tmp</code> (temporary files)</td><td>Scratch space for applications and users. Contents are typically volatile and often deleted on reboot. Programs can share temporary data there without cluttering other directories, which helps keep the system stable.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-17.png" alt="Terminal output of ls /tmp listing temporary files and directories" loading="lazy"></td></tr></tbody></table>
+<p><code>/var</code> has its own sub-areas: <code>/var/spool</code> for data waiting to be processed (print queues, mail queues), <code>/var/tmp</code> for temporary files that are typically not preserved across reboots, and <code>/var/cache</code> for cached application data. That is where the ticket&#x27;s answer lives: logs are in <code>/var</code>.</p>
+<h3>Plugging things in</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/media</code> (removable media)</td><td>Where removable devices such as USB drives and optical discs are typically mounted, in a subdirectory.&lt;br&gt;<img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-14.png" alt="Terminal output of ls /media showing the yousri mount directory" loading="lazy"></td></tr><tr><td><code>/mnt</code> (mount points)</td><td>A directory often used for temporary file systems or network shares. An administrator can mount resources in subdirectories under it.</td></tr></tbody></table>
+<p>Two habits for this map: keep your own projects in clear, well-organized directories, and use Tab completion when you navigate, which saves time and typos.</p>
+<p>The map says where things should be. Next: what to do when you cannot remember.</p>
+<h2>Finding a file: <code>find</code></h2>
+<p><code>find</code> looks for files by name, starting from a directory you choose and going through every subdirectory below it.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>find</code></td><td>locates files by name (and, as you will see, by other criteria too)</td></tr></tbody></table>
+<pre><code class="language-bash"># find looks through a folder tree; -name matches the file name
+find /path/to/search -name &#x27;filename&#x27;</code></pre>
+<p>Replace <code>/path/to/search/</code> with the directory where the search should start, and <code>filename</code> with the name you want. A wildcard works too: to find every file with a <code>.txt</code> extension, use <code>&quot;*.txt&quot;</code>. For example, <code>find / -name myfile.txt</code> starts from the root directory <code>/</code> and looks for a file called <code>myfile.txt</code>. Here is every text file in a user&#x27;s home directory:</p>
+<pre><code class="language-bash"># every file ending in .txt under /home/user (quotes stop the shell expanding
+# *)
+find /home/user -name &quot;*.txt&quot;</code></pre>
+<p>It searches <code>/home/user</code> and everything below it for names that end in <code>.txt</code>. <code>find</code> is a flexible tool: you can refine a search by directory, file type and more, and for more complex patterns you can use regular expressions. One warning from the book: starting from <code>/</code> can take a while to finish.</p>
+<p>You can find things. Now you can move them, and, with one wrong flag, lose them.</p>
+<h2>Copy, move, remove: <code>cp</code>, <code>mv</code>, <code>rm</code></h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>cp</code></td><td>Copies files or directories from one location to another. The source stays; the destination gets a duplicate.</td></tr><tr><td><code>mv</code></td><td>Moves or renames files or directories: it changes the location or the name of the source.</td></tr><tr><td><code>rm</code></td><td>Removes (deletes) files or directories. Deleted files are typically not recoverable.</td></tr></tbody></table>
+<p>In one line each: <code>cp file1.txt /path/to/destination</code> copies a file, <code>mv file1.txt newname.txt</code> renames one, and <code>rm file1.txt</code> deletes one. The full set:</p>
+<pre><code class="language-bash"># Copy a file from the current directory to another directory
+cp file.txt /path/to/destination/
+
+# Copy a directory and its contents to another directory (use -r for recursive)
+cp -r source_directory/ /path/to/destination/
+
+# Move a file to another directory
+mv file.txt /path/to/destination/
+
+# Rename a file (move it to the same directory with a different name)
+mv oldname.txt newname.txt
+
+# Move a directory and its contents to another directory
+mv source_directory/ /path/to/destination/
+
+# Remove a file
+rm file.txt
+
+# Remove a file forcefully without asking for confirmation
+rm -f file.txt
+
+# Remove a directory and its contents (use -r for recursive)
+rm -r directory/</code></pre>
+<p>Use <code>-r</code> with <code>cp</code> to work on a directory and everything in it.</p>
+<blockquote><p>[!WARNING] <code>rm</code>, and <code>rm -r</code> most of all, deletes permanently: there is no trash can on the command line. Check the path twice before you press Enter, and consider <code>-i</code> (interactive), which asks before each deletion.</p></blockquote>
+<p>Typing one file name at a time gets old fast. There is a shortcut.</p>
+<h2>Wildcards: saying &quot;all of those&quot;</h2>
+<p>Before the command runs, the shell expands patterns such as <code>*.txt</code> into the matching file names. That is path name expansion, also known as <strong>wildcards</strong> or glob patterns, and it works with <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code> and more. For example, <code>cp *.txt /path/to/destination</code> copies every file with a <code>.txt</code> extension.</p>
+<table><thead><tr><th>Wildcard</th><th>Matches</th><th>Example</th></tr></thead><tbody><tr><td><code>*</code></td><td>any sequence of characters</td><td><code>*.txt</code> matches every file with a <code>.txt</code> extension</td></tr><tr><td><code>?</code></td><td>any single character</td><td><code>file?.txt</code> matches <code>file1.txt</code> and <code>fileA.txt</code></td></tr><tr><td><code>[ ]</code></td><td>a single character from a range or set</td><td><code>[0-9]</code> matches any single digit</td></tr><tr><td><code>[! ]</code></td><td>any single character <em>not</em> in the range or set</td><td><code>[!aeiou]</code> matches any character that is not a vowel</td></tr><tr><td><code>{ }</code></td><td>several patterns or options</td><td><code>{file1,file2}.txt</code> matches <code>file1.txt</code> or <code>file2.txt</code></td></tr><tr><td><code>**</code></td><td>recursive: directories and their contents</td><td><code>**/*.txt</code> matches all <code>.txt</code> files in subdirectories</td></tr></tbody></table>
+<p>Five patterns in action, each built on the one before.</p>
+<p>List everything in the current directory with <code>*</code>, which matches any run of characters:</p>
+<pre><code class="language-bash"># * matches any run of characters: lists every name here
+ls *</code></pre>
+<p>List only the files with one extension, with <code>*</code> and the extension:</p>
+<pre><code class="language-bash"># *.txt matches every name that ends in .txt
+ls *.txt</code></pre>
+<p>Match names like <code>file1.txt</code> and <code>file2.txt</code> with <code>?</code>, which stands for one character:</p>
+<pre><code class="language-bash"># ? matches exactly one character: file1.txt, fileA.txt, ...
+ls file?.txt</code></pre>
+<p>Match <code>fileA.txt</code> and <code>fileB.txt</code> with a character class in square brackets:</p>
+<pre><code class="language-bash"># [A-B] matches one character from the range A to B
+ls file[A-B].txt</code></pre>
+<p>And combine them: every file with a single-digit number just before the <code>.txt</code>:</p>
+<pre><code class="language-bash"># any name that ends with a digit before .txt
+ls *[0-9].txt</code></pre>
+<p>One catch: in Bash, <code>**</code> only recurses after <code>shopt -s globstar</code>. Without it, <code>**</code> is just two <code>*</code> and only reaches one directory down.</p>
+<p>The rule that saves careers: a wildcard is only as careful as you are. <strong>Preview with `ls` before you destroy.</strong> <code>ls *.txt</code> shows exactly the files that <code>rm *.txt</code> would take, so look first.</p>
+<p>Sam&#x27;s ticket is closed: logs are in <code>/var</code>, and the lesson is that the map, plus <code>find</code>, plus a careful wildcard, gets you anywhere. But where do you read about a command you have never seen? That is Chapter 3.</p>
+<h3>Quick-fire round</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is the default directory structure of the Linux file system?</td><td>A hierarchy that begins with the root directory. Every other directory stems from it.</td></tr><tr><td>What is an inode?</td><td>An index node: the unique identifier for the metadata that describes what we think of as a file, on a given file system.</td></tr><tr><td>How do you manage disk space?</td><td>With a file manager in the GUI, or in the terminal with <code>du</code> (disk usage) and <code>df</code> (disk free).</td></tr><tr><td>How is data organized?</td><td>Linux uses devices to receive, send and store data. Devices usually map to hardware (disks, USB sticks, keyboards); where none exists, the kernel offers pseudodevices you use as if they were physical. Formatting a partition writes a file system onto it, which organizes the data inside the Linux hierarchy.</td></tr><tr><td>Root directory versus home directory?</td><td>The root directory is the top of everything, and the home directory sits under it. A home directory holds one user&#x27;s data; every registered user gets their own under <code>/home</code>.</td></tr><tr><td>How do you create and delete files and directories?</td><td>In the GUI (right-click, new folder) or the terminal: <code>mkdir</code> creates a directory, <code>touch</code> creates a file, <code>rm</code> deletes.</td></tr><tr><td>How do you locate files by name?</td><td><code>find</code>: for all <code>.txt</code> files in <code>/home/user</code>, <code>find /home/user -name &quot;*.txt&quot;</code>.</td></tr><tr><td>What is path name expansion?</td><td>Wildcards such as <code>*</code>, <code>?</code>, <code>[ ]</code> and <code>{ }</code> match file names by pattern. <code>*.txt</code> matches every file with a <code>.txt</code> extension.</td></tr><tr><td>What are file permissions for, and how do you change them?</td><td>They control who can access and modify files. With <code>chmod</code>: <code>chmod 644 file.txt</code> gives the owner read and write, everyone else read-only.</td></tr></tbody></table>
+<h1>Chapter 3: Getting Help in Red Hat Enterprise Linux</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-20.png" alt="Section title card with the prompt line getting_help_in_redhat_enterprise_linux" loading="lazy"></p>
+<p>Wednesday, 02:15. A server in a rack room, no browser, and Sam needs to remember what a flag on <code>tar</code> does. Nobody to ask, and no search engine to ask either. But the manual is on the machine, and so is a lot more. A good administrator is not the one who remembers every option; it is the one who knows where the answer is, and reaches it in ten seconds.</p>
+<p>Here are the places to look, from the quickest to the most official.</p>
+<h2><code>man</code>: the manual page</h2>
+<p><code>man</code> displays the manual page for a command: usage, options and what it does.</p>
+<pre><code class="language-bash"># man opens the manual page of ls
+man ls</code></pre>
+<p>Move through the page with the arrow keys, and press <code>q</code> to exit.</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-21.png" alt="Manual page for the ls command opened with man ls, showing name, synopsis and options" loading="lazy"></p>
+<p>Manual pages are organized into sections, so a name can exist in more than one. If the first match is not the one you wanted, give the section number: <code>man 5 passwd</code> shows the file format description rather than the command.</p>
+<h2><code>info</code>: the longer read</h2>
+<p><code>info</code> is a second documentation system, with more extensive explanations for some commands and concepts.</p>
+<pre><code class="language-bash"># info opens the GNU info manual of a command
+info command</code></pre>
+<p>For example, the <code>tar</code> manual:</p>
+<pre><code class="language-bash"># the info manual of tar
+info tar</code></pre>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-22.png" alt="Info page for tar opened with info tar, showing its synopsis and usage forms" loading="lazy"></p>
+<p>Info pages are structured: use the arrow keys, <code>n</code> for the next page and <code>p</code> for the previous one. When a command has both, <code>man</code> gives you the short answer and <code>info</code> the deep one, so choose by how much you need.</p>
+<h2><code>/usr/share/doc</code>: what the package shipped with</h2>
+<p>Many packages install more documentation than a manual page: README files, changelogs, usage guides. It all lives under <code>/usr/share/doc</code>, mostly as plain text, so you can read it with any viewer.</p>
+<table><thead><tr><th>Command</th><th>What it does here</th></tr></thead><tbody><tr><td><code>cd</code></td><td>changes into the documentation directory</td></tr><tr><td><code>ls</code></td><td>lists the available documentation packages</td></tr><tr><td><code>less</code></td><td>shows one documentation file, a screen at a time</td></tr></tbody></table>
+<pre><code class="language-bash"># cd = change directory
+cd /usr/share/doc
+# ls = list what is there
+ls
+# less shows a file one screen at a time (package_name is a placeholder)
+less package_name/README</code></pre>
+<p>A real one, the <code>README.Debian</code> of the GCC package, read with <code>less</code>:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-23.png" alt="README.Debian text for the GCC setup read with less, listing default compiler versions" loading="lazy"></p>
+<h2>Help from Red Hat itself</h2>
+<p>Red Hat has its own support: the customer support portal, with documentation, knowledge base articles and support tickets. When a problem is too complex to explain in a ticket, there is a command that explains it for you: <code>sosreport</code> gathers system information into a compressed tarball you can send to Red Hat support. It is a report on the system, an <strong>SOS report</strong>, and it can be what resolves a complex issue.</p>
+<pre><code class="language-bash"># sosreport collects system information into an archive, for support
+sosreport</code></pre>
+<h2>Where to look first</h2>
+<p>A short route for any command you meet, from the quickest to the widest:</p>
+<table><thead><tr><th>Step</th><th>Where</th><th>How</th></tr></thead><tbody><tr><td>1</td><td>The command itself</td><td><code>ls --help</code> (or <code>-h</code>) prints a short usage summary</td></tr><tr><td>2</td><td>Manual pages</td><td><code>man ls</code></td></tr><tr><td>3</td><td>Info pages</td><td><code>info cp</code>: often more detailed and structured than man</td></tr><tr><td>4</td><td>Online documentation</td><td>Many distributions publish command references and guides; search for &quot;Linux command name documentation&quot;</td></tr><tr><td>5</td><td>Forums and communities</td><td>Stack Exchange, Linux forums, Reddit&#x27;s Linux subreddits</td></tr><tr><td>6</td><td>Books and guides</td><td>The in-depth explanation of each command&#x27;s use</td></tr></tbody></table>
+<p>The <code>--help</code> one-liner, since it is the fastest:</p>
+<pre><code class="language-bash"># --help prints a short usage summary of the command itself
+ls --help</code></pre>
+<p>Sam found the flag in the <code>tar</code> manual and went back to bed. Reading is half of it. The other half is writing: saving what a command prints, and editing files. That is Chapter 4.</p>
+<h3>Interview round</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What does <code>man</code> do, and how do you use it?</td><td>It shows the manual page of a command: usage, options, functionality. Type <code>man</code> and the command, for example <code>man ls</code>.</td></tr><tr><td><code>man</code> versus <code>info</code>: when do you use which?</td><td>Both are documentation systems. <code>man</code> is concise; <code>info</code> is more extensive, for in-depth explanations. Choose by the depth you need.</td></tr><tr><td>How do you reach package-specific documentation?</td><td>It is stored in <code>/usr/share/doc</code>. Go there, list the packages with <code>ls</code>, and read a file with <code>less</code>.</td></tr><tr><td>What does Red Hat offer for support?</td><td>A customer support portal with documentation, knowledge base articles and support tickets, plus the SOS report for troubleshooting.</td></tr><tr><td>What is an SOS report, and how do you make one in RHEL?</td><td>A collection of system information for troubleshooting complex issues. The <code>sosreport</code> command creates a compressed tarball you can share with Red Hat support.</td></tr></tbody></table>
+<h1>Chapter 4: Creating, Viewing, and Editing Text Files</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-24.png" alt="Section title card with the prompt line creating_viewing_and_editing_text_files" loading="lazy"></p>
+<p>Thursday, 11:30. Rafael wants to see exactly what the server printed, and Sam is not going to paste forty lines into a chat. So the output goes into a file, and the file goes to Rafael. Text files are how Linux is configured, scripted and administered, so this chapter is about three things: sending output into files, editing them in the terminal, and editing them with a window.</p>
+<h2>Sending output into a file: <code>&gt;</code> and <code>&gt;&gt;</code></h2>
+<p>By default a command prints to the screen. Redirection sends that output to a file, or on to another program. Two operators do the file part:</p>
+<table><thead><tr><th>Operator</th><th>What it does</th></tr></thead><tbody><tr><td><code>&gt;</code></td><td>Redirects output to a file, and overwrites the file if it exists.</td></tr><tr><td><code>&gt;&gt;</code></td><td>Appends output to the end of an existing file.</td></tr></tbody></table>
+<pre><code class="language-bash"># Redirect the output of a command to a file (overwrite if it exists)
+command &gt; output.txt
+
+# Append the output of a command to an existing file
+command &gt;&gt; output.txt</code></pre>
+<p>The difference is one character, and it matters: <code>&gt;</code> creates a file or replaces what was in it, while <code>&gt;&gt;</code> adds to it without touching what is already there. When in doubt, ask yourself which of the two you would rather get wrong.</p>
+<h2>Editing in the terminal: <code>vi</code> and <code>nano</code></h2>
+<p>Linux has text editors that run in the terminal, both popular, and both open (or create) the file you name:</p>
+<table><thead><tr><th>Command</th><th>What it is</th></tr></thead><tbody><tr><td><code>vi</code> (vim)</td><td>A powerful, modal editor, with modes for navigating, inserting and running commands.</td></tr><tr><td><code>nano</code></td><td>A straightforward, user-friendly editor with basic editing capabilities.</td></tr></tbody></table>
+<pre><code class="language-bash"># vi is a terminal text editor
+vi filename.txt
+
+# nano is a simpler terminal text editor
+nano filename.txt</code></pre>
+<p>Nano shows you what to do. Vi does not, so here is the first thing to know: in <code>vi</code> you press <code>i</code> to enter insert mode and type, and <code>Esc</code> to leave it. Vim has three primary modes (Normal, Insert and Visual), and <code>Esc</code> takes you back to Normal mode, where you run commands. To save and exit, go to Normal mode and type <code>:wq</code>, then press <code>Enter</code>.</p>
+<h2>Editing with a window: <code>gedit</code> and <code>mousepad</code></h2>
+<p>In a graphical environment, editors such as Gedit and Mousepad do the same job with menus and keyboard shortcuts.</p>
+<table><thead><tr><th>Command</th><th>What it opens</th></tr></thead><tbody><tr><td><code>gedit</code></td><td>the Gedit graphical text editor</td></tr><tr><td><code>mousepad</code></td><td>the Mousepad graphical text editor</td></tr></tbody></table>
+<pre><code class="language-bash"># gedit is a graphical text editor
+gedit filename.txt</code></pre>
+<p>Graphical editors are the friendlier choice for long edits. <code>vi</code> and <code>nano</code> are what you reach for in a terminal session, for a quick change on a server that has no desktop at all.</p>
+<p>Rafael got his file, and Sam got a lesson: output goes where you point it, and text is the language of the system. Files are readable by someone, though. Who is that someone? That is Chapter 5: users and groups.</p>
+<h3>Interview round</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why are text files essential for system administration?</td><td>They store configuration data, scripts and system information, which allows easy configuration management and automation.</td></tr><tr><td>Command-line editors (<code>vi</code>, <code>nano</code>) versus graphical ones (Gedit): when do you use which?</td><td>Command-line editors are for terminal sessions and quick edits. Graphical editors have a friendlier interface and are preferred for more extensive editing.</td></tr><tr><td>How do you create a text file, and open it in <code>vi</code>?</td><td>Create it with <code>touch</code> and edit it with <code>vi filename.txt</code>. For an existing file, <code>vi existing_file.txt</code>.</td></tr><tr><td>What are the modes in Vim, and how do you switch?</td><td>Normal, Insert and Visual. <code>Esc</code> goes from Insert to Normal, and <code>i</code> enters Insert. Commands run in Normal mode.</td></tr><tr><td>Why use Vim, and how do you save and exit?</td><td>It is highly configurable, with powerful text manipulation and a strong community. Press <code>Esc</code>, type <code>:wq</code>, press <code>Enter</code>.</td></tr></tbody></table>
+<h1>Chapter 5: Managing Local Linux Users and Groups</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-25.png" alt="Section title card with the prompt line managing_local_linux_users_and_groups" loading="lazy"></p>
+<p>Monday, 09:00. Bard starts today. By 09:30 he needs an account, a password and a seat in the <code>developers</code> group, and the only person who can give him all three is whoever has superuser access. Today that is Sam.</p>
+<p>Users and groups are how Linux decides who may do what, so this chapter is system security in its smallest unit: one person, one account, a few groups.</p>
+<h2>Users and groups</h2>
+<table><thead><tr><th>Term</th><th>What it is</th></tr></thead><tbody><tr><td>User</td><td>An individual account that can log in to the system.</td></tr><tr><td>Group</td><td>A collection of users with similar privileges.</td></tr></tbody></table>
+<p>Users are the people (and services) that act; groups let you grant something to many of them at once. Together they control file access, permissions and resource allocation. A group is how you say &quot;all the developers may read this&quot; without listing them one by one every time.</p>
+<p>Effective management is what keeps this safe, and it never ends: review user accounts and group memberships regularly, and audit them.</p>
+<h2>Becoming root: <code>su</code></h2>
+<p>The superuser, usually called <strong>root</strong>, has elevated privileges and can do the administrative tasks that regular users cannot. You gain access with <code>su</code> (substitute user), or by logging in as root directly.</p>
+<pre><code class="language-bash"># su switches user (root by default); the - gives a full login environment
+su -</code></pre>
+<p>It switches you to root, provided you know the root password. Be careful once you are there: root has unrestricted access to the system, so log in as root sparingly, and leave when the task is done.</p>
+<h2>Creating the account</h2>
+<p>Four commands do the whole job of looking after accounts:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>useradd</code></td><td>creates a new user account</td></tr><tr><td><code>usermod</code></td><td>modifies a user account&#x27;s properties</td></tr><tr><td><code>userdel</code></td><td>deletes a user account</td></tr><tr><td><code>passwd</code></td><td>sets or changes a user&#x27;s password</td></tr></tbody></table>
+<p>For Bard, two lines:</p>
+<pre><code class="language-bash"># To create new user:
+useradd username
+
+# To set a password for the user:
+passwd username</code></pre>
+<p>Set up the account&#x27;s properties properly: home directory, default shell and group memberships. And audit them now and then, so accounts nobody uses do not pile up.</p>
+<h2>Giving him the group</h2>
+<p>To put an existing user into a group, <code>usermod</code> takes the user&#x27;s name and the group&#x27;s name. To add <code>bard</code> to <code>developers</code>:</p>
+<pre><code class="language-bash"># usermod changes a user: -a appends, -G names the extra groups; bard joins
+# developers
+usermod -a -G developers bard</code></pre>
+<p>Two options, and the second one matters: <code>-G</code> says &quot;change this user&#x27;s group memberships&quot;, and <code>-a</code> says &quot;append&quot;. With <code>-a</code>, Bard joins <code>developers</code> and keeps every other group he is in. Leave it out, and the groups you list <em>replace</em> his current ones.</p>
+<p>Check that it worked:</p>
+<pre><code class="language-bash"># groups lists the groups a user belongs to
+groups bard</code></pre>
+<p>It prints the groups <code>bard</code> belongs to.</p>
+<p>The other half of the story is making the group itself, if it does not exist yet. That is <code>groupadd</code>:</p>
+<pre><code class="language-bash"># groupadd creates a group; -f means no error if it already exists
+groupadd -f developers</code></pre>
+<p><code>-f</code> makes the command succeed quietly when the group is already there. <code>groupadd</code> creates groups; it does not put users into them. That is <code>usermod</code>&#x27;s job, as above.</p>
+<p>Bard is in, and he can log in. Now: what exactly may he touch once he does? That is permissions, and it has a series of its own.</p>
+<h3>Account questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why do user accounts and groups matter, and why manage them well?</td><td>Accounts give individual access; groups manage privileges. Good management is essential for security, access control and resource allocation.</td></tr><tr><td>User versus group, and how do they work together?</td><td>Users are individual accounts, groups are collections of users. Groups grant permissions to many users at once, which simplifies access control.</td></tr><tr><td>How do you create a user?</td><td>With <code>useradd</code>: <code>sudo useradd newuser</code> creates an account named <code>newuser</code>.</td></tr><tr><td>What is superuser access, how do you get it, and what are the precautions?</td><td>The superuser, &quot;root&quot;, has elevated privileges. Use <code>su</code>, and use it sparingly, because it gives unrestricted access.</td></tr><tr><td>How do you set or change a password?</td><td>With <code>passwd</code>. Use strong passwords, change them regularly and protect the password hashes.</td></tr></tbody></table>
+<h1>Chapter 6: Controlling Access to Files with Linux File System Permissions</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-26.png" alt="Section title card with the prompt line controlling_access_to_files_with_linux_file_system_permissions" loading="lazy"></p>
+<p>Bard is in the <code>developers</code> group. Which files can that group read, write or run? Permissions answer that, and the answer grew too big for a chapter of notes. It now has its own series, rewritten with tested examples and the corrections listed there (the umask digits and how deletion is decided):</p>
+<table><thead><tr><th>Page</th><th>What it covers</th></tr></thead><tbody><tr><td><a href="../../../../fields/system-administration/linux-basics/permissions/file-permissions/">Part 1: Linux file permissions</a></td><td>read, write and execute for owner, group and others, symbolic and numeric <code>chmod</code>, <code>chown</code>, <code>chgrp</code> and <code>umask</code></td></tr><tr><td><a href="../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">Part 2: SUID, SGID, sticky bits and ACLs</a></td><td>special bits, a shared team folder with a default ACL, and NFS root squash</td></tr><tr><td><a href="../../../../fields/system-administration/linux-basics/permissions/quick-guide/">Quick guide</a></td><td>just the steps</td></tr></tbody></table>
+<h1>Chapter 7: Monitoring and Managing Linux Processes</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-31.png" alt="Section title card with the prompt line monitoring_and_managing_linux_processes" loading="lazy"></p>
+<p>Friday, 16:05. The build server crawls. Something is eating a whole CPU, and Sam has about four jobs of his own running too. To fix it he needs to do four things, in order: find the process, tame the jobs he owns, stop the one that misbehaves, and watch the machine while it recovers.</p>
+<p>Processes are how a Linux system does everything, so monitoring and managing them is how you keep it stable, use resources well and keep it responsive for users. This chapter takes those four steps one by one.</p>
+<h2>Find it: <code>ps</code> and <code>pstree</code></h2>
+<p><code>ps</code> lists the running processes: each one&#x27;s process ID (PID), CPU and memory use, and more, and you can customize the output to view specific details. To find the PID of a process that eats too much CPU:</p>
+<pre><code class="language-bash"># ps aux lists all processes (a = all users, u = user format, x = also those
+# without a terminal)
+# grep keeps only the lines that contain the process name
+ps aux | grep &lt;process_name&gt;</code></pre>
+<p>Read it left to right:</p>
+<table><thead><tr><th>Piece</th><th>What it does</th></tr></thead><tbody><tr><td><code>ps</code></td><td>&quot;process status&quot;: lists information about running processes</td></tr><tr><td><code>a</code></td><td>processes of all users that have a terminal</td></tr><tr><td><code>u</code></td><td>user-oriented format: who started each process, plus CPU and memory usage</td></tr><tr><td><code>x</code></td><td>adds the processes that have no terminal, such as background and daemon processes</td></tr><tr><td><code>|</code> (pipe)</td><td>sends the output of <code>ps</code> as input to the next command</td></tr><tr><td><code>grep &lt;process_name&gt;</code></td><td>keeps only the lines that match the name you give it</td></tr></tbody></table>
+<p>So <code>ps aux</code> produces the full list, with PIDs, users, CPU, memory and the command, and the pipe hands it to <code>grep</code>, which filters it down to the one you care about. With a process named &quot;myapp&quot;:</p>
+<pre><code class="language-bash"># list all processes, keep the lines that mention myapp
+ps aux | grep myapp</code></pre>
+<p>Here is <code>ps</code> and <code>ps aux</code> on a real machine:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-32.png" alt="Terminal output of ps and ps aux listing running processes" loading="lazy"></p>
+<p>And <code>ps aux</code> piped through <code>grep bash</code>, which leaves only the matching lines, each with its PID, owner and other details:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-33.png" alt="Terminal output of ps aux piped through grep bash, showing matching bash processes" loading="lazy"></p>
+<p>For who started what, <code>pstree</code> draws the processes as a tree, which makes parents and children easy to see:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-34.png" alt="Terminal output of pstree showing the process tree rooted at systemd" loading="lazy"></p>
+<p><code>ps</code> and <code>pstree</code> together help you diagnose issues and understand how the processes on your system are connected. Sam has the PID. Before he stops it, a word on the jobs in his own terminal.</p>
+<h2>Juggle your own jobs: <code>bg</code>, <code>fg</code>, <code>jobs</code></h2>
+<p>A <strong>job</strong> is a command running under your current shell. Three commands move jobs between the foreground, where you interact with them, and the background, where they run without you:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>bg</code></td><td>resumes a stopped job in the background, so it continues without interaction</td></tr><tr><td><code>fg</code></td><td>brings a background job to the foreground, to see its output or give it input</td></tr><tr><td><code>jobs</code></td><td>lists the jobs of your current shell session, background or stopped, with their job IDs</td></tr></tbody></table>
+<p>Say you ran a command in the foreground by accident and it is hogging your terminal. Press <code>Ctrl+Z</code> to stop it, then <code>bg</code> to let it carry on in the background:</p>
+<pre><code class="language-bash"># Run a job in the foreground
+myjob
+
+# Suspend the job (press Ctrl+Z)
+[1]+  Stopped    myjob
+
+# Resume the job in the background using &#x27;bg&#x27;
+bg
+[1]+ myjob &amp;
+
+# The job is now running in the background.</code></pre>
+<p>Or bring it back to interact with it directly, with <code>fg</code>:</p>
+<pre><code class="language-bash"># Run a job in the foreground
+myjob
+
+# Suspend the job (press Ctrl+Z)
+[1]+  Stopped    myjob
+
+# Resume the job in the foreground using &#x27;fg&#x27;
+fg
+
+# You can now interact with the job.</code></pre>
+<p>To start a job in the background right away, end the command with <code>&amp;</code>. Then <code>jobs</code> lists what is running:</p>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-35.png" alt="Terminal output of sleep 60 in the background followed by jobs showing it running" loading="lazy"></p>
+<pre><code class="language-bash"># Start a job in the background
+sleep 60 &amp;
+
+# List the background jobs
+jobs</code></pre>
+<p><code>sleep 60</code> waits for 60 seconds, and <code>&amp;</code> keeps it out of your way. The output looks like this:</p>
+<pre><code class="language-bash">[1]+  Running                 sleep 60 &amp;</code></pre>
+<p><code>[1]+</code> is the job ID (1 here), and the job is running in the background. You can use that number to bring the job to the foreground or send it signals.</p>
+<p>Which one when? It depends on whether you need to talk to the job:</p>
+<table><thead><tr><th>Run it in the foreground when...</th><th>Run it in the background when...</th></tr></thead><tbody><tr><td>you need to interact with it directly, watch its output live and give it input</td><td>you want to multitask: start several things, like a download, a script and a compile, without waiting for each</td></tr><tr><td>you want immediate feedback, such as error messages and progress, for debugging</td><td>it does not need your constant attention, or it takes a long time (big transfers, backups, updates)</td></tr><tr><td>you want fine-grained control: pause, resume and stop it with shortcuts</td><td>a script should start it without blocking its own execution</td></tr></tbody></table>
+<p>Sam&#x27;s own jobs are tidy now. Time for the one that is not.</p>
+<h2>Stop it: <code>kill</code> and <code>pkill</code></h2>
+<p><code>kill</code> ends a process by sending it a signal. It is a powerful tool for processes that misbehave or stop responding. <code>pkill</code> does the same, but it finds processes by name or other attributes instead of by number, which is more convenient for ending several at once.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>kill</code></td><td>terminates a process by sending a signal, by PID</td></tr><tr><td><code>pkill</code></td><td>terminates processes by name or other attributes</td></tr></tbody></table>
+<p>The polite way first. To ask the process with a given PID to end:</p>
+<pre><code class="language-bash"># kill sends a signal (SIGTERM by default) to the process with that id
+kill &lt;PID&gt;</code></pre>
+<p>With a real PID, 1234:</p>
+<pre><code class="language-bash"># send the default signal (SIGTERM) to process 1234
+kill 1234</code></pre>
+<p>By default <code>kill</code> sends TERM. A different signal goes after <code>-s</code>, by name or by number. To send HUP (hang-up) to process 5678:</p>
+<pre><code class="language-bash"># -s HUP names the signal to send to process 5678
+kill -s HUP 5678</code></pre>
+<p>Or the same signal by its number (HUP is 1):</p>
+<pre><code class="language-bash"># the same signal by number: 1 = HUP
+kill -1 5678</code></pre>
+<p>To end every process with a given name, use <code>pkill</code>:</p>
+<pre><code class="language-bash"># pkill finds processes by name instead of id
+pkill myprocess</code></pre>
+<p>And the last resort. If the process does not answer TERM, the KILL signal (number 9) ends it by force:</p>
+<pre><code class="language-bash"># -9 = SIGKILL: the process cannot catch it
+kill -9 1234</code></pre>
+<p>Replace 1234 with the real PID, and remember that stopping processes can affect system stability, so use these with care.</p>
+<h3>The signals you will meet</h3>
+<table><thead><tr><th>Signal</th><th>What it does</th></tr></thead><tbody><tr><td><code>SIGHUP</code> (1)</td><td>the hang-up signal, often used to tell a process to reload its configuration or restart</td></tr><tr><td><code>SIGINT</code> (2)</td><td>the interrupt signal: what you send with <code>Ctrl+C</code></td></tr><tr><td><code>SIGQUIT</code> (3)</td><td>like SIGINT, but it also produces a core dump, which can help with debugging</td></tr><tr><td><code>SIGKILL</code> (9)</td><td>forcefully terminates a process, with no cleanup: a last resort</td></tr><tr><td><code>SIGUSR1</code> (10), <code>SIGUSR2</code> (12)</td><td>user-defined signals, for custom actions inside a process</td></tr><tr><td><code>SIGPIPE</code> (13)</td><td>generated when a process writes to a pipe with no readers, which is how broken pipes are detected</td></tr><tr><td><code>SIGALRM</code> (14)</td><td>the alarm signal: sets a timer that triggers an action after a specified time</td></tr><tr><td><code>SIGTERM</code> (15)</td><td>asks a process to terminate gracefully, so it can clean up before exiting</td></tr><tr><td><code>SIGCONT</code> (18), <code>SIGSTOP</code> (19)</td><td><code>STOP</code> pauses a process and <code>CONT</code> resumes a paused one</td></tr></tbody></table>
+<h3>Why <code>kill -9</code> is the last resort</h3>
+<p>TERM asks. KILL does not. With TERM, the process can clean up, save its state, release its resources and exit properly, which is why it is the preferred way. With KILL it is halted at once, with no chance to finish what it was doing. The advice is: try TERM first, and use <code>kill -9</code> only when the process is unresponsive and nothing else works.</p>
+<p>The price of the shortcut:</p>
+<table><thead><tr><th>What can go wrong</th><th>Why</th></tr></thead><tbody><tr><td>Data corruption</td><td>The process was in the middle of writing or changing data, and it is left inconsistent.</td></tr><tr><td>Resource leaks</td><td>Memory, file handles or network sockets it had allocated may not be released properly, which can affect performance.</td></tr><tr><td>Incomplete transactions</td><td>Operations that need proper cleanup, such as database updates, can be left half done.</td></tr></tbody></table>
+<p>If it already happened, here is what to do about each damage. Not all of it can be fixed, and how bad it is depends on what the process was doing when it died:</p>
+<table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>Corrupted data</td><td>Restore it from backups, if you have them. Consistency matters most for critical data.</td></tr><tr><td>Leaked resources</td><td>Close the file handles, release the memory and close the sockets the process allocated. The system sometimes cleans up some of them on its own, but not all.</td></tr><tr><td>Applications with their own recovery (databases, for example)</td><td>Follow the recovery procedure in the application&#x27;s documentation.</td></tr><tr><td>Damaged file system</td><td>Run a file system check, for example <code>fsck</code> on ext4 (next).</td></tr><tr><td>Stopped service</td><td>Once data and resources are sorted, restart the application or service.</td></tr><tr><td>It happening again</td><td>Better process management, monitoring and error handling; regular backups and data validation; better monitoring and logging, to catch issues earlier and avoid needing <code>kill -9</code> at all.</td></tr></tbody></table>
+<h3>When the file system took the hit: <code>fsck</code></h3>
+<p><code>fsck</code> (file system consistency check) examines a file system and repairs inconsistencies. The exact tool depends on the file system type (ext4, xfs, btrfs...); <code>e2fsck</code> is the one for ext2, ext3 and ext4.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>fsck</code></td><td>checks and repairs file systems for errors and inconsistencies</td></tr></tbody></table>
+<blockquote><p>[!WARNING] Run <code>fsck</code> on an unmounted file system, or during system boot. Checking a mounted one can cause data corruption. For the root file system that means during boot or from a rescue environment, because you cannot unmount the root while you are using it.</p></blockquote>
+<p>The syntax, with <code>[options]</code> and <code>[device]</code> as placeholders you replace (switches such as <code>-f</code> and <code>-y</code> each have their own function):</p>
+<pre><code class="language-bash"># fsck checks and repairs a filesystem; [options] and [device] are
+# placeholders
+sudo fsck [options] [device]</code></pre>
+<p>A basic check of the root file system, repairing automatically where possible:</p>
+<pre><code class="language-bash"># fsck -y checks / and answers yes to every repair question
+sudo fsck -y /</code></pre>
+<p>And the ext-family tool directly:</p>
+<pre><code class="language-bash"># e2fsck checks an ext2/3/4 filesystem; -f forces a check even if it looks
+# clean
+sudo e2fsck -f /dev/sdXY</code></pre>
+<ul><li><code>sudo</code>: runs with superuser privileges, which file system checks require.</li><li><code>e2fsck</code>: checks and repairs ext2, ext3 and ext4.</li><li><code>-f</code>: forces the check even if the file system appears clean.</li><li><code>/dev/sdXY</code>: replace it with the device and partition you want to check; the first partition on the first SATA drive would be <code>/dev/sda1</code>.</li></ul>
+<p>It prints its progress, and what it repaired. A simplified example of the output (the placeholders stand for real numbers):</p>
+<pre><code class="language-text">e2fsck 1.45.6 (20-Mar-2020)
+/dev/sdXY: clean, XXX/YYY files, ZZZ/TTT blocks
+[...]
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+&lt;file system details...&gt;
+&lt;additional checks...&gt;
+/dev/sdXY: ***** FILE SYSTEM WAS MODIFIED *****
+/dev/sdXY: XXX/YYY files (ZZ.Z% non-contiguous), PPP/RRR blocks
+[...]</code></pre>
+<p>The output tells you how many files and blocks were checked and what was fixed. &quot;FILE SYSTEM WAS MODIFIED&quot; means changes were made to correct inconsistencies. You reach for <code>fsck</code> when you suspect file system errors, for maintenance, and as part of system recovery.</p>
+<p>The process is gone. Did the machine recover?</p>
+<h2>Watch it: <code>top</code> and <code>nice</code></h2>
+<p><code>top</code> is a dynamic, interactive tool with real-time information about the system&#x27;s processes: CPU and memory use, process details and more. It is how you see which processes use too many resources, right now.</p>
+<pre><code class="language-bash"># top shows the running processes live
+top</code></pre>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-36.png" alt="Terminal output of top showing system summary and processes sorted by CPU usage" loading="lazy"></p>
+<p>Without options it opens a live screen, with the summary at the top and the processes below. What to look at, and the keys to use:</p>
+<table><thead><tr><th>On the screen</th><th>What it tells you, and what to press</th></tr></thead><tbody><tr><td>Load averages</td><td>at the top: an overview of system activity</td></tr><tr><td>System information</td><td>memory usage, CPU statistics and more, in the header</td></tr><tr><td>Process list</td><td>sorted by CPU usage by default. Arrow keys to move; <code>k</code> to send a signal to the selected process (<code>15</code> for SIGTERM); <code>r</code> to renice it (change its priority); <code>q</code> to quit</td></tr><tr><td>Sorting</td><td><code>P</code> sorts by CPU usage, <code>M</code> by memory usage</td></tr><tr><td>Filtering</td><td><code>o</code> filters the processes by an attribute such as user or command name</td></tr><tr><td>Searching</td><td><code>L</code> locates a string</td></tr><tr><td>Colours and settings</td><td>processes can be colour-coded by resource usage; <code>z</code> toggles colour, <code>Z</code> changes the colour mapping, and <code>W</code> writes your settings to the configuration file</td></tr><tr><td>Help</td><td><code>h</code> shows the list of keyboard shortcuts</td></tr></tbody></table>
+<p>If a process is not misbehaving, only greedy, you do not need to kill it. Give it a lower priority and let it yield: that is <code>nice</code>.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>nice</code></td><td>adjusts the scheduling priority of a process: how it competes for CPU</td></tr></tbody></table>
+<pre><code class="language-bash"># nice -n 10 runs the command with niceness 10 (a lower priority)
+nice -n 10 mycommand</code></pre>
+<p><code>-n 10</code> sets the niceness to 10, and <code>mycommand</code> is the command or script to run. The value goes from -20 (highest priority) to 19 (lowest), with 0 the default. A process with a lower priority yields the CPU to higher-priority ones when they compete. Note that raising a process&#x27;s priority (giving it more CPU time) typically needs superuser privileges, since lowering it is the thing a regular user is more commonly allowed to do.</p>
+<p>Why -20 to 19? The range is inherited from Unix, where it has been used for decades, which is why Unix-like systems read the same values the same way:</p>
+<table><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td>negative (down to -20)</td><td>higher priority: -20 is the highest, and -1 beats the default</td></tr><tr><td>0</td><td>the default: neither favoured nor penalized</td></tr><tr><td>positive (up to 19)</td><td>lower priority: 19 is the lowest, and it yields CPU time to the rest</td></tr></tbody></table>
+<p>The feel of it is intuitive: a lower number says &quot;this one is important&quot;. In practice you meet this range with <code>nice</code> and with <code>renice</code>, which changes the priority of a process that is already running.</p>
+<p>Sam&#x27;s build server is calm again. The next time something eats the CPU, he knows the four steps: find, tame, stop, watch. Next chapter: the processes that should always be running, and who starts them.</p>
+<h3>Process questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td><code>ps</code> versus <code>top</code>?</td><td><code>ps</code> is static: it lists processes once. <code>top</code> is dynamic: it gives real-time information about processes and system performance, is interactive, and updates continuously.</td></tr><tr><td><code>kill</code> or <code>pkill</code>?</td><td><code>kill</code> when you know the PID of the process. <code>pkill</code> to kill processes by name or other attributes.</td></tr><tr><td>How do you prioritize a process over others without killing them?</td><td>Change its nice value: a higher value gives lower priority, a lower value gives higher priority. For a process that is already running, use <code>renice</code>, for example <code>renice -n -10 -p 123</code> for PID 123.</td></tr></tbody></table>
+<h1>Chapter 8: Controlling Services and Daemons</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-37.png" alt="Section title card with the prompt line controlling_services_and_daemons" loading="lazy"></p>
+<p>Saturday, 02:00. The web server is down, and Sam starts it by hand. It works. At 03:00 the server reboots after an update, and the web server is down again. Sam started the service, but he never <em>enabled</em> it, and those are two different things.</p>
+<p>This chapter is about the background processes that keep a machine useful, and about <code>systemctl</code>, the command that starts, stops and enables them.</p>
+<h2>What is a daemon?</h2>
+<p>A <strong>daemon</strong> (pronounced &quot;dee-mun&quot;) is a background process, or service, that runs without direct interaction with a user. It typically runs continuously and waits for specific events or conditions to trigger its action. Daemons handle system services, background jobs and network services, and they are essential for the proper functioning and automation of many services and tasks. They run in the background, have no user interface, and their names typically end in &quot;d&quot; (<code>httpd</code>, <code>sshd</code>).</p>
+<table><thead><tr><th>Daemon</th><th>What it does</th></tr></thead><tbody><tr><td>HTTP daemon (<code>httpd</code>)</td><td>serves web pages and handles HTTP requests, like Apache or Nginx</td></tr><tr><td>SSH daemon (<code>sshd</code>)</td><td>manages Secure Shell connections and allows secure remote access</td></tr><tr><td>Print spooler</td><td>handles the print jobs sent to printers</td></tr><tr><td>Cron daemon (<code>cron</code>)</td><td>runs scheduled tasks at specified times</td></tr><tr><td><code>systemd</code></td><td>the system and service manager: it controls the boot process and manages system services</td></tr></tbody></table>
+<p>In this chapter you learn to identify the processes the system starts automatically, to control system services with <code>systemctl</code>, to enable and disable them, to manage service units, and to investigate a service&#x27;s status. You may need to start, stop, restart, enable or disable services to meet the system&#x27;s requirements, which makes it a fundamental part of Linux administration.</p>
+<h2><code>systemctl</code>, the control panel</h2>
+<p><code>systemctl</code> controls and manages system services. The commands you need, with <code>&lt;service&gt;</code> standing for the service&#x27;s name:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>systemctl start &lt;service&gt;</code></td><td>starts a service now</td></tr><tr><td><code>systemctl stop &lt;service&gt;</code></td><td>stops a service now</td></tr><tr><td><code>systemctl restart &lt;service&gt;</code></td><td>restarts a service</td></tr><tr><td><code>systemctl enable &lt;service&gt;</code></td><td>makes a service start at boot</td></tr><tr><td><code>systemctl disable &lt;service&gt;</code></td><td>stops it from starting at boot</td></tr><tr><td><code>systemctl status &lt;service&gt;</code></td><td>shows its status, log lines and other details</td></tr></tbody></table>
+<p>Take the <code>httpd</code> service, the Apache HTTP server, as the example:</p>
+<pre><code class="language-bash"># start the service now
+systemctl start httpd
+
+# stop the service now
+systemctl stop httpd
+
+# stop it and start it again
+systemctl restart httpd
+
+# make it start at boot
+systemctl enable httpd
+
+# do not start it at boot
+systemctl disable httpd</code></pre>
+<p>Those five commands make <code>httpd</code> start, stop or restart as needed, and configure it to run automatically at boot, or not.</p>
+<p>That is Sam&#x27;s mistake, in one line each. <strong>Starting</strong> a service means it runs immediately. <strong>Enabling</strong> it means it starts automatically during boot, so it is there after a reboot. Disabling is the opposite, which suits services that are only needed on demand. The fix for the 03:00 outage is <code>systemctl enable httpd</code>, on top of the <code>start</code>. <code>systemctl status httpd</code> shows how it is doing.</p>
+<p>One more door: service startup options live in the service&#x27;s <strong>unit file</strong>, usually found in <code>/etc/systemd/system/</code>, and you can edit it to set specific behaviors for a service.</p>
+<h3>Service questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why enable or disable a service at boot?</td><td>Enabling means the service starts automatically when the system boots, so it is available. Disabling prevents that, which suits services only needed on demand.</td></tr><tr><td>How do you check the status of a service?</td><td><code>systemctl status &lt;service&gt;</code>: the status, the log and other information about the service.</td></tr><tr><td>Starting versus enabling a service?</td><td>Starting runs it immediately. Enabling makes it start automatically during system boot.</td></tr><tr><td>Can you customize a service&#x27;s startup options?</td><td>Yes, by editing its service unit file, usually found in <code>/etc/systemd/system/</code>, to set specific behaviors.</td></tr></tbody></table>
+<h1>Chapter 9: Configuring and Securing OpenSSH Service</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-38.png" alt="Section title card with the prompt line configuring_and_securing_openssh_service" loading="lazy"></p>
+<p>Tuesday, 22:10. Sam is on a train, and the server he has to fix is in a rack three cities away. Between the two sits the one door every Linux machine leaves open on purpose: SSH. It is also the door strangers try first, so the question is not whether to open it, but how to lock it properly.</p>
+<p>OpenSSH is the critical component of remote access and management. This chapter covers four things: reaching a remote command line with SSH, logging in with keys instead of passwords, customizing the SSH service, and restricting who may log in.</p>
+<h2>The pieces</h2>
+<table><thead><tr><th>Name</th><th>What it is</th></tr></thead><tbody><tr><td><code>ssh</code></td><td>the command that connects to a remote system using SSH</td></tr><tr><td><code>ssh-keygen</code></td><td>the tool that generates SSH key pairs</td></tr><tr><td><code>sshd</code></td><td>the OpenSSH server daemon</td></tr><tr><td><code>sshd_config</code></td><td>the main configuration file of the OpenSSH server (<code>/etc/ssh/sshd_config</code>)</td></tr><tr><td><code>authorized_keys</code></td><td>the file that stores the public keys allowed to log in (<code>~/.ssh/authorized_keys</code>)</td></tr></tbody></table>
+<h2>Four steps to key-based login</h2>
+<p>Key-based authentication is the common security practice. It is more secure than a password: it relies on cryptographic keys, which are hard to guess and resistant to brute-force attacks, and you can protect a key with a passphrase for another layer. You get rid of the passwords altogether. Four steps:</p>
+<p><strong>1. Generate the key pair.</strong> <code>ssh-keygen</code> makes a private key (which stays with you) and a public key (which you give away):</p>
+<pre><code class="language-bash"># ssh-keygen creates a key pair; -t is the key type, -b the size in bits
+ssh-keygen -t rsa -b 2048
+# This command generates an RSA key pair with a key length of 2048 bits.</code></pre>
+<p>(Ed25519, with <code>-t ed25519</code>, is the modern alternative to RSA.)</p>
+<p><strong>2. Copy the public key to the server.</strong> Use <code>ssh-copy-id</code>, or copy the contents of the public key file into <code>~/.ssh/authorized_keys</code> on the remote server yourself.</p>
+<p><strong>3. Configure SSH.</strong> Edit <code>/etc/ssh/sshd_config</code>. You can change the default SSH port, turn off password authentication and enforce other security settings.</p>
+<p><strong>4. Restart the service</strong>, to apply the change: <code>systemctl restart sshd</code>. (The service is <code>sshd</code> on Red Hat systems and <code>ssh</code> on Debian and Ubuntu.)</p>
+<p>After these four steps, nobody needs a password to log in, and nobody can guess one.</p>
+<h2>Locking the door further</h2>
+<p>The same <code>sshd_config</code> is where you adapt the service to your organization&#x27;s security policies:</p>
+<ul><li><strong>Restrict who may log in.</strong> The <code>AllowUsers</code> and <code>AllowGroups</code> directives name the users or groups that are allowed. Everyone else is refused before anything else happens.</li><li><strong>Change the default port (22).</strong> It makes your SSH service harder to find for unauthorized users, which minimizes exposure to common attacks. It is a basic measure, not a replacement for keys.</li><li><strong>Customizing the service</strong> also lets you control access, enforce security settings and improve the service&#x27;s performance.</li></ul>
+<p>Sam&#x27;s train is nearly at the station, and the door now opens for exactly one person. Next chapter: when something does go wrong in the night, the machine keeps a diary, and it is worth knowing how to read it.</p>
+<h3>Questions about SSH</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why is key-based authentication more secure than passwords?</td><td>It relies on cryptographic keys, which are difficult to guess and resistant to brute-force attacks. Keys can also be protected with passphrases.</td></tr><tr><td>Why customize the SSH service configuration?</td><td>To adapt it to your organization&#x27;s security policies and requirements: control access, enforce security settings, improve performance.</td></tr><tr><td>How do you restrict SSH logins to certain users or groups?</td><td>In <code>sshd_config</code>, with the <code>AllowUsers</code> or <code>AllowGroups</code> directives.</td></tr><tr><td>Why change the default port?</td><td>Port 22 is where everyone looks first. Moving it makes the service harder to find, a basic practice to minimize exposure to common attacks.</td></tr></tbody></table>
+<h1>Chapter 10: Analyzing and Storing Logs</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-39.png" alt="Section title card with the prompt line analyzing_and_storing_logs" loading="lazy"></p>
+<p>Wednesday, 03:40. The monitoring says the server restarted at 03:00, and nobody pressed anything. Sam does not have to guess: the machine wrote down what happened. Logs are how you diagnose system issues, watch security and show compliance, and knowing how to reach, read and keep them is vital for an administrator.</p>
+<p>This chapter has four jobs: understand how logging is built, find the right log, query the journal, and make sure the diary survives a reboot and carries the right time.</p>
+<h2>Where the diary lives</h2>
+<table><thead><tr><th>What</th><th>What it is</th></tr></thead><tbody><tr><td>Log files, such as <code>/var/log/messages</code> and <code>/var/log/syslog</code></td><td>files that store log data from system services and applications</td></tr><tr><td><code>rsyslogd</code></td><td>the system log daemon that manages the traditional system logs</td></tr><tr><td><code>syslog-ng</code></td><td>an alternative log daemon, with enhanced log management features</td></tr><tr><td><code>journalctl</code></td><td>queries and displays entries from the systemd journal</td></tr><tr><td><code>logrotate</code></td><td>rotates, compresses and manages log files</td></tr><tr><td><code>timedatectl</code></td><td>views and configures the system time and date</td></tr></tbody></table>
+<h2>Reading the journal: <code>journalctl</code></h2>
+<p>To see the last 50 entries:</p>
+<pre><code class="language-bash"># journalctl reads the systemd log; -n 50 shows the last 50 lines
+journalctl -n 50</code></pre>
+<p>To see the log of one service or application, filter by unit with <code>-u</code>. For the SSH service:</p>
+<pre><code class="language-bash"># -u shows the log of one unit (the ssh service)
+journalctl -u ssh</code></pre>
+<p>Another filter, <code>-t</code>, selects by the syslog identifier: the name a program logs under.</p>
+<h2>Keeping the diary across reboots</h2>
+<p>Depending on the setup, the journal may live in memory only, and then a reboot erases the very evidence Sam needs. A persistent journal stores entries across reboots, so log data is preserved for historical analysis. You set it in the journal&#x27;s configuration, the <code>Storage=</code> setting in <code>/etc/systemd/journald.conf</code> (<code>persistent</code> stores it on disk, under <code>/var/log/journal</code>).</p>
+<h2>Keeping the clock honest</h2>
+<p>Accurate system time is critical for log analysis: a log entry is only as useful as the time it carries. <code>timedatectl</code> views and configures the system&#x27;s time settings, such as the time zone and NTP synchronization.</p>
+<h2>Not letting the diary eat the disk: log rotation</h2>
+<p><strong>Log rotation</strong> is archiving and managing log files so they do not consume too much disk space. It archives older logs, compresses them and starts a fresh file, which keeps log files from filling the file system and also preserves historical log data. <code>logrotate</code> automates it. To configure rotation for specific log files, add your own configuration files in <code>/etc/logrotate.d/</code>, which define the rules for rotating and managing those files.</p>
+<p>Sam found the 03:00 restart in <code>journalctl</code>, with the right time on it. What about the network the server restarted into? That is next.</p>
+<h3>Questions about logs</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why do logs matter for system administration?</td><td>They record system events and activities, which is crucial for diagnosing issues, monitoring performance and ensuring security.</td></tr><tr><td>What is log rotation, and why is it needed?</td><td>Archiving and managing log files so they do not use too much disk space: older logs are archived and compressed, the file system does not fill up, and history is preserved. <code>logrotate</code> automates it.</td></tr><tr><td>How do you search the journal for specific entries?</td><td>With options such as <code>-u</code> (filter by unit) or <code>-t</code> (filter by syslog identifier). For example, <code>journalctl -u ssh</code> shows the SSH-related logs.</td></tr><tr><td>How do you configure rotation for specific log files?</td><td>With custom configuration files in <code>/etc/logrotate.d/</code>.</td></tr></tbody></table>
+<h1>Chapter 11: Managing Red Hat Enterprise Linux Networking</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-40.png" alt="Section title card with the prompt line managing_redhat_enterprice_linux_networking" loading="lazy"></p>
+<p>Monday, 11:00. A new server is racked, powered on and perfectly healthy, and nobody can reach it. A well-configured network is what lets servers talk to each other, stay connected and reach the internet, so this chapter is about validating a network configuration, configuring it with <code>nmcli</code>, and the pieces around it: hostnames and name resolution.</p>
+<h2>The tools</h2>
+<table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>nmcli</code></td><td>the command-line client for NetworkManager, used for network configuration</td></tr><tr><td><code>nm-connection-editor</code></td><td>the graphical tool for editing network connections</td></tr><tr><td><code>hostnamectl</code></td><td>views and configures the system&#x27;s hostname</td></tr><tr><td><code>resolv.conf</code></td><td>the configuration file for DNS name resolution settings</td></tr><tr><td><code>ifconfig</code></td><td>the older command for viewing and configuring network interfaces</td></tr></tbody></table>
+<p>NetworkManager is the utility that manages network connections. It simplifies network configuration, with an intuitive way to manage interfaces and connections. (<code>ifconfig</code> is the older tool; <code>ip addr</code> is the modern way to see addresses.)</p>
+<h2>Four <code>nmcli</code> steps</h2>
+<p><strong>List the connections that exist:</strong></p>
+<pre><code class="language-bash"># nmcli is the NetworkManager command line; this lists the connections
+nmcli connection show</code></pre>
+<p><strong>Create a new one.</strong> To add an Ethernet connection on the interface <code>eth0</code>:</p>
+<pre><code class="language-bash"># add a new ethernet connection on the interface eth0
+nmcli connection add type ethernet ifname eth0</code></pre>
+<p>This creates a new Ethernet connection for <code>eth0</code>. If you do not name it, NetworkManager picks a name itself (for example <code>ethernet-eth0</code>), and the next commands, which call it <code>eth0</code>, would not find it. Add <code>con-name eth0</code> to give it that name:</p>
+<pre><code class="language-bash"># the same, with the connection named eth0 as well
+nmcli connection add type ethernet con-name eth0 ifname eth0</code></pre>
+<p><strong>Modify its settings.</strong> To set a static IP address, use <code>nmcli connection modify</code>:</p>
+<pre><code class="language-bash"># set the IPv4 address (with prefix length) of the connection eth0
+nmcli connection modify eth0 ipv4.addresses 192.168.1.10/24</code></pre>
+<p>The address comes with a prefix length (<code>/24</code>, not a subnet mask), and the gateway goes in the same way, in <code>ipv4.gateway</code>. For a fully static setup also set <code>ipv4.method manual</code>.</p>
+<p><strong>Activate it:</strong></p>
+<pre><code class="language-bash"># bring the connection eth0 up
+nmcli connection up eth0</code></pre>
+<p>With those four commands, the system is properly connected and able to communicate with other devices.</p>
+<h2>A name for the machine</h2>
+<p>The hostname identifies a system on a network, so setting it is essential for system identification and proper network communication (<code>hostnamectl</code> does it). <code>resolv.conf</code> is where the DNS settings live: the DNS servers and search domains used to resolve host names. And if you prefer clicking to typing, <code>nm-connection-editor</code> configures connections through a graphical interface.</p>
+<p>The server is reachable, and it has a name. Now the question every administrator gets next: how do I move files to it?</p>
+<h3>Questions about networking</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is NetworkManager, and why use it in RHEL?</td><td>A utility for managing network connections. It simplifies network configuration and manages interfaces and connections in an intuitive way.</td></tr><tr><td>How do you configure a static IP address with <code>nmcli</code>?</td><td>With <code>nmcli connection modify</code>, as above: the address with its prefix length, and the gateway.</td></tr><tr><td>Why set the hostname?</td><td>It identifies a system on a network, which is essential for system identification and proper network communication.</td></tr><tr><td>What is <code>resolv.conf</code> for?</td><td>It holds the DNS name resolution settings: the DNS servers and search domains used for host name resolution.</td></tr><tr><td>Can you configure connections graphically in RHEL?</td><td>Yes, with <code>nm-connection-editor</code>.</td></tr></tbody></table>
+<h1>Chapter 12: Archiving and Copying Files Between Systems</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-41.png" alt="Section title card with the prompt line archiving_and_copying_files_between_systems" loading="lazy"></p>
+<p>Friday, 17:30. The project folder has to be on the backup server before the weekend. Sam needs three tools, and each does a different job: <code>tar</code> bundles many files into one, <code>scp</code> carries something across securely, and <code>rsync</code> keeps two places in step. They are essential for backing up, transferring and managing files efficiently.</p>
+<h2>Bundling: <code>tar</code></h2>
+<p><code>tar</code> creates, extracts and manages archive files. The name stands for &quot;<strong>tape archive</strong>&quot;, and it is commonly used on Unix-like systems. An archive stores groups of files and directories efficiently, preserving the structure, so it is easy to store and transfer.</p>
+<p>To create an archive of the <code>files/</code> directory (<code>-c</code> create, <code>-v</code> verbose, <code>-f</code> the archive file&#x27;s name):</p>
+<pre><code class="language-bash"># tar: -c create an archive, -v list files as it goes, -f archive file name
+tar -cvf archive.tar files/</code></pre>
+<p>You get an archive named <code>archive.tar</code> containing the files from <code>files/</code>. The switches you will use, with an example each:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td><code>-c</code></td><td>creates a new archive</td><td><code>tar -cf archive.tar file1.txt file2.txt</code></td></tr><tr><td><code>-x</code></td><td>extracts the contents of an archive</td><td><code>tar -xf archive.tar</code></td></tr><tr><td><code>-t</code></td><td>lists the contents without extracting</td><td><code>tar -tf archive.tar</code></td></tr><tr><td><code>-f</code></td><td>names the archive file; give it every time, followed by the name</td><td><code>tar -cf mydata.tar files...</code></td></tr><tr><td><code>-v</code></td><td>verbose mode: shows what is being archived or extracted, which tracks progress</td><td><code>tar -cvf archive.tar files...</code></td></tr><tr><td><code>-z</code></td><td>gzip compression: a <code>.tar.gz</code> or <code>.tgz</code> file</td><td><code>tar -czf archive.tar.gz files...</code></td></tr><tr><td><code>-C</code></td><td>a different directory as the extraction destination</td><td><code>tar -xf archive.tar -C /path/to/destination</code></td></tr><tr><td><code>-r</code></td><td>appends files to an existing archive</td><td><code>tar -rf archive.tar additional_file.txt</code></td></tr><tr><td><code>--delete</code></td><td>removes specific files from an existing archive</td><td><code>tar --delete -f archive.tar files...</code></td></tr><tr><td><code>--exclude</code></td><td>leaves out files that match a pattern</td><td><code>tar --exclude=&#x27;*.log&#x27; -cf archive.tar directory</code></td></tr><tr><td><code>--preserve-permissions</code></td><td>when extracting, sets file permissions to those recorded in the archive (this is the default for the superuser)</td><td><code>tar --preserve-permissions -xf archive.tar</code></td></tr></tbody></table>
+<p>Real examples: <code>tar -czf mydata.tar.gz file1.txt file2.txt</code> makes a compressed archive, <code>tar -xf mydata.tar -C /mydata/backup</code> extracts one into another directory, and <code>tar --exclude=&#x27;*.log&#x27; -cf mydata.tar mydata_directory</code> leaves the logs out.</p>
+<h2>One-time delivery: <code>scp</code></h2>
+<p><code>scp</code> stands for &quot;secure copy&quot;: it copies files and directories between local and remote hosts, using SSH for the transfer, so the data travels over an encrypted connection and suits sensitive data. Current OpenSSH versions use the SFTP protocol under the hood. The shape is <code>user@host:path</code> for the remote side:</p>
+<pre><code class="language-bash"># scp = secure copy over SSH; user@host:path is the remote side
+scp localfile.txt user@remote_server:/path/to/destination/</code></pre>
+<p>Replace <code>user</code>, <code>remote_server</code> and the destination path as needed. The file is securely copied to the destination on the remote server. It works in both directions, local to remote:</p>
+<pre><code class="language-bash"># copy a local file to the remote host
+scp file.txt user@remote-host:/path/to/destination</code></pre>
+<p>and remote to local:</p>
+<pre><code class="language-bash"># copy a remote file to a local folder
+scp user@remote-host:/path/to/file.txt /local/destination</code></pre>
+<p>It can even copy between two remote hosts: <code>scp user1@host1:/path/to/file user2@host2:/destination/</code>. It supports both password and SSH key-based authentication, and it can preserve permissions, timestamps and ownership.</p>
+<p>If the SSH port is not the default 22, give it with <code>-P</code> (capital P for <code>scp</code>):</p>
+<pre><code class="language-bash"># -P gives the SSH port (capital P for scp)
+scp -P 2222 file.txt user@remote-host:/path/to/destination</code></pre>
+<table><thead><tr><th>Switch</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td><code>-P port</code></td><td>a custom SSH port (the default is 22)</td><td><code>scp -P 2222 local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-p</code></td><td>preserves permissions, timestamps and ownership</td><td><code>scp -p local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-r</code></td><td>copies directories and their contents recursively</td><td><code>scp -r local_directory remote_user@remote_host:/path/</code></td></tr><tr><td><code>-q</code></td><td>quiet mode: suppresses non-error messages</td><td><code>scp -q local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-v</code></td><td>verbose mode: details of the transfer</td><td><code>scp -v local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-C</code></td><td>compression during the transfer, which reduces the bandwidth used</td><td><code>scp -C local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-l limit</code></td><td>limits the bandwidth, in Kbit/s, so the transfer does not use it all</td><td><code>scp -l 1000 local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-F file</code></td><td>an alternative SSH configuration file</td><td><code>scp -F /path/to/ssh_config local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-i file</code></td><td>the SSH identity (private key) file to authenticate with</td><td><code>scp -i /path/to/private_key local_file.txt remote_user@remote_host:/path/</code></td></tr></tbody></table>
+<h2>Keeping in step: <code>rsync</code></h2>
+<p><code>rsync</code> copies and synchronizes files and directories between a source and a destination, efficiently. It is particularly useful for remote synchronization, and for keeping the same data on several systems. The general shape:</p>
+<pre><code class="language-bash"># rsync copies files, sending only the differences
+rsync [options] source destination</code></pre>
+<p>What makes it different from <code>scp</code>:</p>
+<table><thead><tr><th>Feature</th><th>What it means</th></tr></thead><tbody><tr><td>Incremental transfer</td><td>only the differences between source and destination are transferred, which reduces transfer time</td></tr><tr><td>Remote synchronization</td><td>works between local and remote systems, using SSH</td></tr><tr><td>Partial transfers</td><td>an interrupted transfer can resume where it left off (with <code>--partial</code>)</td></tr><tr><td>Bandwidth limitation</td><td>you can limit the bandwidth <code>rsync</code> uses</td></tr><tr><td>Filtering</td><td>include or exclude specific files or directories</td></tr></tbody></table>
+<p>The switches that matter first:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-a</code>, <code>--archive</code></td><td>archive mode, the common choice for most synchronization tasks: preserves permissions, timestamps and other attributes</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>detailed output, including the names of the files being transferred</td></tr><tr><td><code>-r</code>, <code>--recursive</code></td><td>copies directories and their contents recursively</td></tr><tr><td><code>-z</code>, <code>--compress</code></td><td>compression during the transfer, which can reduce network traffic</td></tr><tr><td><code>-h</code>, <code>--human-readable</code></td><td>file sizes in a human-readable format</td></tr><tr><td><code>-n</code>, <code>--dry-run</code></td><td>a dry run: shows what would be done without changing anything, for previewing</td></tr></tbody></table>
+<p>To synchronize a local directory to a remote server:</p>
+<pre><code class="language-bash"># -a archive mode (keeps permissions, times, links), -v verbose, -z compress
+# while sending
+rsync -avz /local/directory/ user@remote_server:/remote/directory/</code></pre>
+<p>And the other way, remote to local:</p>
+<pre><code class="language-bash"># the same, in the other direction: remote to local
+rsync -avz user@remote_server:/remote/directory/ /local/directory/</code></pre>
+<p>Mind the slash at the end of the source:</p>
+<pre><code class="language-bash"># trailing / on source/ means: copy its contents, not the folder itself
+rsync -avz source/ user@remote_server:/path/to/destination/</code></pre>
+<p>The files and directories from <code>source/</code> are synchronized with the location on the remote server. It works for two local directories too: just give local paths as the source and the destination.</p>
+<h2>Which one, when?</h2>
+<table><thead><tr><th>Reach for...</th><th>When</th></tr></thead><tbody><tr><td><code>scp</code></td><td>a one-time secure copy; you are sending a single file or a few files to another system; the task is simple and needs no ongoing synchronization</td></tr><tr><td><code>rsync</code></td><td>you synchronize directories regularly and want minimal data transfer; the files are many and change over time; you want backups or a mirror where source and destination end up identical</td></tr></tbody></table>
+<p>Both need SSH key or password access to the remote system. <code>scp</code> shows a progress indicator as it copies, and <code>rsync</code> does with <code>--progress</code>. (<code>scp</code> is not the only secure way: SFTP is another, and so is <code>rsync</code> over SSH.)</p>
+<p>The weekend backup is a good <code>rsync</code>: one command, and from Saturday on only what changed travels. The files are safe. Next chapter: getting software onto the machine in the first place.</p>
+<h3>Questions about archives and copies</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Archiving versus compressing?</td><td>Archiving bundles multiple files or directories into one file, preserving their structure and permissions. Compressing reduces the size of a file or archive to save storage space. The two are often combined, as in <code>tar</code>.</td></tr><tr><td>How do you extract a tar archive?</td><td><code>tar -xvf archive.tar</code>: <code>-x</code> extracts, and the files and directories are unpacked from the archive.</td></tr><tr><td>Is <code>scp</code> the only secure way to copy files between systems?</td><td>No. There are also SFTP (SSH File Transfer Protocol) and <code>rsync</code> over SSH. The choice depends on your requirements.</td></tr><tr><td>Can <code>rsync</code> synchronize two local directories?</td><td>Yes: give local paths as the source and destination.</td></tr><tr><td>Why compress tar archives?</td><td>The archive is smaller, which is more efficient for storage and transfer, and it can save bandwidth and time during transfers.</td></tr></tbody></table>
+<h1>Chapter 13: Installing and Updating Software Packages</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-42.png" alt="Section title card with the prompt line installing_and_updating_software_packages" loading="lazy"></p>
+<p>Thursday, 10:00. A security patch is announced for a library that every server uses. Sam has to get it onto the machines today, and that depends on two things he may have skipped: whether the system is allowed to receive updates at all, and which tool installs them. Software is the heart of the system, and managing it properly is vital for stability and security.</p>
+<p>This chapter has three parts: attaching a system to a subscription, working with RPM packages, and letting Yum do the heavy lifting.</p>
+<h2>Allowed to update: <code>subscription-manager</code></h2>
+<p>Attaching a system to a subscription is what lets it receive software updates, security patches and support from the software provider. On Red Hat, the tool is <code>subscription-manager</code>, a command-line tool for attaching systems to subscriptions, and this chapter needs a system running a distribution that uses subscription-based software management.</p>
+<pre><code class="language-bash"># subscription-manager registers and manages Red Hat subscriptions
+subscription-manager [options]</code></pre>
+<p>To register a system with a Red Hat account:</p>
+<pre><code class="language-bash"># register this system with a Red Hat account
+subscription-manager register --username=myusername --password=mypassword</code></pre>
+<p>Replace <code>myusername</code> and <code>mypassword</code> with your own credentials. <code>register</code> registers the system, and <code>--username</code> and <code>--password</code> provide the credentials. One caution: a password typed in a command line stays in your shell history, and others can see it while the command runs, so prefer to leave <code>--password</code> out and let the tool ask for it.</p>
+<h2>Installing: <code>rpm</code> and <code>yum</code></h2>
+<p>RPM packages are a common way to distribute software on Linux, and Yum is a package manager that simplifies installing, updating and removing them. Two tools, two levels:</p>
+<table><thead><tr><th>Tool</th><th>What it is</th></tr></thead><tbody><tr><td><code>rpm</code></td><td>the low-level command-line tool for working with individual RPM packages</td></tr><tr><td><code>yum</code></td><td>the high-level package manager: it handles dependencies and simplifies package installation and updates on Red Hat-based systems</td></tr></tbody></table>
+<p>(On recent Red Hat releases <code>yum</code> is the older name for <code>dnf</code>, and the commands carry over.)</p>
+<p>The shapes:</p>
+<pre><code class="language-bash">rpm [options] package.rpm
+yum [options] command</code></pre>
+<p>To install an RPM package file:</p>
+<pre><code class="language-bash"># rpm -ivh installs a package file: i install, v verbose, h progress hashes
+rpm -ivh package.rpm</code></pre>
+<p>The three switches in <code>-ivh</code> do one job each:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>rpm -i</code></td><td>installs the specified package</td></tr><tr><td><code>rpm -v</code></td><td>verbose mode: more detail about the installation</td></tr><tr><td><code>rpm -h</code></td><td>shows hash marks (<code>#</code>) as the installation progresses, as a visual indication of progress</td></tr></tbody></table>
+<p>To update an installed package with Yum, from the repositories:</p>
+<pre><code class="language-bash"># yum updates an installed package from the repositories
+yum update package-name</code></pre>
+<p><code>yum update</code> updates installed packages, and <code>package-name</code> is the package you want to update. That is Sam&#x27;s patch: a single line, run on each server.</p>
+<p>The software is current. Now, where does it all live on disk? Next chapter: file systems.</p>
+<h3>Packaging questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>How do you attach a system to a subscription for updates?</td><td>With <code>subscription-manager</code>: <code>subscription-manager register --username=myusername --password=mypassword</code>, with your own credentials in place of <code>myusername</code> and <code>mypassword</code>. This is also how you register a system for Red Hat software updates.</td></tr><tr><td>What is the syntax to install an RPM package?</td><td><code>rpm -ivh package.rpm</code>, with the name of your package in place of <code>package.rpm</code>.</td></tr><tr><td>How do you update packages with Yum?</td><td><code>yum update package-name</code>, with the package you want to update.</td></tr><tr><td>What are RPM and Yum, and how do they differ?</td><td>RPM is a low-level package manager for individual packages. Yum is a high-level one that handles dependencies and simplifies installation and updates on Red Hat-based systems.</td></tr></tbody></table>
+<h1>Chapter 14: Accessing Linux File Systems</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-43.png" alt="Section title card with the prompt line accessing_linux_file_systems" loading="lazy"></p>
+<p>Tuesday, 14:00. The monitoring warns that a disk is nearly full, and a new one is waiting in the box. Before Sam touches anything he needs four skills, which are the four sections of this chapter: to <strong>identify</strong> the file systems and devices, to <strong>mount</strong> and unmount them, to <strong>link</strong> files so the same data can be reached from several places, and to <strong>locate</strong> files on the system. Together they enable the organization of data, storage management and efficient retrieval.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>df</code></td><td>displays disk space usage</td></tr><tr><td><code>lsblk</code></td><td>lists block devices</td></tr><tr><td><code>mount</code></td><td>mounts a file system</td></tr><tr><td><code>umount</code></td><td>unmounts a file system</td></tr><tr><td><code>ln</code></td><td>creates links between files</td></tr><tr><td><code>find</code></td><td>searches for files and directories</td></tr></tbody></table>
+<h2>Identify: <code>df</code> and <code>lsblk</code></h2>
+<p>Identifying file systems and devices is the first step in managing storage, and it is what lets an administrator make informed decisions about disk space allocation and organization.</p>
+<p><code>df</code> (&quot;disk free&quot;) shows disk space usage: the file system, total, used and available space, and the mount point. It helps you monitor space on mounted file systems and identify them and where they are mounted.</p>
+<pre><code class="language-bash"># df shows free space of the mounted filesystems; -h human-readable sizes
+df -h</code></pre>
+<p>For the file system that holds one directory:</p>
+<pre><code class="language-bash"># the filesystem that holds this directory
+df -h /path/to/directory</code></pre>
+<p>Syntax: <code>df [options] [file|directory]</code>. The <code>-h</code> switch gives sizes in a human-readable format, such as kilobytes and megabytes.</p>
+<p><code>lsblk</code> lists block devices in a tree, with disks, partitions and how they relate, which makes the hierarchy easy to understand. Syntax: <code>lsblk [options]</code>.</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-a</code></td><td>shows all devices, including empty ones</td></tr><tr><td><code>-b</code></td><td>prints sizes in bytes</td></tr><tr><td><code>-d</code></td><td>does not list the devices that sit under a disk, such as its partitions (no slaves or holders)</td></tr><tr><td><code>-f</code></td><td>shows information about the file systems: type, label and UUID</td></tr></tbody></table>
+<pre><code class="language-bash"># lsblk lists block devices; -a also shows empty ones
+lsblk -a</code></pre>
+<pre><code class="language-bash"># -b prints sizes in bytes
+lsblk -b</code></pre>
+<pre><code class="language-bash"># -f shows filesystem type, label and UUID
+lsblk -f</code></pre>
+<p><code>df -h</code> shows the file systems, their sizes and where they are mounted. <code>lsblk</code> shows the disks and partitions and how they relate. With both, Sam knows where the new disk is.</p>
+<h2>Mount and unmount: <code>mount</code> and <code>umount</code></h2>
+<p>Mounting attaches a file system to the directory tree so you can use its files, and unmounting detaches it. Mounting makes the data available, and unmounting removes that access. You use <code>mount</code> for partitions, external drives, network shares and other storage, and you need <code>umount</code> before physically removing a device or disconnecting a network share. Doing both properly avoids data corruption and keeps the system stable.</p>
+<table><thead><tr><th>Command</th><th>Syntax</th><th>Switches</th></tr></thead><tbody><tr><td><code>mount</code></td><td><code>mount [options] device_name directory</code></td><td><code>-t</code> the file system type; <code>-o</code> mount options</td></tr><tr><td><code>umount</code></td><td><code>umount [options] directory</code></td><td><code>-l</code> lazy unmount: detach the file system as soon as it is not in use; <code>-f</code> force unmount, even if it is in use</td></tr></tbody></table>
+<p>To mount an ext4 file system on <code>/dev/sdb1</code> at the directory <code>/mnt/data</code>:</p>
+<pre><code class="language-bash"># mount attaches the filesystem on /dev/sdb1 at /mnt/data; -t gives the
+# filesystem type
+mount -t ext4 /dev/sdb1 /mnt/data</code></pre>
+<p>To mount an NFS share from a remote server, with options:</p>
+<pre><code class="language-bash"># mount an NFS share from a server; -o gives mount options (rw = read-write)
+mount -t nfs -o rw,hard,intr server:/share /mnt/nfs</code></pre>
+<p>(The <code>intr</code> option is kept for backward compatibility; Linux has ignored it since kernel 2.6.25.) To unmount:</p>
+<pre><code class="language-bash"># umount detaches the filesystem mounted at /mnt/data
+umount /mnt/data</code></pre>
+<p>And to force it:</p>
+<pre><code class="language-bash"># -f forces it
+umount -f /mnt/data</code></pre>
+<h3>Do you have to say which type?</h3>
+<p>Not necessarily. Without <code>-t</code>, <code>mount</code> guesses the file system type itself, by looking at the device:</p>
+<pre><code class="language-bash"># mount without -t: the type is detected
+mount /dev/sdb1 /mnt/data</code></pre>
+<p>There is no fixed default type. <code>/etc/fstab</code> comes in elsewhere: it is the system configuration file that lists disk drives and partitions, their mount points and their file system types, and <code>mount</code> reads it when you name only the device or only the directory. If neither works, say the type explicitly with <code>-t</code>.</p>
+<h2>Links: <code>ln</code></h2>
+<p>Links let you reach the same data from several places, as a shortcut or a more efficient way to organize files. <code>ln</code> creates them, in two kinds:</p>
+<table><thead><tr><th></th><th>Hard link</th><th>Symbolic link (symlink)</th></tr></thead><tbody><tr><td>What it is</td><td>another directory entry that points to the same inode, which holds the file&#x27;s data</td><td>a special file that points to another file or directory, more like a shortcut in Windows</td></tr><tr><td>Disk space</td><td>doesn&#x27;t occupy additional disk space</td><td>occupies its own disk space</td></tr><tr><td>Changes</td><td>a change made through one hard link shows in all the others</td><td>the symlink points at the original, so it follows the file; if the original goes away, the symlink is left pointing at nothing</td></tr><tr><td>Across file systems</td><td>cannot span different file systems</td><td>can</td></tr><tr><td>Command</td><td><code>ln target link_name</code> (the default)</td><td><code>ln -s target link_name</code></td></tr></tbody></table>
+<p>Syntax: <code>ln [options] target link_name</code>. <code>-s</code> makes symbolic links instead of hard links, and <code>-t</code> names the directory where the link is created.</p>
+<pre><code class="language-bash"># ln makes a hard link: a second name for the same file
+ln /path/to/original-file /path/to/hard-link</code></pre>
+<pre><code class="language-bash"># ln -s makes a symbolic link: a small file that points to a path
+ln -s /path/to/original-file /path/to/symlink</code></pre>
+<p>Three real examples. A hard link <code>backup.txt</code> for <code>data.txt</code>, in the same directory:</p>
+<pre><code class="language-bash"># This creates a hard link in the same directory.
+ln data.txt backup.txt</code></pre>
+<p>A symbolic link <code>shortcut</code>, for <code>document.pdf</code> in <code>/home/user/documents</code>:</p>
+<pre><code class="language-bash"># This creates a symbolic link in a different directory.
+ln -s /home/user/documents/document.pdf /path/to/shortcut</code></pre>
+<p>And a symbolic link created in a chosen directory with <code>-t</code>:</p>
+<pre><code class="language-bash"># This creates a symbolic link in the specified target directory.
+ln -s -t /path/to/target-directory /path/to/symlink-directory</code></pre>
+<p>When you make symlinks, give the full path to the target file or directory.</p>
+<h2>Locate: <code>find</code> and <code>locate</code></h2>
+<p>Locating files, configuration files or specific data, efficiently, is an essential skill. There are two tools with different strengths: <code>find</code> walks the file system and checks each file against your criteria, and <code>locate</code> looks up a pre-built database, which makes it faster, but it may not have the most up-to-date results.</p>
+<table><thead><tr><th></th><th><code>find</code></th><th><code>locate</code></th></tr></thead><tbody><tr><td>Syntax</td><td><code>find [path] [expression]</code>: <code>[path]</code> is where to start, <code>[expression]</code> the criteria</td><td><code>locate [options] pattern</code></td></tr><tr><td>Strength</td><td>powerful and flexible: criteria such as name, type, size and timestamps, and it can run commands on what it finds with <code>-exec</code></td><td>fast: it searches a pre-built database; case-insensitive and regular-expression search; statistics about the database</td></tr><tr><td>Catch</td><td>slower; granular control</td><td>results may be out of date until the database is rebuilt</td></tr></tbody></table>
+<p>The <code>find</code> switches:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-name pattern</code></td><td>files and directories with a specific name pattern</td></tr><tr><td><code>-type type</code></td><td>the type of file to search for: <code>-type f</code> for files, <code>-type d</code> for directories</td></tr><tr><td><code>-size size</code></td><td>files of a specific size</td></tr><tr><td><code>-exec command {} \;</code></td><td>executes a command on the found items</td></tr><tr><td><code>-ctime n</code>, <code>-mtime n</code></td><td>files whose status changed (<code>-ctime</code>) or data was modified (<code>-mtime</code>) <code>n</code> days ago; write <code>-n</code> (for example <code>-mtime -7</code>) for &quot;within the last n days&quot;</td></tr><tr><td><code>-maxdepth levels</code></td><td>limits the search depth to that number of directory levels</td></tr><tr><td><code>-mindepth levels</code></td><td>the minimum directory depth for the search</td></tr></tbody></table>
+<p>The <code>locate</code> switches:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-i</code></td><td>case-insensitive search</td></tr><tr><td><code>-r</code></td><td>treats the pattern as a regular expression</td></tr><tr><td><code>-e</code></td><td>prints only the entries that still exist</td></tr><tr><td><code>-b</code></td><td>matches the pattern only against the file name, not the folder path</td></tr><tr><td><code>-l n</code></td><td>limits the number of results to <code>n</code></td></tr><tr><td><code>-S</code></td><td>shows statistics about the database</td></tr></tbody></table>
+<p>To find files with a specific name:</p>
+<pre><code class="language-bash"># find searches from this folder; -name matches the file name
+find /path/to/search -name &quot;filename&quot;</code></pre>
+<p>To find the files that contain a text pattern, combine <code>find</code> with <code>grep</code>:</p>
+<pre><code class="language-bash"># -type f only files; -exec runs grep -l on each one ({} is the file name,
+# \; ends the command);
+# grep -l prints the names of the files that contain the pattern
+find /path/to/search -type f -exec grep -l &quot;pattern&quot; {} \;</code></pre>
+<p>Some concrete searches. Every file called <code>file.txt</code> under the current directory:</p>
+<pre><code class="language-bash"># search from the current folder (.) for files named file.txt
+find . -name &quot;file.txt&quot;</code></pre>
+<p>The files modified in the last 7 days in <code>/data</code>, listed with <code>ls -l</code>:</p>
+<pre><code class="language-bash"># -type f only files; -mtime -7 modified within the last 7 days; -exec ...
+# {} \; runs ls -l on each match
+find /data -type f -mtime -7 -exec ls -l {} \;</code></pre>
+<p>Every file larger than 10 MB under the home directory:</p>
+<pre><code class="language-bash"># ~/ is your home folder; -size +10M means bigger than 10 MiB
+find ~/ -type f -size +10M</code></pre>
+<p>And <code>locate</code>. Anything with &quot;document&quot; in its name, fast:</p>
+<pre><code class="language-bash"># locate searches a prebuilt file-name database (fast)
+locate pattern</code></pre>
+<pre><code class="language-bash"># find paths containing the word document
+locate document</code></pre>
+<p>A case-insensitive search for names that begin with &quot;backup&quot; (the <code>^</code> means &quot;starts with&quot;, which needs <code>-r</code>, the regular expression switch):</p>
+<pre><code class="language-bash"># -i ignore case; -r the pattern is a regular expression; -b match only the
+# file name (not the folder path); ^ = starts with
+locate -i -r -b &quot;^backup&quot;</code></pre>
+<p>The database statistics:</p>
+<pre><code class="language-bash"># -S prints statistics about the locate database
+locate -S</code></pre>
+<p>If the database is out of date, rebuild it, which needs root:</p>
+<pre><code class="language-bash"># updatedb rebuilds that database (needs root)
+sudo updatedb</code></pre>
+<p>Reach for <code>find</code> when you need specific criteria and want current results, and for <code>locate</code> for a quick search by file name.</p>
+<p>Sam found the disk, mounted it and linked the old path to the new one. One more thing the data centre does for him: it lets him pretend to have more machines than he does.</p>
+<h3>File system questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why identify file systems and devices?</td><td>It is essential for managing storage: you learn which file systems are available, which devices are connected and how they are organized, which you need for mounting, unmounting and managing storage.</td></tr><tr><td>When do you use <code>mount</code>?</td><td>When you need to make the content of a storage device accessible to your file system: partitions, external drives, network shares and other storage, attached to specific directories.</td></tr><tr><td>Mounting versus unmounting?</td><td>Mounting attaches a storage device&#x27;s content to a directory in the hierarchy, which makes the data available. Unmounting detaches it, which makes it inaccessible.</td></tr><tr><td>How do you identify file systems and devices?</td><td>With <code>df</code> (disk space usage and mounted file systems) and <code>lsblk</code> (block devices, including disks and partitions).</td></tr><tr><td>What are symbolic links?</td><td>Files that act as pointers to other files or directories: a convenient way to reference them without duplicating data. They are created with <code>ln -s</code>.</td></tr></tbody></table>
+<h1>Chapter 15: Using Virtualized Systems</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-44.png" alt="Section title card with the prompt line using_virtualized_systems" loading="lazy"></p>
+<p>Wednesday, 16:00. Sam needs a throwaway machine to test tonight&#x27;s change, and there is no spare hardware. He does not need any. Virtualization lets you run several operating systems on one physical machine, which is why it is used for server consolidation, test environments and development, and why it brings flexibility, resource optimization and efficient infrastructure management.</p>
+<p>This chapter is about managing a local virtualization host and installing a new virtual machine, mostly with <strong>KVM</strong> (Kernel-Based Virtual Machine) and its tools.</p>
+<table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>virsh</code></td><td>a command-line utility for managing virtual machines using libvirt</td></tr><tr><td><code>virsh list</code></td><td>lists the running virtual machines</td></tr><tr><td><code>virsh start</code></td><td>starts a virtual machine</td></tr><tr><td><code>virt-install</code></td><td>creates virtual machines</td></tr><tr><td><code>virt-viewer</code></td><td>a graphical tool for accessing virtual machines</td></tr></tbody></table>
+<h2>Building the machine: <code>virt-install</code></h2>
+<p><code>virt-install</code> is a command-line tool for creating and installing virtual machines: it creates, configures and installs virtualized instances of various operating systems, and it is commonly used in KVM environments. You need the ISO image of the operating system you want to install. Syntax: <code>virt-install [OPTIONS]</code>.</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>--name</code></td><td>the name of the virtual machine</td></tr><tr><td><code>--memory</code></td><td>the amount of memory allocated to it</td></tr><tr><td><code>--vcpus</code></td><td>the number of virtual CPUs</td></tr><tr><td><code>--cdrom</code></td><td>the ISO image to install the operating system from</td></tr><tr><td><code>--disk</code></td><td>the virtual disk&#x27;s storage</td></tr><tr><td><code>--network NETWORK</code></td><td>the virtual machine&#x27;s network</td></tr></tbody></table>
+<pre><code class="language-bash"># virt-install creates a virtual machine: --name its name, --memory in MiB,
+# --vcpus CPU count,
+# --cdrom the installer image, --disk size=10 a new disk of 10 GB
+virt-install --name my-vm \
+  --memory 1024 \
+  --vcpus 2 \
+  --cdrom /path/to/your-os.iso \
+  --disk size=10</code></pre>
+<p>That creates a virtual machine named <code>my-vm</code> with 1 GB of memory, 2 virtual CPUs, an OS ISO image to install from and a 10 GB virtual disk.</p>
+<p>By the end of the chapter you can create a new virtual machine with <code>virt-install</code>, install an operating system of your choice and manage its basic configuration.</p>
+<p>Sam&#x27;s test machine is running, and the week is nearly over. One last chapter is left: the review.</p>
+<h3>Virtual machine questions</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is the main purpose of creating a virtual machine?</td><td>To simulate a separate, self-contained computing environment inside a physical host. You can run several operating systems on one physical server, use the hardware efficiently, and make testing, development and system management easier.</td></tr><tr><td>Can you install any operating system with <code>virt-install</code>?</td><td>A wide range, yes. If you have the ISO image of the operating system, you can create a virtual machine and install it.</td></tr><tr><td>How do you manage a virtual machine&#x27;s resources?</td><td>By the options (memory, CPU cores, disk size) you give <code>virt-install</code>, and later you can change them with tools such as <code>virsh</code>.</td></tr><tr><td>Can several virtual machines share one physical server?</td><td>Yes. How many depends on the server&#x27;s hardware resources, but platforms like KVM are designed to support multiple virtual machines on one host.</td></tr><tr><td>How do you reach a virtual machine after you create it?</td><td>Through methods such as remote desktop access or SSH, depending on the operating system you installed and how it is configured.</td></tr></tbody></table>
+<h1>Chapter 16: Comprehensive Review</h1>
+<p><img src="../../../../fields/system-administration/linux-basics/images/linux-administration-i-45.png" alt="Section title card with the prompt line comprehensive_review" loading="lazy"></p>
+<p>Friday, 17:55. Sam closes the laptop and looks back over the week: he has logged in two ways, found files, made accounts, stopped a runaway process, locked down SSH, read the logs, patched a server, mounted a disk and started a virtual machine. This last chapter is the review. It has no sections of its own: it is a series of questions and tasks that test your knowledge of system administration, file management, users and groups, permissions, processes, networking and more.</p>
+<p>The point is to reinforce what you know and to prepare you for real administration tasks: to assess your understanding, to practise real-world problems, and to consolidate your expertise, so that you can tackle Linux system administration tasks with confidence, troubleshoot common issues and show your proficiency.</p>
+<p>Here are the commands from the course on one table:</p>
+<table><thead><tr><th>Command</th><th>What it does</th><th>Syntax</th><th>Switches</th></tr></thead><tbody><tr><td><code>cd</code></td><td>changes the current working directory</td><td><code>cd [directory]</code></td><td></td></tr><tr><td><code>pwd</code></td><td>prints the current working directory (its absolute path)</td><td><code>pwd</code></td><td></td></tr><tr><td><code>ls</code></td><td>lists files and directories in a directory</td><td><code>ls [options] [directory]</code></td><td><code>-l</code> long format, <code>-a</code> all files, <code>-h</code> human-readable size</td></tr><tr><td><code>find</code></td><td>searches for files and directories</td><td><code>find [path] [expression]</code></td><td><code>-name</code> by name, <code>-type</code> by type, <code>-exec</code> execute a command</td></tr><tr><td><code>locate</code></td><td>quickly finds files and directories, using a pre-built index</td><td><code>locate [options] &lt;file&gt;</code></td><td></td></tr><tr><td><code>cp</code></td><td>copies files and directories</td><td><code>cp [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-r</code> recursive, <code>-i</code> interactive, <code>-u</code> update</td></tr><tr><td><code>mv</code></td><td>moves or renames files and directories</td><td><code>mv [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-i</code> interactive, <code>-u</code> update</td></tr><tr><td><code>rm</code></td><td>removes files and directories</td><td><code>rm [options] &lt;file(s)&gt;</code></td><td><code>-r</code> recursive, <code>-i</code> interactive</td></tr><tr><td><code>nano</code></td><td>a simple text editor, for editing text files in the terminal</td><td><code>nano [options] [file]</code></td><td></td></tr><tr><td><code>vim</code></td><td>a powerful text editor, for advanced text editing</td><td><code>vim [options] [file]</code></td><td></td></tr><tr><td><code>man</code></td><td>reads manual pages: documentation and help</td><td><code>man [command]</code></td><td></td></tr><tr><td><code>ps</code></td><td>lists information about processes</td><td><code>ps [options]</code></td><td><code>aux</code> lists all processes, <code>-ef</code> lists every process in full format</td></tr><tr><td><code>kill</code></td><td>terminates processes, with different signals</td><td><code>kill [options] &lt;process ID&gt;</code></td><td><code>-9</code> forceful termination, <code>-15</code> graceful termination</td></tr><tr><td><code>chmod</code></td><td>changes file permissions</td><td><code>chmod [options] &lt;permissions&gt; &lt;file&gt;</code></td><td><code>+x</code> add execute permission, <code>-w</code> remove write permission</td></tr><tr><td><code>chown</code></td><td>changes file ownership</td><td><code>chown [options] &lt;user:group&gt; &lt;file&gt;</code></td><td></td></tr><tr><td><code>df</code></td><td>displays disk space usage</td><td><code>df [options] [filesystem]</code></td><td><code>-h</code> human-readable size</td></tr><tr><td><code>lsblk</code></td><td>lists block devices</td><td><code>lsblk [options] [device]</code></td><td></td></tr><tr><td><code>mount</code></td><td>mounts a file system</td><td><code>mount [options] &lt;device&gt; &lt;mountpoint&gt;</code></td><td></td></tr><tr><td><code>umount</code></td><td>unmounts a file system</td><td><code>umount [options] &lt;mountpoint&gt;</code></td><td></td></tr><tr><td><code>ln</code></td><td>creates links (hard or symbolic) between files</td><td><code>ln [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-s</code> symbolic link, <code>-T</code> treat the link name as a normal file</td></tr></tbody></table>
+<h1>Credits</h1>
+<ul><li>RedHat Documentation</li><li><a href="https://www.itprotoday.com/linux/depth-overview-linux-file-system-hierarchy">ITProToday</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/linux-basics/linux-administration-i">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

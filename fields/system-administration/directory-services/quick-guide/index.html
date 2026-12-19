@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/quick-guide/">
+<meta name="description" content="Quick guide: install OpenLDAP&#x27;s slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory">
+<meta property="og:description" content="Quick guide: install OpenLDAP&#x27;s slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/directory-services/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/directory-services/quick-guide"></script>
+<main>
+<h1>Stand Up an OpenLDAP Server, and Join a Linux Node to Active Directory</h1>
+<p><em>Quick guide: install OpenLDAP&#x27;s slapd and open port 389 for good, then join a Linux node to AD with realm and SSSD, with the same UIDs on every node.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/directory-services/ldap/">The Directory Nobody Could Reach</a>. Use it for a first OpenLDAP server on Fedora. You will end with <code>slapd</code> running and port 389 open now and after a reboot.</p>
+<p><strong>Part 2, [join a node to AD](/fields/system-administration/directory-services/quick-guide.md?id=join-a-linux-node-to-active-directory):</strong> quick guide for <a href="../../../../fields/system-administration/directory-services/join-linux-to-ad/">Whose File Is This?</a>.</p></blockquote>
+<h2>Before you start</h2>
+<ul><li>A Fedora server (on RHEL 8 and later <code>openldap-servers</code> is gone: use IdM or 389 Directory Server).</li><li>Root on the server, and a second machine to test from.</li><li>firewalld running on the server.</li></ul>
+<h2>Steps</h2>
+<ol><li>Install and start the server.</li></ol>
+<pre><code class="language-bash">   yum install -y openldap openldap-servers
+   systemctl start slapd
+   systemctl enable slapd</code></pre>
+<p><strong>Expect:</strong> <code>systemctl status slapd</code> shows <code>active (running)</code>. <strong>If not:</strong> read <code>journalctl -u slapd</code>.</p>
+<ol><li>Check it listens.</li></ol>
+<pre><code class="language-bash">   ss -ltnp | grep 389</code></pre>
+<p><strong>Expect:</strong> <code>slapd</code> on port 389.</p>
+<ol><li>Open the port, saved and loaded.</li></ol>
+<pre><code class="language-bash">   firewall-cmd --permanent --add-port=389/tcp
+   firewall-cmd --reload</code></pre>
+<p><strong>Expect:</strong> <code>firewall-cmd --list-ports</code> shows <code>389/tcp</code>. <strong>If not:</strong> the rule is only in <code>firewall-cmd --permanent --list-ports</code>, so run <code>--reload</code> again.</p>
+<ol><li>Test from a client, not from the server.</li></ol>
+<pre><code class="language-bash">   ldapsearch -x -H ldap://SERVER -b dc=example,dc=org uid=alice</code></pre>
+<p><strong>Expect:</strong> an answer (entries, or none if the tree is still empty). <strong>If not:</strong> <code>Can&#x27;t contact LDAP server (-1)</code> means the port is closed between you, or the host name is wrong.</p>
+<ol><li>Look at the configuration tree, read-only.</li></ol>
+<pre><code class="language-bash">   ls /etc/openldap/slapd.d/cn\=config</code></pre>
+<p><strong>Expect:</strong> LDIF files. Change them with <code>ldapmodify</code>, never by hand.</p>
+<h2>Tips and tricks</h2>
+<ul><li><code>--permanent</code> saves; <code>--reload</code> loads. Always both.</li><li>Compare <code>firewall-cmd --list-ports</code> with <code>firewall-cmd --permanent --list-ports</code>.</li><li>A DN reads leaf to root: <code>uid=alice,ou=people,dc=example,dc=org</code>.</li><li>LDAP is 389/tcp; LDAP over TLS is 636/tcp.</li></ul>
+<h2>Warnings</h2>
+<blockquote><p>[!WARNING] A single directory server is the login for every node that uses it. Plan a replica and client caching before the cluster depends on it.</p></blockquote>
+<ul><li>A test from the server itself skips its own firewall and proves nothing about clients.</li></ul>
+<h2>If it fails</h2>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>Can&#x27;t contact LDAP server (-1)</code> from clients only</td><td>Port saved but not loaded</td><td><code>firewall-cmd --reload</code></td></tr><tr><td>Same, from the server too</td><td><code>slapd</code> not running</td><td>Step 1</td></tr><tr><td><code>No package openldap-servers available</code> on RHEL 8+</td><td>Removed from RHEL</td><td>IdM or 389 Directory Server</td></tr></tbody></table>
+<h2>Roll back</h2>
+<p><code>firewall-cmd --permanent --remove-port=389/tcp</code> then <code>firewall-cmd --reload</code>; <code>systemctl disable --now slapd</code>. <strong>Don&#x27;t:</strong> edit the <code>cn=config</code> files by hand.</p>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/directory-services/ldap/">The Directory Nobody Could Reach</a>.</p>
+<hr>
+<h2>Join a Linux node to Active Directory</h2>
+<p>You will end with an Ubuntu node joined to AD, users with the same UID as on every other node, and logins limited to one group. Tested on Ubuntu 26.04 against a Samba 4.23 AD DC.</p>
+<h3>Before you start</h3>
+<ul><li>The node&#x27;s <code>/etc/resolv.conf</code> points at an AD DNS server, and its clock is synced.</li><li>An AD account allowed to join computers.</li><li>Users in AD carry <code>uidNumber</code>/<code>gidNumber</code> (RFC 2307), or you accept computed UIDs on <strong>every</strong> node.</li></ul>
+<h3>Steps</h3>
+<ol><li>Install the tools.</li></ol>
+<pre><code class="language-bash">   apt install -y realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin krb5-user</code></pre>
+<ol><li>Find the domain.</li></ol>
+<pre><code class="language-bash">   dig SRV _kerberos._tcp.hpc.internal +short
+   realm discover hpc.internal</code></pre>
+<p><strong>Expect:</strong> <code>0 100 88 dc01.hpc.internal.</code>, then <code>server-software: active-directory</code>. <strong>If not:</strong> DNS is wrong; stop here.</p>
+<ol><li>Join, and watch it.</li></ol>
+<pre><code class="language-bash">   realm join -v -U Administrator hpc.internal</code></pre>
+<p><strong>Expect:</strong> <code>Successfully enrolled machine in realm</code>, and <code>klist -k /etc/krb5.keytab</code> lists <code>host/&lt;node&gt;@HPC.INTERNAL</code>.</p>
+<ol><li>Make UIDs the same everywhere: in <code>/etc/sssd/sssd.conf</code>, set <code>ldap_id_mapping = False</code> (RFC 2307 users) and <code>use_fully_qualified_names = False</code> if your scripts use short names. Then:</li></ol>
+<pre><code class="language-bash">   systemctl stop sssd
+   rm -f /var/lib/sss/db/*.ldb      # SSSD keeps old IDs in its cache; only with the DC reachable
+   systemctl start sssd
+   id ahmed</code></pre>
+<p><strong>Expect:</strong> <code>uid=10001(ahmed) gid=10000(hpc-users)</code>, the AD numbers. <strong>If you see</strong> <code>uid=704401104(...)</code>: mapping is still on.</p>
+<ol><li>Allow one group to log in, and test it without a password.</li></ol>
+<pre><code class="language-bash">   realm permit -g hpc-users
+   sssctl user-checks ahmed -a acct</code></pre>
+<p><strong>Expect:</strong> <code>pam_acct_mgmt: Success</code>.</p>
+<ol><li>Get a ticket.</li></ol>
+<pre><code class="language-bash">   kinit ahmed@HPC.INTERNAL &amp;&amp; klist</code></pre>
+<p><strong>Expect:</strong> a <code>krbtgt/HPC.INTERNAL@HPC.INTERNAL</code> ticket, valid 10 hours.</p>
+<h3>If it fails</h3>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>realm discover</code> finds nothing</td><td>DNS not pointing at a DC</td><td>Fix <code>/etc/resolv.conf</code></td></tr><tr><td><code>id ahmed</code>: no such user, <code>id ahmed@hpc.internal</code> works</td><td>Fully qualified names on</td><td><code>use_fully_qualified_names = False</code></td></tr><tr><td>Different UID on two nodes</td><td>Different <code>ldap_id_mapping</code></td><td>Same <code>sssd.conf</code> everywhere</td></tr><tr><td><code>id</code> works, login refused</td><td>PAM account phase</td><td><code>sssctl user-checks &lt;u&gt; -a acct</code>, then <code>realm permit -g</code></td></tr><tr><td><code>Clock skew too great</code></td><td>Clock drift</td><td>Sync time with the DC</td></tr></tbody></table>
+<h3>Roll back</h3>
+<p><code>realm leave hpc.internal</code> removes the node&#x27;s setup (add <code>-U &lt;admin&gt; --remove</code> to delete the computer account too; not run in the test). <strong>Don&#x27;t:</strong> copy one node&#x27;s <code>/etc/krb5.keytab</code> to another: each node has its own.</p>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/directory-services/join-linux-to-ad/">Whose File Is This?</a>, and <a href="../../../../fields/system-administration/directory-services/active-directory/">Four Protocols in a Trench Coat</a> for the Kerberos side.</p>
+<p><a href="../../../../#/fields/system-administration/directory-services/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" role="img" aria-label="The cgroup v2 tree as a hotel floor plan. Under /sys/fs/cgroup there is one tree: system.slice holds sshd.service and a docker container scope, and user.slice holds user-1000.slice. Each one is a directory. Opening the container's directory shows files to read, memory.current and memory.pressure, and files to write, memory.high and memory.max. Writing echo 300M &gt; memory.max changes the limit, and reading the file back gives 314572800 bytes.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+.box{fill:var(--card);stroke:var(--edge);stroke-width:1.5}.wire{stroke:var(--muted);stroke-width:1.8;fill:none}.sm{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:600}@keyframes c0{0%,24%{opacity:1}25%,100%{opacity:0}}.c0{animation:c0 16s infinite}@keyframes c1{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}.c1{animation:c1 16s infinite}@keyframes c2{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}.c2{animation:c2 16s infinite}@keyframes c3{0%,74%{opacity:0}75%,100%{opacity:1}}.c3{animation:c3 16s infinite}@keyframes hl{0%,24%{opacity:0}25%,100%{opacity:1}}.hl{animation:hl 16s infinite}@keyframes card{0%,24%{opacity:0}25%,100%{opacity:1}}.card{animation:card 16s infinite}@keyframes rd{0%,49%{opacity:0}50%,100%{opacity:1}}.rd{animation:rd 16s infinite}@keyframes wr{0%,74%{opacity:0}75%,100%{opacity:1}}.wr{animation:wr 16s infinite}@keyframes cmd{0%,79%{opacity:0}80%,100%{opacity:1}}.cmd{animation:cmd 16s infinite}@keyframes val0{0%,24%{opacity:0}25%,85%{opacity:1}86%,100%{opacity:0}}.val0{animation:val0 16s infinite}@keyframes val1{0%,85%{opacity:0}86%,100%{opacity:1}}.val1{animation:val1 16s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1,.c2,.val0{animation:none;opacity:0}.c3,.hl,.card,.rd,.wr,.cmd,.val1{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Everything is a folder</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. One tree under /sys/fs/cgroup</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Each service, session, container: a folder</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. Some files you read: how it is doing</text>
+<text x="24" y="66" class="txt c3" style="font-weight:600">4. Some files you write: the controls</text>
+<circle cx="390" cy="32" r="6" fill="var(--edge)"/><circle cx="390" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c2"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c3"/>
+<path class="wire" d="M240 122 V138.0 H150 V154"/>
+<path class="wire" d="M240 122 V138.0 H392 V154"/>
+<path class="wire" d="M150 182 V198.0 H74 V214"/>
+<path class="wire" d="M150 182 V198.0 H225 V214"/>
+<path class="wire" d="M392 182 V198.0 H392 V214"/>
+<g filter="url(#sh)"><rect class="box" x="170.89999999999998" y="94" width="138.20000000000002" height="28" rx="7"/></g><text x="240" y="113" class="sm" text-anchor="middle">/sys/fs/cgroup</text>
+<g filter="url(#sh)"><rect class="box" x="89.19999999999999" y="154" width="121.60000000000001" height="28" rx="7"/></g><text x="150" y="173" class="sm" text-anchor="middle">system.slice</text>
+<g filter="url(#sh)"><rect class="box" x="339.5" y="154" width="105.0" height="28" rx="7"/></g><text x="392" y="173" class="sm" text-anchor="middle">user.slice</text>
+<g filter="url(#sh)"><rect class="box" x="13.199999999999996" y="214" width="121.60000000000001" height="28" rx="7"/></g><text x="74" y="233" class="sm" text-anchor="middle">sshd.service</text>
+<g filter="url(#sh)"><rect class="box" x="143.45" y="214" width="163.10000000000002" height="28" rx="7"/></g><text x="225" y="233" class="sm" text-anchor="middle">docker-&lt;id&gt;.scope</text>
+<g filter="url(#sh)"><rect class="box" x="318.75" y="214" width="146.5" height="28" rx="7"/></g><text x="392" y="233" class="sm" text-anchor="middle">user-1000.slice</text>
+<rect class="hl" x="140.45" y="211" width="169.10000000000002" height="34" rx="9" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<g class="card"><path class="wire" d="M225 245 V290" style="stroke:var(--needle);stroke-dasharray:4 4"/>
+<g filter="url(#sh)"><rect x="24" y="290" width="432" height="282" rx="12" fill="var(--card)" stroke="var(--needle)" stroke-width="1.5"/></g>
+<text x="44" y="320" class="mono">docker-&lt;id&gt;.scope/</text>
+<text x="80" y="360" class="mono">memory.current</text>
+<g class="rd"><g transform="translate(46,348)"><path d="M0 7 Q10 -3 20 7 Q10 17 0 7 z" fill="none" stroke="var(--cached)" stroke-width="2"/><circle cx="10" cy="7" r="3.2" fill="var(--cached)"/></g><text x="436" y="360" class="txt" text-anchor="end" style="fill:var(--cached);font-weight:650">read</text></g>
+<text x="80" y="398" class="mono">memory.pressure</text>
+<g class="rd"><g transform="translate(46,386)"><path d="M0 7 Q10 -3 20 7 Q10 17 0 7 z" fill="none" stroke="var(--cached)" stroke-width="2"/><circle cx="10" cy="7" r="3.2" fill="var(--cached)"/></g><text x="436" y="398" class="txt" text-anchor="end" style="fill:var(--cached);font-weight:650">read</text></g>
+<text x="80" y="436" class="mono">memory.high</text>
+<g class="wr"><g transform="translate(48,421)"><path d="M3 16 L5 10 L15 0 L20 5 L10 15 z" fill="none" stroke="var(--thrd)" stroke-width="2" stroke-linejoin="round"/><path d="M3 16 L9 14" stroke="var(--thrd)" stroke-width="2"/></g><text x="436" y="436" class="txt" text-anchor="end" style="fill:var(--thrd);font-weight:650">write</text></g>
+<text x="80" y="474" class="mono">memory.max</text>
+<g class="wr"><g transform="translate(48,459)"><path d="M3 16 L5 10 L15 0 L20 5 L10 15 z" fill="none" stroke="var(--thrd)" stroke-width="2" stroke-linejoin="round"/><path d="M3 16 L9 14" stroke="var(--thrd)" stroke-width="2"/></g><text x="436" y="474" class="txt" text-anchor="end" style="fill:var(--thrd);font-weight:650">write</text></g>
+</g>
+<g class="val0"><text x="300" y="474" class="mono" style="fill:var(--muted)">max</text></g>
+<g class="val1"><text x="250" y="474" class="mono" style="fill:var(--thrd)">314572800</text></g>
+<g class="cmd"><rect x="44" y="496" width="392" height="58" rx="8" fill="var(--chip)"/><text x="58" y="520" class="mono">$ echo 300M &gt; memory.max</text><text x="58" y="542" class="hint">no special API: a write to a file</text></g>
+</svg>

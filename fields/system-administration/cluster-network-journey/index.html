@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Cluster Network Engineer&#x27;s Journey: From Half the Cluster Is Unreachable to Feeding Every GPU</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-network-journey/">
+<meta name="description" content="A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Cluster Network Engineer&#x27;s Journey: From Half the Cluster Is Unreachable to Feeding Every GPU">
+<meta property="og:description" content="A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-network-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-network-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/cluster-network-journey"></script>
+<main>
+<h1>The Cluster Network Engineer&#x27;s Journey: From Half the Cluster Is Unreachable to Feeding Every GPU</h1>
+<p><em>A field told as a role, from a node that sees half the cluster through addresses, the fabric, shared storage and collective communication to a GPU job that stays fast, and where it branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who makes sure the machines can reach each other and the data. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>The node that could see half the cluster</h2>
+<p>A new node joins. It reaches its neighbours and can&#x27;t reach anything in the other rack. Nothing is broken in the cable, the switch or the node. A mask was off by a few bits, so the node believed half the cluster was in a different place. (That is the story of <a href="../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>.)</p>
+<p>It is a good first lesson: the network is mostly arithmetic and agreements, and the failures look like physical faults until you read the numbers.</p>
+<hr>
+<h2>Stage 1: addresses, masks, and who can talk to whom</h2>
+<p><em>Which machines can reach which?</em> An address, a mask, a route and a VLAN decide it all, and you can work most of it out with a pencil. The quick version is <a href="../../../fields/system-administration/networking/quick-guide/">Check a Node&#x27;s Address, Mask and Route</a>, which walks from the network address to ARP and the route.</p>
+<p>Ari&#x27;s first habit: <strong>work out the range before you blame the wire.</strong></p>
+<h2>Stage 2: a fabric made for GPUs</h2>
+<p><em>Why not just use ordinary networking?</em> Because at this scale the CPU in the middle becomes the bottleneck. AI clusters use RDMA fabrics (InfiniBand or RoCE) with kernel bypass and zero-copy, and GPUDirect lets data move between GPUs and the network without a detour: <a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA, InfiniBand and GPUDirect</a>.</p>
+<h2>Stage 3: the data has to arrive too</h2>
+<p><em>Why can 10,000 GPUs starve on a full disk?</em> Because storage has its own limits. A parallel filesystem splits metadata from data, millions of small files starve the readers, and the real danger is the checkpoint, not the dataset: <a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Parallel Filesystems</a>.</p>
+<h2>Stage 4: the GPUs talking to each other</h2>
+<p><em>What does the speed number actually mean?</em> Training moves gradients between GPUs with collective operations, and the number you see is not the link&#x27;s number. <a href="../../../fields/benchmarks/nccl/">481 GB/s on a 900 GB/s Link</a> explains why a healthy node can show about half of its link speed. When it really is broken, <a href="../../../fields/benchmarks/nccl-failure-symptoms/">Eight GPUs in nvidia-smi, Zero in CUDA</a> sorts failures by what you see.</p>
+<p>The second habit: <strong>name the layer before you tune it.</strong> Address, fabric, storage or collective: each has its own measurement, and mixing them wastes the week.</p>
+<h2>Stage 5: keep the job on the fast part</h2>
+<p><em>Where should a multi-node job land?</em> The scheduler can know the switch layout and keep a job near itself: <a href="../../../fields/schedulers/slurm-ai-clusters/topology-aware-placement/">Keep the Job on One Switch</a>. Inside a node, placement matters as well: <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a>.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Reading the numbers behind a fault</td><td>a wrong mask looks exactly like a dead link</td></tr><tr><td>Knowing each layer&#x27;s ceiling</td><td>the link, the fabric, the storage and the collective all have their own</td></tr><tr><td>Separating healthy from fast</td><td>a node can be fine and still not reach its datasheet</td></tr><tr><td>Thinking about placement</td><td>distance in the switch tree costs real time</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>the machines the network connects</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Performance engineering</td><td>measuring what the fabric can do</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr><tr><td>Schedulers</td><td>placement as policy</td><td><a href="../../../fields/schedulers/slurm-admin-journey/">The Slurm Admin&#x27;s Journey</a></td></tr><tr><td>Security</td><td>who may reach what</td><td><a href="../../../fields/system-administration/security-journey/">The Security Journey</a></td></tr><tr><td>Machine learning</td><td>the jobs that fill the fabric</td><td><a href="../../../fields/generative-ai/llm-engineer-journey/">The LLM Engineer&#x27;s Journey</a></td></tr><tr><td>Reliability</td><td>finding the sick node on a healthy network</td><td><a href="../../../fields/system-administration/cluster-reliability-journey/">The Reliability Engineer&#x27;s Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/system-administration/cluster-network-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OSU Benchmarks, Explained Like You&#x27;re Debugging Them at 2 AM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/osu/">
+<meta name="description" content="What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="OSU Benchmarks, Explained Like You&#x27;re Debugging Them at 2 AM">
+<meta property="og:description" content="What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/osu/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/osu/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/osu"></script>
+<main>
+<h1>OSU Benchmarks, Explained Like You&#x27;re Debugging Them at 2 AM</h1>
+<p><em>What the OSU Micro-Benchmarks measure, the three that matter, how to build and run them, and a sane order for diagnosing slow network numbers.</em></p>
+<p>Sooner or later a ticket lands that says &quot;network seems slow, can you run OSU?&quot; and the person walks away. This page is what to know before you open a terminal: what OSU measures, which three programs to run, and what order to check things in when the numbers look bad.</p>
+<p>What to keep: OSU measures MPI over the network, one layer at a time, and one formula explains almost every curve it draws. Everything else is detail.</p>
+<p><strong>Where this page goes:</strong> what OSU is, the three programs, the formula behind every curve, which reference to compare against, how it differs from NCCL and BabelStream, then build, run and a checklist for bad numbers.</p>
+<hr>
+<h2>What it is</h2>
+<p><strong>OSU Micro-Benchmarks measure how well MPI talks over your network. Nothing more, nothing less.</strong></p>
+<p>Not your GPU. Not your CPU. Not your storage. Rank 0 sends a message to Rank 1. How long does it take, and how much data flows per second?</p>
+<h2>What it does for you</h2>
+<p>It answers one question you can&#x27;t answer from the application: <em>is my slow app slow because of my code or because of my network?</em> The programs do nothing but send messages back and forth, so if they&#x27;re slow, the code isn&#x27;t the reason. It doesn&#x27;t fix anything. It tells you which layer the problem lives in, the way a stethoscope does.</p>
+<h2>How we got here</h2>
+<p>OSU is <strong>Ohio State University</strong>, specifically its Network-Based Computing Lab, the group behind MVAPICH. People needed that one question answered, so the lab built tiny, boring, single-purpose test programs. Over the years the suite grew to cover MPI collectives, OpenSHMEM, UPC++ and, eventually, GPU buffers via CUDA.</p>
+<hr>
+<h2>The three programs you will actually run</h2>
+<table><thead><tr><th>Program</th><th>The question it asks</th></tr></thead><tbody><tr><td><code>osu_latency</code></td><td>How long does one message take to make a round trip?</td></tr><tr><td><code>osu_bw</code></td><td>How much data can I push through in one direction?</td></tr><tr><td><code>osu_bibw</code></td><td>What happens when both sides send at the same time?</td></tr></tbody></table>
+<p>Everything else (<code>osu_allreduce</code>, <code>osu_alltoall</code>, <code>osu_bcast</code>, and so on) is a variation on &quot;how fast can a group of ranks coordinate&quot;. That matters once you run real distributed training or CFD jobs.</p>
+<hr>
+<h2>The two formulas</h2>
+<p><img src="../../../fields/benchmarks/images/osu-sc-curve.svg" alt="A straight line of time against message size starting at the fixed cost alpha, with a marker moving along it and a bar showing the time split from almost all alpha for tiny messages to mostly size over bandwidth for huge ones" loading="lazy"></p>
+<ol><li>One message takes a fixed cost α, plus its size divided by the bandwidth: T(S) = α + S/B.</li><li>A tiny message: α is almost all of the time. It is latency-bound, however fast the NIC is.</li><li>In between, a mix of both.</li><li>A huge message: S/B dominates, so you finally see your real, sustained bandwidth.</li></ol>
+<p><strong>Latency:</strong> send a message, get a reply, divide by two.</p>
+<pre><code class="language-text">one_way_latency = round_trip_time / 2</code></pre>
+<p><strong>Bandwidth:</strong> how much data, divided by how long it took.</p>
+<pre><code class="language-text">bandwidth = (message_size × window_size) / elapsed_time</code></pre>
+<p>And the one equation worth keeping in sight:</p>
+<pre><code class="language-text">T(S) = α + S/B</code></pre>
+<p><code>α</code> is the fixed overhead per message (the latency). <code>S/B</code> is the message size divided by the bandwidth. The same formula, read at the two ends of the size axis, explains almost every OSU curve:</p>
+<ul><li><strong>Tiny messages:</strong> <code>α</code> dominates, so the curve is flat and latency-bound, however fast your NIC is.</li><li><strong>Huge messages:</strong> <code>S/B</code> dominates, so you finally see your real, sustained bandwidth.</li></ul>
+<p>That&#x27;s why a 1-byte message and a 4 MB message tell two different stories about the same network.</p>
+<hr>
+<h2>Compared to what? There are three kinds of &quot;reference&quot;</h2>
+<p>This is the part people get wrong constantly: <strong>there is no universal &quot;correct&quot; OSU number.</strong> A 400 Gb/s link doesn&#x27;t mean you should expect 50 GB/s out of <code>osu_bw</code>. Pick which reference you compare against, before you start:</p>
+<ol><li><strong>Theoretical hardware limit.</strong> Divide your link speed by 8 to get GB/s, then treat it as a ceiling, not a target.</li><li><strong>Known-good baseline.</strong> &quot;This node used to get 48 GB/s, now it gets 45&quot; is a regression, full stop, regardless of theory.</li><li><strong>Application requirement.</strong> If your app needs Allreduce under 20 µs and you get 18 µs, you&#x27;re fine. Nobody cares that it&#x27;s &quot;only&quot; 90% of theoretical.</li></ol>
+<p>Pick one up front, or you&#x27;ll chase ghosts.</p>
+<hr>
+<h2>InfiniBand or RoCE: OSU doesn&#x27;t care</h2>
+<p><strong>RoCE</strong> is RDMA over Converged Ethernet. It gives you InfiniBand-style low-latency, kernel-bypass communication (RDMA) over regular Ethernet instead of a dedicated IB fabric. Modern deployments almost always mean <strong>RoCEv2</strong>, which wraps the RDMA traffic in UDP/IP so it can be routed like normal network traffic.</p>
+<p>For benchmarking, the point is this: OSU talks to MPI, and MPI picks the transport underneath (UCX, libfabric, whatever). OSU reports what came out the other end.</p>
+<hr>
+<h2>OSU is not NCCL and not BabelStream</h2>
+<p>OSU can touch GPU memory, and that confuses people. Same hardware, four different software paths:</p>
+<table><thead><tr><th>Tool</th><th>What it tests</th><th>Path</th></tr></thead><tbody><tr><td><strong>BabelStream</strong></td><td>The GPU&#x27;s own memory bandwidth</td><td>GPU compute cores ↔ HBM (never leaves the GPU)</td></tr><tr><td><strong>NCCL tests</strong></td><td>NVIDIA&#x27;s own GPU-to-GPU comms</td><td>GPU ↔ NVLink/PCIe/NIC via NCCL</td></tr><tr><td><strong>OSU (CPU buffers)</strong></td><td>Your MPI stack over the network</td><td>CPU ↔ MPI ↔ NIC ↔ network</td></tr><tr><td><strong>OSU (CUDA buffers)</strong></td><td>Your MPI stack&#x27;s <em>GPU-aware</em> comm path</td><td>GPU ↔ MPI (GPU-aware) ↔ NIC ↔ network</td></tr></tbody></table>
+<p>Running all four isn&#x27;t redundant. Each one isolates a different layer, and the layer that fails tells you where to dig:</p>
+<ul><li>BabelStream ✅, NCCL ✅, OSU (CPU) ❌: your GPUs and NCCL are fine, your <strong>MPI setup is broken</strong>.</li><li>BabelStream ✅, OSU (CPU) ✅, NCCL ❌ and OSU (GPU) ❌: the issue is likely <strong>GPU↔NIC topology or GPUDirect RDMA</strong>, not basic networking.</li></ul>
+<hr>
+<h2>Building it</h2>
+<pre><code class="language-bash">module load gcc openmpi                  # the compiler and the MPI to build with
+wget &lt;osu-tarball&gt;                       # fetch the source archive
+tar xf osu-micro-benchmarks-&lt;version&gt;.tar.gz   # unpack it
+cd osu-micro-benchmarks-&lt;version&gt;        # go into the source folder
+
+./configure CC=mpicc CXX=mpicxx --prefix=$HOME/opt/omb   # use the MPI wrappers
+make -j &amp;&amp; make install                  # build in parallel, then install
+export PATH=$HOME/opt/omb/bin:$PATH      # so the programs are found</code></pre>
+<p>For a GPU (H200-relevant) build, add the CUDA flags:</p>
+<pre><code class="language-bash">./configure CC=mpicc CXX=mpicxx \
+  --enable-cuda \
+  --with-cuda-include=/usr/local/cuda/include \
+  --with-cuda-libpath=/usr/local/cuda/lib64
+make -j &amp;&amp; make install                  # same build, now with CUDA support</code></pre>
+<p><strong>Golden rule:</strong> build OSU against the exact MPI you intend to run in production. A benchmark built against the wrong MPI measures nothing useful.</p>
+<hr>
+<h2>Running it</h2>
+<pre><code class="language-bash"># Basic CPU latency between two ranks, on two different nodes
+mpirun -np 2 --host node01,node02 ./osu_latency
+
+# Bandwidth between the same two ranks
+mpirun -np 2 --host node01,node02 ./osu_bw
+
+# A collective: Allreduce across 8 ranks
+mpirun -np 8 ./osu_allreduce
+
+# GPU-to-GPU (device buffers): needs a CUDA-enabled build and GPU-aware MPI
+mpirun -np 2 ./osu_latency D D</code></pre>
+<p>Watch out: if both ranks land on the same node, you are benchmarking shared memory, not the network. Pin ranks to separate nodes when you test the fabric.</p>
+<hr>
+<h2>When numbers look bad: a sane order</h2>
+<p>Don&#x27;t jump to &quot;the network is broken&quot;. Work down the list:</p>
+<pre><code class="language-text">1. Is this actually inter-node?
+2. Right MPI, right version?
+3. Right transport (UCX/OFI/TCP)?
+4. Right NIC selected?
+5. Rank placement sane?
+6. CPU / NUMA affinity correct?
+7. PCIe topology reasonable?
+8. Link state / congestion?
+
+If a GPU is involved, also check:
+9. GPU-aware MPI actually enabled?
+10. GPUDirect RDMA working?
+11. GPU ↔ NIC topology favorable? (nvidia-smi topo -m)</code></pre>
+<p>Nine times out of ten it&#x27;s #2 through #6, not the fabric.</p>
+<hr>
+<h2>Takeaway</h2>
+<p>OSU is a stethoscope, not a scoreboard. It doesn&#x27;t tell you whether your network is &quot;fast&quot;. It tells you how one precisely configured communication path performs, one layer at a time.</p>
+<p>So run them separately, not as interchangeable &quot;GPU benchmarks&quot;:</p>
+<ul><li>CPU-buffer OSU validates MPI over the network.</li><li>GPU-buffer OSU validates MPI&#x27;s GPU-aware path.</li><li>BabelStream validates raw HBM bandwidth.</li><li>NCCL tests validate NVIDIA&#x27;s own GPU comm stack.</li></ul>
+<p>Keep them apart, and when something&#x27;s slow you&#x27;ll know which layer to blame instead of guessing.</p>
+<p><a href="../../../#/fields/benchmarks/osu">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

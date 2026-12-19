@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale/">
+<meta name="description" content="Why editing a script after sbatch changes nothing, where Slurm keeps the frozen copy, what stays live, how to read the script back, and how to keep runs traceable.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise">
+<meta property="og:description" content="Why editing a script after sbatch changes nothing, where Slurm keeps the frozen copy, what stays live, how to read the script back, and how to keep runs traceable.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale"></script>
+<main>
+<h1>The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise</h1>
+<p><em>Why editing a script after sbatch changes nothing, where Slurm keeps the frozen copy, what stays live, how to read the script back, and how to keep runs traceable.</em></p>
+<blockquote><p>The story below is the original tale. Each section after it checks one of its claims against the Slurm man pages, SchedMD support tickets and the slurm-users list, and adds what the story leaves out. The commands were not run on a live cluster for this page, so try them on a short test job first. The sources date from 2019 to 2023, and the accounting flags near the end need Slurm 21.08 or newer.</p></blockquote>
+<ul><li>* *</li></ul>
+<h2>The tale</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js1-edit.svg" alt="Terminal panel. Dana submits job.sh and gets batch job 2. At 18:02 she fixes the bug in job.sh. A comment says job 2 is still pending, so she thinks the fix will be picked up." loading="lazy"></p>
+<p>Dana fixed the bug in <code>job.sh</code> at 18:02. Job 2 was still pending, so she assumed it would pick up the fix.</p>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js1-night.svg" alt="Terminal panel. At 03:00 job 2 starts and runs the old script. The night is lost to the bug Dana already fixed, because the fix was never in the copy Slurm kept." loading="lazy"></p>
+<p>At 03:00 it started, ran the old script, and burned the night on the bug she&#x27;d already fixed. Here&#x27;s why.</p>
+<p>When Dana runs <code>sbatch job.sh</code>, Slurm doesn&#x27;t keep a live link to your file. Instead, at the moment of submission, it reads the script, copies its contents into the job record (spooled internally, typically under <code>StateSaveLocation</code>), and hands it a JobID. From that instant on, the job is frozen in time — it carries its own private copy of the script.</p>
+<p>For every job, the controller keeps a small file of facts: who sent it, what it asked for, its state and, as you will see, the script itself. It stays until the job has finished, plus a little longer.</p>
+<p>Here is what that means for Dana&#x27;s two jobs.</p>
+<p><strong>Job 1 is running</strong> on the snapshot taken when she submitted it. Editing <code>job.sh</code> now does nothing to it. It&#x27;s already off living its own life.</p>
+<p><strong>Job 2 is pending</strong>, and the same story applies. It hasn&#x27;t started, but Slurm took its snapshot at submission, not at start. It sits in the queue holding the old script, waiting for resources, not waiting to &quot;check&quot; the file again.</p>
+<p>So when does an edit matter? Only for the next <code>sbatch job.sh</code> Dana runs. Any submission after the edit takes a new snapshot. That&#x27;s it.</p>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-sc-copy.svg" alt="Your file job.sh on the left and the copies Slurm keeps on the right. At 18:00 sbatch copies the script, with the buggy line, into job 2&#x27;s copy. At 18:02 the file gets the fixed line and the copy stays buggy. At 03:00 job 2 runs the buggy copy. Only a later sbatch makes job 3&#x27;s copy with the fixed line." loading="lazy"></p>
+<ol><li>At 18:00, <code>sbatch job.sh</code> reads the script and copies it into the job record. From then on job 2 carries a private copy.</li><li>At 18:02 Dana fixes the bug in <code>job.sh</code>. The file changes. The copy does not.</li><li>At 03:00 job 2 starts and runs the copy it has held since 18:00, bug included.</li><li>Only the next <code>sbatch job.sh</code> takes a new copy, and so picks up the fix.</li></ol>
+<p>If you keep one thing from this page, keep this: the copy is taken when you press Enter on <code>sbatch</code>, not when the job starts.</p>
+<blockquote><p>[!NOTE] The core of the tale checks out. The sections below make the picture more exact in four places: where the copy lives, what &quot;frozen&quot; covers, which options exist besides cancelling, and what the versioning advice can and cannot do.</p></blockquote>
+<p>First question, then: where does Slurm actually keep that copy?</p>
+<ul><li>* *</li></ul>
+<h2>Where the snapshot actually lives</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-where.svg" alt="Terminal map. sbatch sends the script over the network to slurmctld, which keeps the script and the environment in StateSaveLocation. At dispatch slurmd keeps its own copy under SlurmdSpoolDir. The controller never reads your home directory." loading="lazy"></p>
+<p>So where exactly does that copy sit? &quot;Typically under <code>StateSaveLocation</code>&quot; is right, and it can be made precise.</p>
+<p><code>StateSaveLocation</code> is the folder where the controller (<code>slurmctld</code>) writes down what it knows, so it can remember its jobs after a restart. <code>SlurmdSpoolDir</code> is the same idea on each compute node, for <code>slurmd</code>.</p>
+<p>Three sources agree. First, the layout.</p>
+<p><strong>The layout.</strong> A SchedMD commit message describes a <code>hash.#</code> subdirectory, picked by the last digit of the job ID, so file systems with limited files per directory can cope with many jobs. A support ticket shows the full path, <code>&lt;StateSaveLocation&gt;/hash.6/job.25596/script</code>, and a log from another ticket shows the same pattern with <code>hash.4/job.33767454/script</code>.</p>
+<p><strong>There are two files, not one.</strong> Tools that archive jobs read both <code>script</code> and <code>environment</code> from that job directory. The ticket about a controller that would not start mentions the script file and the environment file both being empty.</p>
+<p><strong>The controller does the keeping, not your file system.</strong> A slurm-users reply explains the flow: <code>sbatch</code> submits the script over the network to <code>slurmctld</code>, which stores it in <code>StateSaveLocation</code> and sends it to <code>slurmd</code> at dispatch time. The node then stores it under its own <code>SlurmdSpoolDir</code>. So the controller host never needs to see your home directory.</p>
+<pre><code>sbatch ──(network)──&gt; slurmctld ──&gt; &lt;StateSaveLocation&gt;/hash.N/job.&lt;id&gt;/{script,environment}
+                          │
+                          └─(at dispatch)──&gt; slurmd ──&gt; &lt;SlurmdSpoolDir&gt;/job&lt;id&gt;/slurm_script</code></pre>
+<p>Two consequences are worth knowing.</p>
+<p><strong>A damaged state directory can be fatal for a job.</strong> In a SchedMD ticket, a zero-length <code>script</code> file made <code>slurmctld</code> log that it could not find the batch script and stop with &quot;Check file system serving StateSaveLocation as that directory may be missing or corrupted&quot;. That is why the <a href="../../../../fields/schedulers/slurm-cluster-operations/slurm-upgrade-order/">upgrade page</a> backs this directory up before anything else.</p>
+<p><strong>Arrays share one copy.</strong> (An array job is one <code>sbatch --array</code> submission that makes many similar jobs.) A SchedMD talk on cluster field notes points out that array jobs cost far less than many individual jobs, because only one job script and environment file is kept for the whole array.</p>
+<p>On the node side, the <a href="../../../../fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full/">spool directory page</a> explains why a full disk there drains the node: <code>slurmd</code> cannot write the script it is about to run.</p>
+<p>The copy is kept, then. But what exactly is in it?</p>
+<ul><li>* *</li></ul>
+<h2>Frozen in time? Only the script and its environment</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-frozen.svg" alt="Terminal list. Frozen at sbatch: the script text, the #SBATCH options, the environment including loaded modules, and the working directory. Live at run time: train.py, helper scripts, configs and data." loading="lazy"></p>
+<p>Does the freeze cover everything the script touches? No. &quot;Frozen in time&quot; is accurate for the script text. It is too strong for everything the script touches. Slurm freezes a small set of things and leaves the rest of your world alive.</p>
+<p>A named setting that a program reads from the shell around it, like <code>HOME</code> or <code>PATH</code>. Loading a module works by changing some of them, which is why loaded modules travel with the job.</p>
+<p>Here is what Slurm copies at submit, and what it leaves on disk:</p>
+<table><thead><tr><th>What</th><th>At submit</th><th>Where it lives or why</th></tr></thead><tbody><tr><td>The script text</td><td>frozen</td><td>The <code>script</code> file above</td></tr><tr><td>Your <code>#SBATCH</code> options</td><td>frozen</td><td>Resolved into the job record</td></tr><tr><td>Your environment variables</td><td>frozen</td><td>The <code>environment</code> file. This includes loaded modules, because they live in variables</td></tr><tr><td>Your working directory</td><td>frozen</td><td>The job starts where you ran <code>sbatch</code>, unless <code>--chdir</code> says otherwise</td></tr><tr><td><code>train.py</code>, helper scripts, configs, data</td><td><strong>not frozen</strong></td><td>Read at run time, from whatever is on disk then</td></tr></tbody></table>
+<p>The <code>sbatch</code> man page is explicit about the last row: other than the batch script itself, Slurm does no movement of user files. A cluster guide from VSC spells out the environment row: by default <code>sbatch</code> copies the environment it sees, so every module loaded when you submitted is loaded in the job.</p>
+<p>Now go back to Dana&#x27;s two jobs, and suppose <code>job.sh</code> contains <code>python train.py</code>. Dana edits things after submitting. What does each job see?</p>
+<table><thead><tr><th>Dana changed</th><th>Job 1 (running)</th><th>Job 2 (pending)</th></tr></thead><tbody><tr><td><code>job.sh</code></td><td>unchanged</td><td>unchanged</td></tr><tr><td><code>train.py</code>, before the job reaches it</td><td>sees the new code</td><td>sees the new code</td></tr><tr><td>her shell&#x27;s loaded modules</td><td>unchanged</td><td>unchanged</td></tr></tbody></table>
+<p>That is the trap behind &quot;the old script with the new code&quot;. A pending job that holds the old <code>--lr 1.0</code> and runs a freshly fixed <code>train.py</code> is a combination nobody tested.</p>
+<p>Even a running job can pick up a change, if the script later runs <code>source config.sh</code> or the Python process imports a module it has not loaded yet.</p>
+<p>Edit your code as much as you like: jobs read it when they run. To change the script itself, cancel and resubmit; waiting never makes the copy update.</p>
+<p>One more thing about that frozen text: how does <code>sbatch</code> read it in the first place?</p>
+<ul><li>* *</li></ul>
+<h2>How sbatch reads the script</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-read.svg" alt="Terminal script. The directive block stops at the first command: a #SBATCH line below module load is ignored. Directives are literal text, so a variable such as HOME is not expanded. Precedence: command line beats SBATCH environment variables, which beat the file." loading="lazy"></p>
+<p>Three rules from the man page explain most surprises at submission time.</p>
+<p><strong>Directives stop at the first command.</strong> After the first non-comment, non-whitespace line, <code>sbatch</code> processes no more <code>#SBATCH</code> lines. A directive below a command is ignored as an ordinary comment.</p>
+<p><strong>Directives are literal text.</strong> They are read by Slurm, not the shell, so <code>#SBATCH --output=$HOME/out.txt</code> does not expand <code>$HOME</code>. Filename patterns such as <code>%j</code> are Slurm&#x27;s own and do work.</p>
+<p><strong>Precedence.</strong> The man page says <code>SBATCH_*</code> environment variables override options in the script, and command-line options override those variables. A leftover <code>SBATCH_PARTITION</code> in a <code>.bashrc</code> can quietly outvote the script.</p>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --job-name=train      # read
+module load python/3.11       # first command: directive block ends here
+#SBATCH --time=12:00:00       # IGNORED</code></pre>
+<p>If a job came out with the wrong limit or partition, check <code>scontrol show job &lt;id&gt;</code> first, then <code>env | grep ^SBATCH_</code>.</p>
+<p>Reading the rules is one thing. Can you read the frozen copy itself?</p>
+<ul><li>* *</li></ul>
+<h2>Peeking at the frozen copy</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-peek.svg" alt="Terminal strip. scontrol write batch_script writes the frozen copy to held.sh, and diff shows the fixed line in job.sh against the buggy line Slurm froze. Only the owner or an admin can read it, while the job record exists." loading="lazy"></p>
+<p>You can ask Slurm for the exact script it holds:</p>
+<pre><code class="language-bash">scontrol write batch_script &lt;jobid&gt;            # writes slurm-&lt;jobid&gt;.sh
+scontrol write batch_script &lt;jobid&gt; held.sh    # or a name you choose
+scontrol write batch_script &lt;jobid&gt; -          # to stdout
+diff job.sh held.sh                            # what did Slurm freeze?</code></pre>
+<p>From a SchedMD ticket: the file defaults to <code>slurm-&lt;job_id&gt;.sh</code>, <code>-</code> writes to stdout, and only an admin, an operator or the job&#x27;s owner can retrieve it.</p>
+<p><strong>It works on pending and running jobs, not on finished ones.</strong> The command reads the job record the controller keeps in memory, so it needs a job the controller still holds. A finished job&#x27;s record is purged <code>MinJobAge</code> seconds after it ends (the <code>slurm.conf</code> man page gives a default of 300 seconds). After that, <code>scontrol</code> has nothing to read. (<code>MinJobAge</code> is a road sign for now: it is how long a finished job&#x27;s record stays around.)</p>
+<p>The man page does not list which job states work. The evidence is a slurm-users report: someone ran <code>scontrol write batch_script</code> on a job that <code>sacct</code> showed as COMPLETED and got <code>job script retrieval failed: Invalid job id specified</code>. If the script matters after the job is gone, the way back is <code>sacct -B -j &lt;jobid&gt;</code>, and only if the site stored scripts in the accounting database. The afterlife section below covers that.</p>
+<p>Admins have a second route, the same ticket notes: copy <code>&lt;StateSaveLocation&gt;/hash.N/job.&lt;id&gt;/script</code> directly.</p>
+<p>Looking is free. Changing is the hard part, so what can you change?</p>
+<ul><li>* *</li></ul>
+<h2>Changing your mind without starting over</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-change.svg" alt="Terminal list. scontrol update can change time, partition and QOS while pending. hold and release pause a job without losing it. The script text and the captured environment cannot be changed: cancel and resubmit." loading="lazy"></p>
+<p>So is cancelling always the answer? Cancel and resubmit is the only way to change the <strong>script</strong>. For some other changes it is not the only option, and it costs you your place in the queue (the job&#x27;s age restarts, which is my inference from how the age factor works rather than a documented statement).</p>
+<p>A word on two terms in the table: QOS (a named bundle of limits and priority) and dependency (run only after another job) are road signs here. You don&#x27;t need them yet.</p>
+<table><thead><tr><th>You want to change</th><th>While pending?</th><th>How</th></tr></thead><tbody><tr><td>Time limit, partition, QOS, account, dependency, name</td><td>Often</td><td><code>scontrol update JobId=&lt;id&gt; ...</code>. The <code>sbatch</code> man page notes, for instance, that the account can be changed after submission. Which fields a regular user may change is site policy</td></tr><tr><td>Pause a job without losing it</td><td>Yes</td><td><code>scontrol hold &lt;id&gt;</code>, then <code>scontrol release &lt;id&gt;</code></td></tr><tr><td>The script text</td><td><strong>No</strong></td><td>Cancel, edit, resubmit</td></tr><tr><td>The captured environment</td><td><strong>No</strong></td><td>Resubmit from the right environment</td></tr></tbody></table>
+<p>Two related cases are worth a look.</p>
+<p><strong>Requeue.</strong> A requeued job returns to pending and runs again. Since the controller holds the script, I would expect the original text to run even if you have edited the file since, but I found no source that says so. Test it with a short job. The <a href="../../../../fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals/">preemption page</a> covers writing scripts that survive requeue.</p>
+<p><strong>Dependent jobs.</strong> If <code>job2</code> was submitted with <code>--dependency=afterok:&lt;job1&gt;</code>, it carries its own snapshot taken when <em>it</em> was submitted. Fixing <code>job.sh</code> and resubmitting job 1 does not update job 2.</p>
+<p>So what would Dana do differently next time?</p>
+<ul><li>* *</li></ul>
+<h2>Best practice</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-best.svg" alt="Terminal strip. The cleanest way to change a queued job: scancel it and sbatch again. Version the scripts by number or commit hash. Never edit in place while debugging." loading="lazy"></p>
+<p>Dana&#x27;s takeaway is three rules, for when you want to change a job that is running or queued.</p>
+<p><strong>Cancel and resubmit.</strong> <code>scancel</code> it, then <code>sbatch job.sh</code> again. It is the cleanest option.</p>
+<p><strong>Version your scripts.</strong> Use <code>job_v1.sh</code> and <code>job_v2.sh</code>, or better a commit hash or a date, so <code>squeue</code> output and your script history point at what actually ran.</p>
+<p><strong>Don&#x27;t edit in place while jobs are pending and you are debugging.</strong> You will convince yourself the fix should apply, and lose time wondering why it doesn&#x27;t.</p>
+<p>Slurm treats submission as a commitment, not a promise to check back later.</p>
+<p>A rule is easy to say. Proving it later, from the logs, takes a little more.</p>
+<ul><li>* *</li></ul>
+<h2>Making runs traceable</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-trace.svg" alt="Terminal strip. A commit hash goes into the job name and the comment with sbatch, because squeue shows the job name and not the script file." loading="lazy"></p>
+<p>The versioning advice is right, with one catch: <code>squeue</code> shows the job <strong>name</strong>, not the script file. A file called <code>job_v2.sh</code> does not show up anywhere unless you carry the version into something Slurm records.</p>
+<table><thead><tr><th>Where</th><th>Shows the version?</th></tr></thead><tbody><tr><td><code>squeue</code>, <code>sacct</code> job name</td><td>Yes, if you pass it: <code>sbatch --job-name=train-a1b2c3d job.sh</code></td></tr><tr><td><code>--comment</code></td><td>Yes, but <code>sacct</code> only keeps it if <code>AccountingStoreFlags</code> includes <code>job_comment</code> (the configuration tool lists <code>job_comment</code> among the flags)</td></tr><tr><td><code>scontrol show job</code> → <code>Command=</code></td><td>Only the <strong>path</strong> of the script, not its content. After an edit, it points at a file that no longer matches what ran, which is the complaint in a 2021 slurm-users thread</td></tr></tbody></table>
+<p>A pattern that pins both the script and the code to a commit:</p>
+<pre><code class="language-bash"># short hash of the code as it is right now
+REV=$(git rev-parse --short HEAD)
+# carry it into the job name (squeue) and the comment (sacct)
+sbatch --job-name=&quot;train-$REV&quot; --comment=&quot;commit $REV&quot; job.sh</code></pre>
+<p>And a self-documenting habit, adapted from the same slurm-users thread, which describes capturing the original script with each run. Put this at the top of the script body so every run keeps its own record (the filenames are my own):</p>
+<pre><code class="language-bash"># one folder per job, named by its ID
+OUT=runs/$SLURM_JOB_ID
+mkdir -p &quot;$OUT&quot;
+# save the exact script Slurm froze for this job
+scontrol write batch_script &quot;$SLURM_JOB_ID&quot; &quot;$OUT/script.sh&quot;
+# save the environment (check for secrets before sharing)
+env | sort &gt; &quot;$OUT/env.txt&quot;
+# save the commit of the code that ran
+git rev-parse HEAD &gt; &quot;$OUT/commit.txt&quot; 2&gt;/dev/null
+# save the loaded modules
+module list &gt; &quot;$OUT/modules.txt&quot; 2&gt;&amp;1</code></pre>
+<p>Everything so far happens while the job is alive. What about the script after the job is gone?</p>
+<ul><li>* *</li></ul>
+<h2>The afterlife of a script</h2>
+<p><img src="../../../../fields/schedulers/slurm-inside-a-job/images/js-after.svg" alt="Terminal strip. By default the script is gone once the job record is purged. From Slurm 21.08, AccountingStoreFlags with job_script keeps it, and sacct with batch-script prints it. Think about secrets before enabling job_env." loading="lazy"></p>
+<p>After the job ends and the controller purges its record, can you still get the script back?</p>
+<p><strong>By default, no.</strong> A 2021 slurm-users reply says the accounting database stores neither the job&#x27;s <code>Command</code> nor the script.</p>
+<p><strong>Since 21.08, optionally yes.</strong> The release notes add <code>AccountingStoreFlags=job_script</code> to store the batch script and <code>job_env</code> to store the environment variables.</p>
+<p>With the flags on:</p>
+<pre><code class="language-bash">sacct -j &lt;jobid&gt; --batch-script      # print the script of a finished job (or -B)
+sacct -j &lt;jobid&gt; --env-vars          # print its environment (needs job_env; -j is required)</code></pre>
+<p>The man page says <code>-B</code> prints <code>NONE</code> when the job had no script. SchedMD&#x27;s SC21 slides show the idea with a wrapped <code>sleep</code> job whose generated <code>#!/bin/sh</code> script comes back through <code>sacct --batch-script</code>.</p>
+<p>Two cautions that are my own, not from the docs.</p>
+<blockquote><p>[!WARNING] Don&#x27;t switch on <code>job_env</code> cluster-wide first. Scripts and environments can hold secrets, and storing them makes the accounting database bigger.</p>
+<p><strong>Why it matters.</strong> Anyone who can read the accounting database may be able to read what you store there, so think about who that is before enabling <code>job_env</code>. A bigger database also makes dumps and schema conversions slower.</p>
+<p><strong>A safer order:</strong></p>
+<ol><li>Enable <code>job_script</code> alone.</li><li>Check the database size after a week of normal load.</li><li>Then decide on <code>job_env</code>.</li></ol>
+<p><strong>How to undo it.</strong> Remove the flag from <code>AccountingStoreFlags</code> and reconfigure. Rows already stored probably stay in the database (my inference, untested).</p></blockquote>
+<p>That is the whole tale. The Scroll below puts it on one card.</p>
+<ul><li>* *</li></ul>
+<h2>Version notes</h2>
+<p>The page was written from manuals, tickets and mailing lists and said so. Its claims were then run on a throwaway cluster (Slurm 26.05.5, accounting on), as an ordinary user unless noted. Everything below matched what the page says unless it is listed under &quot;What the page leaves out&quot;.</p>
+<p><strong>The snapshot.</strong></p>
+<ul><li>A job submitted held and a job already running both ran <code>script says ONE</code> and the old <code>TAGVAR=old</code> after the file was edited to say TWO and the variable was changed in the shell. <code>scontrol write batch_script</code> printed the frozen ONE copy afterwards, to stdout (<code>-</code>), to the default <code>slurm-&lt;id&gt;.sh</code> and to a named file, for a pending job and a running one.</li><li>The controller keeps it where the page says: <code>&lt;StateSaveLocation&gt;/hash.&lt;last digit of the id&gt;/job.&lt;id&gt;/</code> holding <code>script</code> and <code>environment</code>. An array of three tasks had one such directory, not three.</li><li>A job that was <code>scontrol requeue</code>d ran the original text again (<code>rq says ONE restart=1</code>) after the file had been edited. The page said it expected this but had no source.</li><li>A user other than the owner got <code>job script retrieval failed: Invalid user id</code>; root could read it.</li><li>After <code>MinJobAge</code> (300 seconds here) the same command gave <code>job script retrieval failed: Invalid job id specified</code>, while a job that had ended later was still readable. <code>sacct</code> still listed the job.</li></ul>
+<p><strong>Reading the script.</strong></p>
+<ul><li>A <code>#SBATCH --time=1</code> below the first command was ignored: the job kept the 5 minutes from the line above it.</li><li><code>#SBATCH --output=$HOME/out-%j.txt</code> produced the literal path <code>.../$HOME/out-13.txt</code> with the job id filled in, so <code>%j</code> works and <code>$HOME</code> does not.</li><li><code>SBATCH_PARTITION=cpu</code> in the environment beat <code>#SBATCH -p gpu</code> in the script, and <code>-p gpu</code> on the command line beat the variable.</li><li><code>Command=</code> in <code>scontrol show job</code> showed only the path of the script.</li></ul>
+<p><strong>Changing a pending job.</strong> As the owner, <code>scontrol update</code> accepted <code>TimeLimit</code> (lowered and then raised), <code>Partition</code>, <code>JobName</code>, <code>Account</code>, <code>Dependency</code>, <code>QOS</code> and <code>Comment</code>, with no error. The page&#x27;s &quot;site policy&quot; caveat stands; this cluster has no limits that stop a user from raising a time limit.</p>
+<p><strong>The afterlife.</strong> With the default <code>AccountingStoreFlags</code> empty, <code>sacct</code> showed an empty <code>Comment</code> for a job submitted with <code>--comment</code>, and <code>-B</code> printed nothing. With <code>AccountingStoreFlags=job_script,job_env,job_comment</code>:</p>
+<ul><li><code>Comment</code> came back (<code>git abc1234</code>).</li><li><code>sacct -j &lt;id&gt; --batch-script</code>, run as root, printed the script of a <code>--wrap</code> job (including the <code># This script was created by sbatch --wrap.</code> line), and printed <code>NONE</code> for a job started with plain <code>srun</code>, as the man page says.</li><li><code>--env-vars</code> printed the stored environment, 36 lines for that job, including <code>TAGVAR=stored</code>.</li><li>After the flags were removed again and the controller restarted, the stored script of the earlier job was still returned: the rows do stay, which the page had marked as an untested inference.</li></ul>
+<p><strong>What the page leaves out.</strong></p>
+<ul><li>On this cluster the same <code>sacct -B</code> run as an ordinary user printed nothing and no error, while <code>slurmdbd</code> logged <code>couldn&#x27;t get information for this user (null)(1001)</code>: its host could not resolve the user name. If your users get an empty answer, check that the <code>slurmdbd</code> host knows them.</li><li>The page&#x27;s tip about <code>job_comment</code> was right: without it <code>--comment</code> never reaches <code>sacct</code>.</li></ul>
+<p>Not run: <code>job_env</code> on a database that is already large, and what a user sees through <code>sacct -B</code> when the hosts resolve users correctly.</p>
+<ul><li>* *</li></ul>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">sbatch freezes   script text + options + environment (two files in StateSaveLocation) + cwd
+sbatch ignores   code, configs, data: read live at run time, by running AND pending jobs
+read it back     scontrol write batch_script &lt;id&gt; [file|-]    (owner or admin; pending and running jobs, not finished ones)
+change it        scontrol update (some fields) | hold/release | script change = cancel + resubmit
+precedence       command line &gt; SBATCH_* env vars &gt; #SBATCH lines (which stop at the first command)
+trace it         --job-name / --comment (job_comment flag) with a commit hash; Command= is only a path
+afterwards       AccountingStoreFlags=job_script,job_env (21.08+) then sacct -B / --env-vars -j &lt;id&gt;</code></pre>
+<p><strong>Takeaway:</strong> Submission freezes the letter and its envelope (script, options, environment). Everything the letter points to is still out in the world.</p>
+<p><strong>Next:</strong> <a href="../../../../fields/schedulers/slurm-inside-a-job/slurm-slurmstepd/">slurmstepd: The Small Daemon That Actually Runs Your Job</a></p>
+<ul><li>* *</li></ul>
+<h2>References</h2>
+<ul><li><a href="https://man.archlinux.org/man/sbatch.1.en.txt">Slurm: sbatch man page</a> (directive parsing, exit after transfer, no movement of user files, account changes)</li><li><a href="https://manpages.ubuntu.com/manpages/noble/man1/sbatch.1.html">Slurm: sbatch man page, Ubuntu copy (MinJobAge and dependencies)</a></li><li><a href="https://docs.vscentrum.be/compute/jobs/job_submission.html">VSC documentation: submission of job scripts (environment copied by default)</a></li><li><a href="https://support.schedmd.com/show_bug.cgi?id=7609">SchedMD ticket 7609: storing job scripts in the database (<code>scontrol write batch_script</code>, StateSaveLocation path)</a></li><li><a href="https://support.schedmd.com/show_bug.cgi?id=7757">SchedMD ticket 7757: slurmctld will not start (zero-length script and environment files)</a></li><li><a href="https://earth.bsc.es/gitlab/mgimenez/ces_slurm_simulator/-/commit/d4156ab5572dcab8b805ed37c26b8bde784a2ad9">SchedMD commit: &quot;Add subdirectory for job script/env files&quot; (hash.# layout)</a></li><li><a href="https://lists.schedmd.com/pipermail/slurm-users/2022-February/008417.html">slurm-users: sbatch submits scripts to slurmctld, which stores them in StateSaveLocation (2022)</a></li><li><a href="https://Slurm.schedmd.com/SLUG23/Field-Notes-7.pdf">SchedMD SLUG 2023: Field Notes 7 (array jobs store one script and environment)</a></li><li><a href="https://groups.google.com/g/slurm-users/c/lmg6_5Lq9UY">slurm-users: Get original script of a job (2021)</a></li><li><a href="https://github.com/SchedMD/slurm/blob/slurm-21-08-8-2/RELEASE_NOTES">Slurm 21.08 release notes (job_script and job_env flags)</a></li><li><a href="https://manpages.ubuntu.com/manpages/kinetic/man1/sacct.1.html">Slurm: sacct man page (<code>--batch-script</code>, <code>--env-vars</code>)</a></li><li><a href="https://slurm.schedmd.com/configurator.html">Slurm: configuration tool (AccountingStoreFlags options)</a></li><li><a href="https://manpages.ubuntu.com/manpages/noble/man5/slurm.conf.5.html">Slurm: slurm.conf man page (MinJobAge, default 300 seconds)</a></li><li><a href="https://lists.schedmd.com/mailman3/hyperkitty/list/slurm-users@lists.schedmd.com/thread/KBRHGWVY54ZVXM4MNU6J44AJGIOQUTKC/">slurm-users: Recover Batch Script Error (scontrol on a completed job: Invalid job id specified)</a></li><li><a href="https://Slurm.schedmd.com/SC21/BoF.pdf">SchedMD SC21 BoF slides: storing batch scripts in SlurmDBD</a></li></ul>
+<p><a href="../../../../#/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

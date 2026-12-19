@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="520" viewBox="0 0 480 520" role="img" aria-label="One second of one CPU under real-time scheduling. A good rescuer runs short bursts and then blocks on a PSI trigger or a timer: real-time priority for latency, not throughput. A runaway real-time loop that never blocks takes up to 950 ms of every second, the default sched_rt_runtime_us of 950000 out of a sched_rt_period_us of 1000000, leaving everything else, even the SSH session you would use to stop it, the 5% reserve. chrt -f 50 needs CAP_SYS_NICE or an RLIMIT_RTPRIO allowance.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,49%{opacity:1}50%,100%{opacity:0}}.c0{animation:c0 12s infinite}@keyframes c1{0%,49%{opacity:0}50%,100%{opacity:1}}.c1{animation:c1 12s infinite}@media (prefers-reduced-motion:reduce){.c0{animation:none;opacity:0}.c1{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Real time, with a 5% reserve</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. A good rescuer: a burst, then it blocks</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. A runaway loop: everyone else gets 5%</text>
+<circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<text x="40" y="104" class="txt" style="font-weight:650">One second of one CPU</text>
+<rect x="40" y="116" width="400" height="40" rx="6" fill="var(--free)"/>
+<line x1="420.0" y1="108" x2="420.0" y2="164" stroke="var(--walld)" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="416.0" y="182" class="mono" text-anchor="end" style="font-size:15px;fill:var(--walld)">950 ms</text><text x="444" y="141" class="mono" style="font-size:15px">1 s</text>
+<g class="c0"><rect x="60" y="116" width="10" height="40" rx="2" fill="var(--ok)"/><rect x="160" y="116" width="10" height="40" rx="2" fill="var(--ok)"/><rect x="260" y="116" width="10" height="40" rx="2" fill="var(--ok)"/><rect x="360" y="116" width="10" height="40" rx="2" fill="var(--ok)"/></g>
+<g class="c1"><rect x="40" y="116" width="380.0" height="40" rx="6" fill="var(--walld)" opacity=".85"/><rect x="420.0" y="116" width="20.0" height="40" rx="2" fill="var(--cache)"/></g>
+<g class="c0"><rect x="16" y="206" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="238" class="big" style="fill:var(--ok)">works, then waits</text><text x="32" y="266" class="hint">on a PSI trigger or a timer:</text><text x="32" y="286" class="hint">priority for latency, not throughput</text></g>
+<g class="c1"><rect x="16" y="206" width="448" height="92" rx="10" fill="var(--chip)"/><text x="32" y="238" class="big" style="fill:var(--walld)">never blocks</text><text x="32" y="266" class="hint">starves everything, even the SSH session you would use to stop it</text><text x="32" y="286" class="hint"></text></g>
+<rect x="16" y="318" width="448" height="180" rx="10" fill="var(--chip)"/>
+<text x="32" y="348" class="mono" style="font-size:15px">sched_rt_runtime_us = 950000</text><text x="32" y="372" class="mono" style="font-size:15px">sched_rt_period_us  = 1000000</text>
+<text x="32" y="404" class="txt">the default safety net: 5% left for the rest</text>
+<text x="32" y="436" class="mono" style="font-size:15px">chrt -f 50 ./rescuer</text>
+<text x="32" y="466" class="hint">needs CAP_SYS_NICE or an RLIMIT_RTPRIO allowance;</text><text x="32" y="486" class="hint">try it on one canary node, second root shell open</text>
+</svg>

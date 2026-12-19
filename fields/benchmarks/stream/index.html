@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>STREAM &amp; BabelStream: Measuring the Thing Everyone Forgets to Measure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/stream/">
+<meta name="description" content="Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="STREAM &amp; BabelStream: Measuring the Thing Everyone Forgets to Measure">
+<meta property="og:description" content="Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/stream/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/stream/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/stream"></script>
+<main>
+<h1>STREAM &amp; BabelStream: Measuring the Thing Everyone Forgets to Measure</h1>
+<p><em>Why memory bandwidth deserves a benchmark first, and how to choose and run STREAM, BabelStream or STREAM-GPU, including array sizing on an H200.</em></p>
+<blockquote><p><strong>What you get here:</strong> the one benchmark that tells you how fast a node can <em>feed</em> its processors, which of the three STREAM tools to pick, and the sum that sizes the test on an H200. Keep one idea: pick the tool by what you need to compare, then size the arrays so you measure memory and not cache.</p></blockquote>
+<p><strong>Where this page goes:</strong> what STREAM measures, then three tools (1 classic CPU, 2 BabelStream for GPUs, 3 NVIDIA&#x27;s vendor binary), with one sum for sizing the arrays on an H200 and a cheat sheet at the end.</p>
+<hr>
+<h2>What it is</h2>
+<p>A processor does arithmetic on numbers. The numbers live in memory. So before a single multiplication happens, the bytes have to travel from memory to the core, and that trip has a speed limit.</p>
+<p>STREAM measures that limit. It does almost no math on purpose. It copies, scales and adds big arrays and counts how many bytes per second moved. The answer to one question:</p>
+<blockquote><p><strong>&quot;How many bytes per second can I actually move between memory and compute, before I even start doing math on them?&quot;</strong></p></blockquote>
+<h2>What it does for you</h2>
+<p>You run it first, before the glamorous benchmarks. HPL tells you how fast the node computes. OSU and NCCL tell you how fast nodes talk. STREAM tells you how fast the node eats. Picture a pipe: STREAM measures its width before you turn on the faucet (HPL) or open both ends at once (OSU, NCCL).</p>
+<p>Why first? Because the symptom looks the same from the outside. A GPU with monster TFLOPS and a starved memory pipe sits idle waiting for bytes, and your HPL number comes out low. Without a STREAM result you can&#x27;t say whether that low number is a compute problem or a memory problem. With one, you can.</p>
+<h2>How we got here</h2>
+<p>Compute got the glory, so compute got the benchmark (HPL). Communication got the debugging attention, so it got OSU and NCCL. Memory bandwidth quietly decides how fast everything else runs, and almost nobody measured it first. STREAM is the small, unglamorous tool that fills that gap.</p>
+<hr>
+<h2>Three tools, one decision</h2>
+<p>There isn&#x27;t just one STREAM anymore, there are three, and the wrong one for your hardware wastes a benchmarking cycle. Here is the table you&#x27;ll use to pick:</p>
+<table><thead><tr><th></th><th><a href="https://github.com/jeffhammond/STREAM">jeffhammond/STREAM</a></th><th><code>stream-gpu-test</code></th><th><a href="https://github.com/UoB-HPC/BabelStream">BabelStream</a></th></tr></thead><tbody><tr><td>🎯 <strong>Target</strong></td><td>CPUs (multi-core)</td><td>NVIDIA GPUs (+ Grace CPU)</td><td>Cross-platform GPUs &amp; CPUs</td></tr><tr><td>📦 <strong>Source</strong></td><td>Open (C / Fortran)</td><td>Closed, precompiled vendor binary</td><td>Open (C++, multi-backend)</td></tr><tr><td>🧠 <strong>Memory model</strong></td><td>Static/global, compile-time sized</td><td>Native CUDA device memory</td><td>Dynamic heap, runtime sized</td></tr><tr><td>✅ <strong>Best for</strong></td><td>Baseline x86/ARM CPU validation</td><td>Strict vendor-grade NVIDIA node validation (H100/H200)</td><td>Cross-vendor comparisons: NVIDIA vs AMD MI300X, CUDA vs SYCL</td></tr></tbody></table>
+<p><strong>Rule of thumb:</strong></p>
+<ul><li>Validating a shiny new H200 node against NVIDIA&#x27;s own numbers: <code>stream-gpu-test</code>.</li><li>Comparing your GPU choice across vendors or backends: BabelStream.</li><li>Just want a CPU sanity check: the original STREAM.</li></ul>
+<p>Now one tool at a time.</p>
+<hr>
+<h2>1. Classic STREAM (CPU)</h2>
+<p><em>Tool 1 of 3. Next: BabelStream, where one setting matters most.</em></p>
+<p>This is the original. Four dead-simple kernels run over large, statically sized arrays: <code>Copy</code>, <code>Scale</code>, <code>Add</code>, <code>Triad</code>. Each is timed and turned into GB/s. No GPUs, no fancy allocators, just how fast one CPU socket moves data.</p>
+<p>Every other memory-bandwidth tool gets compared against it. It&#x27;s also the right first move on a new CPU node before you touch HPL, because a memory-starved node caps your HPL efficiency no matter how good your BLAS library is.</p>
+<p>Where does the number go next? To the GPU, where one setting decides whether you measured memory or cache.</p>
+<hr>
+<h2>2. BabelStream (the GPU workhorse)</h2>
+<p><em>Tool 2 of 3. Next: the vendor binary.</em></p>
+<p>BabelStream hangs on one setting: <strong>`arraysize`</strong>. Get it wrong and your &quot;memory benchmark&quot; is secretly measuring cache instead of HBM (the GPU&#x27;s own memory).</p>
+<blockquote><p>[!IMPORTANT] <code>arraysize</code> does <strong>not</strong> feed into the theoretical bandwidth formula. It only makes sure of three things:</p>
+<ol><li>The arrays actually fit in GPU memory.</li><li>The dataset is big enough to blow past cache effects and timing noise.</li><li>The kernel runs <em>long enough</em> to give a clean, stable measurement.</li></ol></blockquote>
+<h3>Walking through the sum</h3>
+<p>Say you set this:</p>
+<pre><code class="language-text">arraysize = 2048 * 1024 * 1024   # elements per array
+# N = 2,147,483,648 elements</code></pre>
+<p>For double precision, one element is <code>sizeof(double) = 8 bytes</code>, so one array weighs:</p>
+<p>BabelStream allocates <strong>three</strong> vectors, <code>a[N]</code>, <code>b[N]</code>, <code>c[N]</code>, so the total is:</p>
+<p>That&#x27;s the whole mechanism: elements times 8 bytes, times 3 arrays. Keep that, you&#x27;ll reuse it right below.</p>
+<h3>Choosing arraysize on an H200</h3>
+<p><img src="../../../fields/benchmarks/images/stream-sc-array.svg" alt="Three arrays growing inside the 140.4 GB of an H200: too small and you measure cache, past the cache you measure HBM, and past 80% there is no headroom" loading="lazy"></p>
+<ol><li>The H200 has 140.4 GB usable, and BabelStream puts three arrays in it: a, b and c.</li><li>Too small, and the arrays fit in cache: you&#x27;d measure the cache, not HBM.</li><li>Past the cache you measure HBM. N = 2³¹ gives 48 GB, and the rounded-down power of two gives about 96 GB.</li><li>80%, which is 112.32 GB, is the ceiling. Beyond it nothing is left for the runtime, the CUDA context and the driver.</li></ol>
+<p>Common wisdom: aim at <strong>50-80% of usable GPU memory</strong> and no more. The rest is headroom for the runtime, the CUDA context and the driver.</p>
+<p>An H200 has 140.4 GB usable. Aim at 80% and you get:</p>
+<p>Divide that by the three arrays and 8 bytes per element and you get the element count:</p>
+<p>So a reasonable H200 test lands near this:</p>
+<pre><code class="language-text">arraysize ≈ 5,000,000,000</code></pre>
+<p><strong>Power-of-two cleanup.</strong> Since N ≈ 5.025 × 10⁹ ≈ 4792.32 × 1024², round it down to a power of two (2³²):</p>
+<pre><code class="language-text">4096 * 1024 * 1024 = 4,294,967,296 elements  # the rounded-down N
+# about 96 GB of array storage per GPU</code></pre>
+<blockquote><p>[!TIP] Pushing toward the full 5×10⁹ elements is fine if you want maximum memory occupancy. But once you&#x27;re comfortably past the cache hierarchy, extra size mostly burns runtime without moving the measured bandwidth.</p></blockquote>
+<hr>
+<h2>3. STREAM-GPU (the vendor-strict version)</h2>
+<p><em>Tool 3 of 3, the last. Then the cheat sheet.</em></p>
+<p>This one is NVIDIA&#x27;s own <code>stream-gpu-test</code> script, shipped inside <code>nvcr.io/nvidia/hpc-benchmarks_26.02.sif</code>. BabelStream is something you tune yourself. This is the closed, pre-tuned binary NVIDIA uses for its own acceptance testing.</p>
+<p>Use it when you need numbers that compare directly with vendor-published specs. Don&#x27;t use it when you want flexibility.</p>
+<hr>
+<h2>Keep this</h2>
+<pre><code class="language-text">Need a CPU baseline?             → jeffhammond/STREAM
+Need cross-vendor GPU numbers?   → BabelStream (tune arraysize to ~80% mem)
+Need NVIDIA-official H100/H200
+numbers to match a spec sheet?   → stream-gpu-test (vendor binary)</code></pre>
+<p><strong>One-line sizing formula for BabelStream:</strong></p>
+<p><strong>Takeaway:</strong> run STREAM before your compute-bound benchmarks (HPL), so you know going in whether a low GFLOPS number is a compute problem or a memory-starved GPU problem.</p>
+<p><a href="../../../#/fields/benchmarks/stream">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

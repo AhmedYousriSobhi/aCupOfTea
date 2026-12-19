@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="520" viewBox="0 0 480 520" role="img" aria-label="The 8 MiB memory-lock ration. mlockall locks everything mapped, and a Python rescuer with its libraries is about 17 MiB, more than an RLIMIT_MEMLOCK of 8 MiB. As an ordinary user on Ubuntu 26.04, with ulimit -l 8192, the call fails with OSError Errno 12 Cannot allocate memory, and the rescuer runs best effort. As root, or with LimitMEMLOCK=infinity, it returns normally and VmLck jumps from 0 kB to the process size. Measured: Ubuntu 26.04 ulimit -l 8192 and ENOMEM; Ubuntu 22.04 251360 KiB and a successful lock with VmLck 17564 kB.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:15px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,49%{opacity:1}50%,100%{opacity:0}}.c0{animation:c0 12s infinite}@keyframes c1{0%,49%{opacity:0}50%,100%{opacity:1}}.c1{animation:c1 12s infinite}@media (prefers-reduced-motion:reduce){.c0{animation:none;opacity:0}.c1{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">The 8 MiB ration</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. Ordinary user, Ubuntu 26.04: ENOMEM</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. Root, or LimitMEMLOCK=infinity: locked</text>
+<circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c1"/>
+<text x="40" y="112" class="txt" style="font-weight:650">mlockall locks everything mapped</text>
+<text x="40" y="136" class="hint">a Python rescuer with its libraries</text>
+<rect x="40" y="150" width="343" height="34" rx="6" fill="var(--anon)"/><text x="391" y="173" class="mono" style="font-size:15px">≈17 MiB</text>
+<line x1="200" y1="140" x2="200" y2="200" stroke="var(--walld)" stroke-width="3"/><text x="200" y="218" class="mono" text-anchor="middle" style="font-size:15px;fill:var(--walld)">RLIMIT_MEMLOCK 8 MiB</text>
+<g class="c0"><rect x="16" y="240" width="448" height="150" rx="10" fill="var(--chip)"/><text x="32" y="272" class="big">ordinary user</text><text x="32" y="300" class="mono" style="font-size:15px">ulimit -l  →  8192</text><text x="32" y="330" class="mono" style="font-size:15px;fill:var(--walld)">OSError: [Errno 12] Cannot allocate memory</text><text x="32" y="362" class="hint">best effort: it still runs, its pages may be swapped</text></g>
+<g class="c1"><rect x="16" y="240" width="448" height="150" rx="10" fill="var(--chip)"/><text x="32" y="272" class="big">root service</text><text x="32" y="300" class="mono" style="font-size:15px">LimitMEMLOCK=infinity</text><text x="32" y="330" class="mono" style="font-size:15px;fill:var(--ok)">returns normally; VmLck 0 kB → the process size</text><text x="32" y="362" class="hint">the real guarantee (CAP_IPC_LOCK)</text></g>
+<text x="24" y="424" class="txt" style="font-weight:650">Measured on the VMs for this series:</text>
+<text x="24" y="450" class="txt">Ubuntu 26.04: ulimit -l 8192, ENOMEM</text>
+<text x="24" y="474" class="txt">Ubuntu 22.04: 251360 KiB, locked, VmLck 17564 kB</text>
+<text x="24" y="500" class="hint">check ulimit -l before you assume 8 MiB (the default since Linux 5.16)</text>
+</svg>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Lab: how fast does the boat go?</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main>
+  <div class="top">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a class="pill" href="../../../#/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Read the page</a>
+      <a class="pill" href="../../../#/fields/schedulers/slurm-mixed-gpus/README.md">Mixing GPU types</a>
+    </nav>
+    <button class="pill" id="theme" type="button" aria-label="Theme: auto. Press to change.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span>Auto</span></button>
+  </div>
+  <p class="scope">Part of <b>Mixing GPU types in Slurm</b> &middot; Answers: how fast does a mixed training job really go? &middot; Start with: <i>Experiment 1</i></p>
+  <header class="hero">
+    <div class="kicker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 20V10M11 20V4M16 20v-8M21 20V8"/></svg>
+      Slurm lab &middot; mixed GPUs
+    </div>
+    <h1>How fast does the boat go?</h1>
+    <p class="lead">Pick the GPUs and how the batch is split, then see what a synchronous training run is worth, in A100-equivalents.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-s">
+    <h2 id="h-s"><span class="num">1</span>Pick the crew</h2>
+    <p class="sub">One synchronous data-parallel training run. Speed is counted in A100-equivalents: one A100 working at full pace is 1.</p>
+    <div class="dials">
+<div class="dial"><div class="dial-head"><label id="hn-l">H100s in the job</label></div><div class="seg" role="radiogroup" aria-labelledby="hn-l" id="hn"><button type="button" role="radio" aria-checked="true" data-v="8">8</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button></div></div><div class="dial"><div class="dial-head"><label id="an-l">A100s in the job</label></div><div class="seg" role="radiogroup" aria-labelledby="an-l" id="an"><button type="button" role="radio" aria-checked="true" data-v="8">8</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button><button type="button" role="radio" aria-checked="false" data-v="0">0</button></div></div><div class="dial"><div class="dial-head"><label id="bd-l">The step is limited by</label></div><div class="seg" role="radiogroup" aria-labelledby="bd-l" id="bd"><button type="button" role="radio" aria-checked="true" data-v="math">math (BF16)</button><button type="button" role="radio" aria-checked="false" data-v="mem">memory bandwidth</button></div></div><div class="dial"><div class="dial-head"><label id="sh-l">Batch split</label></div><div class="seg" role="radiogroup" aria-labelledby="sh-l" id="sh"><button type="button" role="radio" aria-checked="true" data-v="eq">equal shares</button><button type="button" role="radio" aria-checked="false" data-v="re">rebalanced (ceiling)</button></div></div>
+    </div>
+    <div class="result mt12">
+      <div class="big" id="fate" aria-live="polite"></div>
+      <p class="says" id="fatesay"></p>
+    </div>
+    <pre class="term" id="term" tabindex="0" aria-label="The numbers"></pre>
+    <p class="note mt10" id="lesson"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-x">
+    <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
+    <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
+    <div class="xcards">
+      <button class="xcard" type="button" data-x="page"><span class="tag">Experiment 1</span><b>The page's case</b><span><u>Click:</u> 8 H100s plus 8 A100s, math-bound, equal shares.</span><span><u>Notice:</u> 16 for the whole job against about 25 for the 8 H100s alone. The A100s made it slower.</span></button>
+      <button class="xcard" type="button" data-x="mem"><span class="tag">Experiment 2</span><b>If memory bandwidth is the limit</b><span><u>Click:</u> same crew, memory-bound.</span><span><u>Notice:</u> the gap shrinks to about 1.6 times, and here the whole job does beat the H100s alone. The page's result is the math-bound case.</span></button>
+      <button class="xcard" type="button" data-x="re"><span class="tag">Experiment 3</span><b>Rebalance the batch</b><span><u>Click:</u> same crew, rebalanced.</span><span><u>Notice:</u> the ceiling jumps to about 33, because everyone finishes together. Building that split is the research project.</span></button>
+    </div>
+  </section>
+
+  <details class="assume"><summary>What this assumes</summary><div>The ratios come from the page's datasheet table (80 GB SXM parts: 989 against 312 TFLOPS dense BF16, 3.35 TB/s against 2.04 TB/s) and are ceilings, not measurements. Real steps mix math, memory and communication, so the exact waiting share differs. The direction does not: in a synchronous job the faster GPUs wait. The rebalanced figure assumes a perfect split.</div></details>
+  <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>
+</main>
+<script src="lab-core.js"></script>
+<script src="mixed-boat.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Performance Engineer&#x27;s Journey: Is It Fast, and Compared to What?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/performance-engineering-journey/">
+<meta name="description" content="A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Performance Engineer&#x27;s Journey: Is It Fast, and Compared to What?">
+<meta property="og:description" content="A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/performance-engineering-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/performance-engineering-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/performance-engineering-journey"></script>
+<main>
+<h1>The Performance Engineer&#x27;s Journey: Is It Fast, and Compared to What?</h1>
+<p><em>A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, wearing a third hat after <a href="../../../fields/system-administration/sysadmin-journey/">the sysadmin</a> and <a href="../../../fields/devops/devops-journey/">the DevOps</a> ones. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>A faster GPU, and a slower surprise</h2>
+<p>A new GPU arrives, three times faster on the datasheet. The job runs 1.6 times faster. Somebody asks where the rest went, and somebody has to answer with more than a shrug. (The page <a href="../../../fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound/">Compute-Bound vs Memory-Bandwidth-Bound</a> starts from exactly this gap.)</p>
+<p>That question is the field. &quot;Fast&quot; means nothing alone. It means fast compared to a ceiling you can work out, and the work is finding which ceiling you hit.</p>
+<hr>
+<h2>Stage 1: how fast could it possibly go?</h2>
+<p><em>What is the best this machine can do?</em> You can write it as arithmetic: cores, clock, operations per cycle. Then you run something that tries to reach it, and see how far short it falls and why. The classic is HPL, the benchmark behind the TOP500: <a href="../../../fields/benchmarks/hpl/">HPL: The Benchmark That Built the TOP500</a> covers what it measures, how to calculate the theoretical peak, and why real GFLOPS fall short.</p>
+<p>Ari&#x27;s habit from this stage is the one the field runs on: <strong>never read a number without its ceiling.</strong> 400 GFLOPS means nothing until you know whether the peak is 450 or 4,000.</p>
+<h2>Stage 2: what is the memory doing?</h2>
+<p><em>Is it waiting for data?</em> Often the arithmetic is idle because the memory cannot feed it. That is why memory bandwidth deserves a benchmark early: <a href="../../../fields/benchmarks/stream/">STREAM &amp; BabelStream</a> covers how to choose and run them, including array sizing on a big GPU.</p>
+<h2>Stage 3: where do the processes sit?</h2>
+<p><em>Did I put the work where the memory is?</em> A job can be correct and slow only because its processes landed on the wrong side of the machine. Placement is part of performance: <a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a> covers NUMA, binding syntax and GPU mapping.</p>
+<h2>Stage 4: the GPUs have to talk</h2>
+<p><em>Why is a healthy node slower than its datasheet?</em> Because the number on the datasheet is not the number a collective operation can reach. <a href="../../../fields/benchmarks/nccl/">481 GB/s on a 900 GB/s Link</a> explains why such a node is still healthy, and how to read time, algbw and busbw. And when it really is broken, <a href="../../../fields/benchmarks/nccl-failure-symptoms/">Eight GPUs in nvidia-smi, Zero in CUDA</a> sorts the failures by what you see.</p>
+<h2>Stage 5: one picture for everything</h2>
+<p>Eventually the questions collapse into one drawing, the roofline: is this work limited by arithmetic or by memory? Once you have it, you can judge a proposal on a whiteboard.</p>
+<ul><li>The idea: <a href="../../../fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound/">Compute-Bound vs Memory-Bandwidth-Bound</a>.</li><li>Applied to a language model: <a href="../../../fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline/">LLM Inference on the Roofline</a> and <a href="../../../fields/generative-ai/llm-inference-performance/sizing-a-70b-model/">Sizing a 70B Model with a Pencil</a>.</li><li>Judging the fixes: <a href="../../../fields/generative-ai/llm-inference-performance/optimizations-on-the-roofline/">Optimizations, Mapped to the Roofline</a>.</li></ul>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Computing the ceiling first</td><td>a measurement without a limit to compare it to is just a number</td></tr><tr><td>Asking what is waiting</td><td>the slow part is rarely the part that looks busy</td></tr><tr><td>Treating placement as part of the program</td><td>the same code on the wrong cores is a different program</td></tr><tr><td>Trusting a benchmark only after you know what it measures</td><td>a good result on the wrong test proves nothing</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>the machine is slow because something is wrong, not because of the code</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Schedulers</td><td>the scheduler decides where the job lands</td><td><a href="../../../fields/schedulers/slurm-ai-clusters/topology-aware-placement/">Keep the Job on One Switch</a></td></tr><tr><td>The machine learning side</td><td>the people whose jobs you measure</td><td><a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a></td></tr><tr><td>Storage and fabric</td><td>the GPUs are waiting for data or for each other</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA, InfiniBand and GPUDirect</a></td></tr><tr><td>DevOps</td><td>booked is not busy</td><td><a href="../../../fields/devops/kubernetes/gpu-allocation-vs-utilization/">Booked Is Not Busy</a></td></tr><tr><td>The business side</td><td>what an HPC team is for, and who it serves</td><td><a href="../../../business/hpc-industry/101-hpc/">HPC Systems</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/benchmarks/performance-engineering-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

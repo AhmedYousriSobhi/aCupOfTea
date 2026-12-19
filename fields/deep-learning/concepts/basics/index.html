@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deep Learning Basics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/basics/">
+<meta name="description" content="Neurons, loss and cost, and the common activation functions, explained from first principles.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Deep Learning Basics">
+<meta property="og:description" content="Neurons, loss and cost, and the common activation functions, explained from first principles.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/basics/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/basics/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/deep-learning/concepts/basics"></script>
+<main>
+<h1>Deep Learning Basics</h1>
+<p><em>Neurons, loss and cost, and the common activation functions, explained from first principles.</em></p>
+<blockquote><p><strong>Part of [deep learning concepts](/fields/deep-learning/concepts/README.md).</strong> Most deep learning problems come down to one thing: how a signal, and the gradient that trains it, travels through many layers. By the end you will know what activation functions are for, why gradients vanish or explode, and what the first fixes are. Jun and his network are invented. The numbers are real, from three scripts on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Jun&#x27;s ten sigmoid layers</h2>
+<p>Jun stacks ten layers with sigmoid activations, because the course slide said sigmoid is the S-curve for probabilities. The loss does not move for hours. Nothing crashes and no error appears. The reason is in the gradient: the number that says how to change each layer&#x27;s weights.</p>
+<p>For each weight, how much the loss would change if that weight changed a little. Training moves every weight against its gradient. A gradient of <code>1e-6</code> means that weight is almost not being trained.</p>
+<pre><code class="language-python">import numpy as np                       # arrays and random numbers
+
+rng = np.random.default_rng(51)          # seeded: every run matches
+ACT = {                                  # activation and its derivative
+    &quot;sigmoid&quot;: (lambda z: 1 / (1 + np.exp(-z)),
+                lambda z, a: a * (1 - a)),       # derivative uses the output a
+    &quot;tanh&quot;: (np.tanh, lambda z, a: 1 - a ** 2),
+    &quot;relu&quot;: (lambda z: np.maximum(0, z), lambda z, a: (z &gt; 0) * 1.0),
+}
+
+
+def grad_norms(name, scale, depth=10, width=30):    # backprop through a stack
+    f, df = ACT[name]                    # pick the activation
+    x = rng.normal(size=(64, width))     # a batch of 64 inputs
+    ws = [rng.normal(size=(width, width)) * scale / np.sqrt(width)
+          for _ in range(depth)]         # weights: std = scale / sqrt(width)
+    acts, zs, a = [x], [], x             # remember what each layer saw
+    for w in ws:                         # forward pass
+        z = a @ w                        # linear part
+        a = f(z)                         # activation
+        zs.append(z); acts.append(a)     # keep both for the backward pass
+    g = a - rng.normal(size=a.shape)     # gradient of a squared error
+    norms = []                           # gradient norm of each layer&#x27;s weights
+    for k in reversed(range(depth)):     # backward pass, last layer first
+        g = g * df(zs[k], acts[k + 1])   # through the activation
+        norms.append(np.linalg.norm(acts[k].T @ g) / 64)   # weight gradient
+        g = g @ ws[k].T                  # to the layer below
+    return norms[::-1]                   # first layer first
+
+
+print(f&quot;{&#x27;activation / weight scale&#x27;:&lt;26} {&#x27;layer 1&#x27;:&gt;10} {&#x27;layer 10&#x27;:&gt;10}&quot;)
+for name, scale in [(&quot;sigmoid&quot;, 1.0), (&quot;tanh&quot;, 1.0), (&quot;relu&quot;, 1.0),
+                    (&quot;relu&quot;, 2 ** 0.5),  # He initialisation for relu
+                    (&quot;relu&quot;, 1.0 * 2), (&quot;relu&quot;, 0.5)]:    # too big, too small
+    n = grad_norms(name, scale)          # gradient norms for this setup
+    print(f&quot;{name + &#x27; x&#x27; + format(scale, &#x27;.2f&#x27;):&lt;26} &quot;
+          f&quot;{n[0]:10.2e} {n[-1]:10.2e}&quot;)  # first and last layer
+z = rng.normal(size=100000) * 1000       # tanh inputs after randn * 1000
+print(&quot;tanh derivative, weights x1000: mean&quot;,
+      round(float(np.mean(1 - np.tanh(z) ** 2)), 4))   # close to zero</code></pre>
+<pre><code class="language-text">activation / weight scale     layer 1   layer 10
+sigmoid x1.00                2.14e-06   1.86e+00
+tanh x1.00                   9.67e-01   9.34e-01
+relu x1.00                   5.86e-02   6.19e-02
+relu x1.41                   1.71e+00   4.48e+00
+relu x2.00                   2.81e+03   2.95e+03
+relu x0.50                   1.72e-04   1.10e-04
+tanh derivative, weights x1000: mean 0.0008</code></pre>
+<p>Read the first column against the last. With sigmoid, the gradient on the <strong>first</strong> layer is <code>2.14e-06</code> and on the last layer <code>1.86e+00</code>: the signal shrinks about a million times on its way down, because each sigmoid multiplies it by at most <code>0.25</code>. ReLU at the usual scale keeps both ends alike. Weights that are too small (<code>x0.50</code>) make it vanish (<code>1.72e-04</code>) and too large (<code>x2.00</code>) make it explode (<code>2.81e+03</code>) even with ReLU, so the starting weights matter as much as the activation. The last line is a quiz from the page: tanh with weights multiplied by 1000 has a mean derivative of <code>0.0008</code>.</p>
+<h2>Jun reads the curves</h2>
+<p>He then looks at the slopes and at the table of activation functions the page gives.</p>
+<pre><code class="language-python">import numpy as np                       # arrays
+
+sig = lambda z: 1 / (1 + np.exp(-z))     # sigmoid
+print(&quot;input    sigmoid&#x27;  tanh&#x27;&quot;)        # header: the slope of each curve
+for z in (0.0, 2.0, 6.0, -6.0):          # the middle and the tails
+    s = sig(z)                           # sigmoid value
+    print(f&quot;{z:5.1f} {s * (1 - s):10.4f} {1 - np.tanh(z) ** 2:7.4f}&quot;)  # slopes
+
+x = np.array([-1.0, 1.0])                # two test inputs
+page = x * (1 - np.exp(-x))              # ELU as the comparison table writes it
+elu = np.where(x &gt; 0, x, np.exp(x) - 1)  # the usual ELU (alpha = 1)
+print(&quot;ELU at -1 and 1: table&quot;, page.round(3), &quot; usual&quot;, elu.round(3))
+
+v = np.array([1.3, 5.1, 2.2, 0.7, 1.1])  # the slide&#x27;s output layer values
+p = np.exp(v) / np.exp(v).sum()          # softmax: positive, sums to 1
+print(&quot;softmax:&quot;, p.round(3), &quot;sum&quot;, p.sum().round(3))   # a distribution
+J = np.diag(p) - np.outer(p, p)          # the full softmax derivative
+same = np.allclose(np.diag(J), p * (1 - p))   # the page&#x27;s formula
+print(&quot;diagonal of the Jacobian == p(1-p):&quot;, same)
+print(&quot;off-diagonal J[0, 1] =&quot;, J[0, 1].round(3), &quot;(not zero)&quot;)</code></pre>
+<pre><code class="language-text">input    sigmoid&#x27;  tanh&#x27;
+  0.0     0.2500  1.0000
+  2.0     0.1050  0.0707
+  6.0     0.0025  0.0000
+ -6.0     0.0025  0.0000
+ELU at -1 and 1: table [1.718 0.632]  usual [-0.632  1.   ]
+softmax: [0.02  0.903 0.05  0.011 0.017] sum 1.0
+diagonal of the Jacobian == p(1-p): True
+off-diagonal J[0, 1] = -0.018 (not zero)</code></pre>
+<p>The slope of the sigmoid peaks at <code>0.25</code> in the middle and nearly disappears in both tails (<code>0.0025</code> at <code>+6</code> and <code>-6</code>). Tanh is steeper in the middle (<code>1.0</code>) and dies just as fast in the tails. The ELU of the table, <code>x * (1 - exp(-x))</code>, gives <code>1.718</code> at <code>-1</code>; the usual ELU gives <code>-0.632</code>. Softmax turns the slide&#x27;s five values into probabilities that add to <code>1</code>, and its slope is a matrix, not just <code>p(1-p)</code>.</p>
+<h2>Jun&#x27;s dead neuron</h2>
+<p>Last, the two problems the page names but does not show: a ReLU neuron that never recovers, and a layer started at zero.</p>
+<pre><code class="language-python">import numpy as np                       # arrays
+
+rng = np.random.default_rng(52)          # seeded: every run matches
+x = rng.random(200)                      # inputs between 0 and 1
+y = 2 * x                                # the target: twice the input
+
+
+def train(slope_below_zero, b0=-5.0, lr=0.1, steps=20000):  # one neuron
+    w, b = 1.0, b0                       # start with a very negative bias
+    for _ in range(steps):               # plain gradient descent
+        z = w * x + b                    # pre-activation
+        a = np.where(z &gt; 0, z, slope_below_zero * z)   # relu / leaky relu
+        d = np.where(z &gt; 0, 1.0, slope_below_zero)     # its derivative
+        g = (a - y) * d                  # gradient at the pre-activation
+        w -= lr * np.mean(g * x)         # update the weight
+        b -= lr * np.mean(g)             # update the bias
+    a = np.where(w * x + b &gt; 0, w * x + b, slope_below_zero * (w * x + b))
+    return np.mean((a - y) ** 2), w, b   # final loss and parameters
+
+
+for name, slope in [(&quot;relu&quot;, 0.0), (&quot;leaky relu&quot;, 0.01)]:   # compare the two
+    loss, w, b = train(slope)            # train from the bad start
+    print(f&quot;{name:&lt;11} loss {loss:6.3f}  w {w:5.2f}  b {b:6.2f}&quot;)
+print(&quot;loss of always answering 0:&quot;, round(float(np.mean(y ** 2)), 3))
+
+x2 = rng.normal(size=(200, 2))              # two input columns
+y2 = (x2[:, :1] * x2[:, 1:] &gt; 0) * 1.0     # target: do the signs agree
+for init in (&quot;zeros&quot;, &quot;random&quot;):         # the page&#x27;s zero-initialisation quiz
+    w1 = np.zeros((2, 2)) if init == &quot;zeros&quot; else rng.normal(size=(2, 2))
+    w2 = np.zeros((2, 1)) if init == &quot;zeros&quot; else rng.normal(size=(2, 1))
+    for _ in range(300):                 # train a 2-unit hidden layer
+        h = np.tanh(x2 @ w1)             # hidden layer
+        p = 1 / (1 + np.exp(-(h @ w2)))  # output probability
+        e = (p - y2) / len(x2)           # error signal at the output
+        gh = (e @ w2.T) * (1 - h ** 2)   # back through tanh
+        w2 -= 0.5 * h.T @ e              # update output weights
+        w1 -= 0.5 * x2.T @ gh            # update hidden weights
+    gap = np.abs(w1[:, 0] - w1[:, 1]).max()     # how far apart the units are
+    print(f&quot;{init:&lt;7} hidden units differ by {gap:.3f}&quot;)</code></pre>
+<pre><code class="language-text">relu        loss  1.185  w  1.00  b  -5.00
+leaky relu  loss  0.000  w  2.00  b  -0.00
+loss of always answering 0: 1.185
+zeros   hidden units differ by 0.000
+random  hidden units differ by 1.464</code></pre>
+<p>The ReLU neuron started with a bias of <code>-5</code> on inputs between 0 and 1 never fires: its loss stays at <code>1.185</code>, the loss of always answering <code>0</code>, and its weights do not move at all. The leaky version has a small slope on the negative side, so it gets a gradient, climbs out and reaches loss <code>0.000</code>. The last two lines are the page&#x27;s zero-initialisation question: with all zeros the two hidden units stay copies of each other (<code>0.000</code> apart); with random weights they separate (<code>1.464</code>).</p>
+<blockquote><p><strong>Takeaway:</strong> a deep network trains only as far as its gradient reaches. Choose the activation for the slope (ReLU or leaky ReLU in the middle), choose the starting weights for the scale (random, and sized for the activation), and look at the gradient of the first layer when the loss stands still.</p></blockquote>
+<p>Before changing the architecture, print the gradient norm of the first and the last layer. A million-to-one ratio is a vanishing gradient, and a ratio that grows is an exploding one. The activation and the starting weights are the first two things to change.</p>
+<h2>The original guide</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-01.png" alt="Title slide with the words DEEP DEEP DEEP LEARNING in shrinking sizes under the heading Artificial Intelligence" loading="lazy"></p>
+<p>In this article, we&#x27;ll start explaining the important basics in deep learning</p>
+<p>A neural network tries to represent a given output based on its inputs by learning the appropaite parameters that could map the input to the target output.</p>
+<p>In real life the relation between output and input are not a linear relation, but a non-linear complex one. This force us to choose methods that introduce this non-linearity, these methods are called activation functions.</p>
+<h2>Neural Network</h2>
+<p>A neural network is a machine learning model that is inspired by the human brain. It is made up of interconnected nodes, called neurons, that are arranged in layers.</p>
+<p>The first layer is called the input layer, and it receives the data that the network will process. The last layer is called the output layer, and it produces the network&#x27;s output. The layers in between are called hidden layers.</p>
+<p>The neurons in each layer are connected to the neurons in the next layer. The connections between neurons are called synapses. The strength of each synapse is determined by a weight.</p>
+<p>The network learns by adjusting the weights of the synapses. This is done through a process called backpropagation. Backpropagation is an algorithm that calculates the error of the network&#x27;s output and then adjusts the weights to reduce the error.</p>
+<p>The more the network is trained, the better it will become at predicting the output for a given input.</p>
+<p>So Let&#x27;s define a deep network to be :</p>
+<pre><code>DEEP Networks are gigantic Non-Linear or implicit sophisticated look-up table.</code></pre>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-02.png" alt="Slide showing a neuron as input times weights, summed with an intercept, passed through activation function g, then minimized" loading="lazy"></p>
+<p>Here are some of the key features of a neural network:</p>
+<ul><li><strong>Non-linearity:</strong> Neural networks are able to learn non-linear relationships between the input and output data. This is because the activation functions used in neural networks are non-linear.</li><li><strong>Parallel processing:</strong> Neural networks can process data in parallel. This means that the network can learn from multiple data points at the same time.</li><li><strong>Adaptability:</strong> Neural networks are able to adapt to new data. This is because the weights of the synapses can be adjusted to improve the network&#x27;s performance.</li><li><strong>Generalization:</strong> Neural networks are able to generalize to new data. This means that the network can learn from a limited amount of data and then apply the knowledge to new data that it has not seen before.</li></ul>
+<p>Neural networks are a powerful tool that can be used for a variety of tasks, including:</p>
+<ul><li><strong>Classification:</strong> Neural networks can be used to classify data into different categories. For example, a neural network can be used to classify images into different objects or to classify text into different categories.</li><li><strong>Regression:</strong> Neural networks can be used to predict a continuous value, such as the price of a stock or the number of sales.</li><li><strong>Natural language processing:</strong> Neural networks can be used to process natural language, such as text and speech. For example, a neural network can be used to translate text from one language to another or to generate text.</li><li><strong>Computer vision:</strong> Neural networks can be used to process images and videos. For example, a neural network can be used to identify objects in an image or to track the movement of people in a video.</li></ul>
+<p>Neural networks are a rapidly growing field of machine learning. As the technology continues to develop, neural networks will be able to solve even more complex problems.</p>
+<p>Note: Number of layers = number of hidden layers + 1</p>
+<h3>Loss functions Vs Cost function</h3>
+<p>The loss function computes the error for a single training example; The Cost function is the average of the loss functions of the entire training set.</p>
+<h3>Removing INTERCEPT?</h3>
+<p>Let&#x27;s reacall a real linear regression line: y = a + b*x + Error, where</p>
+<ul><li>a: INTERCEPT.</li><li>Error: they are the residuals which are normally distributed.</li></ul>
+<p>Assume removing the intercept, then the line will go through the origin wherein the dependent variable and the independent variable is equal to zero.</p>
+<h2>Activation Function</h2>
+<p>An activation function is a function that is applied to the output of a neuron in a neural network. It is used to introduce non-linearity into the network, which is essential for learning complex patterns.</p>
+<h3>Linear Function</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-03.png" alt="Slide on the linear activation g of x equals x, with a straight line through the origin on axes" loading="lazy"></p>
+<p>The linear activation function is not commonly used in neural networks. It is a simple function that outputs the input value unchanged. This means that the output of each neuron is simply a linear combination of the inputs. As a result, the network cannot learn any non-linear relationships between the inputs and the outputs.</p>
+<p>The linear activation function can be used in some cases, such as when the input data is already in a linear relationship with the output data. However, it is not generally recommended for most neural network applications.</p>
+<p>Here are some of the problems with using the linear activation function:</p>
+<ul><li>It cannot learn any non-linear relationships between the inputs and the outputs.</li><li>It is not computationally efficient, as the gradients of the function must be calculated for each update.</li><li>It can lead to the vanishing gradient problem, which can make it difficult for the network to learn.</li></ul>
+<p>Overall, the linear activation function is not a good choice for most neural network applications. It is better to use a different activation function, such as the ReLU function, which is more powerful and efficient.</p>
+<h3>Most Common Activation Functions</h3>
+<h4>Relu</h4>
+<p>The ReLU function is a non-linear function that outputs the input value if it is positive, and zero otherwise. That&#x27;s mean if the input is negative, then the output of the neuron will always be zero.</p>
+<p>It is computationally efficient and does not suffer from the vanishing gradient problem, but it can lead to the dying ReLU problem.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-04.png" alt="ReLU activation slide with max of 0 and z formula and a plot flat at zero for negative inputs, annotated dying ReLU problem" loading="lazy"></p>
+<h5>What is Dying Relu Problem?</h5>
+<ul><li>It can occur when the weights of neural network are initialized in a way that causes many of the neurons to output zero. This can happen if the weights are initialized to be too small or if the data is not well-scalled.</li><li>When a neuron outputs zero, it will not contribute to the learning process. This can cause the network to become stuck in a local minimum, where it is unable to learn the desired function.</li><li>The dying ReLU problem is more likely to occur in deep neural networks. This is because the ReLU function is applied many times in a deep neural network.</li></ul>
+<p>In Jun&#x27;s third script, the neuron is dead from the first step: with the pre-activation below zero for every input, the gradient is exactly zero, so the weight and the bias never move (<code>w 1.00</code>, <code>b -5.00</code> after 20000 steps).</p>
+<h5>How to Prevent the Dying Relu Problem?</h5>
+<ul><li>The dying ReLU problem is a common problem that can occur in neural networks. However, there are a number of ways to prevent it. By following these techniques, you can help to ensure that your neural networks are able to learn effectively.</li><li>Here are some additional things to keep in mind about the dying ReLU problem:<ul><li>There are a number of ways to prevent the dying ReLU problem. One way is to initialize the weights of the network carefully. Another way is to use a variant of the ReLU function that outputs a small positive value for negative input values. This is called the leaky ReLU function.</li><li>The dying ReLU problem can be mitigated by using a learning rate that is not too large. A large learning rate can cause the weights of the network to be updated too quickly, which can lead to the dying ReLU problem.</li><li>The dying ReLU problem can also be mitigated by using a regularization technique, such as L2 regularization. L2 regularization helps to prevent the weights of the network from becoming too large, which can help to prevent the dying ReLU problem.</li></ul></li></ul>
+<h4>Leaky Relu</h4>
+<p>The Leaky ReLU function is a variant of the ReLU function that outputs a small positive value for negative input values.</p>
+<p>This prevents the dying ReLU problem.</p>
+<p>In Jun&#x27;s third script: a ReLU neuron started with a bias of <code>-5</code> on inputs between 0 and 1 stays at loss <code>1.185</code>, the loss of answering <code>0</code> forever. The same neuron as a leaky ReLU reaches loss <code>0.000</code>.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-05.png" alt="Leaky ReLU slide with plot having a small slope for negative z and formula max of a times z and z" loading="lazy"></p>
+<h4>Sigmoid</h4>
+<p>The sigmoid function is a special activation function because it has a few properties that make it useful for neural networks.</p>
+<ul><li>S-shaped curve: The sigmoid function is a S-shaped curve that outputs a value between 0 and 1. This makes it a good choice for binary classification problems, where the output of the network should be a probability.</li><li>Smooth and continuous: The sigmoid function is smooth and continuous, which makes it easy to differentiate. This is important for the backpropagation algorithm, which is used to update the weights of the network during training.</li><li>Interpretable: The sigmoid function is relatively easy to interpret, which can be helpful for debugging and understanding the behavior of the network.</li></ul>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-06.png" alt="sigmoid" loading="lazy"></p>
+<p>However, the sigmoid function also has some limitations.</p>
+<ul><li>Vanishing gradient problem: The sigmoid function has a derivative that approaches zero as the input approaches 0 or 1. This can make it difficult for the network to learn, as the updates to the weights become very small.</li><li>Sensitive to outliers: The sigmoid function is sensitive to outliers, which can cause the network to make incorrect predictions.</li></ul>
+<blockquote><p>[!NOTE] The slope of the sigmoid is largest at <code>0</code> (<code>0.2500</code>) and vanishes in both tails (<code>0.0025</code> at <code>+6</code> and at <code>-6</code>), not as the input approaches <code>0</code> or <code>1</code>: those are values of the output. The same goes for tanh, whose slope is <code>1.0000</code> at <code>0</code> and <code>0.0000</code> at <code>6</code> (Jun&#x27;s second script). The same sentences appear for tanh below. The original text is kept as written.</p></blockquote>
+<h4>Tanh</h4>
+<p>The hyperbolic tangent (tanh) function is an activation function that is similar to the sigmoid function, but it has a range of -1 to 1. This makes it a good choice for regression problems, where the output of the network should be a continuous value.</p>
+<p>The tanh function is also less sensitive to outliers than the sigmoid function, which makes it a good choice for problems where the data may contain outliers.</p>
+<p>Here are some of the reasons why the tanh function is preferred over the sigmoid function:</p>
+<ul><li>Range: The tanh function has a range of -1 to 1, which is suitable for regression problems where the output should be a continuous value. The sigmoid function has a range of 0 to 1, which can be restrictive in some cases.</li><li>Sensitivity to outliers: The tanh function is less sensitive to outliers than the sigmoid function. This is because the tanh function is symmetric around 0, while the sigmoid function is not.</li><li>Smoothness: The tanh function is a smooth function, which makes it easier to train neural networks. The sigmoid function is not as smooth, which can make it more difficult to train neural networks.</li></ul>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-07.png" alt="Tanh activation slide with S-shaped curve between minus 1 and 1 on z axis, noting it keeps the sign of the input" loading="lazy"></p>
+<p>Here are some cases where the tanh function is preferred over the sigmoid function:</p>
+<ul><li>Regression problems: The tanh function is a good choice for regression problems where the output should be a continuous value.</li><li>Problems with outliers: The tanh function is less sensitive to outliers than the sigmoid function, so it is a good choice for problems where the data may contain outliers.</li><li>Problems where smoothness is important: The tanh function is a smooth function, which makes it easier to train neural networks. This is important for problems where the output of the network should be smooth, such as image classification.</li></ul>
+<p>However, the tanh function also has some limitations.</p>
+<ul><li>Vanishing gradient problem: The tanh function has a derivative that approaches zero as the input approaches 0 or 1. This can make it difficult for the network to learn, as the updates to the weights become very small.</li><li>Not interpretable: The tanh function is not as interpretable as the sigmoid function. This can make it more difficult to debug and understand the behavior of the network.</li></ul>
+<h4>SoftMax</h4>
+<p>The softmax function is a special activation function because it is used in classification problems with multiple output classes. The softmax function takes a vector of real numbers as input and outputs a vector of probabilities, where each probability represents the likelihood of the input belonging to a particular class.</p>
+<p>The softmax function is a versatile and useful activation function. It is a good choice for classification problems with multiple output classes.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-08.png" alt="Softmax slide: output layer values 1.3, 5.1, 2.2, 0.7, 1.1 passed through softmax formula into probabilities summing to 1" loading="lazy"></p>
+<p>In Jun&#x27;s second script, the slide&#x27;s five values <code>1.3, 5.1, 2.2, 0.7, 1.1</code> become <code>0.020, 0.903, 0.050, 0.011, 0.017</code>, which add to <code>1</code>.</p>
+<p>Here are some of the reasons why the softmax function is special:</p>
+<ul><li>Normalization: The softmax function is a normalization function, which means that the sum of the outputs is always equal to 1. This is important for classification problems, where the output should represent the probability of the input belonging to a particular class.</li><li>Non-linearity: The softmax function is a non-linear function, which means that it can learn complex relationships between the input and output data. This is important for classification problems, where the data may not be linearly separable.</li><li>Differentiability: The softmax function is differentiable, which means that it can be used with backpropagation to train neural networks. Backpropagation is an algorithm that is used to update the weights of a neural network based on the error of the network&#x27;s predictions.</li></ul>
+<p>Here are some cases where the softmax function is used:</p>
+<ul><li>Classification problems: The softmax function is used in classification problems with multiple output classes. For example, the softmax function can be used to classify images into different categories, such as cats and dogs.</li><li>Ranking problems: The softmax function can also be used in ranking problems, where the goal is to rank a set of items in order of their importance. For example, the softmax function can be used to rank search results or to rank products on an e-commerce website.</li></ul>
+<p>However, the softmax function also has some limitations.</p>
+<ul><li>Vanishing gradient problem: The softmax function can suffer from the vanishing gradient problem, which can make it difficult for the network to learn.</li><li>Not interpretable: The softmax function is not as interpretable as some other activation functions, such as the sigmoid function. This can make it more difficult to debug and understand the behavior of the network.</li></ul>
+<h5>Why not to use MAX function instead?</h5>
+<p>Max function is not differentiable!!, that&#x27;s why they introduced a function represent &#x27;probability and outputs from 0 to 1&#x27;.</p>
+<h4>Absolute</h4>
+<p>The absolute activation function is a non-linear function that outputs the absolute value of its input. It is defined as follows:</p>
+<pre><code>abs(x) = |x|</code></pre>
+<p>where x is the input to the function.</p>
+<p>The absolute activation function is a simple function, but it can be useful in some cases. For example, it can be used to make neural networks more robust to outliers. Outliers are data points that are very different from the rest of the data. When a neural network is trained on data that contains outliers, the absolute activation function can help to prevent the network from being affected by these outliers.</p>
+<p>The absolute activation function is also less sensitive to the vanishing gradient problem than some other activation functions, such as the sigmoid function. <strong>The vanishing gradient problem is a problem that can occur when the derivatives of the activation function approach zero</strong>. This can make it difficult for the network to learn, as the updates to the weights become very small.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-09.png" alt="Absolute value activation slide with plot of y equals abs of x, a V shape with its vertex at the origin" loading="lazy"></p>
+<p>However, the absolute activation function also has some limitations. It is not as interpretable as some other activation functions, such as the sigmoid function. This can make it more difficult to debug and understand the behavior of the network.</p>
+<p>Here are some cases where the absolute activation function is used:</p>
+<ul><li>Outlier detection: The absolute activation function can be used to make neural networks more robust to outliers.</li><li>Robust regression: The absolute activation function can be used to improve the robustness of regression models to outliers.</li><li>Image processing: The absolute activation function can be used to remove noise from images.</li></ul>
+<h5>Can ABS() be used as activation function?</h5>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-10.png" alt="Quora answer by Prasoon Goyal saying abs of x can be used as an activation but is non-monotonic and harder to train" loading="lazy"></p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-11.png" alt="Quora answer by Michael Naunton saying abs of x being non-differentiable at zero is not a concern for gradient descent" loading="lazy"></p>
+<p>To conclude: If you will use abs(x), adjust your calculation such that, when a zero input is used, add some small fraction to zero to make it differentiable.</p>
+<h4>Comparison between Activation Functions</h4>
+<table><thead><tr><th>Activation Function</th><th>Full Name</th><th>Working Principle</th><th>Equation</th><th>Derivative</th><th>Advantages</th><th>Disadvantages</th><th>Where is commoly uses</th></tr></thead><tbody><tr><td>Sigmoid</td><td>Sigmoid function</td><td>S-shaped curve that outputs a value between 0 and 1.</td><td>sigmoid(x) = 1 / (1 + exp(-x))</td><td>sigmoid&#x27;(x) = sigmoid(x) * (1 - sigmoid(x))</td><td>Smooth and easy to interpret</td><td>Sensitive to outliers. &lt;br&gt; Slow convergence</td><td>Binary classification problems</td></tr><tr><td>Tanh</td><td>Tanh function</td><td>Similar to the sigmoid function, but has a range of -1 to 1.</td><td>tanh(x) = (exp(x) - exp(-x)) / (exp(x) + exp(-x))</td><td>tanh&#x27;(x) = 1 - tanh^2(x)</td><td>More symmetrical than the sigmoid function.</td><td>Sensitive to outliers. &lt;br&gt; Slow convergence</td><td>Binary classification problems</td></tr><tr><td>ReLU</td><td>Rectified Linear Unit (ReLU)</td><td>Outputs the input value if it is positive, and zero otherwise.</td><td>ReLU(x) = max(0, x)</td><td>ReLU&#x27;(x) = 1 if x &gt; 0 else 0</td><td>Computationally efficient and does not suffer from the vanishing gradient problem.</td><td>Can lead to the dying ReLU problem.</td><td>Regression problems, image classification, natural language processing</td></tr><tr><td>Leaky ReLU</td><td>Leaky Rectified Linear Unit (Leaky ReLU)</td><td>Variant of the ReLU function that outputs a small positive value for negative input values.</td><td>LeakyReLU(x) = max(0.01x, x)</td><td>LeakyReLU&#x27;(x) = 0.01 if x &lt; 0 else 1</td><td>Prevents the dying ReLU problem.</td><td>Gradients can still vanish for very large negative values.</td><td>Regression problems, image classification, natural language processing</td></tr><tr><td>ELU</td><td>Exponential Linear Unit (ELU)</td><td>Variant of the ReLU function that outputs a negative exponential value for negative input values.</td><td>ELU(x) = x * (1 - exp(-x))</td><td>ELU&#x27;(x) = 1 - exp(-x) if x &gt;= 0 else x * exp(-x)</td><td>Improves the performance of the network in certain cases.</td><td>Gradients can still vanish for very large negative values. &lt;br&gt; Not suitable for regression problems</td><td>Image classification, natural language processing</td></tr><tr><td>Softmax</td><td>Softmax function</td><td>Normalization function that outputs a vector of probabilities.</td><td>Softmax(x) = exp(x) / sum(exp(x))</td><td>Softmax&#x27;(x) = Softmax(x) * (1 - Softmax(x))</td><td>Used in classification problems with multiple output classes.</td><td>Not suitable for regression problems. &lt;br&gt; Not suitable for regression problems</td><td>Classification problems with multiple output classes</td></tr></tbody></table>
+<blockquote><p>[!NOTE] Two cells of the table do not match the usual definitions, and Jun&#x27;s second script shows how. ELU is written <code>x * (1 - exp(-x))</code>: at <code>-1</code> that gives <code>1.718</code> and at <code>1</code> it gives <code>0.632</code>, so it is positive for negative inputs and not continuous with the identity. The usual ELU is <code>x</code> for positive input and <code>exp(x) - 1</code> otherwise (<code>-0.632</code> and <code>1.000</code>). And <code>Softmax&#x27;(x) = Softmax(x) * (1 - Softmax(x))</code> is only the diagonal of the derivative; the off-diagonal entries are <code>-Softmax(x)i * Softmax(x)j</code> (<code>-0.018</code> in the script). The original text is kept as written.</p></blockquote>
+<h4>Activation Function must be differentiable ?</h4>
+<p>As we used chain rule, so during calculating the G.D to minimize the error, an differentiation is required, which mean we will need to differentiate the Activation function as well.</p>
+<h4>Which Activation Function should we use?</h4>
+<p>For Output Laysers: Depends on the task whether it is classification or regression.</p>
+<ul><li>Regression:<ul><li>Linear: no limits on the output.</li><li>Relu: Output is positive.</li><li>Sigmoid: Output between 0 &amp; 1.</li><li>Tanh: Output between -1 &amp; 1. </li></ul></li><li>Classification: (Probability of class)<ul><li>Binary Classifier: Sigmoid.</li><li>Multi-Class Classifier: SoftMax.</li></ul></li></ul>
+<h2>The PERCEPTRION ERROR</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-12.png" alt="Title slide reading Neural Networks, The Perceptron Error" loading="lazy"></p>
+<h2>Gradient in Neural Network</h2>
+<h3>1- What is a Gradient?</h3>
+<p>A gradient is the direction of greatest change in a function. It is a vector that points in the direction of the steepest ascent of the function. The gradient can be calculated using calculus, and it is used in many machine learning algorithms, such as gradient descent.</p>
+<p>In machine learning, the gradient is used to update the weights of a neural network. The gradient of the loss function with respect to the weights is calculated, and the weights are updated in the direction of the negative gradient. This means that the weights are updated in the direction that minimizes the loss function.</p>
+<p>The gradient can also be used to visualize the shape of a function. By plotting the gradient of a function, we can see the direction of greatest change in the function. This can be helpful for understanding the behavior of the function.</p>
+<p>Here are some of the applications of gradients:</p>
+<ul><li>Gradient descent: Gradient descent is an optimization algorithm that uses the gradient of a function to update the parameters of the function.</li><li>Neural networks: Gradients are used to update the weights of a neural network.</li><li>Machine learning: Gradients are used in many machine learning algorithms, such as support vector machines and logistic regression.</li></ul>
+<p>-Natural language processing: Gradients are used in natural language processing tasks, such as sentiment analysis and machine translation. -Computer vision: Gradients are used in computer vision tasks, such as object detection and image classification.</p>
+<h3>3- What is Gradient Descend?</h3>
+<p>Gradient descent is an optimization algorithm used in machine learning to find the minimum of a function. It works by iteratively moving in the direction of the negative gradient of the function, which is the direction of steepest descent.</p>
+<p>The gradient of a function is a vector that points in the direction of the greatest increase of the function. The negative gradient points in the direction of the greatest decrease of the function.</p>
+<p>Gradient descent is a simple algorithm, but it can be very effective in finding the minimum of a function. It is often used in neural networks to train the weights of the network.</p>
+<h4>3.1- How does it works?</h4>
+<p>Here is an example of how gradient descent works:</p>
+<p>Let&#x27;s say we have a function f(x) that we want to minimize. We can start with an initial guess for the value of x, and then use gradient descent to update our guess.</p>
+<p>The first step is to calculate the gradient of f(x) at our current guess. The gradient tells us the direction of steepest descent, so we can update our guess by moving in the opposite direction of the gradient.</p>
+<p>We can then repeat this process, updating our guess each time in the direction of the negative gradient. This process will eventually converge to the minimum of the function.</p>
+<p>Gradient descent is a powerful algorithm, but it can be slow to converge. There are a number of variations of gradient descent that can be used to speed up convergence.</p>
+<h4>3.2- Common types of Gradient Descent</h4>
+<p>Here are some of the most common variations of gradient descent:</p>
+<ul><li>Stochastic gradient descent: Stochastic gradient descent uses a single data point to update the weights of the network at each iteration. This can be more efficient than batch gradient descent, but it can also be less accurate.</li><li>Mini-batch gradient descent: Mini-batch gradient descent uses a small batch of data points to update the weights of the network at each iteration. This can be more efficient than stochastic gradient descent, but it can also be more accurate.</li><li>Momentum: Momentum is a technique that can be used to accelerate the convergence of gradient descent. It works by adding a weighted average of the previous gradients to the current gradient.</li><li>Adagrad: Adagrad is a technique that can be used to prevent the gradients from becoming too small. It works by adjusting the learning rate based on the magnitude of the gradients.</li><li>RMSprop: RMSprop is a technique that is similar to Adagrad, but it is more efficient. It works by averaging the squared gradients over time.</li></ul>
+<h2>Vanishing/Exploding Gradient</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-13.png" alt="Title slide reading Neural Networks, Vanishing/Exploding Gradient" loading="lazy"></p>
+<p>The vanishing gradient and exploding gradient problems are two common problems that can occur in neural networks. The vanishing gradient problem occurs when the gradients of the activation function become very small as the network learns. This can make it difficult for the network to learn, as the updates to the weights become very small.</p>
+<p>The exploding gradient problem occurs when the gradients of the activation function become very large as the network learns. This can cause the network to become unstable, and the weights can become very large or very small.</p>
+<h3>1.1.1- Vanishing Gradient Problem</h3>
+<p>The vanishing gradient problem occurs when the derivative of the activation function approaches zero as the input approaches a certain value. This can happen with activation functions that have a narrow range of output values, such as the sigmoid function.</p>
+<p>The vanishing gradient problem can make it difficult for the network to learn because the updates to the weights become very small. This is because the gradients are used to determine how much the weights should be updated, and if the gradients are very small, the updates will be very small as well. This can make it difficult for the network to make significant changes to its predictions, and it can prevent the network from learning.</p>
+<p>The vanishing gradient problem is most likely to occur in deep neural networks with many layers. This is because the gradients are multiplied by the derivative of the activation function at each layer, and if the derivative of the activation function approaches zero, the gradients will become very small very quickly.</p>
+<p>In Jun&#x27;s first script, ten sigmoid layers: the gradient on the weights of the first layer is <code>2.14e-06</code>, the one on the last layer <code>1.86e+00</code>, a million times apart, so the lower layers barely move.</p>
+<h3>1.1.2- Solutions to Vanishing Gradient Problem</h3>
+<p>There are a number of solutions to the vanishing gradient problem.</p>
+<ol><li>Using different activation function such as the ReLU function. The ReLU function has a non-zero derivative for all positive values, so it does not suffer from the vanishing gradient problem.</li><li>Weights Initialization: The weights should be initialized in a way that ensures that the gradients do not become too small.</li><li>Decreasing the learning rate: The learning rate is the step size that is used to update the weights of the network. If the learning rate is too large, the gradients can become too small.</li></ol>
+<h3>1.2.1- Exploding Gradient Problem</h3>
+<p>The exploding gradient problem occurs when the derivative of the activation function approaches infinity as the input approaches a certain value. This can happen with activation functions that have a wide range of output values, such as the ReLU function.</p>
+<blockquote><p>[!NOTE] The derivative of ReLU is <code>0</code> or <code>1</code>; it never approaches infinity. Exploding gradients come from the weights: each layer multiplies the gradient by weights, and weights that are too big compound. In Jun&#x27;s first script, the same ten ReLU layers with weights twice as large as the usual scale give a gradient of <code>2.81e+03</code> in the first layer. The original text is kept as written.</p></blockquote>
+<p>The exploding gradient problem can make the network unstable because the updates to the weights can become very large. This is because the gradients are used to determine how much the weights should be updated, and if the gradients are very large, the updates will be very large as well. This can cause the network to make sudden and unpredictable changes to its predictions, and it can prevent the network from learning.</p>
+<p>The exploding gradient problem is most likely to occur in deep neural networks with many layers. This is because the gradients are multiplied by the derivative of the activation function at each layer, and if the derivative of the activation function approaches infinity, the gradients will become very large very quickly.</p>
+<h3>1.2.2- Solutions to Exploding Gradient Problem</h3>
+<p>There are a number of solutions to the exploding gradient problem.</p>
+<ol><li>Using a different activation function: Such as the tanh function. The tanh function has a derivative that is bounded between -1 and 1, so it does not suffer from the exploding gradient problem.</li><li><strong>Gradient Clipping</strong>: Clipping the gradients means that the gradients are limited to a certain range. This can help to prevent the gradients from becoming too large.</li><li>Decreasing the learning rate: The learning rate is the step size that is used to update the weights of the network. If the learning rate is too small, the gradients will not become too large.</li></ol>
+<h3>1.3- Common Solution for Both [Vanishing/Exploding] Gradient</h3>
+<ol><li>Batch Normalization: It occurs after the activation function. <img src="../../../../fields/deep-learning/concepts/images/basics-14.png" alt="Slide on batch normalization at training time: per mini-batch mean and variance, then normalize to mean 0 and variance 1" loading="lazy"> <img src="../../../../fields/deep-learning/concepts/images/basics-15.png" alt="Slide on batch normalization at test time: use average mean and variance computed across training mini-batches" loading="lazy"><ul><li>Note: We can&#x27;t use normalizer paramters of the test set, and instead we use the parameters of the training set, As if we use the test set normalizer parameters, there will be <strong>Data Leakage</strong>.</li></ul></li><li>Weight Initialization:  <img src="../../../../fields/deep-learning/concepts/images/basics-16.png" alt="Slide on weight initialization: He initialization for ReLU and Xavier Glorot initialization for tanh, with variance formulas" loading="lazy"></li></ol>
+<h3>1.4- Summary</h3>
+<p>Here is a table that summarizes the key differences between the two problems:</p>
+<table><thead><tr><th>Problem</th><th>Description</th></tr></thead><tbody><tr><td>Vanishing Gradient Problem</td><td>The gradients of the activation function become very small as the network learns.</td></tr><tr><td>Exploding Gradient Problem</td><td>The gradients of the activation function become very large as the network learns.</td></tr><tr><td>Direction of Gradients</td><td>Gradients become smaller and smaller.</td></tr><tr><td>Effect on Learning</td><td>Makes it difficult for the network to learn.</td></tr></tbody></table>
+<h3>2- Vanishing/Exploding Gradient in NN</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-17.png" alt="Handwritten diagram of a deep network of many layers with inputs x1, x2, showing weights compounding to explode or vanish" loading="lazy"></p>
+<p>If we start with weights so large, so y-pred will have total of large value due to weight multiplication. Same if we start with weights so small. This will lead us to Exploding and vanishing of gradient respectively .</p>
+<p>In Jun&#x27;s first script, ten ReLU layers: weights twice too large give a first-layer gradient of <code>2.81e+03</code>, half the size give <code>1.72e-04</code>, and the usual scale for ReLU (<code>sqrt(2 / n)</code>, the He initialisation of the slide) gives <code>1.71e+00</code> against <code>4.48e+00</code> in the last layer.</p>
+<h2>Weights Initialization In NN</h2>
+<h3>Notes</h3>
+<p>Initialize the weights and biases to be zero:</p>
+<ul><li>Each neuron in the first hidden layer will perform the same computation. So even after multiple iterations of gradient descent each neuron in the layer will be computing the same thing as other neurons.</li><li>Can&#x27;t break the similarity.</li></ul>
+<p>In Jun&#x27;s third script: a hidden layer of two units with all-zero weights keeps the two units identical after 300 steps (the weights differ by <code>0.000</code>); with random weights they differ by <code>1.464</code> and learn different things.</p>
+<p>[True/False] Logistic regression weights w should be initialized randomly rather than to all zeros, because if you initialize to all zeros, then logistic regression will fail to learn a useful decision boundary because it will fail to “break symmetry”.</p>
+<ul><li>False!!! As: Logistic Regression doesn&#x27;t have a hidden layer. If you initialize the weights to zeros, the first example x fed in the logistic regression will output zero but the derivatives of the Logistic Regression depend on the input x (because there&#x27;s no hidden layer) which is not zero. So at the second iteration, the weights values follow x&#x27;s distribution and are different from each other if x is not a constant vector.</li></ul>
+<p>[What will happen?] You have built a network using the tanh activation for all the hidden units. You initialize the weights to relative large values, using np.random.randn(..,..)*1000.</p>
+<ul><li>This will cause the inputs of the tanh to also be very large, thus causing gradients to be close to zero. The optimization algorithm will thus become slow.</li></ul>
+<p>In Jun&#x27;s first script: tanh inputs scaled by 1000 have a mean derivative of <code>0.0008</code>.</p>
+<h2>Regularization</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-18.png" alt="Title slide reading Neural Networks, Regularization" loading="lazy"></p>
+<h2>Normalization</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-19.png" alt="Title slide reading Neural Networks, Normalization" loading="lazy"></p>
+<h2>Parameters Initialization</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-20.png" alt="Title slide reading Neural Networks, Parameters Initialization" loading="lazy"></p>
+<h2>Gradient Checking</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-21.png" alt="Title slide reading Neural Networks, Gradient Checking" loading="lazy"></p>
+<h2>Optimizers</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-22.png" alt="Title slide reading Neural Networks, Optimizers" loading="lazy"></p>
+<h3>Mini-Batch</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-23.png" alt="Title slide reading Neural Networks, Optimizers, Mini-Batch" loading="lazy"></p>
+<h3>Exponential Weighted Average</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-24.png" alt="Title slide reading Neural Networks, Optimizers, Exponentially Weighted Average" loading="lazy"></p>
+<h3>Momentum GD</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-25.png" alt="Title slide reading Neural Networks, Optimizers, Momentum GD" loading="lazy"></p>
+<h3>RMSPROP GD</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-26.png" alt="Title slide reading Neural Networks, Optimizers, RMSprop GD" loading="lazy"></p>
+<h3>ADAM</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-27.png" alt="Title slide reading Neural Networks, Optimizers, Adam" loading="lazy"></p>
+<h3>Learning Rate</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-28.png" alt="Title slide reading Neural Networks, Optimizers, Learning Rate" loading="lazy"></p>
+<h3>ADAGRAD</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-29.png" alt="Title slide reading Neural Networks, Optimizers, Adagrad" loading="lazy"></p>
+<h3>Local Minima</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-30.png" alt="Title slide reading Neural Networks, Optimizers, Local Minima" loading="lazy"></p>
+<h3>Transfer Learning</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-31.png" alt="Title slide reading Neural Networks, Optimizers, Transfer Learning" loading="lazy"></p>
+<h2>Hyper-Parameters Tuning</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-32.png" alt="Title slide reading Neural Networks, Hyperparameters Tuning" loading="lazy"></p>
+<h2>Batch Normalization</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-33.png" alt="Title slide reading Neural Networks, Batch Normalization" loading="lazy"></p>
+<h2>Multi-Class Classification</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-34.png" alt="Title slide reading Neural Networks, Multi-Class Classification" loading="lazy"></p>
+<h2>BIAS - Variance</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-35.png" alt="Title slide reading Neural Networks, Bias-Variance" loading="lazy"></p>
+<h2>Single Number Evaluation Metric</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-36.png" alt="Title slide reading Neural Networks, Single Number Evaluation Metric" loading="lazy"></p>
+<h2>Avoidable Bias</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-37.png" alt="Title slide reading Neural Networks, Avoidable Bias" loading="lazy"></p>
+<h2>Error Analysis</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-38.png" alt="Title slide reading Neural Networks, Error Analysis" loading="lazy"></p>
+<p>Tip: Build your system quickly then iterate.</p>
+<h2>Mismatched Training &amp; Dev/Test Sets</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-39.png" alt="Title slide reading Neural Networks, Mismatched Training and Dev/Test Set" loading="lazy"></p>
+<h2>Learning From Multiple Tasks</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-40.png" alt="Title slide reading Neural Networks, Learning From Multiple Tasks" loading="lazy"></p>
+<h2>End-To-End Deep Learning</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-41.png" alt="Title slide reading Neural Networks, End-to-End Deep Learning" loading="lazy"></p>
+<p>End-to_end deep leanring is a techinque where a single neural network trained to perform a task directly from the input data, without any manual feature extraction. This is in contrast to traditional machine learning approaches , which typically involve manually extraction features from the input data and then training a seperate machine learning model on those features.</p>
+<p>Compared to a multiple stage approach, where there are more than one stage, and each stage takes an input and result to an output which is the input to the next stage. This is similir to mappping and input X to a final output Y.</p>
+<p>Briefly, there have been some data processing systems, or learning systems that require multiple stages of processing. And what end-to-end deep learning does, is it can take all those multiple stages, and replace it usually with just a single neural network.</p>
+<p>End-to-end deep learning has been used to achieve state-of-art results on wide range of tasks, including image recognition, natural language processing, and speech recognition.</p>
+<h3>Face Recognition as end-to-end approach</h3>
+<p>We could create a single neaural network to be able to detect the input image and output the identity of the people in the images, which is called a signle stage approach.</p>
+<p>Alternatively, We could uses a two stage approach, where the first stage is face detection for the input image, and extract that face, then pass this output face detected into a second stage which is face recognition, where the detected face is comapred with a predefined database of labeld faces vectores and measure the similarity between these two faces.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/basics-42.png" alt="Face recognition slide comparing a single-stage image to identity network with a two-stage detect face then identify pipeline" loading="lazy"></p>
+<p>Two reasons for why two stages NN is better than one stage NN to determine Identity of employee:</p>
+<ul><li>Each of two problem you’re solving is much simpler (one to detect faces, second to determine  employee).</li><li>You have a lot of data compared for each stage bigger than one stage.</li></ul>
+<p>A Question Here: Do you have the sufficient data to learn a function of the complexity needed to map x to y?</p>
+<h2>Credits</h2>
+<ul><li>Deep Learning Specialization By Andrew NG in Coursera</li></ul>
+<h2>Never again</h2>
+<ul><li>Never stack many sigmoid or tanh layers and expect the lower ones to learn. Print the first layer&#x27;s gradient.</li><li>Never initialise a hidden layer with zeros: the units stay identical for ever.</li><li>Never pick the starting weights without the activation in mind: ReLU wants <code>sqrt(2 / n)</code>, tanh wants <code>sqrt(1 / n)</code>.</li><li>Never leave a ReLU network with a large negative bias or a huge learning rate unchecked: dead units never come back.</li></ul>
+<p><strong>Next:</strong> how convolutions keep the weights small enough to train, in <a href="../../../../fields/deep-learning/concepts/convolution/">convolution</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">sigmoid slope    max 0.25 at 0, about 0 in both tails -&gt; ten layers: gradient / 1e6
+relu             slope 0 or 1; dead if the input is always negative; leaky relu avoids it
+weight scale     too big explodes, too small vanishes; He sqrt(2/n) for relu, Xavier for tanh
+zero init        all units stay identical (0.000 apart); random weights break the symmetry
+softmax          outputs add to 1; slope is a matrix, not p(1-p)
+check            print the gradient norm of the first and the last layer</code></pre>
+<p><strong>Takeaway:</strong> gradients are products of many small factors. Keep every factor near 1.</p>
+<p><a href="../../../../#/fields/deep-learning/concepts/basics">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

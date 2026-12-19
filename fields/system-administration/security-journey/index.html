@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Security Journey: From Who Can Open This File to Who Can Open This Cluster</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/security-journey/">
+<meta name="description" content="A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Security Journey: From Who Can Open This File to Who Can Open This Cluster">
+<meta property="og:description" content="A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/security-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/security-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/security-journey"></script>
+<main>
+<h1>The Security Journey: From Who Can Open This File to Who Can Open This Cluster</h1>
+<p><em>A field told as a role, why security starts with a question about one file, the stages from permissions and identity through secrets and keys to fences around jobs, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat where every earlier job turns out to have had a security question hiding in it. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>&quot;Who else can read this?&quot;</h2>
+<p>Nobody hires Ari to do security. Ari is asked, in passing, whether a shared folder is safe, and the honest answer is &quot;I do not know who can read it&quot;. Finding out takes one command and about a minute, and it is the whole field in miniature: security is mostly the habit of asking who can do what, and then checking instead of assuming.</p>
+<p>The rest is the same question asked at bigger and bigger scales: a file, a user, a key, a node, a cluster.</p>
+<hr>
+<h2>Stage 1: the file, and who may touch it</h2>
+<p><em>Who can read, write or run this?</em> Every Linux file answers that for owner, group and others. The first skill is reading the answer and knowing what <code>umask</code> quietly decides about every new file.</p>
+<ul><li><a href="../../../fields/system-administration/linux-basics/permissions/file-permissions/">The Checkpoint Nobody Else Could Overwrite</a>: permission strings, chmod, chown and umask.</li><li>When one team shares a folder: <a href="../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">A Folder That Remembers the Team</a>, with SUID, SGID, the sticky bit and ACLs.</li></ul>
+<p>Ari&#x27;s first habit comes from here: <strong>read the real permissions, do not trust the name of the folder.</strong></p>
+<h2>Stage 2: the person, not just the file</h2>
+<p><em>Who is this user, on every machine?</em> Once there are many nodes, &quot;the same person&quot; must mean the same account and the same numeric ID everywhere, or a file changes owner when it crosses a mount. That is what a directory service is for.</p>
+<ul><li><a href="../../../fields/system-administration/directory-services/active-directory/">Four Protocols in a Trench Coat</a>: how LDAP and Active Directory work inside.</li><li><a href="../../../fields/system-administration/directory-services/join-linux-to-ad/">Whose File Is This?</a>: joining Linux and HPC nodes to a domain and keeping UIDs the same.</li><li>A first server to try it on: <a href="../../../fields/system-administration/directory-services/ldap/">The Directory Nobody Could Reach</a>.</li></ul>
+<h2>Stage 3: the secret that must not leak</h2>
+<p><em>Where do the passwords and keys live?</em> Not in the repo, and then one day in the repo. The skill is both storing secrets so they are safe and rotating one when it escapes: <a href="../../../fields/devops/ansible/secrets-and-vault/">The Munge Key in Git</a>.</p>
+<h2>Stage 4: the key to the whole cluster</h2>
+<p><em>What does this credential really allow?</em> A kubeconfig is a house key, and certificates cannot be revoked the way a password can. The answer is a smaller key for each person, with the narrowest rule that works.</p>
+<ul><li><a href="../../../fields/devops/kubernetes/your-kubeconfig-is-a-house-key/">Your kubeconfig Is a House Key</a>.</li><li><a href="../../../fields/devops/kubernetes/rbac-and-the-limited-viewer/">RBAC: The Error Message Writes the Rule for You</a>.</li><li>Keeping workloads apart: <a href="../../../fields/devops/kubernetes/isolating-gpu-workloads/">Isolating GPU Workloads</a>.</li></ul>
+<h2>Stage 5: the fence round a job</h2>
+<p><em>Can a user escape their own limits?</em> On a shared cluster, a user who can SSH into a node can step outside what the scheduler gave them. Closing that door is a security job that looks like scheduling: <a href="../../../fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access/">pam_slurm_adopt</a> admits only users with a job on the node and puts their session inside it. Rules about who may run how much have the same shape: <a href="../../../fields/schedulers/slurm-accounting-multi-tenancy/">Slurm Multi-Tenancy</a> shows why a limit you set can silently do nothing.</p>
+<p>The second habit lives here: <strong>test that the fence holds, not that it exists.</strong> A rule you never tried to break is a hope.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Asking who can do what</td><td>every incident has a &quot;who could?&quot; at its centre</td></tr><tr><td>Smallest key that works</td><td>a broad credential is a long list of future mistakes</td></tr><tr><td>Checking instead of assuming</td><td>a limit that silently does nothing looks exactly like one that works</td></tr><tr><td>Planning for the leak</td><td>secrets will escape, so rotating must be a routine, not an emergency</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>the machine all these rules sit on</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>DevOps</td><td>secrets and access in automation</td><td><a href="../../../fields/devops/devops-journey/">The DevOps Journey</a></td></tr><tr><td>Kubernetes</td><td>access, tokens and who may do what in a cluster</td><td><a href="../../../fields/devops/kubernetes/kubernetes-journey/">The Kubernetes Journey</a></td></tr><tr><td>Schedulers</td><td>policy as limits and fences</td><td><a href="../../../fields/schedulers/slurm-admin-journey/">The Slurm Admin&#x27;s Journey</a></td></tr><tr><td>Everyday habits</td><td>the permission questions people ask first</td><td><a href="../../../fields/system-administration/linux-basics/q-and-a/">Linux Basics Q&amp;A</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/system-administration/security-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

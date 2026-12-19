@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Deep Learning Journey: From One Neuron to a Face in a Crowd</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/deep-learning-journey/">
+<meta name="description" content="A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Deep Learning Journey: From One Neuron to a Face in a Crowd">
+<meta property="og:description" content="A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/deep-learning-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/deep-learning-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/deep-learning/deep-learning-journey"></script>
+<main>
+<h1>The Deep Learning Journey: From One Neuron to a Face in a Crowd</h1>
+<p><em>A field told as a role, from a single neuron through convolution and sequence models to state-of-the-art face recognition, and where the work branches into language models and image processing.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who trains models that learn their own features. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>A neuron is not magic</h2>
+<p>Ari&#x27;s first model recognises nothing. It is one neuron, a weighted sum and a squashing function, and the loss goes down. That is the unglamorous truth under every large model: they are this, repeated, with a rule for adjusting the weights.</p>
+<p>The field is the journey from that small thing to systems that find a face in a crowd, and each step adds one idea.</p>
+<hr>
+<h2>Stage 1: the neuron, the loss, the activation</h2>
+<p><em>What is a model made of?</em> Neurons, loss and cost, and the common activation functions, explained from first principles: <a href="../../../fields/deep-learning/concepts/basics/">Deep Learning Basics</a>.</p>
+<h2>Stage 2: look at a picture, not at a number</h2>
+<p><em>How does a network see an image?</em> By sliding small filters across it: edge detectors, padding, stride, multi-channel volumes, parameter counts and pooling. <a href="../../../fields/deep-learning/concepts/convolution/">Convolution</a> builds it step by step. If the idea of a filter sliding over neighbours is new, <a href="../../../fields/digital-image-processing/spatial-filtering/">One Bad Pixel</a> is the same operation with hand-chosen kernels.</p>
+<p>Ari&#x27;s habit from this stage: <strong>count the parameters.</strong> A layer&#x27;s size is arithmetic you can do before you train anything.</p>
+<h2>Stage 3: look at an order, not at a grid</h2>
+<p><em>What about text, where order is the meaning?</em> Models for ordered data, from recurrent networks and LSTMs to the transformers and large language models: <a href="../../../fields/deep-learning/concepts/sequence-models/">Sequence Models</a>.</p>
+<h2>Stage 4: what &quot;state of the art&quot; means</h2>
+<p><em>What does a real system look like?</em> <a href="../../../fields/deep-learning/concepts/state-of-art/">State of Art</a> uses face detection and recognition to show the history, the current models, the RetinaFace architecture and face embeddings.</p>
+<h2>Stage 5: make it run</h2>
+<p><em>How does it become code?</em> <a href="../../../fields/libraries-frameworks-containers/101-pytorch/">PyTorch 101</a> has the training loop, precision and GPU basics; <a href="../../../fields/libraries-frameworks-containers/101-cuda/">CUDA 101</a> shows what runs underneath.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Reading a model as arithmetic</td><td>its size and cost follow from the layer shapes</td></tr><tr><td>Matching structure to data</td><td>grids and sequences want different layers</td></tr><tr><td>Learned versus designed features</td><td>the filter is no longer chosen by hand</td></tr><tr><td>Distrusting one number</td><td>a score can hide what the model actually does</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Language models</td><td>sequences, scaled up</td><td><a href="../../../fields/generative-ai/llm-engineer-journey/">The LLM Engineer&#x27;s Journey</a></td></tr><tr><td>Image processing</td><td>what a filter was before it was learned</td><td><a href="../../../fields/digital-image-processing/image-processing-journey/">The Image Processing Journey</a></td></tr><tr><td>Statistics</td><td>knowing when a result is more than luck</td><td><a href="../../../fields/data-science/data-scientist-journey/">The Data Scientist&#x27;s Journey</a></td></tr><tr><td>Tabular machine learning</td><td>the older, smaller models that still win on tables</td><td><a href="../../../fields/tabular-data/machine-learning-journey/">The Machine Learning Journey</a></td></tr><tr><td>Hardware</td><td>training is a job on a cluster</td><td><a href="../../../fields/schedulers/slurm-admin-journey/">The Slurm Admin&#x27;s Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/deep-learning/deep-learning-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>
