@@ -3561,6 +3561,27 @@
     ],
     "required_by": []
   },
+  "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "slurm-smoke-config-change",
+        "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md",
+        "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
+      },
+      {
+        "id": "slurm-spool-dir-full",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
+        "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
+      },
+      {
+        "id": "slurm-upgrade-order",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order.md",
+        "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
+      }
+    ],
+    "required_by": []
+  },
   "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md": {
     "prerequisites": [],
     "related": [
@@ -3779,6 +3800,11 @@
         "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
       },
       {
+        "id": "slurm-conf-change-approaches",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
+        "title": "One slurm.conf, Many Nodes: Changing It Without Drift"
+      },
+      {
         "id": "slurm-reboot-order",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
         "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
@@ -3813,6 +3839,11 @@
         "id": "slurm-preemption-requeue-signals",
         "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
         "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
+      },
+      {
+        "id": "slurm-conf-change-approaches",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
+        "title": "One slurm.conf, Many Nodes: Changing It Without Drift"
       },
       {
         "id": "slurm-pam-adopt-ssh-access",
@@ -4676,6 +4707,11 @@
         "id": "slurm-smoke-policy",
         "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy.md",
         "title": "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption"
+      },
+      {
+        "id": "slurm-conf-change-approaches",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
+        "title": "One slurm.conf, Many Nodes: Changing It Without Drift"
       },
       {
         "id": "slurm-reboot-order",

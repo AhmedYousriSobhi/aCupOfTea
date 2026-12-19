@@ -2477,6 +2477,16 @@
     ],
     "related_by": []
   },
+  "slurm-conf-change-approaches": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "slurm-smoke-config-change",
+      "slurm-spool-dir-full",
+      "slurm-upgrade-order"
+    ],
+    "related_by": []
+  },
   "slurm-containers-pyxis": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -2914,6 +2924,7 @@
       "slurm-smoke-after-upgrade"
     ],
     "related_by": [
+      "slurm-conf-change-approaches",
       "slurm-smoke-after-upgrade",
       "slurm-smoke-control-plane",
       "slurm-smoke-policy",
@@ -3011,6 +3022,7 @@
     ],
     "related_by": [
       "slurm-cluster-operations-quick",
+      "slurm-conf-change-approaches",
       "slurm-gpu-health-checks",
       "slurm-job-script-tale",
       "slurm-reboot-order",
@@ -3041,6 +3053,7 @@
     ],
     "related_by": [
       "slurm-cluster-operations-quick",
+      "slurm-conf-change-approaches",
       "slurm-preemption-requeue-signals",
       "slurm-reboot-order",
       "slurm-smoke-after-upgrade",
