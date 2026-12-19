@@ -664,7 +664,7 @@
           "title": "MetricsQL Surprises and Alerts You Can Test"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/schedulers/slurm-ai-clusters/metrics-openmetrics",
           "title": "Slurm Metrics Without an Exporter: OpenMetrics into VictoriaMetrics"
         }
