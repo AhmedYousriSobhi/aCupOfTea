@@ -839,12 +839,12 @@
       "name": "Cluster Operations",
       "steps": [
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance",
           "title": "Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit"
         },
         {
-          "min": 9,
+          "min": 10,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order",
           "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
         },
@@ -869,7 +869,7 @@
           "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
         },
         {
-          "min": 11,
+          "min": 13,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full",
           "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
         },

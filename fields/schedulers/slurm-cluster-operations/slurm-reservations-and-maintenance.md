@@ -237,6 +237,14 @@ And what goes wrong.
 
 Tested on 23.11.4. Later versions add the `USER_DELETE` flag (24.05), `FORCE_START` for recurring reservations and a `ReqReservation` field in `sacct` (25.05), `AllowQOS` and `AllowPartition` access controls (25.11), and in 26.05 "Do not allocate maintenance nodes to new reservations". [Version changes 23.11 to 26.05](/fields/schedulers/slurm-cluster-operations/slurm-version-changes.md#reservations) has the list.
 
+**Rerun on 26.05.5.** On a throwaway two-node cluster with accounting, the page's drills gave the same results. The 60-minute window created with `Flags=MAINT,IGNORE_JOBS` showed `State=INACTIVE` and the flags `MAINT,IGNORE_JOBS,SPEC_NODES`. A 5-minute job on the reserved node ran and a 30-minute one waited with `ReqNodeNotAvail, May be reserved for other job`. When the window opened, an idle node showed `State=IDLE+MAINTENANCE+RESERVED` and `maint` in `sinfo -N`, a node with a running job showed `MIXED+MAINTENANCE+RESERVED`, the running job was not killed, and a new one-minute job waited with the same reason. Deleting the reservation put the nodes back at once. The demo reservation held the node against its own user until the job named it, and the second user the page did not test was refused: `sbatch --reservation=demo` from a user outside `Users` gave `Access denied to requested reservation`, and the same user's job without the option waited with `ReqNodeNotAvail`.
+
+What differed, or was new:
+
+- A node with a running job in an active maintenance window shows `mixed$` in `sinfo -N` (the `$` marks maintenance); an idle one shows `maint`.
+- `scontrol show reservation` prints `AllowedPartitions=` and `QOS=` lines and `MaxStartDelay=` in place of `Watts=n/a`.
+- The newer features worked as the version table says: a user can delete their own reservation only if it carries `USER_DELETE` (without it, `Invalid user id`), `QOS=normal` and `AllowedPartitions=cpu` were accepted and shown, `sacct --helpformat` lists `ReqReservation`, and with a `MAINT` reservation active on one node, a new `NodeCnt=1` reservation was given the other node. Not run: `FORCE_START` on a recurring reservation, and a job rejected by `AllowedPartitions`.
+
 ---
 
 ## Back to Firmware Saturday

@@ -6312,7 +6312,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6341,7 +6341,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md",
-    "reading_time_min": 9,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -6689,7 +6689,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
-    "reading_time_min": 11,
+    "reading_time_min": 13,
     "relations": {
       "prerequisites": [],
       "related": [
