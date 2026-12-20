@@ -29,25 +29,9 @@ None of the docs pages I read mention such a folder, and nothing in the test con
 
 Dana asks Ari, who has been through this before.
 
-**Dana:** Fine, no drop-in folder. So how do I change this thing at all?
+![A chat in speech bubbles: Dana asks how to change slurm.conf at all, and Ari answers with Include or fragments, the three delivery ways, reconfigure or restart, scontrol update and dynamic nodes, and says the drop-in look-alike is Include](images/slurm-conf-chat.svg ':size=440')
 
-**Ari:** You edit one file, `slurm.conf`. If it gets long, split it with [`Include`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not) or [build it from fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments) yourself.
-
-**Dana:** And how does every node get that file?
-
-**Ari:** Three ways: a shared mount, a push, or configless, where each `slurmd` fetches it from the controller. They are [side by side here](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node).
-
-**Dana:** Then I run one command and it is live?
-
-**Ari:** `scontrol reconfigure` for most keys, a restart for a few, and drain a node first if you change its CPUs. [The reload part](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot) has the list.
-
-**Dana:** Can I skip the file for a quick change?
-
-**Ari:** [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update) does that, but the next reload throws it away. New nodes can join [with no file edit at all](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
-
-**Dana:** And the thing that looks like a drop-in?
-
-**Ari:** That is `Include`. Quick look first; the long version waits at the end.
+Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 
 The sections below follow that order. A drop-in folder is not on the list, but one thing looks a lot like it: `Include`. So we start there, briefly: what it does and what it looks like in real files. The rest of its detail waits at the end, so the topic stays the change itself.
 
@@ -302,7 +286,7 @@ So drain a node before you change its `CPUs` or remove it.
 
 Every other setting is covered by "unless otherwise noted" in the man page, so read the entry of the key you are changing.
 
-![Decision flow: ports, AuthType or SwitchType mean restart the daemons; a node's CPUs or removing a node mean drain it first then reconfigure; otherwise reconfigure if the man page entry says the key can reload, else restart](images/slurm-conf-which-path.svg)
+![Decision flow: ports, AuthType or SwitchType mean restart the daemons; a node's CPUs or removing a node mean drain it first then reconfigure; otherwise reconfigure if the man page entry says the key can reload, else restart](images/slurm-conf-which-path.svg ':size=440')
 
 ### scontrol update
 
