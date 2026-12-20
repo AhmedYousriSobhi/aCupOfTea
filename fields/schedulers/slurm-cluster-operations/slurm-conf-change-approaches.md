@@ -477,7 +477,7 @@ So drain a node before you change its `CPUs` or remove it.
 
 Every other setting is covered by "unless otherwise noted" in the man page, so read the entry of the key you are changing.
 
-![Three cards: reload for MaxJobCount, RealMemory and adding a node; drain first for a node's CPUs or removing a node; restart for ports, AuthType, SwitchType and any other key whose man page entry does not allow a reload](images/slurm-conf-which-path.svg)
+![Decision flow: ports, AuthType or SwitchType mean restart the daemons; a node's CPUs or removing a node mean drain it first then reconfigure; otherwise reconfigure if the man page entry says the key can reload, else restart](images/slurm-conf-which-path.svg)
 
 ### scontrol update
 
@@ -557,9 +557,14 @@ Dana's version of step 1 is now a git repo with three fragments and the script a
 
 ## Still unchecked
 
-- Which release added `Include`: no source found.
-- `scontrol update`, `KeepPartInfo` and the `scontrol create` route were run on 26.05.5 only; the include that includes itself on 26.05.6 only.
-- A real cluster: the node tests used a small container rig, not hardware.
+Everything above ran on throwaway containers. These are the gaps, and what would close each.
+
+| Open item | Where it stands | What would settle it |
+|---|---|---|
+| Which release added `Include` | No source found | The release notes of the older releases |
+| `scontrol update`, `KeepPartInfo`, `scontrol create` | Run on 26.05.5 only | The same runs on 25.05.9, 25.11.9 and 26.05.6 |
+| The include that includes itself | Run on 26.05.6 only | The other three releases, and a bigger memory limit to see if it ends or is killed |
+| A real cluster | Only a small container rig with `config_overrides` on | A staging cluster with real `slurmd` and cgroups |
 
 ---
 
