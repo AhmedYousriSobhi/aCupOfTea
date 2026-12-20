@@ -29,7 +29,7 @@ None of the docs pages I read mention such a folder, and nothing in the test con
 
 Dana asks Ari, who has been through this before.
 
-![A chat with speech and thought bubbles: Dana wonders how to change slurm.conf at all; Ari answers one file split with Include or fragments, delivered by mount, push or configless, applied with reconfigure or a restart (drain a node before changing its CPUs), scontrol update being temporary, and that the drop-in look-alike is Include](images/slurm-conf-chat.svg ':size=440')
+![A chat with speech and thought bubbles: Dana wonders how to change slurm.conf at all; Ari answers one file split with Include or fragments, delivered by mount, push or configless, applied with reconfigure or a restart (drain a node before changing its CPUs), scontrol update being temporary, and that the drop-in look-alike is Include](images/slurm-conf-chat.svg ':size=420')
 
 Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 
