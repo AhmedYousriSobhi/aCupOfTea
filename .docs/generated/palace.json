@@ -6151,7 +6151,8 @@
       "One slurm.conf, Many Nodes: Changing It Without Drift",
       1,
       "slurm-cluster-operations",
-      "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches"
+      "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches",
+      "fields/schedulers/slurm-cluster-operations/images/slurm-conf-chat.svg"
     ],
     [
       "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise",
