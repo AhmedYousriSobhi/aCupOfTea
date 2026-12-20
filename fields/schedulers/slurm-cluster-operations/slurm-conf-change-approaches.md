@@ -222,6 +222,14 @@ That is a small rig with `config_overrides` on. On real hardware, keep the longe
 
 Run on 26.05.5; the `CPUs` row on all four releases.
 
+![A CPUs change makes slurmctld tell slurmd to terminate the job, which is requeued as PENDING; a job on a node whose CPUs did not change keeps running](images/slurm-conf-sc-reload.svg ':class=scrolly')
+
+1. Job 1 runs on n1. The file is edited so n1 gets `CPUs=4`, and `scontrol reconfigure` runs.
+2. `slurmctld` sends `REQUEST_TERMINATE_JOB` to `slurmd` on n1.
+3. `slurmd` signals the batch step (18, then 15) and the job ends.
+4. `slurmctld` logs `Requeuing JobId=1`. The job is PENDING with `Restarts=1`, and n1 registers with `CPUs=4`.
+
+
 | Change, while jobs run | What the jobs did |
 |---|---|
 | Reload with nothing changed | Kept running |
