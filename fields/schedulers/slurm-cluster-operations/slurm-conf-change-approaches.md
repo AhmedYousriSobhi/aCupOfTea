@@ -110,18 +110,14 @@ The path forms, the six ways it breaks, repeated keys and `DEFAULT` lines are in
 
 `Include` pastes, and a repeated key only logs an error. If you want to write your config in pieces, the safer move is to join the pieces yourself, before Slurm ever sees them, and stop the build when two pieces disagree.
 
-Here is the whole idea on a small example. Three fragment files sit in a `parts/` folder, and their numbers set the order. Two of them set the same two keys.
+Here is the whole idea on a small example. Three fragment files sit in a `parts/` folder, and their numbers set the order.
 
-| `parts/10-base.conf` | `parts/20-nodes.conf` | `parts/30-site.conf` |
-|---|---|---|
-| `ClusterName=lab`<br>`SlurmctldHost=ctl`<br>`SelectType=select/cons_tres`<br>`MaxJobCount=10000` | `NodeName=n[1-2] CPUs=2 RealMemory=200 State=UNKNOWN`<br>`PartitionName=p Nodes=ALL Default=YES State=UP` | `SelectType=select/linear`<br>`MaxJobCount=20000` |
+![Three fragment files joined in order; two of them set SelectType and MaxJobCount, the build stops with duplicate keys, and after one of each is deleted it prints ok](images/slurm-conf-sc-fragments.svg ':class=scrolly')
 
-Slurm would take the later value and log an error. The build refuses instead, and you decide which value is meant. Here are the two runs side by side: before the fix, and after deleting the duplicate lines (the site file keeps `MaxJobCount=20000`, and `SelectType` stays only in the base).
-
-| First run | After the fix |
-|---|---|
-| `$ ./build.sh`<br>`duplicate keys: MaxJobCount`<br>`SelectType` | `$ ./build.sh`<br>`ok: slurm.conf.new` |
-| Exit status 1, so nothing is published | Exit status 0, the new file is ready |
+1. `10-base.conf`, `20-nodes.conf` and `30-site.conf` are joined in number order.
+2. The base and the site file both set `SelectType` and `MaxJobCount`, with different values.
+3. Slurm would take the later value and log an error. The build prints `duplicate keys: MaxJobCount` and `SelectType`, and exits with status 1, so nothing is published.
+4. You decide which value is meant and delete the other line. The build prints `ok: slurm.conf.new`.
 
 The result is one file, the one the cluster will read:
 
