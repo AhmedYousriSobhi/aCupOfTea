@@ -27,7 +27,16 @@ Nothing changes. Nothing breaks either, which is worse: for ten minutes she assu
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-What does `Include` do, then?
+So how does Slurm let you change its config? It gives you several supported ways, and each one answers a different question:
+
+| Question | The way | Does it last? |
+|---|---|---|
+| How do I write the config in pieces? | `Include` pastes a file into `slurm.conf`; or you join fragments yourself and build one file | Yes, it is the file |
+| How does the file reach every node? | A shared mount, a push, or configless | Yes |
+| How does Slurm pick up a change? | `scontrol reconfigure`, a restart, or draining a node first | Yes |
+| Can I change something without editing the file? | `scontrol update` for a quick change; dynamic nodes for new nodes | `update` is lost on a reload; dynamic nodes stay |
+
+The sections below follow that order. A drop-in folder is not on the list, but one thing looks a lot like it: `Include`. So we start there, and for this part the page is only about `Include`: what it does, what it does not do, and how it breaks.
 
 ---
 
