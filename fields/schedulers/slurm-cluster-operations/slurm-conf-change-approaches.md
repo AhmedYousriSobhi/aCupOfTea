@@ -27,14 +27,27 @@ Nothing changes. Nothing breaks either, which is worse: for ten minutes she assu
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-So how does Slurm let you change its config? It gives you several supported ways, and each one answers a different question:
+Dana asks Ari, who has been through this before.
 
-| Question | The way | Does it last? | Where |
-|---|---|---|---|
-| How do I write the config in pieces? | `Include` pastes a file into `slurm.conf`; or you join fragments yourself and build one file | Yes, it is the file | [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments) |
-| How does the file reach every node? | A shared mount, a push, or configless (each `slurmd` fetches the file from the controller) | Yes | [Three ways](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node) |
-| How does Slurm pick up a change? | `scontrol reconfigure`, a restart, or draining a node first | Yes | [Reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot) |
-| Can I change something without editing the file? | `scontrol update` for a quick change; dynamic nodes for new nodes | `update` is lost on a reload; dynamic nodes stay | [Reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file) |
+**Dana:** Fine, no drop-in folder. So how do I change this thing at all?
+
+**Ari:** You edit one file, `slurm.conf`. If it gets long, split it with [`Include`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not) or [build it from fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments) yourself.
+
+**Dana:** And how does every node get that file?
+
+**Ari:** Three ways: a shared mount, a push, or configless, where each `slurmd` fetches it from the controller. They are [side by side here](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node).
+
+**Dana:** Then I run one command and it is live?
+
+**Ari:** `scontrol reconfigure` for most keys, a restart for a few, and drain a node first if you change its CPUs. [The reload part](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot) has the list.
+
+**Dana:** Can I skip the file for a quick change?
+
+**Ari:** [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update) does that, but the next reload throws it away. New nodes can join [with no file edit at all](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
+
+**Dana:** And the thing that looks like a drop-in?
+
+**Ari:** That is `Include`. Quick look first; the long version waits at the end.
 
 The sections below follow that order. A drop-in folder is not on the list, but one thing looks a lot like it: `Include`. So we start there, briefly: what it does and what it looks like in real files. The rest of its detail waits at the end, so the topic stays the change itself.
 
