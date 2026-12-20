@@ -247,7 +247,75 @@ If you want fragments, join them yourself and refuse duplicates before Slurm see
 
 ## Build one file from fragments
 
-Fragments live in `parts/`, numbered so the order is clear. The build refuses a key that appears twice.
+`Include` pastes, and a repeated key only logs an error. If you want to write your config in pieces, the safer move is to join the pieces yourself, before Slurm ever sees them, and stop the build when two pieces disagree.
+
+Here is the whole idea on a small example. Three fragment files sit in a `parts/` folder, and their numbers set the order.
+
+```text
+# the folder you edit (this is where the work happens)
+parts/
+# the cluster basics
+├── 10-base.conf
+# the nodes and partitions
+├── 20-nodes.conf
+# this site's own overrides
+└── 30-site.conf
+```
+
+```ini
+# parts/10-base.conf
+ClusterName=lab
+SlurmctldHost=ctl
+# set here...
+SelectType=select/cons_tres
+MaxJobCount=10000
+```
+
+```ini
+# parts/20-nodes.conf
+NodeName=n[1-2] CPUs=2 RealMemory=200 State=UNKNOWN
+PartitionName=p Nodes=ALL Default=YES State=UP
+```
+
+```ini
+# parts/30-site.conf
+# ...and set again here, with another value
+SelectType=select/linear
+MaxJobCount=20000
+```
+
+Two files set the same two keys. Slurm would take the later value and log an error. The build refuses instead:
+
+```text
+# run the build script (it is shown below)
+$ ./build.sh
+duplicate keys: MaxJobCount
+SelectType
+```
+
+The exit status is 1, so nothing gets published.
+
+You decide which value is meant, and delete the other line. Here the site file keeps `MaxJobCount=20000`, and `SelectType` stays only in the base:
+
+```text
+# run it again
+$ ./build.sh
+ok: slurm.conf.new
+```
+
+```ini
+# slurm.conf.new, the one file the cluster will read
+ClusterName=lab
+SlurmctldHost=ctl
+SelectType=select/cons_tres
+NodeName=n[1-2] CPUs=2 RealMemory=200 State=UNKNOWN
+PartitionName=p Nodes=ALL Default=YES State=UP
+MaxJobCount=20000
+```
+
+### The script
+
+It does four things: joins the fragments in order, drops comments and blank lines, ignores the keys that may legally repeat, and lists any key that is left twice.
 
 ```bash
 #!/bin/bash
@@ -265,8 +333,6 @@ if [ -n "$dups" ]; then echo "duplicate keys: $dups" >&2; exit 1; fi
 # otherwise the new file is ready to diff against the running one
 echo "ok: $out"
 ```
-
-On three sample fragments where `SelectType` was set in both the base and the site file, it stopped with `duplicate keys: SelectType` and exit status 1. With the second line deleted it printed `ok: slurm.conf.new`.
 
 It is blunt on purpose: it expects one setting per line and knows nothing about Slurm. Its job is to make a disagreement loud. The [config-change smoke test](/fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md) checks the result.
 
