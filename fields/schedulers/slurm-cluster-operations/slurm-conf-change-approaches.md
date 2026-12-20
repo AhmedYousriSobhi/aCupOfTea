@@ -29,14 +29,14 @@ None of the docs pages I read mention such a folder, and nothing in the test con
 
 So how does Slurm let you change its config? It gives you several supported ways, and each one answers a different question:
 
-| Question | The way | Does it last? |
-|---|---|---|
-| How do I write the config in pieces? | `Include` pastes a file into `slurm.conf`; or you join fragments yourself and build one file | Yes, it is the file |
-| How does the file reach every node? | A shared mount, a push, or configless | Yes |
-| How does Slurm pick up a change? | `scontrol reconfigure`, a restart, or draining a node first | Yes |
-| Can I change something without editing the file? | `scontrol update` for a quick change; dynamic nodes for new nodes | `update` is lost on a reload; dynamic nodes stay |
+| Question | The way | Does it last? | Where |
+|---|---|---|---|
+| How do I write the config in pieces? | `Include` pastes a file into `slurm.conf`; or you join fragments yourself and build one file | Yes, it is the file | [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments) |
+| How does the file reach every node? | A shared mount, a push, or configless (each `slurmd` fetches the file from the controller) | Yes | [Three ways](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node) |
+| How does Slurm pick up a change? | `scontrol reconfigure`, a restart, or draining a node first | Yes | [Reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot) |
+| Can I change something without editing the file? | `scontrol update` for a quick change; dynamic nodes for new nodes | `update` is lost on a reload; dynamic nodes stay | [Reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file) |
 
-The sections below follow that order. A drop-in folder is not on the list, but one thing looks a lot like it: `Include`. So we start there, and for this part the page is only about `Include`: what it does, what it does not do, and how it breaks.
+The sections below follow that order. A drop-in folder is not on the list, but one thing looks a lot like it: `Include`. So we start there, briefly: what it does and what it looks like in real files. The rest of its detail waits at the end, so the topic stays the change itself.
 
 ---
 
@@ -89,191 +89,7 @@ MaxJobCount=30000
 
 `scontrol show config` then printed `MaxJobCount = 30000`, and the log carried the `specified more than once` line from the figure.
 
-### The path
-
-Relative, subfolder, absolute and `%c` (the cluster name) all loaded, on all four releases:
-
-| Line | Result |
-|---|---|
-| `Include extra.conf` | Read from the folder holding `slurm.conf` |
-| `Include conf.d/extra.conf` | Works the same way |
-| `Include /etc/slurm/extra.conf` | Works |
-| `Include %c.conf` | Becomes the cluster name |
-
-`%c` is the only modifier in the man page's INCLUDE MODIFIERS section. An invented one is not expanded: `Include %h.conf` made `slurmctld` look for a file literally named `%h.conf`, retry for a minute and die.
-
-### What breaks it
-
-| Mistake | What happened |
-|---|---|
-| `Include conf.d/*.conf` | `Slurm does not support glob parsing`, then `fatal: Unable to process configuration file` |
-| `Include nothere.conf` | `cannot stat file ... retrying in 1sec up to 60sec`, then fatal (26.05.5) |
-| `%c` before `ClusterName` | `Did not get ClusterName for include path`, fatal |
-| `include "q.conf"` | The quotes become part of the file name, so it is a missing file |
-| A file that includes itself | `slurmctld` was killed within seconds, no log line (26.05.6, 256 MB container) |
-
-Each one in a single terminal: the line, then what the controller printed (26.05.6; the other releases said the same).
-
-**A wildcard**
-
-```text
-# show the Include line and its line number
-$ grep -n -i include /etc/slurm/slurm.conf
-13:Include conf.d/*.conf
-# start the controller in the foreground
-$ slurmctld -D
-error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over. If this expected, ignore this message and set DebugFlags=GLOB_SILEN...
-error: "Include" failed in file /etc/slurm/slurm.conf line 13
-fatal: Unable to process configuration file
-```
-
-**A missing file**
-
-```text
-# the named file is not there
-$ grep -n -i include /etc/slurm/slurm.conf
-40:Include nothere.conf
-# it is retried every second for a minute, then it gives up
-$ slurmctld -D
-error: s_p_parse_file: cannot stat file /etc/slurm/nothere.conf: No such file or directory, retrying in 1sec up to 60sec
-error: "Include" failed in file /etc/slurm/slurm.conf line 40
-fatal: Unable to process configuration file
-```
-
-**`%c` before `ClusterName`**
-
-```text
-# the Include is the first line, so the cluster name is not known yet
-$ head -2 /etc/slurm/slurm.conf
-Include %c.conf
-ClusterName=lab
-$ slurmctld -D
-error: _parse_for_format: Did not get ClusterName for include path
-error: "Include" failed in file /etc/slurm/slurm.conf line 1
-fatal: Unable to process configuration file
-```
-
-**A modifier that does not exist**
-
-```text
-# %h is not in the man page
-$ grep -n -i include /etc/slurm/slurm.conf
-40:Include %h.conf
-# it looks for a file with a literal percent sign in its name
-$ slurmctld -D
-error: s_p_parse_file: cannot stat file /etc/slurm/%h.conf: No such file or directory, retrying in 1sec up to 60sec
-```
-
-**A quoted name**
-
-```text
-# the quotes (and the lowercase keyword, which is fine) are in the line
-$ grep -n -i include /etc/slurm/slurm.conf
-40:include "q.conf"
-# the quotes become part of the file name
-$ slurmctld -D
-error: s_p_parse_file: cannot stat file /etc/slurm/"q.conf": No such file or directory, retrying in 1sec up to 60sec
-```
-
-**A file that includes itself**
-
-```text
-# slurm.conf includes a.conf
-$ grep -n -i include /etc/slurm/slurm.conf
-40:Include a.conf
-# and a.conf includes itself
-$ cat /etc/slurm/a.conf
-Include a.conf
-# the controller never starts; within seconds it was killed (exit status 137), with no log line at all
-$ slurmctld -D
-Killed
-```
-
-The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
-
-Includes can nest, and the keyword is not case-sensitive.
-
-### A repeated key
-
-`MaxJobCount=20000` then `MaxJobCount=30000` gave 30000, plus `error: MaxJobCount 1 specified more than once, latest value used`. With one of them inside an `Include`, whichever comes later in the reading order won.
-
-Slurm still starts, so the message is easy to miss. The docs cover some repeated keys and not this rule:
-
-| What is repeated | What the docs say |
-|---|---|
-| `NodeName` or `PartitionName` | A name may not be listed twice; "duplicate node name records will be ignored", so the first one stays |
-| `NodeName=DEFAULT` | Each new `DEFAULT` line "will replace or add to previous default values" (tested, below) |
-| `Prolog`, `Epilog`, `PrologSlurmctld` | Repeating the option on several lines is the way to run several scripts |
-| `SlurmctldHost` | The first entry is the primary, the others are standby backups |
-
-### The DEFAULT lines
-
-`DEFAULT` lines pile up. This is the file that was run:
-
-```ini
-# every node below gets 4 CPUs and 1000 MB until a DEFAULT line changes it
-NodeName=DEFAULT CPUs=4 RealMemory=1000
-# a1 and a2 take both defaults
-NodeName=a[1-2]
-# this line adds to the defaults: CPUs changes, RealMemory stays 1000
-NodeName=DEFAULT CPUs=8
-# b1 takes 8 CPUs and 1000 MB
-NodeName=b1
-# a node line sets its own value, so c1 has 2 CPUs and still 1000 MB
-NodeName=c1 CPUs=2
-```
-
-| Node | CPUs | RealMemory |
-|---|---|---|
-| `a1`, `a2` | 4 | 1000 |
-| `b1` | 8 | 1000 |
-| `c1` | 2 | 1000 |
-
-(The test lines also carried `NodeAddr=127.0.0.1` on each node, because `NodeAddr` is not allowed on a `DEFAULT` line.)
-
-Across files:
-
-| Where the `DEFAULT` sits | Effect |
-|---|---|
-| In front of an `Include` | Applies inside the included file |
-| Inside an included file | Keeps applying to the main file's lines after the `Include` |
-| With `NodeAddr` on it | Fatal |
-
-`PartitionName=DEFAULT` layers the same way.
-
-### Two kinds of "error:"
-
-Both cases print a line that starts with `error:`, so they look alike in the log. Only one of them is fatal.
-
-| | Same key twice | Wildcard `Include` |
-|---|---|---|
-| What the log says | `error: ... latest value used` | `error:` lines, then `fatal: Unable to process configuration file` |
-| `slurmctld` starts | Yes | No (exit status 1) |
-| `scontrol reconfigure` | Works, new value applied (`MaxJobCount` went from 10000 to 20000) | Fails with status 1 |
-| `squeue`, `scontrol ping` on that host | Work | Every one dies with the same `fatal:` |
-| Next restart | Starts | Fails |
-
-The second column came as a surprise, so here is the run. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
-
-```text
-# reload the controller (the client reads slurm.conf first, and stops there)
-$ scontrol reconfigure
-scontrol: error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over...
-scontrol: error: "Include" failed in file /etc/slurm/slurm.conf line 18
-scontrol: fatal: Unable to process configuration file
-# the controller process itself is still running
-$ pgrep -c slurmctld
-1
-# but every client command on this host reads the same file
-$ squeue
-squeue: fatal: Unable to process configuration file
-```
-
-So the running controller was not hurt, and nothing reached it either. The damage is that you cannot reload, and the next restart fails. Fix the file, then reload.
-
-So the nearest thing to an override is "put it later". It works, but it leaves an `error:` line in the log on every start and every reload.
-
-If you want fragments, join them yourself and refuse duplicates before Slurm sees them.
+The path forms, the six ways it breaks, repeated keys and `DEFAULT` lines are in [Include in detail](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=include-in-detail), after the delivery and reload parts.
 
 ---
 
@@ -460,7 +276,7 @@ Built file, delivered. Now the reload.
 
 `scontrol reconfigure` tells "all slurmctld and slurmd daemons to re-read the configuration file" and does it "without interrupting running jobs".
 
-Since 23.11 it starts new processes and passes control to them "when or if they start up successfully". That is my reading of why a bad file does not take the running controller down. The smoke-test page shows the catch: the next restart reads the same bad file. With a glob in the file, the reload never even started, because `scontrol` reads the file first and stops (see the table in the Include section).
+Since 23.11 it starts new processes and passes control to them "when or if they start up successfully". That is my reading of why a bad file does not take the running controller down. The smoke-test page shows the catch: the next restart reads the same bad file. With a glob in the file, the reload never even started, because `scontrol` reads the file first and stops (see "Two kinds of error" in Include in detail).
 
 ### What the docs say it cannot do
 
@@ -578,6 +394,203 @@ The `slurmd -Z --conf` route, with a configless node, on all four releases:
 | Reconfigure, controller restart | Node stayed |
 | Its `slurmd` stopped | `down*` (25.05.9 still showed `idle*` after 40 seconds) |
 | `scontrol delete` | Removed |
+
+---
+
+## Include in detail
+
+This is the long reference for the first topic. Come back to it when you write your first `Include` line.
+
+### The path
+
+Relative, subfolder, absolute and `%c` (the cluster name) all loaded, on all four releases:
+
+| Line | Result |
+|---|---|
+| `Include extra.conf` | Read from the folder holding `slurm.conf` |
+| `Include conf.d/extra.conf` | Works the same way |
+| `Include /etc/slurm/extra.conf` | Works |
+| `Include %c.conf` | Becomes the cluster name |
+
+`%c` is the only modifier in the man page's INCLUDE MODIFIERS section. An invented one is not expanded: `Include %h.conf` made `slurmctld` look for a file literally named `%h.conf`, retry for a minute and die.
+
+### What breaks it
+
+| Mistake | What happened |
+|---|---|
+| `Include conf.d/*.conf` | `Slurm does not support glob parsing`, then `fatal: Unable to process configuration file` |
+| `Include nothere.conf` | `cannot stat file ... retrying in 1sec up to 60sec`, then fatal (26.05.5) |
+| `%c` before `ClusterName` | `Did not get ClusterName for include path`, fatal |
+| `include "q.conf"` | The quotes become part of the file name, so it is a missing file |
+| A file that includes itself | `slurmctld` was killed within seconds, no log line (26.05.6, 256 MB container) |
+
+<details class="callout note hint">
+<summary>The six mistakes, each in one terminal</summary>
+
+Each one in a single terminal: the line, then what the controller printed (26.05.6; the other releases said the same).
+
+**A wildcard**
+
+```text
+# show the Include line and its line number
+$ grep -n -i include /etc/slurm/slurm.conf
+13:Include conf.d/*.conf
+# start the controller in the foreground
+$ slurmctld -D
+error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over. If this expected, ignore this message and set DebugFlags=GLOB_SILEN...
+error: "Include" failed in file /etc/slurm/slurm.conf line 13
+fatal: Unable to process configuration file
+```
+
+**A missing file**
+
+```text
+# the named file is not there
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include nothere.conf
+# it is retried every second for a minute, then it gives up
+$ slurmctld -D
+error: s_p_parse_file: cannot stat file /etc/slurm/nothere.conf: No such file or directory, retrying in 1sec up to 60sec
+error: "Include" failed in file /etc/slurm/slurm.conf line 40
+fatal: Unable to process configuration file
+```
+
+**`%c` before `ClusterName`**
+
+```text
+# the Include is the first line, so the cluster name is not known yet
+$ head -2 /etc/slurm/slurm.conf
+Include %c.conf
+ClusterName=lab
+$ slurmctld -D
+error: _parse_for_format: Did not get ClusterName for include path
+error: "Include" failed in file /etc/slurm/slurm.conf line 1
+fatal: Unable to process configuration file
+```
+
+**A modifier that does not exist**
+
+```text
+# %h is not in the man page
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include %h.conf
+# it looks for a file with a literal percent sign in its name
+$ slurmctld -D
+error: s_p_parse_file: cannot stat file /etc/slurm/%h.conf: No such file or directory, retrying in 1sec up to 60sec
+```
+
+**A quoted name**
+
+```text
+# the quotes (and the lowercase keyword, which is fine) are in the line
+$ grep -n -i include /etc/slurm/slurm.conf
+40:include "q.conf"
+# the quotes become part of the file name
+$ slurmctld -D
+error: s_p_parse_file: cannot stat file /etc/slurm/"q.conf": No such file or directory, retrying in 1sec up to 60sec
+```
+
+**A file that includes itself**
+
+```text
+# slurm.conf includes a.conf
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include a.conf
+# and a.conf includes itself
+$ cat /etc/slurm/a.conf
+Include a.conf
+# the controller never starts; within seconds it was killed (exit status 137), with no log line at all
+$ slurmctld -D
+Killed
+```
+
+</details>
+
+The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
+
+Includes can nest, and the keyword is not case-sensitive.
+
+### A repeated key
+
+`MaxJobCount=20000` then `MaxJobCount=30000` gave 30000, plus `error: MaxJobCount 1 specified more than once, latest value used`. With one of them inside an `Include`, whichever comes later in the reading order won.
+
+Slurm still starts, so the message is easy to miss. The docs cover some repeated keys and not this rule:
+
+| What is repeated | What the docs say |
+|---|---|
+| `NodeName` or `PartitionName` | A name may not be listed twice; "duplicate node name records will be ignored", so the first one stays |
+| `NodeName=DEFAULT` | Each new `DEFAULT` line "will replace or add to previous default values" (tested, below) |
+| `Prolog`, `Epilog`, `PrologSlurmctld` | Repeating the option on several lines is the way to run several scripts |
+| `SlurmctldHost` | The first entry is the primary, the others are standby backups |
+
+### The DEFAULT lines
+
+`DEFAULT` lines pile up. This is the file that was run:
+
+```ini
+# every node below gets 4 CPUs and 1000 MB until a DEFAULT line changes it
+NodeName=DEFAULT CPUs=4 RealMemory=1000
+# a1 and a2 take both defaults
+NodeName=a[1-2]
+# this line adds to the defaults: CPUs changes, RealMemory stays 1000
+NodeName=DEFAULT CPUs=8
+# b1 takes 8 CPUs and 1000 MB
+NodeName=b1
+# a node line sets its own value, so c1 has 2 CPUs and still 1000 MB
+NodeName=c1 CPUs=2
+```
+
+| Node | CPUs | RealMemory |
+|---|---|---|
+| `a1`, `a2` | 4 | 1000 |
+| `b1` | 8 | 1000 |
+| `c1` | 2 | 1000 |
+
+(The test lines also carried `NodeAddr=127.0.0.1` on each node, because `NodeAddr` is not allowed on a `DEFAULT` line.)
+
+Across files:
+
+| Where the `DEFAULT` sits | Effect |
+|---|---|
+| In front of an `Include` | Applies inside the included file |
+| Inside an included file | Keeps applying to the main file's lines after the `Include` |
+| With `NodeAddr` on it | Fatal |
+
+`PartitionName=DEFAULT` layers the same way.
+
+### Two kinds of "error:"
+
+Both cases print a line that starts with `error:`, so they look alike in the log. Only one of them is fatal.
+
+| | Same key twice | Wildcard `Include` |
+|---|---|---|
+| What the log says | `error: ... latest value used` | `error:` lines, then `fatal: Unable to process configuration file` |
+| `slurmctld` starts | Yes | No (exit status 1) |
+| `scontrol reconfigure` | Works, new value applied (`MaxJobCount` went from 10000 to 20000) | Fails with status 1 |
+| `squeue`, `scontrol ping` on that host | Work | Every one dies with the same `fatal:` |
+| Next restart | Starts | Fails |
+
+The second column came as a surprise, so here is the run. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
+
+```text
+# reload the controller (the client reads slurm.conf first, and stops there)
+$ scontrol reconfigure
+scontrol: error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over...
+scontrol: error: "Include" failed in file /etc/slurm/slurm.conf line 18
+scontrol: fatal: Unable to process configuration file
+# the controller process itself is still running
+$ pgrep -c slurmctld
+1
+# but every client command on this host reads the same file
+$ squeue
+squeue: fatal: Unable to process configuration file
+```
+
+So the running controller was not hurt, and nothing reached it either. The damage is that you cannot reload, and the next restart fails. Fix the file, then reload.
+
+So the nearest thing to an override is "put it later". It works, but it leaves an `error:` line in the log on every start and every reload.
+
+If you want fragments, join them yourself and refuse duplicates before Slurm sees them.
 
 ---
 
