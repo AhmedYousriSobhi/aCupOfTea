@@ -5623,7 +5623,7 @@
     "id": "slurm-conf-reaches-slurmd",
     "level": "intermediate",
     "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
       "related": [

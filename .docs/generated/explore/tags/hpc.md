@@ -172,7 +172,7 @@
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests](/fields/system-administration/virtualization/virtual-machines.md) — Set up Vagrant with the libvirt provider, sync a folder into a VM, and run checks in a throwaway VM that is destroyed afterwards, without losing a libvirt network on the way. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
-- [The Night n1 Went Down: How slurm.conf Reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md) — What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down. *(intermediate · 6 min)*  
+- [The Night n1 Went Down: How slurm.conf Reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md) — What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down. *(intermediate · 7 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs](/fields/system-administration/networking/network.md) — Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask. *(beginner · 8 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`networking`](/.docs/generated/explore/tags/networking.md) [`storage`](/.docs/generated/explore/tags/storage.md)

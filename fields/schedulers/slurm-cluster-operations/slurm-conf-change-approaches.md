@@ -27,15 +27,15 @@ Nothing changes. Nothing breaks either, which is worse: for ten minutes she assu
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-Dana asks Ari, who has been through this before. They walk the whole route once, from "I need to change `slurm.conf`" to "it is live on every node". Three stops, three choices at each, and the rule for picking is printed on the stop.
+Dana asks Ari, who has been through this before. They walk the whole route once, from "I need to change `slurm.conf`" to "it is live on every node", and they talk at every stop. Three stops, three choices at each, and the reason for each choice is on the stop.
 
-![A route with three stops that Dana and Ari walk through: writing the config (one file, Include, or fragments), delivering it (shared file, push, or configless) and applying it (reconfigure, drain first, or restart), ending with every node live](images/slurm-conf-sc-workflow.svg ':class=scrolly')
+![A route with three stops that Dana and Ari walk through while they talk: writing the config (one file, Include, or fragments), delivering it (shared file, push, or configless) and applying it (reconfigure, drain first, or restart), ending with every node live](images/slurm-conf-sc-route.svg ':class=scrolly')
 
-1. A change to `slurm.conf` is needed, and Dana and Ari set off.
+1. Dana: "no drop-in folder, so how do I change this?" Ari lays out the three stops.
 2. Stop 1, write it: one file, `Include`, or fragments joined by a build.
 3. Stop 2, deliver it: a shared file, a push, or configless.
 4. Stop 3, apply it: reconfigure, drain first, or restart.
-5. Every node runs the new file.
+5. Three stops, three choices each, and every node runs the new file.
 
 Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 

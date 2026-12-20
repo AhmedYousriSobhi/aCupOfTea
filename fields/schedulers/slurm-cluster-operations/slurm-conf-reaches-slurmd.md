@@ -18,33 +18,82 @@ relations:
 
 ## The node nobody touched
 
-At 09:14 `sinfo` shows `n1 down*`. The reason column says `Not responding`, which is the sound of a shrug.
+At 09:14 `sinfo` shows `n1 down*`. Nobody touched n1. Dana only edited the file on the controller and ran `scontrol reconfigure`, the way the [page on changing slurm.conf](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md) told her to.
 
-Nobody touched n1. Dana only edited the file on the controller and ran `scontrol reconfigure`, the way the [page on changing slurm.conf](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md) told her to.
-
-She asks Ari. Ari asks which copy of `slurm.conf` n1 was reading.
-
-"Which copy?" says Dana. "There is one `slurm.conf`."
-
-There is one on the controller. n1 had its own, written before n1 was added to the cluster. Here is that night, rebuilt:
+She asks Ari. Ari does not guess. Ari starts at the controller and follows the evidence, one command at a time.
 
 ```text
-# n1's own copy has no NodeName line for n1; the controller's does. Reload from the controller:
-$ scontrol reconfigure
-# what the slurmd on n1 printed
-Caught SIGHUP. Triggering reconfigure.
-error: Unable to find node record for n1
-# the process exited with status 1; what the controller printed 26 and 47 seconds later
-error: Nodes n1 not responding
-error: Nodes n1 not responding, setting DOWN
-# a minute after the reload
-$ sinfo -N
-n1             1        p* down*
+# first look: which nodes are in trouble?
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1  down* n1
+# why? the reason column
+$ sinfo -R
+REASON               USER      TIMESTAMP           NODELIST
+Not responding       slurm     2026-12-20T11:03:04 n1
+# the same node, with its state flags
+$ scontrol show node n1 | grep -E "State=|Reason="
+   State=DOWN+NOT_RESPONDING ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Reason=Not responding [slurm@2026-12-20T11:03:04]
+# what did the controller log about it?
+$ grep n1 /var/log/slurm/slurmctld.log | grep -E "error|DOWN"
+[2026-12-20T11:02:33.001] error: Nodes n1 not responding
+[2026-12-20T11:02:44.001] error: Nodes n1 not responding
+[2026-12-20T11:02:55.000] error: Nodes n1 not responding
+[2026-12-20T11:02:58.000] error: Nodes n1 not responding
 ```
 
-The reload did not break n1. It asked n1 to re-read its own file, and its own file had never heard of n1.
+Not one word about a file. The controller is not complaining that n1's config is wrong. It is saying it cannot hear n1 at all, and that is a different problem: "Not responding" means the `slurmd` on the node is gone or deaf.
 
-So how does a `slurmd` get its file, and when does it look again?
+"So go and look at the node," says Ari.
+
+```text
+# no output means no process: slurmd is not running on n1
+$ pgrep -a slurmd
+# why did it stop? the end of its log
+$ tail -n 3 /var/log/slurm/slurmd.log
+[2026-12-20T11:02:19.983] Caught SIGHUP. Triggering reconfigure.
+[2026-12-20T11:02:19.983] all threads complete
+[2026-12-20T11:02:19.986] error: Unable to find node record for n1
+```
+
+There it is, 26 seconds before the controller gave up on the node. The reload reached n1 (`Caught SIGHUP`), the `slurmd` re-read its own file, did not find a line for n1 in it, and quit. One more question: is that file the same as the controller's?
+
+```text
+# fetch the controller's copy, then compare it with n1's (left is the controller)
+$ scp ctl:/etc/slurm/slurm.conf /tmp/ctl.conf
+$ diff /tmp/ctl.conf /etc/slurm/slurm.conf
+13d12
+< NodeName=n1 CPUs=2 RealMemory=200 NodeAddr=n1 State=UNKNOWN
+```
+
+One line. n1's copy was older than n1 itself.
+
+```text
+# put the controller's file on the node and start slurmd again
+$ scp ctl:/etc/slurm/slurm.conf /etc/slurm/slurm.conf
+$ systemctl start slurmd
+# on the controller, a few seconds later
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1   down n1
+```
+
+The star is gone, so the controller hears `slurmd` again. But the node is still `down`.
+
+That is the part that surprises people. With the default `ReturnToService=0`, a node that went DOWN stays DOWN "even if the slurmd daemon registers and resumes communications". Somebody has to say it is fine.
+
+```text
+# the node is healthy again; tell the controller so
+$ scontrol update nodename=n1 state=resume
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1   idle n1
+```
+
+(In the test the node was a container, so "start `slurmd`" was a container start. On a real node it is `systemctl start slurmd`.)
+
+The reload did not break n1. It asked n1 to re-read its own file, and its own file had never heard of n1. How does a `slurmd` get its file, and when does it look again?
 
 ---
 
@@ -134,7 +183,7 @@ Three different things look like "a slurm.conf mismatch" from the outside. Only 
 
 | Cause | What you see |
 |---|---|
-| The node's `slurmd` cannot start or reload on its own file | The process exits. After `SlurmdTimeout` the controller logs `not responding, setting DOWN`. That is the opening scene |
+| The node's `slurmd` cannot start or reload on its own file | The process exits. After `SlurmdTimeout` the controller logs `not responding, setting DOWN`. That is the opening scene. With the default `ReturnToService=0` the node then stays `DOWN` after `slurmd` is back, until an admin resumes it |
 | The file promises more hardware than the node has | `INVALID_REG`: the node is drained with a reason such as `Low CPUs`. It is not `DOWN` |
 | A configless node cannot read an included file | `slurmd` exits after a minute and the node shows `down*` (see the [include rules](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=two-rules-that-bite)) |
 
@@ -156,27 +205,6 @@ Reason=Low socket*core*thread count, Low CPUs
 The `different slurm.conf` line is the only early warning you get, and it costs nothing to read. Grep the controller log for it after every reload. If it shows up, fix the copy before the node's next restart.
 
 </details>
-
----
-
-## A quick look when it happens to you
-
-Start at the controller, then go to the node. These are the commands the tests used, in the order that tells you most.
-
-```bash
-# which nodes are down or drained, and why
-sinfo -R
-# the exact state and reason of one node
-scontrol show node n1 | grep -E 'State=|Reason='
-# the early warning: did the controller see two different files?
-grep 'different slurm.conf' /var/log/slurm/slurmctld.log
-# on the node: did slurmd fail while re-reading its file?
-grep -E 'fatal|error' /var/log/slurm/slurmd.log
-# on a configless node: what file does it actually hold?
-ls -l /run/slurm/conf/
-```
-
-The log paths are the ones in the man page's examples; use your own `SlurmctldLogFile` and `SlurmdLogFile`.
 
 ---
 

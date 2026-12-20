@@ -700,6 +700,11 @@ html.sp-lock{overflow:hidden}
   .markdown-section .scrolly-fig svg { max-height: 60vh; }
   .markdown-section .scrolly-steps ol > li { min-height: 26vh; }
 }
+@media (min-width: 900px) {
+  /* a picture that carries class="wide" on its svg gets a roomier column and more height, so its text stays readable */
+  .markdown-section .scrolly.wide { grid-template-columns: minmax(0, 1fr) minmax(420px, 520px); gap: 24px; }
+  .markdown-section .scrolly.wide .scrolly-fig svg { max-height: 74vh; }
+}
 /* the last step keeps the picture pinned until it has been read, so the picture never slides away from it */
 .markdown-section .scrolly-steps ol > li:last-child { min-height: 40vh; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .scrolly-steps ol > li, .markdown-section .scrolly-track { transition: none; } }
