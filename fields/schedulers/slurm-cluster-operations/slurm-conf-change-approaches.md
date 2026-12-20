@@ -27,9 +27,9 @@ Nothing changes. Nothing breaks either, which is worse: for ten minutes she assu
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-Dana asks Ari, who has been through this before.
+Dana asks Ari, who has been through this before. The whole page, in one chat:
 
-![A chat with speech and thought bubbles: Dana wonders how to change slurm.conf at all; Ari answers one file split with Include or fragments, delivered by mount, push or configless, applied with reconfigure or a restart (drain a node before changing its CPUs), scontrol update being temporary, and that the drop-in look-alike is Include](images/slurm-conf-chat.svg ':size=420')
+![A chat between Dana and Ari that sums up the page: three questions, each answered with three methods and when to pick each, writing it (one file, Include, fragments), delivering it (shared file, push, configless) and applying it (reconfigure, drain first, restart)](images/slurm-conf-chat.svg ':size=420')
 
 Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 
