@@ -156,6 +156,7 @@
       * [SlurmdSpoolDir is full](fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md)
       * [Quick guide: cluster operations](fields/schedulers/slurm-cluster-operations/quick-guide.md)
       * [Changing slurm.conf](fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md)
+      * [The Night n1 Went Down: How slurm.conf Reaches slurmd](fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md)
     * [**Smoke Tests**](fields/schedulers/slurm-smoke-tests/README.md)
       * [Control-plane smoke test](fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane.md)
       * [After a config change](fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change.md)

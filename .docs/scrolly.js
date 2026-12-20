@@ -49,7 +49,7 @@
 
       var items = Array.prototype.slice.call(ol.children);
       var wrap = document.createElement('section');
-      wrap.className = 'scrolly';
+      wrap.className = 'scrolly' + (root.classList && root.classList.contains('wide') ? ' wide' : ''); // a picture with the class "wide" in its own svg tag gets a wider column
       var fig = document.createElement('figure');
       fig.className = 'scrolly-fig';
       fig.appendChild(svg);
