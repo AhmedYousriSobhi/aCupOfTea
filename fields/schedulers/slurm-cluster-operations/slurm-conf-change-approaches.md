@@ -232,6 +232,36 @@ Across files:
 
 `PartitionName=DEFAULT` layers the same way.
 
+### Two kinds of "error:"
+
+Both cases print a line that starts with `error:`, so they look alike in the log. Only one of them is fatal.
+
+| | Same key twice | Wildcard `Include` |
+|---|---|---|
+| What the log says | `error: ... latest value used` | `error:` lines, then `fatal: Unable to process configuration file` |
+| `slurmctld` starts | Yes | No (exit status 1) |
+| `scontrol reconfigure` | Works, new value applied (`MaxJobCount` went from 10000 to 20000) | Fails with status 1 |
+| `squeue`, `scontrol ping` on that host | Work | Every one dies with the same `fatal:` |
+| Next restart | Starts | Fails |
+
+The second column came as a surprise, so here is the run. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
+
+```text
+# reload the controller (the client reads slurm.conf first, and stops there)
+$ scontrol reconfigure
+scontrol: error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over...
+scontrol: error: "Include" failed in file /etc/slurm/slurm.conf line 18
+scontrol: fatal: Unable to process configuration file
+# the controller process itself is still running
+$ pgrep -c slurmctld
+1
+# but every client command on this host reads the same file
+$ squeue
+squeue: fatal: Unable to process configuration file
+```
+
+So the running controller was not hurt, and nothing reached it either. The damage is that you cannot reload, and the next restart fails. Fix the file, then reload.
+
 So the nearest thing to an override is "put it later". It works, but it leaves an `error:` line in the log on every start and every reload.
 
 If you want fragments, join them yourself and refuse duplicates before Slurm sees them.
@@ -421,7 +451,7 @@ Built file, delivered. Now the reload.
 
 `scontrol reconfigure` tells "all slurmctld and slurmd daemons to re-read the configuration file" and does it "without interrupting running jobs".
 
-Since 23.11 it starts new processes and passes control to them "when or if they start up successfully". That is my reading of why a bad file does not take the running controller down. The smoke-test page shows the catch: the next restart reads the same bad file.
+Since 23.11 it starts new processes and passes control to them "when or if they start up successfully". That is my reading of why a bad file does not take the running controller down. The smoke-test page shows the catch: the next restart reads the same bad file. With a glob in the file, the reload never even started, because `scontrol` reads the file first and stops (see the table in the Include section).
 
 ### What the docs say it cannot do
 
@@ -541,6 +571,20 @@ The `slurmd -Z --conf` route, with a configless node, on all four releases:
 | `scontrol delete` | Removed |
 
 ---
+
+## Where our expectations were wrong
+
+The docs were right every time, but some of these results were not what we guessed before running them.
+
+| We expected | We found |
+|---|---|
+| `DebugFlags=GLOB_SILENCE` lets a glob `Include` through | Still fatal on 26.05.5 |
+| A bad file on a reload leaves the cluster usable | The controller kept running, but `scontrol` and `squeue` on that host all died on the same file |
+| A reload "without interrupting running jobs" leaves jobs alone | A new `CPUs` value for a node killed and requeued its jobs |
+| A node removed from the file just disappears | The job running on it left the queue |
+| `reconfig_on_restart` works everywhere | Accepted and ignored on 25.05.9 |
+| `State=FUTURE` shows the node | It was created without an error but did not show in `scontrol -a show node` |
+| Test jobs run when submitted from any folder | They failed in a second: the rig job wrote its output to `/`, where the `slurm` user cannot write. This was our rig, not Slurm |
 
 ## A routine that fits all of it
 
