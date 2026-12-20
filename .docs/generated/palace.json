@@ -6167,7 +6167,7 @@
       1,
       "slurm-cluster-operations",
       "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches",
-      "fields/schedulers/slurm-cluster-operations/images/slurm-conf-chat-write.svg"
+      "fields/schedulers/slurm-cluster-operations/images/slurm-conf-sc-workflow.svg"
     ],
     [
       "The Night n1 Went Down: How slurm.conf Reaches slurmd",
