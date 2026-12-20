@@ -477,17 +477,7 @@ So drain a node before you change its `CPUs` or remove it.
 
 Every other setting is covered by "unless otherwise noted" in the man page, so read the entry of the key you are changing.
 
-```mermaid
-flowchart TD
-    A["Key to change"] --> B{"Ports, AuthType<br/>or SwitchType?"}
-    B -- yes --> R["Restart the daemons"]
-    B -- no --> C{"Node CPUs, or<br/>removing a node?"}
-    C -- yes --> D["Drain the node first"]
-    D --> E["scontrol reconfigure"]
-    C -- no --> F{"Man page entry<br/>says reload?"}
-    F -- yes --> E
-    F -- no --> R
-```
+![Three cards: reload for MaxJobCount, RealMemory and adding a node; drain first for a node's CPUs or removing a node; restart for ports, AuthType, SwitchType and any other key whose man page entry does not allow a reload](images/slurm-conf-which-path.svg)
 
 ### scontrol update
 
