@@ -100,20 +100,19 @@ Relative, subfolder, absolute and `%c` (the cluster name) all loaded, on all fou
 | `Include conf.d/*.conf` | `Slurm does not support glob parsing`, then `fatal: Unable to process configuration file` |
 | `Include nothere.conf` | `cannot stat file ... retrying in 1sec up to 60sec`, then fatal (26.05.5) |
 | `%c` before `ClusterName` | `Did not get ClusterName for include path`, fatal |
-| `Include "q.conf"` | The quotes become part of the file name, so it is a missing file |
+| `include "q.conf"` | The quotes become part of the file name, so it is a missing file |
 | A file that includes itself | `slurmctld` was killed within seconds, no log line (26.05.6, 256 MB container) |
 
-Each one, as the controller printed it (26.05.6; the other releases said the same):
+Each one in a single terminal: the line, then what the controller printed (26.05.6; the other releases said the same).
 
 **A wildcard**
 
-```ini
-# slurm.conf, line 13: a glob in an Include
-Include conf.d/*.conf
-```
-
 ```text
-# the controller refuses to start; the suggested flag is cut off at the edge of this line
+# show the Include line and its line number
+$ grep -n -i include /etc/slurm/slurm.conf
+13:Include conf.d/*.conf
+# start the controller in the foreground
+$ slurmctld -D
 error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over. If this expected, ignore this message and set DebugFlags=GLOB_SILEN...
 error: "Include" failed in file /etc/slurm/slurm.conf line 13
 fatal: Unable to process configuration file
@@ -121,13 +120,12 @@ fatal: Unable to process configuration file
 
 **A missing file**
 
-```ini
-# slurm.conf: the named file is not there
-Include nothere.conf
-```
-
 ```text
-# retried every second for a minute, then it gives up
+# the named file is not there
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include nothere.conf
+# it is retried every second for a minute, then it gives up
+$ slurmctld -D
 error: s_p_parse_file: cannot stat file /etc/slurm/nothere.conf: No such file or directory, retrying in 1sec up to 60sec
 error: "Include" failed in file /etc/slurm/slurm.conf line 40
 fatal: Unable to process configuration file
@@ -135,14 +133,12 @@ fatal: Unable to process configuration file
 
 **`%c` before `ClusterName`**
 
-```ini
-# slurm.conf, the first line: the cluster name is not known yet
-Include %c.conf
-# too late, the Include has already failed
-ClusterName=lab
-```
-
 ```text
+# the Include is the first line, so the cluster name is not known yet
+$ head -2 /etc/slurm/slurm.conf
+Include %c.conf
+ClusterName=lab
+$ slurmctld -D
 error: _parse_for_format: Did not get ClusterName for include path
 error: "Include" failed in file /etc/slurm/slurm.conf line 1
 fatal: Unable to process configuration file
@@ -150,41 +146,38 @@ fatal: Unable to process configuration file
 
 **A modifier that does not exist**
 
-```ini
-# slurm.conf: %h is not in the man page
-Include %h.conf
-```
-
 ```text
+# %h is not in the man page
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include %h.conf
 # it looks for a file with a literal percent sign in its name
+$ slurmctld -D
 error: s_p_parse_file: cannot stat file /etc/slurm/%h.conf: No such file or directory, retrying in 1sec up to 60sec
 ```
 
 **A quoted name**
 
-```ini
-# slurm.conf: the quotes become part of the name
-Include "q.conf"
-```
-
 ```text
+# the quotes (and the lowercase keyword, which is fine) are in the line
+$ grep -n -i include /etc/slurm/slurm.conf
+40:include "q.conf"
+# the quotes become part of the file name
+$ slurmctld -D
 error: s_p_parse_file: cannot stat file /etc/slurm/"q.conf": No such file or directory, retrying in 1sec up to 60sec
 ```
 
 **A file that includes itself**
 
-```ini
-# slurm.conf: it includes a.conf
-Include a.conf
-```
-
-```ini
-# a.conf: and a.conf includes itself
-Include a.conf
-```
-
 ```text
-# no error and no log line at all: the controller was killed within seconds (exit status 137)
+# slurm.conf includes a.conf
+$ grep -n -i include /etc/slurm/slurm.conf
+40:Include a.conf
+# and a.conf includes itself
+$ cat /etc/slurm/a.conf
+Include a.conf
+# the controller never starts; within seconds it was killed (exit status 137), with no log line at all
+$ slurmctld -D
+Killed
 ```
 
 The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
