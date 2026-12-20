@@ -5594,7 +5594,7 @@
     "id": "slurm-conf-change-approaches",
     "level": "intermediate",
     "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md",
-    "reading_time_min": 20,
+    "reading_time_min": 22,
     "relations": {
       "prerequisites": [],
       "related": [

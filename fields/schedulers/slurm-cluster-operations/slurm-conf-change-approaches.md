@@ -65,22 +65,13 @@ Right where the `Include` line stands. They are not added to the end of the file
 | `MaxJobCount=20000`, then `Include extra.conf` | 30000: the included line comes later in the reading order |
 | `Include extra.conf`, then `MaxJobCount=20000` | 20000: the line after the `Include` comes later, so it wins |
 
-If the pasted lines went to the end of the file, the first row would also be 20000.
+If the pasted lines went to the end of the file, the first row would also be 20000. Watch the reading order in both files.
 
-```ini
-# slurm.conf, order 1: the Include comes after the first value
-MaxJobCount=20000
-# extra.conf is pasted here, so its 30000 is read last
-Include extra.conf
-```
+![Two slurm.conf files side by side: in order 1 the pasted MaxJobCount=30000 is read last, so 30000 is used; in order 2 the line after the Include is read last, so 20000 is used](images/slurm-conf-sc-land.svg ':class=scrolly')
 
-```ini
-# slurm.conf, order 2: a value comes after the Include
-# extra.conf is pasted here, with its 30000
-Include extra.conf
-# this line is read last, so 20000 wins
-MaxJobCount=20000
-```
+1. Order 1: the first line sets 20000, the `Include` pastes 30000 after it, and the last line read gives 30000.
+2. Order 2: the `Include` pastes 30000 first, and the line after it sets 20000, so 20000 is used.
+3. The pasted lines take the place of the `Include` line, so where you put the `Include` decides which value is read last.
 
 Both runs logged the `specified more than once` line, because the key is set twice either way.
 
@@ -382,6 +373,14 @@ MaxNodeCount=20
 slurmd -Z --conf "CPUs=2 RealMemory=200 Feature=dynf" -N d1 --conf-server ctl:6817
 ```
 
+![A new node starts slurmd with -Z and --conf, registers as a dynamic node, joins the partition and runs a job, shows down* when slurmd stops, and is removed by scontrol delete](images/slurm-conf-sc-dynamic.svg ':class=scrolly')
+
+1. A new node starts `slurmd -Z --conf "CPUs=2 RealMemory=200"` and points at the controller.
+2. It registers as a dynamic node (`IDLE+DYNAMIC_NORM`) with no line in `slurm.conf`.
+3. It joins the partition declared with `Nodes=ALL` and a job runs on it.
+4. Stop its `slurmd` and the node shows `down*`.
+5. `scontrol delete nodename=d1` removes it. A node that is in `slurm.conf` is refused.
+
 ### What the runs showed
 
 On 26.05.5 with `MaxNodeCount=20`, `scontrol create NodeName=dyn1 CPUs=2 RealMemory=500 State=CLOUD`:
@@ -549,6 +548,13 @@ NodeName=b1
 NodeName=c1 CPUs=2
 ```
 
+![A slurm.conf with two NodeName=DEFAULT lines: the first sets CPUs=4 and RealMemory=1000 for a1 and a2, the second changes CPUs to 8 and keeps RealMemory for b1, and c1 sets its own CPUs=2 but still gets 1000](images/slurm-conf-sc-default.svg ':class=scrolly')
+
+1. The first `DEFAULT` line sets `CPUs=4` and `RealMemory=1000`.
+2. `a1` and `a2` take both values.
+3. The second `DEFAULT` line only names `CPUs=8`: CPUs changes, and `RealMemory` stays 1000.
+4. `b1` takes 8 and 1000. `c1` names its own `CPUs=2`, so only that value is overridden and it still gets 1000 MB.
+
 | Node | CPUs | RealMemory |
 |---|---|---|
 | `a1`, `a2` | 4 | 1000 |
@@ -579,7 +585,16 @@ Both cases print a line that starts with `error:`, so they look alike in the log
 | `squeue`, `scontrol ping` on that host | Work | Every one dies with the same `fatal:` |
 | Next restart | Starts | Fails |
 
-The second column came as a surprise, so here is the run. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
+The second column came as a surprise. Follow what happens when a glob is added to a live cluster's file:
+
+![scontrol reads slurm.conf before it sends the reload request; the glob Include is fatal, so the request never reaches the running slurmctld, and squeue, scontrol ping and a restart of slurmctld all fail on the same file](images/slurm-conf-sc-globreload.svg ':class=scrolly')
+
+1. You run `scontrol reconfigure`, which should send a reload request to `slurmctld`.
+2. `scontrol` first reads `slurm.conf`, like every Slurm command does.
+3. The glob `Include` is fatal, so `scontrol` stops and the request is never sent.
+4. The controller keeps running, but `scontrol` and `squeue` fail on this host and a restart of `slurmctld` fails too.
+
+Here is the same run in a terminal. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
 
 ```text
 # reload the controller (the client reads slurm.conf first, and stops there)
