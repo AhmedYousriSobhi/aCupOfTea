@@ -144,6 +144,12 @@ The built file still has to reach the nodes.
 
 The docs call it important, for a non-dynamic setup, "that the slurm.conf is synchronized across the cluster". They do not mandate how.
 
+![Three ways to deliver one slurm.conf: a shared mount where one node reads a stale copy, a push that misses a node that was down, and configless where each slurmd asks the controller](images/slurm-conf-sc-delivery.svg ':class=scrolly')
+
+1. Shared file: every node reads the same file over a mount, so one node with a stale mount reads the old one.
+2. Push: you copy the file to every node, and a node that was down misses it.
+3. Configless: each `slurmd` asks the controller, which ships the file.
+
 | Way | You do | Catch |
 |---|---|---|
 | **Shared file** (NFS or similar) | Edit once, run `scontrol reconfigure` | The file now depends on a mount; a node with a stale mount reads a stale file |
