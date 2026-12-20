@@ -27,9 +27,13 @@ Nothing changes. Nothing breaks either, which is worse: for ten minutes she assu
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-Dana asks Ari, who has been through this before. The whole page, in one chat:
+Dana asks Ari, who has been through this before. She has three questions, so there are three short chats, one per group of methods.
 
-![A chat between Dana and Ari that sums up the page: three questions, each answered with three methods and when to pick each, writing it (one file, Include, fragments), delivering it (shared file, push, configless) and applying it (reconfigure, drain first, restart)](images/slurm-conf-chat.svg ':size=420')
+![Chat 1 of 3: how to write the config, with three ways: one file, Include, or fragments](images/slurm-conf-chat-write.svg ':size=420')
+
+![Chat 2 of 3: how the file reaches every node, with three ways: shared file, push, or configless](images/slurm-conf-chat-deliver.svg ':size=420')
+
+![Chat 3 of 3: how a change goes live, with three ways: reconfigure, drain first then reconfigure, or restart](images/slurm-conf-chat-apply.svg ':size=420')
 
 Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 
@@ -49,6 +53,34 @@ Slurm reads the file once, top to bottom. Watch where the lines land.
 2. `Include extra.conf` pastes that file right where the line stands.
 3. `MaxJobCount` is now set twice. The later value, 30000, wins, and an error line is logged.
 4. `Include conf.d/*.conf` is fatal: Slurm has no glob. Name each file.
+
+### Where the pasted lines land
+
+Right where the `Include` line stands. They are not added to the end of the file. The proof is the same two lines in two orders, with `extra.conf` holding `MaxJobCount=30000` both times (26.05.6):
+
+| `slurm.conf` order | `MaxJobCount` the controller used |
+|---|---|
+| `MaxJobCount=20000`, then `Include extra.conf` | 30000: the included line comes later in the reading order |
+| `Include extra.conf`, then `MaxJobCount=20000` | 20000: the line after the `Include` comes later, so it wins |
+
+If the pasted lines went to the end of the file, the first row would also be 20000.
+
+```ini
+# slurm.conf, order 1: the Include comes after the first value
+MaxJobCount=20000
+# extra.conf is pasted here, so its 30000 is read last
+Include extra.conf
+```
+
+```ini
+# slurm.conf, order 2: a value comes after the Include
+# extra.conf is pasted here, with its 30000
+Include extra.conf
+# this line is read last, so 20000 wins
+MaxJobCount=20000
+```
+
+Both runs logged the `specified more than once` line, because the key is set twice either way.
 
 ### Two errors, only one of them fatal
 
