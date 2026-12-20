@@ -160,6 +160,8 @@ The cluster reads a single `slurm.conf`. Whatever you use to write it (a git rep
 
 The built file still has to reach the nodes.
 
+![Recap card: three ways to write slurm.conf, one plain file, Include, or fragments joined by a build script, each with when to use it and what to watch out for](images/slurm-conf-recap-write.svg ':size=420')
+
 ---
 
 ## Three ways to put the file on every node
@@ -239,6 +241,8 @@ What one node does at each of these moments, with the real log lines, and what h
 
 Built file, delivered. Now the reload.
 
+![Recap card: three ways to deliver slurm.conf, a shared file, a push, or configless, each with when to use it and what to watch out for](images/slurm-conf-recap-deliver.svg ':size=420')
+
 ---
 
 ## What a reload applies, and what it cannot
@@ -312,6 +316,8 @@ The test on 26.05.5 matches. `MaxTime=60` and `State=DOWN` on a partition, and `
 With `ReconfigFlags=KeepPartInfo` the partition edit survived both. The node edits were not tried with the flag.
 
 Copy anything that must last into the file.
+
+![Recap card: three ways to apply a slurm.conf change, reconfigure, drain then reconfigure, or restart, each with when to use it and what to watch out for](images/slurm-conf-recap-apply.svg ':size=420')
 
 ---
 
