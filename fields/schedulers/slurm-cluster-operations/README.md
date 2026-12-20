@@ -25,6 +25,7 @@ Pages 1 to 4 are best read in order before a maintenance window. Pages 5 to 8 st
 | [7. SlurmdSpoolDir Is Full](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) | The "SlurmdSpoolDir is full" drain: the real culprit and a triage runbook |
 | [8. One slurm.conf, Many Nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md) | How a `slurm.conf` change reaches every node, what a reload can apply, and why there is no `conf.d` override |
 | [Quick guide: Run Slurm Cluster Operations Without Losing Jobs](/fields/schedulers/slurm-cluster-operations/quick-guide.md) | Copy-paste steps for a drained node, a maintenance reservation, a reboot, an upgrade and SSH access |
+| [slurm-conf-reaches-slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md) | What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down. |
 
 ---
 

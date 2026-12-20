@@ -8,7 +8,7 @@ type: guide
 domains: [systems-and-hpc]
 tags: [slurm, hpc]
 relations:
-  related: [slurm-smoke-config-change, slurm-upgrade-order, slurm-spool-dir-full]
+  related: [slurm-smoke-config-change, slurm-upgrade-order, slurm-spool-dir-full, slurm-conf-reaches-slurmd]
 ---
 
 # One slurm.conf, Many Nodes: Changing It Without Drift
@@ -23,13 +23,19 @@ Dana's team runs nginx, sshd and sudo. All three share a habit she loves: leave 
 
 So when the test cluster needs a different `MaxJobCount`, she creates `/etc/slurm/slurm.conf.d/`, writes one line into it and runs `scontrol reconfigure`.
 
-Nothing changes. Nothing breaks either, which is worse: for ten minutes she assumes the new value is live.
+Nothing changes. Nothing breaks either, which is worse: for ten minutes she assumes the new value is live, and lets out the sigh reserved for config files that ignore you.
 
 None of the docs pages I read mention such a folder, and nothing in the test containers read one. Slurm gives you something else: one file, a way to get it to every node, and a reload that applies most of it.
 
-Dana asks Ari, who has been through this before.
+Dana asks Ari, who has been through this before. They walk the whole route once, from "I need to change `slurm.conf`" to "it is live on every node", and they talk at every stop. Three stops, three choices at each, and the reason for each choice is on the stop.
 
-![A chat with speech and thought bubbles: Dana wonders how to change slurm.conf at all; Ari answers one file split with Include or fragments, delivered by mount, push or configless, applied with reconfigure or a restart (drain a node before changing its CPUs), scontrol update being temporary, and that the drop-in look-alike is Include](images/slurm-conf-chat.svg ':size=420')
+![A route with three stops that Dana and Ari walk through while they talk: writing the config (one file, Include, or fragments), delivering it (shared file, push, or configless) and applying it (reconfigure, drain first, or restart), ending with every node live](images/slurm-conf-sc-route.svg ':class=scrolly')
+
+1. Dana: "no drop-in folder, so how do I change this?" Ari lays out the three stops.
+2. Stop 1, write it: one file, `Include`, or fragments joined by a build.
+3. Stop 2, deliver it: a shared file, a push, or configless.
+4. Stop 3, apply it: reconfigure, drain first, or restart.
+5. Three stops, three choices each, and every node runs the new file.
 
 Jump to: [Include](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-include-does-and-what-it-does-not), [fragments](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=build-one-file-from-fragments), [three ways to deliver it](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=three-ways-to-put-the-file-on-every-node), [reload](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=what-a-reload-applies-and-what-it-cannot), [`scontrol update`](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=scontrol-update), [dynamic nodes](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=nodes-without-editing-the-file).
 
@@ -39,7 +45,7 @@ The sections below follow that order. A drop-in folder is not on the list, but o
 
 ## What Include does, and what it does not
 
-The man page needs one sentence: a line that starts with `Include` and a file name pastes that file "inline with the current configuration file". It is pasting, not layering.
+The man page needs one sentence: a line that starts with `Include` and a file name pastes that file "inline with the current configuration file". It is pasting, not layering: think `cat`, not overlay.
 
 Slurm reads the file once, top to bottom. Watch where the lines land.
 
@@ -50,9 +56,41 @@ Slurm reads the file once, top to bottom. Watch where the lines land.
 3. `MaxJobCount` is now set twice. The later value, 30000, wins, and an error line is logged.
 4. `Include conf.d/*.conf` is fatal: Slurm has no glob. Name each file.
 
+### Where the pasted lines land
+
+Right where the `Include` line stands. They are not added to the end of the file. The proof is the same two lines in two orders, with `extra.conf` holding `MaxJobCount=30000` both times (26.05.6):
+
+| `slurm.conf` order | `MaxJobCount` the controller used |
+|---|---|
+| `MaxJobCount=20000`, then `Include extra.conf` | 30000: the included line comes later in the reading order |
+| `Include extra.conf`, then `MaxJobCount=20000` | 20000: the line after the `Include` comes later, so it wins |
+
+If the pasted lines went to the end of the file, the first row would also be 20000. Watch the reading order in both files.
+
+![Two slurm.conf files side by side: in order 1 the pasted MaxJobCount=30000 is read last, so 30000 is used; in order 2 the line after the Include is read last, so 20000 is used](images/slurm-conf-sc-land.svg ':class=scrolly')
+
+1. Order 1: the first line sets 20000, the `Include` pastes 30000 after it, and the last line read gives 30000.
+2. Order 2: the `Include` pastes 30000 first, and the line after it sets 20000, so 20000 is used.
+3. The pasted lines take the place of the `Include` line, so where you put the `Include` decides which value is read last.
+
+Both runs logged the `specified more than once` line, because the key is set twice either way.
+
+### Two errors, only one of them fatal
+
+Steps 3 and 4 both ended in an `error:` line, and they look alike in the log. They are not alike.
+
+| | `MaxJobCount` set twice | `Include conf.d/*.conf` |
+|---|---|---|
+| The log line | `error: MaxJobCount 1 specified more than once, latest value used` | `error: Slurm does not support glob parsing ...`, then `fatal: Unable to process configuration file` |
+| What the controller does | Starts, with the later value | Refuses to start |
+
+A repeated key is Slurm shrugging: it takes the later value, logs a complaint and carries on, so the wrong value can run for weeks. A glob is Slurm refusing to guess. The first is easy to miss and the second is impossible to miss, and the quiet one is the one that bites. Both are shown in a real terminal in [Include in detail](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md?id=include-in-detail).
+
 ### The same thing as files
 
-This is the layout the test used. The controller reads only `slurm.conf`, and `extra.conf` sits beside it.
+The figure showed Slurm's view of a file being read. Here is the same thing on disk, the way you would actually write it: two files in one folder, and what the controller makes of them.
+
+The controller reads only `slurm.conf`, and `extra.conf` sits beside it.
 
 ```text
 # the folder the controller reads
@@ -147,11 +185,13 @@ The cluster reads a single `slurm.conf`. Whatever you use to write it (a git rep
 
 The built file still has to reach the nodes.
 
+![Recap card: three ways to write slurm.conf, one plain file, Include, or fragments joined by a build script, each with when to use it and what to watch out for](images/slurm-conf-recap-write.svg ':size=420')
+
 ---
 
 ## Three ways to put the file on every node
 
-The docs call it important, for a non-dynamic setup, "that the slurm.conf is synchronized across the cluster". They do not mandate how.
+The docs call it important, for a non-dynamic setup, "that the slurm.conf is synchronized across the cluster". They do not mandate how. Every cluster picks one of the three and swears the other two are madness.
 
 ![Three ways to deliver one slurm.conf: a shared mount where one node reads a stale copy, a push that misses a node that was down, and configless where each slurmd asks the controller](images/slurm-conf-sc-delivery.svg ':class=scrolly')
 
@@ -222,13 +262,17 @@ The controller itself is fine with the same file, so the mistake does not show w
 
 The same docs page warns to take care with rolling upgrades, since daemons could be upgraded sooner than expected.
 
+What one node does at each of these moments, with the real log lines, and what happens when its file does not match the controller's, is on its own page: [how slurm.conf reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md).
+
 Built file, delivered. Now the reload.
+
+![Recap card: three ways to deliver slurm.conf, a shared file, a push, or configless, each with when to use it and what to watch out for](images/slurm-conf-recap-deliver.svg ':size=420')
 
 ---
 
 ## What a reload applies, and what it cannot
 
-`scontrol reconfigure` tells "all slurmctld and slurmd daemons to re-read the configuration file" and does it "without interrupting running jobs".
+`scontrol reconfigure` tells "all slurmctld and slurmd daemons to re-read the configuration file" and does it "without interrupting running jobs". Think of `scontrol reconfigure` as the polite knock on the door, and a restart as taking the door off its hinges.
 
 Since 23.11 it starts new processes and passes control to them "when or if they start up successfully". That is my reading of why a bad file does not take the running controller down. The smoke-test page shows the catch: the next restart reads the same bad file. With a glob in the file, the reload never even started, because `scontrol` reads the file first and stops (see "Two kinds of error" in Include in detail).
 
@@ -278,7 +322,7 @@ Run on 26.05.5; the `CPUs` row on all four releases.
 | Node removed from the file | The job on it left the queue (`Invalid req_nodes (n3)`) |
 | `slurmctld` restart | Jobs on other nodes survived |
 
-For the `CPUs` row, the controller tells `slurmd` to terminate the jobs on that node, then both reconfigure. A pending job that excluded every remaining node went to `BadConstraints`.
+The docs say "without interrupting running jobs". The job has a different recollection. For the `CPUs` row, the controller tells `slurmd` to terminate the jobs on that node, then both reconfigure. A pending job that excluded every remaining node went to `BadConstraints`.
 
 So drain a node before you change its `CPUs` or remove it.
 
@@ -298,11 +342,13 @@ With `ReconfigFlags=KeepPartInfo` the partition edit survived both. The node edi
 
 Copy anything that must last into the file.
 
+![Recap card: three ways to apply a slurm.conf change, reconfigure, drain then reconfigure, or restart, each with when to use it and what to watch out for](images/slurm-conf-recap-apply.svg ':size=420')
+
 ---
 
 ## Nodes without editing the file
 
-For one case Slurm skips the edit: dynamic nodes. A `slurmd` started with `-Z` and `--conf` registers and is "automatically added to the system", as in the docs' example `slurmd -Z --conf "RealMemory=80000 Gres=gpu:2 Feature=f1"`.
+For one case Slurm skips the edit: dynamic nodes, the walk-in guests of the cluster, with no reservation and no line in the file. A `slurmd` started with `-Z` and `--conf` registers and is "automatically added to the system", as in the docs' example `slurmd -Z --conf "RealMemory=80000 Gres=gpu:2 Feature=f1"`.
 
 They need `MaxNodeCount` set in `slurm.conf` and `SelectType=select/cons_tres`. You can also create one with `scontrol` using `State=CLOUD`, `EXTERNAL` or `FUTURE`, all-or-nothing.
 
@@ -326,6 +372,14 @@ MaxNodeCount=20
 # -N is its name, --conf-server is where the controller listens
 slurmd -Z --conf "CPUs=2 RealMemory=200 Feature=dynf" -N d1 --conf-server ctl:6817
 ```
+
+![A new node starts slurmd with -Z and --conf, registers as a dynamic node, joins the partition and runs a job, shows down* when slurmd stops, and is removed by scontrol delete](images/slurm-conf-sc-dynamic.svg ':class=scrolly')
+
+1. A new node starts `slurmd -Z --conf "CPUs=2 RealMemory=200"` and points at the controller.
+2. It registers as a dynamic node (`IDLE+DYNAMIC_NORM`) with no line in `slurm.conf`.
+3. It joins the partition declared with `Nodes=ALL` and a job runs on it.
+4. Stop its `slurmd` and the node shows `down*`.
+5. `scontrol delete nodename=d1` removes it. A node that is in `slurm.conf` is refused.
 
 ### What the runs showed
 
@@ -460,7 +514,7 @@ Killed
 
 </details>
 
-The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
+Slurm looks at a `*` the way a cat looks at a bath. The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
 
 Includes can nest, and the keyword is not case-sensitive.
 
@@ -494,6 +548,13 @@ NodeName=b1
 NodeName=c1 CPUs=2
 ```
 
+![A slurm.conf with two NodeName=DEFAULT lines: the first sets CPUs=4 and RealMemory=1000 for a1 and a2, the second changes CPUs to 8 and keeps RealMemory for b1, and c1 sets its own CPUs=2 but still gets 1000](images/slurm-conf-sc-default.svg ':class=scrolly')
+
+1. The first `DEFAULT` line sets `CPUs=4` and `RealMemory=1000`.
+2. `a1` and `a2` take both values.
+3. The second `DEFAULT` line only names `CPUs=8`: CPUs changes, and `RealMemory` stays 1000.
+4. `b1` takes 8 and 1000. `c1` names its own `CPUs=2`, so only that value is overridden and it still gets 1000 MB.
+
 | Node | CPUs | RealMemory |
 |---|---|---|
 | `a1`, `a2` | 4 | 1000 |
@@ -524,7 +585,16 @@ Both cases print a line that starts with `error:`, so they look alike in the log
 | `squeue`, `scontrol ping` on that host | Work | Every one dies with the same `fatal:` |
 | Next restart | Starts | Fails |
 
-The second column came as a surprise, so here is the run. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
+The second column came as a surprise. Follow what happens when a glob is added to a live cluster's file:
+
+![scontrol reads slurm.conf before it sends the reload request; the glob Include is fatal, so the request never reaches the running slurmctld, and squeue, scontrol ping and a restart of slurmctld all fail on the same file](images/slurm-conf-sc-globreload.svg ':class=scrolly')
+
+1. You run `scontrol reconfigure`, which should send a reload request to `slurmctld`.
+2. `scontrol` first reads `slurm.conf`, like every Slurm command does.
+3. The glob `Include` is fatal, so `scontrol` stops and the request is never sent.
+4. The controller keeps running, but `scontrol` and `squeue` fail on this host and a restart of `slurmctld` fails too.
+
+Here is the same run in a terminal. A glob was added to the shared `slurm.conf` while the controller was up (26.05.6):
 
 ```text
 # reload the controller (the client reads slurm.conf first, and stops there)
@@ -544,13 +614,13 @@ So the running controller was not hurt, and nothing reached it either. The damag
 
 So the nearest thing to an override is "put it later". It works, but it leaves an `error:` line in the log on every start and every reload.
 
-If you want fragments, join them yourself and refuse duplicates before Slurm sees them.
+If you want fragments, join them yourself and refuse duplicates before Slurm sees them. Call it `make` for people who have been burned.
 
 ---
 
 ## Where our expectations were wrong
 
-The docs were right every time, but some of these results were not what we guessed before running them.
+The docs were right every time, but some of these results were not what we guessed before running them. House rule: if a test surprised us, it goes in this table. The table is not short.
 
 | We expected | We found |
 |---|---|
