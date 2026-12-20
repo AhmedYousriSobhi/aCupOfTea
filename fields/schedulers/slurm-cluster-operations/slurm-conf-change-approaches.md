@@ -44,6 +44,42 @@ Slurm reads the file once, top to bottom. Watch where the lines land.
 3. `MaxJobCount` is now set twice. The later value, 30000, wins, and an error line is logged.
 4. `Include conf.d/*.conf` is fatal: Slurm has no glob. Name each file.
 
+### The same thing as files
+
+This is the layout the test used. The controller reads only `slurm.conf`, and `extra.conf` sits beside it.
+
+```text
+# the folder the controller reads
+/etc/slurm/
+# the main file, and the only one named on the command line
+├── slurm.conf
+# the file that the Include line pastes in
+└── extra.conf
+```
+
+The two files, as they were on disk:
+
+```ini
+# /etc/slurm/slurm.conf
+# the cluster name (it is also what %c expands to)
+ClusterName=lab
+# the first value
+MaxJobCount=20000
+# paste extra.conf here, as if its lines were typed on this line
+Include extra.conf
+# nodes and partitions come after, as usual
+NodeName=n1 CPUs=2 RealMemory=200 State=UNKNOWN
+PartitionName=p Nodes=ALL Default=YES State=UP
+```
+
+```ini
+# /etc/slurm/extra.conf
+# the later value: this is the one the controller keeps
+MaxJobCount=30000
+```
+
+`scontrol show config` then printed `MaxJobCount = 30000`, and the log carried the `specified more than once` line from the figure.
+
 ### The path
 
 Relative, subfolder, absolute and `%c` (the cluster name) all loaded, on all four releases:
@@ -67,6 +103,90 @@ Relative, subfolder, absolute and `%c` (the cluster name) all loaded, on all fou
 | `Include "q.conf"` | The quotes become part of the file name, so it is a missing file |
 | A file that includes itself | `slurmctld` was killed within seconds, no log line (26.05.6, 256 MB container) |
 
+Each one, as the controller printed it (26.05.6; the other releases said the same):
+
+**A wildcard**
+
+```ini
+# slurm.conf, line 13: a glob in an Include
+Include conf.d/*.conf
+```
+
+```text
+# the controller refuses to start; the suggested flag is cut off at the edge of this line
+error: Slurm does not support glob parsing. /etc/slurm/conf.d/*.conf from slurm.conf will be skipped over. If this expected, ignore this message and set DebugFlags=GLOB_SILEN...
+error: "Include" failed in file /etc/slurm/slurm.conf line 13
+fatal: Unable to process configuration file
+```
+
+**A missing file**
+
+```ini
+# slurm.conf: the named file is not there
+Include nothere.conf
+```
+
+```text
+# retried every second for a minute, then it gives up
+error: s_p_parse_file: cannot stat file /etc/slurm/nothere.conf: No such file or directory, retrying in 1sec up to 60sec
+error: "Include" failed in file /etc/slurm/slurm.conf line 40
+fatal: Unable to process configuration file
+```
+
+**`%c` before `ClusterName`**
+
+```ini
+# slurm.conf, the first line: the cluster name is not known yet
+Include %c.conf
+# too late, the Include has already failed
+ClusterName=lab
+```
+
+```text
+error: _parse_for_format: Did not get ClusterName for include path
+error: "Include" failed in file /etc/slurm/slurm.conf line 1
+fatal: Unable to process configuration file
+```
+
+**A modifier that does not exist**
+
+```ini
+# slurm.conf: %h is not in the man page
+Include %h.conf
+```
+
+```text
+# it looks for a file with a literal percent sign in its name
+error: s_p_parse_file: cannot stat file /etc/slurm/%h.conf: No such file or directory, retrying in 1sec up to 60sec
+```
+
+**A quoted name**
+
+```ini
+# slurm.conf: the quotes become part of the name
+Include "q.conf"
+```
+
+```text
+error: s_p_parse_file: cannot stat file /etc/slurm/"q.conf": No such file or directory, retrying in 1sec up to 60sec
+```
+
+**A file that includes itself**
+
+```ini
+# slurm.conf: it includes a.conf
+Include a.conf
+```
+
+```ini
+# a.conf: and a.conf includes itself
+Include a.conf
+```
+
+```text
+# no error and no log line at all: the controller was killed within seconds (exit status 137)
+```
+
 The glob message even suggests `DebugFlags=GLOB_SILENCE`. Put on the line before the `Include`, it changed nothing on 26.05.5. The only glob the docs show is for `Prolog` (`/etc/slurm/prolog.d/*`).
 
 Includes can nest, and the keyword is not case-sensitive.
@@ -86,7 +206,28 @@ Slurm still starts, so the message is easy to miss. The docs cover some repeated
 
 ### The DEFAULT lines
 
-`DEFAULT` lines pile up. After `NodeName=DEFAULT CPUs=4 RealMemory=1000` and a later `NodeName=DEFAULT CPUs=8`, the next node got 8 CPUs and still 1000 MB. A node line sets its own values, so `CPUs=2` on it won.
+`DEFAULT` lines pile up. This is the file that was run:
+
+```ini
+# every node below gets 4 CPUs and 1000 MB until a DEFAULT line changes it
+NodeName=DEFAULT CPUs=4 RealMemory=1000
+# a1 and a2 take both defaults
+NodeName=a[1-2]
+# this line adds to the defaults: CPUs changes, RealMemory stays 1000
+NodeName=DEFAULT CPUs=8
+# b1 takes 8 CPUs and 1000 MB
+NodeName=b1
+# a node line sets its own value, so c1 has 2 CPUs and still 1000 MB
+NodeName=c1 CPUs=2
+```
+
+| Node | CPUs | RealMemory |
+|---|---|---|
+| `a1`, `a2` | 4 | 1000 |
+| `b1` | 8 | 1000 |
+| `c1` | 2 | 1000 |
+
+(The test lines also carried `NodeAddr=127.0.0.1` on each node, because `NodeAddr` is not allowed on a `DEFAULT` line.)
 
 Across files:
 
@@ -169,6 +310,30 @@ The cache `slurmd` keeps is the `conf-cache/` folder you can meet in the [spool-
 Both were run on all four releases.
 
 **An included file is shipped only if its `Include` has no path separator** and the file sits next to `slurm.conf`. A `conf.d/` subfolder is not shipped. The docs add that other files "will need to be shared a different way or added to the parent config". The same rule holds for `Prolog`, `Epilog`, `TaskProlog` and `TaskEpilog` scripts.
+
+Here is the layout that both cases came from:
+
+```text
+# the folder on the controller
+/etc/slurm/
+# the main file
+├── slurm.conf
+# next to slurm.conf, with no path separator in the Include line: shipped
+├── extra.conf
+# in a subfolder: the Include line has a path separator, so it is not shipped
+└── conf.d/
+    └── sub.conf
+```
+
+```ini
+# the lines in slurm.conf that name them
+# configless is on
+SlurmctldParameters=enable_configless
+# this one reaches the node
+Include extra.conf
+# this one does not
+Include conf.d/sub.conf
+```
 
 ![An include beside slurm.conf reaches the node's cache; one in a subfolder does not, and slurmd exits after a minute](images/slurm-conf-sc-configless.svg ':class=scrolly')
 
@@ -284,6 +449,25 @@ For one case Slurm skips the edit: dynamic nodes. A `slurmd` started with `-Z` a
 They need `MaxNodeCount` set in `slurm.conf` and `SelectType=select/cons_tres`. You can also create one with `scontrol` using `State=CLOUD`, `EXTERNAL` or `FUTURE`, all-or-nothing.
 
 Removal is `scontrol delete nodename=<nodelist>`, allowed "only" for dynamic nodes with no running jobs and no reservation. A node named in `slurm.conf` still goes the long way: edit, deliver, reload.
+
+### How it looks in practice
+
+The controller needs two lines. The node then starts with its own settings on the command line, and no entry in the file.
+
+```ini
+# slurm.conf on the controller
+# the nodes may fetch their config from the controller
+SlurmctldParameters=enable_configless
+# how many dynamic nodes may exist at once
+MaxNodeCount=20
+```
+
+```bash
+# on the new node: -Z registers it as a dynamic node,
+# --conf gives its hardware in place of a NodeName line,
+# -N is its name, --conf-server is where the controller listens
+slurmd -Z --conf "CPUs=2 RealMemory=200 Feature=dynf" -N d1 --conf-server ctl:6817
+```
 
 ### What the runs showed
 
