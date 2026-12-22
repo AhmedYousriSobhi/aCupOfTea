@@ -494,6 +494,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     glossary_terms = glossary_links.parse(texts.get(glossary_links.GLOSSARY, ""))
     term_links = 0
     echo_marks = 0
+    asks = {}  # page -> {term: reminder}, what Ari may ask about later (ari-bar.js, the second sip)
     in_palace = palace_routes(out)
     page_titles = {}
     for path, text in texts.items():
@@ -526,7 +527,10 @@ def stage(src, out, base_url=DEFAULT_BASE):
         body, n_terms = glossary_links.link_terms(path, drop_toc(path, new), glossary_terms)
         term_links += n_terms
         if split is not None:
-            body, n_echo = echoes.apply(path, body, echoes.from_front_matter(split[0]))
+            taught = echoes.from_front_matter(split[0])
+            if taught:
+                asks[path] = taught
+            body, n_echo = echoes.apply(path, body, taught)
             echo_marks += n_echo
             crumbs = context_strip.render(context_strip.from_front_matter(split[0]), body) + crumbs
         new = put_related(body, under_title, crumbs, at_end)
@@ -557,7 +561,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
         with open(os.path.join(out, ".docs/last-updated.json"), "w", encoding="utf-8") as f:
             json.dump(dates, f, sort_keys=True, separators=(",", ":"))
 
-    n_idx, titles_size, body_size = build_search_index(out)
+    n_idx, titles_size, body_size = build_search_index(out, asks)
     bundled = bundle_scripts(out)
     sw = write_service_worker(src, out)
     webp = convert_tree(out)

@@ -102,15 +102,26 @@ async function run(browser, base, label, size, phone) {
     const type = (t) => turn(() => { q('.ari-ask input').value = t; q('.ari-send').click(); });
     const five = await turn(() => all('.ari-orders button')[0].click());
     const topic = await type('why is my job pending'), off = await type('weather'), code = await type('<img src=x>');
+    // the second sip: a page finished five days ago brings one question, the reminder only on request
+    const had = localStorage.getItem('acot-read');
+    localStorage.setItem('acot-read', JSON.stringify({ '/fields/schedulers/slurm-intro': Date.now() - 5 * 864e5 }));
+    const press = (t) => turn(() => all('.ari-more button').find((b) => b.textContent === t).click());
+    const ask = await type('second sip'), hidden = !last().querySelector('.ari-note');
+    await press('Show me');
+    const note = (last().querySelector('.ari-note') || {}).textContent || '';
+    const gone = await press('It was gone');
+    const sip = { ask: ask.text, hidden, note, page: gone.cups.map((x) => x.href).join() };
+    if (had === null) localStorage.removeItem('acot-read'); else localStorage.setItem('acot-read', had);
     const small = all(':is(button:not(.ari-home), a.ari-cup, input)').filter((e) => e.getBoundingClientRect().height < 43.5).length;
     q('.ari-home').click();
     const away = !q('.ari-log') && !!q('.ari-call');
     q('.ari-call').click();
-    return { early, orders, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
+    return { early, orders, sip, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
   });
   c('Ari\'s bar opens without fetching the shelf', !bar.missing && bar.early === 0 && bar.orders >= 6 && bar.role === 'log', JSON.stringify(bar));
   c('Ari serves a page that fits five minutes', !bar.missing && bar.five.cups.length === 1 && bar.five.cups[0].min <= 5, JSON.stringify(bar.five));
   c('Ari finds a topic, refuses the weather and shows typed code as text', !bar.missing && /pending/.test(JSON.stringify(bar.topic.cups)) && bar.off === 0 && bar.tags === 0, JSON.stringify([bar.topic, bar.off, bar.tags]));
+  c('Ari\'s second sip asks first, shows the reminder on request and offers the page', !bar.missing && /partition/.test(bar.sip.ask) && bar.sip.hidden && /pool of nodes/.test(bar.sip.note) && /slurm-intro/.test(bar.sip.page), JSON.stringify(bar.sip));
   c('Ari can be sent home and called back, with 44px targets', !bar.missing && bar.away && bar.back && bar.small === 0, JSON.stringify([bar.away, bar.back, bar.small]));
   if (phone) c('tables become cards on a phone', home.cards >= 1, 'stack tables: ' + home.cards);
   if (phone) {
