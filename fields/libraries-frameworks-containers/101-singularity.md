@@ -25,12 +25,12 @@ Singularity uses image format called *Singularity Image Format* "SIF". This form
 Singularity contains the ecosystem to integrate with other containers format like Docker.
 
 Shared Working directory!
-> It's also interesting to note that the current working directory within this container is the same as the current working directory outside the container on my host; This is possible because singularity mounts several directories from your host environment like /home into the container file by default; This gives the illusion of simply swapping the user space of your linux distrubtion while keeping all of your user data intact; this allows your containerized applications to read and write data within user owned locations just like they are being run natively on the host
+> It's also interesting to note that the current working directory within this container is the same as the current working directory outside the container on my host; This is possible because singularity mounts several directories from your host environment like /home into the container file by default; This gives the illusion of simply swapping the user space of your linux distribution while keeping all of your user data intact; this allows your containerized applications to read and write data within user owned locations just like they are being run natively on the host
 
 A great 5-mins intro tutorial illustrated by CtrlQ channel on youtube, found [here](https://www.youtube.com/watch?v=UbxCwcreJqU&embeds_referring_euri=https%3A%2F%2Fapptainer.org%2F&source_ve_path=Mjg2NjY&feature=emb_logo).
 
 # 2- Installation
-Follow the steps in the INSTALL markdown file on [Singularity' Github](https://github.com/sylabs/singularity/blob/main/INSTALL.md).
+Follow the steps in the INSTALL markdown file on [Singularity's Github](https://github.com/sylabs/singularity/blob/main/INSTALL.md).
 
 when executing the ./mconfig to make the configuration file, some packages were not installed, so this error arise;
 ```bash
@@ -63,7 +63,7 @@ Why used with containers?
 > Alpine's primary feature is its small size, which enables it to start quickly and run in environments very low in memory and storage, such as containers or embedded devices.
  
 # 4- Build sif for Adder App
-The script is provided in seperate file, go check it.
+The script is provided in separate file, go check it.
 
 To create a go module, follow along with this tutorial from [go.dev docs](https://go.dev/doc/tutorial/create-module).
 
@@ -92,7 +92,7 @@ singularity build --fakeroot adder.sif adder.def
 --fakeroot: 
 > This allows us to build our container as a normal user without any elevated privileges. If you wanted to omit this flag you would need to use sudo before running singularity in order to have elevated privileges on your system.
 
-> Doing this allows you to pretend to be the root user inside of your container without actually granting singularity elevated privilleges on host system.
+> Doing this allows you to pretend to be the root user inside of your container without actually granting singularity elevated privileges on host system.
 
 ![adder.sig](images/singularity-adder-sig.png)
 *Building Sif container for app adder*
@@ -111,7 +111,7 @@ Now we have our first impression of using Singularity, let's go deeper and under
 |-|-|-|
 |Details|"Which is really just a directory"!! Singularity support create a directory with the entire OS and some Singularity metadata in your current working directory.| "Immutable Images"!! we can build an image where the container encapsulates everything that cannot be modified, so our developing environment becomes eternal.
 Benefits|During testing and debugging you may want an image format that is writable, you can also use *shell*, *exec* & *run* commands|This ensures reproducible and verifiable images.
-|Code|singularity build --fakeroot adder.sif adder.def|singularity build --fakeroot --sandbox adder_sandbox/ adder.def
+|Code|singularity build --fakeroot --sandbox adder_sandbox/ adder.def|singularity build --fakeroot adder.sif adder.def
 
 ![sandbox image format](images/singularity-sandbox-format.png)
 *Sandbox format is a directory with 21 files included*
@@ -127,14 +127,14 @@ singularity build new-sif sandbox
 ```
 
 Note:
-> Becarefull of breaking the reproducibility if you have altered your sandbox outside of the context of definition file, so you are advised to exercise care.
+> Be careful of breaking the reproducibility if you have altered your sandbox outside of the context of definition file, so you are advised to exercise care.
 
 ## 5.3- Notice: Size Difference between [SIF, Sandbox] Formats
-As notices in the image above showing the size of sif file format is much larger than the sandbox directory format!!
+As noticed in the image above showing the size of sif file format is much larger than the sandbox directory format!!
 
 This should come from many different reasons:
 - As SIF images typically include not only the filesystem layers but also metadata, including environment variables, labels, and other information associated with the container.
-- Unlike Sandbox, refers to the directory-based container image format used Singularity, where the container image is represented as a directory containing the filesystem layers and associated metadate. So Singularity accesses the env variables, labels and other info needed directoly from local filesystem.
+- Unlike Sandbox, refers to the directory-based container image format used Singularity, where the container image is represented as a directory containing the filesystem layers and associated metadata. So Singularity accesses the env variables, labels and other info needed directly from local filesystem.
 
 Let's see the size from converting sandbox format to SIF format:
 ![size](images/singularity-image-size.png)
@@ -143,8 +143,8 @@ Let's see the size from converting sandbox format to SIF format:
 ## 5.4- Immutable Images Modification?
 To modify the content of an image:
 1. it should first be in the *sandbox* format.
-2. Add the option *--writeable* to allow to modify the container, and the changes will actully be saved into the container and will presist across uses.
-3. In case of root privillege required to install some apps, you will have to enter the container with *sudo* command from the start.
+2. Add the option *--writable* to allow to modify the container, and the changes will actually be saved into the container and will persist across uses.
+3. In case of root privileges required to install some apps, you will have to enter the container with *sudo* command from the start.
 ```bash
 # open a shell where the sandbox folder can be modified (--writable)
 singularity shell --writable <sandbox>
@@ -156,14 +156,14 @@ sudo singularity shell --writable <sandbox>
 To inspect the definition file that was used to build the image [both sif & sandbox] formats;
 ```bash
 # print the definition file the image was built from
-singularity inspect --deffile adder.sig
+singularity inspect --deffile adder.sif
 ```
 
 ![inspect def file](images/singularity-inspect-def-file.png)
 *Inspect definition file of a Singularity image*
 
 ## 5.6- Running Container from Docker File
-You can directly [build a container from a DockerFile](https://docs.sylabs.io/guides/latest/user-guide/build_a_container.html#building-from-dockerfiles), with Singilarity starting version 4.1, using the [OCI Runtime Support](https://docs.sylabs.io/guides/latest/user-guide/oci_runtime.html#oci-runtime).
+You can directly [build a container from a DockerFile](https://docs.sylabs.io/guides/latest/user-guide/build_a_container.html#building-from-dockerfiles), with Singularity starting version 4.1, using the [OCI Runtime Support](https://docs.sylabs.io/guides/latest/user-guide/oci_runtime.html#oci-runtime).
 ```bash
 # build an image from a Dockerfile; --oci uses OCI mode
 singularity build --oci adder.oci.sif ./Dockerfile
@@ -182,8 +182,8 @@ Notes:
     # output a directory contents
     ```
 
-Older version, there are two option so far I know about:
-1. Convert DockerFile to Definition file either manually, third-party tool, or even ChatGPT. Then build you container image normally.
+Older version, there are three options so far I know about:
+1. Convert DockerFile to Definition file either manually, third-party tool, or even ChatGPT. Then build your container image normally.
 2. Build a Docker image, then upload to the Docker server, then build the Singularity image from Docker image.
 3. Build from Dockerfiles as regular (non-OCI-SIF) build
 
@@ -197,7 +197,7 @@ For more info in the [docs: The Singularity Config File](https://singularity-adm
 Also it could edit the config from the command line using the [*singularity config* command](https://docs.sylabs.io/guides/latest/user-guide/cli/singularity_config.html).
 
 ## 5.8- System Bind
-For [Bind Paths and Mounts](https://docs.sylabs.io/guides/latest/user-guide/bind_paths_and_mounts.html#bind-paths-and-mounts), we can control to un/mount a directory to the container using *--no-mount*/*--bind*, regarding the configuration defined in *singularity.confg* file.
+For [Bind Paths and Mounts](https://docs.sylabs.io/guides/latest/user-guide/bind_paths_and_mounts.html#bind-paths-and-mounts), we can control to un/mount a directory to the container using *--no-mount*/*--bind*, regarding the configuration defined in *singularity.conf* file.
 
 Example to unmount /home directory from the container:
 ```bash
@@ -213,7 +213,7 @@ singularity shell --no-mount home adder.sif
 ```bash
 # We only need to check if it's work, so we need to execute a simple command in the container, not running it all.
 
-# General format: singularity exec --bind <target_dirs_to_mount, seperated_by_comma>:<target mount point> <Container.sif> Command to execute
+# General format: singularity exec --bind <target_dirs_to_mount, separated_by_comma>:<target mount point> <Container.sif> Command to execute
 # run ls /mnt with ~/source mounted at /mnt (--bind source:target)
 singularity exec --bind ~/source:/mnt adder.sif ls /mnt
 
@@ -317,7 +317,7 @@ Note| Starting with v3.4.0, the encrypted containers became a feature, and the d
 Tip| It is recommended by sylabs (Singularity creators), and Dockers to not build containers using the root user, in this [blog](https://medium.com/sylabs/a-note-on-cve-2019-14271-running-untrusted-containers-as-root-is-still-a-bad-idea-245d227d4e02) talking about the Common Vulnerabilities and Exposures [CVE-2019-5736](https://nvd.nist.gov/vuln/detail/CVE-2019-5736), and how this motivate to build Singularity.</br> This vulnerability is categorized as a "container escape" vulnerability, meaning an attacker who exploits it could potentially escape from a container and gain root access to the host system by overwriting the host runc binary, so consequently obtain host root access.
 Tip|From the [docs](https://docs.sylabs.io/guides/latest/user-guide/bind_paths_and_mounts.html#using-bind-or-mount-with-the-writable-flag), binding paths to non-existent points within the container can result in unexpected behavior when used in conjunction with the --writable flag, and is therefore disallowed. If you need to specify bind paths in combination with the --writable flag, please ensure that the appropriate bind points exist within the container. If they do not already exist, it will be necessary to modify the container and create them.
 Tip| You can export $SINGULARITY_BIND as env variable with all directories you want to mount inside your container.
-Tip| Not highly recommended to build a OCI-SIF container from Dockerfile using --oci, It may break any runscripts or conda environments in the container!. That's because the Singularity is not fully optimized for OCI standard container format yet. "They basically don't speek the same language!!".
+Tip| Not highly recommended to build a OCI-SIF container from Dockerfile using --oci, It may break any runscripts or conda environments in the container!. That's because the Singularity is not fully optimized for OCI standard container format yet. "They basically don't speak the same language!!".
 Tip|Try to add more info/description for def file, to be documented, using sections {%labels, %help}, so you can easily use commands {inspect, run-help} to get that documentation. "A good container tells the user how to interact with it"</br>![Terminal output of singularity run-help and inspect showing a container's labels and metadata](images/singularity-run-help-inspect.png)
 
 # 7- Apptainer
@@ -328,4 +328,4 @@ update: The new version of singularity is called [apptainer](https://apptainer.o
 - Apptainer (formerly Singularity), located [here](https://apptainer.org/).
 - Tutorial of Singularity by hackmd, located [here](https://hackmd.io/@yihu3230/By1ipSiWF).
 - Singularity Tutorial github, located [here](https://singularity-tutorial.github.io/03-building/).
-- Usefull create a systemd file for container in local machine, located [here](https://ciq.com/blog/managing-containerized-services-with-apptainer-and-systemd/).
+- Useful create a systemd file for container in local machine, located [here](https://ciq.com/blog/managing-containerized-services-with-apptainer-and-systemd/).

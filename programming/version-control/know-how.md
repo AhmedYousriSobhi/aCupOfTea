@@ -186,7 +186,7 @@ So you need to handle two layers:
 
     > 📝 Note: the keys are generated under `*~/.ssh*` directory.
     
-    > 📝 Note: Running ssh-keygen command without any additional options gets you id_rsa and id_rsa.pub
+    > 📝 Note: Running ssh-keygen command without any additional options gets you id_ed25519 and id_ed25519.pub (OpenSSH before 9.5 made id_rsa and id_rsa.pub)
 
     > 📝 Note: You can use option `-f <key-name>` instead of using -C for comment, e.g: ***ssh-keygen -f work_id_rsa***, this will create keys: [work_id_rsa, work_id_rsa.pub].
 
@@ -448,55 +448,55 @@ So the current structure will be:
 
     # when the workflow runs
     on:
-    push:
+      push:
         branches:
-        - main
-    # also allow a manual Run button
-    workflow_dispatch:
+          - main
+      # also allow a manual Run button
+      workflow_dispatch:
 
     # what the workflow token may do
     permissions:
-    contents: write
+      contents: write
 
     # the list of jobs
     jobs:
-    # one job, named deploy
-    deploy:
+      # one job, named deploy
+      deploy:
         # the kind of machine that runs it
         runs-on: ubuntu-latest
         # the steps of the job, run in order
         steps:
-        # step 1: get the repo files
-        - name: Checkout repository
+          # step 1: get the repo files
+          - name: Checkout repository
             uses: actions/checkout@v4
 
-        # step 2: install Python
-        - name: Set up Python
+          # step 2: install Python
+          - name: Set up Python
             uses: actions/setup-python@v5
             with:
-            python-version: '3.11'
+              python-version: '3.11'
 
-        # step 3: install the doc tools
-        - name: Install dependencies
+          # step 3: install the doc tools (myst-parser reads the Markdown pages)
+          - name: Install dependencies
             run: |
-            python -m pip install --upgrade pip
-            pip install sphinx sphinx-rtd-theme
+              python -m pip install --upgrade pip
+              pip install sphinx sphinx-rtd-theme myst-parser
 
-        # step 4: build the HTML
-        - name: Build documentation
+          # step 4: build the HTML (-C docs: the Makefile is in the docs folder)
+          - name: Build documentation
             run: |
-            make html
+              make -C docs html
 
-        # step 5: publish the HTML
-        - name: Deploy to gh-pages branch
+          # step 5: publish the HTML
+          - name: Deploy to gh-pages branch
             uses: peaceiris/actions-gh-pages@v4
             with:
-            github_token: ${{ secrets.GITHUB_TOKEN }}
-            publish_branch: gh-pages
-            publish_dir: ./docs/_build/html
-            # keep only one commit on gh-pages (no old history)
-            force_orphan: true
-
+              github_token: ${{ secrets.GITHUB_TOKEN }}
+              publish_branch: gh-pages
+              # where the build puts the HTML when source and build are separate
+              publish_dir: ./docs/build/html
+              # keep only one commit on gh-pages (no old history)
+              force_orphan: true
     ```
 6. Add the abs path to the markdown documentation in the docs/source/conf.py file:
     ```py
@@ -531,20 +531,20 @@ So the current structure will be:
 
     ```yml
     on:
-    push:
+      push:
         branches:
-        - main
+          - main
     ```
 2. In deploy-docs.yml, This tells Github which branch to fetch the docs from:
     ```yml
     jobs:
-    deploy:
+      deploy:
         runs-on: ubuntu-latest
         steps:
-        - name: Checkout repository
+          - name: Checkout repository
             uses: actions/checkout@v4
             with:
-                ref: main
+              ref: main
     ```
 
 ## Handy Commands

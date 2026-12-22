@@ -30,17 +30,8 @@ These are some tips and tricks I usually need in my daily work, so I tried to do
 # Enter the script
 vi <script-name>
 
-# to get to the first line in the file.
-gg 
-
-# to enter visualize mode.
-v 
-
-# to select all.
-G 
-
-# delete.
-dd 
+# gg = go to the first line, dG = delete from here to the last line
+ggdG
 ```
 
 ## To search for Something
@@ -84,14 +75,13 @@ setw -g mouse on
 Reference: Scroll shell output with mouse in tmux. [https://superuser.com/a/217269](https://superuser.com/a/217269)
 
 ## To Update Nvidia Driver
+First remove the old driver:
 ```bash
 # list installed packages with nvidia in the name
 dpkg -l | grep nvidia
 
-# remove them together with their config files (--purge)
-sudo apt-get --purge remove nvidia*
-
-# same, but the quotes stop the shell from expanding the star itself
+# remove them together with their config files (--purge);
+# the quotes stop the shell from expanding the star itself
 sudo apt-get --purge remove "*nvidia*"
 
 # remove packages that were only installed as dependencies
@@ -103,13 +93,19 @@ sudo apt autoclean
 # restart so the removed driver is no longer loaded
 sudo reboot
 ```
-- Then use the default linux nvidia driver supported.
+- Then install the driver Ubuntu recommends for your card:
+  ```bash
+  # show the drivers that fit this machine
+  sudo ubuntu-drivers list
+  # install the recommended one
+  sudo ubuntu-drivers install
+  ```
 
 ## Packages Management Related
 - Search for package dependencies
   ```bash
   # list what this package needs in order to work
-  dnf repoquery --requires <packag-ename>
+  dnf repoquery --requires <package-name>
   ```
 - Search for specific package source
   ```bash
@@ -123,14 +119,12 @@ sudo reboot
   # For Red Hat/Fedora
   # list the packages that need gcc (the reverse dependencies)
   dnf repoquery --whatrequires gcc
-  # or
-  # print gcc dependencies, then keep only lines containing the word dependent
-  yum deplist gcc | grep dependent
 
   # For Debian/Ubuntu based systems
-  # install the tool that lists reverse dependencies on apt systems
-  sudo apt-get install apt-rdepends
-  dnf repoquery --whatrequires gcc
+  # list the packages that need gcc; nothing to install
+  apt-cache rdepends gcc
+  # same, only the packages installed on this machine
+  apt-cache rdepends --installed gcc
   ```
 ## VPN - To enable openconnect in Network Settings
 - Objective: Wants to connect to VPN in settings, but `openconnect` does not shows it there.
