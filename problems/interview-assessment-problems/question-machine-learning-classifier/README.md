@@ -1,4 +1,9 @@
 ---
+id: bank-classifier-problem
+title: "Who Says Yes to the Bank? (Two Classifiers)"
+type: [problem, guide]
+domains: [machine-learning]
+tags: [model-evaluation]
 sidebar_group: ML Classifier
 summary: "An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away."
 ---

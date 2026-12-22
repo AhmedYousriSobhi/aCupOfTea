@@ -1,4 +1,8 @@
 ---
+id: job-counter-pyspark
+title: "Counting Jobs, a Few Machines at a Time (PySpark)"
+type: [problem, guide]
+domains: [software-engineering]
 sidebar_group: "Job Counter (PySpark)"
 summary: "An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine's five lines become Spark, and where the ties hide."
 ---

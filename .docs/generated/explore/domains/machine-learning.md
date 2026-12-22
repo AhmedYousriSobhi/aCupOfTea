@@ -33,5 +33,7 @@ Learning from data, general ML theory and practice.
 - [Tips - Kaggle Tips & Tricks](/tips/kaggle-tips.md) — How to connect the Kaggle API on Linux. *(1 min)*
 - [Two Columns That Said the Same Thing](/fields/tabular-data/data-eda/correlation/detect-multicollinearity.md) — How to measure correlation between numeric features with a correlation matrix and show it as a heatmap, to spot multicollinearity. *(intermediate · 5 min)*
 - [Two Numbers for How Fast the Cars Sell](/business/used-cars-retailer.md) — The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them. *(beginner · 9 min)*
+- [Who Says Yes to the Bank? (Two Classifiers)](/problems/interview-assessment-problems/question-machine-learning-classifier/README.md) — An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away. *(9 min)*  
+  [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 
 [All domains](/.docs/generated/explore/domains.md)

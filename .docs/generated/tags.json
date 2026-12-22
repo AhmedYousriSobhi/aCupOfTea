@@ -312,6 +312,7 @@
     "label": "Model Evaluation",
     "objects": [
       "accuracy-paradox",
+      "bank-classifier-problem",
       "bias-variance-trade-off"
     ]
   },

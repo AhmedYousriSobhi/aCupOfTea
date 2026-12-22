@@ -29,6 +29,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import split_front_matter  # noqa: E402
+from reading import body_words, reading_minutes  # noqa: E402
 
 SIDEBAR = ".docs/_sidebar.md"
 OUT_TITLES = ".docs/index-titles.json"
@@ -102,6 +103,7 @@ def index_page(page, text, summary="", meta=None):
         text = text[split[1]:]
     text = re.sub(r"<!-- related-block -->[\s\S]*?</div>", " ", text)  # links to other pages are not page text
     code = code_of(text)
+    whole = text
     text = re.sub(r"```[\s\S]*?```", " ", text)
     secs, cur, h1 = [], {"head": "", "id": "", "text": []}, ""
     for line in re.split(r"\r?\n", text):
@@ -136,6 +138,12 @@ def index_page(page, text, summary="", meta=None):
                      ("domains", "domains"), ("tags", "tags")):
         if meta.get(src):
             entry[key] = meta[src]
+    # a topic page written as a folder README has no metadata; its reading time makes it a page Ari can serve
+    if "min" not in entry and "/" in page["path"] and body_words(whole) >= 150 \
+            and not re.search(r"^#+ (Contents|Table of Notes)\s*$", whole, re.M) and not page["path"].startswith(".docs/"):
+        entry["min"] = reading_minutes(whole)
+    if meta.get("title") and meta["title"] != entry["title"]:
+        entry["name"] = meta["title"]  # the page's own heading, for a card (ari-bar.js); search shows the menu label
     if meta.get("status") == "draft":
         entry["draft"] = True  # findable, but never picked for a reader (surprise-me.js)
     return entry
