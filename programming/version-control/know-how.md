@@ -508,6 +508,10 @@ So the current structure will be:
     # Add project root to sys.path so we can reference top-level folders
     # put the project root first, so its folders can be imported
     sys.path.insert(0, os.path.abspath('../..'))
+
+    # load the Markdown parser; replaces the generated line extensions = []
+    # (without it, step 7 makes the build crash)
+    extensions = ['myst_parser']
     ```
 7. To include a sample markdown in the webpage use:
     ```bash
