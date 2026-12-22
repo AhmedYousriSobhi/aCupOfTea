@@ -672,7 +672,7 @@ async function run(browser, base, label, size, phone) {
     await tea.locator('#cmd').press('Enter', { timeout: 5000 }).catch(() => {});
     const said = await tea.locator('#out').innerText({ timeout: 5000 }).catch(() => '');
     const clock = await tea.locator('#clock').innerText({ timeout: 5000 }).catch(() => '');
-    c('the Slurm playground answers a typed command and the tea cools', /PartitionTimeLimit/.test(said) && /1 minute in/.test(clock), JSON.stringify([said.slice(-80), clock]));
+    c('the Slurm playground answers a typed command and the tea cools', /PartitionTimeLimit/.test(said) && /1 min in/.test(clock), JSON.stringify([said.slice(-80), clock]));
     // a link to one lab (quick-guide.md?id=<lab>) must land on that lab, although the frames above it grow after the jump
     await go('fields/digital-image-processing/README', 1500); // click the README table link, as a reader does
     await page.locator('.markdown-section a', { hasText: 'Wavelets lab' }).first().click();

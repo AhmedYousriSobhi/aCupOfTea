@@ -52,7 +52,7 @@ Do those last two in the other order and the node takes Laila's job, fails to st
 
 ## The part to look at twice
 
-When you close a ticket, the debrief lists your commands with seven dots next to each one. The dots are the causes that were still possible at that moment.
+When you close a ticket, the debrief lists your commands with seven small cups next to each one. A full cup is a cause that was still possible at that moment.
 
 Nobody wrote those numbers down in advance. There are seven clusters, one per cause, and your commands are run again on all of them. If two clusters gave you the same answers, you could not have told them apart, whatever your gut was saying.
 

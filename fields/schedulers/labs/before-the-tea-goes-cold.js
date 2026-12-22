@@ -43,10 +43,11 @@
     hold: "JobHeldUser means priority 0. The job is not considered at all, however empty the cluster is. It was one forgotten line in her own script.",
     full: "Resources means first in line, and squeue --start even gives a time. The skill here is leaving it alone. Every other fix takes a machine away from somebody.",
     tmp: "The message says SlurmdSpoolDir, but that folder held 3 MB. The disk under it was full: job 9 was long over, its scratch files were not. And a drained node stays drained after the disk is clean, until somebody resumes it.",
-    ghost: "df said full, du found nothing. That gap is a deleted file that a process still holds open: here a forgotten tail -f. The space comes back when the process ends, not when the file does.",
+    ghost: "df said full, du found nothing. That gap is a deleted file that a process still holds open: here a forgotten tail\u00a0\u2011f. The space comes back when the process ends, not when the file does.",
     stuck: "The job was killed while it waited on storage, and Slurm gave up on it. The storage answered later, so the node was clean and still wearing the drain flag. Look with ps before you resume it."
   };
 
+  var MUG = '<svg viewBox="0 0 120 104" aria-hidden="true"><path class="china" d="M22 30h70v24c0 21-14 36-35 36S22 75 22 54z"/><path class="handle" d="M92 38h7a12 12 0 0 1 0 26h-9" fill="none" stroke-width="7" stroke-linecap="round"/></svg>';
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
   function many(n, one) { return n + " " + one + (n === 1 ? "" : "s"); }
 
@@ -62,9 +63,12 @@
   function cup() {
     var d = degrees();
     $("deg").textContent = d + "\u00b0"; $("feel").textContent = feel(d);
-    $("clock").textContent = T.clock(W) + " \u00b7 " + many(W.min, "minute") + " in";
+    $("clock").textContent = T.clock(W) + " \u00b7 " + W.min + " min in";
     $("steam").style.opacity = Math.max(0, Math.min(1, (d - 38) / 34));
-    $("tea").style.y = Math.min(80, 48 + sips * 8) + "px";
+    $("tea").style.y = Math.min(112, 66 + sips * 11) + "px";
+    var hot = Math.max(0, Math.min(1, (d - 30) / 45));   // amber while hot, dull brown once it is cold
+    $("tea").style.fill = "rgb(" + [130 + 72 * hot, 92 + 22 * hot, 66 - 26 * hot].map(Math.round).join(",") + ")";
+    $("needle").style.left = Math.max(0, Math.min(100, (d - 22) / 0.6)) + "%";
     $("where").textContent = W.host; $("ps1").textContent = W.host + " #";
   }
 
@@ -74,12 +78,21 @@
     while ($("out").children.length > 200) $("out").removeChild($("out").firstChild);
     return p;
   }
+  // an answer, line by line: column headings go quiet and Laila's own lines stand out
+  function paper(txt) {
+    var p = print("", "ans");
+    txt.split("\n").forEach(function (l, n) {
+      var head = /^(\s*JOBID|JobID|PARTITION|REASON|Filesystem|COMMAND|\s+PID|-{8})/.test(l);
+      p.appendChild(el("span", head ? "hd" : /\blaila\b/.test(l) && !/^\s+(UserId|Command)/.test(l) ? "her" : "", (n ? "\n" : "") + l));
+    });
+  }
   function run(line) {
     line = line.trim(); if (!line || closed) return;
     past.push(line); back = past.length;
     if (line === "clear") { $("out").textContent = ""; return; }
     var typed = print(W.host + " # " + line, "in"), r = T.run(W, line);
-    if (r.out) print(r.out, r.kind === "none" ? "say" : r.err ? "err" : "");
+    if (r.out && r.kind === "look" && !r.err) paper(r.out);
+    else if (r.out) print(r.out, r.kind === "none" ? "say" : r.err ? "err" : "");
     else print(r.kind === "wait" ? "(you drink some tea. nobody dies.)" : r.kind === "change" ? "(done, and it says nothing. That is how it says yes.)" : "(nothing)", "say");
     log.push({ line: line, kind: r.kind, min: r.min });
     if (r.kind === "wait") sips++;
@@ -98,6 +111,12 @@
 
   /* ---------- the tray ---------- */
   function chip(box, label, fn) { var b = el("button", "chip", label); b.type = "button"; b.addEventListener("click", fn); $(box).appendChild(b); return b; }
+  var PRICE = { "t-slurm": "runs at once, 1 minute", "t-node": "runs at once, 1 minute", "t-fix": "fills the line, you press Run, 2 minutes" };
+  function drawer(id) {
+    document.querySelectorAll("[data-tab]").forEach(function (b) { var on = b.dataset.tab === id; b.setAttribute("aria-pressed", on ? "true" : "false"); $(b.dataset.tab).hidden = !on; });
+    $("price").textContent = PRICE[id];
+  }
+  document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { drawer(b.dataset.tab); }); });
   T.LOOKS.forEach(function (l) {
     var node = l.indexOf("ssh ") === 0;
     chip(node ? "t-node" : "t-slurm", l, function () { run(node && W.host !== "teapot" ? l.replace("ssh cn004 ", "") : l); }).dataset.line = l;
@@ -131,7 +150,7 @@
       said = NUDGE[W.cause] + (asked && todo ? " (" + todo + ")" : "");
     }
     T.pause(W, 2); log.push({ line: PAUSE, kind: "ari", min: 2, told: left.length === 1 });
-    $("ari-says").textContent = "Ari: " + said; $("ari-says").hidden = false; cup();
+    $("ari-says").textContent = said; cup();
   });
 
   /* ---------- Laila ---------- */
@@ -143,11 +162,15 @@
       b.setAttribute("aria-pressed", b.dataset.c === pick ? "true" : "false"); b.classList.toggle("tried", !!tried[b.dataset.c]);
     });
   }
-  function laila(s) { $("laila").textContent = "Laila: \u201c" + s + "\u201d"; $("laila").hidden = false; }
+  function say(who, s) {
+    var p = el("p", who === "Laila" ? "her" : "you"); p.appendChild(el("b", "", who)); p.appendChild(document.createTextNode(s));
+    $("thread").appendChild(p); $("thread").scrollTop = $("thread").scrollHeight;
+  }
+  function laila(s) { say("Laila", s); }
   $("send").addEventListener("click", function () {
     if (closed) return;
     if (!pick) { laila("hello? is anyone there?"); return; }
-    T.pause(W, 1);
+    say("You", REPLY[pick]); T.pause(W, 1);
     var v = T.verdict(W), right = pick === W.cause, mine = W.jobs.filter(function (j) { return j.user === "laila" && j.state === "PD"; })[0];
     if ((right && (v.done || v.harmed.length)) || (v.done && v.running && W.cause !== "full")) { close(right ? "right" : "luck"); return; }
     if (right) {
@@ -179,7 +202,7 @@
         var li = el("li", x.kind === "change" ? "touch" : ""), pips = el("span", "pips"), ari = x.kind === "ari";
         li.appendChild(ari ? el("span", "", "asked Ari") : el("code", "", x.line));
         pips.setAttribute("aria-hidden", "true");
-        T.CAUSES.forEach(function (q, m) { pips.appendChild(el("i", m < now ? "on" : "")); });
+        T.CAUSES.forEach(function (q) { var i = el("i", trail[n].indexOf(q) >= 0 ? "on" : ""); i.innerHTML = MUG; pips.appendChild(i); });
         li.appendChild(pips);
         li.appendChild(el("small", "", x.kind === "wait" ? "a sip of tea" : ari ? "2 minutes well spent" : x.kind === "change" ? (before > 1 ? "touched something while " + before + " causes still fitted" : "touched something") :
           now < before ? "from " + before + " possible causes to " + now : now === 1 ? "the cause was already clear" : "ruled nothing out"));
@@ -205,18 +228,24 @@
     else if (c === "stuck" && how === "right" && !log.some(function (x) { return /\bps\b/.test(x.line); })) g = "One to notice: you brought cn004 back without looking at ps. The stuck process was gone, this time.";
     $("d-guess").textContent = g; $("d-guess").hidden = !g;
 
-    var road = $("road"); road.textContent = "";
-    T.road(c).concat(T.FIX[c]).forEach(function (l, n) { if (n) road.appendChild(document.createTextNode(" then ")); road.appendChild(el("code", "", l)); });
-    if (c === "full") road.appendChild(document.createTextNode(", then a sip."));
+    $("fell").textContent = "";
+    T.CAUSES.forEach(function (q) {
+      if (q === c) return;
+      var n = trail.findIndex(function (t) { return t.indexOf(q) < 0; }), li = el("li", n < 0 ? "open" : "", NAME[q] + " ");
+      li.appendChild(n < 0 ? el("small", "", "still possible") : el("code", "", log[n].line)); $("fell").appendChild(li);
+    });
+    $("road").textContent = "";
+    T.road(c).concat(T.FIX[c]).forEach(function (l) { var li = el("li"); li.appendChild(el("code", "", l)); $("road").appendChild(li); });
+    if (c === "full") $("road").appendChild(el("li", "", "a sip, and nothing else"));
     $("lesson").textContent = LESSON[c];
+    $("stamp").textContent = how === "shown" ? "try again" : bob ? "closed?" : left > 1 || how === "luck" ? "lucky" : "closed";
     if (how !== "shown" && !(c in shelf)) shelf[c] = d;
     var all = Object.keys(shelf).length === T.CAUSES.length;
     $("next").textContent = all ? "Start the deck again" : "Next ticket";
     drawShelf(); cup();
-    $("answer").hidden = $("tray").hidden = $("line").hidden = true; $("debrief").hidden = false;
-    $("h-d").focus({ preventScroll: true }); $("debrief").scrollIntoView({ block: "start" });
+    $("answer").hidden = $("tray").hidden = $("line").hidden = $("ari-box").hidden = $("sip").hidden = true; $("debrief").hidden = false;
+    $("h-d").focus({ preventScroll: true }); land($("debrief"));
   }
-  var MUG = '<svg viewBox="0 0 120 104" aria-hidden="true"><path class="china" d="M22 30h70v24c0 21-14 36-35 36S22 75 22 54z"/><path class="handle" d="M92 38h7a12 12 0 0 1 0 26h-9" fill="none" stroke-width="7" stroke-linecap="round"/></svg>';
   function drawShelf() {
     $("shelf").textContent = "";
     T.CAUSES.map(function (c, n) { return deck[n]; }).forEach(function (c) {
@@ -232,10 +261,13 @@
     W = T.world(deck[at]); log = []; past = []; back = 0; pick = null; tried = {}; sips = 0; closed = false;
     $("tno").textContent = at + 1; $("out").textContent = ""; $("cmd").value = "";
     print("Welcome to teapot, the machine on your desk. Four nodes, cn001 to cn004, one partition.\nType help if you are lost. Looking costs a minute of tea, touching costs two." + (window.innerWidth < 640 ? " Wide answers scroll sideways." : ""), "say");
-    $("ari-says").hidden = $("laila").hidden = $("debrief").hidden = true; $("answer").hidden = $("tray").hidden = $("line").hidden = false;
+    $("debrief").hidden = true; $("answer").hidden = $("tray").hidden = $("line").hidden = $("ari-box").hidden = $("sip").hidden = false;
+    $("ari-says").textContent = "I am here if you get stuck. I talk slowly, mind your tea."; $("thread").textContent = ""; drawer("t-slurm");
     paint(); marks(); cup(); drawShelf();
   }
-  function top() { document.querySelector(".desk").scrollIntoView({ block: "start" }); }
+  // inside a page the frame changes its height when parts fold away: jump once that has settled, or the scroll stops half way
+  function land(e) { setTimeout(function () { e.scrollIntoView({ block: "start", behavior: "instant" }); }, 150); }
+  function top() { land($("scene")); }
   $("next").addEventListener("click", function () {
     if (Object.keys(shelf).length === deck.length) shelf = {}, at = 0;
     else do { at = (at + 1) % deck.length; } while (deck[at] in shelf);

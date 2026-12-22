@@ -28,71 +28,85 @@
     <p class="lead">Somebody's job is stuck and you have just poured a cup. Thinking is free. Every command costs a little warmth.</p>
   </header>
 
-  <section class="card desk" aria-labelledby="h-t">
-    <div class="note-from">
+  <section class="scene" id="scene" aria-labelledby="h-t">
+    <div class="paper">
       <h2 id="h-t">Ticket <span id="tno">1</span> of 7</h2>
-      <p class="quote">&ldquo;my job is pending since yesterday. is the cluster broken??&rdquo;</p>
-      <p class="sub nom">Laila, job 14. She writes the same sentence every time. The cause is never the same twice.</p>
+      <p class="quote">my job is pending since yesterday. is the cluster broken??</p>
+      <p class="sign">Laila, job 14</p>
     </div>
     <div class="cup" id="cup">
-      <svg viewBox="0 0 120 104" aria-hidden="true">
-        <g class="steam" id="steam" fill="none" stroke-width="4" stroke-linecap="round"><path d="M42 32c-6-7 6-11 0-20"/><path d="M57 32c-6-7 6-11 0-20"/><path d="M72 32c-6-7 6-11 0-20"/></g>
-        <path class="china" d="M22 40h70v20c0 19-14 32-35 32S22 79 22 60z"/>
-        <path class="handle" d="M92 46h7a12 12 0 0 1 0 24h-9" fill="none" stroke-width="7" stroke-linecap="round"/>
-        <clipPath id="in"><path d="M28 45h58v15c0 16-11 26-29 26S28 76 28 60z"/></clipPath>
-        <rect id="tea" class="tea" x="26" y="48" width="64" height="44" clip-path="url(#in)"/>
-        <ellipse class="saucer" cx="57" cy="97" rx="46" ry="5"/>
+      <svg viewBox="0 0 190 150" aria-hidden="true">
+        <g class="steam" id="steam" fill="none" stroke-width="5" stroke-linecap="round"><path d="M62 42c-9-10 9-16 0-29"/><path d="M85 42c-9-10 9-16 0-29"/><path d="M108 42c-9-10 9-16 0-29"/></g>
+        <ellipse class="shade" cx="88" cy="140" rx="76" ry="8"/>
+        <path class="saucer" d="M18 130h140c-6 9-20 12-34 12H52c-14 0-28-3-34-12z"/>
+        <path class="handle" d="M138 66h9a17 17 0 0 1 0 34h-14" fill="none" stroke-width="10" stroke-linecap="round"/>
+        <path class="china" d="M34 54h106v30c0 28-20 46-53 46S34 112 34 84z"/>
+        <clipPath id="in"><path d="M42 60h90v24c0 23-17 38-45 38S42 107 42 84z"/></clipPath>
+        <g clip-path="url(#in)"><rect class="empty" x="40" y="58" width="96" height="68"/><rect id="tea" class="tea" x="40" y="66" width="96" height="62"/></g>
+        <path class="string" d="M54 60c-4 14-14 16-16 32" fill="none" stroke-width="2"/><rect class="tag" x="27" y="91" width="20" height="17" rx="2.5"/>
       </svg>
-      <div><strong id="deg"></strong><span id="feel"></span><span class="clock" id="clock"></span></div>
+      <div class="heat">
+        <p class="read"><strong id="deg"></strong> <span id="feel"></span></p>
+        <div class="gauge" aria-hidden="true"><i class="good"></i><b id="needle"></b></div>
+        <p class="clock" id="clock"></p>
+        <button class="btn ghost" id="sip" type="button">Take a sip <small>10 minutes pass</small></button>
+      </div>
     </div>
   </section>
 
   <section class="shell" aria-label="Terminal">
-    <div class="shell-bar" aria-hidden="true"><i></i><i></i><i></i><span id="where">teapot</span></div>
+    <div class="shell-bar"><i></i><i></i><i></i><span id="where">teapot</span><em>thinking is free</em></div>
     <div class="shell-out" id="out" tabindex="0" role="log" aria-label="Terminal output"></div>
     <div class="shell-in" id="line">
       <label for="cmd" id="ps1">teapot #</label>
-      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="type a command, or tap one below">
+      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="type a command, or tap one">
       <button id="go" type="button">Run</button>
     </div>
-  </section>
-
-  <section class="card" id="tray" aria-label="Commands to tap">
-    <h2 class="tray-h">Looking <small>runs at once, 1 minute</small></h2>
-    <div class="chips" id="t-slurm" role="group" aria-label="Ask Slurm"></div>
-    <div class="chips" id="t-node" role="group" aria-label="Look at node cn004"></div>
-    <h2 class="tray-h">Touching <small>only fills the line, you finish it and press Run, 2 minutes</small></h2>
-    <div class="chips" id="t-fix" role="group" aria-label="Change something"></div>
-    <div class="row">
-      <button class="btn ghost" id="sip" type="button">Take a sip, wait 10 minutes</button>
-      <button class="btn ghost" id="ari" type="button">Ask Ari, 2 minutes</button>
+    <div class="drawer" id="tray">
+      <div class="tabs" role="group" aria-label="Which commands to show">
+        <button type="button" data-tab="t-slurm" aria-pressed="true">Ask Slurm</button>
+        <button type="button" data-tab="t-node" aria-pressed="false">Look at cn004</button>
+        <button type="button" data-tab="t-fix" aria-pressed="false">Change it</button>
+        <span id="price"></span>
+      </div>
+      <div class="keys" id="t-slurm" role="group" aria-label="Ask Slurm"></div>
+      <div class="keys" id="t-node" role="group" aria-label="Look at node cn004" hidden></div>
+      <div class="keys touchy" id="t-fix" role="group" aria-label="Change something" hidden></div>
     </div>
-    <p class="ari-says" id="ari-says" aria-live="polite" hidden></p>
   </section>
 
-  <section class="card" id="answer" aria-labelledby="h-a">
+  <section class="ari" id="ari-box" aria-label="Ari">
+    <img src="../../../.docs/icons/ari.svg" width="48" height="48" alt="">
+    <p class="bubble" id="ari-says" aria-live="polite"></p>
+    <button class="btn ghost" id="ari" type="button">Ask Ari <small>2 minutes</small></button>
+  </section>
+
+  <section class="card chat" id="answer" aria-labelledby="h-a">
     <h2 id="h-a">Answer Laila</h2>
-    <p class="sub">When you know why, and have done whatever needs doing, tell her. Doing nothing counts, if nothing is what it needs.</p>
+    <p class="sub">Tell her when you know why and have done what it needs. If it needs nothing, nothing is a fine thing to have done.</p>
+    <div class="thread" id="thread" role="log" aria-label="Messages with Laila"></div>
     <div class="replies" id="replies" role="group" aria-label="Your answer"></div>
-    <div class="row mt10"><button class="btn" id="send" type="button">Send it</button><button class="btn ghost" id="show" type="button">I give up, show me</button></div>
-    <p class="laila" id="laila" aria-live="polite" hidden></p>
+    <div class="row mt12"><button class="btn" id="send" type="button">Send it</button><button class="btn ghost" id="show" type="button">I give up, show me</button></div>
   </section>
 
   <section class="card debrief" id="debrief" aria-labelledby="h-d" hidden>
+    <span class="stamp" id="stamp" aria-hidden="true"></span>
     <h2 id="h-d" tabindex="-1"></h2>
     <p class="says" id="d-says"></p>
+    <p class="lesson" id="lesson"></p>
     <h3>What you knew, and when</h3>
-    <p class="sub">After each command, how many of the seven causes still fit everything you had seen. This is worked out, not judged: your commands are run again on all seven clusters.</p>
+    <p class="sub">A full cup is a cause that still fitted everything you had seen. Nobody judged this: your commands were run again on all seven clusters.</p>
     <ol class="trail" id="trail" tabindex="0" aria-label="Your commands"></ol>
-    <p id="d-guess" class="says"></p>
+    <p id="d-guess" class="guess"></p>
+    <h3>What ruled out the others</h3>
+    <ul class="fell" id="fell"></ul>
     <h3>What Ari would have typed</h3>
-    <p class="road" id="road"></p>
-    <p class="notice" id="lesson"></p>
+    <ol class="road" id="road"></ol>
     <div class="row mt12"><button class="btn" id="next" type="button">Next ticket</button><button class="btn ghost" id="again" type="button">Same ticket, fresh cup</button></div>
   </section>
 
   <section class="shelf" aria-labelledby="h-s">
-    <h2 id="h-s" class="tray-h">The shelf <small id="shelf-says">one cup per closed ticket</small></h2>
+    <h2 id="h-s">The shelf <small id="shelf-says"></small></h2>
     <ul id="shelf"></ul>
   </section>
 
