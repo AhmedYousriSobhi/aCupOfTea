@@ -3,7 +3,7 @@ summary: The KPIs a used-car buying and selling company should target, how to ca
 id: used-cars-retailer-kpis
 sidebar_label: "Used Cars Retailer Company"
 level: beginner
-title: Used Cars Retailer Company
+title: "Two Numbers for How Fast the Cars Sell"
 type: note
 status: stable
 domains:

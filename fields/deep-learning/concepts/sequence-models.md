@@ -1,7 +1,7 @@
 ---
 id: sequence-models
 sidebar_label: "Sequence Models"
-title: Sequence Models
+title: "The Autocomplete That Forgot the Start of the Sentence"
 summary: How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs.
 level: intermediate
 type: concept

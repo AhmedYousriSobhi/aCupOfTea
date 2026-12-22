@@ -196,48 +196,48 @@
       1
     ],
     [
-      249,
+      250,
       251,
       2
     ],
     [
+      250,
       249,
-      248,
       1
     ],
     [
-      249,
+      250,
       252,
       1
     ],
     [
-      249,
+      250,
+      248,
+      1
+    ],
+    [
+      250,
       247,
       1
     ],
     [
-      249,
       250,
-      1
-    ],
-    [
-      249,
       253,
       0
     ],
     [
-      249,
+      250,
       0,
       0
     ],
     [
-      249,
+      250,
       279,
       0
     ],
     [
       251,
-      250,
+      247,
       0
     ],
     [
@@ -246,78 +246,78 @@
       1
     ],
     [
-      248,
+      249,
       252,
       1
     ],
     [
+      249,
       248,
-      247,
       0
     ],
     [
-      248,
+      249,
       254,
       1
     ],
     [
-      248,
+      249,
       131,
       0
     ],
     [
-      248,
+      249,
       133,
       0
     ],
     [
-      248,
+      249,
       135,
       0
     ],
     [
-      248,
+      249,
       136,
       0
     ],
     [
-      248,
+      249,
       262,
       0
     ],
     [
-      248,
+      249,
       263,
       0
     ],
     [
-      248,
+      249,
       268,
       0
     ],
     [
-      248,
+      249,
       267,
       0
     ],
     [
-      248,
+      249,
       77,
       0
     ],
     [
-      248,
+      249,
       76,
       0
     ],
     [
-      248,
+      249,
       0,
       0
     ],
     [
       252,
-      250,
+      247,
       1
     ],
     [
@@ -366,7 +366,7 @@
       0
     ],
     [
-      247,
+      248,
       212,
       1
     ],
@@ -737,12 +737,12 @@
     ],
     [
       174,
-      272,
+      274,
       1
     ],
     [
       174,
-      274,
+      273,
       1
     ],
     [
@@ -777,7 +777,7 @@
     ],
     [
       174,
-      195,
+      192,
       0
     ],
     [
@@ -862,7 +862,7 @@
     ],
     [
       184,
-      193,
+      194,
       1
     ],
     [
@@ -1012,7 +1012,7 @@
     ],
     [
       180,
-      194,
+      195,
       1
     ],
     [
@@ -1086,43 +1086,43 @@
       0
     ],
     [
-      272,
+      274,
       275,
       2
     ],
     [
-      272,
       274,
+      273,
       2
     ],
     [
-      272,
+      274,
       270,
       1
     ],
     [
-      272,
+      274,
       232,
       1
     ],
     [
-      272,
+      274,
       262,
       1
     ],
     [
-      272,
+      274,
       277,
       1
     ],
     [
       275,
-      274,
+      273,
       0
     ],
     [
       275,
-      273,
+      272,
       2
     ],
     [
@@ -1141,27 +1141,27 @@
       0
     ],
     [
-      274,
       273,
+      272,
       0
     ],
     [
-      274,
+      273,
       270,
       1
     ],
     [
-      274,
+      273,
       262,
       1
     ],
     [
-      274,
+      273,
       269,
       2
     ],
     [
-      273,
+      272,
       270,
       0
     ],
@@ -2447,7 +2447,7 @@
     ],
     [
       277,
-      195,
+      192,
       1
     ],
     [
@@ -4611,72 +4611,72 @@
       1
     ],
     [
-      193,
+      194,
       196,
       1
     ],
     [
-      193,
+      194,
       197,
       1
     ],
     [
+      194,
+      191,
+      0
+    ],
+    [
+      193,
+      195,
+      1
+    ],
+    [
+      193,
+      192,
+      1
+    ],
+    [
+      193,
+      201,
+      0
+    ],
+    [
+      193,
+      202,
+      0
+    ],
+    [
       193,
       191,
       0
     ],
     [
-      192,
-      194,
-      1
-    ],
-    [
-      192,
       195,
-      1
-    ],
-    [
-      192,
-      201,
-      0
-    ],
-    [
-      192,
-      202,
-      0
-    ],
-    [
-      192,
-      191,
-      0
-    ],
-    [
-      194,
       202,
       1
     ],
     [
-      194,
+      195,
       206,
       1
     ],
     [
-      194,
+      195,
       191,
       0
     ],
     [
-      195,
+      192,
       203,
       1
     ],
     [
-      195,
+      192,
       191,
       1
     ],
     [
-      195,
+      192,
       278,
       2
     ],
@@ -6418,7 +6418,7 @@
       "fields/schedulers/slurm-cluster-operations/images/vc1-conf.svg"
     ],
     [
-      "pam_slurm_adopt: Closing the Slurm SSH Backdoor",
+      "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)",
       1,
       "slurm-cluster-operations",
       "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
@@ -7047,6 +7047,13 @@
       "fields/tabular-data/machine-learning-journey"
     ],
     [
+      "How Many Kinds of Customers? Nobody Knows, Not Even the Data",
+      5,
+      "concept-in-machine-learning",
+      "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
+      "fields/tabular-data/concept-in-machine-learning/images/ml-unsupervised-01.jpg"
+    ],
+    [
       "Ninety-Nine Percent Accurate, and It Found Nobody",
       5,
       "concept-in-machine-learning",
@@ -7066,14 +7073,7 @@
       "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression"
     ],
     [
-      "Unsupervised Learning",
-      5,
-      "concept-in-machine-learning",
-      "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
-      "fields/tabular-data/concept-in-machine-learning/images/ml-unsupervised-01.jpg"
-    ],
-    [
-      "Time Series Analysis",
+      "Three Forecasts That Ignored the Calendar",
       5,
       "concept-in-time-series",
       "fields/tabular-data/concept-in-time-series/timeseriesfield"
@@ -7104,20 +7104,20 @@
       "fields/tabular-data/data-eda/images/visualization-graphs-01.png"
     ],
     [
-      "Accuracy Paradox",
+      "The Fraud Model With the Best Score Was the One That Did Nothing",
       5,
       "data-evaluation",
       "fields/tabular-data/data-evaluation/classification/accuracy-paradox"
     ],
     [
-      "Bias and Variance Trade-Off",
+      "The Model That Scored Zero Error and Failed in Production",
       5,
       "data-evaluation",
       "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off",
       "fields/tabular-data/data-evaluation/model-behavior/images/bias-variance-trade-off-01.png"
     ],
     [
-      "Principal Component Analysis (PCA)",
+      "Thirty Columns, Six Real Ones",
       5,
       "data-feature-engineering",
       "fields/tabular-data/data-feature-engineering/pca",
@@ -7136,7 +7136,7 @@
       "fields/tabular-data/data-processing/handling-missing-data/mean-imputing"
     ],
     [
-      "Regression Imputing",
+      "Predicting the Gaps, and Making the Data Too Tidy",
       5,
       "data-processing",
       "fields/tabular-data/data-processing/handling-missing-data/regression-imputing"
@@ -7383,10 +7383,16 @@
       "business/real-estate-company"
     ],
     [
-      "Used Cars Retailer Company",
+      "Two Numbers for How Fast the Cars Sell",
       9,
       "",
       "business/used-cars-retailer"
+    ],
+    [
+      "A Job That Used 0% of the CPU and Was Not Broken",
+      9,
+      "hpc-industry",
+      "business/hpc-industry/workloads"
     ],
     [
       "Business - HPC: Interview Questions",
@@ -7401,16 +7407,10 @@
       "business/hpc-industry/ai-infrastructure-core-concepts"
     ],
     [
-      "HPC Systems",
+      "Four Failed Jobs on the HPC Team's First Morning",
       9,
       "hpc-industry",
       "business/hpc-industry/101-hpc"
-    ],
-    [
-      "HPC Workloads",
-      9,
-      "hpc-industry",
-      "business/hpc-industry/workloads"
     ],
     [
       "Sixteen Workers, Four Times Faster",
@@ -7459,7 +7459,7 @@
       "fields/benchmarks/images/osu-sc-curve.svg"
     ],
     [
-      "Parallel Execution and Affinity",
+      "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly",
       10,
       "",
       "fields/benchmarks/parallel-execution-affinity-master-guide",
@@ -7546,13 +7546,6 @@
       "fields/deep-learning/concepts/history-of-ai"
     ],
     [
-      "Deep Learning Basics",
-      12,
-      "concepts",
-      "fields/deep-learning/concepts/basics",
-      "fields/deep-learning/concepts/images/basics-01.png"
-    ],
-    [
       "Mira at the Bank Counter: Is This the Face on the ID?",
       12,
       "concepts",
@@ -7560,11 +7553,18 @@
       "fields/deep-learning/concepts/images/state-of-art-01.png"
     ],
     [
-      "Sequence Models",
+      "The Autocomplete That Forgot the Start of the Sentence",
       12,
       "concepts",
       "fields/deep-learning/concepts/sequence-models",
       "fields/deep-learning/concepts/images/sequence-models-01.png"
+    ],
+    [
+      "The Ten-Layer Network That Learned Nothing",
+      12,
+      "concepts",
+      "fields/deep-learning/concepts/basics",
+      "fields/deep-learning/concepts/images/basics-01.png"
     ],
     [
       "Three Billion Weights for One Photo",
@@ -7640,11 +7640,8 @@
       243
     ],
     [
-      272,
-      274,
-      269,
-      275,
-      273
+      250,
+      251
     ],
     [
       7,
@@ -7672,8 +7669,8 @@
       46
     ],
     [
-      249,
-      251
+      192,
+      278
     ],
     [
       82,
@@ -7769,6 +7766,13 @@
       230
     ],
     [
+      274,
+      273,
+      269,
+      275,
+      272
+    ],
+    [
       199,
       198
     ],
@@ -7776,10 +7780,6 @@
       156,
       153,
       157
-    ],
-    [
-      195,
-      278
     ],
     [
       49,

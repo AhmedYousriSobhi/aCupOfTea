@@ -9,6 +9,7 @@ is `new_page.py --dry-run`. Each command prints the script it runs.
 
     page     new | gui | adopt PAGE | update PAGE | check PAGE | doctor
     check    all | fix | links | validate | pins
+    journal  add TITLE [TEXT]            a dated entry on top of the journal
     nav      regen                       sidebar, navbar and .docs/generated
     site     build | serve [--port N]    preview the deployed site
     branch   new NAME                    cut a feature branch from dev
@@ -91,6 +92,9 @@ COMMANDS = {
         "links": ("internal links and unsafe HTML", tool("check_links.py")),
         "validate": ("front matter and taxonomy", tool("validate.py")),
         "pins": ("pinned CDN versions against npm", tool("check_pins.py")),
+    }),
+    "journal": ("the running notes", {
+        "add": ("put a dated entry on top of journal/README.md", lambda r: need_arg("TITLE", r, tool("journal.py"))),
     }),
     "nav": ("sidebar and navbar", {
         "regen": ("regenerate sidebar, navbar and .docs/generated", nav_regen),
