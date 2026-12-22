@@ -621,6 +621,91 @@
       ]
     },
     {
+      "name": "Linux Administration",
+      "steps": [
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/the-administrators-job",
+          "title": "The Linux Administrator's Job, and the System Behind It"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+          "title": "Chapter 1: Accessing the Command Line"
+        },
+        {
+          "min": 10,
+          "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+          "title": "Chapter 2: Managing Files From the Command Line"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+          "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+          "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+        },
+        {
+          "min": 5,
+          "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+          "title": "Chapter 5: Managing Local Linux Users and Groups"
+        },
+        {
+          "min": 12,
+          "path": "fields/system-administration/linux-basics/linux-administration/processes",
+          "title": "Chapter 7: Monitoring and Managing Linux Processes"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/services",
+          "title": "Chapter 8: Controlling Services and Daemons"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+          "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/logs",
+          "title": "Chapter 10: Analyzing and Storing Logs"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/networking",
+          "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+        },
+        {
+          "min": 7,
+          "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+          "title": "Chapter 12: Archiving and Copying Files Between Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+          "title": "Chapter 13: Installing and Updating Software Packages"
+        },
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+          "title": "Chapter 14: Accessing Linux File Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+          "title": "Chapter 15: Using Virtualized Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+          "title": "Chapter 16: Comprehensive Review"
+        }
+      ]
+    },
+    {
       "name": "Missing Data",
       "steps": [
         {
@@ -1389,7 +1474,7 @@
       "title": "Slurm Metrics Without an Exporter: OpenMetrics into VictoriaMetrics"
     },
     "pos": 5,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/retention-disk-and-backups": {
@@ -1398,7 +1483,7 @@
       "title": "MetricsQL Surprises and Alerts You Can Test"
     },
     "pos": 4,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/single-node-in-ten-minutes": {
@@ -1407,7 +1492,7 @@
       "title": "vmagent and the Network Blip: Keeping Metrics Through an Outage"
     },
     "pos": 2,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/vmagent-and-the-network-blip": {
@@ -1416,7 +1501,7 @@
       "title": "Retention, Full Disks and Backups: Looking After the Data Once It Lands"
     },
     "pos": 3,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/why-victoriametrics": {
@@ -1425,7 +1510,7 @@
       "title": "A Single Node You Can Trust: Installing VictoriaMetrics Properly"
     },
     "pos": 1,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/digital-image-processing/edges-and-sharpening": {
@@ -1434,7 +1519,7 @@
       "title": "The Fourier Transform for Images"
     },
     "pos": 5,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/fourier-transform-for-images": {
@@ -1443,7 +1528,7 @@
       "title": "The Shirt That Shimmers: Frequency Filtering and Aliasing"
     },
     "pos": 6,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/frequency-filtering-and-aliasing": {
@@ -1452,7 +1537,7 @@
       "title": "The Photo That Turned to Static: Noise and Restoration"
     },
     "pos": 7,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/geometric-transforms-and-interpolation": {
@@ -1461,7 +1546,7 @@
       "title": "The Unreadable X-ray: Intensity Transforms and Histograms"
     },
     "pos": 2,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/images-are-just-matrices": {
@@ -1470,7 +1555,7 @@
       "title": "The Jagged Scan: Geometric Transforms and Interpolation"
     },
     "pos": 1,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/intensity-transforms-and-histograms": {
@@ -1479,7 +1564,7 @@
       "title": "One Bad Pixel: Spatial Filtering"
     },
     "pos": 3,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/noise-and-restoration": {
@@ -1488,7 +1573,7 @@
       "title": "Wavelets and Multiresolution Processing"
     },
     "pos": 8,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/spatial-filtering": {
@@ -1497,13 +1582,13 @@
       "title": "The Sharpen Button That Made Things Worse: Edges and Sharpening"
     },
     "pos": 4,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/wavelets-and-multiresolution-processing": {
     "next": null,
     "pos": 9,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound": {
@@ -1629,7 +1714,7 @@
   "fields/schedulers/slurm-ai-clusters/metrics-openmetrics": {
     "next": null,
     "pos": 6,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/schedulers/slurm-ai-clusters/topology-aware-placement": {
@@ -1644,7 +1729,7 @@
   "fields/schedulers/slurm-cluster-operations/quick-guide": {
     "next": null,
     "pos": 8,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed": {
@@ -1653,7 +1738,7 @@
       "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
     },
     "pos": 6,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access": {
@@ -1662,7 +1747,7 @@
       "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
     },
     "pos": 5,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-reboot-order": {
@@ -1671,7 +1756,7 @@
       "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
     },
     "pos": 2,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance": {
@@ -1680,7 +1765,7 @@
       "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
     },
     "pos": 1,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full": {
@@ -1689,7 +1774,7 @@
       "title": "Run Slurm Cluster Operations Without Losing Jobs"
     },
     "pos": 7,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order": {
@@ -1698,7 +1783,7 @@
       "title": "The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05"
     },
     "pos": 3,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-version-changes": {
@@ -1707,7 +1792,7 @@
       "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
     },
     "pos": 4,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice": {
@@ -1716,13 +1801,13 @@
       "title": "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking."
     },
     "pos": 2,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie": {
     "next": null,
     "pos": 3,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale": {
@@ -1737,7 +1822,7 @@
       "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
     },
     "pos": 1,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-intro": {
@@ -1803,7 +1888,7 @@
   "fields/schedulers/slurm-preemption/quick-guide": {
     "next": null,
     "pos": 4,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-job-submit-lua": {
@@ -1812,7 +1897,7 @@
       "title": "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It"
     },
     "pos": 2,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals": {
@@ -1821,7 +1906,7 @@
       "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
     },
     "pos": 1,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup": {
@@ -1839,7 +1924,7 @@
       "title": "Set Up QOS Preemption and Make Jobs Survive It"
     },
     "pos": 3,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade": {
@@ -1974,6 +2059,147 @@
     "route": 7,
     "total": 6
   },
+  "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+      "title": "Chapter 13: Installing and Updating Software Packages"
+    },
+    "pos": 12,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-line": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+      "title": "Chapter 2: Managing Files From the Command Line"
+    },
+    "pos": 2,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-review": {
+    "next": null,
+    "pos": 16,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/file-systems": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+      "title": "Chapter 15: Using Virtualized Systems"
+    },
+    "pos": 14,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/files-and-directories": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+      "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+    },
+    "pos": 3,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/getting-help": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+      "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+    },
+    "pos": 4,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/logs": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/networking",
+      "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+    },
+    "pos": 10,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/networking": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+      "title": "Chapter 12: Archiving and Copying Files Between Systems"
+    },
+    "pos": 11,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/processes": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/services",
+      "title": "Chapter 8: Controlling Services and Daemons"
+    },
+    "pos": 7,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/services": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+      "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+    },
+    "pos": 8,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/software-packages": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+      "title": "Chapter 14: Accessing Linux File Systems"
+    },
+    "pos": 13,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/ssh": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/logs",
+      "title": "Chapter 10: Analyzing and Storing Logs"
+    },
+    "pos": 9,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/text-files": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+      "title": "Chapter 5: Managing Local Linux Users and Groups"
+    },
+    "pos": 5,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/the-administrators-job": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+      "title": "Chapter 1: Accessing the Command Line"
+    },
+    "pos": 1,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/users-and-groups": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/processes",
+      "title": "Chapter 7: Monitoring and Managing Linux Processes"
+    },
+    "pos": 6,
+    "route": 20,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/virtual-machines": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+      "title": "Chapter 16: Comprehensive Review"
+    },
+    "pos": 15,
+    "route": 20,
+    "total": 16
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions": {
     "next": {
       "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls",
@@ -2046,7 +2272,7 @@
       "title": "Case Study: \"Build Us an NHC\", From a Vague Ask to a Validated Proposal"
     },
     "pos": 9,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/architecture-and-case-study/case-study-build-me-an-nhc": {
@@ -2055,7 +2281,7 @@
       "title": "GPU Temperature in a Health Check: The Ceiling Rule"
     },
     "pos": 10,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/auto-remediation": {
@@ -2064,7 +2290,7 @@
       "title": "NHC Troubleshooting: Symptom First"
     },
     "pos": 7,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/custom-checks": {
@@ -2073,7 +2299,7 @@
       "title": "Auto-Remediation: From Detected to Fixed, Safely"
     },
     "pos": 6,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/troubleshooting": {
@@ -2082,7 +2308,7 @@
       "title": "Architecture-Driven NHC: Generate Health Checks from Your Cluster's Definition"
     },
     "pos": 8,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/build-and-install": {
@@ -2091,7 +2317,7 @@
       "title": "Writing nhc.conf That Actually Fits Your Cluster"
     },
     "pos": 2,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/rollout-at-scale": {
@@ -2100,7 +2326,7 @@
       "title": "Writing Your Own NHC Checks"
     },
     "pos": 5,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/slurm-integration": {
@@ -2109,7 +2335,7 @@
       "title": "Rolling NHC Out to a Fleet Without Draining Everything"
     },
     "pos": 4,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/why-node-health-check": {
@@ -2118,7 +2344,7 @@
       "title": "Build and Install NHC"
     },
     "pos": 1,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/writing-nhc-conf": {
@@ -2127,7 +2353,7 @@
       "title": "Plugging NHC into Slurm (and Friends)"
     },
     "pos": 3,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling": {
@@ -2136,13 +2362,13 @@
       "title": "GPU Temperature in a Health Check: The Idle Timer"
     },
     "pos": 11,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-idle-timer": {
     "next": null,
     "pos": 12,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap": {
@@ -2220,7 +2446,7 @@
       "title": "Customer Segmentation"
     },
     "pos": 1,
-    "route": 25,
+    "route": 26,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
@@ -2229,13 +2455,13 @@
       "title": "The Feature That Looked Useless and the One That Looked Redundant"
     },
     "pos": 1,
-    "route": 23,
+    "route": 24,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/extreme-correlation": {
     "next": null,
     "pos": 2,
-    "route": 23,
+    "route": 24,
     "total": 2
   },
   "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
@@ -2244,7 +2470,7 @@
       "title": "One Average for Studios and Villas Is Wrong"
     },
     "pos": 1,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
@@ -2253,25 +2479,25 @@
       "title": "Regression Imputing"
     },
     "pos": 2,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/regression-imputing": {
     "next": null,
     "pos": 3,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "problems/customer-segmentation": {
     "next": null,
     "pos": 2,
-    "route": 25,
+    "route": 26,
     "total": 2
   },
   "programming/local-app-accounts/sessions-and-two-walls": {
     "next": null,
     "pos": 3,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/local-app-accounts/sign-in-hygiene": {
@@ -2280,7 +2506,7 @@
       "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
     },
     "pos": 2,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/local-app-accounts/threat-model-and-first-launch": {
@@ -2289,7 +2515,7 @@
       "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
     },
     "pos": 1,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/parallel-programming/three-kinds-of-parallelism": {
@@ -2316,7 +2542,7 @@
       "title": "Tips Concepts"
     },
     "pos": 1,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/claude-desktop-second-account": {
@@ -2325,7 +2551,7 @@
       "title": "tmux - Keep Your Terminal Alive"
     },
     "pos": 11,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/concepts": {
@@ -2334,7 +2560,7 @@
       "title": "Tips - Kaggle Tips & Tricks"
     },
     "pos": 2,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/interview-technical-info": {
@@ -2343,7 +2569,7 @@
       "title": "Tips - Value Interview"
     },
     "pos": 4,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/kaggle-tips": {
@@ -2352,7 +2578,7 @@
       "title": "Tips - Technical Info"
     },
     "pos": 3,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/linux-create-app-launcher": {
@@ -2361,7 +2587,7 @@
       "title": "Tips - Ubuntu Debian File Installation"
     },
     "pos": 7,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/linux-daily-tricks": {
@@ -2370,7 +2596,7 @@
       "title": "Tips - Linux Create App Launcher"
     },
     "pos": 6,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/markdown": {
@@ -2379,13 +2605,13 @@
       "title": "Two Claude Accounts at Once on Linux"
     },
     "pos": 10,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/tmux": {
     "next": null,
     "pos": 12,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/ubuntu-deb-file-install": {
@@ -2394,7 +2620,7 @@
       "title": "Tips - Version Control - Git"
     },
     "pos": 8,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/value-interview": {
@@ -2403,7 +2629,7 @@
       "title": "Tips - Linux daily Tricks"
     },
     "pos": 5,
-    "route": 30,
+    "route": 31,
     "total": 12
   },
   "tips/version-control-git": {
@@ -2412,7 +2638,7 @@
       "title": "Tips - Markdown"
     },
     "pos": 9,
-    "route": 30,
+    "route": 31,
     "total": 12
   }
 }

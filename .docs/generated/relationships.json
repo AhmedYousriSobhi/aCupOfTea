@@ -1277,6 +1277,14 @@
       "directory-services-quick"
     ]
   },
+  "linux-admin-job": {
+    "prerequisite_of": [
+      "linux-command-line"
+    ],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "linux-admin-q-and-a": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1308,6 +1316,43 @@
       "claude-desktop-second-account"
     ]
   },
+  "linux-archives-transfer": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-files-directories",
+      "linux-ssh"
+    ],
+    "related": [
+      "linux-under-the-hood"
+    ],
+    "related_by": []
+  },
+  "linux-command-line": {
+    "prerequisite_of": [
+      "linux-files-directories",
+      "linux-getting-help",
+      "linux-networking",
+      "linux-processes",
+      "linux-software-packages",
+      "linux-text-files",
+      "linux-users-groups",
+      "linux-virtual-machines"
+    ],
+    "prerequisites": [
+      "linux-admin-job"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-command-review": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-files-directories",
+      "linux-processes"
+    ],
+    "related": [],
+    "related_by": []
+  },
   "linux-daily-tricks": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1319,6 +1364,44 @@
       "linux-app-launcher",
       "tmux"
     ]
+  },
+  "linux-file-systems": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-files-directories"
+    ],
+    "related": [
+      "linux-under-the-hood"
+    ],
+    "related_by": []
+  },
+  "linux-files-directories": {
+    "prerequisite_of": [
+      "linux-archives-transfer",
+      "linux-command-review",
+      "linux-file-systems"
+    ],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-getting-help": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-logs": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-services"
+    ],
+    "related": [],
+    "related_by": []
   },
   "linux-mem-cgroup-v2": {
     "prerequisite_of": [
@@ -1435,6 +1518,14 @@
     "related": [],
     "related_by": []
   },
+  "linux-networking": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
   "linux-permissions-basics": {
     "prerequisite_of": [
       "linux-permissions-special-acl"
@@ -1447,6 +1538,7 @@
       "linux-admin-q-and-a",
       "linux-administration-notes",
       "linux-permissions-quick",
+      "linux-users-groups",
       "security-journey",
       "sysadmin-journey"
     ]
@@ -1473,6 +1565,54 @@
       "vagrant-libvirt-throwaway-vms"
     ]
   },
+  "linux-processes": {
+    "prerequisite_of": [
+      "linux-command-review",
+      "linux-services"
+    ],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-services": {
+    "prerequisite_of": [
+      "linux-logs",
+      "linux-ssh"
+    ],
+    "prerequisites": [
+      "linux-processes"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-software-packages": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-ssh": {
+    "prerequisite_of": [
+      "linux-archives-transfer"
+    ],
+    "prerequisites": [
+      "linux-services"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "linux-text-files": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
+  },
   "linux-under-the-hood": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1480,8 +1620,28 @@
       "ai-storage-parallel-filesystems"
     ],
     "related_by": [
-      "linux-administration-notes"
+      "linux-administration-notes",
+      "linux-archives-transfer",
+      "linux-file-systems"
     ]
+  },
+  "linux-users-groups": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [
+      "linux-permissions-basics"
+    ],
+    "related_by": []
+  },
+  "linux-virtual-machines": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "linux-command-line"
+    ],
+    "related": [],
+    "related_by": []
   },
   "llm-engineer-journey": {
     "prerequisite_of": [],

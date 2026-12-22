@@ -6,6 +6,9 @@ Access control, authentication and hardening.
 
 - [A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs](/fields/system-administration/linux-basics/permissions/special-permissions-and-acls.md) — SUID, SGID and the sticky bit, a shared project folder that keeps every new file writable by the team with SGID and a default ACL, and why root on an NFS client may be nobody on the server. *(intermediate · 10 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md)
+- [Chapter 5: Managing Local Linux Users and Groups](/fields/system-administration/linux-basics/linux-administration/users-and-groups.md) — Become root with su, create an account with useradd and passwd, add it to a group with usermod -aG, and where file permissions continue. *(beginner · 5 min)*
+- [Chapter 9: Configuring and Securing OpenSSH Service](/fields/system-administration/linux-basics/linux-administration/ssh.md) — Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshd_config. *(intermediate · 4 min)*  
+  [`networking`](/.docs/generated/explore/tags/networking.md)
 - [Fix a File's Permissions and Set Up a Shared Team Folder](/fields/system-administration/linux-basics/permissions/quick-guide.md) — Quick guide: read a permission string, fix one file as its owner, then make a shared folder where every new file lands in the team group and stays group-writable. *(beginner · 5 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In](/fields/system-administration/directory-services/active-directory.md) — Why LDAP and Active Directory look the way they do, how AD works inside (LDAP, Kerberos, DNS, replication, FSMO), and the PAM and NSS primer every Linux admin needs, with real Kerberos traces. *(intermediate · 14 min · long read)*  
