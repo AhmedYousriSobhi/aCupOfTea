@@ -183,17 +183,7 @@ Notice what this does *not* do: it doesn't make the storage faster. The same 15 
 
 Dana's answer to that first question fits in one picture. Start from what you are storing, not from what you bought.
 
-```mermaid
-flowchart TD
-    Q["What are you storing?"] --> H["Home folders,<br/>code, small tools"]
-    Q --> A["Raw data,<br/>old checkpoints"]
-    Q --> T["Training shards in use,<br/>fresh checkpoints"]
-    Q --> S["Scratch for one job<br/>on one node"]
-    H --> N["NFS"]
-    A --> O["Object store"]
-    T --> P["Parallel file system"]
-    S --> V["Local NVMe"]
-```
+![Four kinds of data and where each belongs: home folders and code on NFS, raw data and old checkpoints in the object store, shards in use and fresh checkpoints on the parallel file system, one node's scratch on local NVMe](images/tiers-homes.svg ':size=560')
 
 *Four kinds of data, four homes. The arrows between them are your staging scripts.*
 

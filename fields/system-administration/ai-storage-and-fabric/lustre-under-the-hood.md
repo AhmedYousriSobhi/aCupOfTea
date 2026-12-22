@@ -25,7 +25,7 @@ A user writes: "Lustre is down." Dana checks. `ls` answers instantly. She opens 
 
 Then she opens *their* file.
 
-![Terminal recording: one storage target is unmounted, ls still answers, reading a file on another target works, cat on a file stored on the missing target hangs, and it finishes with all its bytes once the target is mounted again](images/lustre-ost-stop.gif)
+![Terminal recording: one storage target is unmounted, ls still answers, reading a file on another target works, cat on a file stored on the missing target hangs, and it finishes with all its bytes once the target is mounted again](images/lustre-ost-stop.gif ':size=680')
 
 Same folder, same mount, same second. One file opens and its neighbour hangs. On NFS a dead server took everything with it. Here three quarters of the file system didn't notice.
 

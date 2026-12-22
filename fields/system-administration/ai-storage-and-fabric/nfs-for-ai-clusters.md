@@ -25,7 +25,7 @@ At 09:05 the chat fills up. Logins hang. `ls` hangs. A training job that was fin
 
 Dana opens a session on a compute node, types `cat /nfs/two.bin`, and gets the most annoying answer a computer can give: none.
 
-![Terminal recording: the NFS server is stopped, cat on a file prints nothing, the kernel logs that the server is not responding, and 21 seconds later the server returns and cat finishes with all 20480 bytes](images/nfs-server-stop.gif)
+![Terminal recording: the NFS server is stopped, cat on a file prints nothing, the kernel logs that the server is not responding, and 21 seconds later the server returns and cat finishes with all 20480 bytes](images/nfs-server-stop.gif ':size=680')
 
 No error, no timeout, no prompt. She does what everyone does and reaches for the reboot button on the *node*.
 
