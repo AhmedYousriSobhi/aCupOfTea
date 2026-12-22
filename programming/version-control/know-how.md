@@ -139,9 +139,9 @@ Before jumping to the steps, there are two main points should be understood firs
 - When you run:
     ```bash
     # set the commit author name for every repo of this user
-    git config --global user.name "Alice"
+    git config --global user.name "Laila"
     # set the commit author email, same scope
-    git config --global user.email "alice@example.com"
+    git config --global user.email "laila@example.com"
     ```
     - **--global user =** default identity for all repos for this system user.
     - It’s stored in `~/.gitconfig`.

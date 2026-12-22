@@ -206,7 +206,7 @@ end
 Users type one simple word. Behind it, every account has its own QOS, which means its own limits. I know of no plain-configuration way to map one typed name to a different QOS per account, which is why this is a script's job.
 
 > [!NOTE]
-> If you only need the *default*, no script is required: `sacctmgr modify user alice set DefaultQOS=low` made a job with no `--qos` come out as `low` in the test. Lua is for **rewriting** what the user typed.
+> If you only need the *default*, no script is required: `sacctmgr modify user laila set DefaultQOS=low` made a job with no `--qos` come out as `low` in the test. Lua is for **rewriting** what the user typed.
 
 Recipe 2: demand a time limit.
 

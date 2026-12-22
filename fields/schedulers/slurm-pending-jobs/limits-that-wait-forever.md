@@ -89,12 +89,12 @@ Here are the limits in the lab.
 # a QOS where each user may hold at most 2 GPUs at a time
 sacctmgr -i add qos gpu-normal MaxTRESPerUser=gres/gpu=2
 # let these four users run under it
-sacctmgr -i modify user alice,bob,carol,admin set qos+=gpu-normal
+sacctmgr -i modify user laila,bob,carol,admin set qos+=gpu-normal
 # the physics account as a whole may hold 3 GPUs
 sacctmgr -i modify account physics set GrpTRES=gres/gpu=3
 ```
 
-So: each user may hold two GPUs under `gpu-normal`, and the `physics` account (alice, bob, admin) may hold three in total. Every user can also still use the default `normal` QOS. That's the usual setup, and it's the source of the hole below.
+So: each user may hold two GPUs under `gpu-normal`, and the `physics` account (laila, bob, admin) may hold three in total. Every user can also still use the default `normal` QOS. That's the usual setup, and it's the source of the hole below.
 
 Some limits clear by themselves.
 
@@ -102,14 +102,14 @@ Some limits clear by themselves.
 
 ## A limit that clears by itself
 
-![Terminal strip. Alice has job 22 running with 2 GPUs and job 23 pending on QOSMaxGRESPerUser. When job 22 ends, job 23 starts: this limit clears by itself.](images/pj3-clears.svg)
+![Terminal strip. Laila has job 22 running with 2 GPUs and job 23 pending on QOSMaxGRESPerUser. When job 22 ends, job 23 starts: this limit clears by itself.](images/pj3-clears.svg)
 
-Alice runs a 2-GPU job, then asks for one more GPU:
+Laila runs a 2-GPU job, then asks for one more GPU:
 
 ```text
 JOBID   USER     NAME        QOS TRES_PER_NOD    STATE                 REASON
-   23  alice  a-1more gpu-normal   gres/gpu:1  PENDING      QOSMaxGRESPerUser
-   22  alice   a-2gpu gpu-normal   gres/gpu:2  RUNNING                   None
+   23  laila  a-1more gpu-normal   gres/gpu:1  PENDING      QOSMaxGRESPerUser
+   22  laila   a-2gpu gpu-normal   gres/gpu:2  RUNNING                   None
 ```
 
 That's the cap doing its job. When job 22 ends, job 23 starts. This kind of `QOS...` or `Assoc...` reason clears by itself: the job is fine on its own, it just has to wait for the user's (or account's) other jobs.
@@ -129,7 +129,7 @@ JOBID   USER     NAME        QOS TRES_PER_NOD    STATE                 REASON
    25  carol   c-4gpu gpu-normal   gres/gpu:4  PENDING      QOSMaxGRESPerUser
 ```
 
-Same reason as alice's job, but a completely different situation: even with the whole cluster empty, this job breaks the limit by itself. It will wait forever, and by default Slurm accepts it and lets it.
+Same reason as laila's job, but a completely different situation: even with the whole cluster empty, this job breaks the limit by itself. It will wait forever, and by default Slurm accepts it and lets it.
 
 The QOS flag **`DenyOnLimit`** makes Slurm reject such jobs at submission instead:
 
@@ -145,7 +145,7 @@ sbatch: error: QOSMaxGRESPerUser
 sbatch: error: Batch job submission failed: Job violates accounting/QOS policy (job submit limit, user's size and/or time limits)
 ```
 
-Immediate and specific. `DenyOnLimit` judges each job **on its own**: a job that only goes over the limit because of the user's *other* running jobs is still accepted and waits, as alice's did above. The QOS documentation spells this out. So it removes the waiting-forever case without turning every busy moment into an error.
+Immediate and specific. `DenyOnLimit` judges each job **on its own**: a job that only goes over the limit because of the user's *other* running jobs is still accepted and waits, as laila's did above. The QOS documentation spells this out. So it removes the waiting-forever case without turning every busy moment into an error.
 
 A second QOS makes it more interesting.
 
@@ -155,13 +155,13 @@ A second QOS makes it more interesting.
 
 ![Terminal strip. Bob's job 26 ran under the normal QOS, not gpu-normal, so the per-user cap on gpu-normal did not apply. Only the account limit stopped his next job 24, with AssocGrpGRES.](images/pj3-second.svg)
 
-Now the hole. With alice's two GPUs running, bob submitted a 1-GPU job without asking for any QOS, so it ran under `normal`:
+Now the hole. With laila's two GPUs running, bob submitted a 1-GPU job without asking for any QOS, so it ran under `normal`:
 
 ```text
 JOBID   USER     NAME        QOS TRES_PER_NOD    STATE                 REASON
    24    bob   b-2gpu gpu-normal   gres/gpu:2  PENDING           AssocGrpGRES
    26    bob  b-noqos     normal   gres/gpu:1  RUNNING                   None
-   22  alice   a-2gpu gpu-normal   gres/gpu:2  RUNNING                   None
+   22  laila   a-2gpu gpu-normal   gres/gpu:2  RUNNING                   None
 ```
 
 Job 26 **ran**. The per-user cap lives on `gpu-normal`, and job 26 isn't in `gpu-normal`. The only thing that stopped bob from taking even more was the account limit: physics was now at 3 GPUs, so his next job waited on `AssocGrpGRES`. A user in an account without a `GrpTRES` limit could have filled the node through `normal`.
@@ -208,7 +208,7 @@ Who is using what, right now?
 
 ## Who is using what, right now
 
-![Terminal strip. scontrol show assoc_mgr for the gpu-normal QOS. Each value reads limit(in use). Alice has gres/gpu=2(2): a limit of 2 with 2 in use. Bob has gres/gpu=2(0): none in use.](images/pj3-live.svg)
+![Terminal strip. scontrol show assoc_mgr for the gpu-normal QOS. Each value reads limit(in use). Laila has gres/gpu=2(2): a limit of 2 with 2 in use. Bob has gres/gpu=2(0): none in use.](images/pj3-live.svg)
 
 Dana's next ticket is "which limit is holding me?". `sacctmgr` shows limits. To see a limit next to current usage, ask the controller:
 
@@ -219,12 +219,12 @@ scontrol show assoc_mgr flags=qos qos=gpu-normal
 scontrol show assoc_mgr flags=assoc accounts=physics
 ```
 
-Trimmed, with alice running two GPUs:
+Trimmed, with laila running two GPUs:
 
 ```text
 QOS=gpu-normal(3)
     User Limits
-      alice(2001)
+      laila(2001)
         MaxTRESPU=cpu=N(1),mem=N(200),...,gres/gpu=2(2)
       bob(2002)
         MaxTRESPU=cpu=N(0),mem=N(0),...,gres/gpu=2(0)
@@ -232,7 +232,7 @@ QOS=gpu-normal(3)
     GrpTRES=cpu=N(1),mem=N(200),node=N(1),billing=N(1),gres/gpu=3(2),
 ```
 
-Each value reads **limit(in use)**: `gres/gpu=2(2)` means a limit of 2 with 2 in use, so alice's next GPU job waits. `N` means no limit. The `GrpTRES` line is the physics account: 2 of its 3 GPUs in use. This is the command to run when a user asks "which limit is holding me?".
+Each value reads **limit(in use)**: `gres/gpu=2(2)` means a limit of 2 with 2 in use, so laila's next GPU job waits. `N` means no limit. The `GrpTRES` line is the physics account: 2 of its 3 GPUs in use. This is the command to run when a user asks "which limit is holding me?".
 
 Then, how to roll out a new limit.
 
@@ -253,7 +253,7 @@ A new limit changes what runs tomorrow, so treat it as a change, not a command:
 
 ## Version notes
 
-The drills of this page were run again on Slurm 26.05.5, on a throwaway cluster with accounting on and `AccountingStorageEnforce=associations,limits,qos`, one GPU node of eight GPUs, the `gpu-normal` QOS (two GPUs per user) and a `physics` account capped at three GPUs. Everything came out as written: `QOSMaxGRESPerUser` cleared when the other job ended, a 4-GPU job pended on a 2-GPU cap, and with `DenyOnLimit` the same submission failed with `sbatch: error: QOSMaxGRESPerUser` and `Job violates accounting/QOS policy (job submit limit, user's size and/or time limits)`. A job over the cap only because of the user's running jobs was still accepted. Bob's job without a QOS ran under `normal`, and only the account cap stopped his next one (`AssocGrpGRES`). With `qos=gpu-normal` set on the `gpu` partition (`scontrol update partitionname=gpu qos=gpu-normal`, no `slurm.conf` edit), the same sneak-in waited on `QOSMaxGRESPerUser`. `scontrol show assoc_mgr` printed `gres/gpu=2(2)` for alice, `gres/gpu=2(0)` for bob and `gres/gpu=3(2)` for the account.
+The drills of this page were run again on Slurm 26.05.5, on a throwaway cluster with accounting on and `AccountingStorageEnforce=associations,limits,qos`, one GPU node of eight GPUs, the `gpu-normal` QOS (two GPUs per user) and a `physics` account capped at three GPUs. Everything came out as written: `QOSMaxGRESPerUser` cleared when the other job ended, a 4-GPU job pended on a 2-GPU cap, and with `DenyOnLimit` the same submission failed with `sbatch: error: QOSMaxGRESPerUser` and `Job violates accounting/QOS policy (job submit limit, user's size and/or time limits)`. A job over the cap only because of the user's running jobs was still accepted. Bob's job without a QOS ran under `normal`, and only the account cap stopped his next one (`AssocGrpGRES`). With `qos=gpu-normal` set on the `gpu` partition (`scontrol update partitionname=gpu qos=gpu-normal`, no `slurm.conf` edit), the same sneak-in waited on `QOSMaxGRESPerUser`. `scontrol show assoc_mgr` printed `gres/gpu=2(2)` for laila, `gres/gpu=2(0)` for bob and `gres/gpu=3(2)` for the account.
 
 Two cautions from that run. Check `scontrol show config | grep AccountingStorageEnforce` before you trust a limit: the test cluster started with it at `none`, and it needed `associations,limits,qos` for these limits to be part of the run. (The `none` case was not tried, so what it does to a limit is not measured here.) And give each job `--mem`: a job without it took the memory of a whole node and the next one waited on `Resources`, not on a limit.
 

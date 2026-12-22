@@ -72,7 +72,7 @@ Is every pending job waiting for resources? Only one says `Resources`.
 
 ## Only one job says Resources
 
-![Terminal strip. Three pending jobs in the cpu partition. Job 21 of carol, priority 10000, says Resources: it is first in line. Job 13 of bob and job 12 of alice say Priority: they are not first.](images/pj1-resources.svg)
+![Terminal strip. Three pending jobs in the cpu partition. Job 21 of carol, priority 10000, says Resources: it is first in line. Job 13 of bob and job 12 of laila say Priority: they are not first.](images/pj1-resources.svg)
 
 Dana's next ticket asks why everyone says `Priority` and only one job says `Resources`. We filled the `cpu` partition, then submitted more jobs. This is the most misread line on any cluster:
 
@@ -80,7 +80,7 @@ Dana's next ticket asks why everyone says `Priority` and only one job says `Reso
 JOBID   USER        NAME PRIORITY                   REASON
    21  carol   carol-job    10000                Resources
    13    bob     bob-job     6000                 Priority
-   12  alice  wants-2cpu     2000                 Priority
+   12  laila  wants-2cpu     2000                 Priority
 ```
 
 | Reason | Means |
@@ -88,7 +88,7 @@ JOBID   USER        NAME PRIORITY                   REASON
 | `Resources` | This job is **first in line** for the partition. It's waiting for nodes to free up |
 | `Priority` | One or more jobs with higher priority are ahead of it in the same partition |
 
-Only the top job in a partition shows `Resources`. Everyone behind it shows `Priority`, even when they'd fit the moment something frees up. So `Priority` doesn't mean "your priority is low"; it means "you're not first". (Alice submitted before bob and carol, and still sits behind both. That's fairshare, and it's [part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md).)
+Only the top job in a partition shows `Resources`. Everyone behind it shows `Priority`, even when they'd fit the moment something frees up. So `Priority` doesn't mean "your priority is low"; it means "you're not first". (Laila submitted before bob and carol, and still sits behind both. That's fairshare, and it's [part 2](/fields/schedulers/slurm-pending-jobs/who-goes-first.md).)
 
 Smaller jobs behind the queue can still start early, through the backfill scheduler, if they fit in a gap without delaying the top job. See [backfill tuning](/fields/schedulers/slurm-backfill-tuning.md).
 
@@ -259,7 +259,7 @@ job 56: pending in partition cpu, priority 2000, reason: PartitionTimeLimit
 Time limit is above the partition's MaxTime. Lower it: scontrol update jobid=56 timelimit=<shorter>
 
 job 59: pending in partition gpu, priority 2000, reason: AssocGrpGRES
-An account or user limit. See it: sacctmgr show assoc where user=alice format=account,user,grptres,maxtres
+An account or user limit. See it: sacctmgr show assoc where user=laila format=account,user,grptres,maxtres
 ```
 
 An unknown job ID prints Slurm's own `Invalid job id specified` and exits 1.
@@ -279,7 +279,7 @@ True, and useless: it was second in line. Slurm breaks priority ties by submissi
 
 ## Version notes
 
-The drills were run again on Slurm 26.05.5, on a throwaway cluster with four CPU nodes, one GPU node and accounting on, as alice and bob. The reasons `Resources`, `Priority`, `Dependency`, `DependencyNeverSatisfied`, `BeginTime`, `JobHeldUser` (priority 0), `PartitionTimeLimit` and `ReqNodeNotAvail` all appeared as described. The three rejections at `sbatch` use the same words, lowering a limit and releasing a hold exit 0 and move the job to `Priority`, and raising a limit is still refused with `Access/permission denied`. The `whypending` script ran as written, and an unknown job ID still prints `Invalid job id specified` with exit 1.
+The drills were run again on Slurm 26.05.5, on a throwaway cluster with four CPU nodes, one GPU node and accounting on, as laila and bob. The reasons `Resources`, `Priority`, `Dependency`, `DependencyNeverSatisfied`, `BeginTime`, `JobHeldUser` (priority 0), `PartitionTimeLimit` and `ReqNodeNotAvail` all appeared as described. The three rejections at `sbatch` use the same words, lowering a limit and releasing a hold exit 0 and move the job to `Priority`, and raising a limit is still refused with `Access/permission denied`. The `whypending` script ran as written, and an unknown job ID still prints `Invalid job id specified` with exit 1.
 
 One difference. A job pinned with `-w cn004` to a **drained** node showed `ReqNodeNotAvail, May be reserved for other job`, in a busy queue and on an empty one, where the table above says `ReqNodeNotAvail, Unavail`. A node marked `down` was not tried successfully (the state stayed `drain`), so the cause of the wording is not known.
 

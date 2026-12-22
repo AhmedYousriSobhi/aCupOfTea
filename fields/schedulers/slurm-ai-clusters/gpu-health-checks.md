@@ -127,21 +127,21 @@ Now pull a GPU out and watch.
 
 ## Pulling a GPU out
 
-![Terminal strip. At 06:20:48 a device file is removed. By 06:21:08 the node is draining with the reason 3 of 4 GPUs visible. Alice's job keeps running, and Bob's one-GPU job waits while three GPUs sit idle. The check drains and never undrains.](images/hc-pull.svg)
+![Terminal strip. At 06:20:48 a device file is removed. By 06:21:08 the node is draining with the reason 3 of 4 GPUs visible. Laila's job keeps running, and Bob's one-GPU job waits while three GPUs sit idle. The check drains and never undrains.](images/hc-pull.svg)
 
-Alice had a 1-GPU job running on `gpu001`. At 06:20:48 we deleted `/dev/nvidia2`:
+Laila had a 1-GPU job running on `gpu001`. At 06:20:48 we deleted `/dev/nvidia2`:
 
 ```text
 06:20:58 alloc|none
 06:21:08 drng|gpu-health: 3/4 GPUs visible
 ```
 
-Within one interval the node was **draining** (`drng`): alice's job kept running, and the reason says exactly what's wrong. A new 1-GPU job from bob waited:
+Within one interval the node was **draining** (`drng`): laila's job kept running, and the reason says exactly what's wrong. A new 1-GPU job from bob waited:
 
 ```text
 JOBID USER STATE NODELIST REASON
 96 bob PENDING  Nodes required for job are DOWN, DRAINED or reserved for jobs in higher priority partitions
-95 alice RUNNING gpu001 None
+95 laila RUNNING gpu001 None
 ```
 
 Then we put the device back. Forty seconds later the node was still `drng` with the same reason: the check drains, it never undrains. That's deliberate. A GPU that fell off once will fall off again; a person should look at it and run `scontrol update nodename=gpu001 state=resume`. After that, bob's job started.
