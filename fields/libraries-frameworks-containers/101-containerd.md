@@ -76,7 +76,22 @@ systemctl show containerd -p KillMode
 # KillMode=process   (stop the main process, leave the others alone)
 ```
 
-So containerd can be restarted or upgraded while containers keep running. That's what the design is for; I read the settings and didn't pull the plug on a busy machine to prove it.
+So containerd can go away while containers keep running. That's the promise, and it's easy to check. I started a second, private containerd (not the one under my Docker), gave it a container that writes a counter to a file, and killed the manager:
+
+```text
+# running, and counting
+TASK    PID    STATUS
+tea     177    RUNNING          counter: 3
+
+# containerd killed; three seconds later nobody answers ctr
+sh -c i=0; while ...            counter: 6
+
+# containerd started again: it finds its container, same process
+TASK    PID    STATUS
+tea     177    RUNNING          counter: 6
+```
+
+The shop stayed open. The new manager walked in, found the shim still at its post, and took over the books.
 
 Docker is less relaxed. By default, stopping the Docker service stops its containers as well. The setting that changes this is called [live restore](https://docs.docker.com/engine/daemon/live-restore/).
 
@@ -177,4 +192,4 @@ And your `sleep`? It has a few seconds left, a shim beside it, and still no idea
 - The shim and the engine: [https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md](https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md)
 - `ctr`, `nerdctl` and `crictl` compared: [https://github.com/containerd/containerd/blob/main/docs/getting-started.md](https://github.com/containerd/containerd/blob/main/docs/getting-started.md)
 - Container runtimes in Kubernetes: [https://kubernetes.io/docs/setup/production-environment/container-runtimes/](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)
-- The process list, the image listing and the service settings come from Docker 29.9.2 with containerd 2.4.2 on Ubuntu 26.04. The `ctr`, `crictl` and `nerdctl` commands need root or a Kubernetes node; they come from the documentation and were not run here.
+- The process list, the image listing and the service settings come from Docker 29.9.2 with containerd 2.4.2 on Ubuntu 26.04. The restart and the `ctr` image import ran on a private containerd 2.4.2 on the same machine, started as an ordinary user. `crictl`, `nerdctl` and the Kubernetes error come from the documentation and were not run here.
