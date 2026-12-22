@@ -2362,6 +2362,11 @@
     ],
     [
       221,
+      28,
+      0
+    ],
+    [
+      221,
       146,
       1
     ],
@@ -4889,103 +4894,103 @@
   "floor": {
     "tall": [
       [
-        0,
-        457.4,
-        408.5,
-        335.9
-      ],
-      [
-        330.0,
-        125.4,
-        310.0,
-        332.0
+        158.7,
+        346.6,
+        307.2,
+        446.7
       ],
       [
         0,
-        242.6,
-        330.0,
-        214.8
+        0,
+        296.9,
+        346.6
       ],
       [
-        358.4,
+        0,
+        346.6,
+        158.7,
+        446.7
+      ],
+      [
+        281.6,
         821.3,
         281.6,
         178.7
       ],
       [
-        169.7,
-        0,
-        160.3,
-        242.6
+        296.9,
+        193.3,
+        253.6,
+        153.3
       ],
       [
-        330.0,
+        296.9,
         0,
-        310.0,
-        125.4
+        201.1,
+        193.3
       ],
       [
-        192.0,
+        115.2,
         821.3,
         166.4,
         178.7
       ],
       [
+        498.0,
         0,
-        0,
-        169.7,
-        161.7
+        142.0,
+        193.3
       ],
       [
-        512.7,
-        595.7,
-        127.3,
-        197.6
+        465.9,
+        425.5,
+        174.1,
+        144.5
       ],
       [
-        76.8,
+        0,
         821.3,
         115.2,
         178.7
       ],
       [
-        408.5,
-        595.7,
-        104.2,
-        197.6
+        465.9,
+        675.1,
+        174.1,
+        118.2
       ],
       [
-        408.5,
-        457.4,
-        132.3,
-        138.3
+        465.9,
+        570.0,
+        174.1,
+        105.1
       ],
       [
-        0,
-        161.7,
-        169.7,
-        80.9
+        550.5,
+        193.3,
+        89.5,
+        153.3
       ],
       [
-        540.8,
-        526.6,
-        99.2,
-        69.2
+        465.9,
+        346.6,
+        87.0,
+        78.8
       ],
       [
-        540.8,
-        457.4,
-        99.2,
-        69.2
+        553.0,
+        346.6,
+        87.0,
+        78.8
       ],
       [
-        0,
+        563.2,
         910.7,
         76.8,
         89.3
       ],
       [
-        0,
+        563.2,
         821.3,
         76.8,
         89.3
@@ -4993,104 +4998,104 @@
     ],
     "wide": [
       [
-        457.4,
-        0,
-        335.9,
-        408.5
+        346.6,
+        158.7,
+        446.7,
+        307.2
       ],
       [
-        125.4,
-        330.0,
-        332.0,
-        310.0
+        0,
+        0,
+        346.6,
+        296.9
       ],
       [
-        242.6,
+        346.6,
         0,
-        214.8,
-        330.0
+        446.7,
+        158.7
       ],
       [
         821.3,
-        358.4,
+        281.6,
         178.7,
         281.6
       ],
       [
-        0,
-        169.7,
-        242.6,
-        160.3
+        193.3,
+        296.9,
+        153.3,
+        253.6
       ],
       [
         0,
-        330.0,
-        125.4,
-        310.0
+        296.9,
+        193.3,
+        201.1
       ],
       [
         821.3,
-        192.0,
+        115.2,
         178.7,
         166.4
       ],
       [
         0,
-        0,
-        161.7,
-        169.7
+        498.0,
+        193.3,
+        142.0
       ],
       [
-        595.7,
-        512.7,
-        197.6,
-        127.3
+        425.5,
+        465.9,
+        144.5,
+        174.1
       ],
       [
         821.3,
-        76.8,
+        0,
         178.7,
         115.2
       ],
       [
-        595.7,
-        408.5,
-        197.6,
-        104.2
+        675.1,
+        465.9,
+        118.2,
+        174.1
       ],
       [
-        457.4,
-        408.5,
-        138.3,
-        132.3
+        570.0,
+        465.9,
+        105.1,
+        174.1
       ],
       [
-        161.7,
-        0,
-        80.9,
-        169.7
+        193.3,
+        550.5,
+        153.3,
+        89.5
       ],
       [
-        526.6,
-        540.8,
-        69.2,
-        99.2
+        346.6,
+        465.9,
+        78.8,
+        87.0
       ],
       [
-        457.4,
-        540.8,
-        69.2,
-        99.2
+        346.6,
+        553.0,
+        78.8,
+        87.0
       ],
       [
         910.7,
-        0,
+        563.2,
         89.3,
         76.8
       ],
       [
         821.3,
-        0,
+        563.2,
         89.3,
         76.8
       ]
@@ -5150,9 +5155,9 @@
     [
       0,
       8,
-      1,
+      2,
       [
-        1,
+        2,
         0,
         0
       ]
@@ -5680,42 +5685,42 @@
   ],
   "order": {
     "tall": [
-      "references",
-      "fields/digital-image-processing",
-      "fields/deep-learning",
-      "problems",
+      "fields/schedulers",
+      "fields/tabular-data",
       "business",
+      "fields/digital-image-processing",
       "tips",
       "fields/data-science",
+      "fields/deep-learning",
+      "programming",
       "fields/devops",
-      "fields/tabular-data",
-      "fields/schedulers",
       "fields/system-administration",
-      "fields/generative-ai",
-      "fields/reinforcement-learning",
       "fields/data-collection",
-      "fields/benchmarks",
+      "fields/reinforcement-learning",
+      "references",
       "fields/libraries-frameworks-containers",
-      "programming"
+      "fields/generative-ai",
+      "problems",
+      "fields/benchmarks"
     ],
     "wide": [
-      "references",
-      "fields/digital-image-processing",
-      "fields/deep-learning",
-      "problems",
+      "fields/schedulers",
+      "fields/tabular-data",
       "business",
+      "fields/digital-image-processing",
       "tips",
       "fields/data-science",
+      "fields/deep-learning",
+      "programming",
       "fields/devops",
-      "fields/tabular-data",
-      "fields/schedulers",
       "fields/system-administration",
-      "fields/generative-ai",
-      "fields/reinforcement-learning",
       "fields/data-collection",
-      "fields/benchmarks",
+      "fields/reinforcement-learning",
+      "references",
       "fields/libraries-frameworks-containers",
-      "programming"
+      "fields/generative-ai",
+      "problems",
+      "fields/benchmarks"
     ]
   },
   "pages": [
@@ -7008,7 +7013,7 @@
       6,
       "",
       "tips/tmux",
-      "tips/images/tmux-panes.svg"
+      "tips/images/tmux-sc-survives.svg"
     ],
     [
       "HDMI Audio Gone on an NVIDIA Workstation: One udev Rule",
@@ -7093,13 +7098,14 @@
       8,
       "",
       "fields/libraries-frameworks-containers/101-containerd",
-      "fields/libraries-frameworks-containers/images/containerd-chain.svg"
+      "fields/libraries-frameworks-containers/images/containerd-sc-chain.svg"
     ],
     [
       "101 - Docker",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-docker"
+      "fields/libraries-frameworks-containers/101-docker",
+      "fields/libraries-frameworks-containers/images/docker-sc-layers.svg"
     ],
     [
       "101 - Nvidia-smi",
@@ -7119,7 +7125,7 @@
       8,
       "",
       "fields/libraries-frameworks-containers/101-containers",
-      "fields/libraries-frameworks-containers/images/gvisor-layers.png"
+      "fields/libraries-frameworks-containers/images/vm-vs-container.svg"
     ],
     [
       "CUDA 101",

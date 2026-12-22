@@ -70,6 +70,14 @@ That thin writable layer explains the surprise most beginners meet in their firs
 
 Data that should survive has to live outside, in a **volume** (storage Docker manages) or a **bind mount** (a folder of yours, shown inside the container).
 
+![An image made of read-only layers, with a thin writable layer on top that belongs to the container. A database written there disappears with docker rm, while the image and a database kept in a volume stay](images/docker-sc-layers.svg ':class=scrolly')
+
+1. The image: a stack of layers, all read-only.
+2. Run it, and the container adds one thin writable layer on top.
+3. Your application writes its database. It lands in that thin layer.
+4. `docker rm`: the layer goes, and the database with it. The image didn't notice.
+5. Put the database in a volume, outside the stack, and it's still there tomorrow.
+
 <details class="callout tip hint ari">
 <summary>Ari's rule: treat every container as already deleted</summary>
 
