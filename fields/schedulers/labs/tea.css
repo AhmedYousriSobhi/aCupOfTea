@@ -57,7 +57,7 @@
 .debrief h2 { font-size: 1.35rem; }
 .debrief h2:focus { outline: none; }
 .debrief h3 { font-size: 1rem; margin-top: 18px; }
-.trail { list-style: none; margin: 0; padding: 0; }
+.trail { list-style: none; margin: 0; padding: 0 8px 0 0; max-height: 430px; overflow-y: auto; }
 .trail li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .trail code { overflow-wrap: anywhere; justify-self: start; }
 .trail .touch code { background: var(--kettle-t); }

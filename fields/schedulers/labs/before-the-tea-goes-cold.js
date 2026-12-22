@@ -33,7 +33,7 @@
     dep: "You know this one. It is waiting for good news from a job that is dead. Let it go, then tell her what failed.",
     hold: "You know this one. It is not even in line. Let it in.",
     full: "You know this one, and you will not like it. Take your hands off the keyboard and tell her when.",
-    tmp: "You know this one. Clean first, then bring the node back. The other order is a very short celebration.",
+    tmp: "You know this one. The name of the folder says job 9: make sure squeue no longer knows it. Then clean, then bring the node back. The other order is a very short celebration.",
     ghost: "You know this one. Deleting is not enough while someone still holds the file open. Find the hand that holds it.",
     stuck: "You know this one. First make sure nothing is still stuck on the node. Then somebody has to say it may come back, because it will not do that by itself."
   };
@@ -151,7 +151,7 @@
     var v = T.verdict(W), right = pick === W.cause, mine = W.jobs.filter(function (j) { return j.user === "alice" && j.state === "PD"; })[0];
     if ((right && (v.done || v.harmed.length)) || (v.done && v.running && W.cause !== "full")) { close(right ? "right" : "luck"); return; }
     if (right) {
-      if (W.cause === "full") alice(mine && mine.id !== 14 ? "ok, but I had been first since yesterday. now my job has a new number and a new place in line." : "ok, but you changed something about my job, didn't you?");
+      if (W.cause === "full") alice(!mine ? "ok, but then where did my job go?" : "ok, but you changed something about my job, didn't you?");
       else if (v.blind) alice("oh, it runs now! it is training on the data that job 12 never finished. is that good?");
       else if (v.drained) alice("ah, that explains it! and cn004 can take jobs again?");
       else if (mine) alice("ah, that explains it! it still says PD " + mine.reason + " though.");
@@ -193,10 +193,11 @@
     if (how === "shown") { h = "It was this one"; s = REPLY[c] + " No shame in it. Pour a fresh cup and try the same ticket again, now that you know where to look." + (bob ? " (And " + bob.user + " is asking what happened to job " + bob.id + ".)" : ""); }
     else if (bob) { h = "It works, and " + bob.user + " would like a word"; s = "You cancelled job " + bob.id + (bob.ran ? ", which had been running for " + T.span(bob.ran) : "") + ". Alice is happy. That was never the only thing to get right."; }
     else if (how === "luck") { h = "Fixed, with the wrong story"; s = "The job runs, but you told her something else. The real one: " + REPLY[c] + " She will repeat your version to everyone."; }
+    else if (v.moved) { h = "Right, and she lost her place"; s = "Nothing was wrong, but her job has a new number now and starts from the back of the line."; }
     else if (left > 1) { h = "Right, and lucky"; s = "When you answered, " + left + " causes still fitted everything you had seen. The next ticket may not be so kind."; }
     else if (v.again) { h = "Fixed, on the second try"; s = "The first resume put a node with a full disk back to work. It drained itself again and took the job down with it."; }
     else if (c === "full" && !v.touched) { h = "The hardest fix: none"; s = "You looked, you knew, and you left it alone."; }
-    else { h = "Closed, and you knew why"; s = "Alice's job is " + (c === "dep" ? "out of the queue and she knows what to repair." : c === "full" ? "still first in line." : "running."); }
+    else { h = "Closed, and you knew why"; s = "Alice's job is " + (c === "dep" ? "out of the queue and she knows what to repair." : c === "full" && !v.running ? "still first in line." : "running."); }
     $("h-d").textContent = h;
     $("d-says").textContent = s + (how === "shown" ? "" : " The tea: " + d + "\u00b0, " + feel(d) + ".");
     var g = "";

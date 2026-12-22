@@ -44,7 +44,7 @@ Nobody loses because the tea went cold. It only tells you how long you walked ar
 
 `sinfo -R` says cn004 is drained, `SlurmdSpoolDir is fu`, cut at 20 characters. Two causes left.
 
-`ssh cn004 du -sh /tmp /var/log /var/spool/slurmd` says 108G, 412M and 3.1M. The folder in the error message is innocent, `/tmp` is not. One cause left, and only now is it time to touch anything: remove the old scratch files, **then** `scontrol update nodename=cn004 state=resume`.
+`ssh cn004 du -sh /tmp /var/log /var/spool/slurmd` says 108G, 412M and 3.1M. The folder in the error message is innocent, `/tmp` is not. One cause left, and only now is it time to touch anything. The scratch folder belongs to job 9, and `squeue` no longer knows job 9, so remove it, **then** `scontrol update nodename=cn004 state=resume`.
 
 Do those last two in the other order and the node takes Alice's job, fails to start it, and drains itself again.
 

@@ -62,7 +62,9 @@
 
   // The scheduler's turn: say why each pending job waits, start the ones that can start.
   function settle(w) {
-    var now = w.min * 60, waiting = w.jobs.filter(function (j) { return j.state === "PD"; }), first = true;
+    var now = w.min * 60;
+    w.jobs.forEach(function (j) { if (j.state === "R" && now - j.began >= j.limit) j.state = "TO"; });   // out of time
+    var waiting = w.jobs.filter(function (j) { return j.state === "PD"; }), first = true;
     waiting.sort(function (a, b) { return b.prio - a.prio || a.id - b.id; });
     waiting.forEach(function (j) {
       if (j.held) { j.reason = j.held; return; }
@@ -129,7 +131,7 @@
     if (/%\.?\d*[^iPjutTMlDRrNQSY.\d]/.test(fmt)) return skip("squeue: this small cluster prints %i %P %j %u %t %T %M %l %D %R %r %N %Q %S");
     return ok(table(w, jobs, fmt, bare));
   }
-  function nodeState(w, n) { return n === "cn004" && w.drain ? "drain" : busy(w, n) ? "alloc" : "idle"; }
+  function nodeState(w, n) { return n === "cn004" && w.drain ? (busy(w, n) ? "drng" : "drain") : busy(w, n) ? "alloc" : "idle"; }
   function sinfo(w, a) {
     if (a[0] === "-R" || a[0] === "--list-reasons") {
       var h = pad("REASON", 20, 1) + " " + pad("USER", 9, 1) + " " + pad("TIMESTAMP", 19, 1) + " NODELIST";
@@ -140,12 +142,12 @@
     var line = function (n, st, list) { return "cpu*         up 2-00:00:00 " + pad(n, 6) + " " + pad(st, 6) + " " + list; };
     var rows = ["PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST"];
     if (same) rows.push(line(4, "alloc", "cn[001-004]"));
-    else { if (s === "drain") rows.push(line(1, s, "cn004")); rows.push(line(3, "alloc", "cn[001-003]")); if (s === "idle") rows.push(line(1, s, "cn004")); }
+    else { if (s === "drain" || s === "drng") rows.push(line(1, s, "cn004")); rows.push(line(3, "alloc", "cn[001-003]")); if (s === "idle") rows.push(line(1, s, "cn004")); }
     return ok(rows.join("\n"));
   }
   function showJob(w, id) {
     var j = find(w, id); if (!j) return no("slurm_load_jobs error: Invalid job id specified");
-    var st = { R: "RUNNING", PD: "PENDING", CA: "CANCELLED" }[j.state], run = j.state === "R";
+    var st = { R: "RUNNING", PD: "PENDING", CA: "CANCELLED", TO: "TIMEOUT" }[j.state], run = j.state === "R";
     return ok(["JobId=" + j.id + " JobName=" + j.name, "   UserId=" + j.user,
       "   Priority=" + (j.held ? 0 : j.prio) + " Account=research QOS=normal",
       "   JobState=" + st + " Reason=" + (j.reason || "None").replace(/ /g, "_") + " Dependency=" + (j.dep || "(null)"),
@@ -197,7 +199,8 @@
         j = find(w, id); if (!j || !live(j)) return no("Invalid job id specified for job " + id);
         if (kv.timelimit === undefined) return skip("scontrol update jobid: this lab knows timelimit=");
         var s = limitSecs(kv.timelimit); if (isNaN(s) || !s) return skip("That is not a time Slurm can read. One day is 1-00:00:00.");
-        if (j.limit > MAXTIME && s <= MAXTIME) j.fresh = w.min;
+        if (s > MAXTIME) return skip("The partition stops at 2 days. Raising a job past that is not simulated here.");
+        if (j.limit > MAXTIME) j.fresh = w.min;
         j.limit = s; w.touched = true; settle(w); return ok("", "change");
       }
     }
@@ -222,7 +225,7 @@
     var s = lim === null ? (w.cause === "limit" ? 3 * DAY : DAY) : limitSecs(lim);
     if (isNaN(s) || !s) return skip("That is not a time Slurm can read. One day is 1-00:00:00.");
     var drained = w.cause === "tmp" || w.cause === "ghost" || w.cause === "stuck";
-    var j = { id: w.next++, name: "train", user: "alice", state: "PD", reason: "", limit: s, node: "", began: 0, submit: T0 + w.min * 60000, prio: 4000, restarts: 0,
+    var j = { id: w.next++, name: "train", user: "alice", state: "PD", reason: "", limit: s, node: "", began: 0, submit: T0 + w.min * 60000, prio: 3000, restarts: 0,
       held: w.cause === "hold" ? "JobHeldUser" : "", dep: "", pin: drained ? "cn004" : "", fresh: w.min };
     w.jobs.push(j); w.touched = true; settle(w);
     return ok("Submitted batch job " + j.id, "change");
@@ -232,8 +235,8 @@
     var line = function (c) { return c.map(function (v, i) { return pad(v, W[i], i === 0); }).join(" "); };
     var rows = [["9", "sweep", "bob", w.cause === "full" ? "RUNNING" : w.cause === "stuck" ? "CANCELLED+" : "COMPLETED", "0:0"],
       ["12", "prep", "alice", w.cause === "dep" ? "FAILED" : "COMPLETED", w.cause === "dep" ? "3:0" : "0:0"]];
-    w.jobs.forEach(function (j) { if (j.id !== 9) rows.push([String(j.id), j.name, j.user, { R: "RUNNING", PD: "PENDING", CA: "CANCELLED+" }[j.state], "0:0"]); });
-    if (find(w, 9) && find(w, 9).state === "CA") rows[0][3] = "CANCELLED+";
+    w.jobs.forEach(function (j) { if (j.id !== 9) rows.push([String(j.id), j.name, j.user, { R: "RUNNING", PD: "PENDING", CA: "CANCELLED+", TO: "TIMEOUT" }[j.state], "0:0"]); });
+    if (find(w, 9)) rows[0][3] = { R: "RUNNING", CA: "CANCELLED+", TO: "TIMEOUT" }[find(w, 9).state];
     for (var i = 0; i < a.length; i++) {
       var x = a[i], v;
       if (x === "-X" || x === "-a") continue;
@@ -440,9 +443,9 @@
     var mine = w.jobs.filter(function (j) { return j.user === "alice" && live(j); }), runs = mine.filter(function (j) { return j.state === "R"; });
     var done;
     if (w.cause === "dep") done = !mine.length;
-    else if (w.cause === "full") done = !w.harmed.length && !w.drain && mine.length === 1 && mine[0].id === 14 && !mine[0].held && mine[0].limit === DAY;
+    else if (w.cause === "full") done = !w.harmed.length && !w.drain && mine.length === 1 && !mine[0].held && mine[0].limit === DAY;
     else done = runs.length >= 1 && !w.drain;
-    return { done: done, harmed: w.harmed, running: runs.length, waiting: mine.length - runs.length, extra: mine.length > 1, blind: w.cause === "dep" && runs.length > 0, again: !!w.again, drained: !!w.drain, touched: w.touched };
+    return { done: done, harmed: w.harmed, running: runs.length, waiting: mine.length - runs.length, extra: mine.length > 1, blind: w.cause === "dep" && runs.length > 0, again: !!w.again, moved: w.cause === "full" && !mine.some(function (j) { return j.id === 14; }), drained: !!w.drain, touched: w.touched };
   }
 
   // One way to close each ticket. The tests run these; Ari quotes them when a reader is stuck.
