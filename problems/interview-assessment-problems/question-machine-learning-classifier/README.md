@@ -94,7 +94,7 @@ The weighted model finds almost four times as many future customers, and its acc
 Is that a good trade? A phone call is cheap and a new deposit isn't, so probably. If a false alarm meant blocking somebody's card, you'd think again. The numbers don't decide that. You do, and saying so in the interview is worth more than the code.
 
 > [!NOTE]
-> These numbers come from the small solver folded at the end of this page, not from scikit-learn, which wasn't installed where it was written. It minimises the same formula, all the way to the bottom. scikit-learn may stop earlier, at `max_iter=50`, so expect its numbers to be close and not necessarily equal.
+> These numbers come from the small solver folded at the end of this page, not from scikit-learn, which wasn't installed where it was written. It minimises the same formula, all the way to the bottom. scikit-learn may stop earlier, at `max_iter=50`, so its numbers may differ from these.
 
 On the 100 test customers the weighted model finds 6 of the 7 yeses, a recall of 0.857. Lovely, but one customer more or less moves that by 14 points. Seven people aren't a test, they're a dinner party.
 
@@ -178,7 +178,7 @@ Fifteen of the twenty are negative. A housing loan or another loan lowers the ch
 
 It's tempting to sort by size and take the smallest. The [notebook next to this page](/problems/interview-assessment-problems/question-machine-learning-classifier/solution.ipynb) does that, with `abs()`, and with these coefficients it would pick `account`, `duration` and `age`. Two of those three push towards *yes*.
 
-And don't read `account` as useless because its number is tiny. It's the effect of **one euro**. A thousand euros more is a different conversation. Coefficients of columns with different units can't be compared by size.
+And don't read `account` as useless because its number is tiny. It's the effect of **one more euro** in the account. A thousand more is a different conversation. Coefficients of columns with different units can't be compared by size.
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: read the sign first, and the size only after the units</summary>
