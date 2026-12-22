@@ -2,7 +2,7 @@
 id: ai-storage-and-fabric-overview
 title: Storage and Fabric for AI Clusters - Overview
 sidebar_label: Overview
-summary: A two-part series on keeping thousands of GPUs fed - parallel filesystems, small files and checkpoint storms, then RDMA, InfiniBand, RoCE and GPUDirect.
+summary: A series on keeping thousands of GPUs fed - parallel filesystems, RDMA and GPUDirect, then NFS, Lustre, DDN and other storage systems, and how to size them.
 level: intermediate
 type: concept
 domains: [systems-and-hpc, system-administration]
@@ -11,7 +11,7 @@ tags: [hpc, gpu, nvidia, storage]
 
 # Storage and Fabric for AI Clusters - Overview
 
-> A two-part series on the least glamorous way to waste a GPU: making it wait for data. By the end you'll know how parallel filesystems and RDMA fabrics keep 10,000 GPUs fed, and how to tell when they don't.
+> A series on the least glamorous way to waste a GPU: making it wait for data. By the end you'll know how parallel filesystems and RDMA fabrics keep 10,000 GPUs fed, and how to tell when they don't.
 
 ---
 
@@ -33,6 +33,12 @@ True, and incomplete in three useful ways:
 |---|------|-------------------------|
 | 1 | [Parallel filesystems](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md) | Why can GPUs starve on storage with petabytes free and bandwidth to spare? |
 | 2 | [RDMA, InfiniBand and GPUDirect](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) | Why does a 400 Gb/s network still leave GPUs waiting, and how do you take the CPU out of the way? |
+| 3 | [NFS](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md) | Why does one silent server freeze every login, and what does a single `cat` cost? |
+| 4 | [Lustre under the hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) | Why does `ls` work while `cat` hangs? |
+| 5 | [DDN and the storage families](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md) | Three quotes all say "parallel": what are you actually buying? |
+| 6 | [Tiers and sizing](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md) | What belongs where, and how much write speed does a checkpoint need? |
+
+Parts 1 and 2 give the ideas. Parts 3 to 6 open the systems themselves; parts 3 and 4 show real output from a test machine.
 
 ## Contents
 
@@ -40,6 +46,11 @@ True, and incomplete in three useful ways:
 |------|-------------|
 | [parallel-filesystems-for-ai](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md) | Lustre architecture, striping, the small-file trap, checkpoint storms |
 | [rdma-infiniband-gpudirect](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) | Two fabrics, RDMA, InfiniBand vs RoCE, GPUDirect RDMA and Storage |
+| [nfs-for-ai-clusters](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md) | NFS on the wire, small files, hard and soft mounts, nconnect, pNFS |
+| [lustre-under-the-hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) | A real Lustre 2.17: striping, message counts, a full OST, a missing OST |
+| [ddn-and-the-storage-families](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md) | DDN EXAScaler and Infinia, Storage Scale, BeeGFS, WEKA, VAST, CephFS, DAOS, 3FS |
+| [storage-tiers-and-sizing](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md) | Object store, parallel file system, NVMe, page cache, and checkpoint sizing |
+| [quick-guide](/fields/system-administration/ai-storage-and-fabric/quick-guide.md) | Steps: a hanging mount, a full Lustre, a new project folder, checkpoint bandwidth |
 
 ## Related reading in this repo
 

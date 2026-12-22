@@ -118,8 +118,10 @@
     "objects": [
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
+      "ai-storage-ddn-and-families",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
+      "ai-storage-tiers-and-sizing",
       "cuda-101",
       "draining-a-gpu-node",
       "gpu-failure-prediction-overview",
@@ -168,8 +170,13 @@
       "ad-join-linux-hpc",
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
+      "ai-storage-ddn-and-families",
+      "ai-storage-lustre-under-the-hood",
+      "ai-storage-nfs",
       "ai-storage-parallel-filesystems",
+      "ai-storage-quick",
       "ai-storage-rdma-gpudirect",
+      "ai-storage-tiers-and-sizing",
       "bash-reference",
       "bash-scripting-basics",
       "before-the-tea-goes-cold",
@@ -346,6 +353,7 @@
   "networking": {
     "label": "Networking",
     "objects": [
+      "ai-storage-nfs",
       "linux-networking",
       "linux-ssh",
       "networking-ip-masks-vlans",
@@ -451,6 +459,7 @@
   "quick": {
     "label": "Quick guide",
     "objects": [
+      "ai-storage-quick",
       "claude-desktop-second-account",
       "dip-quick-guide",
       "directory-services-quick",
@@ -598,8 +607,13 @@
     "label": "Storage",
     "objects": [
       "ai-storage-and-fabric-overview",
+      "ai-storage-ddn-and-families",
+      "ai-storage-lustre-under-the-hood",
+      "ai-storage-nfs",
       "ai-storage-parallel-filesystems",
+      "ai-storage-quick",
       "ai-storage-rdma-gpudirect",
+      "ai-storage-tiers-and-sizing",
       "linux-archives-transfer",
       "linux-file-systems",
       "linux-under-the-hood",

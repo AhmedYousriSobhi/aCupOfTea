@@ -52,17 +52,77 @@
     "related": [],
     "related_by": []
   },
+  "ai-storage-ddn-and-families": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "ai-storage-lustre-under-the-hood"
+    ],
+    "related": [
+      "ai-storage-nfs",
+      "ai-storage-tiers-and-sizing"
+    ],
+    "related_by": [
+      "ai-storage-lustre-under-the-hood",
+      "ai-storage-nfs",
+      "ai-storage-tiers-and-sizing"
+    ]
+  },
+  "ai-storage-lustre-under-the-hood": {
+    "prerequisite_of": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-tiers-and-sizing"
+    ],
+    "prerequisites": [
+      "ai-storage-nfs"
+    ],
+    "related": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-parallel-filesystems"
+    ],
+    "related_by": [
+      "ai-storage-nfs",
+      "ai-storage-quick"
+    ]
+  },
+  "ai-storage-nfs": {
+    "prerequisite_of": [
+      "ai-storage-lustre-under-the-hood"
+    ],
+    "prerequisites": [
+      "ai-storage-parallel-filesystems"
+    ],
+    "related": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-lustre-under-the-hood"
+    ],
+    "related_by": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-quick"
+    ]
+  },
   "ai-storage-parallel-filesystems": {
     "prerequisite_of": [
+      "ai-storage-nfs",
       "ai-storage-rdma-gpudirect"
     ],
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "ai-storage-lustre-under-the-hood",
       "cluster-network-journey",
       "linux-under-the-hood",
       "llm-engineer-journey"
     ]
+  },
+  "ai-storage-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "ai-storage-lustre-under-the-hood",
+      "ai-storage-nfs",
+      "ai-storage-tiers-and-sizing"
+    ],
+    "related_by": []
   },
   "ai-storage-rdma-gpudirect": {
     "prerequisite_of": [],
@@ -71,8 +131,23 @@
     ],
     "related": [],
     "related_by": [
+      "ai-storage-tiers-and-sizing",
       "cluster-network-journey",
       "job-execution-journey"
+    ]
+  },
+  "ai-storage-tiers-and-sizing": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "ai-storage-lustre-under-the-hood"
+    ],
+    "related": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-rdma-gpudirect"
+    ],
+    "related_by": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-quick"
     ]
   },
   "analytic-skill": {
