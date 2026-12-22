@@ -5178,7 +5178,7 @@
       ]
     },
     "status": "stable",
-    "summary": "Imports and the file you should not call random.py, then classes from the first __init__ to properties, inheritance and two parents at once.",
+    "summary": "Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once.",
     "tags": [],
     "title": "Python Classes and Modules",
     "type": "guide",

@@ -259,6 +259,8 @@ more.add(5)
 more.add(5)
 ```
 
+Decided? Then ask it:
+
 ```python
 print(drinks)
 # => {1, 2, 3, 4, 5}

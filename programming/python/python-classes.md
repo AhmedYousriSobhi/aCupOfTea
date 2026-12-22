@@ -2,7 +2,7 @@
 id: python-classes
 title: Python Classes and Modules
 order: 4
-summary: "Imports and the file you should not call random.py, then classes from the first __init__ to properties, inheritance and two parents at once."
+summary: "Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once."
 type: guide
 level: intermediate
 status: stable
