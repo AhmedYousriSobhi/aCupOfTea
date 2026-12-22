@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md?id=try-it-who-hears-the-warning">
@@ -30,7 +30,8 @@
     <p class="lead">Set the cluster and the job, then see whether an evicted job comes back and which part of it hears the early warning.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-s">
+  <div class="bench">
+  <section class="card con" aria-labelledby="h-s">
     <h2 id="h-s"><span class="num">1</span>Set the cluster and the job</h2>
     <p class="sub">A higher-priority job has just arrived and your job is the victim. Change a setting and read the two results underneath.</p>
     <div class="dials">
@@ -52,15 +53,15 @@
       </div>
     </div>
     <p class="sub mt10 nom">The job script has <code>#SBATCH --signal=B:USR1@300</code>, a trap in the batch shell, and a trainer started with <code>srun</code>.</p>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="fate" aria-live="polite"></div>
       <p class="says" id="fatesay"></p>
     </div>
     <pre class="term" id="term" tabindex="0" aria-label="Who hears what"></pre>
-    <p class="note mt10" id="lesson"></p>
+    <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
   </section>
 
-  <section class="card" aria-labelledby="h-x">
+  <section class="card ctl" aria-labelledby="h-x">
     <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
     <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
     <div class="xcards">
@@ -69,6 +70,7 @@
       <button class="xcard" type="button" data-x="wake"><span class="tag">Experiment 3</span><b>Waking the batch shell</b><span><u>Click:</u> same, with <code>send_user_signal</code> on.</span><span><u>Notice:</u> the shell now gets <code>USR1</code> about a second after preemption starts.</span></button>
     </div>
   </section>
+  </div>
 
   <details class="assume"><summary>What this assumes</summary><div>The rows are the measurements on the pages (Slurm 23.11.4, a two-node test cluster, <code>KillWait=30</code>). Timings are ticks, not stopwatches: the end of the grace window was noticed 3 to 25 seconds late. Versions can differ, so rerun the probe on yours.</div></details>
   <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>

@@ -3,7 +3,7 @@ summary: Why accuracy can look high and still mislead on imbalanced classificati
 id: accuracy-paradox
 sidebar_label: "Accuracy Paradox"
 level: beginner
-title: Accuracy Paradox
+title: "The Fraud Model With the Best Score Was the One That Did Nothing"
 type: concept
 status: stable
 domains:

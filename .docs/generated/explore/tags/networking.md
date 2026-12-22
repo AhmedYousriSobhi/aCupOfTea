@@ -2,6 +2,10 @@
 
 # Networking
 
+- [Chapter 11: Managing Red Hat Enterprise Linux Networking](/fields/system-administration/linux-basics/linux-administration/networking.md) — List, create, change and activate network connections with nmcli, then the hostname and DNS settings of a Red Hat machine. *(intermediate · 3 min)*  
+  [`networking`](/.docs/generated/explore/tags/networking.md)
+- [Chapter 9: Configuring and Securing OpenSSH Service](/fields/system-administration/linux-basics/linux-administration/ssh.md) — Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshd_config. *(intermediate · 4 min)*  
+  [`networking`](/.docs/generated/explore/tags/networking.md)
 - [Check a Node's Address, Mask and Route](/fields/system-administration/networking/quick-guide.md) — Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask. *(beginner · 4 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`networking`](/.docs/generated/explore/tags/networking.md) [`quick`](/.docs/generated/explore/tags/quick.md)
 - [The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs](/fields/system-administration/networking/network.md) — Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask. *(beginner · 8 min)*  

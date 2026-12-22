@@ -52,10 +52,10 @@ At that point you have a secure channel, the same one an interactive `ssh` login
 
 ### Watch the handshake
 
-Add `-v` and `scp` shows you every step. These are the lines that matter from a real upload (`scp -v local.txt alice@127.0.0.1:/tmp/`), in order:
+Add `-v` and `scp` shows you every step. These are the lines that matter from a real upload (`scp -v local.txt laila@127.0.0.1:/tmp/`), in order:
 
 ```text
-Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp      # scp starts ssh for you
+Executing: program /usr/bin/ssh host 127.0.0.1, user laila, command sftp      # scp starts ssh for you
 debug1: Connecting to 127.0.0.1 [127.0.0.1] port 2222.
 debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
 debug1: kex: algorithm: mlkem768x25519-sha256                                 # the shared secret
@@ -63,17 +63,17 @@ debug1: kex: host key algorithm: ssh-ed25519                                  # 
 debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
 debug1: Server host key: ssh-ed25519 SHA256:06UlInlLVwvyzOjnTWS+SwKSgkhX33gSUOf8Ki1+HTw
 debug1: SSH2_MSG_NEWKEYS received                                             # encryption is on from here
-debug1: Offering public key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
-debug1: Server accepts key: /home/alice/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+debug1: Offering public key: /home/laila/.ssh/id_ed25519 ED25519 SHA256:bCz9...
+debug1: Server accepts key: /home/laila/.ssh/id_ed25519 ED25519 SHA256:bCz9...
 Authenticated to 127.0.0.1 ([127.0.0.1]:2222) using "publickey".
 ```
 
-The first line is the whole architecture in one sentence: `scp` **runs `ssh`** and hands it a command. Then the key exchange picks a hybrid post-quantum algorithm, the server signs with its Ed25519 host key, the session switches to ChaCha20-Poly1305, and only then does Alice's key prove who she is. The server's side of the same moment:
+The first line is the whole architecture in one sentence: `scp` **runs `ssh`** and hands it a command. Then the key exchange picks a hybrid post-quantum algorithm, the server signs with its Ed25519 host key, the session switches to ChaCha20-Poly1305, and only then does Laila's key prove who she is. The server's side of the same moment:
 
 ```text
 Connection from 127.0.0.1 port 47108 on 127.0.0.1 port 2222 rdomain ""
 debug1: kex: algorithm: mlkem768x25519-sha256 [preauth]
-Accepted publickey for alice from 127.0.0.1 port 47108 ssh2: ED25519 SHA256:bCz9...
+Accepted publickey for laila from 127.0.0.1 port 47108 ssh2: ED25519 SHA256:bCz9...
 ```
 
 > [!NOTE]
@@ -107,7 +107,7 @@ So the SSH connection acts as a secure pipe for these structured commands and ra
 Here it is happening. An upload with `-O`, client side, after the handshake above:
 
 ```text
-Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command scp -v -t /tmp/
+Executing: program /usr/bin/ssh host 127.0.0.1, user laila, command scp -v -t /tmp/
 debug1: Sending command: scp -v -t /tmp/          # "run scp in target mode over there"
 Sending file modes: C0644 6 local.txt              # the control line: mode 0644, 6 bytes, the name
 Sink: C0644 6 local.txt                            # the remote scp -t received it
@@ -118,7 +118,7 @@ and the server, which simply runs the command it was asked to:
 
 ```text
 debug1: server_input_channel_req: channel 0 request exec reply 1
-Starting session: command for alice from 127.0.0.1 port 47118 id 0
+Starting session: command for laila from 127.0.0.1 port 47118 id 0
 ```
 
 A download with `-O` is the mirror image: `Sending command: scp -v -f /tmp/file.txt`, and the `C0644 7 file.txt` line now comes from the remote side.
@@ -131,7 +131,7 @@ A download with `-O` is the mirror image: `Sending command: scp -v -f /tmp/file.
 The same upload without `-O`. The client asks for a subsystem, not a command:
 
 ```text
-Executing: program /usr/bin/ssh host 127.0.0.1, user alice, command sftp
+Executing: program /usr/bin/ssh host 127.0.0.1, user laila, command sftp
 debug1: Sending subsystem: sftp
 Transferred: sent 3932, received 4624 bytes, in 0.1 seconds
 debug1: Exit status 0
@@ -142,7 +142,7 @@ and the server starts its SFTP server for it:
 ```text
 debug1: server_input_channel_req: channel 0 request subsystem reply 1
 debug1: subsystem: exec() /usr/lib/openssh/sftp-server
-Starting session: subsystem 'sftp' for alice from 127.0.0.1 port 47108 id 0
+Starting session: subsystem 'sftp' for laila from 127.0.0.1 port 47108 id 0
 ```
 
 `request exec` versus `request subsystem`: that one line in the server log tells you which protocol a copy used.
@@ -162,7 +162,7 @@ scp: Connection closed                 # exit status 255: all the nightly job ev
 The server says exactly why:
 
 ```text
-subsystem request for sftp by user alice failed, subsystem not found
+subsystem request for sftp by user laila failed, subsystem not found
 ```
 
 The same copy with `-O` went through (`Sending command: scp -v -t /tmp/`, `Exit status 0`).

@@ -318,10 +318,10 @@ The official guide says `squeue` reports all the pending tasks of one record on 
 ```
 $ squeue
 JOBID            PARTITION  NAME  USER   ST  TIME  NODES  NODELIST(REASON)
-12345_[8-1000]   normal     sim   alice  PD  0:00  1      (Resources)
-12345_5          normal     sim   alice  R   0:42  1      node041
-12345_6          normal     sim   alice  R   0:42  1      node042
-12345_7          normal     sim   alice  R   0:41  1      node043
+12345_[8-1000]   normal     sim   laila  PD  0:00  1      (Resources)
+12345_5          normal     sim   laila  R   0:42  1      node041
+12345_6          normal     sim   laila  R   0:42  1      node042
+12345_7          normal     sim   laila  R   0:41  1      node043
 ```
 
 | You see | It means |

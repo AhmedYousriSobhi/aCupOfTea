@@ -1,170 +1,171 @@
 ---
 id: git-cli
-summary: Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit.
+summary: "The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key."
 type: guide
 domains: [software-engineering]
 relations:
   related: [git-know-how]
 ---
 # Git CLI
-In the context of Git, "gh" refers to the GitHub CLI tool, which is a command-line interface for interacting with GitHub repositories. It provides a convenient way to manage GitHub-specific features, such as issues, pull requests, and releases, directly from your terminal. The GitHub CLI is available for macOS, Windows, and Linux, and it can be installed using a package manager or by downloading the binary from the GitHub CLI website.
 
-## Table of Contents
-- [Git](#git)
-  - [Table of Contents](#table-of-contents)
-  - [Command Line Interface (CLI)](#command-line-interface-cli)
-    - [CLI Benefits](#cli-benefits)
-    - [HTTP vs CLI Cloning](#http-vs-cli-cloning)
-    - [Usage Examples](#usage-examples)
-    - [How to Use?](#how-to-use)
-  - [Git Steps - SSH Key Configuration](#git-steps---ssh-key-configuration)
-  - [Git Steps to Manage Multiple Users](#git-steps-to-manage-multiple-users)
-  - [How to Remove Last Pushed Commit ?](#how-to-remove-last-pushed-commit-)
-  - [Classic GitHub Workflow (Fork -\> Modify -\> Pull Request -\> Merge)](#classic-github-workflow-fork---modify---pull-request---merge)
-    - [Step-1: Fork](#step-1-fork)
-    - [Step-2: Clone and Modify](#step-2-clone-and-modify)
-    - [Step-3: Open a Pull Request (PR)](#step-3-open-a-pull-request-pr)
-    - [Step-4: Merge (in repo A)](#step-4-merge-in-repo-a)
-    - [Workflow Diagram](#workflow-diagram)
-  - [Situation - Sync Repo-A/dev with Fork Repo-B/dev-updated](#situation---sync-repo-adev-with-fork-repo-bdev-updated)
-    - [Objective](#objective)
-    - [Should I Sync My Fork Before Opening a PR, or just create PR as-is?](#should-i-sync-my-fork-before-opening-a-pr-or-just-create-pr-as-is)
-    - [Solution - Best Practice](#solution---best-practice)
-  - [Situation - Reviewing Merge PR to my Commit](#situation---reviewing-merge-pr-to-my-commit)
-    - [Objective](#objective-1)
-    - [Solution - Best Practice](#solution---best-practice-1)
-  - [Handy Commands](#handy-commands)
-  - [To be Cont....](#to-be-cont)
+Your code is committed and pushed, and now you need a pull request. So you leave the terminal, open a browser, find the repository, find the button. `gh`, the GitHub CLI, is for people who would rather have stayed where they were.
 
-## CLI Benefits
-Here are some of the benefits of using the GitHub CLI:
+Two tools, two jobs. `git` keeps the history of your files and works with any server. `gh` talks to GitHub about the things Git knows nothing about: issues, pull requests and releases.
 
-|Benefit|Details|
+If it's Git itself you came for, [Git know-how](/programming/version-control/know-how.md) covers the daily workflow, several accounts on one machine and undoing a pushed commit, and the [case study](/programming/version-control/case-study.md) covers the messy situations.
+
+## Install it and sign in
+
+| System | How to install `gh` |
 |-|-|
-|Efficiency| It allows you to perform GitHub tasks without having to switch between the terminal and a web browser.
-|Automation| You can use scripts to automate repetitive tasks, such as creating issues or updating pull requests.
-|Customization| You can create custom aliases and extensions to personalize your GitHub CLI experience.
+| macOS | Homebrew, or the binary from the GitHub CLI website |
+| Windows | Chocolatey, or the installer from the website |
+| Linux | Your distribution's package manager |
 
-## HTTP vs CLI Cloning
-Normal HTTP cloning and gh clone are both methods for cloning a Git repository, but there are some key differences between the two.
+Then introduce yourself, once:
 
-Normal HTTP cloning involves downloading the contents of the repository directly from the Git server using the HTTP protocol. This method is simple to use, but it can be slow and unreliable, especially for large repositories.
-
-gh clone is a command provided by the GitHub CLI tool that uses GitHub-specific APIs to clone repositories. This method is more efficient and reliable than normal HTTP cloning, and it also supports additional features, such as cloning private repositories and using SSH authentication.
-
-Here is a table summarizing the key differences between normal HTTP cloning and gh clone:
-
-|Feature|	Normal HTTP cloning|	gh clone|
-|-|-|-|
-Protocol|	HTTP|	GitHub-specific APIs|
-Speed|	Slow|	Efficient|
-Reliability|	Unreliable|	Reliable|
-Supported features|	Cloning public repositories|	Cloning public and private repositories, using SSH authentication
-
-In general, it is recommended to use gh clone for cloning Git repositories whenever possible. It is a more efficient, reliable, and feature-rich method than normal HTTP cloning.
-
-## Usage Examples
-Here are some examples of how to use the GitHub CLI:
-
-|Action|Command|
-|-|-|
-|Create an issue| gh issue create "Describe the issue here"
-|List open pull requests| gh pr list
-|Create a new release| gh release create "Version 1.0.0" -t "v1.0.0"
-
-Here is an example of how to clone a repository using gh clone:
-Bash
-```
-gh clone https://github.com/google/bard
-```
-
-This will clone the google/bard repository to the current directory. If you want to clone the repository to a different directory, you can specify the directory name as an argument to the gh clone command. For example, the following command will clone the google/bard repository to the directory named bard:
-Bash
-```
-gh clone https://github.com/google/bard bard
-```
-
-## How to Use GitHub CLI?
-Here are the general steps on how to use the GitHub CLI:
-
-1. Install the GitHub CLI:
-
-    -  For macOS, download the binary from the GitHub CLI website or use Homebrew to install it.
-    -  For Windows, download the installer from the GitHub CLI website or use Chocolatey to install it.
-    -  For Linux, use your distribution's package manager to install the GitHub CLI package.
-
-2. Authenticate with GitHub:
-    - Open a terminal window and run the command gh auth login.
-    - Follow the on-screen instructions to sign in to your GitHub account.
-    - GitHub CLI will store your credentials securely.
-
-3. Use GitHub CLI commands:
-    - There are many different GitHub CLI commands available for managing issues, pull requests, repositories, and other GitHub features.
-    - You can find a list of all available commands by running the command gh help.
-    - For help with a specific command, run the command gh help <command>.
-
-4. Customize your GitHub CLI experience:
-    - You can create custom aliases for frequently used commands.
-    - You can install extensions to add additional features to GitHub CLI.
-    - You can configure GitHub CLI settings to personalize your experience.
-
-Here are some examples of how to use GitHub CLI commands:
-- Create an issue: gh issue create "Describe the issue here"
-- List open pull requests: gh pr list
-- Create a new release: gh release create "Version 1.0.0" -t "v1.0.0"
-- Clone a repository: gh clone https://github.com/google/bard
-
-For more information on the GitHub CLI, please refer to the official documentation: https://github.com/cli/cli
-
-## Git Steps - SSH Key Configuration
-
-1. In case of any unwanted SSH Key file, Start by removing them:
-    - Open a terminal window and navigate to the directory where your SSH key files are stored.
-    - Locate the id_rsa and id_rsa.pub files.
-    - Delete both files using the rm command.
-    - For example, to delete the id_rsa and id_rsa.pub files, you would run the following commands:
-```
-# delete the private key file (rm = remove, no recycle bin)
-rm ~/.ssh/id_rsa
-# delete the matching public key file
-rm ~/.ssh/id_rsa.pub
-```
-2. Remove the SSH key from your GitHub account:
-    - Go to your GitHub account settings.
-    - Click on the "SSH and GPG keys" tab.
-    - Find the SSH key that you want to remove and click on the "Delete key" button.
-
-3. Re-generate the SSH key:
-    - Open a terminal window and run the following command:
 ```bash
-# generate a new SSH key pair; it asks where to save it
+# sign in to GitHub; it asks a few questions and stores the credentials
+gh auth login
+```
+
+That's the whole setup. What does it buy you?
+
+## The commands you'll type most
+
+```bash
+# open an issue in the repository you are standing in
+gh issue create --title "Short title" --body "Describe the issue here"
+
+# list the open pull requests
+gh pr list
+
+# publish a release: the tag first, then the title people will read
+gh release create v1.0.0 --title "Version 1.0.0"
+```
+
+Watch the order in the last one. The first word after `create` is the tag, and a Git tag can't contain spaces. `gh release create "Version 1.0.0"` asks for a tag that can't exist.
+
+Nobody remembers the rest, and nobody has to:
+
+```bash
+# list every command
+gh help
+# explain one of them, here "gh pr"
+gh help pr
+```
+
+Because these are plain commands, a script can run them too: opening the same issue every Monday, or updating a pull request at the end of a build. When you catch yourself typing the same long line again, give it a short name with `gh alias`, or look for an extension that already does it.
+
+There's one more command everybody meets early, and it has a reputation it didn't earn.
+
+## Does gh clone faster than git?
+
+No. Here is `gh repo clone` with Git's own tracing switched on:
+
+```bash
+# GIT_TRACE=1 makes Git print each command it is asked to run
+GIT_TRACE=1 gh repo clone octocat/Hello-World
+# trace: built-in: git clone git@github.com:octocat/Hello-World.git Hello-World
+# (the address starts with https:// when that is your protocol)
+```
+
+It runs `git clone`. Same download, same speed, same reliability. What you get is less typing and a little help with forks:
+
+| | `git clone` | `gh repo clone` |
+|-|-|-|
+| You type | The full address | `OWNER/REPO` is enough |
+| Protocol | The one in the address | Your setting: `gh config get git_protocol` |
+| Private repositories | Yes, once Git has your SSH key or token | Yes, once `gh auth login` is done |
+| Cloning a fork | You add the original repository yourself | Adds it as a remote named `upstream` |
+
+Want the folder to have another name? Put it at the end:
+
+```bash
+# the same repository, into a folder named hello
+gh repo clone octocat/Hello-World hello
+```
+
+All of this assumes GitHub recognises you. Some mornings it doesn't.
+
+## When GitHub stops accepting your SSH key
+
+You push, and GitHub answers `Permission denied (publickey)`. If the key is lost, mixed up or simply not yours any more, the quickest way out is a fresh pair: remove the old key on both sides, make a new one, and show GitHub the public half.
+
+### 1. Remove the old key
+
+> [!WARNING]
+> Check what else uses this key before you delete it.
+>
+> <details>
+> <summary>Why, and a safer way</summary>
+>
+> The same key may open other servers, and deleting the private half locks you out of all of them. There is no recycle bin behind `rm`.
+>
+> Renaming both files instead of deleting them gives you the same clean start, and a way back.
+>
+> </details>
+
+```bash
+# delete the private key file
+rm ~/.ssh/id_ed25519
+# delete the matching public key file
+rm ~/.ssh/id_ed25519.pub
+```
+
+Your files may be called `id_rsa` and `id_rsa.pub`: that was the default name before OpenSSH 9.5.
+
+On GitHub, open **Settings**, then **SSH and GPG keys**, find the old key and click **Delete**.
+
+### 2. Make a new one
+
+```bash
+# create a key pair; it asks for a file name and a passphrase
 ssh-keygen
 ```
 
-- When prompted, enter a filename for the key pair.
-- Then, enter a passphrase for the key. This is optional, but it is recommended for security reasons.
-- Your SSH key pair will be generated.
-- The public key will be saved to a file called id_rsa.pub, and the private key will be saved to a file called id_rsa.
+Press Enter to accept the default name. The passphrase is optional, and worth having: without it, anyone who copies the file is you.
 
-4. Add the public key to your GitHub account:
-    - Copy the contents of the id_rsa.pub file to your clipboard.
-    - Go to your GitHub account settings.
-    - Click on the "SSH and GPG keys" tab.
-    - Click on the "New SSH key" button.
-    - Paste the contents of your clipboard into the "Key" field.
-    - Give your key a title, such as "My new SSH key for GitHub".
-    - Click on the "Add SSH key" button.
+You now have two files. `id_ed25519` is the private key and never leaves your machine. `id_ed25519.pub` is the public one, and it's the only one you ever paste anywhere.
 
-5. Re-configure GitHub CLI to use SSH:
-    - Open a terminal window and run the following command:
+### 3. Give GitHub the public half
 
 ```bash
-# make Git call ssh with this key file for all repos of this user
-git config --global core.sshCommand "ssh -o IdentityFile=$HOME/.ssh/yousri_per"
+# print the public key, ready to copy
+cat ~/.ssh/id_ed25519.pub
 ```
-- This will configure GitHub CLI to use the id_rsa key for SSH authentication.
 
-6. Retry the gh command:
-    - Once you have completed these steps, you should be able to retry the gh command without any errors.
+Back in **SSH and GPG keys**, click **New SSH key**, paste the line into **Key**, and give it a title you'll recognise in a year. "My new SSH key" won't be new for long; the name of the laptop will still be true.
 
-This process will ensure that you start with a fresh set of SSH keys and that your GitHub account is properly configured to use them.
+### 4. Point your tools at it
+
+```bash
+# tell gh to clone over SSH from now on
+gh config set git_protocol ssh
+
+# say hello; -T means "no shell, just check the login"
+ssh -T git@github.com
+```
+
+GitHub greets you by name and adds that it does not provide shell access. That second half sounds like a refusal. It's the success message.
+
+Only if you saved the key under a name of your own, tell Git where it is:
+
+```bash
+# use this key file for every repository of this user
+git config --global core.sshCommand "ssh -o IdentityFile=$HOME/.ssh/my_key_name"
+```
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: two accounts, two keys, never one global setting</summary>
+
+`core.sshCommand` with `--global` applies one key to every repository you have. With a second GitHub account that is exactly wrong. Give each account its own key and its own entry in the SSH config, as in [Git know-how](/programming/version-control/know-how.md).
+
+</details>
+
+Now run the command that failed this morning.
+
+## References
+
+- GitHub CLI: [https://github.com/cli/cli](https://github.com/cli/cli)
+- OpenSSH 9.5 release notes, where Ed25519 became the default key: [https://www.openssh.com/txt/release-9.5](https://www.openssh.com/txt/release-9.5)

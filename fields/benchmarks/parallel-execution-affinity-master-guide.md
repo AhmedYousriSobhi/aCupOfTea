@@ -1,7 +1,7 @@
 ---
 summary: "How to place processes, threads and GPUs on a node: srun vs mpirun, NUMA, CPU binding syntax and GPU mapping, with tuning advice for HPL and NCCL."
 id: parallel-execution-and-affinity
-title: Parallel Execution and Affinity
+title: "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
 sidebar_label: Parallel Execution and Affinity
 type: guide
 status: stable

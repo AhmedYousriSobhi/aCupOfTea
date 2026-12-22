@@ -1,0 +1,61 @@
+/* "Right, then fast": a workbench. Left the program you edit in place, right what it printed; under it the map of all programs
+   and the dares. Colours come from lab.css; the program keeps one dark look in both themes, like the terminal pictures. */
+:root { --k-bg: #0f1419; --k-bar: #1d2430; --k-line: #344051; --k-ink: #e6edf3; --k-mut: #9aa7b4; --k-ok: #5fd29b; --k-hot: #ffb454; --k-blue: #8cb4ec; }
+
+.bench { display: grid; margin: 14px 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--card); }
+@media (min-width: 760px) { .bench { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
+.code { background: var(--k-bg); color: var(--k-ink); font: 400 .92rem/1.5 var(--mono); padding-bottom: 14px; min-width: 0; }
+.file { display: flex; justify-content: space-between; gap: 10px; background: var(--k-bar); color: var(--k-mut); padding: 9px 16px; font-size: .82rem; }
+.file b { color: var(--k-ink); }
+.lines, .cmd { padding: 12px 16px 6px; }
+.code p { margin: 0; min-height: 30px; display: flex; flex-wrap: wrap; align-items: center; white-space: pre-wrap; }
+.code i { color: var(--k-blue); font-style: normal; } .code u { color: var(--k-hot); text-decoration: none; }
+#red { color: var(--k-hot); }
+.in1 { padding-left: 2ch; } .in2 { padding-left: 4ch; } .gap { margin-top: 4px !important; }
+.after { color: var(--k-mut); }
+.code select {
+  -webkit-appearance: none; appearance: none; min-height: 44px; max-width: 100%; padding: 0 22px 0 4px; margin: 0 1px; border: 0; border-bottom: 2px dashed var(--k-ok); border-radius: 6px 6px 0 0;
+  color: var(--k-ok); background: rgba(95, 210, 155, .08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235fd29b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 6px center;
+  font: 700 .92rem var(--mono); cursor: pointer; text-overflow: ellipsis;
+}
+.code select:hover { background-color: rgba(95, 210, 155, .2); }
+.code select option { background: var(--k-bar); color: var(--k-ink); }
+.code :focus-visible { outline-color: var(--k-ok); }
+.cmd { border-top: 1px solid var(--k-line); margin-top: 8px; padding-top: 6px; color: var(--k-mut); }
+.run { display: block; width: calc(100% - 32px); min-height: 50px; margin: 10px 16px 0; border: 0; border-radius: 11px; background: var(--k-ok); color: #0c1a13; font: 800 1.05rem var(--font); cursor: pointer; }
+.run:active { transform: translateY(1px); }
+
+.answer { padding: 18px 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; min-height: 380px; }
+.answer p { margin: 0; } .cap { color: var(--mut); font-size: .84rem; }
+.count { font: 800 clamp(2rem, 8vw, 2.9rem)/1.1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ms { color: var(--mut); }
+.ask { background: var(--kettle-t); border-radius: 14px; padding: 14px 16px; } .ask p { font-weight: 650; margin-bottom: 10px; }
+.verdict { padding: 12px 16px; border-radius: 14px; background: var(--leaf-t); }
+.verdict b { display: block; font-size: 1.08rem; } .verdict.bad { background: var(--kettle-t); }
+.whos { display: grid; gap: 4px; margin-top: 6px; }
+.who { display: grid; grid-template-columns: 2.4em 1fr; align-items: center; gap: 6px; font: 400 .74rem var(--mono); color: var(--mut); }
+.who span:last-child { height: 14px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--bg); }
+.who b { display: block; height: 100%; width: 0; background: var(--leaf); transition: width .5s ease-out; }
+.whos.many { gap: 2px; } .whos.many .who { line-height: 1; } .whos.many .who span:last-child { height: 10px; }
+
+.map svg { display: block; width: 100%; height: auto; }
+.map .band { fill: var(--bg); stroke: var(--line); } .map .band.bad { fill: var(--kettle-t); stroke: none; }
+.map text { fill: var(--mut); font: 500 12px var(--font); } .map text.name { font-weight: 700; fill: var(--ink); }
+.map .tick { stroke: var(--line); } .map .one { stroke: var(--ink); stroke-dasharray: 4 4; }
+.map .dot { fill: var(--leaf); stroke: var(--card); stroke-width: 1.5; } .map .dot.bad { fill: var(--kettle); }
+.map .dot.fog { fill: transparent; stroke: var(--mut); stroke-width: 1; opacity: .55; }
+.map .dot.now { stroke: var(--ink); stroke-width: 3; }
+
+.dares { margin: 26px 0 18px; } .dares small { color: var(--mut); font-weight: 500; font-size: .84rem; margin-left: 6px; }
+.dares ul { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 18px 14px; border-top: 5px solid var(--kettle); border-radius: 4px; }
+@media (min-width: 620px) { .dares ul { grid-template-columns: 1fr 1fr; } }
+.dares li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 5px 5px 14px 14px; padding: 14px 16px; }
+.dares li::before { content: ""; position: absolute; top: -15px; left: 28px; height: 14px; border-left: 2px solid var(--mut); }
+.dares b { display: block; } .dares li p { margin: 4px 0 0; color: var(--mut); font-size: .93rem; }
+.dares li.done { background: var(--leaf-t); border-color: var(--leaf); } .dares li.done p { color: var(--ink); }
+.dares li.done b::before { content: "\2713  "; color: var(--leaf); }
+/* phones: the dares hang side by side and swipe, so the lab stays short */
+@media (max-width: 619px) {
+  .dares ul { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+  .dares li { flex: 0 0 82%; scroll-snap-align: start; }
+}

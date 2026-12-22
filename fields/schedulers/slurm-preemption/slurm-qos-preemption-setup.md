@@ -187,7 +187,7 @@ Now the question from the beginning: which tier does a job get when the user typ
 
 | Way | How | Good for |
 | --- | --- | --- |
-| Default QOS on the association | `sacctmgr modify user alice set DefaultQOS=low` | plain defaults, nothing to maintain |
+| Default QOS on the association | `sacctmgr modify user laila set DefaultQOS=low` | plain defaults, nothing to maintain |
 | Submit script | [`job_submit.lua`](/fields/schedulers/slurm-preemption/slurm-job-submit-lua.md) | rewriting what the user typed, e.g. `--qos=high` into `high_<account>` |
 
 In the test cluster, a job submitted with no `--qos` by a user whose `DefaultQOS` was `low` came out as `low`, with the submit script doing nothing. If "everyone types `--qos=high_bio` themselves" is acceptable, you can stop here and skip Lua entirely.

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md?id=try-it-what-does-each-fence-stop">
@@ -30,21 +30,22 @@
     <p class="lead">Flip the switches in <code>cgroup.conf</code> and run the three probes from the page. See which ones leak.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-s">
+  <div class="bench">
+  <section class="card con" aria-labelledby="h-s">
     <h2 id="h-s"><span class="num">1</span>Flip the switches</h2>
     <p class="sub"><code>task/cgroup</code> is loaded on this node, which has eight GPUs. A test job asks for 1 GPU, 2 cores and 500 MB. Change a switch and read the three probes.</p>
     <div class="dials">
 <div class="dial"><div class="dial-head"><label id="dv-l"><code>ConstrainDevices</code></label></div><div class="seg" role="radiogroup" aria-labelledby="dv-l" id="dv"><button type="button" role="radio" aria-checked="true" data-v="no">no (the default)</button><button type="button" role="radio" aria-checked="false" data-v="yes">yes</button></div></div><div class="dial"><div class="dial-head"><label id="co-l"><code>ConstrainCores</code></label></div><div class="seg" role="radiogroup" aria-labelledby="co-l" id="co"><button type="button" role="radio" aria-checked="true" data-v="no">no (the default)</button><button type="button" role="radio" aria-checked="false" data-v="yes">yes</button></div></div><div class="dial"><div class="dial-head"><label id="ra-l"><code>ConstrainRAMSpace</code></label></div><div class="seg" role="radiogroup" aria-labelledby="ra-l" id="ra"><button type="button" role="radio" aria-checked="true" data-v="no">no (the default)</button><button type="button" role="radio" aria-checked="false" data-v="yes">yes</button></div></div>
     </div>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="fate" aria-live="polite"></div>
       <p class="says" id="fatesay"></p>
     </div>
     <pre class="term" id="term" tabindex="0" aria-label="What the three probes print"></pre>
-    <p class="note mt10" id="lesson"></p>
+    <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
   </section>
 
-  <section class="card" aria-labelledby="h-x">
+  <section class="card ctl" aria-labelledby="h-x">
     <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
     <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
     <div class="xcards">
@@ -53,6 +54,7 @@
       <button class="xcard" type="button" data-x="all"><span class="tag">Experiment 3</span><b>Loaded is not applied</b><span><u>Click:</u> leaves every switch at its default.</span><span><u>Notice:</u> all three probes leak, although the plugin is running. SchedMD's example config turns the fences on together.</span></button>
     </div>
   </section>
+  </div>
 
   <details class="assume"><summary>What this assumes</summary><div>The probes are the ones in the page's "Verify it in ten minutes" section, and the three results come from its table. They are not measurements: the page was not run on a live cluster, so try them on a test node first. Memory limits also need a memory-aware <code>SelectTypeParameters</code> and, on Debian and Ubuntu, the memory controller enabled.</div></details>
   <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>

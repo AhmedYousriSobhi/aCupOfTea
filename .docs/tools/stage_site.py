@@ -72,6 +72,8 @@ RELATED_MARK = "<!-- related-block -->"
 RECENT_RE = re.compile(r"<!-- recent:start -->.*?<!-- recent:end -->", re.S)
 RECENT_COUNT = 6
 NOT_RECENT = {"README.md", "SPEC.md", "CLAUDE.md"}
+# folders made by splitting a page that was already here: new files, but nothing new to read
+SPLIT_FOLDERS = ("fields/system-administration/linux-basics/linux-administration/",)
 INDEX_RE = re.compile(r"^## +Contents\s*$", re.M)
 SW_TEMPLATE = ".docs/sw-template.js"
 # local scripts/stylesheets and pinned CDN files that index.html loads (the offline shell)
@@ -322,19 +324,22 @@ def last_updated(src, pages):
 
 
 def recent_pages(src, pages, count=RECENT_COUNT):
-    """[(date, page)] newest first: pages added (not renamed) in git history."""
+    """[(date, page)] newest first: pages added (not renamed) in git history, one per folder,
+    so a new series takes one line and not the whole list."""
     try:
         log = subprocess.run(["git", "-C", src, "log", "--diff-filter=A", "-M", "--format=@%cs",
                               "--name-only", "--", "*.md"],
                              capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
-    wanted = {p for p in pages if p not in NOT_RECENT and not p.endswith("/README.md")}
-    found, day = [], None
+    wanted = {p for p in pages if p not in NOT_RECENT and not p.endswith("/README.md")
+              and not p.startswith(SPLIT_FOLDERS)}
+    found, folders, day = [], set(), None
     for line in log.splitlines():
         if line.startswith("@"):
             day = line[1:]
-        elif line in wanted:
+        elif line in wanted and os.path.dirname(line) not in folders:
+            folders.add(os.path.dirname(line))
             found.append((day, line))
     return found[:count]
 
@@ -362,7 +367,7 @@ HOME_QUOTE_RE = re.compile(r"^> \*\*Knowledge, served in short sips\.\*\*[^\r\n]
 def render_home(text, pages):
     """The deployed homepage, built from README.md (the source is unchanged):
     one H1 and the tagline under it, the logo from the repository, a Search button and a link to the Map,
-    a place for 'Continue reading' (filled in the browser) and page counts in the menu table."""
+    Ari's bar and a place for 'Continue reading' (both filled in the browser), and page counts in the menu table."""
     text = HOME_TOP_RE.sub(lambda m: f"# aCupOfTea\n\n*{m.group(1)}*\n", text, count=1)
     text = HOME_LOGO_RE.sub("(.docs/icons/logo.png)", text, count=1)
     counts = {}
@@ -376,6 +381,7 @@ def render_home(text, pages):
     extra = ('\n<div class="home-actions"><button type="button" class="home-search">'
              '\U0001F50D Search pages and code</button>'
              '<a class="home-map" href="#/.docs/generated/explore/map">\U0001F5FA\uFE0F Open the map of the site</a></div>\n'
+             '<div id="ari-bar"></div>\n'  # filled by .docs/ari-bar.js; empty without JavaScript
              '<div class="home-continue" hidden></div>\n')
     return HOME_QUOTE_RE.sub(lambda m: m.group(0) + extra, text, count=1)
 
@@ -427,7 +433,8 @@ def write_service_worker(src, out):
     with open(index, encoding="utf-8") as f:
         assets = [u[2:] if u.startswith("./") else u for u in ASSET_RE.findall(f.read())]
     shell = ["./", "index.html", ".docs/_sidebar.md", ".docs/_navbar.md", ".docs/_404.md", "README.md"]
-    shell += [p for p in (".docs/index-titles.json", ".docs/last-updated.json")
+    shell += [p for p in (".docs/index-titles.json", ".docs/last-updated.json", ".docs/generated/paths.json",
+                          ".docs/ari-bar.js", ".docs/ari-bar.css", ".docs/icons/ari-bar.svg")
               if os.path.exists(os.path.join(out, p))]
     shell += [a for a in assets
               if a not in shell and (a.startswith("https://") or os.path.exists(os.path.join(out, a)))]
@@ -492,6 +499,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     glossary_terms = glossary_links.parse(texts.get(glossary_links.GLOSSARY, ""))
     term_links = 0
     echo_marks = 0
+    asks = {}  # page -> {term: reminder}, what Ari may ask about later (ari-bar.js, the second sip)
     in_palace = palace_routes(out)
     page_titles = {}
     for path, text in texts.items():
@@ -524,7 +532,10 @@ def stage(src, out, base_url=DEFAULT_BASE):
         body, n_terms = glossary_links.link_terms(path, drop_toc(path, new), glossary_terms)
         term_links += n_terms
         if split is not None:
-            body, n_echo = echoes.apply(path, body, echoes.from_front_matter(split[0]))
+            taught = echoes.from_front_matter(split[0])
+            if taught:
+                asks[path] = taught
+            body, n_echo = echoes.apply(path, body, taught)
             echo_marks += n_echo
             crumbs = context_strip.render(context_strip.from_front_matter(split[0]), body) + crumbs
         new = put_related(body, under_title, crumbs, at_end)
@@ -555,7 +566,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
         with open(os.path.join(out, ".docs/last-updated.json"), "w", encoding="utf-8") as f:
             json.dump(dates, f, sort_keys=True, separators=(",", ":"))
 
-    n_idx, titles_size, body_size = build_search_index(out)
+    n_idx, titles_size, body_size = build_search_index(out, asks)
     bundled = bundle_scripts(out)
     sw = write_service_worker(src, out)
     webp = convert_tree(out)

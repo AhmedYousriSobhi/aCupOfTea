@@ -3,7 +3,7 @@ summary: What bias and variance are, how they trade off, and the difference betw
 id: bias-variance-trade-off
 sidebar_label: Bias & Variance Trade Off
 level: beginner
-title: Bias and Variance Trade-Off
+title: "The Model That Scored Zero Error and Failed in Production"
 type: concept
 status: stable
 domains:

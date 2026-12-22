@@ -146,6 +146,8 @@ def group(objects, key):
 
 def meta_line(o):
     bits = [x for x in (o["level"], f"{o['reading_time_min']} min") if x]
+    if o["status"] == "draft":
+        bits.append("still being written")
     if o["reading_time_min"] > QUICK_MIN:
         bits.append("long read")  # more than one cup; the Quick reads list has the short ones
     return " · ".join(bits)
@@ -342,12 +344,14 @@ def start_here(objects, tax, root=None):
                     line += f" — {o['summary']}"
                 lines.append(line + f" *({meta_line(o)})*")
             lines.append("")
-    quick = sorted((i for i, o in objects.items() if o["reading_time_min"] <= QUICK_MIN),
+    # a draft is never recommended: it may hold a title and nothing else
+    ready = {i: o for i, o in objects.items() if o["status"] != "draft"}
+    quick = sorted((i for i, o in ready.items() if o["reading_time_min"] <= QUICK_MIN),
                    key=lambda i: (objects[i]["reading_time_min"], objects[i]["title"].lower(), i))
     if quick:
         lines += [f"## Quick reads ({QUICK_MIN} minutes or less)\n"]
         lines += [page_bullet(objects[i]) for i in quick] + [""]
-    beginner = sorted((i for i, o in objects.items() if o["level"] == "beginner"),
+    beginner = sorted((i for i, o in ready.items() if o["level"] == "beginner"),
                       key=lambda i: (objects[i]["title"].lower(), i))
     if beginner:
         lines += ["## Beginner friendly\n"]

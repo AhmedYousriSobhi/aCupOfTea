@@ -10,7 +10,7 @@
       {
         "id": "used-cars-retailer-kpis",
         "path": "business/used-cars-retailer.md",
-        "title": "Used Cars Retailer Company"
+        "title": "Two Numbers for How Fast the Cars Sell"
       }
     ],
     "required_by": []
@@ -18,6 +18,11 @@
   "business/hpc-industry/101-hpc.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "hpc-workloads",
+        "path": "business/hpc-industry/workloads.md",
+        "title": "A Job That Used 0% of the CPU and Was Not Broken"
+      },
       {
         "id": "hpc-interview-questions",
         "path": "business/hpc-industry/hpc-interview-questions.md",
@@ -27,11 +32,6 @@
         "id": "ai-infrastructure-core-concepts",
         "path": "business/hpc-industry/ai-infrastructure-core-concepts.md",
         "title": "Core AI Infrastructure Concepts: A Map"
-      },
-      {
-        "id": "hpc-workloads",
-        "path": "business/hpc-industry/workloads.md",
-        "title": "HPC Workloads"
       },
       {
         "id": "hpc-career-journey",
@@ -52,7 +52,7 @@
       {
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
-        "title": "HPC Systems"
+        "title": "Four Failed Jobs on the HPC Team's First Morning"
       }
     ],
     "related": [
@@ -75,7 +75,7 @@
       {
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
-        "title": "HPC Systems"
+        "title": "Four Failed Jobs on the HPC Team's First Morning"
       },
       {
         "id": "hpc-career-journey",
@@ -89,6 +89,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "hpc-workloads",
+        "path": "business/hpc-industry/workloads.md",
+        "title": "A Job That Used 0% of the CPU and Was Not Broken"
+      },
+      {
         "id": "ai-infrastructure-core-concepts",
         "path": "business/hpc-industry/ai-infrastructure-core-concepts.md",
         "title": "Core AI Infrastructure Concepts: A Map"
@@ -96,12 +101,7 @@
       {
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
-        "title": "HPC Systems"
-      },
-      {
-        "id": "hpc-workloads",
-        "path": "business/hpc-industry/workloads.md",
-        "title": "HPC Workloads"
+        "title": "Four Failed Jobs on the HPC Team's First Morning"
       },
       {
         "id": "devops-journey",
@@ -132,7 +132,7 @@
       {
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
-        "title": "HPC Systems"
+        "title": "Four Failed Jobs on the HPC Team's First Morning"
       },
       {
         "id": "value-interview",
@@ -148,7 +148,7 @@
       {
         "id": "hpc-systems-overview",
         "path": "business/hpc-industry/101-hpc.md",
-        "title": "HPC Systems"
+        "title": "Four Failed Jobs on the HPC Team's First Morning"
       },
       {
         "id": "hpc-career-journey",
@@ -169,7 +169,7 @@
       {
         "id": "used-cars-retailer-kpis",
         "path": "business/used-cars-retailer.md",
-        "title": "Used Cars Retailer Company"
+        "title": "Two Numbers for How Fast the Cars Sell"
       }
     ],
     "required_by": []
@@ -206,7 +206,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       }
     ],
     "required_by": []
@@ -267,7 +267,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       },
       {
         "id": "cluster-network-journey",
@@ -392,7 +392,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       },
       {
         "id": "stream",
@@ -474,29 +474,14 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "accuracy-paradox",
-        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
-        "title": "Accuracy Paradox"
-      },
-      {
-        "id": "bias-variance-trade-off",
-        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-        "title": "Bias and Variance Trade-Off"
-      },
-      {
         "id": "data-intelligence-osint",
         "path": "fields/data-collection/data-intelligence.md",
         "title": "Data Collection - Data Intelligence"
       },
       {
-        "id": "deep-learning-basics",
-        "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
-      },
-      {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
-        "title": "Sequence Models"
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
       },
       {
         "id": "the-courtroom-for-numbers",
@@ -509,6 +494,11 @@
         "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
       },
       {
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "The Fraud Model With the Best Score Was the One That Did Nothing"
+      },
+      {
         "id": "image-processing-journey",
         "path": "fields/digital-image-processing/image-processing-journey.md",
         "title": "The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales"
@@ -519,6 +509,11 @@
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
       },
       {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "The Model That Scored Zero Error and Failed in Production"
+      },
+      {
         "id": "performance-engineering-journey",
         "path": "fields/benchmarks/performance-engineering-journey.md",
         "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
@@ -527,6 +522,11 @@
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
       },
       {
         "id": "kaggle-api-on-linux",
@@ -1215,7 +1215,7 @@
       {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
-        "title": "Sequence Models"
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
       },
       {
         "id": "convolution",
@@ -1229,7 +1229,7 @@
       {
         "id": "deep-learning-basics",
         "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
+        "title": "The Ten-Layer Network That Learned Nothing"
       }
     ],
     "related": [
@@ -1252,7 +1252,7 @@
       {
         "id": "deep-learning-basics",
         "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
+        "title": "The Ten-Layer Network That Learned Nothing"
       }
     ],
     "related": [
@@ -1295,11 +1295,6 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "deep-learning-basics",
-        "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
-      },
-      {
         "id": "dip-spatial-filtering",
         "path": "fields/digital-image-processing/spatial-filtering.md",
         "title": "One Bad Pixel: Spatial Filtering"
@@ -1312,7 +1307,7 @@
       {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
-        "title": "Sequence Models"
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
       },
       {
         "id": "data-scientist-journey",
@@ -1333,6 +1328,11 @@
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
       }
     ],
     "required_by": []
@@ -2489,11 +2489,6 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "deep-learning-basics",
-        "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
-      },
-      {
         "id": "dip-spatial-filtering",
         "path": "fields/digital-image-processing/spatial-filtering.md",
         "title": "One Bad Pixel: Spatial Filtering"
@@ -2522,6 +2517,11 @@
         "id": "dip-frequency-filtering-aliasing",
         "path": "fields/digital-image-processing/frequency-filtering-and-aliasing.md",
         "title": "The Shirt That Shimmers: Frequency Filtering and Aliasing"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
       },
       {
         "id": "dip-intensity-transforms-histograms",
@@ -2729,11 +2729,6 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "deep-learning-basics",
-        "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
-      },
-      {
         "id": "slurm-distributed-training",
         "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
         "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
@@ -2749,14 +2744,14 @@
         "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
       },
       {
-        "id": "sequence-models",
-        "path": "fields/deep-learning/concepts/sequence-models.md",
-        "title": "Sequence Models"
-      },
-      {
         "id": "llm-perf-sizing-70b",
         "path": "fields/generative-ai/llm-inference-performance/sizing-a-70b-model.md",
         "title": "Sizing a 70B Model with a Pencil"
+      },
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
       },
       {
         "id": "deep-learning-journey",
@@ -2772,6 +2767,11 @@
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
       }
     ],
     "required_by": []
@@ -2899,7 +2899,7 @@
       {
         "id": "sequence-models",
         "path": "fields/deep-learning/concepts/sequence-models.md",
-        "title": "Sequence Models"
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
       }
     ],
     "related": [],
@@ -2921,9 +2921,30 @@
     ],
     "required_by": []
   },
+  "fields/libraries-frameworks-containers/101-containerd.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "docker-101",
+        "path": "fields/libraries-frameworks-containers/101-docker.md",
+        "title": "101 - Docker"
+      },
+      {
+        "id": "containers-101",
+        "path": "fields/libraries-frameworks-containers/101-containers.md",
+        "title": "Containers 101"
+      }
+    ],
+    "required_by": []
+  },
   "fields/libraries-frameworks-containers/101-containers.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "containerd-101",
+        "path": "fields/libraries-frameworks-containers/101-containerd.md",
+        "title": "101 - containerd"
+      },
       {
         "id": "docker-101",
         "path": "fields/libraries-frameworks-containers/101-docker.md",
@@ -3018,6 +3039,11 @@
   "fields/libraries-frameworks-containers/101-docker.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "containerd-101",
+        "path": "fields/libraries-frameworks-containers/101-containerd.md",
+        "title": "101 - containerd"
+      },
       {
         "id": "containers-101",
         "path": "fields/libraries-frameworks-containers/101-containers.md",
@@ -3133,14 +3159,41 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "deep-learning-basics",
-        "path": "fields/deep-learning/concepts/basics.md",
-        "title": "Deep Learning Basics"
-      },
-      {
         "id": "unsupervised-learning",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-        "title": "Unsupervised Learning"
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/schedulers/before-the-tea-goes-cold.md": {
+    "prerequisites": [
+      {
+        "id": "slurm-pending-reasons",
+        "path": "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md",
+        "title": "Reading the Reason Column: Why Is My Slurm Job Pending?"
+      }
+    ],
+    "related": [
+      {
+        "id": "slurm-kill-task-failed",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md",
+        "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
+      },
+      {
+        "id": "slurm-spool-dir-full",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
+        "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
+      },
+      {
+        "id": "slurm-admin-journey",
+        "path": "fields/schedulers/slurm-admin-journey.md",
+        "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
       }
     ],
     "required_by": []
@@ -3225,6 +3278,11 @@
   "fields/schedulers/slurm-admin-journey.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "before-the-tea-goes-cold",
+        "path": "fields/schedulers/before-the-tea-goes-cold.md",
+        "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
+      },
       {
         "id": "slurm-preemption-requeue-signals",
         "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
@@ -3539,11 +3597,6 @@
         "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
       },
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "slurm-reboot-order",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
         "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
@@ -3552,6 +3605,11 @@
         "id": "slurm-spool-dir-full",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
         "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       },
       {
         "id": "slurm-upgrade-order",
@@ -3615,6 +3673,11 @@
         "id": "slurm-smoke-node-readiness",
         "path": "fields/schedulers/slurm-smoke-tests/slurm-smoke-node-readiness.md",
         "title": "Back From the Repair Shop: Is This Node Fit to Return to Service?"
+      },
+      {
+        "id": "before-the-tea-goes-cold",
+        "path": "fields/schedulers/before-the-tea-goes-cold.md",
+        "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
       },
       {
         "id": "draining-a-gpu-node",
@@ -3729,11 +3792,6 @@
         "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
       },
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "slurm-cluster-operations-quick",
         "path": "fields/schedulers/slurm-cluster-operations/quick-guide.md",
         "title": "Run Slurm Cluster Operations Without Losing Jobs"
@@ -3752,6 +3810,11 @@
         "id": "slurm-admin-journey",
         "path": "fields/schedulers/slurm-admin-journey.md",
         "title": "The Slurm Admin's Journey: From Why Is My Job Pending to Changing a Live Cluster"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       },
       {
         "id": "slurm-upgrade-order",
@@ -3816,6 +3879,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "before-the-tea-goes-cold",
+        "path": "fields/schedulers/before-the-tea-goes-cold.md",
+        "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
+      },
+      {
         "id": "slurm-reservations-and-maintenance",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance.md",
         "title": "Calling Dibs on Nodes: Reservations, Maintenance Windows and the Job That Fit"
@@ -3877,11 +3945,6 @@
         "title": "One slurm.conf, Many Nodes: Changing It Without Drift"
       },
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "slurm-reboot-order",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md",
         "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
@@ -3910,6 +3973,11 @@
         "id": "slurm-conf-reaches-slurmd",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md",
         "title": "The Night n1 Went Down: How slurm.conf Reaches slurmd"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       },
       {
         "id": "slurm-smoke-regression-suites",
@@ -3989,11 +4057,6 @@
         "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
       },
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "slurm-accounting-multi-tenancy",
         "path": "fields/schedulers/slurm-accounting-multi-tenancy.md",
         "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
@@ -4017,6 +4080,11 @@
         "id": "linux-memory-free-vs-available",
         "path": "fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available.md",
         "title": "The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       },
       {
         "id": "slurm-gpu-affinity-socket-lie",
@@ -4342,6 +4410,11 @@
         "id": "slurm-qos-limits",
         "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever.md",
         "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
+      },
+      {
+        "id": "before-the-tea-goes-cold",
+        "path": "fields/schedulers/before-the-tea-goes-cold.md",
+        "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
       }
     ]
   },
@@ -5375,9 +5448,47 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/linux-administration/file-systems.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/linux-administration/users-and-groups.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "linux-users-groups",
+        "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups.md",
+        "title": "Chapter 5: Managing Local Linux Users and Groups"
+      },
       {
         "id": "linux-permissions-quick",
         "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
@@ -5474,6 +5585,16 @@
   "fields/system-administration/linux-basics/under-the-hood.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "linux-archives-transfer",
+        "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md",
+        "title": "Chapter 12: Archiving and Copying Files Between Systems"
+      },
+      {
+        "id": "linux-file-systems",
+        "path": "fields/system-administration/linux-basics/linux-administration/file-systems.md",
+        "title": "Chapter 14: Accessing Linux File Systems"
+      },
       {
         "id": "ai-storage-parallel-filesystems",
         "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
@@ -6258,7 +6379,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -6311,11 +6432,6 @@
     ],
     "related": [
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "slurm-slurmstepd",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md",
         "title": "slurmstepd: The Small Daemon That Actually Runs Your Job"
@@ -6324,6 +6440,11 @@
         "id": "parallel-programmer-journey",
         "path": "programming/parallel-programming/parallel-programmer-journey.md",
         "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       }
     ],
     "required_by": [
@@ -6351,7 +6472,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       }
     ],
     "required_by": [
@@ -6385,6 +6506,11 @@
         "id": "parallel-programmer-journey",
         "path": "programming/parallel-programming/parallel-programmer-journey.md",
         "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
       }
     ],
     "required_by": [
@@ -6442,11 +6568,6 @@
         "title": "Four Protocols in a Trench Coat: What Active Directory Is, and How Kerberos Really Logs You In"
       },
       {
-        "id": "slurm-pam-adopt-ssh-access",
-        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
-        "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
-      },
-      {
         "id": "rbac-and-the-limited-viewer",
         "path": "fields/devops/kubernetes/rbac-and-the-limited-viewer.md",
         "title": "RBAC: The Error Message Writes the Rule for You"
@@ -6460,6 +6581,11 @@
         "id": "ansible-vault",
         "path": "fields/devops/ansible/secrets-and-vault.md",
         "title": "The Munge Key in Git: Secrets, Vault and Rotation"
+      },
+      {
+        "id": "slurm-pam-adopt-ssh-access",
+        "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access.md",
+        "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
       },
       {
         "id": "sysadmin-journey",
@@ -6603,7 +6729,7 @@
       {
         "id": "time-series-analysis",
         "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
-        "title": "Time Series Analysis"
+        "title": "Three Forecasts That Ignored the Calendar"
       }
     ],
     "required_by": []
@@ -6612,14 +6738,14 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
+      },
+      {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
         "title": "The Column That Raised R² and Broke the Model"
-      },
-      {
-        "id": "unsupervised-learning",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-        "title": "Unsupervised Learning"
       }
     ],
     "required_by": []
@@ -6628,11 +6754,6 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "bias-variance-trade-off",
-        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-        "title": "Bias and Variance Trade-Off"
-      },
-      {
         "id": "supervised-classification",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
         "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
@@ -6640,7 +6761,12 @@
       {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
-        "title": "Regression Imputing"
+        "title": "Predicting the Gaps, and Making the Data Too Tidy"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "The Model That Scored Zero Error and Failed in Production"
       },
       {
         "id": "two-things-moving-together",
@@ -6659,11 +6785,6 @@
         "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
       },
       {
-        "id": "principal-component-analysis",
-        "path": "fields/tabular-data/data-feature-engineering/pca.md",
-        "title": "Principal Component Analysis (PCA)"
-      },
-      {
         "id": "reinforcement-learning-basics",
         "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
         "title": "Reinforcement Learning Basics"
@@ -6672,6 +6793,11 @@
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Thirty Columns, Six Real Ones"
       }
     ],
     "required_by": [
@@ -6735,14 +6861,14 @@
         "title": "One Metric in Twenty Was \"Significant\""
       },
       {
-        "id": "principal-component-analysis",
-        "path": "fields/tabular-data/data-feature-engineering/pca.md",
-        "title": "Principal Component Analysis (PCA)"
-      },
-      {
         "id": "samples-data-types-and-tables",
         "path": "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md",
         "title": "Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Thirty Columns, Six Real Ones"
       }
     ],
     "required_by": []
@@ -6767,11 +6893,6 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "bias-variance-trade-off",
-        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-        "title": "Bias and Variance Trade-Off"
-      },
-      {
         "id": "data-scientist-journey",
         "path": "fields/data-science/data-scientist-journey.md",
         "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
@@ -6780,6 +6901,11 @@
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "The Model That Scored Zero Error and Failed in Production"
       }
     ],
     "required_by": []
@@ -6787,11 +6913,6 @@
   "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md": {
     "prerequisites": [],
     "related": [
-      {
-        "id": "accuracy-paradox",
-        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
-        "title": "Accuracy Paradox"
-      },
       {
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
@@ -6801,6 +6922,11 @@
         "id": "data-scientist-journey",
         "path": "fields/data-science/data-scientist-journey.md",
         "title": "The Data Scientist's Journey: Could Plain Luck Have Done This?"
+      },
+      {
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "The Fraud Model With the Best Score Was the One That Did Nothing"
       },
       {
         "id": "machine-learning-journey",
@@ -6819,14 +6945,14 @@
         "title": "Four Columns, Four Verdicts"
       },
       {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
+      },
+      {
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
-      },
-      {
-        "id": "unsupervised-learning",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-        "title": "Unsupervised Learning"
       }
     ],
     "required_by": []
@@ -6843,7 +6969,7 @@
       {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
-        "title": "Regression Imputing"
+        "title": "Predicting the Gaps, and Making the Data Too Tidy"
       }
     ]
   },
@@ -6859,7 +6985,7 @@
       {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
-        "title": "Regression Imputing"
+        "title": "Predicting the Gaps, and Making the Data Too Tidy"
       }
     ],
     "required_by": []
@@ -6895,24 +7021,14 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "accuracy-paradox",
-        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
-        "title": "Accuracy Paradox"
-      },
-      {
-        "id": "bias-variance-trade-off",
-        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
-        "title": "Bias and Variance Trade-Off"
-      },
-      {
-        "id": "principal-component-analysis",
-        "path": "fields/tabular-data/data-feature-engineering/pca.md",
-        "title": "Principal Component Analysis (PCA)"
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
       },
       {
         "id": "regression-imputing",
         "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing.md",
-        "title": "Regression Imputing"
+        "title": "Predicting the Gaps, and Making the Data Too Tidy"
       },
       {
         "id": "data-scientist-journey",
@@ -6925,14 +7041,24 @@
         "title": "The Deep Learning Journey: From One Neuron to a Face in a Crowd"
       },
       {
-        "id": "time-series-analysis",
-        "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
-        "title": "Time Series Analysis"
+        "id": "accuracy-paradox",
+        "path": "fields/tabular-data/data-evaluation/classification/accuracy-paradox.md",
+        "title": "The Fraud Model With the Best Score Was the One That Did Nothing"
       },
       {
-        "id": "unsupervised-learning",
-        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-        "title": "Unsupervised Learning"
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "The Model That Scored Zero Error and Failed in Production"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Thirty Columns, Six Real Ones"
+      },
+      {
+        "id": "time-series-analysis",
+        "path": "fields/tabular-data/concept-in-time-series/timeseriesfield.md",
+        "title": "Three Forecasts That Ignored the Calendar"
       }
     ],
     "required_by": []
@@ -6942,7 +7068,7 @@
       {
         "id": "unsupervised-learning",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
-        "title": "Unsupervised Learning"
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
       }
     ],
     "related": [],
@@ -7143,7 +7269,7 @@
       {
         "id": "parallel-execution-and-affinity",
         "path": "fields/benchmarks/parallel-execution-affinity-master-guide.md",
-        "title": "Parallel Execution and Affinity"
+        "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -7259,9 +7385,36 @@
         "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       },
       {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+      },
+      {
         "id": "openmp-mpi-under-slurm",
         "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md",
         "title": "Who Starts the Ranks? OpenMP and MPI Under Slurm"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/parallel-programming/the-wrong-answer-that-never-changed.md": {
+    "prerequisites": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      }
+    ],
+    "related": [
+      {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": []
@@ -7307,6 +7460,11 @@
       }
     ],
     "required_by": [
+      {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+      },
       {
         "id": "hpl",
         "path": "fields/benchmarks/hpl.md",
@@ -7373,6 +7531,68 @@
         "id": "pytorch-101",
         "path": "fields/libraries-frameworks-containers/101-pytorch.md",
         "title": "PyTorch 101"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ]
+  },
+  "programming/python/python-classes.md": {
+    "prerequisites": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ],
+    "related": [
+      {
+        "id": "python-iteration",
+        "path": "programming/python/python-iteration.md",
+        "title": "Python, One Item at a Time"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/python/python-functions.md": {
+    "prerequisites": [
+      {
+        "id": "python-101",
+        "path": "programming/python/101-python.md",
+        "title": "101 - Python"
+      }
+    ],
+    "related": [],
+    "required_by": [
+      {
+        "id": "python-iteration",
+        "path": "programming/python/python-iteration.md",
+        "title": "Python, One Item at a Time"
+      },
+      {
+        "id": "python-classes",
+        "path": "programming/python/python-classes.md",
+        "title": "Python Classes and Modules"
+      }
+    ]
+  },
+  "programming/python/python-iteration.md": {
+    "prerequisites": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ],
+    "related": [
+      {
+        "id": "python-classes",
+        "path": "programming/python/python-classes.md",
+        "title": "Python Classes and Modules"
       }
     ],
     "required_by": []
@@ -7468,6 +7688,17 @@
     ],
     "required_by": []
   },
+  "tips/claude-desktop-second-account.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-app-launcher",
+        "path": "tips/linux-create-app-launcher.md",
+        "title": "Tips - Linux Create App Launcher"
+      }
+    ],
+    "required_by": []
+  },
   "tips/concepts.md": {
     "prerequisites": [],
     "related": [
@@ -7513,6 +7744,11 @@
         "id": "linux-daily-tricks",
         "path": "tips/linux-daily-tricks.md",
         "title": "Tips - Linux daily Tricks"
+      },
+      {
+        "id": "claude-desktop-second-account",
+        "path": "tips/claude-desktop-second-account.md",
+        "title": "Two Claude Accounts at Once on Linux"
       }
     ],
     "required_by": []
@@ -7534,6 +7770,22 @@
         "id": "ubuntu-deb-install",
         "path": "tips/ubuntu-deb-file-install.md",
         "title": "Tips - Ubuntu Debian File Installation"
+      },
+      {
+        "id": "tmux",
+        "path": "tips/tmux.md",
+        "title": "tmux - Keep Your Terminal Alive"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/tmux.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-daily-tricks",
+        "path": "tips/linux-daily-tricks.md",
+        "title": "Tips - Linux daily Tricks"
       }
     ],
     "required_by": []

@@ -56,7 +56,7 @@ relations:
 4. Test from a client, not from the server.
 
    ```bash
-   ldapsearch -x -H ldap://SERVER -b dc=example,dc=org uid=alice
+   ldapsearch -x -H ldap://SERVER -b dc=example,dc=org uid=laila
    ```
 
    **Expect:** an answer (entries, or none if the tree is still empty). **If not:** `Can't contact LDAP server (-1)` means the port is closed between you, or the host name is wrong.
@@ -73,7 +73,7 @@ relations:
 
 - `--permanent` saves; `--reload` loads. Always both.
 - Compare `firewall-cmd --list-ports` with `firewall-cmd --permanent --list-ports`.
-- A DN reads leaf to root: `uid=alice,ou=people,dc=example,dc=org`.
+- A DN reads leaf to root: `uid=laila,ou=people,dc=example,dc=org`.
 - LDAP is 389/tcp; LDAP over TLS is 636/tcp.
 
 ## Warnings

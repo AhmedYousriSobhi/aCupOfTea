@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md?id=try-it-where-does-the-job-land">
@@ -30,21 +30,22 @@
     <p class="lead">Pick the topology plugin and which nodes are busy, then see where a two-node job goes.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-s">
+  <div class="bench">
+  <section class="card con" aria-labelledby="h-s">
     <h2 id="h-s"><span class="num">1</span>Set up the lab</h2>
     <p class="sub">Four nodes: <code>cn001</code> and <code>cn002</code> under leaf switch 1, <code>cn003</code> and <code>cn004</code> under leaf switch 2. A user asks for two nodes.</p>
     <div class="dials">
 <div class="dial"><div class="dial-head"><label id="pl-l">Topology plugin</label></div><div class="seg" role="radiogroup" aria-labelledby="pl-l" id="pl"><button type="button" role="radio" aria-checked="true" data-v="default">topology/default</button><button type="button" role="radio" aria-checked="false" data-v="tree">topology/tree</button><button type="button" role="radio" aria-checked="false" data-v="block">topology/block</button></div></div><div class="dial"><div class="dial-head"><label id="bz-l">Busy nodes</label></div><div class="seg" role="radiogroup" aria-labelledby="bz-l" id="bz"><button type="button" role="radio" aria-checked="true" data-v="one">cn001</button><button type="button" role="radio" aria-checked="false" data-v="two">cn001 and cn003</button></div></div><div class="dial"><div class="dial-head"><label id="sw-l"><code>--switches=1@00:01:00</code></label></div><div class="seg" role="radiogroup" aria-labelledby="sw-l" id="sw"><button type="button" role="radio" aria-checked="true" data-v="no">no</button><button type="button" role="radio" aria-checked="false" data-v="yes">yes</button></div></div>
     </div>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="fate" aria-live="polite"></div>
       <p class="says" id="fatesay"></p>
     </div>
     <pre class="term" id="term" tabindex="0" aria-label="Placement"></pre>
-    <p class="note mt10" id="lesson"></p>
+    <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
   </section>
 
-  <section class="card" aria-labelledby="h-x">
+  <section class="card ctl" aria-labelledby="h-x">
     <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
     <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
     <div class="xcards">
@@ -54,6 +55,7 @@
       <button class="xcard" type="button" data-x="block"><span class="tag">Experiment 4</span><b>Never straddle</b><span><u>Click:</u> <code>topology/block</code>, one busy node per block.</span><span><u>Notice:</u> the job stays pending while two free nodes sit idle.</span></button>
     </div>
   </section>
+  </div>
 
   <details class="assume"><summary>What this assumes</summary><div>Every row is a result on the page (Slurm 23.11.4, four CPU nodes with an invented network, so these show <b>placement</b>, not speed). The straddling start for <code>tree</code> without <code>--switches</code> follows the docs' statement that a job that cannot fit under one leaf is spread across leaves. The <code>--switches</code> wait was 98 seconds in the run (69 in an earlier one). Switches apply to the tree plugin only here.</div></details>
   <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>

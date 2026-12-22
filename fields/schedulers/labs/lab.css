@@ -82,7 +82,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg2); paddi
   flex: 1 1 0; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--mut); font: 700 .92rem var(--font);
   cursor: pointer; transition: background .18s, color .18s, box-shadow .18s; padding: 0 8px;
 }
-.seg button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.seg button[aria-selected="true"], .seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .seg button:hover { color: var(--ink); }
 
 /* Presets */
@@ -233,3 +233,134 @@ pre.term .hot { color: var(--kettle); font-weight: 700; }
 .answers.jobs { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 640px) { .answers.jobs { grid-template-columns: repeat(3, 1fr); } }
 .recap { font-weight: 700; margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--sky); border-radius: 8px; background: var(--sky-t); }
+
+/* ---- Family look, only inside <main class="lab"> ----
+   One raised object holds the question, its answer and the controls that change it (.bench); everything after it is flat.
+   Scoped to .lab, so a page that loads this file without the class keeps the plain components above. */
+:root { --sheet: #fffcf5; --tray: #f3e9d9; --edge: #dccbb0; --leaf-d: #216246; --kettle-d: #96410f; --lift: 0 2px 3px rgba(70, 45, 15, .07), 0 14px 34px rgba(70, 45, 15, .12); }
+:root[data-theme="dark"] { --sheet: #221d17; --tray: #2a231b; --edge: #453a2d; --leaf-d: #7ad8af; --kettle-d: #f5a97a; --lift: 0 2px 3px rgba(0, 0, 0, .4), 0 14px 34px rgba(0, 0, 0, .42); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sheet: #221d17; --tray: #2a231b; --edge: #453a2d; --leaf-d: #7ad8af; --kettle-d: #f5a97a; --lift: 0 2px 3px rgba(0, 0, 0, .4), 0 14px 34px rgba(0, 0, 0, .42); } }
+
+.lab .bench { margin: 14px 0 26px; border: 1px solid var(--edge); border-radius: 18px; background: var(--sheet); box-shadow: var(--lift); overflow: hidden; }
+.lab .card { margin: 0; padding: 22px 4px 26px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lab > .card + .card { border-top: 1px solid var(--edge); }
+.lab .bench > .card { padding: 20px 22px; }
+.lab .bench > .ctl { background: var(--tray); border-top: 1px solid var(--edge); }
+.lab .bench > .pick { padding-bottom: 0; }
+.lab .bench > .card:first-child:not(.pick) > h2 { font-size: 1.32rem; font-weight: 800; }
+
+.lab .card > h2 { font-size: 1.16rem; gap: 10px; align-items: baseline; }
+.lab .card > h2 .num { width: auto; height: auto; background: none; color: var(--kettle-d); font: 800 1em var(--font); }
+.lab .card > h2 { margin-bottom: 8px; }
+.lab .sub, .lab .says { max-width: 84ch; text-wrap: pretty; }
+.lab .hint { color: var(--mut); font-size: .8rem; margin: 2px 0 0; }
+.lab .result { margin-top: 10px; }
+
+/* answers and readings: numbers on a rule, not boxes in a box */
+.lab .big { color: var(--leaf-d); }
+.lab .big small { font-size: 1.02rem; line-height: 1.3; }
+.lab .says b { color: var(--kettle-d); }
+.lab .minis { gap: 12px 18px; margin-top: 16px; }
+.lab .mini { border: 0; border-top: 2px solid var(--edge); border-radius: 0; padding: 6px 0 0; background: none; }
+.lab .mini span:not(.badge) { font-size: .8rem; line-height: 1.3; }
+.lab .mini.warn strong { color: var(--kettle-d); }
+.lab .mini .badge { display: inline-block; }
+.lab .badge { color: var(--leaf-d); }
+.lab .badge.bad { color: var(--kettle-d); }
+
+/* choices: a switch shows its choice, presets wrap, experiments are slips that sit close together */
+.lab .seg { flex-wrap: wrap; border-radius: 13px; border-color: var(--edge); background: var(--tray); }
+.lab .ctl .seg { background: var(--sheet); }
+.lab .seg button { flex: 1 1 auto; border-radius: 9px; min-width: 44px; padding: 4px 12px; }
+.lab .seg button[aria-selected="true"], .lab .seg button[aria-checked="true"], .lab .seg button[aria-pressed="true"],
+.lab .segbar button[aria-pressed="true"] { background: var(--leaf-t); color: var(--leaf-d); border-color: var(--leaf); box-shadow: inset 0 0 0 1.5px var(--leaf); }
+.lab .chip, .lab .segbar button { border-radius: 11px; border-color: var(--edge); background: var(--sheet); min-height: 44px; }
+.lab .chip[aria-pressed="true"] { background: var(--leaf-t); border-color: var(--leaf); color: var(--leaf-d); box-shadow: inset 0 0 0 1px var(--leaf); }
+.lab .chip:hover, .lab .segbar button:hover, .lab .xcard:hover { border-color: var(--leaf); }
+.lab .xcards { gap: 10px; margin-top: 12px; }
+.lab .xcard { border: 1px solid var(--edge); border-radius: 5px; padding: 12px 14px; background: var(--sheet); gap: 3px; }
+.lab .xcard:hover { box-shadow: none; transform: none; }
+.lab .xcard[aria-pressed="true"] { background: var(--leaf-t); border-color: var(--leaf); }
+.lab .xcard .tag { color: var(--leaf-d); }
+.lab .notice { background: none; border-radius: 0; padding: 0; margin: 8px 0 14px; }
+.lab .notice svg { color: var(--leaf-d); }
+.lab input[type=range] { height: 44px; }
+.lab input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--leaf) var(--pct), var(--edge) var(--pct)); }
+.lab input[type=range]::-moz-range-track { background: var(--edge); }
+.lab .dial small { margin-top: -8px; }
+.lab .dial-head output { background: none; padding: 0; font-size: 1.02rem; color: var(--leaf-d); }
+
+.lab .chart-wrap canvas { background: var(--sheet); }
+.lab .legend { justify-content: flex-start; }
+.lab .result .legend { justify-content: center; }
+.lab details { border: 0; border-top: 1px solid var(--edge); border-radius: 0; padding: 0; background: none; margin: 12px 0 0; }
+.lab details > div { overflow-x: auto; }
+.lab .assume { color: var(--mut); font-size: .92rem; }
+.lab .assume summary { color: var(--ink); }
+.lab code { background: var(--tray); overflow-wrap: anywhere; }
+.lab .ctl code { background: var(--sheet); }
+.embed .lab .scope { border: 0; background: none; padding: 4px 4px 0; }
+
+@media (min-width: 641px) { .lab .chips { flex-wrap: wrap; overflow: visible; } }
+/* .side: a picture with its dials and readings next to it */
+@media (min-width: 720px) { .lab .side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: 24px; align-items: center; margin-top: 12px; } .lab .side .dials { grid-template-columns: 1fr; } .lab .side .minis { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); } }
+@media (max-width: 640px) {
+  .lab .bench > .card { padding: 14px; }
+  .lab .bench { border-radius: 14px; margin-bottom: 16px; }
+  .lab .card { padding: 14px 2px 16px; }
+  .lab .sub { line-height: 1.45; }
+  .lab .row { gap: 6px; }
+  .lab .row .btn { padding: 8px 12px; }
+  .lab .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; }
+  .lab .minis:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .lab .mini strong { font-size: 1.08rem; overflow-wrap: anywhere; }
+  /* experiments become one row to swipe; the next slip always peeks in */
+  .lab .xcards { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; }
+  .lab .xcard { flex: 0 0 78%; scroll-snap-align: start; }
+}
+
+/* Slurm labs: the question lives in one dark console, its switches and keys included. Inside it the colour tokens are the
+   console's own in both themes, so every component keeps its contrast. */
+.lab .con {
+  --ink: #e6edf3; --mut: #a3b0bd; --card: #1d2430; --sheet: #232c39; --bg: #0f1419; --bg2: #1d2430; --tray: #0a0e13; --line: #344051; --edge: #3a4759;
+  --leaf: #5fd29b; --leaf-d: #5fd29b; --leaf-t: #17382b; --on-leaf: #0c1a13; --kettle: #ffb454; --kettle-d: #ffb454; --kettle-t: #40301a; --sky: #8cb4ec; --sky-t: #1c2b40;
+  color: var(--ink); background: var(--bg); color-scheme: dark;
+}
+.lab > .con { margin: 14px 0 22px; border-radius: 16px; overflow: hidden; box-shadow: var(--lift); }
+.lab .con.card { padding: 0 20px 20px; }
+.lab .card.con > h2 { margin: 0 -20px 14px; padding: 10px 16px 10px 76px; background: var(--card); font-size: 1rem !important; font-weight: 700; position: relative; }
+.lab .con > h2::before { content: ""; position: absolute; left: 18px; top: 50%; width: 46px; height: 10px; margin-top: -5px; background: radial-gradient(circle at 5px 5px, #ff7676 4.6px, transparent 5px), radial-gradient(circle at 22px 5px, #ffb454 4.6px, transparent 5px), radial-gradient(circle at 39px 5px, #5fd29b 4.6px, transparent 5px); }
+.lab .con .seg { background: var(--tray); }
+.lab .con .seg button, .lab .con #seg .chip { font: 600 .84rem/1.3 var(--mono); }
+.lab .con .chip { border: 1px solid var(--edge); border-bottom-width: 3px; border-radius: 9px; }
+.lab .con #seg { display: flex; flex-wrap: wrap; }
+.lab .con + .card { border-top: 0; padding-top: 0; }
+.lab .con + .ctl { padding-top: 20px; }
+.lab .con #cmplabel { margin-top: 16px; }
+.lab .con .dial-head code { background: none; padding: 0; }
+@media (min-width: 641px) { .lab .con .dials { display: flex; flex-wrap: wrap; } .lab .con .dial { flex: 0 1 auto; min-width: 200px; } .lab .con .seg { flex-wrap: nowrap; } }
+.lab .con .chip.right { background: var(--leaf-t); border-color: var(--leaf); color: var(--ink); }
+.lab .con .chip.wrong { background: var(--kettle-t); border-color: var(--kettle); color: var(--ink); box-shadow: none; }
+.lab .answers:not(.jobs) { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+.lab .con #did { margin: 18px 0 0; font-size: 1.12rem; }
+.lab .con #ask { margin: 18px 0 4px; color: var(--ink); font-weight: 700; font-size: 1.02rem; }
+.lab .con #reveal { margin-top: 18px; border-top: 1px dashed var(--edge); padding-top: 14px; }
+.lab .con .recap { background: none; border: 0; padding: 0; margin: 0; color: var(--mut); font-weight: 400; font-size: .92rem; }
+.lab .con #verdict { font-size: 1.2rem; font-weight: 700; margin: 4px 0 0; }
+.lab .con pre.term { background: var(--tray); border: 0; border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+.lab .con #tally { color: var(--mut); }
+/* an answer in words needs a smaller size than a number, and the sentence that explains it goes under it */
+.lab .result.words { grid-template-columns: 1fr; gap: 6px; margin-top: 20px; }
+.lab .words .big { font-size: clamp(1.7rem, 6.6vw, 2.5rem); line-height: 1.12; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lab .words .says { margin: 0; max-width: 72ch; }
+/* Ari reads the screen with you */
+.lab .aside { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 16px; }
+.lab .aside img { width: 44px; height: 44px; display: block; }
+.lab .aside .note { position: relative; margin: 0; padding: 10px 14px; border-radius: 13px; background: var(--sky-t); }
+.lab .aside .note::before { content: ""; position: absolute; left: -5px; top: 50%; width: 11px; height: 11px; margin-top: -6px; background: var(--sky-t); transform: rotate(45deg); }
+@media (max-width: 640px) {
+  .lab .bench > .con.card, .lab .con.card { padding: 0 14px 16px; }
+  .lab .card.con > h2 { margin: 0 -14px 12px; }
+  .lab .con #seg .chip { padding: 6px 8px; font-size: .8rem; }
+  .lab .con pre.term { padding: 12px; font-size: .78rem; }
+}

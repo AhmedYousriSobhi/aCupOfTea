@@ -17,7 +17,7 @@
     "tags": [
       "model-evaluation"
     ],
-    "title": "Accuracy Paradox",
+    "title": "The Fraud Model With the Best Score Was the One That Did Nothing",
     "type": "concept",
     "types": [
       "concept"
@@ -459,6 +459,30 @@
       "concept"
     ]
   },
+  "bank-classifier-problem": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "bank-classifier-problem",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-machine-learning-classifier/README.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away.",
+    "tags": [
+      "model-evaluation"
+    ],
+    "title": "Who Says Yes to the Bank? (Two Classifiers)",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
+    ]
+  },
   "bash-reference": {
     "domains": [
       "system-administration"
@@ -510,6 +534,38 @@
       "guide"
     ]
   },
+  "before-the-tea-goes-cold": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "before-the-tea-goes-cold",
+    "level": "beginner",
+    "path": "fields/schedulers/before-the-tea-goes-cold.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [
+        "slurm-pending-reasons"
+      ],
+      "related": [
+        "slurm-admin-journey",
+        "slurm-kill-task-failed",
+        "slurm-spool-dir-full"
+      ]
+    },
+    "status": "stable",
+    "summary": "A small Slurm cluster in your browser. The same ticket hides seven different causes, every command cools your tea, and the debrief shows what you knew before you touched anything.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "Before the Tea Goes Cold: One Ticket, Seven Causes",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
+    ]
+  },
   "bias-variance-trade-off": {
     "domains": [
       "machine-learning",
@@ -530,7 +586,7 @@
     "tags": [
       "model-evaluation"
     ],
-    "title": "Bias and Variance Trade-Off",
+    "title": "The Model That Scored Zero Error and Failed in Production",
     "type": "concept",
     "types": [
       "concept"
@@ -629,6 +685,54 @@
     "type": "concept",
     "types": [
       "concept",
+      "guide"
+    ]
+  },
+  "cheapest-flats-sql": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "cheapest-flats-sql",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/README.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview SQL problem: the three cheapest flats in each city, solved with ROW_NUMBER and OVER, plus the tie that makes RANK return seven rows instead of six.",
+    "tags": [],
+    "title": "The Three Cheapest Flats in Every City (SQL)",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
+    ]
+  },
+  "claude-desktop-second-account": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "claude-desktop-second-account",
+    "level": "beginner",
+    "order": 11,
+    "path": "tips/claude-desktop-second-account.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-app-launcher"
+      ]
+    },
+    "status": "stable",
+    "summary": "Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong.",
+    "tags": [
+      "quick"
+    ],
+    "title": "Two Claude Accounts at Once on Linux",
+    "type": "guide",
+    "types": [
       "guide"
     ]
   },
@@ -770,6 +874,33 @@
       "guide"
     ]
   },
+  "containerd-101": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "containerd-101",
+    "level": "intermediate",
+    "path": "fields/libraries-frameworks-containers/101-containerd.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "docker-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see.",
+    "tags": [
+      "containers"
+    ],
+    "title": "101 - containerd",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "containers-101": {
     "domains": [
       "software-engineering",
@@ -778,13 +909,16 @@
     "id": "containers-101",
     "level": "",
     "path": "fields/libraries-frameworks-containers/101-containers.md",
-    "reading_time_min": 7,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "containerd-101",
+        "docker-101"
+      ]
     },
     "status": "stable",
-    "summary": "Containers from the ground up: what happens at boot, kernel and user space, virtual machines, then namespaces, cgroups and Linux containers.",
+    "summary": "Containers from the ground up: the kernel they share, namespaces (what a process sees), cgroups (what it may use), and one built by hand without Docker.",
     "tags": [
       "containers"
     ],
@@ -908,7 +1042,7 @@
     "id": "customer-segmentation-problem",
     "level": "",
     "path": "problems/customer-segmentation.md",
-    "reading_time_min": 6,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "unsupervised-learning"
@@ -916,7 +1050,7 @@
       "related": []
     },
     "status": "stable",
-    "summary": "What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups.",
+    "summary": "What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good.",
     "tags": [
       "clustering"
     ],
@@ -1023,7 +1157,7 @@
     "tags": [
       "neural-networks"
     ],
-    "title": "Deep Learning Basics",
+    "title": "The Ten-Layer Network That Learned Nothing",
     "type": "concept",
     "types": [
       "concept"
@@ -1565,7 +1699,7 @@
     "id": "docker-101",
     "level": "",
     "path": "fields/libraries-frameworks-containers/101-docker.md",
-    "reading_time_min": 21,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1574,7 +1708,7 @@
       ]
     },
     "status": "stable",
-    "summary": "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use.",
+    "summary": "Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs.",
     "tags": [],
     "title": "101 - Docker",
     "type": "guide",
@@ -1838,7 +1972,7 @@
     "id": "git-cli",
     "level": "",
     "path": "programming/version-control/git-cli.md",
-    "reading_time_min": 6,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1846,7 +1980,7 @@
       ]
     },
     "status": "stable",
-    "summary": "Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit.",
+    "summary": "The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key.",
     "tags": [],
     "title": "Git CLI",
     "type": "guide",
@@ -2203,7 +2337,7 @@
       "prerequisites": [],
       "related": []
     },
-    "status": "stable",
+    "status": "draft",
     "summary": "A placeholder page for the history of AI; it has a title only and no content yet.",
     "tags": [],
     "title": "Deep Learning - Concepts - History of AI",
@@ -2335,7 +2469,7 @@
     "status": "stable",
     "summary": "What HPC systems are, what an HPC systems team does, the skills the role needs, and how it compares with MLOps for someone coming from data science.",
     "tags": [],
-    "title": "HPC Systems",
+    "title": "Four Failed Jobs on the HPC Team's First Morning",
     "type": "concept",
     "types": [
       "concept"
@@ -2357,7 +2491,7 @@
     "status": "stable",
     "summary": "What an HPC workload is, the common types, how Linux relates to them, and how RDMA and data science workloads fit in.",
     "tags": [],
-    "title": "HPC Workloads",
+    "title": "A Job That Used 0% of the CPU and Was Not Broken",
     "type": "concept",
     "types": [
       "concept"
@@ -2554,6 +2688,28 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "job-counter-pyspark": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "job-counter-pyspark",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-job-counter-using-pyspark/README.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine's five lines become Spark, and where the ties hide.",
+    "tags": [],
+    "title": "Counting Jobs, a Few Machines at a Time (PySpark)",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
     ]
   },
   "job-execution-journey": {
@@ -2789,6 +2945,28 @@
       "guide"
     ]
   },
+  "linux-admin-job": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-admin-job",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/linux-basics/linux-administration/the-administrators-job.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why the Linux administrator job exists, what fills the day, where Linux came from, the layers of a system, and every step from the power button to the login.",
+    "tags": [],
+    "title": "The Linux Administrator's Job, and the System Behind It",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "linux-admin-q-and-a": {
     "domains": [
       "system-administration"
@@ -2820,7 +2998,7 @@
     "id": "linux-administration-notes",
     "level": "",
     "path": "fields/system-administration/linux-basics/linux-administration-i.md",
-    "reading_time_min": 82,
+    "reading_time_min": 4,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -2861,6 +3039,77 @@
       "note"
     ]
   },
+  "linux-archives-transfer": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-archives-transfer",
+    "level": "beginner",
+    "order": 12,
+    "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-under-the-hood"
+      ]
+    },
+    "status": "stable",
+    "summary": "Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them.",
+    "tags": [
+      "storage"
+    ],
+    "title": "Chapter 12: Archiving and Copying Files Between Systems",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
+  "linux-command-line": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-command-line",
+    "level": "beginner",
+    "order": 2,
+    "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Reach the command line from a text console or a desktop terminal, and get your bearings with ls and pwd.",
+    "tags": [],
+    "title": "Chapter 1: Accessing the Command Line",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "linux-command-review": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-command-review",
+    "level": "beginner",
+    "order": 16,
+    "path": "fields/system-administration/linux-basics/linux-administration/command-review.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "One table of the everyday Linux commands from the series, with what each one does, its syntax and its most used switches.",
+    "tags": [],
+    "title": "Chapter 16: Comprehensive Review",
+    "type": "reference",
+    "types": [
+      "reference"
+    ]
+  },
   "linux-daily-tricks": {
     "domains": [
       "system-administration"
@@ -2878,12 +3127,106 @@
       ]
     },
     "status": "stable",
-    "summary": "A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux.",
+    "summary": "Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies.",
     "tags": [],
     "title": "Tips - Linux daily Tricks",
     "type": "note",
     "types": [
       "note"
+    ]
+  },
+  "linux-file-systems": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-file-systems",
+    "level": "intermediate",
+    "order": 14,
+    "path": "fields/system-administration/linux-basics/linux-administration/file-systems.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-under-the-hood"
+      ]
+    },
+    "status": "stable",
+    "summary": "See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate.",
+    "tags": [
+      "storage"
+    ],
+    "title": "Chapter 14: Accessing Linux File Systems",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
+  "linux-files-directories": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-files-directories",
+    "level": "beginner",
+    "order": 3,
+    "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "What lives in /etc, /var, /usr and the rest of the tree, then find, cp, mv, rm and wildcards to work with it.",
+    "tags": [],
+    "title": "Chapter 2: Managing Files From the Command Line",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "linux-getting-help": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-getting-help",
+    "level": "beginner",
+    "order": 4,
+    "path": "fields/system-administration/linux-basics/linux-administration/getting-help.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Find the answer on the machine itself: --help, man, info and /usr/share/doc, then the Red Hat support portal and SOS reports.",
+    "tags": [],
+    "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "linux-logs": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-logs",
+    "level": "intermediate",
+    "order": 10,
+    "path": "fields/system-administration/linux-basics/linux-administration/logs.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Where Linux logs live, reading the systemd journal with journalctl, keeping it across reboots, correct time with timedatectl, and logrotate.",
+    "tags": [],
+    "title": "Chapter 10: Analyzing and Storing Logs",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "linux-mem-cgroup-v2": {
@@ -3100,6 +3443,30 @@
       "concept"
     ]
   },
+  "linux-networking": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-networking",
+    "level": "intermediate",
+    "order": 11,
+    "path": "fields/system-administration/linux-basics/linux-administration/networking.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "List, create, change and activate network connections with nmcli, then the hostname and DNS settings of a Red Hat machine.",
+    "tags": [
+      "networking"
+    ],
+    "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "linux-permissions-basics": {
     "domains": [
       "security",
@@ -3186,6 +3553,121 @@
       "guide"
     ]
   },
+  "linux-processes": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-processes",
+    "level": "intermediate",
+    "order": 7,
+    "path": "fields/system-administration/linux-basics/linux-administration/processes.md",
+    "reading_time_min": 12,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Find a process with ps, move jobs with bg and fg, stop it with kill and pkill, repair with fsck, and watch priorities with top and nice.",
+    "tags": [],
+    "title": "Chapter 7: Monitoring and Managing Linux Processes",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "linux-services": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-services",
+    "level": "beginner",
+    "order": 8,
+    "path": "fields/system-administration/linux-basics/linux-administration/services.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "What a daemon is, and how systemctl starts, stops, enables and inspects services, with the difference between start and enable.",
+    "tags": [],
+    "title": "Chapter 8: Controlling Services and Daemons",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "linux-software-packages": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-software-packages",
+    "level": "beginner",
+    "order": 13,
+    "path": "fields/system-administration/linux-basics/linux-administration/software-packages.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Register a Red Hat system for updates with subscription-manager, install a package with rpm, and update it with yum.",
+    "tags": [],
+    "title": "Chapter 13: Installing and Updating Software Packages",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "linux-ssh": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "linux-ssh",
+    "level": "intermediate",
+    "order": 9,
+    "path": "fields/system-administration/linux-basics/linux-administration/ssh.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshd_config.",
+    "tags": [
+      "networking"
+    ],
+    "title": "Chapter 9: Configuring and Securing OpenSSH Service",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "linux-text-files": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-text-files",
+    "level": "beginner",
+    "order": 5,
+    "path": "fields/system-administration/linux-basics/linux-administration/text-files.md",
+    "reading_time_min": 4,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Send output into a file with > and >>, and edit text with vi, nano or a graphical editor, including how to save and leave vi.",
+    "tags": [],
+    "title": "Chapter 4: Creating, Viewing, and Editing Text Files",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "linux-under-the-hood": {
     "domains": [
       "system-administration"
@@ -3210,6 +3692,54 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "linux-users-groups": {
+    "domains": [
+      "security",
+      "system-administration"
+    ],
+    "id": "linux-users-groups",
+    "level": "beginner",
+    "order": 6,
+    "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-permissions-basics"
+      ]
+    },
+    "status": "stable",
+    "summary": "Become root with su, create an account with useradd and passwd, add it to a group with usermod -aG, and where file permissions continue.",
+    "tags": [],
+    "title": "Chapter 5: Managing Local Linux Users and Groups",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "linux-virtual-machines": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "linux-virtual-machines",
+    "level": "intermediate",
+    "order": 15,
+    "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Create a virtual machine on a KVM host with virt-install, and the virsh and virt-viewer commands to run and reach it.",
+    "tags": [],
+    "title": "Chapter 15: Using Virtualized Systems",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "llm-engineer-journey": {
@@ -3673,7 +4203,7 @@
         "openmp-and-open-mpi-overview"
       ]
     },
-    "status": "stable",
+    "status": "draft",
     "summary": "A short list of reading links for learning MPI, the Message Passing Interface.",
     "tags": [],
     "title": "MPI - Message Passing Interface",
@@ -4769,7 +5299,7 @@
       "mpi",
       "slurm"
     ],
-    "title": "Parallel Execution and Affinity",
+    "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly",
     "type": "guide",
     "types": [
       "guide"
@@ -4946,7 +5476,7 @@
     "status": "stable",
     "summary": "When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA.",
     "tags": [],
-    "title": "Principal Component Analysis (PCA)",
+    "title": "Thirty Columns, Six Real Ones",
     "type": "concept",
     "types": [
       "concept"
@@ -5052,7 +5582,8 @@
       "software-engineering"
     ],
     "id": "python-101",
-    "level": "",
+    "level": "beginner",
+    "order": 1,
     "path": "programming/python/101-python.md",
     "reading_time_min": 7,
     "relations": {
@@ -5063,9 +5594,83 @@
       ]
     },
     "status": "stable",
-    "summary": "A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks.",
+    "summary": "Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C.",
     "tags": [],
     "title": "101 - Python",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-classes": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-classes",
+    "level": "intermediate",
+    "order": 4,
+    "path": "programming/python/python-classes.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [
+        "python-functions"
+      ],
+      "related": [
+        "python-iteration"
+      ]
+    },
+    "status": "stable",
+    "summary": "Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once.",
+    "tags": [],
+    "title": "Python Classes and Modules",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-functions": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-functions",
+    "level": "intermediate",
+    "order": 2,
+    "path": "programming/python/python-functions.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [
+        "python-101"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is.",
+    "tags": [],
+    "title": "Python Functions",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-iteration": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-iteration",
+    "level": "intermediate",
+    "order": 3,
+    "path": "programming/python/python-iteration.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [
+        "python-functions"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors.",
+    "tags": [],
+    "title": "Python, One Item at a Time",
     "type": "guide",
     "types": [
       "guide"
@@ -5197,7 +5802,7 @@
     "status": "stable",
     "summary": "How to fill missing values by predicting them with a regression model built on the other features.",
     "tags": [],
-    "title": "Regression Imputing",
+    "title": "Predicting the Gaps, and Making the Data Too Tidy",
     "type": "concept",
     "types": [
       "concept"
@@ -5342,7 +5947,7 @@
       "rnn",
       "transformers"
     ],
-    "title": "Sequence Models",
+    "title": "The Autocomplete That Forgot the Start of the Sentence",
     "type": "concept",
     "types": [
       "concept"
@@ -6102,7 +6707,7 @@
       "hpc",
       "slurm"
     ],
-    "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor",
+    "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)",
     "type": "guide",
     "types": [
       "guide"
@@ -7103,6 +7708,38 @@
       "guide"
     ]
   },
+  "the-wrong-answer-that-never-changed": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "the-wrong-answer-that-never-changed",
+    "level": "intermediate",
+    "order": 3,
+    "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": [
+        "openmp-mpi-threads-and-ranks",
+        "parallel-programmer-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs.",
+    "tags": [
+      "hpc",
+      "openmp"
+    ],
+    "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "threat-model-and-first-launch": {
     "domains": [
       "software-engineering",
@@ -7183,10 +7820,36 @@
     "status": "stable",
     "summary": "A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.",
     "tags": [],
-    "title": "Time Series Analysis",
+    "title": "Three Forecasts That Ignored the Calendar",
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "tmux": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "tmux",
+    "level": "beginner",
+    "order": 12,
+    "path": "tips/tmux.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-daily-tricks"
+      ]
+    },
+    "status": "stable",
+    "summary": "tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script.",
+    "tags": [
+      "quick"
+    ],
+    "title": "tmux - Keep Your Terminal Alive",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "two-things-moving-together": {
@@ -7283,7 +7946,7 @@
     "tags": [
       "clustering"
     ],
-    "title": "Unsupervised Learning",
+    "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data",
     "type": "concept",
     "types": [
       "concept"
@@ -7305,7 +7968,7 @@
     "status": "stable",
     "summary": "The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them.",
     "tags": [],
-    "title": "Used Cars Retailer Company",
+    "title": "Two Numbers for How Fast the Cars Sell",
     "type": "note",
     "types": [
       "note"

@@ -1,6 +1,31 @@
 {
   "@routes": [
     {
+      "name": "Python",
+      "steps": [
+        {
+          "min": 7,
+          "path": "programming/python/101-python",
+          "title": "101 - Python"
+        },
+        {
+          "min": 6,
+          "path": "programming/python/python-functions",
+          "title": "Python Functions"
+        },
+        {
+          "min": 7,
+          "path": "programming/python/python-iteration",
+          "title": "Python, One Item at a Time"
+        },
+        {
+          "min": 7,
+          "path": "programming/python/python-classes",
+          "title": "Python Classes and Modules"
+        }
+      ]
+    },
+    {
       "name": "",
       "steps": [
         {
@@ -12,6 +37,11 @@
           "min": 18,
           "path": "programming/parallel-programming/three-kinds-of-parallelism",
           "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+        },
+        {
+          "min": 8,
+          "path": "programming/parallel-programming/the-wrong-answer-that-never-changed",
+          "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
         },
         {
           "min": 14,
@@ -84,7 +114,7 @@
       "name": "",
       "steps": [
         {
-          "min": 7,
+          "min": 9,
           "path": "fields/libraries-frameworks-containers/101-containers",
           "title": "Containers 101"
         },
@@ -176,32 +206,17 @@
       ]
     },
     {
-      "name": "",
+      "name": "HPC Industry",
       "steps": [
         {
-          "min": 32,
-          "path": "fields/deep-learning/concepts/basics",
-          "title": "Deep Learning Basics"
+          "min": 31,
+          "path": "business/hpc-industry/101-hpc",
+          "title": "Four Failed Jobs on the HPC Team's First Morning"
         },
         {
-          "min": 8,
-          "path": "fields/deep-learning/concepts/sequence-models",
-          "title": "Sequence Models"
-        },
-        {
-          "min": 3,
-          "path": "fields/generative-ai/machine-translator/encoder-decoder",
-          "title": "Encoder-Decoder for Machine Translation"
-        },
-        {
-          "min": 78,
-          "path": "fields/deep-learning/concepts/convolution",
-          "title": "Three Billion Weights for One Photo"
-        },
-        {
-          "min": 19,
-          "path": "fields/deep-learning/concepts/state-of-art",
-          "title": "Mira at the Bank Counter: Is This the Face on the ID?"
+          "min": 21,
+          "path": "business/hpc-industry/102-hpc",
+          "title": "Sixteen Workers, Four Times Faster"
         }
       ]
     },
@@ -311,17 +326,17 @@
       ]
     },
     {
-      "name": "HPC Industry",
+      "name": "",
       "steps": [
         {
-          "min": 31,
-          "path": "business/hpc-industry/101-hpc",
-          "title": "HPC Systems"
+          "min": 26,
+          "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
+          "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
         },
         {
-          "min": 21,
-          "path": "business/hpc-industry/102-hpc",
-          "title": "Sixteen Workers, Four Times Faster"
+          "min": 10,
+          "path": "problems/customer-segmentation",
+          "title": "Customer Segmentation"
         }
       ]
     },
@@ -447,6 +462,11 @@
           "min": 9,
           "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever",
           "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
+        },
+        {
+          "min": 5,
+          "path": "fields/schedulers/before-the-tea-goes-cold",
+          "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
         }
       ]
     },
@@ -631,7 +651,7 @@
         {
           "min": 5,
           "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-          "title": "Regression Imputing"
+          "title": "Predicting the Gaps, and Making the Data Too Tidy"
         }
       ]
     },
@@ -721,6 +741,36 @@
       ]
     },
     {
+      "name": "",
+      "steps": [
+        {
+          "min": 32,
+          "path": "fields/deep-learning/concepts/basics",
+          "title": "The Ten-Layer Network That Learned Nothing"
+        },
+        {
+          "min": 8,
+          "path": "fields/deep-learning/concepts/sequence-models",
+          "title": "The Autocomplete That Forgot the Start of the Sentence"
+        },
+        {
+          "min": 3,
+          "path": "fields/generative-ai/machine-translator/encoder-decoder",
+          "title": "Encoder-Decoder for Machine Translation"
+        },
+        {
+          "min": 78,
+          "path": "fields/deep-learning/concepts/convolution",
+          "title": "Three Billion Weights for One Photo"
+        },
+        {
+          "min": 19,
+          "path": "fields/deep-learning/concepts/state-of-art",
+          "title": "Mira at the Bank Counter: Is This the Face on the ID?"
+        }
+      ]
+    },
+    {
       "name": "Correlation",
       "steps": [
         {
@@ -752,21 +802,6 @@
           "min": 6,
           "path": "programming/local-app-accounts/sessions-and-two-walls",
           "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
-        }
-      ]
-    },
-    {
-      "name": "",
-      "steps": [
-        {
-          "min": 26,
-          "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
-          "title": "Unsupervised Learning"
-        },
-        {
-          "min": 6,
-          "path": "problems/customer-segmentation",
-          "title": "Customer Segmentation"
         }
       ]
     },
@@ -861,7 +896,7 @@
         {
           "min": 8,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
-          "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+          "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
         },
         {
           "min": 7,
@@ -926,6 +961,91 @@
       ]
     },
     {
+      "name": "Linux Administration",
+      "steps": [
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/the-administrators-job",
+          "title": "The Linux Administrator's Job, and the System Behind It"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+          "title": "Chapter 1: Accessing the Command Line"
+        },
+        {
+          "min": 10,
+          "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+          "title": "Chapter 2: Managing Files From the Command Line"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+          "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+          "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+        },
+        {
+          "min": 5,
+          "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+          "title": "Chapter 5: Managing Local Linux Users and Groups"
+        },
+        {
+          "min": 12,
+          "path": "fields/system-administration/linux-basics/linux-administration/processes",
+          "title": "Chapter 7: Monitoring and Managing Linux Processes"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/services",
+          "title": "Chapter 8: Controlling Services and Daemons"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+          "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/logs",
+          "title": "Chapter 10: Analyzing and Storing Logs"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/networking",
+          "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+        },
+        {
+          "min": 7,
+          "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+          "title": "Chapter 12: Archiving and Copying Files Between Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+          "title": "Chapter 13: Installing and Updating Software Packages"
+        },
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+          "title": "Chapter 14: Accessing Linux File Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+          "title": "Chapter 15: Using Virtualized Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+          "title": "Chapter 16: Comprehensive Review"
+        }
+      ]
+    },
+    {
       "name": "Tips",
       "steps": [
         {
@@ -977,6 +1097,16 @@
           "min": 2,
           "path": "tips/markdown",
           "title": "Tips - Markdown"
+        },
+        {
+          "min": 2,
+          "path": "tips/claude-desktop-second-account",
+          "title": "Two Claude Accounts at Once on Linux"
+        },
+        {
+          "min": 6,
+          "path": "tips/tmux",
+          "title": "tmux - Keep Your Terminal Alive"
         }
       ]
     }
@@ -987,13 +1117,13 @@
       "title": "Sixteen Workers, Four Times Faster"
     },
     "pos": 1,
-    "route": 9,
+    "route": 5,
     "total": 2
   },
   "business/hpc-industry/102-hpc": {
     "next": null,
     "pos": 2,
-    "route": 9,
+    "route": 5,
     "total": 2
   },
   "fields/benchmarks/hpl": {
@@ -1001,15 +1131,15 @@
       "path": "fields/benchmarks/stream",
       "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
     },
-    "pos": 3,
-    "route": 0,
-    "total": 5
+    "pos": 4,
+    "route": 1,
+    "total": 6
   },
   "fields/benchmarks/hpl-cpu-comparison": {
     "next": null,
-    "pos": 5,
-    "route": 0,
-    "total": 5
+    "pos": 6,
+    "route": 1,
+    "total": 6
   },
   "fields/benchmarks/nccl": {
     "next": {
@@ -1017,13 +1147,13 @@
       "title": "Eight GPUs in nvidia-smi, Zero in CUDA: NCCL Failures by Their Symptoms"
     },
     "pos": 1,
-    "route": 1,
+    "route": 2,
     "total": 2
   },
   "fields/benchmarks/nccl-failure-symptoms": {
     "next": null,
     "pos": 2,
-    "route": 1,
+    "route": 2,
     "total": 2
   },
   "fields/benchmarks/stream": {
@@ -1031,9 +1161,9 @@
       "path": "fields/benchmarks/hpl-cpu-comparison",
       "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?"
     },
-    "pos": 4,
-    "route": 0,
-    "total": 5
+    "pos": 5,
+    "route": 1,
+    "total": 6
   },
   "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle": {
     "next": {
@@ -1041,7 +1171,7 @@
       "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
     },
     "pos": 2,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables": {
@@ -1050,7 +1180,7 @@
       "title": "Pictures and the Middle: Histogram, Polygon, Ogive, and What 'Typical' Means"
     },
     "pos": 1,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/describing-data/spread-and-position": {
@@ -1059,7 +1189,7 @@
       "title": "Describing Data, Technically: Definitions, Identities and Method Choices"
     },
     "pos": 3,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/describing-data/technical-reference": {
@@ -1068,7 +1198,7 @@
       "title": "Counting and Conditioning: Why a 99% Accurate Test Is Usually Wrong"
     },
     "pos": 4,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/inference/averages-and-intervals": {
@@ -1077,7 +1207,7 @@
       "title": "The Courtroom for Numbers: Could Plain Luck Do This?"
     },
     "pos": 8,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/inference/technical-reference": {
@@ -1086,7 +1216,7 @@
       "title": "Probability, Technically: Definitions, Identities and Assumptions"
     },
     "pos": 11,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/inference/the-courtroom-for-numbers": {
@@ -1095,7 +1225,7 @@
       "title": "Two Things Moving Together: Correlation and the Line"
     },
     "pos": 9,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/inference/two-things-moving-together": {
@@ -1104,7 +1234,7 @@
       "title": "Inference, Technically: Sampling Distributions, Intervals, Tests and Regression"
     },
     "pos": 10,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/probability/counting-and-conditioning": {
@@ -1113,7 +1243,7 @@
       "title": "Expectation and the Two Count Recipes: Binomial and Poisson"
     },
     "pos": 5,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/probability/expectation-binomial-poisson": {
@@ -1122,13 +1252,13 @@
       "title": "The Bell Curve: Probability as Area, and One Ruler for Every Bell"
     },
     "pos": 6,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/probability/technical-reference": {
     "next": null,
     "pos": 12,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/data-science/probability-statistics/probability/the-bell-curve": {
@@ -1137,16 +1267,16 @@
       "title": "Averages and Intervals: Why Averages Behave and How Sure You Can Be"
     },
     "pos": 7,
-    "route": 15,
+    "route": 16,
     "total": 12
   },
   "fields/deep-learning/concepts/basics": {
     "next": {
       "path": "fields/deep-learning/concepts/sequence-models",
-      "title": "Sequence Models"
+      "title": "The Autocomplete That Forgot the Start of the Sentence"
     },
     "pos": 1,
-    "route": 4,
+    "route": 24,
     "total": 5
   },
   "fields/deep-learning/concepts/convolution": {
@@ -1155,7 +1285,7 @@
       "title": "Mira at the Bank Counter: Is This the Face on the ID?"
     },
     "pos": 4,
-    "route": 4,
+    "route": 24,
     "total": 5
   },
   "fields/deep-learning/concepts/sequence-models": {
@@ -1164,13 +1294,13 @@
       "title": "Encoder-Decoder for Machine Translation"
     },
     "pos": 2,
-    "route": 4,
+    "route": 24,
     "total": 5
   },
   "fields/deep-learning/concepts/state-of-art": {
     "next": null,
     "pos": 5,
-    "route": 4,
+    "route": 24,
     "total": 5
   },
   "fields/devops/ansible/getting-started": {
@@ -1179,7 +1309,7 @@
       "title": "Four Nodes Said \"Too Many Open Files\": Inventories and Ad-Hoc Commands"
     },
     "pos": 1,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/ansible/idempotence-and-handlers": {
@@ -1188,7 +1318,7 @@
       "title": "The GPU Node That Thought It Had 1000 MB: Roles and Variables"
     },
     "pos": 3,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/ansible/inventory-and-ad-hoc": {
@@ -1197,7 +1327,7 @@
       "title": "The Playbook That Restarted slurmd Every Night: Idempotence and Handlers"
     },
     "pos": 2,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/ansible/roles-and-variables": {
@@ -1206,7 +1336,7 @@
       "title": "The Reboot That Killed a Week of Jobs: Rolling Maintenance with Slurm"
     },
     "pos": 4,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/ansible/rolling-maintenance": {
@@ -1215,13 +1345,13 @@
       "title": "The Munge Key in Git: Secrets, Vault and Rotation"
     },
     "pos": 5,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/ansible/secrets-and-vault": {
     "next": null,
     "pos": 6,
-    "route": 19,
+    "route": 20,
     "total": 6
   },
   "fields/devops/kubernetes/broken-pods-rogues-gallery": {
@@ -1230,7 +1360,7 @@
       "title": "Booked Is Not Busy: GPU Allocation vs Utilization"
     },
     "pos": 5,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/build-a-two-node-k3s-lab": {
@@ -1239,7 +1369,7 @@
       "title": "Fake GPUs in Kubernetes: Learn GPU Scheduling Without Owning a GPU"
     },
     "pos": 3,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/cheatsheet": {
@@ -1248,7 +1378,7 @@
       "title": "Singularity"
     },
     "pos": 17,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/draining-a-gpu-node": {
@@ -1257,7 +1387,7 @@
       "title": "The Pod Killed With Memory to Spare"
     },
     "pos": 10,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/fake-gpus-in-kubernetes": {
@@ -1266,7 +1396,7 @@
       "title": "Broken Pods: A Rogues' Gallery (and the One Command That Catches Them All)"
     },
     "pos": 4,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/gpu-allocation-vs-utilization": {
@@ -1275,7 +1405,7 @@
       "title": "The Cluster That Passed Every Test Except the One That Mattered"
     },
     "pos": 6,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/isolating-gpu-workloads": {
@@ -1284,7 +1414,7 @@
       "title": "The Job Execution Journey: From `kubectl apply` to the First All-Reduce"
     },
     "pos": 8,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/job-execution-journey": {
@@ -1293,7 +1423,7 @@
       "title": "Draining a GPU Node With a Three-Day Run on It"
     },
     "pos": 9,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/k3s-vs-kubeadm": {
@@ -1302,7 +1432,7 @@
       "title": "Your kubeconfig Is a House Key"
     },
     "pos": 12,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/kubernetes-at-hpc-scale": {
@@ -1311,7 +1441,7 @@
       "title": "kubectl Troubleshooting Cheat Sheet: Five Questions, in Order"
     },
     "pos": 16,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/kubernetes-in-five-nouns": {
@@ -1320,7 +1450,7 @@
       "title": "Build a Two-Node Kubernetes Lab on Your Laptop (and Survive the DNS Pothole)"
     },
     "pos": 2,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/nvidia-cluster-readiness-engine": {
@@ -1329,7 +1459,7 @@
       "title": "Isolating GPU Workloads: Taints, Labels and the Device Plugin"
     },
     "pos": 7,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/oomkilled-with-memory-to-spare": {
@@ -1338,7 +1468,7 @@
       "title": "k3s vs kubeadm: Furnished Flat or Empty Unit?"
     },
     "pos": 11,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/polite-api-server-monitoring": {
@@ -1347,7 +1477,7 @@
       "title": "Kubernetes at HPC Scale: The Front Desk Meets a 100,000-Task Array"
     },
     "pos": 15,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/rbac-and-the-limited-viewer": {
@@ -1356,7 +1486,7 @@
       "title": "Polite API Server Monitoring: Leave Your Number, Don't Knock Every Second"
     },
     "pos": 14,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/kubernetes/your-kubeconfig-is-a-house-key": {
@@ -1365,7 +1495,7 @@
       "title": "RBAC: The Error Message Writes the Rule for You"
     },
     "pos": 13,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/devops/victoriametrics/metricsql-and-vmalert": {
@@ -1374,7 +1504,7 @@
       "title": "Slurm Metrics Without an Exporter: OpenMetrics into VictoriaMetrics"
     },
     "pos": 5,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/retention-disk-and-backups": {
@@ -1383,7 +1513,7 @@
       "title": "MetricsQL Surprises and Alerts You Can Test"
     },
     "pos": 4,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/single-node-in-ten-minutes": {
@@ -1392,7 +1522,7 @@
       "title": "vmagent and the Network Blip: Keeping Metrics Through an Outage"
     },
     "pos": 2,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/vmagent-and-the-network-blip": {
@@ -1401,7 +1531,7 @@
       "title": "Retention, Full Disks and Backups: Looking After the Data Once It Lands"
     },
     "pos": 3,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/devops/victoriametrics/why-victoriametrics": {
@@ -1410,7 +1540,7 @@
       "title": "A Single Node You Can Trust: Installing VictoriaMetrics Properly"
     },
     "pos": 1,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/digital-image-processing/edges-and-sharpening": {
@@ -1419,7 +1549,7 @@
       "title": "The Fourier Transform for Images"
     },
     "pos": 5,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/fourier-transform-for-images": {
@@ -1428,7 +1558,7 @@
       "title": "The Shirt That Shimmers: Frequency Filtering and Aliasing"
     },
     "pos": 6,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/frequency-filtering-and-aliasing": {
@@ -1437,7 +1567,7 @@
       "title": "The Photo That Turned to Static: Noise and Restoration"
     },
     "pos": 7,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/geometric-transforms-and-interpolation": {
@@ -1446,7 +1576,7 @@
       "title": "The Unreadable X-ray: Intensity Transforms and Histograms"
     },
     "pos": 2,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/images-are-just-matrices": {
@@ -1455,7 +1585,7 @@
       "title": "The Jagged Scan: Geometric Transforms and Interpolation"
     },
     "pos": 1,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/intensity-transforms-and-histograms": {
@@ -1464,7 +1594,7 @@
       "title": "One Bad Pixel: Spatial Filtering"
     },
     "pos": 3,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/noise-and-restoration": {
@@ -1473,7 +1603,7 @@
       "title": "Wavelets and Multiresolution Processing"
     },
     "pos": 8,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/spatial-filtering": {
@@ -1482,13 +1612,13 @@
       "title": "The Sharpen Button That Made Things Worse: Edges and Sharpening"
     },
     "pos": 4,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/digital-image-processing/wavelets-and-multiresolution-processing": {
     "next": null,
     "pos": 9,
-    "route": 22,
+    "route": 23,
     "total": 9
   },
   "fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound": {
@@ -1497,7 +1627,7 @@
       "title": "LLM Inference on the Roofline"
     },
     "pos": 1,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline": {
@@ -1506,7 +1636,7 @@
       "title": "Sizing a 70B Model with a Pencil"
     },
     "pos": 2,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/llm-inference-performance/optimizations-on-the-roofline": {
@@ -1515,7 +1645,7 @@
       "title": "2:4 Sparsity: Half the Weights, Not Half the Time"
     },
     "pos": 4,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/llm-inference-performance/sizing-a-70b-model": {
@@ -1524,13 +1654,13 @@
       "title": "Optimizations, Mapped to the Roofline"
     },
     "pos": 3,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/llm-inference-performance/sparsity-vs-quantization": {
     "next": null,
     "pos": 6,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/llm-inference-performance/structured-sparsity": {
@@ -1539,7 +1669,7 @@
       "title": "Sparsity vs Quantization: Who Pays, and Who Wins"
     },
     "pos": 5,
-    "route": 2,
+    "route": 3,
     "total": 6
   },
   "fields/generative-ai/machine-translator/encoder-decoder": {
@@ -1548,7 +1678,7 @@
       "title": "Three Billion Weights for One Photo"
     },
     "pos": 3,
-    "route": 4,
+    "route": 24,
     "total": 5
   },
   "fields/libraries-frameworks-containers/101-containers": {
@@ -1557,7 +1687,7 @@
       "title": "Kubernetes in Five Nouns, Explained Like You Just Inherited the Cluster"
     },
     "pos": 1,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/libraries-frameworks-containers/101-pytorch": {
@@ -1566,20 +1696,26 @@
       "title": "PyTorch DDP"
     },
     "pos": 1,
-    "route": 13,
+    "route": 14,
     "total": 2
   },
   "fields/libraries-frameworks-containers/101-singularity": {
     "next": null,
     "pos": 18,
-    "route": 3,
+    "route": 4,
     "total": 18
   },
   "fields/libraries-frameworks-containers/102-pytorch-ddp": {
     "next": null,
     "pos": 2,
-    "route": 13,
+    "route": 14,
     "total": 2
+  },
+  "fields/schedulers/before-the-tea-goes-cold": {
+    "next": null,
+    "pos": 6,
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-accounting-multi-tenancy": {
     "next": {
@@ -1587,13 +1723,13 @@
       "title": "The Guest List: Setting Up QOS Preemption Without Starting a War"
     },
     "pos": 2,
-    "route": 14,
-    "total": 5
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-ai-clusters/containers-with-pyxis": {
     "next": null,
     "pos": 3,
-    "route": 10,
+    "route": 11,
     "total": 3
   },
   "fields/schedulers/slurm-ai-clusters/launching-distributed-training": {
@@ -1602,13 +1738,13 @@
       "title": "Containers on Slurm with Pyxis and Enroot"
     },
     "pos": 2,
-    "route": 10,
+    "route": 11,
     "total": 3
   },
   "fields/schedulers/slurm-ai-clusters/metrics-openmetrics": {
     "next": null,
     "pos": 6,
-    "route": 21,
+    "route": 22,
     "total": 6
   },
   "fields/schedulers/slurm-ai-clusters/topology-aware-placement": {
@@ -1617,13 +1753,13 @@
       "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
     },
     "pos": 1,
-    "route": 10,
+    "route": 11,
     "total": 3
   },
   "fields/schedulers/slurm-cluster-operations/quick-guide": {
     "next": null,
     "pos": 8,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed": {
@@ -1632,7 +1768,7 @@
       "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
     },
     "pos": 6,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access": {
@@ -1641,7 +1777,7 @@
       "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
     },
     "pos": 5,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-reboot-order": {
@@ -1650,7 +1786,7 @@
       "title": "Upgrading Slurm: The Order, the Window, and the Parts That Bite"
     },
     "pos": 2,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-reservations-and-maintenance": {
@@ -1659,7 +1795,7 @@
       "title": "Rebooting a Slurm Cluster Without Losing Your Job (Or Anyone Else's)"
     },
     "pos": 1,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full": {
@@ -1668,7 +1804,7 @@
       "title": "Run Slurm Cluster Operations Without Losing Jobs"
     },
     "pos": 7,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-upgrade-order": {
@@ -1677,16 +1813,16 @@
       "title": "The Changelog Nobody Reads: What Moved Between Slurm 23.11 and 26.05"
     },
     "pos": 3,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-cluster-operations/slurm-version-changes": {
     "next": {
       "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
-      "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+      "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
     },
     "pos": 4,
-    "route": 27,
+    "route": 28,
     "total": 8
   },
   "fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice": {
@@ -1695,19 +1831,19 @@
       "title": "Your GPU Has Core Affinity. Slurm Has Socket Affinity. They Are Not Speaking."
     },
     "pos": 2,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie": {
     "next": null,
     "pos": 3,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale": {
     "next": null,
     "pos": 2,
-    "route": 16,
+    "route": 17,
     "total": 2
   },
   "fields/schedulers/slurm-inside-a-job/slurm-slurmstepd": {
@@ -1716,7 +1852,7 @@
       "title": "Slurm cgroups in Practice: What Gets Constrained, and Where the Numbers Lie"
     },
     "pos": 1,
-    "route": 28,
+    "route": 29,
     "total": 3
   },
   "fields/schedulers/slurm-intro": {
@@ -1725,7 +1861,7 @@
       "title": "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise"
     },
     "pos": 1,
-    "route": 16,
+    "route": 17,
     "total": 2
   },
   "fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus": {
@@ -1734,13 +1870,13 @@
       "title": "Why Mixed-GPU Training Disappoints"
     },
     "pos": 1,
-    "route": 6,
+    "route": 7,
     "total": 3
   },
   "fields/schedulers/slurm-mixed-gpus/where-hetjobs-shine": {
     "next": null,
     "pos": 3,
-    "route": 6,
+    "route": 7,
     "total": 3
   },
   "fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints": {
@@ -1749,14 +1885,17 @@
       "title": "Where Heterogeneous Jobs Shine"
     },
     "pos": 2,
-    "route": 6,
+    "route": 7,
     "total": 3
   },
   "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever": {
-    "next": null,
+    "next": {
+      "path": "fields/schedulers/before-the-tea-goes-cold",
+      "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
+    },
     "pos": 5,
-    "route": 14,
-    "total": 5
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-pending-jobs/who-goes-first": {
     "next": {
@@ -1764,8 +1903,8 @@
       "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
     },
     "pos": 4,
-    "route": 14,
-    "total": 5
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending": {
     "next": {
@@ -1773,13 +1912,13 @@
       "title": "Slurm Multi-Tenancy: Who Stores the Rules, Who Enforces Them"
     },
     "pos": 1,
-    "route": 14,
-    "total": 5
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-preemption/quick-guide": {
     "next": null,
     "pos": 4,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-job-submit-lua": {
@@ -1788,7 +1927,7 @@
       "title": "Who Gets Told What: Every Signal Slurm Sends, and Who Actually Hears It"
     },
     "pos": 2,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals": {
@@ -1797,7 +1936,7 @@
       "title": "The Receptionist Who Rewrites Your Badge: job_submit.lua"
     },
     "pos": 1,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup": {
@@ -1806,8 +1945,8 @@
       "title": "Who Goes First: Slurm's Priority Number, Taken Apart"
     },
     "pos": 3,
-    "route": 14,
-    "total": 5
+    "route": 15,
+    "total": 6
   },
   "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet": {
     "next": {
@@ -1815,7 +1954,7 @@
       "title": "Set Up QOS Preemption and Make Jobs Survive It"
     },
     "pos": 3,
-    "route": 29,
+    "route": 30,
     "total": 4
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-after-upgrade": {
@@ -1824,7 +1963,7 @@
       "title": "Does the Rulebook Still Work? Smoke-Testing QOS, Submit Rules and Preemption"
     },
     "pos": 3,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-config-change": {
@@ -1833,7 +1972,7 @@
       "title": "The Morning After the Upgrade: Smoke Tests for the Change You Cannot Undo"
     },
     "pos": 2,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-control-plane": {
@@ -1842,7 +1981,7 @@
       "title": "Measure Twice, Reconfigure Once: Smoke-Testing a slurm.conf Change"
     },
     "pos": 1,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-node-readiness": {
@@ -1851,7 +1990,7 @@
       "title": "When Smoke Becomes a Fire Drill: SchedMD's Test Suite, ReFrame and the Baseline Rule"
     },
     "pos": 5,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-policy": {
@@ -1860,13 +1999,13 @@
       "title": "Back From the Repair Shop: Is This Node Fit to Return to Service?"
     },
     "pos": 4,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/schedulers/slurm-smoke-tests/slurm-smoke-regression-suites": {
     "next": null,
     "pos": 6,
-    "route": 18,
+    "route": 19,
     "total": 6
   },
   "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai": {
@@ -1875,13 +2014,13 @@
       "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
     },
     "pos": 1,
-    "route": 12,
+    "route": 13,
     "total": 2
   },
   "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect": {
     "next": null,
     "pos": 2,
-    "route": 12,
+    "route": 13,
     "total": 2
   },
   "fields/system-administration/directory-services/active-directory": {
@@ -1890,13 +2029,13 @@
       "title": "Whose File Is This? Joining Linux and HPC Nodes to Active Directory"
     },
     "pos": 1,
-    "route": 5,
+    "route": 6,
     "total": 2
   },
   "fields/system-administration/directory-services/join-linux-to-ad": {
     "next": null,
     "pos": 2,
-    "route": 5,
+    "route": 6,
     "total": 2
   },
   "fields/system-administration/gpu-failure-prediction/collecting-the-signals": {
@@ -1905,7 +2044,7 @@
       "title": "From Signals to Decisions"
     },
     "pos": 2,
-    "route": 7,
+    "route": 8,
     "total": 6
   },
   "fields/system-administration/gpu-failure-prediction/from-alert-to-drain": {
@@ -1914,7 +2053,7 @@
       "title": "Is the Prediction Any Good?"
     },
     "pos": 4,
-    "route": 7,
+    "route": 8,
     "total": 6
   },
   "fields/system-administration/gpu-failure-prediction/rules-that-predict": {
@@ -1923,13 +2062,13 @@
       "title": "Acting Without Making It Worse"
     },
     "pos": 3,
-    "route": 7,
+    "route": 8,
     "total": 6
   },
   "fields/system-administration/gpu-failure-prediction/runbook": {
     "next": null,
     "pos": 6,
-    "route": 7,
+    "route": 8,
     "total": 6
   },
   "fields/system-administration/gpu-failure-prediction/scoring-and-backtesting": {
@@ -1938,7 +2077,7 @@
       "title": "Runbook: Deploying GPU Failure Prediction End to End"
     },
     "pos": 5,
-    "route": 7,
+    "route": 8,
     "total": 6
   },
   "fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns": {
@@ -1947,8 +2086,149 @@
       "title": "Reading the GPU's Vital Signs"
     },
     "pos": 1,
-    "route": 7,
+    "route": 8,
     "total": 6
+  },
+  "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+      "title": "Chapter 13: Installing and Updating Software Packages"
+    },
+    "pos": 12,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-line": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+      "title": "Chapter 2: Managing Files From the Command Line"
+    },
+    "pos": 2,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-review": {
+    "next": null,
+    "pos": 16,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/file-systems": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+      "title": "Chapter 15: Using Virtualized Systems"
+    },
+    "pos": 14,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/files-and-directories": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+      "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+    },
+    "pos": 3,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/getting-help": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+      "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+    },
+    "pos": 4,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/logs": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/networking",
+      "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+    },
+    "pos": 10,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/networking": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+      "title": "Chapter 12: Archiving and Copying Files Between Systems"
+    },
+    "pos": 11,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/processes": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/services",
+      "title": "Chapter 8: Controlling Services and Daemons"
+    },
+    "pos": 7,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/services": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+      "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+    },
+    "pos": 8,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/software-packages": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+      "title": "Chapter 14: Accessing Linux File Systems"
+    },
+    "pos": 13,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/ssh": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/logs",
+      "title": "Chapter 10: Analyzing and Storing Logs"
+    },
+    "pos": 9,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/text-files": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+      "title": "Chapter 5: Managing Local Linux Users and Groups"
+    },
+    "pos": 5,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/the-administrators-job": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+      "title": "Chapter 1: Accessing the Command Line"
+    },
+    "pos": 1,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/users-and-groups": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/processes",
+      "title": "Chapter 7: Monitoring and Managing Linux Processes"
+    },
+    "pos": 6,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/virtual-machines": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+      "title": "Chapter 16: Comprehensive Review"
+    },
+    "pos": 15,
+    "route": 31,
+    "total": 16
   },
   "fields/system-administration/linux-basics/permissions/file-permissions": {
     "next": {
@@ -1956,13 +2236,13 @@
       "title": "A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs"
     },
     "pos": 1,
-    "route": 17,
+    "route": 18,
     "total": 2
   },
   "fields/system-administration/linux-basics/permissions/special-permissions-and-acls": {
     "next": null,
     "pos": 2,
-    "route": 17,
+    "route": 18,
     "total": 2
   },
   "fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control": {
@@ -1971,7 +2251,7 @@
       "title": "Memory Locking: Keeping a Rescuer in RAM with mlockall"
     },
     "pos": 4,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/linux-memory-pressure/how-linux-reclaims-memory": {
@@ -1980,7 +2260,7 @@
       "title": "Pressure Stall Information: Measuring Time Lost, Not Bytes Left"
     },
     "pos": 1,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/linux-memory-pressure/memory-locking-mlockall": {
@@ -1989,7 +2269,7 @@
       "title": "Making a Rescuer Survive: CPU, Protection and a Checklist"
     },
     "pos": 5,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/linux-memory-pressure/memory-pressure-psi": {
@@ -1998,13 +2278,13 @@
       "title": "The OOM Killer: Who Gets Thrown Overboard, and Why So Late"
     },
     "pos": 2,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/linux-memory-pressure/rescuer-checklist": {
     "next": null,
     "pos": 6,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/linux-memory-pressure/the-oom-killer": {
@@ -2013,7 +2293,7 @@
       "title": "cgroup v2 Memory Control: The Levers Between Doing Nothing and Killing"
     },
     "pos": 3,
-    "route": 8,
+    "route": 9,
     "total": 6
   },
   "fields/system-administration/node-health-check/architecture-and-case-study/architecture-driven-nhc": {
@@ -2022,7 +2302,7 @@
       "title": "Case Study: \"Build Us an NHC\", From a Vague Ask to a Validated Proposal"
     },
     "pos": 9,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/architecture-and-case-study/case-study-build-me-an-nhc": {
@@ -2031,7 +2311,7 @@
       "title": "GPU Temperature in a Health Check: The Ceiling Rule"
     },
     "pos": 10,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/auto-remediation": {
@@ -2040,7 +2320,7 @@
       "title": "NHC Troubleshooting: Symptom First"
     },
     "pos": 7,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/custom-checks": {
@@ -2049,7 +2329,7 @@
       "title": "Auto-Remediation: From Detected to Fixed, Safely"
     },
     "pos": 6,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/checks-and-remediation/troubleshooting": {
@@ -2058,7 +2338,7 @@
       "title": "Architecture-Driven NHC: Generate Health Checks from Your Cluster's Definition"
     },
     "pos": 8,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/build-and-install": {
@@ -2067,7 +2347,7 @@
       "title": "Writing nhc.conf That Actually Fits Your Cluster"
     },
     "pos": 2,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/rollout-at-scale": {
@@ -2076,7 +2356,7 @@
       "title": "Writing Your Own NHC Checks"
     },
     "pos": 5,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/slurm-integration": {
@@ -2085,7 +2365,7 @@
       "title": "Rolling NHC Out to a Fleet Without Draining Everything"
     },
     "pos": 4,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/why-node-health-check": {
@@ -2094,7 +2374,7 @@
       "title": "Build and Install NHC"
     },
     "pos": 1,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/getting-started/writing-nhc-conf": {
@@ -2103,7 +2383,7 @@
       "title": "Plugging NHC into Slurm (and Friends)"
     },
     "pos": 3,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling": {
@@ -2112,13 +2392,13 @@
       "title": "GPU Temperature in a Health Check: The Idle Timer"
     },
     "pos": 11,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-idle-timer": {
     "next": null,
     "pos": 12,
-    "route": 26,
+    "route": 27,
     "total": 12
   },
   "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap": {
@@ -2127,13 +2407,13 @@
       "title": "Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires"
     },
     "pos": 5,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-on-kubernetes": {
     "next": null,
     "pos": 8,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm": {
@@ -2142,7 +2422,7 @@
       "title": "No Login Node, No Hostfile: OpenMP and MPI on Kubernetes"
     },
     "pos": 7,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/spotting-openmp-and-mpi-code": {
@@ -2151,7 +2431,7 @@
       "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
     },
     "pos": 4,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/the-name-mixup": {
@@ -2160,7 +2440,7 @@
       "title": "Two Tribes, One Problem: Where OpenMP and MPI Came From"
     },
     "pos": 1,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/threads-and-ranks": {
@@ -2169,7 +2449,7 @@
       "title": "Know It on Sight: Reading OpenMP and MPI Code, Builds and Job Scripts"
     },
     "pos": 3,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/where-they-are-going": {
@@ -2178,7 +2458,7 @@
       "title": "Who Starts the Ranks? OpenMP and MPI Under Slurm"
     },
     "pos": 6,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/system-administration/openmp-and-open-mpi/where-they-came-from": {
@@ -2187,7 +2467,7 @@
       "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
     },
     "pos": 2,
-    "route": 11,
+    "route": 12,
     "total": 8
   },
   "fields/tabular-data/concept-in-machine-learning/ml-unsupervised": {
@@ -2196,7 +2476,7 @@
       "title": "Customer Segmentation"
     },
     "pos": 1,
-    "route": 25,
+    "route": 10,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
@@ -2205,13 +2485,13 @@
       "title": "The Feature That Looked Useless and the One That Looked Redundant"
     },
     "pos": 1,
-    "route": 23,
+    "route": 25,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/extreme-correlation": {
     "next": null,
     "pos": 2,
-    "route": 23,
+    "route": 25,
     "total": 2
   },
   "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
@@ -2220,34 +2500,34 @@
       "title": "One Average for Studios and Villas Is Wrong"
     },
     "pos": 1,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
     "next": {
       "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-      "title": "Regression Imputing"
+      "title": "Predicting the Gaps, and Making the Data Too Tidy"
     },
     "pos": 2,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "fields/tabular-data/data-processing/handling-missing-data/regression-imputing": {
     "next": null,
     "pos": 3,
-    "route": 20,
+    "route": 21,
     "total": 3
   },
   "problems/customer-segmentation": {
     "next": null,
     "pos": 2,
-    "route": 25,
+    "route": 10,
     "total": 2
   },
   "programming/local-app-accounts/sessions-and-two-walls": {
     "next": null,
     "pos": 3,
-    "route": 24,
+    "route": 26,
     "total": 3
   },
   "programming/local-app-accounts/sign-in-hygiene": {
@@ -2256,7 +2536,7 @@
       "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
     },
     "pos": 2,
-    "route": 24,
+    "route": 26,
     "total": 3
   },
   "programming/local-app-accounts/threat-model-and-first-launch": {
@@ -2265,17 +2545,26 @@
       "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
     },
     "pos": 1,
-    "route": 24,
+    "route": 26,
     "total": 3
   },
-  "programming/parallel-programming/three-kinds-of-parallelism": {
+  "programming/parallel-programming/the-wrong-answer-that-never-changed": {
     "next": {
       "path": "fields/benchmarks/hpl",
       "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
     },
+    "pos": 3,
+    "route": 1,
+    "total": 6
+  },
+  "programming/parallel-programming/three-kinds-of-parallelism": {
+    "next": {
+      "path": "programming/parallel-programming/the-wrong-answer-that-never-changed",
+      "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+    },
     "pos": 2,
-    "route": 0,
-    "total": 5
+    "route": 1,
+    "total": 6
   },
   "programming/parallel-programming/where-parallelism-lives": {
     "next": {
@@ -2283,8 +2572,41 @@
       "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
     },
     "pos": 1,
+    "route": 1,
+    "total": 6
+  },
+  "programming/python/101-python": {
+    "next": {
+      "path": "programming/python/python-functions",
+      "title": "Python Functions"
+    },
+    "pos": 1,
     "route": 0,
-    "total": 5
+    "total": 4
+  },
+  "programming/python/python-classes": {
+    "next": null,
+    "pos": 4,
+    "route": 0,
+    "total": 4
+  },
+  "programming/python/python-functions": {
+    "next": {
+      "path": "programming/python/python-iteration",
+      "title": "Python, One Item at a Time"
+    },
+    "pos": 2,
+    "route": 0,
+    "total": 4
+  },
+  "programming/python/python-iteration": {
+    "next": {
+      "path": "programming/python/python-classes",
+      "title": "Python Classes and Modules"
+    },
+    "pos": 3,
+    "route": 0,
+    "total": 4
   },
   "tips/analytic-skill": {
     "next": {
@@ -2292,8 +2614,17 @@
       "title": "Tips Concepts"
     },
     "pos": 1,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
+  },
+  "tips/claude-desktop-second-account": {
+    "next": {
+      "path": "tips/tmux",
+      "title": "tmux - Keep Your Terminal Alive"
+    },
+    "pos": 11,
+    "route": 32,
+    "total": 12
   },
   "tips/concepts": {
     "next": {
@@ -2301,8 +2632,8 @@
       "title": "Tips - Kaggle Tips & Tricks"
     },
     "pos": 2,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/interview-technical-info": {
     "next": {
@@ -2310,8 +2641,8 @@
       "title": "Tips - Value Interview"
     },
     "pos": 4,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/kaggle-tips": {
     "next": {
@@ -2319,8 +2650,8 @@
       "title": "Tips - Technical Info"
     },
     "pos": 3,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/linux-create-app-launcher": {
     "next": {
@@ -2328,8 +2659,8 @@
       "title": "Tips - Ubuntu Debian File Installation"
     },
     "pos": 7,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/linux-daily-tricks": {
     "next": {
@@ -2337,14 +2668,23 @@
       "title": "Tips - Linux Create App Launcher"
     },
     "pos": 6,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/markdown": {
-    "next": null,
+    "next": {
+      "path": "tips/claude-desktop-second-account",
+      "title": "Two Claude Accounts at Once on Linux"
+    },
     "pos": 10,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
+  },
+  "tips/tmux": {
+    "next": null,
+    "pos": 12,
+    "route": 32,
+    "total": 12
   },
   "tips/ubuntu-deb-file-install": {
     "next": {
@@ -2352,8 +2692,8 @@
       "title": "Tips - Version Control - Git"
     },
     "pos": 8,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/value-interview": {
     "next": {
@@ -2361,8 +2701,8 @@
       "title": "Tips - Linux daily Tricks"
     },
     "pos": 5,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   },
   "tips/version-control-git": {
     "next": {
@@ -2370,7 +2710,7 @@
       "title": "Tips - Markdown"
     },
     "pos": 9,
-    "route": 30,
-    "total": 10
+    "route": 32,
+    "total": 12
   }
 }

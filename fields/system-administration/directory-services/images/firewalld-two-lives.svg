@@ -33,7 +33,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
 <g transform="translate(52,334) scale(1.6) translate(-52,-334)"><circle cx="52" cy="327" r="5" fill="var(--cache)"/><path d="M44 340 a8 8 0 0 1 16 0 z" fill="var(--cache)"/></g><text x="74" y="340" class="txt">cn01 asks ldap01:389</text>
 <rect x="300" y="300" width="14" height="64" rx="3" fill="var(--muted)"/>
 <g class="deny"><text x="330" y="330" class="big" style="fill:var(--walld)">refused</text><text x="330" y="354" class="hint">port not open now</text></g>
-<g class="ok"><text x="330" y="330" class="big" style="fill:var(--ok)">answered</text><text x="330" y="354" class="hint">alice found</text></g>
+<g class="ok"><text x="330" y="330" class="big" style="fill:var(--ok)">answered</text><text x="330" y="354" class="hint">laila found</text></g>
 <g class="c0"><rect x="16" y="400" width="448" height="84" rx="10" fill="var(--chip)"/><text x="32" y="432" class="mono" style="font-size:13px">firewall-cmd --permanent --add-port=389/tcp</text><text x="32" y="460" class="hint">the rule is saved, nothing changes yet</text></g>
 <g class="c1"><rect x="16" y="400" width="448" height="84" rx="10" fill="var(--chip)"/><text x="32" y="432" class="mono" style="font-size:13px">ldap_sasl_bind(SIMPLE): Can't contact</text><text x="32" y="460" class="hint">LDAP server (-1), from every compute node</text></g>
 <g class="c2"><rect x="16" y="400" width="448" height="84" rx="10" fill="var(--chip)"/><text x="32" y="432" class="mono" style="font-size:13px">firewall-cmd --reload</text><text x="32" y="460" class="hint">the saved rules become the running rules</text></g>

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/digital-image-processing/frequency-filtering-and-aliasing.md">
@@ -29,6 +29,7 @@
     <h1>The shirt that shimmers: filter the spectrum, then sample it</h1>
     <p class="lead">Filtering in frequency is three steps: transform, multiply by a mask, transform back. Cut too sharply and it rings; sample too coarsely and it aliases.</p>
   </header>
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">Does the cut-off ring?</h2>
     <p class="sub">A sharp wall in the spectrum becomes ripples beside every edge. This strip filters a bright pulse (0, 255, 0) with a low-pass of the chosen kind.</p>
@@ -42,7 +43,7 @@
     </div>
     <div class="legend"><span><i class="dot ink"></i>filtered</span><span><i class="dot kettle"></i>the pulse before filtering</span></div>
   </section>
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl tight" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Filter a picture</h2>
     <p class="sub">Choose a mask on the spectrum. Large values of D&#8320; keep more of the spectrum.</p>
 <div class="xcards"><button class="xcard" type="button" data-x="gauss|0|30|2"><span class="tag">Page 7</span><b>Gaussian low-pass</b><span>No ringing at all: its twin in space is a Gaussian too. PSNR 21.8 dB at D&#8320; = 30.</span></button><button class="xcard" type="button" data-x="ideal|0|30|2"><span class="tag">Page 7</span><b>Ideal low-pass</b><span>A hard wall: 9.0% overshoot on the pulse and ripples beside every edge of the picture. PSNR 19.1 dB.</span></button><button class="xcard" type="button" data-x="butter|0|30|8"><span class="tag">Page 7</span><b>Butterworth, order 2 and 8</b><span>Order 2 rings 3.4%, order 8 rings 8.4%: a steeper wall rings more.</span></button><button class="xcard" type="button" data-x="gauss|1|30|2"><span class="tag">Page 7</span><b>Gaussian high-pass</b><span>1 &minus; H: the smooth shading is gone and only edges remain.</span></button></div><div class="row mt12"><div class="seg" id="typ" role="tablist" aria-label="Filter type"><button type="button" role="tab" data-t="ideal" aria-selected="false">Ideal</button><button type="button" role="tab" data-t="butter" aria-selected="false">Butterworth</button><button type="button" role="tab" data-t="gauss" aria-selected="true">Gaussian</button></div>
@@ -51,7 +52,8 @@
     <div class="imgrow"><figure><canvas id="pA" class="pix" role="img" aria-label="Original"></canvas><figcaption id="pAc">Original</figcaption></figure><figure><canvas id="pS" class="pix" role="img" aria-label="Spectrum (log), centred"></canvas><figcaption id="pSc">Spectrum (log), centred</figcaption></figure><figure><canvas id="pH" class="pix" role="img" aria-label="Filter mask H"></canvas><figcaption id="pHc">Filter mask H</figcaption></figure><figure><canvas id="pR" class="pix" role="img" aria-label="Result"></canvas><figcaption id="pRc">Result</figcaption></figure></div>
     <p class="says" id="picsays"></p>
   </section>
-  <section class="card" aria-labelledby="h-not">
+  </div>
+  <section class="card tight" aria-labelledby="h-not">
     <h2 id="h-not"><span class="num">2</span>Notch out stripes: click the dots</h2>
     <p class="sub">A repeating pattern shows up in the spectrum as a few isolated bright dots. Click a dot to cut a hole there (its mirror twin is cut too) and watch the stripes go.</p>
 <div class="xcards"><button class="xcard" type="button" data-n="10|40|2|1"><span class="tag">Page 7</span><b>Find the dots and notch them</b><span>Stripes of strength 40 and 10 cycles: PSNR 19.1 dB becomes 32.8 dB with a hole of radius 2.</span></button><button class="xcard" type="button" data-n="10|40|4|1"><span class="tag">Too greedy</span><b>A hole that is too big</b><span>Radius 4 also cuts the picture around the dots: 27.2 dB.</span></button><button class="xcard" type="button" data-n="10|40|2|0"><span class="tag">Not yet</span><b>Stripes, nothing notched</b><span>The dots are there; nothing is cut yet: 19.1 dB.</span></button></div><div class="dials mt12"><div class="dial"><div class="dial-head"><label for="sa">Stripe strength</label><output id="sa-v" for="sa"></output></div><input id="sa" type="range" min="0" max="80" step="1" value="40"><small><span>0</span><span>80</span></small></div><div class="dial"><div class="dial-head"><label for="sc">Stripe frequency (cycles across the picture)</label><output id="sc-v" for="sc"></output></div><input id="sc" type="range" min="4" max="40" step="1" value="10"><small><span>4</span><span>40</span></small></div><div class="dial"><div class="dial-head"><label for="nr">Hole radius</label><output id="nr-v" for="nr"></output></div><input id="nr" type="range" min="1" max="8" step="1" value="2"><small><span>1</span><span>8</span></small><p class="hint">A small hole removes the pattern and little else.</p></div></div>
@@ -60,13 +62,13 @@
     <div class="minis"><div class="mini"><span>PSNR, striped picture</span><strong id="np0"></strong></div><div class="mini"><span>PSNR, result</span><strong id="np1"></strong></div><div class="mini"><span>Holes cut</span><strong id="nh"></strong></div></div>
     <p class="says" id="nsays"></p>
   </section>
-  <section class="card" aria-labelledby="h-ali">
+  <section class="card tight" aria-labelledby="h-ali">
     <h2 id="h-ali"><span class="num">3</span>Sampling too coarsely: aliasing</h2>
     <p class="sub">A wave of frequency f sampled fs times per second shows up at |f &minus; k&middot;fs|, with k the whole number that lands it in range. The grid can only honestly describe up to fs / 2.</p>
-<div class="xcards"><button class="xcard" type="button" data-a="9|10"><span class="tag">Page 7</span><b>9 Hz at 10 per second</b><span>The quiz: the samples look exactly like a 1 Hz wave.</span></button><button class="xcard" type="button" data-a="3|10"><span class="tag">Honest</span><b>3 Hz at 10 per second</b><span>Below the limit of 5 Hz: the samples tell the truth.</span></button><button class="xcard" type="button" data-a="14|10"><span class="tag">Fold</span><b>14 Hz at 10 per second</b><span>It folds back to 4 Hz.</span></button><button class="xcard" type="button" data-a="9|40"><span class="tag">Fix</span><b>9 Hz at 40 per second</b><span>Sample faster than twice the frequency: 9 Hz is reported as 9 Hz.</span></button></div><div class="dials"><div class="dial"><div class="dial-head"><label for="fa">Wave frequency f (Hz)</label><output id="fa-v" for="fa"></output></div><input id="fa" type="range" min="1" max="30" step="1" value="9"><small><span>1</span><span>30</span></small></div><div class="dial"><div class="dial-head"><label for="fs">Samples per second fs</label><output id="fs-v" for="fs"></output></div><input id="fs" type="range" min="4" max="40" step="1" value="10"><small><span>4</span><span>40</span></small></div></div>
+<div class="xcards"><button class="xcard" type="button" data-a="9|10"><span class="tag">Page 7</span><b>9 Hz at 10 per second</b><span>The quiz: the samples look exactly like a 1 Hz wave.</span></button><button class="xcard" type="button" data-a="3|10"><span class="tag">Honest</span><b>3 Hz at 10 per second</b><span>Below the limit of 5 Hz: the samples tell the truth.</span></button><button class="xcard" type="button" data-a="14|10"><span class="tag">Fold</span><b>14 Hz at 10 per second</b><span>It folds back to 4 Hz.</span></button><button class="xcard" type="button" data-a="9|40"><span class="tag">Fix</span><b>9 Hz at 40 per second</b><span>Sample faster than twice the frequency: 9 Hz is reported as 9 Hz.</span></button></div><div class="side"><div><div class="dials"><div class="dial"><div class="dial-head"><label for="fa">Wave frequency f (Hz)</label><output id="fa-v" for="fa"></output></div><input id="fa" type="range" min="1" max="30" step="1" value="9"><small><span>1</span><span>30</span></small></div><div class="dial"><div class="dial-head"><label for="fs">Samples per second fs</label><output id="fs-v" for="fs"></output></div><input id="fs" type="range" min="4" max="40" step="1" value="10"><small><span>4</span><span>40</span></small></div></div>
     <div class="minis"><div class="mini"><span>Apparent frequency</span><strong id="ap"></strong></div><div class="mini"><span>Nyquist limit fs / 2</span><strong id="ny"></strong></div><div class="mini"><span>Verdict</span><strong id="vd"></strong></div></div>
-    <div class="chart-wrap mt12"><canvas id="ca" role="img" aria-label="A cosine, its samples, and the wave those samples appear to describe"></canvas></div>
-    <div class="legend"><span><i class="dot leaf"></i>the real wave</span><span><i class="dot kettle"></i>the samples</span><span><i class="dot sky"></i>what the samples look like</span></div>
+    </div><div><div class="chart-wrap mt12"><canvas id="ca" role="img" aria-label="A cosine, its samples, and the wave those samples appear to describe"></canvas></div>
+    <div class="legend"><span><i class="dot leaf"></i>the real wave</span><span><i class="dot kettle"></i>the samples</span><span><i class="dot sky"></i>what the samples look like</span></div></div></div>
   </section>
   <details class="assume"><summary>What this assumes</summary><div>The picture is made up in code (128 &times; 128) and padded with zeros to 256 &times; 256 before the transform, then cropped: this avoids the wraparound of circular convolution. The ringing strip is a 256-sample pulse, 128 samples wide, filtered with the same mask as a function of distance from the centre. A wave sampled at exactly twice its frequency is a borderline case and is not shown. Nothing here is random.</div></details>
 

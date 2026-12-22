@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/digital-image-processing/wavelets-and-multiresolution-processing.md">
@@ -29,6 +29,7 @@
     <h1>The scratch that is everywhere: look at several scales at once</h1>
     <p class="lead">A wavelet transform keeps a coarse picture plus detail at each scale, each tied to a place. Most details are near zero, so shrinking the small ones removes noise and keeps edges.</p>
   </header>
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">Average and half-difference, level by level</h2>
     <p class="sub">Replace each pair with its average (the coarse picture) and its half-difference (the detail), then repeat on the averages.</p>
@@ -41,11 +42,12 @@
       <div><div class="cells" id="cells"><label class="cell">x1<input id="v0" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x2<input id="v1" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x3<input id="v2" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x4<input id="v3" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x5<input id="v4" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x6<input id="v5" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x7<input id="v6" type="number" step="1" value="0" inputmode="numeric"></label><label class="cell">x8<input id="v7" type="number" step="1" value="0" inputmode="numeric"></label></div></div>
     </div>
   </section>
-  <section class="card" aria-labelledby="h-row">
+  <section class="card ctl" aria-labelledby="h-row">
     <h2 id="h-row"><span class="num">1</span>Try a row</h2>
     <p class="sub">Predict which detail is the only nonzero one, and what its position says.</p>
 <div class="xcards"><button class="xcard" type="button" data-r="9,7,3,5"><span class="tag">Page 9</span><b>The quiz row</b><span>9, 7, 3, 5 becomes 6 | 2 | 1, &minus;1: the overall average, the left half against the right, the details inside each pair.</span></button><button class="xcard" type="button" data-r="10,10,10,50,50,50,50,50"><span class="tag">Page 9</span><b>The challenge row</b><span>10, 10, 10, 50, 50, 50, 50, 50: at the finest scale the only nonzero detail is &minus;20, in the second pair, where the step is.</span></button><button class="xcard" type="button" data-r="20,20,20,20,20,20,20,20"><span class="tag">Flat</span><b>A flat row</b><span>Every detail is zero: nothing to store but the average.</span></button><button class="xcard" type="button" data-r="12,19,7,22,15,3,18,9"><span class="tag">Noise</span><b>A noisy row</b><span>Details everywhere, none zero: noise does not compress.</span></button></div><details class="mt10"><summary>Show the levels</summary><div><pre class="out" id="lvs"></pre></div></details>
   </section>
+  </div>
   <section class="card" aria-labelledby="h-pic">
     <h2 id="h-pic"><span class="num">2</span>A whole picture</h2>
     <p class="sub">Three levels of a Haar transform, then shrink the small detail coefficients and rebuild. The coefficients view shows the approximation top-left and the details around it.</p>

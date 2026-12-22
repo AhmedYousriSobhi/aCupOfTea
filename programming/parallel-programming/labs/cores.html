@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/programming/parallel-programming/where-parallelism-lives.md">
@@ -31,6 +31,7 @@
     <p class="lead">Place threads on the laptop's 8 cores and compare two jobs: pure arithmetic, and a loop that streams memory. Compute follows the <b>cores in use</b>, not the thread count; memory follows the one shared controller.</p>
   </header>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-result">
     <h2 id="h-result">Arithmetic, GFLOP/s</h2>
     <div class="result">
@@ -47,7 +48,7 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a situation</h2>
     <p class="sub">Pick one, guess the big number, then look.</p>
     <div class="chips" id="presets" role="group" aria-label="Situations">
@@ -90,6 +91,7 @@
       <div><pre class="math" id="print"></pre></div>
     </details>
   </section>
+  </div>
 
   <details>
     <summary>Show the laptop's measurements</summary>

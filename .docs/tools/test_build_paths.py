@@ -41,5 +41,14 @@ class BuildPaths(unittest.TestCase):
         self.assertEqual(gi.build_paths(objs), {})
 
 
+class Recommend(unittest.TestCase):
+    def test_a_draft_is_not_recommended(self):
+        def page(path, status):
+            return dict(obj(path), title=path, level="beginner", status=status, summary="", reading_time_min=1, domains=["d"])
+        text = gi.start_here({"a": page("x/ready.md", "stable"), "b": page("x/blank.md", "draft")}, {"domains": {"d": {"label": "D"}}})
+        self.assertEqual(text.count("x/ready.md)"), 2)  # quick reads and beginner friendly
+        self.assertNotIn("blank", text)
+
+
 if __name__ == "__main__":
     unittest.main()

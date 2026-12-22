@@ -189,6 +189,12 @@
       "probability-statistics-series"
     ]
   },
+  "bank-classifier-problem": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "bash-reference": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -208,6 +214,18 @@
     "related_by": [
       "bash-reference"
     ]
+  },
+  "before-the-tea-goes-cold": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "slurm-pending-reasons"
+    ],
+    "related": [
+      "slurm-admin-journey",
+      "slurm-kill-task-failed",
+      "slurm-spool-dir-full"
+    ],
+    "related_by": []
   },
   "bias-variance-trade-off": {
     "prerequisite_of": [],
@@ -262,6 +280,20 @@
     "related_by": [
       "cmake-cheat-sheet"
     ]
+  },
+  "cheapest-flats-sql": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "claude-desktop-second-account": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-app-launcher"
+    ],
+    "related_by": []
   },
   "cluster-network-journey": {
     "prerequisite_of": [],
@@ -324,16 +356,31 @@
     ],
     "related_by": []
   },
+  "containerd-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "containers-101",
+      "docker-101"
+    ],
+    "related_by": [
+      "containers-101"
+    ]
+  },
   "containers-101": {
     "prerequisite_of": [
       "kubernetes-in-five-nouns",
       "singularity-containers"
     ],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "containerd-101",
+      "docker-101"
+    ],
     "related_by": [
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "containerd-101",
       "docker-101",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
@@ -702,7 +749,9 @@
       "singularity-containers"
     ],
     "related_by": [
-      "conda-101"
+      "conda-101",
+      "containerd-101",
+      "containers-101"
     ]
   },
   "draining-a-gpu-node": {
@@ -1123,6 +1172,12 @@
       "kubernetes-at-hpc-scale"
     ]
   },
+  "job-counter-pyspark": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "job-execution-journey": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -1240,6 +1295,12 @@
       "directory-services-quick"
     ]
   },
+  "linux-admin-job": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "linux-admin-q-and-a": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1267,6 +1328,28 @@
     "related": [
       "linux-daily-tricks"
     ],
+    "related_by": [
+      "claude-desktop-second-account"
+    ]
+  },
+  "linux-archives-transfer": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-under-the-hood"
+    ],
+    "related_by": []
+  },
+  "linux-command-line": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-command-review": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
     "related_by": []
   },
   "linux-daily-tricks": {
@@ -1277,8 +1360,35 @@
       "ubuntu-deb-install"
     ],
     "related_by": [
-      "linux-app-launcher"
+      "linux-app-launcher",
+      "tmux"
     ]
+  },
+  "linux-file-systems": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-under-the-hood"
+    ],
+    "related_by": []
+  },
+  "linux-files-directories": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-getting-help": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-logs": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "linux-mem-cgroup-v2": {
     "prerequisite_of": [
@@ -1395,6 +1505,12 @@
     "related": [],
     "related_by": []
   },
+  "linux-networking": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "linux-permissions-basics": {
     "prerequisite_of": [
       "linux-permissions-special-acl"
@@ -1407,6 +1523,7 @@
       "linux-admin-q-and-a",
       "linux-administration-notes",
       "linux-permissions-quick",
+      "linux-users-groups",
       "security-journey",
       "sysadmin-journey"
     ]
@@ -1433,6 +1550,36 @@
       "vagrant-libvirt-throwaway-vms"
     ]
   },
+  "linux-processes": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-services": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-software-packages": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-ssh": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
+  "linux-text-files": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "linux-under-the-hood": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1440,8 +1587,24 @@
       "ai-storage-parallel-filesystems"
     ],
     "related_by": [
-      "linux-administration-notes"
+      "linux-administration-notes",
+      "linux-archives-transfer",
+      "linux-file-systems"
     ]
+  },
+  "linux-users-groups": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-permissions-basics"
+    ],
+    "related_by": []
+  },
+  "linux-virtual-machines": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "llm-engineer-journey": {
     "prerequisite_of": [],
@@ -1975,6 +2138,7 @@
     "related": [],
     "related_by": [
       "parallel-programmer-journey",
+      "the-wrong-answer-that-never-changed",
       "three-kinds-of-parallelism"
     ]
   },
@@ -2071,7 +2235,8 @@
       "three-kinds-of-parallelism"
     ],
     "related_by": [
-      "systems-programmer-journey"
+      "systems-programmer-journey",
+      "the-wrong-answer-that-never-changed"
     ]
   },
   "parallelism-in-the-hardware": {
@@ -2213,7 +2378,9 @@
     ]
   },
   "python-101": {
-    "prerequisite_of": [],
+    "prerequisite_of": [
+      "python-functions"
+    ],
     "prerequisites": [],
     "related": [
       "pandas-101",
@@ -2221,6 +2388,37 @@
     ],
     "related_by": [
       "conda-101"
+    ]
+  },
+  "python-classes": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "python-functions"
+    ],
+    "related": [
+      "python-iteration"
+    ],
+    "related_by": []
+  },
+  "python-functions": {
+    "prerequisite_of": [
+      "python-classes",
+      "python-iteration"
+    ],
+    "prerequisites": [
+      "python-101"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "python-iteration": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "python-functions"
+    ],
+    "related": [],
+    "related_by": [
+      "python-classes"
     ]
   },
   "pytorch-101": {
@@ -2426,6 +2624,7 @@
       "sysadmin-journey"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "cluster-reliability-journey",
       "hpc-career-journey"
     ]
@@ -2618,6 +2817,7 @@
       "slurm-cgroups-in-practice"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "draining-a-gpu-node",
       "slurm-cluster-operations-quick",
       "slurm-gpu-affinity-socket-lie",
@@ -2720,6 +2920,7 @@
   },
   "slurm-pending-reasons": {
     "prerequisite_of": [
+      "before-the-tea-goes-cold",
       "slurm-priority-multifactor",
       "slurm-qos-limits"
     ],
@@ -3036,6 +3237,7 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "slurm-cluster-operations-quick",
       "slurm-conf-change-approaches",
       "slurm-conf-reaches-slurmd",
@@ -3246,6 +3448,17 @@
       "probability-statistics-series"
     ]
   },
+  "the-wrong-answer-that-never-changed": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "three-kinds-of-parallelism"
+    ],
+    "related": [
+      "openmp-mpi-threads-and-ranks",
+      "parallel-programmer-journey"
+    ],
+    "related_by": []
+  },
   "threat-model-and-first-launch": {
     "prerequisite_of": [
       "sign-in-hygiene"
@@ -3259,7 +3472,8 @@
   "three-kinds-of-parallelism": {
     "prerequisite_of": [
       "hpl",
-      "stream"
+      "stream",
+      "the-wrong-answer-that-never-changed"
     ],
     "prerequisites": [
       "parallelism-in-the-hardware"
@@ -3285,6 +3499,14 @@
     "related_by": [
       "machine-learning-journey"
     ]
+  },
+  "tmux": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-daily-tricks"
+    ],
+    "related_by": []
   },
   "two-things-moving-together": {
     "prerequisite_of": [],

@@ -1,6 +1,6 @@
 ---
 id: docker-101
-summary: "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use."
+summary: "Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs."
 type: guide
 domains: [software-engineering, systems-and-hpc]
 relations:
@@ -8,386 +8,284 @@ relations:
 ---
 # 101 - Docker
 
-let's create a chapter to learn **Docker**. **Docker** is a popular containerization platform that allows you to package and run applications and their dependencies in isolated containers.
+It works on your machine. It doesn't work on the server, and the server has a different Python, a missing library and a colleague who is sure nothing changed. You can spend the afternoon making the two machines alike, or you can ship the machine along with the program.
 
-# Table of Content
-This chapter will provide an introduction to **Docker**, covering its fundamental concepts, installation, usage, security, and real-world applications.
+Docker does the second one, minus the weight. It packs an application with its libraries and settings into one unit, and that unit runs the same on your laptop, on the test server and in production.
 
-# Section: Motivation and Objectives
-## Motivation
-In this section, we'll explore the motivation behind containerization and why **Docker** has become a popular choice for deploying applications. Understanding the challenges it addresses will help you appreciate the benefits of using ****Docker****.
-
-## Challenges that need Solutions
-Containerization emerged as a solution to the following challenges:
-
-|Solution|Details|
-|-|-|
-Consistency| Ensuring that an application runs consistently across different environments, from development to production.
-Isolation| Providing a way to isolate applications and their dependencies to prevent conflicts.
-Portability| Allowing applications to run on any system without modification, promoting compatibility.
-Resource Efficiency| Efficiently using system resources while keeping applications separate.
-Scalability| Enabling easy scaling of applications and services as needed.
-
-## Objectives
-By the end of this section, you should:
-- Understand the concept of containerization and its role in solving software deployment challenges.
-- Comprehend the fundamental differences between traditional VMs and containers.
-- Recognize **Docker** as a leading containerization solution.
-- Gain insight into the benefits of using **Docker** for application deployment.
-
-Now, let's dive into the details.
-
-## Workspace
-### What is Containerization?
-**Containerization** is a technology that packages an application and its dependencies together into a single unit known as a container. This container can be easily moved, shared, and executed consistently across different environments. 
-
-**Docker** is a leading platform for containerization that simplifies the process of creating, deploying, and managing containers.
-
-## Traditional Virtual Machines (VMs) vs. Containers
-
-To understand the significance of containerization, it's essential to distinguish it from traditional virtualization.
-
-|VMs|Containers|
-|-|-|
-In a VM-based environment, the physical hardware is virtualized to create multiple virtual machines, each with its own operating system. This approach is resource-intensive and can lead to overhead.|In contrast, containers share the host operating system, which means they are lightweight, start quickly, and consume fewer system resources. **They provide isolation at the process level**, allowing applications to run independently without interfering with each other.</br>In containsers, you don't actaully install whole operating systems, but only install the required packages that interact with the target kernal.</br>**Containers share the OS kernel of the host but run with their own file system, libraries, and configurations**
-
-### Docker
-
-**Docker** is a containerization platform that simplifies the development, deployment, and management of applications. It uses container technology to package an application and its dependencies, including libraries and configurations, into a single unit. **Docker** containers are consistent and portable, making it easier to move applications between development, testing, and production environments.
-
-### Benefits of Docker
-
-|Benefit|Details|
-|-|-|
-**Consistency**| **Docker** ensures that applications run consistently across different environments, eliminating the "it works on my machine" problem.
-**Isolation**| Containers provide strong isolation, preventing conflicts between applications and dependencies.
-**Portability**| **Docker** containers can run on any system that supports **Docker**, making it easy to move applications between environments.
-**Resource Efficiency**| Containers share the host OS, leading to efficient resource utilization.
-**Scalability**| **Docker** allows for easy scaling of applications and services as needed.
-
-By using **Docker**, you can streamline the development process, reduce deployment issues, and manage your infrastructure more efficiently.
-
-### Example Usage
-
-Here's a basic example of using **Docker** to run a web server in a container:
+Here is a web server you didn't install:
 
 ```bash
 # start an nginx web server in the background, site on port 80 of this machine
-Docker run -d -p 80:80 nginx
+docker run -d -p 80:80 nginx
 ```
 
-In this command, 
-- We use **Docker** run to start a container based on the official Nginx image. 
-- The -d flag runs the container in the background.
-- The -p 80:80 maps port 80 on the host to port 80 in the container.
+`docker run` starts a container from the official `nginx` image. `-d` puts it in the background. `-p 80:80` connects port 80 of your machine to port 80 inside the container. Open `http://localhost` and nginx answers.
 
-### Key Features of Docker
+Three words went by there: container, image, and the unnamed place the image came from. We'll pick them up one at a time.
 
-|Feature|Details|
-|-|-|
-Image-Based| **Docker** containers are created from images, which are snapshots of a file system and application. These images are versioned, making it easy to manage and distribute applications.
-Container Orchestration| **Docker** offers tools like **Docker Compose** and **Kubernetes** for managing containerized applications at scale.
-Security| Containers offer a level of isolation, and **Docker** provides security features to keep applications and data safe.
-Community and Ecosystem| **Docker** has a large community and extensive ecosystem, including a hub for sharing and distributing container images.
+## Isn't that just a virtual machine?
 
-Understanding **Docker** and **containerization** is essential for modern software development and system administration. It simplifies deployment, enhances consistency, and optimizes resource usage, ultimately saving time and reducing potential issues.
+It's the first thing everybody asks. A virtual machine imitates a whole computer and then boots a whole operating system on it, kernel included. Run five of them and you run five operating systems.
 
-## KeyWords Term Definitions
-The following is a brief of the some terms and keywords we will face in the coming section, so let's have an overhead info about them.
+A container boots nothing. It's an ordinary process on your machine, using the kernel that is already running, but with its own view of the world: its own files, its own libraries, its own settings. So you install only the packages the application needs, never a full system.
 
-|Term|	Description|
-|-|-|
-Container|	A lightweight, executable package that includes an application and all its dependencies. Containers run isolated from the host system and other containers.</br>Container is an instance of an image.
-Image|	A snapshot of a container, including the application code, runtime, system tools, and libraries. Images are used to create containers.
-Docker|	A platform for developing, shipping, and running containers. Docker includes tools and services for building, managing, and deploying containers.
-Virtual Machine (VM)|	A software-based emulation of a physical computer. VMs run a complete operating system, making them heavier and less efficient compared to containers.
-Orchestration|	The process of automating the deployment, scaling, and management of containers. Tools like Kubernetes and Docker Swarm are used for container orchestration.
-Isolation|	Containers provide process-level isolation, ensuring that applications do not interfere with each other. VMs offer hardware-level isolation with separate operating systems.
-Portability|	Containers are highly portable, allowing applications to run consistently across different environments. VMs can be less portable due to varying configurations.
-Overhead|	Containers have minimal overhead because they share the host OS. VMs can have higher overhead due to the need for multiple OS instances.
-Resource Efficiency|	Containers are more resource-efficient compared to VMs, as they consume fewer system resources.
-Image Repository|	A central storage location for container images. Docker Hub is a popular repository for Docker images.
-
-# Section: Docker Fundamentals
-## Info
-
-|Info|Details|
-|-|-|
-Motivation| Understanding the fundamental concepts of Docker is essential for effective containerization and deployment.
-Objective| To explore key Docker concepts and commands.
-Workspace| We'll cover concepts like Docker containers, images, and registries, as well as basic Docker commands.
-Illustration| We'll provide explanations, commands, and examples for each fundamental concept.
-
-## Commands Table
-
-|Command|	Description|
-|-|-|
-docker --version|	Check the Docker version.
-docker info|	Display system-wide information.
-docker run|	Run a container from an image.
-docker pull|	Download an image from a registry.
-docker images|	List available images.
-docker ps|	List running containers.
-docker ps -a|	List all containers (including stopped ones).
-docker start|	Start a stopped container.
-docker stop|	Stop a running container.
-docker rm|	Remove a container.
-docker rmi|	Remove an image.
-docker logs|	View container logs.
-
-## Key Concepts
-|Concept|Details|
-|-|-|
-Docker Container| A runnable instance of a Docker image. Containers are isolated, lightweight, and can run various applications.
-|Docker Image| A template for creating containers. Images include everything needed to run an application, such as code, libraries, and dependencies.
-|Docker Registry| A centralized repository for Docker images. Docker Hub is a popular public registry, but you can set up private registries as well.
-|Docker Client and Server| The Docker client communicates with the Docker server. The client can run on the same host as the server or connect to a remote Docker server.
-|Dockerfile| A text file containing instructions for building a Docker image. Dockerfiles specify the base image, application code, and setup.
-
-## Docker Fundamental: Container Vs Image
-Feature|	Docker Container|	Docker Image|
+| | Virtual machine | Container |
 |-|-|-|
-|Definition|	Runnable instance of an image.|	A lightweight, standalone package containing application code, libraries, dependencies, and configuration.
-Nature|	Dynamic and runnable.|	Static and read-only.|
-Lifecycle|	Can be created, started, stopped, and deleted.|	Immutable; it's a template for containers.|
-Storage|	Uses both base image and a writable layer for runtime changes.|	Stored as multiple layers, with each layer representing a filesystem change.|
-Usage|	Ideal for running applications or services.|	Used to create containers that run specific applications.|
-Portability|	Contains runtime environment; may vary based on the host.|	Highly portable; consistent across different hosts.|
-Size|	Smaller in size.|	Larger in size (due to multiple layers).|
-Recommended Use|	- For running and managing applications.</br>- Suitable for dynamic workloads.</br>- You can have multiple containers from one image, each with unique runtime configurations.|	- For distributing applications and ensuring consistent environments.</br>- Suitable for a consistent environment in various deployments.</br>- Images are shared across containers, ensuring consistency.
+| Kernel | Its own | The host's, shared |
+| Weight | A full operating system each | The application and its packages |
+| Start | Boots like a computer | Starts like a program |
+| Isolation | At the hardware level | At the process level |
 
-## When to Use Container & Image
-|Use Docker Containers when|Use Docker Images when|
+<details class="callout note hint">
+<summary>Quick hint: What is the kernel?</summary>
+
+The part of the operating system that talks to the hardware and decides which program runs when. Ubuntu, Alpine and Red Hat are different sets of files around the same Linux kernel, which is why a container can look like one of them while running on another.
+
+</details>
+
+The last row of the table is the price. Containers keep applications out of each other's way, but they all lean on one kernel, so the wall between them is thinner than between virtual machines. [101 - Containers](/fields/libraries-frameworks-containers/101-containers.md) shows how Linux builds that wall.
+
+Five complaints made containers popular, and you have probably voiced a few of them:
+
+| The complaint | What a container does about it |
 |-|-|
-You want to run an application or service.</br>You need multiple instances of the same application with different configurations.</br>You want dynamic workloads that can be started, stopped, and scaled.|You need a consistent environment for running applications across different hosts.</br>You want to distribute applications and ensure they run with the same dependencies and configurations.</br>You're building a reproducible deployment pipeline.
+| "It works on my machine" | Development, test and production run the same package |
+| Two applications want different versions of one library | Each carries its own |
+| Moving to another server takes a week | Any machine with Docker can run it |
+| A virtual machine per service eats the memory | One shared kernel, little overhead |
+| Traffic doubled | Start more copies of the same image |
 
-In practice, Docker containers are often created from Docker images. Images provide the blueprint for containers, ensuring a consistent environment when deploying applications. This separation allows for efficient image sharing, easier version management, and rapid application deployment.
+## An image is the recipe, a container is the dish
 
-## Key Notes
-- Images provide the foundation for containers but are not inherently executable.
-- Containers are the actual instances where applications run and can be thought of as lightweight virtual machines.
+An **image** is a read-only package: the code, the libraries, the settings. It does nothing by itself. A **container** is what you get when you run it, and you can run the same image as many times as you like, each time with other settings.
 
+| | Image | Container |
+|-|-|-|
+| What it is | A template | A running (or stopped) copy of it |
+| Can it change? | No | Yes, while it lives |
+| On disk | Layers, one per change to the files | The image's layers plus one thin writable layer |
+| You use it to | Ship the same thing everywhere | Run the application |
 
-## Docker Container
-Containers are the primary units in Docker. They are lightweight, isolated, and can run applications in a consistent environment. **Containers share the OS kernel of the host but run with their own file system, libraries, and configurations**.
+That thin writable layer explains the surprise most beginners meet in their first week. Everything the application writes goes there. Remove the container and the layer goes with it, database and all.
 
-### Container LifeCycle
-|Stage|Description|
-|-|-|
-1- Image Creation| The Docker container life cycle starts with the creation of a Docker image. The image acts as a template, containing the application code, libraries, configurations, and other dependencies required for the application to run. Images are created from a set of instructions defined in a Dockerfile. You can also pull pre-built images from Docker registries.
-2- Container Initialization| When you run a Docker container from an image using the docker run command, a new container is initialized. The container inherits all the characteristics of the image. It starts in a clean state, and any changes made to the container are isolated from the image.
-3- Application Execution| Once the container is up and running, the application inside the container is executed. This means the code within the container is executed according to the application's logic. Containers can run any application, from web servers to databases.
-4- State Modification| While the application is running, it can modify its internal state. For instance, a web server container may serve web pages, a database container may store data, and so on. These changes are isolated within the container, ensuring that other containers and the host system are not affected.
-5- Data and Configuration Persistence| Docker containers can have data volumes or use bind mounts to store data outside the container. This data can be shared across container instances, ensuring data persistence even if a container is removed or replaced.
-6- Pause or Stop| At any point, a container can be paused or stopped using the docker pause or docker stop command. Pausing a container halts its execution without terminating it, while stopping a container gracefully shuts it down.
-7- Termination| When you're done with a container, you can remove it with the docker rm command. This action effectively terminates the container, and any changes made to its file system are discarded.
-8- Restart or Replacement| Containers can be restarted using the docker restart command or replaced by creating a new container from the same image. When replaced, a new container starts in the same state as the original image.
-9- Scaling| Docker's flexibility allows you to scale your application by creating multiple containers from the same image. Each container runs independently but shares the same image and can communicate with each other.
-10- Continuous Cycle| The life cycle of a Docker container can continue as you start, stop, and remove containers based on your application's requirements. This continuous cycle allows for scalability, flexibility, and efficient resource usage in a Docker environment.
+Data that should survive has to live outside, in a **volume** (storage Docker manages) or a **bind mount** (a folder of yours, shown inside the container).
 
-### Command: docker run
-|Info|Details|
-|-|-|
-Description| Create and run a new container based on an image.
-Syntax| docker run [options] [image] [command] [args]
-Key Features|-d: Run in detached mode (in the background).</br>-it: Start an interactive terminal session.</br>--name: Assign a name to the container.
-Example Usage|docker run -d --name mycontainer nginx</br># Run an Nginx web server in detached mode with the name "mycontainer."
+![An image made of read-only layers, with a thin writable layer on top that belongs to the container. A database written there disappears with docker rm, while the image and a database kept in a volume stay](images/docker-sc-layers.svg ':class=scrolly')
 
-## Docker Image
-Images are read-only templates for creating containers. They include the application code, libraries, dependencies, and configuration files.
+1. The image: a stack of layers, all read-only.
+2. Run it, and the container adds one thin writable layer on top.
+3. Your application writes its database. It lands in that thin layer.
+4. `docker rm`: the layer goes, and the database with it. The image didn't notice.
+5. Put the database in a volume, outside the stack, and it's still there tomorrow.
 
-### Command: docker pull
-|Info|Details|
-|-|-|
-|Description| Download an image from a registry.
-|Syntax| docker pull [image]
-|Key Features|docker images: List available images on your system.</br>docker rmi [image]: Remove an image.
-|Example Usage|docker pull ubuntu:20.04</br># Download the Ubuntu 20.04 image from Docker Hub.
+<details class="callout tip hint ari">
+<summary>Ari's rule: treat every container as already deleted</summary>
 
-## Docker Registry
-In the context of Docker, "registries" refer to centralized servers or services that store and distribute Docker images. Registries are essential for sharing and managing container images across different systems and platforms. Here's what registries mean in the context of Docker:
-|Concept|Details|
-|-|-|
-Storage for Docker Images| Registries act as storage repositories for Docker images. They store the image files, which include the application code, libraries, dependencies, and configuration needed to run a containerized application.
-|Distribution| Docker images can be easily pushed (uploaded) to registries and pulled (downloaded) from them. This distribution mechanism allows users to share and deploy images across different hosts and environments.
-|Access Control| Registries can have access control mechanisms to manage who can upload, download, or modify images. This is important for security and access management, especially in enterprise settings.
-|Public and Private Registries| There are both public and private registries available. Public registries, like Docker Hub, allow anyone to access and use images. Private registries are used for proprietary or sensitive applications and offer more control over image access.
-|Docker Hub| Docker Hub is the default and most widely used public registry for Docker images. It hosts a vast collection of pre-built images that can be used by the Docker community.
+A container is meant to be thrown away and started again from its image, and a new one starts clean. If losing it would hurt, something inside belongs in a volume or in the image.
 
-Overall, registries simplify the process of sharing, distributing, and managing Docker images, making containerization more practical for both individual developers and organizations.
+</details>
 
-## Docker Client and Server
-Docker follows a client-server architecture. The Docker client communicates with the Docker server. The client can be on the same host as the server or connect to a remote server.
+Images come from somewhere, too. A **registry** stores them, so you push an image from one machine and pull it on another. Docker Hub is the public one Docker uses by default. Companies run private registries for the images they'd rather not share, with control over who may upload or download.
 
-### Command: docker --version and docker info
-|Info|Details|
-|-|-|
-Description| Check the Docker version and display system-wide information.
-Syntax| docker --version and docker info
-Key Features|docker version: Display more detailed version information.
-Example Usage|docker --version: Check your Docker client version.</br>docker info: View system-wide Docker information.
+And who does all this work? Not the command you type. `docker` is only a client; it passes your request to the Docker server, a service that may be on the same machine or on another one. Remember that when `docker` answers but nothing runs: the client is fine, and the server is the one to look at. (The server delegates too: [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md) follows the order down to the last worker.)
 
-## Example Usage
-To start a new container from an image in detached mode (in the background), you can use:
+## A container's life, one command at a time
 
-```bash
-# start a container in the background (-d) and name it my_container
-docker run -d --name my_container ubuntu:20.04
-```
+Start with an image. You can search for one, but the pull is what brings it home:
 
-To access a running container's shell, you can use:
-```bash
-# open an interactive (-it) bash shell inside the running container
-docker exec -it my_container /bin/bash
-```
-
-# Section: Docker Installation
-## Info
-|Info|Details|
-|-|-|
-Motivation| Installing Docker is the first step towards leveraging the power of containerization. Docker provides a consistent environment for your applications across different systems, making it easier to develop, test, and deploy software.
-Objective| By the end of this section, you will understand how to install Docker on your specific operating system and be ready to work with Docker containers.
-Workspace| The installation process may vary based on your operating system. Below, I'll provide an overview of how to install Docker on Linux, Windows, and macOS. For specific details and updates, refer to the official Docker documentation.
-
-## Docker Installation on Linux
-Linux is a natural choice for Docker due to its close integration with the container technology. To install Docker on Linux, follow these general steps:
-|Step|Details|
-|-|-|
-1- Check Prerequisites| Ensure that your Linux distribution is supported by Docker. Check for any specific prerequisites for your distribution.
-2- Install Docker| Use your distribution's package manager to install Docker. For example, on Ubuntu, you can run:</br>sudo apt-get update</br>sudo apt-get install docker-ce
-3-Start and Enable Docker| Start the Docker service and enable it to start at boot:</br>sudo systemctl start docker</br>sudo systemctl enable docker
-Test Installation|Verify that Docker is correctly installed by running:</br>docker --version
-
-## Docker Installation on Windows
-On Windows, you can install Docker Desktop, which provides a convenient way to work with Docker containers. Follow these steps:
-|Step|Details|
-|-|-|
-System Requirements| Ensure that your Windows version supports Docker Desktop and that virtualization is enabled in your BIOS settings.
-|Download and Install| Download Docker Desktop from the official website and run the installer.
-|Start Docker Desktop| After installation, start Docker Desktop. It will set up a Linux-based virtual machine to run Docker containers.
-|Test Installation| Open a command prompt and run:</br>docker --version
-
-## Docker Installation on macOS
-Docker for Mac provides a user-friendly experience for macOS users. Here's how to install it:
-|Step|Details|
-|-|-|
-System Requirements| Ensure your macOS version is supported, and virtualization is enabled in your system settings.
-|Download and Install| Download Docker for Mac from the official website and follow the installation instructions.
-|Start Docker| Launch Docker for Mac. It will set up a Linux-based virtual machine for Docker containers.
-|Test Installation| Open a terminal and run:</br>docker --version
-
-## Key Features
-- Docker installation is platform-specific, so make sure to follow the official installation guides for your OS.
-- Docker Desktop for Windows and Docker for Mac offer a user-friendly interface for managing containers.
-- Ensure that virtualization is enabled on your system for optimal Docker performance.
-
-## Example Usage
-After successfully installing Docker, you can create, run, and manage containers using Docker commands, such as docker run, docker ps, and docker stop.
-
-Now that you have an overview of Docker installation on different platforms, you can proceed with setting up Docker according to your specific operating system. Once Docker is installed, you can start working with containers and containerized applications.
-
-## Docker Pull & Run Images/Containers
-One of the fundamental concepts in Docker is the use of images. You can create your own images or pull pre-built images from Docker registries. Here's how to pull and run Docker images:
-
-### Pulling Docker Images
-**1- Search for an Image**: Before pulling an image, you can search for available Docker images using the docker search command. For example:
 ```bash
 # search Docker Hub for images whose name matches "ubuntu"
 docker search ubuntu
-```
 
-**2- Pull an Image**: To pull an image from a Docker registry, use the docker pull command followed by the image name and optional tag (version). If you don't specify a tag, it will default to "latest." For example:
-```bash
-# download the ubuntu image to this machine without running it
+# download it without running it; no version given means the tag "latest"
 docker pull ubuntu
+
+# the same image, a version you chose yourself
+docker pull ubuntu:20.04
+
+# list the images on this machine
+docker images
 ```
-This command will download the official Ubuntu image from the Docker Hub.
 
-**3- Check Available Images**: You can list all the images on your system using the docker images command. It will display a list of downloaded images.
+Now step inside:
 
-### Running Docker Containers
-Once you have the desired Docker image, you can run containers based on it.
-
-**1- Run a Container**: To start a new container from a pulled image, use the docker run command. Specify the image name and any additional options you need. For example:
 ```bash
 # start ubuntu and attach your terminal to it (-i keep input, -t terminal)
 docker run -it ubuntu
 ```
-This command creates an interactive (-it) Ubuntu container.
 
-**2- Container Execution**: After running the container, you will be inside the container's shell, where you can interact with the Ubuntu environment. Any commands you run in this shell will execute within the container.
+You're in an Ubuntu shell, and whatever you type runs in the container. Then you type `exit`, and the container is gone from `docker ps`.
 
-**3- Exiting a Container**: To exit the container's shell without stopping the container, you can use the exit command. This will return you to the host system's shell.
+That's not a crash. A container lives exactly as long as its main process, and here the main process was the shell you just closed. To leave it running, press `Ctrl-P` then `Ctrl-Q` instead: you walk out and the shell stays.
 
-**4- Running in Detached Mode**: You can also run containers in detached mode (in the background) by adding the -d flag to the docker run command. For example:
+The same rule explains the other classic. `docker run -d ubuntu` seems to do nothing: the shell starts in the background, finds no one to talk to, and ends. A server such as nginx has a reason to stay.
+
 ```bash
-# detached run: the container has nothing to do, so it exits at once
-docker run -d ubuntu
-```
-The container runs in the background, and you regain control of your terminal.
+# in the background (-d), with a terminal so the shell waits (-it),
+# and a name you can remember
+docker run -dit --name my_container ubuntu:20.04
 
-**5- Listing Running Containers**: To see a list of running containers, you can use the docker ps command. To view all containers (including stopped ones), add the -a flag:
+# open a second shell inside the running container
+docker exec -it my_container /bin/bash
+```
+
+Typing `exit` in this one is safe. It's a visitor, not the main process.
+
+The rest of its life is short commands:
+
 ```bash
 # list running containers
 docker ps
-# list all containers, including stopped ones (-a)
+# list all of them, the stopped ones too
 docker ps -a
-```
 
-**6- Stopping a Container**: To stop a running container, you can use the docker stop command followed by the container's ID or name. For example:
-```bash
-# ask the container to stop (sends it a stop signal, then kills it if slow)
+# read what the application has printed
+docker logs my_container
+
+# freeze it without ending it
+docker pause my_container
+# carry on from the same spot
+docker unpause my_container
+
+# ask it to stop; if it takes too long, Docker kills it
 docker stop my_container
+# start the stopped container again, its changes still there
+docker start my_container
+# stop and start in one go
+docker restart my_container
+
+# stop it, then remove it: everything written inside goes too
+docker stop my_container
+docker rm my_container
+
+# remove the image once no container uses it
+docker rmi ubuntu:20.04
 ```
 
-These are the basic steps to pull and run Docker images. Docker makes it easy to manage containers based on various images, allowing you to work with a wide range of applications and services. Remember that you can customize the behavior and configuration of containers by specifying different options when running them.
+One container you can manage by hand. For an application made of several, Docker Compose describes them all in one file. For many machines there are orchestrators such as Docker Swarm and Kubernetes, which start, stop and multiply containers for you. A big word for another day, and there is a [whole folder](/fields/devops/kubernetes/README.md) waiting when it comes.
 
-# Section: Dockerfile and Building Images
-This section delves into the essential concepts of Dockerfile and image building. Dockerfiles are pivotal in Docker-based development, allowing you to define and configure containers systematically. The main topics covered in this section are as follows:
-|Topic|Motivation|Objective|
-|-|-|-|
-Introduce Dockerfiles as a means to define container configurations|Dockerfiles provide a structured and repeatable way to create container images, making application deployment and scaling more efficient.|To understand the role of Dockerfiles in containerization and their significance in simplifying image creation and maintenance.
-Explain the structure of Dockerfiles and their instructions|Dockerfiles follow a specific structure comprising instructions, each serving a unique purpose in defining container configuration.|To explore the anatomy of Dockerfiles, comprehend the role of instructions, and learn how to leverage them to design custom containers.
-Walk through the process of building custom Docker images|Building custom Docker images enables you to tailor containers to your application's exact requirements.|To gain practical knowledge of creating custom Docker images using Dockerfiles, ensuring your applications run within the desired environment.
+All of this assumed Docker was already there.
 
-With an understanding of Dockerfiles and the image-building process, you'll have the foundation needed to develop and manage containers that perfectly match your application needs. The subsequent topics will dive into Dockerfile structure, instructions, and the step-by-step process of building custom images.
+## Install Docker
 
-# Section: Docker Scout
-## How to Install?
+**On Ubuntu**, the quick way is the package Ubuntu itself ships:
+
 ```bash
-# Create cli-plugins directory
+# refresh the package list
+sudo apt-get update
+# install Docker as packaged by Ubuntu
+sudo apt-get install docker.io
+
+# start the service now, and at every boot
+sudo systemctl start docker
+sudo systemctl enable docker
+```
+
+Many guides say `docker-ce` instead. That is Docker's own build, and Ubuntu doesn't carry it: `apt` won't find it until you [add Docker's repository](https://docs.docker.com/engine/install/ubuntu/). Other distributions have their own pages in the same place.
+
+**On Windows and macOS**, install Docker Desktop from the official website. It needs virtualization enabled, on Windows in the BIOS settings. The reason is the shared kernel again: Linux containers need a Linux kernel, so Docker Desktop quietly runs a small Linux virtual machine for them.
+
+Then check, on any system:
+
+```bash
+# the version of the client
+docker --version
+# client and server versions, in detail
+docker version
+# the state of the whole installation
+docker info
+```
+
+The last two also talk to the server. If `docker --version` works and `docker info` complains, either the service isn't running or your user isn't allowed to talk to it.
+
+## Build your own image
+
+Sooner or later the image you want doesn't exist, because it's your application. A **Dockerfile** is the text file that describes it: which image to start from, what to copy in, how to set it up.
+
+The smallest useful one, from the [nginx image's own page](https://hub.docker.com/_/nginx):
+
+```text
+# start from the official nginx image
+FROM nginx
+# add your web pages to the folder nginx serves
+COPY static-html-directory /usr/share/nginx/html
+```
+
+```bash
+# build an image from the Dockerfile in this folder (.) and name it
+docker build -t some-content-nginx .
+# run it like any other image
+docker run -d -p 8080:80 some-content-nginx
+```
+
+The gain is that the setup is written down. Nobody has to remember which packages went in, and the same file gives the same recipe to your colleague and to the build server.
+
+It also means you inherit everything in that `FROM` line, including its security holes.
+
+## What's hiding in your image? Docker Scout
+
+Docker Scout reads an image, lists the packages inside, and compares them with the known vulnerabilities. Install it as a plugin:
+
+```bash
+# create the folder Docker looks in for plugins
 mkdir -p ~/.docker/cli-plugins
 
-# Download the docker install script, from the official website: https://docs.docker.com/scout/install/#installation-script
+# download the official install script
+# (from https://docs.docker.com/scout/install/#installation-script)
 curl -fsSL https://raw.githubusercontent.com/docker/scout-cli/main/install.sh -o install-scout.sh
 
-# Run the installation script
+# read it if you like, then run it
 bash install-scout.sh
 
-# To validate the installation, use:
+# check that it works
 docker scout version
 ```
 
-> Note: the *~/.docker/cli-plugins/docker-scout* is executable.
+If that last command isn't found, check that `~/.docker/cli-plugins/docker-scout` is there and executable.
 
-## How to Use?
-1. Make sure to login to Docker first:
-    ```bash
-    # log in to Docker Hub (Scout needs an account)
-    docker login
-    ```
-2. Check the vulnerabilities for specific image:
-    ```bash
-    # ask Scout for safer base-image suggestions (fill in your image name)
-    docker scout recommendations <image-name>
-    ```
+Scout wants a Docker account, and then answers two different questions:
 
-## Sample of Recommendations Report
-An example output from recommendation for image: nvcr.io/nvidia/ai-workbench/python-basic:1.0.8, and and got a recommendation report that shows:
-- What base image your container uses
-- How many vulnerabilities are found in it
-- Which newer or alternative base images can reduce those vulnerabilities
-- And what’s changed (package count, size, OS version, etc.)
+```bash
+# log in to Docker Hub
+docker login
+
+# what is wrong with this image?
+docker scout cves <image-name>
+
+# which base image would be better?
+docker scout recommendations <image-name>
+```
+
+### Reading a real report
+
+This is `recommendations` for `nvcr.io/nvidia/ai-workbench/python-basic:1.0.8`. The full output is long, so here are the lines that matter.
+
+```text
+✓ Indexed 368 packages
+i Base image was auto-detected.
+  Base image is  ubuntu:22.04
+```
+
+Scout found 368 packages and worked out that somebody built this on Ubuntu 22.04. It guessed the base image from the contents. Building with provenance attestations would let it know for sure; that's optional.
+
+```text
+Vulnerabilities │ 0C  0H  5M  14L
+Pushed          │ 3 months ago
+```
+
+The letters are severities: **C**ritical, **H**igh, **M**edium, **L**ow. So the base image has 19 known problems, none of them serious, and it's three months old. Scout offers two ways out:
+
+| Option | New base | Vulnerabilities | What it costs |
+|-|-|-|-|
+| Refresh | A newer build of 22.04 | 2M, 12L | A rebuild |
+| Change | 24.04 | 2M, 5L | A new Ubuntu release |
+| Change | 25.10 | 0 | An interim Ubuntu release, supported for nine months |
+| Change | 25.04 | 2M, 4L | Interim as well |
+
+Refresh first. You stay on the same release and five problems disappear, though Scout still warns that any rebuild can break something. Changing the release fixes more and deserves a test of the whole application.
+
+<details>
+<summary>The full report</summary>
 
 ```bash
 # analyse this image and print recommended base-image fixes
@@ -493,94 +391,53 @@ Change base image
                           │                                                        │            │                            
 ```
 
-### Report Breakdown
-**1. Metadata summary** 
-```bash
-Image stored for indexing
-✓ Indexed 368 packages
-```
-- Scout scanned all dependencies and libraries inside your image.
-- It found 368 packages and analyzed their CVEs.
+</details>
 
-**2. Base image detection**
-```bash
-i Base image was auto-detected. ...
-  Base image is  ubuntu:22.04 
-```
-- Docker Scout detected your image was built on top of ubuntu:22.04.
-- It also notes that for more accurate recommendations, you can provide SBOM/provenance during the build (using Docker BuildKit attestation).
-- That’s optional — for now, it just infers the base image automatically.
+One repair is left, and it's the one machine learning people meet on day one.
 
-**3. Current base image details**
-```bash
-Name: 22.04
-Vulnerabilities: 0C 0H 5M 14L
-Size: 30 MB
-Pushed: 3 months ago
+## "could not select device driver": the GPU that Docker can't see
+
+You add `--gpus all`, and Docker replies:
+
+```text
+docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]
 ```
 
-symbol|	Meaning|
-|-|-|
-C|	Critical vulnerabilities
-H|	High
-M|	Medium
-L|	Low
+Read it as "I don't know what a GPU is". Docker itself has no idea how to hand an NVIDIA card to a container; a separate toolkit does that, and Docker found none.
 
-- So your current Ubuntu 22.04 image has 19 total vulnerabilities (5 Medium, 14 Low).
+**1. Make sure the machine sees the GPU.** If this fails, the driver is the problem and Docker is innocent:
 
-**4. Recommendation type 1: Refresh base image**
 ```bash
-Rebuild the image using a newer base image version.
+# should print a table with your GPU
+nvidia-smi
 ```
-- You can stay on the same OS release (22.04) but update it to a newer build.
-- That removes vulnerabilities without breaking compatibility.
 
-**5. Recommendation type 2: Change base image**
+**2. Install the toolkit.** It comes from NVIDIA's own repository, so add that first by following the [install guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
+
 ```bash
-Change base image
-The list displays new recommended tags in descending order...
+# refresh the package list, now with NVIDIA's repository in it
+sudo apt update
+# install the toolkit that hands the GPU to containers
+sudo apt install -y nvidia-container-toolkit
 ```
-- The list displays new recommended tags in descending order...
 
-# Section: Issues
-## Issue: No Select Device Driver GPUs
-- This error was raised while trying to run Nvidia GPU inside a container:
-  ```bash
-  docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]
-  ```
-- It means:
-  - Docker tried to use --gpus all (or similar)
-  - Docker didn’t find a GPU-capable runtime
-  - So it effectively saw no device driver for GPUs
-  - In other words, your host Docker daemon doesn’t know about NVIDIA GPUs
+**3. Introduce the two to each other:**
 
-**Troubleshooting**:
-1. Verify that GPU is detected in your local machine with command: `nvidia-smi`
-2. Install Nvidia container tool kit:
-    ```bash
-    # refresh the package list, then install the toolkit that lets Docker see GPUs
-    sudo apt update
-    sudo apt install -y nvidia-container-toolkit
-    sudo systemctl restart docker
-    ```
-    > Note: Follow Nvidia user guide: [https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-3. Configure Docker:
-    1. Configure the container runtime by using the nvidia-ctk command:
-        ```bash
-        # write the NVIDIA runtime into Docker's config
-        sudo nvidia-ctk runtime configure --runtime=docker
-        ```
-    2. Restart the Docker daemon:
-        ```bash
-        # restart Docker so it picks up that config
-        sudo systemctl restart docker
-        ```
-4. Verify installation:
-    ```bash
-    # run with all GPUs (--gpus all) and the host network, interactive, with bash
-    docker run --gpus all --network=host -it <image>:<tag> bash
+```bash
+# write the NVIDIA runtime into Docker's config
+sudo nvidia-ctk runtime configure --runtime=docker
+# restart Docker so it reads that config (running containers may stop)
+sudo systemctl restart docker
+```
 
-    # then run
-    # check from inside the container that the GPU is visible
-    nvidia-smi
-    ```
+**4. Look from the inside:**
+
+```bash
+# all GPUs, the host's network, and a shell
+docker run --gpus all --network=host -it <image>:<tag> bash
+
+# then, inside the container: the same table as in step 1
+nvidia-smi
+```
+
+The same table, from inside a box that knows nothing about the machine around it. On a shared cluster, though, you'll rarely be allowed to run Docker at all, and that is where [Singularity](/fields/libraries-frameworks-containers/101-singularity.md) takes over.
