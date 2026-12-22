@@ -38,12 +38,12 @@ There are nine more, marked with a star on the [map](/.docs/generated/explore/ma
 
 ## 🆕 Recently added
 
+- 2026-12-22 · [The Wrong Answer That Never Changed: Sharing One Counter Between Threads](/programming/parallel-programming/the-wrong-answer-that-never-changed.md)
+- 2026-12-22 · [Python Classes and Modules](/programming/python/python-classes.md)
+- 2026-12-22 · [Before the Tea Goes Cold: One Ticket, Seven Causes](/fields/schedulers/before-the-tea-goes-cold.md)
+- 2026-12-22 · [containerd](/fields/libraries-frameworks-containers/101-containerd.md)
+- 2026-12-22 · [Keep Your Terminal Alive](/tips/tmux.md)
 - 2026-12-20 · [The Night n1 Went Down: How slurm.conf Reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md)
-- 2026-12-19 · [One slurm.conf, Many Nodes: Changing It Without Drift](/fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md)
-- 2026-12-11 · [The HPC Journey: From a Job Interview to Owning a Cluster](/business/hpc-industry/hpc-career-journey.md)
-- 2026-12-11 · [The Deep Learning Journey: From One Neuron to a Face in a Crowd](/fields/deep-learning/deep-learning-journey.md)
-- 2026-12-11 · [The Image Processing Journey: From a Scan That Opened Black to Seeing at Many Scales](/fields/digital-image-processing/image-processing-journey.md)
-- 2026-12-11 · [The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust](/fields/tabular-data/machine-learning-journey.md)
 
 <!-- recent:end -->
 

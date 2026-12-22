@@ -72,6 +72,8 @@ RELATED_MARK = "<!-- related-block -->"
 RECENT_RE = re.compile(r"<!-- recent:start -->.*?<!-- recent:end -->", re.S)
 RECENT_COUNT = 6
 NOT_RECENT = {"README.md", "SPEC.md", "CLAUDE.md"}
+# folders made by splitting a page that was already here: new files, but nothing new to read
+SPLIT_FOLDERS = ("fields/system-administration/linux-basics/linux-administration/",)
 INDEX_RE = re.compile(r"^## +Contents\s*$", re.M)
 SW_TEMPLATE = ".docs/sw-template.js"
 # local scripts/stylesheets and pinned CDN files that index.html loads (the offline shell)
@@ -322,19 +324,22 @@ def last_updated(src, pages):
 
 
 def recent_pages(src, pages, count=RECENT_COUNT):
-    """[(date, page)] newest first: pages added (not renamed) in git history."""
+    """[(date, page)] newest first: pages added (not renamed) in git history, one per folder,
+    so a new series takes one line and not the whole list."""
     try:
         log = subprocess.run(["git", "-C", src, "log", "--diff-filter=A", "-M", "--format=@%cs",
                               "--name-only", "--", "*.md"],
                              capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
-    wanted = {p for p in pages if p not in NOT_RECENT and not p.endswith("/README.md")}
-    found, day = [], None
+    wanted = {p for p in pages if p not in NOT_RECENT and not p.endswith("/README.md")
+              and not p.startswith(SPLIT_FOLDERS)}
+    found, folders, day = [], set(), None
     for line in log.splitlines():
         if line.startswith("@"):
             day = line[1:]
-        elif line in wanted:
+        elif line in wanted and os.path.dirname(line) not in folders:
+            folders.add(os.path.dirname(line))
             found.append((day, line))
     return found[:count]
 
