@@ -447,6 +447,11 @@
           "min": 9,
           "path": "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever",
           "title": "Limits That Wait Forever: QOS and Account Limits in Practice"
+        },
+        {
+          "min": 5,
+          "path": "fields/schedulers/before-the-tea-goes-cold",
+          "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
         }
       ]
     },
@@ -1586,6 +1591,12 @@
     "route": 13,
     "total": 2
   },
+  "fields/schedulers/before-the-tea-goes-cold": {
+    "next": null,
+    "pos": 6,
+    "route": 14,
+    "total": 6
+  },
   "fields/schedulers/slurm-accounting-multi-tenancy": {
     "next": {
       "path": "fields/schedulers/slurm-preemption/slurm-qos-preemption-setup",
@@ -1593,7 +1604,7 @@
     },
     "pos": 2,
     "route": 14,
-    "total": 5
+    "total": 6
   },
   "fields/schedulers/slurm-ai-clusters/containers-with-pyxis": {
     "next": null,
@@ -1758,10 +1769,13 @@
     "total": 3
   },
   "fields/schedulers/slurm-pending-jobs/limits-that-wait-forever": {
-    "next": null,
+    "next": {
+      "path": "fields/schedulers/before-the-tea-goes-cold",
+      "title": "Before the Tea Goes Cold: One Ticket, Seven Causes"
+    },
     "pos": 5,
     "route": 14,
-    "total": 5
+    "total": 6
   },
   "fields/schedulers/slurm-pending-jobs/who-goes-first": {
     "next": {
@@ -1770,7 +1784,7 @@
     },
     "pos": 4,
     "route": 14,
-    "total": 5
+    "total": 6
   },
   "fields/schedulers/slurm-pending-jobs/why-is-my-job-pending": {
     "next": {
@@ -1779,7 +1793,7 @@
     },
     "pos": 1,
     "route": 14,
-    "total": 5
+    "total": 6
   },
   "fields/schedulers/slurm-preemption/quick-guide": {
     "next": null,
@@ -1812,7 +1826,7 @@
     },
     "pos": 3,
     "route": 14,
-    "total": 5
+    "total": 6
   },
   "fields/schedulers/slurm-preemption/slurm-signals-cheatsheet": {
     "next": {

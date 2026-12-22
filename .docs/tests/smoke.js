@@ -663,6 +663,16 @@ async function run(browser, base, label, size, phone) {
       const n = await page.evaluate(() => Array.from(document.querySelectorAll('.markdown-section iframe')).map((f) => f.getAttribute('sandbox')));
       c('every embedded lab on ' + slug + ' is sandboxed', n.length === want && n.every((v) => v === 'allow-scripts'), JSON.stringify(n));
     }
+    // the Slurm playground: a typed command is answered by the small cluster and costs a minute of tea
+    await go('fields/schedulers/before-the-tea-goes-cold', 2000);
+    await page.locator('.markdown-section .lab-open').first().click();
+    const tea = page.frameLocator('.markdown-section iframe').first();
+    await tea.locator('#t-slurm .chip').first().waitFor({ timeout: 20000 }).catch(() => {}); // the lab's script has run
+    await tea.locator('#cmd').fill('squeue', { timeout: 20000 }).catch(() => {});
+    await tea.locator('#cmd').press('Enter', { timeout: 5000 }).catch(() => {});
+    const said = await tea.locator('#out').innerText({ timeout: 5000 }).catch(() => '');
+    const clock = await tea.locator('#clock').innerText({ timeout: 5000 }).catch(() => '');
+    c('the Slurm playground answers a typed command and the tea cools', /PartitionTimeLimit/.test(said) && /1 minute in/.test(clock), JSON.stringify([said.slice(-80), clock]));
     // a link to one lab (quick-guide.md?id=<lab>) must land on that lab, although the frames above it grow after the jump
     await go('fields/digital-image-processing/README', 1500); // click the README table link, as a reader does
     await page.locator('.markdown-section a', { hasText: 'Wavelets lab' }).first().click();

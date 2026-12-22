@@ -10,6 +10,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 |------|-------------|
 | [slurm-admin-journey](/fields/schedulers/slurm-admin-journey.md) | The field told as a role: from "why is my job pending" to changing a live cluster, and where it branches |
 | [slurm-intro](/fields/schedulers/slurm-intro.md) | What a scheduler does and why it matters |
+| [before-the-tea-goes-cold](/fields/schedulers/before-the-tea-goes-cold.md) | A playground: one ticket, seven hidden causes, a small cluster in your browser and a cup that cools with every command |
 | [slurm-accounting-multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) | Who stores and who enforces multi-tenant rules: slurmdbd, associations, QOS, fairshare |
 | [slurm-backfill-tuning](/fields/schedulers/slurm-backfill-tuning.md) | Why a short bf_window hides long jobs, and how to tune backfill with sdiag |
 | [slurm-sacct-job-forensics](/fields/schedulers/slurm-sacct-job-forensics.md) | Reading sacct to find out how a job ended: states, exit codes, requeued runs |
@@ -25,6 +26,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | Lab | What you can do |
 |---|---|
+| [Before the tea goes cold](/fields/schedulers/before-the-tea-goes-cold.md?id=try-it-one-ticket-seven-causes) | Type real commands on a small cluster that remembers what you did, find out why job 14 is pending this time, and answer Alice while the tea is warm |
 | [Where does the job land? lab](/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md?id=try-it-where-does-the-job-land) | Pick the topology plugin and busy nodes and see whether a two-node job straddles the leaf switches |
 | [Can backfill see the big job? lab](/fields/schedulers/slurm-backfill-tuning.md?id=try-it-can-backfill-see-the-big-job) | Set the backfill window, resolution and depth and see whether a 6-day job can be planned |
 | [How fast does the boat go? lab](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous training run is worth, with and without rebalancing |

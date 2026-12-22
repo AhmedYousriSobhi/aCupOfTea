@@ -1,0 +1,78 @@
+/* "Before the tea goes cold": the desk, the terminal, the trail and the shelf. Colours come from lab.css;
+   the terminal keeps one dark look in both themes, like the terminal pictures on the Slurm pages. */
+:root { --t-bg: #0f1419; --t-bar: #1d2430; --t-ink: #e6edf3; --t-mut: #9aa7b4; --t-ok: #5fd29b; --t-hot: #ffb454; --tea: #b8651f; }
+
+.desk { display: grid; gap: 14px; }
+@media (min-width: 640px) { .desk { grid-template-columns: 1fr auto; align-items: center; } }
+.quote { font-size: 1.12rem; font-weight: 650; margin: 6px 0; }
+.cup { display: flex; align-items: center; gap: 12px; }
+.cup svg { width: 108px; height: 94px; flex: none; }
+.cup > div { display: grid; min-width: 118px; }
+.cup strong { font-size: 1.9rem; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cup span { color: var(--mut); font-size: .88rem; }
+.cup .clock { font-family: var(--mono); font-size: .8rem; }
+.china { fill: var(--bg2); stroke: var(--mut); stroke-width: 2; }
+.handle { stroke: var(--mut); }
+.saucer { fill: var(--line); }
+.tea { fill: var(--tea); transition: y .6s ease; }
+.steam { stroke: var(--mut); transition: opacity .6s; }
+.steam path { animation: rise 3.2s ease-in-out infinite; }
+.steam path:nth-child(2) { animation-delay: -1s; }
+.steam path:nth-child(3) { animation-delay: -2s; }
+@keyframes rise { 0%, 100% { transform: translateY(3px); opacity: .45; } 50% { transform: translateY(-4px); opacity: 1; } }
+
+.shell { background: var(--t-bg); color: var(--t-ink); border-radius: 12px; overflow: hidden; margin: 14px 0; box-shadow: var(--shadow); font: 400 .82rem/1.5 var(--mono); }
+.shell-bar { display: flex; align-items: center; gap: 7px; background: var(--t-bar); color: var(--t-mut); padding: 9px 14px; }
+.shell-bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff7676; }
+.shell-bar i:nth-child(2) { background: #ffb454; } .shell-bar i:nth-child(3) { background: #5fd29b; }
+.shell-bar span { margin-left: 8px; }
+.shell-out { height: 320px; overflow: auto; padding: 10px 14px; overscroll-behavior: contain; }
+.shell-out:focus-visible { outline-offset: -3px; }
+.shell-out pre { margin: 0; font: inherit; white-space: pre; width: max-content; min-width: 100%; }
+.shell-out .in { color: var(--t-ok); margin-top: 8px; font-weight: 700; }
+.shell-out .err { color: var(--t-hot); }
+.shell-out .say { color: var(--t-mut); font-style: italic; white-space: pre-wrap; width: auto; }
+.shell-in { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--t-bar); padding: 6px 8px 6px 14px; }
+.shell-in label { color: var(--t-ok); font-weight: 700; white-space: nowrap; }
+.shell-in input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--t-ink); font: 400 16px var(--mono); }
+.shell-in input::placeholder { color: var(--t-mut); opacity: 1; }
+.shell-in input:focus-visible { outline: 2px solid var(--t-ok); outline-offset: -4px; }
+.shell-in button { min-width: 64px; min-height: 44px; border: 0; border-radius: 9px; background: var(--t-ok); color: #0c1a13; font: 700 .92rem var(--font); cursor: pointer; }
+
+.tray-h { font-size: 1rem; margin: 4px 0 6px; }
+.tray-h small { color: var(--mut); font-weight: 500; font-size: .82rem; margin-left: 4px; }
+.chips .chip { font: 500 .8rem var(--mono); }
+.chip.used { color: var(--mut); border-style: dashed; }
+@media (min-width: 900px) { .desk ~ .card .chips { flex-wrap: wrap; overflow: visible; } }
+.ari-says, .alice { border-left: 4px solid var(--sky); background: var(--sky-t); border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; }
+.alice { border-color: var(--kettle); background: var(--kettle-t); }
+
+.replies { display: grid; gap: 8px; }
+@media (min-width: 640px) { .replies { grid-template-columns: 1fr 1fr; } }
+.replies .chip { white-space: normal; text-align: left; border-radius: 14px; }
+.replies .chip.tried { text-decoration: line-through; color: var(--mut); }
+
+.desk, .debrief { scroll-margin-top: 84px; }
+.debrief { border: 2px solid var(--leaf); }
+.debrief h2 { font-size: 1.35rem; }
+.debrief h2:focus { outline: none; }
+.debrief h3 { font-size: 1rem; margin-top: 18px; }
+.trail { list-style: none; margin: 0; padding: 0; }
+.trail li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.trail code { overflow-wrap: anywhere; justify-self: start; }
+.trail .touch code { background: var(--kettle-t); }
+.trail small { color: var(--mut); grid-column: 1; }
+.pips { display: flex; gap: 4px; grid-row: 1; grid-column: 2; }
+.pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
+.pips i.on { background: var(--leaf); border-color: var(--leaf); }
+.road code { display: inline-block; margin: 3px 0; overflow-wrap: anywhere; }
+.debrief .notice { display: block; }
+
+.shelf { margin: 18px 0; }
+.shelf ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; border-bottom: 5px solid var(--line); }
+.shelf li { text-align: center; font-size: .78rem; color: var(--mut); padding-bottom: 6px; }
+.shelf svg { width: 46px; height: 40px; display: block; margin: 0 auto 2px; }
+.shelf .china { fill: transparent; stroke: var(--line); stroke-width: 3; }
+.shelf .handle { stroke: var(--line); }
+.shelf .full .china { fill: var(--tea); stroke: var(--mut); } .shelf .full .handle { stroke: var(--mut); }
+.shelf b { display: block; color: var(--ink); font-size: .95rem; }
