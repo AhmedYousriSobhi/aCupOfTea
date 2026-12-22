@@ -4,6 +4,8 @@
 
 Engineering practice, patterns and tooling.
 
+- [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md) — What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see. *(intermediate · 6 min)*  
+  [`containers`](/.docs/generated/explore/tags/containers.md)
 - [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md) — Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs. *(9 min)*
 - [101 - Python](/programming/python/101-python.md) — A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks. *(7 min)*
 - [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md) — CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes. *(intermediate · 3 min)*  

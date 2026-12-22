@@ -987,6 +987,11 @@
           "min": 2,
           "path": "tips/claude-desktop-second-account",
           "title": "Two Claude Accounts at Once on Linux"
+        },
+        {
+          "min": 5,
+          "path": "tips/tmux",
+          "title": "tmux - Keep Your Terminal Alive"
         }
       ]
     }
@@ -2312,13 +2317,16 @@
     },
     "pos": 1,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/claude-desktop-second-account": {
-    "next": null,
+    "next": {
+      "path": "tips/tmux",
+      "title": "tmux - Keep Your Terminal Alive"
+    },
     "pos": 11,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/concepts": {
     "next": {
@@ -2327,7 +2335,7 @@
     },
     "pos": 2,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/interview-technical-info": {
     "next": {
@@ -2336,7 +2344,7 @@
     },
     "pos": 4,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/kaggle-tips": {
     "next": {
@@ -2345,7 +2353,7 @@
     },
     "pos": 3,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/linux-create-app-launcher": {
     "next": {
@@ -2354,7 +2362,7 @@
     },
     "pos": 7,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/linux-daily-tricks": {
     "next": {
@@ -2363,7 +2371,7 @@
     },
     "pos": 6,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/markdown": {
     "next": {
@@ -2372,7 +2380,13 @@
     },
     "pos": 10,
     "route": 30,
-    "total": 11
+    "total": 12
+  },
+  "tips/tmux": {
+    "next": null,
+    "pos": 12,
+    "route": 30,
+    "total": 12
   },
   "tips/ubuntu-deb-file-install": {
     "next": {
@@ -2381,7 +2395,7 @@
     },
     "pos": 8,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/value-interview": {
     "next": {
@@ -2390,7 +2404,7 @@
     },
     "pos": 5,
     "route": 30,
-    "total": 11
+    "total": 12
   },
   "tips/version-control-git": {
     "next": {
@@ -2399,6 +2413,6 @@
     },
     "pos": 9,
     "route": 30,
-    "total": 11
+    "total": 12
   }
 }

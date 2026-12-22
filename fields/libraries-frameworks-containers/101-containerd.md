@@ -1,0 +1,166 @@
+---
+id: containerd-101
+title: 101 - containerd
+summary: "What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see."
+level: intermediate
+type: concept
+domains: [software-engineering, systems-and-hpc]
+tags: [containers]
+relations:
+  related: [docker-101, containers-101]
+---
+
+# 101 - containerd
+
+Start a container and then go looking for it, the old-fashioned way, in the list of processes:
+
+```bash
+# a container that does nothing but sleep, under the name tea
+docker run -d --rm --name tea busybox sleep 300
+
+# ask Docker for its process number on this machine
+P=$(docker inspect -f '{{.State.Pid}}' tea)
+
+# show that process and its parent (ppid = parent's process number)
+ps -o pid,ppid,args -p "$P,$(ps -o ppid= -p "$P" | tr -d ' ')"
+```
+
+```text
+    PID    PPID COMMAND
+1668938       1 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 919444fb…
+1668960 1668938 sleep 300
+```
+
+There's your `sleep`. Its parent is something called `containerd-shim-runc-v2`, and the parent of *that* is process 1, the system itself. Docker, who took the order and will take the credit, isn't in the family at all.
+
+So who runs your containers? On most machines the answer is **containerd**.
+
+## Four workers and one of them is always missing
+
+![A terminal listing who does what when a container starts. docker run passes the order to dockerd, which passes it to containerd. containerd starts a shim, the shim calls runc, and runc starts sleep 300 and leaves. The line for runc is marked gone.](images/containerd-chain.svg)
+
+Starting a container is two very different jobs. One is long and dull: download the image, unpack its layers, keep track of what is running. The other takes a moment and needs the kernel: create the namespaces, set the limits, start the program. Different jobs, different programs.
+
+**containerd** has the long job. It's a service that fetches and stores images, starts containers and watches over them. Its own README says it's meant to be built into a larger system rather than used directly by people, which explains why you can use it for years without being introduced.
+
+**runc** has the short one. It sets up the namespaces and cgroups, starts your program inside, and exits. While my `sleep 300` was running, I counted the `runc` processes on the machine. Zero.
+
+That leaves a gap. If runc is gone, who holds the container's output, and who notices how it ended? That's the **shim**: one small process per container, staying as long as the container does. Remove the container, and its shim disappears too.
+
+**dockerd**, the Docker service, sits on top. It offers what containerd leaves out, such as building images, Docker's networks and the friendly command line.
+
+<details class="callout note hint">
+<summary>Quick hint: What are namespaces and cgroups?</summary>
+
+Two features of the Linux kernel. Namespaces decide what a process can see: which files, which other processes, which network. Cgroups decide how much it can use. A container is an ordinary process with both applied, and [101 - Containers](/fields/libraries-frameworks-containers/101-containers.md) builds one up from there.
+
+</details>
+
+It looks like a lot of staff for one `sleep`. The arrangement pays off the day somebody restarts something.
+
+## Restart the manager, keep the shop open
+
+Look again at the shim's parent: process 1. Not containerd. If containerd stops, the shim isn't its child and doesn't have to go down with it. The service file agrees:
+
+```bash
+# how does systemd stop this service?
+systemctl show containerd -p KillMode
+# KillMode=process   (stop the main process, leave the others alone)
+```
+
+So containerd can be restarted or upgraded while containers keep running. That's what the design is for; I read the settings and didn't pull the plug on a busy machine to prove it.
+
+Docker is less relaxed. By default, stopping the Docker service stops its containers as well. The setting that changes this is called [live restore](https://docs.docker.com/engine/daemon/live-restore/).
+
+There was another reader of that design, with bigger plans than restarts.
+
+## Kubernetes cut out the middleman
+
+Kubernetes needs images pulled and containers started. It never needed Docker's builds, networks or command line. For years it talked to Docker anyway, which talked to containerd, which did the work.
+
+Then it learned to talk to the runtime directly, through an agreed set of calls named **CRI**, the Container Runtime Interface. The old Docker adapter, *dockershim*, was removed in Kubernetes 1.24. The headlines said Kubernetes was dropping Docker, and people worried about their images.
+
+They needn't have. An image is not a Docker thing. It follows a standard called **OCI**, and you can open one and look:
+
+```bash
+# unpack the list of an image's contents, without running it
+docker save busybox | tar -t
+# blobs/sha256/13397eb3…    the layers and settings, named by checksum
+# index.json                where to start reading
+# oci-layout                "this folder follows the OCI standard"
+```
+
+Docker builds it, containerd runs it, and neither has to know about the other. Which is lovely, until both live on the same machine.
+
+## "But the image is right there!"
+
+You build an image on a Kubernetes node with Docker. `docker images` shows it. The pod says `ErrImageNeverPull`, or goes off to a registry looking for an image that is sitting on the same disk.
+
+containerd keeps its customers apart, in what it also calls *namespaces* (no relation to the kernel's; naming things is hard). Docker's containers are in `moby`: you can see it in the `ps` output at the top, `-namespace moby`. Kubernetes looks in `k8s.io`, and only there.
+
+So hand the image over:
+
+```bash
+# export it from Docker, import it where Kubernetes looks
+docker save my-app:1.0 | sudo ctr -n k8s.io images import -
+
+# check that it arrived
+sudo ctr -n k8s.io images ls | grep my-app
+```
+
+That's fine for a lab. With more than one node, push it to a registry, or you'll be doing this on every machine.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: before "it's missing", ask "missing from where?"</summary>
+
+With `ctr`, no `-n` means the namespace called `default`, which neither Docker nor Kubernetes uses. An empty list there says nothing about the machine. Name the namespace, then believe the answer.
+
+</details>
+
+You've now met `ctr`, and it comes with a warning label.
+
+## Four commands that look alike
+
+| Command | Made for | Talks to | Use it when |
+|-|-|-|-|
+| `docker` | People | Docker | You build and run containers on your own machine |
+| `nerdctl` | People | containerd | You want Docker's commands without Docker |
+| `crictl` | Debugging a Kubernetes node | Any CRI runtime | A pod misbehaves and `kubectl` can't tell you why |
+| `ctr` | Debugging containerd itself | containerd | You need to see or move something by hand |
+
+`ctr` is installed with containerd, so it's always the one within reach. The containerd documentation calls it a debugging tool only, and that's the right way to treat it. On a Kubernetes node, start with `crictl`:
+
+```bash
+# the containers the kubelet knows about, stopped ones too
+sudo crictl ps -a
+# the output of one of them
+sudo crictl logs <container-id>
+# the images Kubernetes can use on this node
+sudo crictl images
+```
+
+On a normal installation, `ctr` and `crictl` need root, and for a good reason. Whoever can give orders to containerd can start a container that owns the machine.
+
+## Is it there, and is it well?
+
+```bash
+# is the service running?
+systemctl is-active containerd
+# which version?
+containerd --version
+# what did it say recently?
+journalctl -u containerd --since "10 minutes ago"
+```
+
+If containers won't start on a node, that last line is a better first stop than Docker's log or the pod's events. The one who does the work usually knows what went wrong.
+
+And your `sleep`? It has a few seconds left, a shim beside it, and still no idea that Docker exists.
+
+## References
+
+- containerd: [https://github.com/containerd/containerd](https://github.com/containerd/containerd)
+- Its namespaces: [https://github.com/containerd/containerd/blob/main/docs/namespaces.md](https://github.com/containerd/containerd/blob/main/docs/namespaces.md)
+- The shim and the engine: [https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md](https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md)
+- `ctr`, `nerdctl` and `crictl` compared: [https://github.com/containerd/containerd/blob/main/docs/getting-started.md](https://github.com/containerd/containerd/blob/main/docs/getting-started.md)
+- Container runtimes in Kubernetes: [https://kubernetes.io/docs/setup/production-environment/container-runtimes/](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)
+- The process list, the image listing and the service settings come from Docker 29.9.2 with containerd 2.4.2 on Ubuntu 26.04. The `ctr`, `crictl` and `nerdctl` commands need root or a Kubernetes node; they come from the documentation and were not run here.

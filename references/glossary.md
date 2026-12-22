@@ -15,6 +15,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Central Processing Unit.** The general-purpose processor that runs the operating system and hands work to accelerators such as a GPU.
 
+## CRI
+
+**Container Runtime Interface.** The set of calls Kubernetes uses to ask a runtime for images and containers. See [containerd](/fields/libraries-frameworks-containers/101-containerd.md).
+
 ## CUDA
 
 **Compute Unified Device Architecture.** NVIDIA's platform and programming model for running general-purpose code on its GPUs. Read more: [CUDA 101](/fields/libraries-frameworks-containers/101-cuda.md).
@@ -74,6 +78,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 ## NUMA
 
 **Non-Uniform Memory Access.** A design where memory is attached to particular CPU sockets, so reaching near memory is faster than reaching far memory. Read more: [Parallel execution and affinity](/fields/benchmarks/parallel-execution-affinity-master-guide.md).
+
+## OCI
+
+**Open Container Initiative.** The open standards for container images and for running them, so that an image built with one tool runs in another. See [containerd](/fields/libraries-frameworks-containers/101-containerd.md).
 
 ## OOM
 

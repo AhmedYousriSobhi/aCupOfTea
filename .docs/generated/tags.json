@@ -38,6 +38,7 @@
     "label": "Containers",
     "objects": [
       "build-a-two-node-k3s-lab",
+      "containerd-101",
       "containers-101",
       "k3s-vs-kubeadm",
       "singularity-containers",
@@ -454,6 +455,7 @@
       "slurm-pending-jobs-quick",
       "slurm-preemption-quick",
       "slurm-smoke-tests-quick",
+      "tmux",
       "vagrant-libvirt-quick"
     ]
   },

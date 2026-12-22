@@ -828,6 +828,33 @@
       "guide"
     ]
   },
+  "containerd-101": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "containerd-101",
+    "level": "intermediate",
+    "path": "fields/libraries-frameworks-containers/101-containerd.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "containers-101",
+        "docker-101"
+      ]
+    },
+    "status": "stable",
+    "summary": "What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see.",
+    "tags": [
+      "containers"
+    ],
+    "title": "101 - containerd",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "containers-101": {
     "domains": [
       "software-engineering",
@@ -7245,6 +7272,32 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "tmux": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "tmux",
+    "level": "beginner",
+    "order": 12,
+    "path": "tips/tmux.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-daily-tricks"
+      ]
+    },
+    "status": "stable",
+    "summary": "tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script.",
+    "tags": [
+      "quick"
+    ],
+    "title": "tmux - Keep Your Terminal Alive",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "two-things-moving-together": {

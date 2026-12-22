@@ -344,6 +344,15 @@
     ],
     "related_by": []
   },
+  "containerd-101": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "containers-101",
+      "docker-101"
+    ],
+    "related_by": []
+  },
   "containers-101": {
     "prerequisite_of": [
       "kubernetes-in-five-nouns",
@@ -354,6 +363,7 @@
     "related_by": [
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
+      "containerd-101",
       "docker-101",
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
@@ -722,7 +732,8 @@
       "singularity-containers"
     ],
     "related_by": [
-      "conda-101"
+      "conda-101",
+      "containerd-101"
     ]
   },
   "draining-a-gpu-node": {
@@ -1299,7 +1310,8 @@
       "ubuntu-deb-install"
     ],
     "related_by": [
-      "linux-app-launcher"
+      "linux-app-launcher",
+      "tmux"
     ]
   },
   "linux-mem-cgroup-v2": {
@@ -3311,6 +3323,14 @@
     "related_by": [
       "machine-learning-journey"
     ]
+  },
+  "tmux": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-daily-tricks"
+    ],
+    "related_by": []
   },
   "two-things-moving-together": {
     "prerequisite_of": [],
