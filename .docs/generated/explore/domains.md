@@ -16,7 +16,7 @@ Pages grouped by subject. Folders stay the primary location; this is an overlay.
 - [Reinforcement Learning](/.docs/generated/explore/domains/reinforcement-learning.md) (1): Agents learning through reward and interaction.
 - [Schedulers](/.docs/generated/explore/domains/schedulers.md) (22): Job scheduling and resource management on clusters, mostly Slurm.
 - [Security](/.docs/generated/explore/domains/security.md) (9): Access control, authentication and hardening.
-- [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (31): Engineering practice, patterns and tooling.
+- [Software Engineering](/.docs/generated/explore/domains/software-engineering.md) (34): Engineering practice, patterns and tooling.
 - [Statistics](/.docs/generated/explore/domains/statistics.md) (36): Statistical methods and probability.
 - [System Administration](/.docs/generated/explore/domains/system-administration.md) (69): Running Linux hosts and clusters: memory, storage, node health, MPI and GPU failures.
 - [System Design](/.docs/generated/explore/domains/system-design.md) (6): Software System Design

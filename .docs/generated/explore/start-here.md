@@ -8,6 +8,13 @@ Pick a cup: follow a path, grab a quick read, or start with the basics.
 
 Read each path in order; every step builds on the one before.
 
+### Python · Software Engineering · 4 steps · 26 min
+
+1. [101 - Python](/programming/python/101-python.md) — Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C. *(beginner · 7 min)*
+2. [Python Functions](/programming/python/python-functions.md) — Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is. *(intermediate · 6 min)*
+3. [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 6 min)*
+4. [Python Classes and Modules](/programming/python/python-classes.md) — Imports and the file you should not call random.py, then classes from the first __init__ to properties, inheritance and two parents at once. *(intermediate · 7 min)*
+
 ### Benchmarks (from 450 Times Slower Than Its Own Chip: Where Parallelism Lives) · Benchmarks and Performance · 5 steps · 57 min
 
 1. [450 Times Slower Than Its Own Chip: Where Parallelism Lives](/programming/parallel-programming/where-parallelism-lives.md) — The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory. *(intermediate · 15 min · long read)*
@@ -317,6 +324,8 @@ Read each path in order; every step builds on the one before.
 - [Pick and Check an Image-Processing Step](/fields/digital-image-processing/quick-guide.md) — A cheat sheet for parts 3, 4, 7, 8 and 9 - which transform or filter to pick, the number to check by hand, and five labs to try. *(intermediate · 6 min)*
 - [Probability & Statistics, One Sip at a Time](/fields/data-science/probability-statistics/README.md) — A slow-brewed series on the ideas in probability and statistics that make people say "wait, why?", each one told as a small story in a tea shop. *(beginner · 6 min)*
 - [Probability, Technically: Definitions, Identities and Assumptions](/fields/data-science/probability-statistics/probability/technical-reference.md) — The formal layer under parts 7 to 11: axioms, Bayes in odds form, pmf, cdf and density, moment rules, the Poisson limit, the normal approximation and each model's assumptions. *(intermediate · 6 min)*
+- [Python Functions](/programming/python/python-functions.md) — Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is. *(intermediate · 6 min)*
+- [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 6 min)*
 - [Reviewing the Design: Where Would You Push Back?](/programming/local-app-accounts/reviewing-the-design.md) — Six review questions the design leaves open, a table of mistakes it avoids, the Designing Data-Intensive Applications chapters that explain why, and six exercises. *(intermediate · 6 min)*
 - [Rolling NHC Out to a Fleet Without Draining Everything](/fields/system-administration/node-health-check/getting-started/rollout-at-scale.md) — A dry-run, canary, enforce plan for deploying NHC or a new nhc.conf to hundreds of nodes, with a circuit breaker for bad pushes. *(intermediate · 6 min)*
 - [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 6 min)*
@@ -332,7 +341,7 @@ Read each path in order; every step builds on the one before.
 - [Write Checks, Fix Nodes and Troubleshoot NHC](/fields/system-administration/node-health-check/checks-and-remediation/quick-guide.md) — Quick guide: add a custom NHC check, automate safe fixes with a guarded node doctor, and troubleshoot drains, timeouts and silent config changes. *(advanced · 6 min)*
 - [Writing Your Own NHC Checks](/fields/system-administration/node-health-check/checks-and-remediation/custom-checks.md) — Build a site .nhc module the way upstream does, with cached data, clear failure messages, fast bash, and practical GPU checks. *(advanced · 6 min)*
 - [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md) — What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see. *(intermediate · 7 min)*
-- [101 - Python](/programming/python/101-python.md) — A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks. *(7 min)*
+- [101 - Python](/programming/python/101-python.md) — Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C. *(beginner · 7 min)*
 - [Booked Is Not Busy: GPU Allocation vs Utilization](/fields/devops/kubernetes/gpu-allocation-vs-utilization.md) — The scheduler knows who has booked the GPUs, not whether they’re busy, so use kubectl for the first question and DCGM-style telemetry for the second. *(intermediate · 7 min)*
 - [Build a Two-Node Kubernetes Lab on Your Laptop (and Survive the DNS Pothole)](/fields/devops/kubernetes/build-a-two-node-k3s-lab.md) — Build a two-VM Kubernetes lab on your laptop with Vagrant, libvirt and k3s, and dodge the DNS and network potholes. *(intermediate · 7 min)*
 - [Check That Slurm Still Works After a Change](/fields/schedulers/slurm-smoke-tests/quick-guide.md) — Which check to run after a change, an upgrade, a policy edit or a repair, with the command and the output that means pass. *(intermediate · 7 min)*
@@ -344,6 +353,7 @@ Read each path in order; every step builds on the one before.
 - [Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) — Why a 2-node training job can run on one node, the environment PyTorch needs from Slurm, launching with srun or torchrun, and the double-launch trap - tested with PyTorch 2.15 on Slurm 23.11. *(intermediate · 7 min)*
 - [Meet Fourier](/fields/digital-image-processing/meet-fourier.md) — The story of Joseph Fourier, the prefect who drained swamps and studied heat, and why his idea that heat spreads as a sum of sine waves ended up inside every image filter. *(beginner · 7 min)*
 - [Plugging NHC into Slurm (and Friends)](/fields/system-administration/node-health-check/getting-started/slurm-integration.md) — The three slurm.conf lines, which node states to check, timeouts that don't fight each other, prolog and epilog patterns, reboots, plus PBS and cron. *(intermediate · 7 min)*
+- [Python Classes and Modules](/programming/python/python-classes.md) — Imports and the file you should not call random.py, then classes from the first __init__ to properties, inheritance and two parents at once. *(intermediate · 7 min)*
 - [RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) — Why AI clusters use RDMA fabrics (InfiniBand or RoCE), what kernel bypass and zero-copy mean, and how GPUDirect RDMA and GPUDirect Storage move data straight into GPU memory. *(intermediate · 7 min)*
 - [The Feature That Looked Useless and the One That Looked Redundant](/fields/tabular-data/data-eda/correlation/extreme-correlation.md) — Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any. *(intermediate · 7 min)*
 - [The Night n1 Went Down: How slurm.conf Reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md) — What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down. *(intermediate · 7 min)*
@@ -441,6 +451,7 @@ Read each path in order; every step builds on the one before.
 
 ## Beginner friendly
 
+- [101 - Python](/programming/python/101-python.md) — Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C. *(beginner · 7 min)*
 - [Accuracy Paradox](/fields/tabular-data/data-evaluation/classification/accuracy-paradox.md) — Why accuracy can look high and still mislead on imbalanced classification, with the accuracy paradox explained. *(beginner · 6 min)*
 - [An Estimated Time That Was Right on Average](/business/food-delivery-service-company.md) — How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects. *(beginner · 13 min · long read)*
 - [Autopsy of a Job: Reading sacct Like a Coroner](/fields/schedulers/slurm-sacct-job-forensics.md) — How to find out what happened to a job that has gone, with sacct states, exit codes (exit:signal), requeued runs, useful fields, and the neighbors scontrol, sstat and sreport. *(beginner · 14 min · long read)*

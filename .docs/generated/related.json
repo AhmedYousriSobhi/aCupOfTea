@@ -7448,6 +7448,68 @@
         "title": "PyTorch 101"
       }
     ],
+    "required_by": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ]
+  },
+  "programming/python/python-classes.md": {
+    "prerequisites": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ],
+    "related": [
+      {
+        "id": "python-iteration",
+        "path": "programming/python/python-iteration.md",
+        "title": "Python, One Item at a Time"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/python/python-functions.md": {
+    "prerequisites": [
+      {
+        "id": "python-101",
+        "path": "programming/python/101-python.md",
+        "title": "101 - Python"
+      }
+    ],
+    "related": [],
+    "required_by": [
+      {
+        "id": "python-iteration",
+        "path": "programming/python/python-iteration.md",
+        "title": "Python, One Item at a Time"
+      },
+      {
+        "id": "python-classes",
+        "path": "programming/python/python-classes.md",
+        "title": "Python Classes and Modules"
+      }
+    ]
+  },
+  "programming/python/python-iteration.md": {
+    "prerequisites": [
+      {
+        "id": "python-functions",
+        "path": "programming/python/python-functions.md",
+        "title": "Python Functions"
+      }
+    ],
+    "related": [
+      {
+        "id": "python-classes",
+        "path": "programming/python/python-classes.md",
+        "title": "Python Classes and Modules"
+      }
+    ],
     "required_by": []
   },
   "programming/software-skills-and-tools/build-process.md": {

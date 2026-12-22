@@ -2253,7 +2253,9 @@
     ]
   },
   "python-101": {
-    "prerequisite_of": [],
+    "prerequisite_of": [
+      "python-functions"
+    ],
     "prerequisites": [],
     "related": [
       "pandas-101",
@@ -2261,6 +2263,37 @@
     ],
     "related_by": [
       "conda-101"
+    ]
+  },
+  "python-classes": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "python-functions"
+    ],
+    "related": [
+      "python-iteration"
+    ],
+    "related_by": []
+  },
+  "python-functions": {
+    "prerequisite_of": [
+      "python-classes",
+      "python-iteration"
+    ],
+    "prerequisites": [
+      "python-101"
+    ],
+    "related": [],
+    "related_by": []
+  },
+  "python-iteration": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "python-functions"
+    ],
+    "related": [],
+    "related_by": [
+      "python-classes"
     ]
   },
   "pytorch-101": {

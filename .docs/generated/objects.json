@@ -5140,7 +5140,8 @@
       "software-engineering"
     ],
     "id": "python-101",
-    "level": "",
+    "level": "beginner",
+    "order": 1,
     "path": "programming/python/101-python.md",
     "reading_time_min": 7,
     "relations": {
@@ -5151,9 +5152,83 @@
       ]
     },
     "status": "stable",
-    "summary": "A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks.",
+    "summary": "Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C.",
     "tags": [],
     "title": "101 - Python",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-classes": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-classes",
+    "level": "intermediate",
+    "order": 4,
+    "path": "programming/python/python-classes.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [
+        "python-functions"
+      ],
+      "related": [
+        "python-iteration"
+      ]
+    },
+    "status": "stable",
+    "summary": "Imports and the file you should not call random.py, then classes from the first __init__ to properties, inheritance and two parents at once.",
+    "tags": [],
+    "title": "Python Classes and Modules",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-functions": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-functions",
+    "level": "intermediate",
+    "order": 2,
+    "path": "programming/python/python-functions.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [
+        "python-101"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is.",
+    "tags": [],
+    "title": "Python Functions",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "python-iteration": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "python-iteration",
+    "level": "intermediate",
+    "order": 3,
+    "path": "programming/python/python-iteration.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [
+        "python-functions"
+      ],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors.",
+    "tags": [],
+    "title": "Python, One Item at a Time",
     "type": "guide",
     "types": [
       "guide"
