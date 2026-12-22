@@ -187,7 +187,9 @@ for d in double_numbers(range(1, 900_000_000)):
 
 Look at how the lines alternate. One number goes in, one comes out, and the next isn't touched until the loop asks for it. The loop asked three times, so three numbers were doubled, and the other 899,999,996 never existed.
 
-That's called being **lazy**, and here it's a compliment. The numbers may even go on forever: a generator with a `while True` inside is fine, as long as the loop outside knows when to stop. Adding up a million doubled numbers, with a list and then with the generator, and measuring the most memory each one needed:
+That's called being **lazy**, and here it's a compliment. The numbers may even go on forever: a generator with a `while True` inside is fine, as long as the loop outside knows when to stop.
+
+The gain is easy to measure. Adding up a million doubled numbers, with a list and then with the generator, and measuring the most memory each one needed:
 
 | | Most memory in use |
 |-|-|
