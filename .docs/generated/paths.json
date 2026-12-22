@@ -329,7 +329,7 @@
           "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
         },
         {
-          "min": 6,
+          "min": 10,
           "path": "problems/customer-segmentation",
           "title": "Customer Segmentation"
         }

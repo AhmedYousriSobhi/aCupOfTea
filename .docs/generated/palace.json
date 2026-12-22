@@ -5650,9 +5650,9 @@
     [
       5,
       15,
-      1,
+      4,
       [
-        0,
+        3,
         0,
         1
       ]
@@ -7640,7 +7640,8 @@
       "Customer Segmentation",
       15,
       "",
-      "problems/customer-segmentation"
+      "problems/customer-segmentation",
+      "problems/images/segmentation-two-rulers.svg"
     ],
     [
       "Glossary",
