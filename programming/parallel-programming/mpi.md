@@ -2,6 +2,7 @@
 id: mpi-reading-list
 summary: A short list of reading links for learning MPI, the Message Passing Interface.
 type: reference
+status: draft
 domains: [systems-and-hpc]
 relations:
   related: [openmp-and-open-mpi-overview]

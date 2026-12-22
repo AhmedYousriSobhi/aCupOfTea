@@ -3,7 +3,7 @@ summary: How to fill missing values by predicting them with a regression model b
 id: regression-imputing
 sidebar_label: "Regression Imputing"
 level: intermediate
-title: Regression Imputing
+title: "Predicting the Gaps, and Making the Data Too Tidy"
 type: concept
 status: stable
 domains:

@@ -136,6 +136,8 @@ def index_page(page, text, summary="", meta=None):
                      ("domains", "domains"), ("tags", "tags")):
         if meta.get(src):
             entry[key] = meta[src]
+    if meta.get("status") == "draft":
+        entry["draft"] = True  # findable, but never picked for a reader (surprise-me.js)
     return entry
 
 

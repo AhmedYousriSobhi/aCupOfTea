@@ -3,7 +3,7 @@ summary: When to use PCA, how to choose the number of components, how to read ex
 id: principal-component-analysis
 sidebar_label: PCA
 level: intermediate
-title: Principal Component Analysis (PCA)
+title: "Thirty Columns, Six Real Ones"
 type: concept
 status: stable
 domains:

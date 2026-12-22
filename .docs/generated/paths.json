@@ -176,32 +176,17 @@
       ]
     },
     {
-      "name": "",
+      "name": "HPC Industry",
       "steps": [
         {
-          "min": 32,
-          "path": "fields/deep-learning/concepts/basics",
-          "title": "Deep Learning Basics"
+          "min": 31,
+          "path": "business/hpc-industry/101-hpc",
+          "title": "Four Failed Jobs on the HPC Team's First Morning"
         },
         {
-          "min": 8,
-          "path": "fields/deep-learning/concepts/sequence-models",
-          "title": "Sequence Models"
-        },
-        {
-          "min": 3,
-          "path": "fields/generative-ai/machine-translator/encoder-decoder",
-          "title": "Encoder-Decoder for Machine Translation"
-        },
-        {
-          "min": 78,
-          "path": "fields/deep-learning/concepts/convolution",
-          "title": "Three Billion Weights for One Photo"
-        },
-        {
-          "min": 19,
-          "path": "fields/deep-learning/concepts/state-of-art",
-          "title": "Mira at the Bank Counter: Is This the Face on the ID?"
+          "min": 21,
+          "path": "business/hpc-industry/102-hpc",
+          "title": "Sixteen Workers, Four Times Faster"
         }
       ]
     },
@@ -311,17 +296,17 @@
       ]
     },
     {
-      "name": "HPC Industry",
+      "name": "",
       "steps": [
         {
-          "min": 31,
-          "path": "business/hpc-industry/101-hpc",
-          "title": "HPC Systems"
+          "min": 26,
+          "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
+          "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
         },
         {
-          "min": 21,
-          "path": "business/hpc-industry/102-hpc",
-          "title": "Sixteen Workers, Four Times Faster"
+          "min": 6,
+          "path": "problems/customer-segmentation",
+          "title": "Customer Segmentation"
         }
       ]
     },
@@ -636,7 +621,7 @@
         {
           "min": 5,
           "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-          "title": "Regression Imputing"
+          "title": "Predicting the Gaps, and Making the Data Too Tidy"
         }
       ]
     },
@@ -726,6 +711,36 @@
       ]
     },
     {
+      "name": "",
+      "steps": [
+        {
+          "min": 32,
+          "path": "fields/deep-learning/concepts/basics",
+          "title": "The Ten-Layer Network That Learned Nothing"
+        },
+        {
+          "min": 8,
+          "path": "fields/deep-learning/concepts/sequence-models",
+          "title": "The Autocomplete That Forgot the Start of the Sentence"
+        },
+        {
+          "min": 3,
+          "path": "fields/generative-ai/machine-translator/encoder-decoder",
+          "title": "Encoder-Decoder for Machine Translation"
+        },
+        {
+          "min": 78,
+          "path": "fields/deep-learning/concepts/convolution",
+          "title": "Three Billion Weights for One Photo"
+        },
+        {
+          "min": 19,
+          "path": "fields/deep-learning/concepts/state-of-art",
+          "title": "Mira at the Bank Counter: Is This the Face on the ID?"
+        }
+      ]
+    },
+    {
       "name": "Correlation",
       "steps": [
         {
@@ -757,21 +772,6 @@
           "min": 6,
           "path": "programming/local-app-accounts/sessions-and-two-walls",
           "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
-        }
-      ]
-    },
-    {
-      "name": "",
-      "steps": [
-        {
-          "min": 26,
-          "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised",
-          "title": "Unsupervised Learning"
-        },
-        {
-          "min": 6,
-          "path": "problems/customer-segmentation",
-          "title": "Customer Segmentation"
         }
       ]
     },
@@ -866,7 +866,7 @@
         {
           "min": 8,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
-          "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+          "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
         },
         {
           "min": 7,
@@ -1002,13 +1002,13 @@
       "title": "Sixteen Workers, Four Times Faster"
     },
     "pos": 1,
-    "route": 9,
+    "route": 4,
     "total": 2
   },
   "business/hpc-industry/102-hpc": {
     "next": null,
     "pos": 2,
-    "route": 9,
+    "route": 4,
     "total": 2
   },
   "fields/benchmarks/hpl": {
@@ -1158,10 +1158,10 @@
   "fields/deep-learning/concepts/basics": {
     "next": {
       "path": "fields/deep-learning/concepts/sequence-models",
-      "title": "Sequence Models"
+      "title": "The Autocomplete That Forgot the Start of the Sentence"
     },
     "pos": 1,
-    "route": 4,
+    "route": 23,
     "total": 5
   },
   "fields/deep-learning/concepts/convolution": {
@@ -1170,7 +1170,7 @@
       "title": "Mira at the Bank Counter: Is This the Face on the ID?"
     },
     "pos": 4,
-    "route": 4,
+    "route": 23,
     "total": 5
   },
   "fields/deep-learning/concepts/sequence-models": {
@@ -1179,13 +1179,13 @@
       "title": "Encoder-Decoder for Machine Translation"
     },
     "pos": 2,
-    "route": 4,
+    "route": 23,
     "total": 5
   },
   "fields/deep-learning/concepts/state-of-art": {
     "next": null,
     "pos": 5,
-    "route": 4,
+    "route": 23,
     "total": 5
   },
   "fields/devops/ansible/getting-started": {
@@ -1563,7 +1563,7 @@
       "title": "Three Billion Weights for One Photo"
     },
     "pos": 3,
-    "route": 4,
+    "route": 23,
     "total": 5
   },
   "fields/libraries-frameworks-containers/101-containers": {
@@ -1704,7 +1704,7 @@
   "fields/schedulers/slurm-cluster-operations/slurm-version-changes": {
     "next": {
       "path": "fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access",
-      "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor"
+      "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
     },
     "pos": 4,
     "route": 27,
@@ -2220,7 +2220,7 @@
       "title": "Customer Segmentation"
     },
     "pos": 1,
-    "route": 25,
+    "route": 9,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/detect-multicollinearity": {
@@ -2229,13 +2229,13 @@
       "title": "The Feature That Looked Useless and the One That Looked Redundant"
     },
     "pos": 1,
-    "route": 23,
+    "route": 24,
     "total": 2
   },
   "fields/tabular-data/data-eda/correlation/extreme-correlation": {
     "next": null,
     "pos": 2,
-    "route": 23,
+    "route": 24,
     "total": 2
   },
   "fields/tabular-data/data-processing/handling-missing-data/determine-missing-values": {
@@ -2250,7 +2250,7 @@
   "fields/tabular-data/data-processing/handling-missing-data/mean-imputing": {
     "next": {
       "path": "fields/tabular-data/data-processing/handling-missing-data/regression-imputing",
-      "title": "Regression Imputing"
+      "title": "Predicting the Gaps, and Making the Data Too Tidy"
     },
     "pos": 2,
     "route": 20,
@@ -2265,13 +2265,13 @@
   "problems/customer-segmentation": {
     "next": null,
     "pos": 2,
-    "route": 25,
+    "route": 9,
     "total": 2
   },
   "programming/local-app-accounts/sessions-and-two-walls": {
     "next": null,
     "pos": 3,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/local-app-accounts/sign-in-hygiene": {
@@ -2280,7 +2280,7 @@
       "title": "Who's Home, and What May They Touch? Sessions and Two Walls"
     },
     "pos": 2,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/local-app-accounts/threat-model-and-first-launch": {
@@ -2289,7 +2289,7 @@
       "title": "Sign-In Hygiene: How the Clerk Says \"No\" Without Giving Anything Away"
     },
     "pos": 1,
-    "route": 24,
+    "route": 25,
     "total": 3
   },
   "programming/parallel-programming/three-kinds-of-parallelism": {
