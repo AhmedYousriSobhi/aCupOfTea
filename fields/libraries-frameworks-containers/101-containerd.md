@@ -76,7 +76,22 @@ systemctl show containerd -p KillMode
 # KillMode=process   (stop the main process, leave the others alone)
 ```
 
-So containerd can be restarted or upgraded while containers keep running. That's what the design is for; I read the settings and didn't pull the plug on a busy machine to prove it.
+So containerd can go away while containers keep running. That's the promise, and it's easy to check. I started a second, private containerd (not the one under my Docker), gave it a container that writes a counter to a file, and killed the manager:
+
+```text
+# running, and counting
+TASK    PID    STATUS
+tea     177    RUNNING          counter: 3
+
+# containerd killed; three seconds later nobody answers ctr
+sh -c i=0; while ...            counter: 6
+
+# containerd started again: it finds its container, same process
+TASK    PID    STATUS
+tea     177    RUNNING          counter: 6
+```
+
+The shop stayed open. The new manager walked in, found the shim still at its post, and took over the books.
 
 Docker is less relaxed. By default, stopping the Docker service stops its containers as well. The setting that changes this is called [live restore](https://docs.docker.com/engine/daemon/live-restore/).
 
@@ -116,6 +131,17 @@ docker save my-app:1.0 | sudo ctr -n k8s.io images import -
 sudo ctr -n k8s.io images ls | grep my-app
 ```
 
+Here is the same image before and after, asked for through `crictl`, the tool that sees what Kubernetes sees:
+
+```text
+# before the import: on this disk, but only on Docker's shelf
+creating container: failed to resolve image "docker.io/library/my-app:1.0": not found
+
+# after the import
+IMAGE                         TAG       IMAGE ID          SIZE
+docker.io/library/my-app      1.0       62fb3ecf4ae7b     4.68MB
+```
+
 That's fine for a lab. With more than one node, push it to a registry, or you'll be doing this on every machine.
 
 ![One containerd with two shelves. Docker's image my-app:1.0 sits on the shelf moby. Kubernetes looks on the shelf k8s.io and finds nothing until the image is saved from one and imported into the other](images/containerd-sc-shelves.svg ':class=scrolly')
@@ -153,6 +179,16 @@ sudo crictl logs <container-id>
 sudo crictl images
 ```
 
+If `crictl` answers `unknown service runtime.v1.ImageService`, containerd is running but its Kubernetes side isn't. Docker's own package, `containerd.io`, installs it like that:
+
+```bash
+# is the part Kubernetes talks to switched off?
+grep disabled_plugins /etc/containerd/config.toml
+# disabled_plugins = ["cri"]
+```
+
+Docker doesn't need it, so on a Docker machine all is well. On a machine that should become a Kubernetes node, take `"cri"` out of that list and restart containerd.
+
 On a normal installation, `ctr` and `crictl` need root, and for a good reason. Whoever can give orders to containerd can start a container that owns the machine.
 
 ## Is it there, and is it well?
@@ -177,4 +213,4 @@ And your `sleep`? It has a few seconds left, a shim beside it, and still no idea
 - The shim and the engine: [https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md](https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md)
 - `ctr`, `nerdctl` and `crictl` compared: [https://github.com/containerd/containerd/blob/main/docs/getting-started.md](https://github.com/containerd/containerd/blob/main/docs/getting-started.md)
 - Container runtimes in Kubernetes: [https://kubernetes.io/docs/setup/production-environment/container-runtimes/](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)
-- The process list, the image listing and the service settings come from Docker 29.9.2 with containerd 2.4.2 on Ubuntu 26.04. The `ctr`, `crictl` and `nerdctl` commands need root or a Kubernetes node; they come from the documentation and were not run here.
+- The process list, the image listing and the service settings come from Docker 29.9.2 with containerd 2.4.2 on Ubuntu 26.04. The restart, `ctr`, `crictl` 1.38.0 and `nerdctl` 2.4.4 were tried on a private containerd 2.4.2 on the same machine, started as an ordinary user, with a pod created through `crictl`. No Kubernetes was involved, so `ErrImageNeverPull` comes from the documentation.

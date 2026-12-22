@@ -836,7 +836,7 @@
     "id": "containerd-101",
     "level": "intermediate",
     "path": "fields/libraries-frameworks-containers/101-containerd.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
       "related": [
