@@ -2362,6 +2362,11 @@
     ],
     [
       220,
+      28,
+      0
+    ],
+    [
+      220,
       145,
       1
     ],
@@ -5125,9 +5130,9 @@
     [
       0,
       8,
-      1,
+      2,
       [
-        1,
+        2,
         0,
         0
       ]
@@ -7087,7 +7092,7 @@
       8,
       "",
       "fields/libraries-frameworks-containers/101-containers",
-      "fields/libraries-frameworks-containers/images/gvisor-layers.png"
+      "fields/libraries-frameworks-containers/images/vm-vs-container.svg"
     ],
     [
       "CUDA 101",

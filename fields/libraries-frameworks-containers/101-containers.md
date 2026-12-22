@@ -1,5 +1,5 @@
 ---
-summary: "Containers from the ground up: what happens at boot, kernel and user space, virtual machines, then namespaces, cgroups and Linux containers."
+summary: "Containers from the ground up: the kernel they share, namespaces (what a process sees), cgroups (what it may use), and one built by hand without Docker."
 id: containers-101
 title: Containers 101
 type: concept
@@ -9,176 +9,258 @@ domains:
   - systems-and-hpc
 tags:
   - containers
+relations:
+  related: [docker-101, containerd-101]
 ---
 
 # 101 - Containers
 
-You mean Docker?!! NOO!! the concept of containerzation was an old concept, even introuced by linux in "C-Groups" which are short for "Controled Groups."
+You mean Docker?!! NOO!! Docker made containers easy, and famous, but the idea was sitting in the Linux kernel years before. By the end of this page you'll have built one yourself, as an ordinary user, and Docker won't be running it.
 
-# Table of Content
-# What Happens When Power is on?
+Start with a small experiment. Ask your machine for its kernel version, then ask a container:
 
-1. Power On and POST (Power-On Self-Test):
-    - When you press the power button, the system's power supply provides electricity to the components, and the CPU receives its initial reset signal.
-    - The firmware (BIOS or UEFI) initializes, and the CPU executes a small piece of code stored in a special memory location called the BIOS/UEFI firmware.
-    - The firmware performs a series of diagnostic tests known as the Power-On Self-Test (POST) to check the hardware components (CPU, memory, storage, etc.) for functionality and ensure they're working correctly.
-2. Initialization and Hardware Detection:
-   - After the POST completes successfully, the firmware initializes various hardware components and devices connected to the system, such as the CPU, memory modules, storage devices (hard disk drives, solid-state drives), input/output devices (keyboard, mouse, display), and peripheral devices (USB drives, network adapters).
-   - The firmware identifies and initializes these components by accessing data stored in the system's BIOS or UEFI firmware settings.
+```bash
+# the kernel of this machine (Ubuntu 26.04)
+uname -r
+# 7.0.0-48-generic
 
-3. Boot Device Selection:
-   - The firmware determines the boot device from which to load the operating system. This can be configured in the system's BIOS or UEFI settings.
-   - The boot device is typically a storage device such as a hard disk drive (HDD), solid-state drive (SSD), or USB flash drive.
-
-4. Bootloader Execution:
-    - The firmware locates and executes the bootloader code stored in the boot sector of the selected boot device.
-    - The bootloader is responsible for loading the operating system kernel into memory and initiating its execution. This involves reading the kernel image from the storage device and transferring control to the kernel.
-5. Kernel Initialization:
-    - Once the bootloader loads the kernel into memory, the kernel initialization process begins.
-    - The kernel initializes various system components, such as the CPU, memory, device drivers, file systems, and networking.
-    - It sets up data structures, establishes system parameters, and configures hardware resources to prepare the system for normal operation.
-
-6. User Space Initialization:
-    - After the kernel initialization completes, the operating system transitions to user space.
-    - User-space initialization involves launching system services, daemons, and user applications necessary for the user to interact with the system.
-    - Graphical user interfaces (GUIs) or command-line interfaces (CLIs) may be started, depending on the system configuration and user preferences.
-
-7. User Login and System Operation:
-    - Finally, the system presents the user with a login prompt or desktop environment, allowing them to log in and start using the computer.
-    - Once logged in, the user can run applications, access files, browse the internet, and perform other tasks as needed.
-
-```
-+------------------------------------+
-|            User Space              |
-|   +--------------------------+     |
-|   |    User Applications     |     |
-|   +--------------------------+     |
-+------------------------------------+
-|            Kernel Space            |
-|   +--------------------------+     |
-|   |       System Calls       |     |
-|   |    Device Drivers        |     |
-|   |    Process Management    |     |
-|   |    Memory Management     |     |
-|   |    File System           |     |
-|   |    Networking            |     |
-|   +--------------------------+     |
-+------------------------------------+
-|              Hardware              |
-|   +--------------------------+     |
-|   |        CPU (Processor)    |     |
-|   |        Memory (RAM)       |     |
-|   |        Storage (HDD/SSD)  |     |
-|   |        Input Devices      |     |
-|   |        Output Devices     |     |
-|   +--------------------------+     |
-+------------------------------------+
+# the kernel of a busybox container on it
+docker run --rm busybox uname -r
+# 7.0.0-48-generic
 ```
 
-## Kernel
-Kernel is a piece of software in the OS, that serves as the bridge between the hardware and the rest of the system, responsible for shceduling processess to run, managing devices (read/write on disk and memory), ... etc.
+Same version, to the last digit. And if you look for a kernel inside the container, there's none: it doesn't even have a `/boot` folder. Whatever a container is, it isn't a small computer.
 
-## Kernel Space & User Space
-System memory in Linux can be divided into two distinct regions; *kernel space* and *user space*
-According to [LINFO - user space definition](https://www.linfo.org/user_space.html) & [kernel space definition](https://www.linfo.org/kernel_space.html):
+## The one program that isn't like the others
 
-|Kernel Space|User Space
+When a machine starts, the firmware checks the hardware and hands over to the bootloader, and the bootloader loads one special program: the **kernel**. It talks to the hardware, decides which process runs next, and hands out memory, disk and network. It stays in charge until the power goes.
+
+Everything else is a guest: your shell, your browser, your training script. They live in **user space**, and the kernel lives in **kernel space**, a part of memory they can't touch. When a program wants to open a file or send a packet, it can't do it alone. It has to ask, with a **system call**.
+
+| | Kernel space | User space |
+|-|-|-|
+| Who lives there | The kernel | Every other program |
+| Reaches the hardware | Directly | Only by asking the kernel |
+| If it goes wrong | The machine goes with it | One process dies |
+
+<details>
+<summary>The whole start-up, step by step</summary>
+
+1. **Power on.** The CPU starts the firmware (BIOS or UEFI), which tests the hardware: the Power-On Self-Test.
+2. **Hardware.** The firmware sets up memory, disks, keyboard and the rest.
+3. **Boot device.** It picks the disk or USB stick to start from, following its settings.
+4. **Bootloader.** It runs the bootloader found there, which loads the kernel into memory.
+5. **Kernel.** The kernel sets up its drivers, file systems and network.
+6. **User space.** It starts the first process, which starts the system services.
+7. **Login.** You get a prompt or a desktop, and the guests move in.
+
+</details>
+
+Keep that picture: one kernel, many guests, and every wish goes through the kernel. There are two ways to give a guest the feeling of being alone.
+
+## Fake the machine, or fake the view
+
+![Two stacks side by side. On the left a virtual machine: your program, libraries, a guest kernel, a hypervisor. On the right a container: your program, libraries, and directly below them the host kernel, which other processes share.](images/vm-vs-container.svg)
+
+**Fake the machine.** A **hypervisor** is a program that imitates hardware: a disk, a network card, a CPU. A second kernel boots on that imitation and never learns the truth. That's a **virtual machine**. When the hypervisor runs straight on the hardware, with no operating system under it, it's called *bare metal*.
+
+**Fake the view.** Leave the one real kernel where it is, and let it answer some processes differently. Ask "who else is running?" and it lists only your own family. Ask "what's my host name?" and it gives you a private one. That's a **container**.
+
+So a virtual machine pays for a second kernel, and a container pays almost nothing. The price is elsewhere, and we'll get to it.
+
+First, how does a kernel lie so convincingly?
+
+## Namespaces: what a process can see
+
+Say you and a friend both have a sister named Sue. As long as you talk at home, "Sue" is enough. The family is the *namespace*: the same name, two families, no confusion. ([Not my example](https://stackoverflow.com/a/991103), but I haven't found a better one.)
+
+The Linux kernel does that with its own resources. Here is a container with one job, seen from both sides:
+
+```bash
+# start it, with a host name of its own
+docker run -d --rm --name teacup --hostname teacup busybox sleep 600
+
+# from the inside: who is running?
+docker exec teacup ps
+```
+
+```text
+PID   USER     TIME  COMMAND
+    1 root      0:00 sleep 600
+    7 root      0:00 ps
+```
+
+Two processes, and `sleep` is number 1, the king of a very small country. On the machine outside there were 638 processes at that moment, and the same `sleep` was number 1729654.
+
+Neither side is wrong. It's one process with two numbers, because it sits in its own **PID namespace**. There's a namespace for each kind of thing a process can see:
+
+| Namespace | What becomes private |
 |-|-|
-User space is that portion of system memory in which "user processess" run|Kernel space is that portion of memory in which kernel executes and provides its services.
-User processess are instances of all programs other than the kernel.</br>When a program is to be run, it is copied from storage into user space so that it can be accessed at high speed by the CPU|The kernel program that consititute the central core of a computer os, it is not a process, but rather a controller of processes, and it has complete control over everything that occurs on the system.M</br>This includes managing individual user processess within user space and preventing them from interfering with each other.
+| `pid` | The list of processes |
+| `mnt` | The mounted file systems, and so the files |
+| `net` | Network cards, addresses and ports |
+| `uts` | The host name |
+| `ipc` | Shared memory and message queues between processes |
+| `cgroup` | The view of the limits (the next section) |
+| `time` | The clocks that count since boot |
+| `user` | User numbers: who counts as root |
 
-# Hypervisor Virtual Machine
-According to [freecodecamp - demystifying containers 101](https://www.freecodecamp.org/news/demystifying-containers-101-a-deep-dive-into-container-technology-for-beginners-d7b60d8511c1/):
+You can check who shares what. Two processes with the same number are in the same namespace:
 
-A virtual machine is comprised of some level of hardware and kernel virtualization on which runs a guest operating system. a VM consist of two main parts [Hypervisor, guest kernel]:
-- Hypervisor: is a piece of software that creates the virtualized hardware which may include the virtual [disk, network, CPU, ..etc].
-- Guest Kernel: can talk to this virutal hardware.
+```bash
+# the host name namespace: the container's, then mine
+docker exec teacup readlink /proc/1/ns/uts    # uts:[4026533970]
+readlink /proc/self/ns/uts                    # uts:[4026531838]
 
-A good note is that, Hypervisor can be hosted directly to the hardware without a host OS, in this case it is called *Bare Metal Hypervisor VM*.
-
-![comparison](https://cdn-media-1.freecodecamp.org/images/y4w7Yvlj0aGyKUDYWnFJLf8jfyUkyKgVfGDN)
-*freecodecamp [img](https://www.freecodecamp.org/news/demystifying-containers-101-a-deep-dive-into-container-technology-for-beginners-d7b60d8511c1/)*
-
-# From History to Container!
-The journy as follows:
+# the user namespace: the container's, then mine
+docker exec teacup readlink /proc/1/ns/user   # user:[4026531837]
+readlink /proc/self/ns/user                   # user:[4026531837]
 ```
-Cgroup "Controlled Groups": Linux kernel feature uses Linux namespaces {
-        PID: Process ID: ps aux, 
-        net: Network: ip addr, 
-        mnt: Mount, 
-        uts: Unix Time Sharing, 
-        ipc: Inter-Process Communication, 
-        user, 
-        }
 
-Linux Containers (LXC)
+The first pair differs, as promised. The second pair is the same, and that deserves a pause.
 
-Docker - 2013
+<details class="callout tip hint ari">
+<summary>Ari's rule: root in a container is root, until you've checked</summary>
 
-Container Orchestration and Management - e.g. Kubernetes 2014
+By default Docker gives a container new namespaces of nearly every kind, except `user`. So user 0 inside is user 0 outside, held back only by the other walls. Run your program as an ordinary user whenever you can, or look into Docker's rootless mode and user namespace remapping.
+
+</details>
+
+So a process can be made to see very little. It can still eat everything.
+
+## Cgroups: what a process can use
+
+A namespace hides the other guests; it doesn't stop one of them from emptying the fridge. That's the job of **cgroups**, short for *control groups*: put some processes in a group, and give the group a budget.
+
+The two get mixed up all the time, so in one line each: **namespaces limit what you see, cgroups limit what you use.** They're separate features of the kernel, and a container uses both.
+
+Docker's options for memory and CPU are cgroup settings. You can read them from inside:
+
+```bash
+# 64 MB of memory, half a CPU, at most 20 processes
+docker run --rm --memory 64m --cpus 0.5 --pids-limit 20 busybox \
+  sh -c 'cd /sys/fs/cgroup; cat memory.max cpu.max pids.max'
+# 67108864        bytes, which is 64 MB
+# 50000 100000    50 ms of CPU time in every 100 ms
+# 20              processes
 ```
-## What is a Namespace?!
-From this example from ['jwl'](https://stackoverflow.com/a/991103):
-> Say my wife has a sister named Sue, and so do I. How can I tell them apart in a conversation? By using their last names ("Sue Larson" vs "Sue Jones"). The last name is the namespace.
 
-In programming, namespace is a feature used to :
-- organize code elements [classes, functions, variables, types] into logical groups and containers.
-- prevent naming conflicts and provide a way to encapsulate and modularize code.
+And the budget is real. Give a container 32 MB and a program that never stops collecting:
 
-Namespaces provide an isolation of processes and resources within a system; Linux namespaces are the fundamental feature of containerization!
+```bash
+# tail keeps the "last line" of an endless file in memory
+docker run --rm --memory 32m --memory-swap 32m busybox tail /dev/zero
+# show how it ended
+echo $?
+# 137
+```
 
-From [mikej](https://stackoverflow.com/a/991060):
-> So namespace provides a container to hold things like functions, classes and constants as a way to group them together logically and to help avoid conflicts with functions and classes with the same name that have been written by someone else.
+137 is 128 + 9, and 9 is the signal nobody survives. The kernel killed it, and the rest of the machine never noticed. The full story, with gentler tools than killing, is in [cgroup v2 memory control](/fields/system-administration/linux-memory-pressure/cgroup-v2-memory-control.md).
 
-## Namespace in Linux?
-In Linux systems, a namespace refers to a kernel feature that provides process isolation and virtualization of system resources. so Linux namesapce allow multiple processes to have their own unique views of certain system resources, such as process IDs, network interfaces, mount points, and more, within a single operating system instance.
+One feature for the eyes, one for the appetite. That's enough to build with.
 
-For more info, check [Linkedin-bolg](https://www.linkedin.com/pulse/deep-dive-linux-namespaces-understanding-container-isolation-patil-1f/).
+## Build one yourself
 
-Command *unshare* is used to create a new namespace or unshare an existing one; thereby isolating certain aspects of the system from the rest of the system.
+A container needs files, a private view and a budget. We'll borrow the files from an image, because typing them would take a while:
 
-## Cgroups
-It is a Linux kernel feature that uses Linux namespaces to isolate processes and resources. So Cgroups merges multiple namespaces toghether to achieve isolation.
+```bash
+# a folder that will become the container's whole world
+mkdir -p teabox/proc
 
-While not an original feature, cgroups in Linux were eventually reworked to include a feature called ***namespace isolation***.
+# copy the files of the busybox image into it (4.3 MB)
+docker run --rm busybox tar -c bin etc home lib lib64 tmp usr var \
+  | tar -x -C teabox
+```
 
-The idea of Namespaces isolation in Linux is not new, as Linux has multiple kinds of namespace isolation. But Cgroups isolation is considered to a higher level of isolation to make sure processes within a cgroup namespace are independed.
+Docker's part ends here. `unshare` is an ordinary Linux command that starts a program in new namespaces:
 
-So yes some consider cgroup as a namespace.
+```bash
+# --user --map-root-user  I'm root in there, and only in there
+# --pid --fork            its own list of processes
+# --uts --mount           its own host name and file systems
+# --root, --mount-proc    teabox becomes /, with a fresh /proc
+unshare --user --map-root-user --pid --fork --uts --mount \
+  --root="$PWD/teabox" --mount-proc=/proc /bin/sh
+```
 
-## Linux Containers (LXC)
-Taking advantage of cgroups, namespace isolation other kernel features to create a virtual environment with seperate process and networking space.
-- [cgroup "merging namespace isolation" + Kernel features instead of creating its own kernel.]
+You're in. Look around:
 
-This virutal environment has minimal overhead compared to traditional virtual machines.
+```bash
+# rename the machine, or so it thinks
+hostname teabox
+hostname
+# teabox
 
-Early version of Docker were build directly on the top of LXC.
+# who is running?
+ps
+# PID   USER     TIME  COMMAND
+#     1 root      0:00 /bin/sh
+#     4 root      0:00 ps
 
-# Os of a Container?!
-The OS of a container is in the form of an image. The image:
-- is not a full operating system as the host.
-- is just the file system and binaries for the OS.
+# and the kernel?
+uname -r
+# 7.0.0-48-generic
+```
 
-The full host OS includes the file system, binaries, and the kernel.
+Process number 1, root, a host name of its own and files of its own. No `sudo`, no Docker service, no download manager. Type `exit` and ask for the host name again: your machine kept its real one.
 
-# How container become alive?
-Let's take an example of Docker:
-1. When the container is booted, first thing to be done is from the repo, the image and its parent images are downloaded.
-2. The cgroup and namesapce are created.
-3. The image is used to create a virtual environment.
-4. From this point, the only files and binaries specified for the image, are the only files in the entire machine.
-5. The container main process is started, and the container is considered alive.
+If it answers `Operation not permitted`, your distribution doesn't let ordinary users create user namespaces. Some do that on purpose, for safety.
 
-# Containers Shares Kernel?
-Docker says "Docker shares the Kernel of the Host"!! let's dive deep to explore more about this.
+The budget is missing. On a system with systemd you can add that by hand as well:
 
-## gVisor: Independed Kernel
-To work on secured, efficient container, we can try to make the container uses an independed kernel, then consider [gVisor](https://github.com/google/gvisor) from google.
+```bash
+# run a program in a group of its own, with 32 MB and no swap
+systemd-run --user --scope -p MemoryMax=32M -p MemorySwapMax=0 \
+  python3 -c 'x = bytearray(100_000_000); print("fits")'
+# Killed
+```
 
-![gvisor](images/gvisor-layers.png)
+Without the limit the same line prints `fits`. With it, the exit code is 137, the same ending Docker gave us.
 
-# References
-- IBM tutorial to explain the concept of Containerization, found [here](https://www.youtube.com/watch?v=0qotVMX-J5s).
-- LINFO: The Linux Information Project. [https://www.linfo.org/index.html](https://www.linfo.org/index.html)
-- Demystifying Containers 101: A Deep Dive Into Container Technology for Beginners freeCodeCamp. [https://www.freecodecamp.org/news/demystifying-containers-101-a-deep-dive-into-container-technology-for-beginners-d7b60d8511c1/](https://www.freecodecamp.org/news/demystifying-containers-101-a-deep-dive-into-container-technology-for-beginners-d7b60d8511c1/)
-- Scott McCarty. Redhat. Architecting Containers Part 1: Why Understanding User Space vs. Kernel Space Matters. 2015. [https://www.redhat.com/en/blog/architecting-containers-part-1-why-understanding-user-space-vs-kernel-space-matters](https://www.redhat.com/en/blog/architecting-containers-part-1-why-understanding-user-space-vs-kernel-space-matters)
+So if it's that simple, what did everybody get so excited about?
+
+## From a kernel feature to a whole industry
+
+| When | What | What it added |
+|-|-|-|
+| 2008, Linux 2.6.24 | Cgroups join the kernel | Budgets for groups of processes |
+| 2008 | LXC, Linux Containers | Namespaces and cgroups in one tool |
+| 2013 | Docker | Images: pack it once, run it anywhere |
+| 2014 | Kubernetes | Many containers on many machines |
+
+LXC already gave you a light virtual environment without a second kernel, and early Docker was built directly on top of it. Docker's own idea was the part we cheated on: where the files come from.
+
+An **image** holds the files and programs of an operating system, without its kernel. That's why an "Ubuntu container" runs happily on Red Hat: Ubuntu's files, Red Hat's kernel. The combination works because programs talk to the kernel through system calls, and Linux keeps those stable.
+
+You now know every step of `docker run`:
+
+1. If the image isn't on the machine, download it, together with the layers it's built on.
+2. Create the namespaces and the cgroup.
+3. Make the image's files the container's `/`.
+4. Start the main process. The container is alive.
+5. When that process ends, so does the container.
+
+The commands are in [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md), and who carries out each step is in [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md).
+
+That leaves the price we put off.
+
+## One kernel, shared by everybody
+
+Every container on a machine talks to the same kernel. A mistake in that kernel is a hole in every wall at once: a program that exploits it can get out of its container, onto the machine, and from there into all the others. For your own code that's a fair deal. For code from strangers, it may not be.
+
+One answer is to put something in between. [gVisor](https://github.com/google/gvisor), from Google, is a kernel written as an ordinary program. It answers the container's system calls itself and passes only a limited set on to the real one:
+
+![gVisor's layers: the application makes system calls to gVisor, an independent kernel, which makes limited system calls to the host kernel, which talks to the hardware](images/gvisor-layers.png)
+
+The other answer is older: give the stranger a virtual machine, with a kernel of its own to break. Containers didn't replace virtual machines. Rent a machine in a cloud, and your containers are usually running inside one.
+
+## References
+
+- The manual pages: `man 7 namespaces`, `man 7 cgroups`, `man unshare`
+- [User space](https://www.linfo.org/user_space.html) and [kernel space](https://www.linfo.org/kernel_space.html), from [The Linux Information Project](https://www.linfo.org/index.html)
+- [Demystifying Containers 101](https://www.freecodecamp.org/news/demystifying-containers-101-a-deep-dive-into-container-technology-for-beginners-d7b60d8511c1/), freeCodeCamp, on virtual machines and containers
+- [Architecting Containers Part 1: Why Understanding User Space vs. Kernel Space Matters](https://www.redhat.com/en/blog/architecting-containers-part-1-why-understanding-user-space-vs-kernel-space-matters), Scott McCarty, Red Hat, 2015
+- [Deep dive into Linux namespaces](https://www.linkedin.com/pulse/deep-dive-linux-namespaces-understanding-container-isolation-patil-1f/)
+- What a namespace is in programming: [jwl](https://stackoverflow.com/a/991103) and [mikej](https://stackoverflow.com/a/991060) on Stack Overflow
+- [IBM's video on containerization](https://www.youtube.com/watch?v=0qotVMX-J5s)
+- Everything on this page was run on Ubuntu 26.04 (Linux 7.0) with Docker 29.9.2 and util-linux 2.41.3, except gVisor.

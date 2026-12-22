@@ -831,13 +831,16 @@
     "id": "containers-101",
     "level": "",
     "path": "fields/libraries-frameworks-containers/101-containers.md",
-    "reading_time_min": 7,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "containerd-101",
+        "docker-101"
+      ]
     },
     "status": "stable",
-    "summary": "Containers from the ground up: what happens at boot, kernel and user space, virtual machines, then namespaces, cgroups and Linux containers.",
+    "summary": "Containers from the ground up: the kernel they share, namespaces (what a process sees), cgroups (what it may use), and one built by hand without Docker.",
     "tags": [
       "containers"
     ],
