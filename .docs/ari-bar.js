@@ -2,7 +2,10 @@
 // No AI and no network service: a few rules over two files of this site (.docs/index-titles.json and
 // .docs/generated/paths.json, fetched on the first order) and the reading history this browser already
 // keeps (reading-history.js, scroll-memory.js; read only). Ari's own notes are one key, `acot-ari`:
-// {seen: last visit, off: sent home, said: {pool: [used lines]}, gave: [pages offered lately]}.
+// {seen: last visit, off: sent home, said: {pool: [used lines]}, gave: [pages offered lately],
+// sips: {page: {n: times it was still there, at: last asked, k: questions asked}}, asked: last offer of a sip}.
+// The second sip: one question about a page finished days ago (a concept from its `echoes`, else its summary),
+// answered in the reader's head, then the reminder. No score is kept or shown, only when to ask again.
 // Loaded by lazy-libs.js where <div id="ari-bar"> is (stage_site.py puts it on the built home page).
 // Text the reader types is only ever shown with textContent.
 (function () {
@@ -46,6 +49,16 @@
     thanks: ['Any time.', 'Leave the cup, I\'ll get it.', 'My pleasure. Mind the step.'],
     hello: ['Hello yourself. What\'ll it be?', 'Hey. Hungry for something, or just looking?'],
     how: ['The mug is full and nobody has paged me. What can I get you?', 'Can\'t complain. Well, I can, but you came for a drink.'],
+    due: ['You had something here {a}. One small question about it?', 'Before you order: a page you had {a} is still on my mind. May I ask you one thing?'],
+    askterm: ['In "{t}" there was the word "{w}". What did it mean there?', '"{w}", from "{t}". How would you explain it to the person on the next stool?', 'You met "{w}" in "{t}". What was that again?', 'One question. In "{t}", what did they mean by "{w}"?'],
+    askpage: ['"{t}". If I asked you what it was about, in one sentence?', 'You had "{t}" {a}. What stayed with you?', 'Tell me "{t}" as if I had never read it. One sentence is plenty.'],
+    think: ['Say it in your head. I\'m drying a glass, no hurry.', 'Out loud or silently, I don\'t listen at doors.', 'Take your time.'],
+    show: ['Here\'s what the page says.', 'This is how it was written down.', 'The page put it like this.'],
+    typed: ['I can\'t judge that, I\'m only rules. Put it next to this and be your own judge.', 'Nicely said, for all I can tell. Here\'s the page\'s version.'],
+    had: ['Then it\'s yours. I\'ll leave it alone for a while.', 'Look at that. It stuck.', 'Good. I\'ll ask again some day, just to be annoying.'],
+    gone: ['Happens to everybody. A quick re-read brings most of it back.', 'That\'s what second sips are for. It\'s right here if you want it.', 'No shame in that. The page hasn\'t gone anywhere.'],
+    later: ['Another time, then. What can I get you?', 'Fair enough. No questions today.'],
+    toosoon: ['You\'ve only just had them. Let them settle for a day, then ask me again.', 'Too fresh to ask. Come back tomorrow and I\'ll be curious.'],
     nokeep: ['By the way, this browser won\'t let me keep notes, so I\'ll forget you when you leave. Nothing personal.'],
     broken: ['My shelf list didn\'t arrive. Give me a second and ask again, or use the search.']
   };
@@ -132,6 +145,7 @@
     take(/\b(thanks|thank you|cheers|bye|goodbye)\b/, function () { o.chat = 'thanks'; });
     take(/\b(hello|hi|hey|good (morning|evening|afternoon))\b/, function () { o.chat = o.chat || 'hello'; });
     take(/\bwhat (did|have) i (read|had|have)\b|\bmy tab\b|\bhistory of my reading\b/, function () { o.cmd = 'history'; });
+    take(/\b(second sip|(ask|test|quiz) me|what (have|did) i forg[eo]t\w*|do i (still )?remember)\b.*/, function () { o.cmd = 'sip'; });
     take(/\b(continue|carry on|where was i|where i left( off)?|pick up where)\b/, function () { o.cmd = 'resume'; });
     take(/\b(what (should|do|can) i read )next\b|^\s*next\s*$/, function () { o.cmd = 'next'; });
     take(/\b(anything but|except|not|without|no) ([a-z0-9]+)\b/, function (m) { if (/^(read|seen|had)$/.test(m[2])) o.fresh = true; else if (!STOP[m[2]]) o.not = stem(m[2]); });
@@ -189,6 +203,32 @@
   }
   function size(p) { return p.min <= 5 ? 'short' : p.min <= 12 ? 'mid' : 'big'; }
 
+  // --- the second sip
+  var WAIT = [3, 7, 21, 60, 120], sip = null;   // days before a page is asked about: first time, then each time it was still there
+  function dueAt(r, read) {
+    var s = (notes.sips || {})[r], days = !s ? WAIT[0] : s.gone ? 2 : WAIT[Math.min(s.n, WAIT.length - 1)];
+    return Math.max(read, s ? s.at : 0) + days * DAY;
+  }
+  function sips(ok) {   // finished pages, the longest overdue first; ok(route) says which count
+    var read = load('acot-read', {}), now = Date.now();
+    return Object.keys(read).filter(function (r) { return ok(r, read[r]); }).map(function (r) { return { r: r, at: read[r], due: dueAt(r, read[r]) }; })
+      .sort(function (a, b) { return a.due - b.due; }).filter(function (x) { return now - Math.max(x.at, ((notes.sips || {})[x.r] || {}).at || 0) >= DAY; });
+  }
+  function pourSip() {
+    var had = sips(function (r) { return shelf.by[r] && !shelf.by[r].draft && (shelf.by[r].asks || shelf.by[r].desc); });
+    if (!had.length) return Object.keys(load('acot-read', {})).length ? { line: say('toosoon'), cups: [], chips: [['Surprise me', 'surprise me']] } : { line: say('nohistory'), cups: [], chips: [['I have 5 minutes', 'I have 5 minutes']] };
+    var x = had[0], p = shelf.by[x.r], terms = Object.keys(p.asks || {}), k = ((notes.sips || {})[x.r] || {}).k || 0, w = terms[k % (terms.length || 1)];
+    sip = { r: x.r, p: p, text: w ? w + ': ' + p.asks[w] : p.desc };
+    return { line: say(w ? 'askterm' : 'askpage', { t: p.name, w: w, a: ago(x.at) }) + ' ' + say('think'), cups: [], chips: [['Show me', '@show'], ['Another time', '@later']] };
+  }
+  function reveal(pool) { return { line: say(pool), note: sip.text, cups: [], chips: [['Still had it', '@had'], ['It was gone', '@gone']] }; }
+  function settle(kept) {
+    var all = notes.sips = notes.sips || {}, s = all[sip.r] || { n: 0, k: 0 }, p = sip.p;
+    all[sip.r] = kept ? { n: s.n + 1, k: s.k + 1, at: Date.now() } : { n: 0, k: s.k, at: Date.now(), gone: 1 };   // gone: the same question again, soon
+    sip = null; keep();
+    return kept ? { line: say('had'), cups: [], chips: [['One more', '@sip'], ['Something new to me', 'something new to me']] } : { line: say('gone', {}), cups: [{ p: p }], chips: [['One more', '@sip']] };
+  }
+
   // --- answering: {line, cups: [{p, why}], chips: [[label, order]]}
   var MORE = [['Another one', '@again'], ['Something shorter', 'something short'], ['Something deeper', 'a deep dive']];
   function pour(p, pool, v) { v = v || {}; v.n = p.min; v.t = p.name; return { line: say(pool, v), cups: [{ p: p }], chips: MORE }; }
@@ -202,8 +242,18 @@
     });
     return p ? pour(p, pool || size(p)) : { line: say('empty'), cups: [], chips: [] };
   }
-  var lastOrder = null;
+  var lastOrder = null, tapped = false;
   function answer(text) {
+    if (sip) {
+      if (text === '@show') { sip.shown = true; return reveal('show'); }
+      if (text === '@had' || text === '@gone') return settle(text === '@had');
+      if (text === '@later' || /^\s*(no|nope|skip|later|never ?mind|not now|another time|stop)\b/i.test(text)) { sip = null; return { line: say('later'), cups: [], chips: [] }; }
+      var other = hear(text);   // "surprise me" is an order; "a random forest" is an answer
+      if (text.charAt(0) !== '@' && !sip.shown && !tapped && !(other.cmd && !other.topic.length)) { sip.shown = true; return reveal('typed'); }   // an answer typed to the question
+      if (text !== '@sip') sip = null;
+    }
+    if (text === '@later') return { line: say('later'), cups: [], chips: [] };
+    if (text === '@sip' || /^@(show|had|gone)$/.test(text)) return pourSip();
     if (text === '@again' && lastOrder) { var a = answer.run(lastOrder); if (a.cups.length) a.line = say('again'); return a; }
     if (text === '@again') text = 'surprise me';
     var o = hear(text);
@@ -213,6 +263,7 @@
   answer.run = function (o) {
     var plain = !o.topic.length, r;
     if (o.chat && plain && !o.cmd) return { line: say(o.chat), cups: [], chips: [] };
+    if (o.cmd === 'sip') return pourSip();
     if (o.cmd === 'history') {
       var read = load('acot-read', {});
       r = Object.keys(read).filter(function (k) { return shelf.by[k]; }).sort(function (a, b) { return read[b] - read[a]; }).slice(0, 3);
@@ -260,7 +311,7 @@
   }
 
   // --- the counter
-  var ORDERS = [['I have 5 minutes', 'I have 5 minutes'], ['I\'m tired', 'I\'m tired'], ['Surprise me', 'surprise me'], ['Where was I?', 'where was I'], ['Something new to me', 'something new to me'], ['What did I have?', 'what did I have'], ['Teach me a field', 'teach me']];
+  var ORDERS = [['I have 5 minutes', 'I have 5 minutes'], ['I\'m tired', 'I\'m tired'], ['Surprise me', 'surprise me'], ['Where was I?', 'where was I'], ['Something new to me', 'something new to me'], ['What did I have?', 'what did I have'], ['A second sip', '@sip'], ['Teach me a field', 'teach me']];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function chips(box, list, order) {
     list.forEach(function (c) { var b = el('button', 'ari-chip', c[0]); b.type = 'button'; b.addEventListener('click', function () { order(c[1], c[0], b); }); box.appendChild(b); });
@@ -274,6 +325,9 @@
   function greeting() {
     var now = Date.now(), h = new Date().getHours(), last = load('acot-last', null), at = last && load('aCupOfTea-pos', {})[last.route];
     if (at && at.f >= 0.05 && at.f < 0.95) return { line: say('warm', { t: last.title, f: Math.round(100 * at.f) }), go: last.route };
+    // a page is due for a second sip: offered at most once a day, and only as an offer
+    var old = now - (notes.asked || 0) > DAY && sips(function (r, t) { return dueAt(r, t) <= now; })[0];
+    if (old) { notes.asked = now; return { line: say('due', { a: ago(old.at) }), sip: true }; }
     var pool = !notes.seen && !last ? 'first' : now - (notes.seen || now) > 21 * DAY ? 'long' : h >= 23 || h < 4 ? 'late' : h < 8 ? 'early' : 'back';
     return { line: say(pool) };
   }
@@ -293,9 +347,10 @@
     input.type = 'text'; input.maxLength = 120; input.placeholder = 'or say it yourself: why is my job pending?'; input.autocomplete = 'off'; input.enterKeyHint = 'send'; input.setAttribute('aria-label', 'Tell Ari what you would like to read');
     send.type = home.type = 'button';
 
-    function put(who, text, cups, more) {
+    function put(who, text, cups, more, note) {
       var turn = el('div', 'ari-turn ' + who);
       turn.appendChild(el('p', 'ari-says', text));
+      if (note) turn.appendChild(el('p', 'ari-note', note));
       (cups || []).forEach(function (c) { turn.appendChild(cup(c)); });
       if (more && more.length) { var m = el('div', 'ari-more'); chips(m, more, order); turn.appendChild(m); }
       log.appendChild(turn);
@@ -309,14 +364,16 @@
         return;
       }
       if (what.charAt(0) !== '@') words = what;
-      Array.prototype.forEach.call(log.querySelectorAll('.ari-more'), function (m) { if (m.contains(from)) input.focus({ preventScroll: true }); m.remove(); });
+      var moved = false;   // the pressed button goes away: the reply takes the focus (not the text box, which would open a phone's keyboard)
+      Array.prototype.forEach.call(log.querySelectorAll('.ari-more'), function (m) { if (m.contains(from)) moved = true; m.remove(); });
       put('me', label || what);
       fetchShelf().then(function () {
+        tapped = !!from;
         var a = answer(what);
         notes.gave = (notes.gave || []).concat(a.cups.map(function (c) { return route(c.p); })).slice(-40); keep();
-        return put('ari', a.line, a.cups, a.chips);
+        return put('ari', a.line, a.cups, a.chips, a.note);
       }).catch(function (e) { console.warn('ari-bar:', e.message); return put('ari', say('broken'), [], [['Search the shelves', '@search']]); })
-        .then(function (turn) { if (root.isConnected) turn.scrollIntoView({ block: 'nearest' }); });
+        .then(function (turn) { if (!root.isConnected) return; if (moved) { turn.tabIndex = -1; turn.focus({ preventScroll: true }); } turn.scrollIntoView({ block: 'nearest' }); });
     }
     function typed() { var t = input.value.trim(); if (t) { input.value = ''; order(t); } }
     send.addEventListener('click', typed);
@@ -324,6 +381,7 @@
     home.addEventListener('click', function () { notes.off = true; keep(); mount(root); root.querySelector('button').focus(); });
 
     var g = greeting(), first = put('ari', g.line + (canKeep() ? '' : ' ' + LINES.nokeep[0]));
+    if (g.sip) { var m = el('div', 'ari-more'); chips(m, [['Go on, ask me', '@sip'], ['Another time', '@later']], order); first.appendChild(m); }
     if (g.go) { var warm = el('a', 'ari-chip ari-warm', 'Warm it up'); warm.href = '#' + g.go; first.appendChild(warm); root.classList.add('ari-resumes'); }
     notes.seen = Date.now(); keep();
     chips(menu, ORDERS, order);

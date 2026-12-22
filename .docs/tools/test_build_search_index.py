@@ -53,10 +53,11 @@ class Split(unittest.TestCase):
             f.write("- [P](/p.md)\n")
         with open(os.path.join(site, "p.md"), "w") as f:
             f.write(FENCED)
-        bsi.build(site)
+        bsi.build(site, {"p.md": {"rank": "one participant"}, "gone.md": {"x": "y"}})
         titles = json.load(open(os.path.join(site, ".docs/index-titles.json")))
         bodies = json.load(open(os.path.join(site, ".docs/index-body.json")))
         self.assertNotIn("secs", titles[0])
+        self.assertEqual(titles[0]["asks"], {"rank": "one participant"})  # Ari's second sip
         self.assertNotIn("code", titles[0])
         self.assertIn("torch", bodies["p.md"]["code"])
         self.assertTrue(bodies["p.md"]["secs"])

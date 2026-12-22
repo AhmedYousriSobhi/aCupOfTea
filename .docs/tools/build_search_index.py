@@ -149,7 +149,8 @@ def index_page(page, text, summary="", meta=None):
     return entry
 
 
-def build(site):
+def build(site, asks=None):
+    """asks: page -> {term: reminder}, the concepts a page teaches (front matter `echoes`)."""
     titles, bodies = [], {}
     metas = load_meta(site)
     for page in sidebar_pages(site):
@@ -161,6 +162,8 @@ def build(site):
                 text = f.read()
         meta = metas.get(key, {})
         entry = index_page(page, text, meta.get("summary", ""), meta)
+        if asks and asks.get(key):
+            entry["asks"] = asks[key]
         body = {"secs": entry.pop("secs")}
         code = entry.pop("code")
         if code:
