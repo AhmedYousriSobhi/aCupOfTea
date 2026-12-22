@@ -7468,6 +7468,17 @@
     ],
     "required_by": []
   },
+  "tips/claude-desktop-second-account.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-app-launcher",
+        "path": "tips/linux-create-app-launcher.md",
+        "title": "Tips - Linux Create App Launcher"
+      }
+    ],
+    "required_by": []
+  },
   "tips/concepts.md": {
     "prerequisites": [],
     "related": [
@@ -7513,6 +7524,11 @@
         "id": "linux-daily-tricks",
         "path": "tips/linux-daily-tricks.md",
         "title": "Tips - Linux daily Tricks"
+      },
+      {
+        "id": "claude-desktop-second-account",
+        "path": "tips/claude-desktop-second-account.md",
+        "title": "Two Claude Accounts at Once on Linux"
       }
     ],
     "required_by": []

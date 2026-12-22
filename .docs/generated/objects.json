@@ -632,6 +632,32 @@
       "guide"
     ]
   },
+  "claude-desktop-second-account": {
+    "domains": [
+      "system-administration"
+    ],
+    "id": "claude-desktop-second-account",
+    "level": "beginner",
+    "order": 11,
+    "path": "tips/claude-desktop-second-account.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "linux-app-launcher"
+      ]
+    },
+    "status": "stable",
+    "summary": "Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong.",
+    "tags": [
+      "quick"
+    ],
+    "title": "Two Claude Accounts at Once on Linux",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "cluster-network-journey": {
     "domains": [
       "system-administration",

@@ -444,6 +444,7 @@
   "quick": {
     "label": "Quick guide",
     "objects": [
+      "claude-desktop-second-account",
       "dip-quick-guide",
       "directory-services-quick",
       "linux-permissions-quick",

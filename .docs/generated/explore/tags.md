@@ -32,7 +32,7 @@ Pages grouped by topic tag.
 - [Programming](/.docs/generated/explore/tags/programming.md) (9)
 - [Prometheus](/.docs/generated/explore/tags/prometheus.md) (3)
 - [PyTorch](/.docs/generated/explore/tags/pytorch.md) (3)
-- [Quick guide](/.docs/generated/explore/tags/quick.md) (9)
+- [Quick guide](/.docs/generated/explore/tags/quick.md) (10)
 - [Recurrent Neural Networks](/.docs/generated/explore/tags/rnn.md) (2)
 - [Sampling](/.docs/generated/explore/tags/sampling.md) (4)
 - [Slurm](/.docs/generated/explore/tags/slurm.md) (71)
