@@ -31,7 +31,7 @@ relations:
 
 Here's a scenario that plays out on unprotected clusters constantly:
 
-![Terminal panel. Alice has job 2 on cn001, then runs ssh cn001 and it works. The session has no job context and no cgroup. Welcome to the unsupervised zone.](images/pa1-ssh.svg ':class=story-sketch')
+![Terminal panel. Laila has job 2 on cn001, then runs ssh cn001 and it works. The session has no job context and no cgroup. Welcome to the unsupervised zone.](images/pa1-ssh.svg ':class=story-sketch')
 
 A user submits a job through `sbatch`. Slurm dutifully allocates a slice of a compute node, wraps it in a cgroup, and enforces the CPU/memory limits that job asked for. So far, so good — the scheduler is doing its job.
 
@@ -169,7 +169,7 @@ Also check that nothing earlier in the account stack short-circuits it. The docs
 
 ### 4. Turn off pam_systemd
 
-This is the trap that makes everything above look fine while doing nothing. We tested it on a node with only steps 1–3 done. Alice had a job on the node with a 500 MB memory limit, so her SSH login was allowed. Then we looked at where her shell landed:
+This is the trap that makes everything above look fine while doing nothing. We tested it on a node with only steps 1–3 done. Laila had a job on the node with a 500 MB memory limit, so her SSH login was allowed. Then we looked at where her shell landed:
 
 ```text
 4:memory:/docker/.../user.slice/user-2001.slice/session-15.scope
@@ -237,15 +237,15 @@ Then prove it on a node.
 
 ## Proving it on a node
 
-![Terminal strip. The admin with no job gets in. Alice with a running job gets in inside step_extern. Alice with a cancelled job is denied. Bob, who never had a job, is denied. Ansible ping succeeds.](images/pa-proof.svg)
+![Terminal strip. The admin with no job gets in. Laila with a running job gets in inside step_extern. Laila with a cancelled job is denied. Bob, who never had a job, is denied. Ansible ping succeeds.](images/pa-proof.svg)
 
 With all five steps on one node, we ran the whole matrix:
 
 | Who, and when | Result |
 | --- | --- |
 | admin (in `hpcadmins`), no job | logged in. |
-| alice, job running on the node | logged in, inside `job_2/step_extern`. |
-| alice, same job, just cancelled | denied. |
+| laila, job running on the node | logged in, inside `job_2/step_extern`. |
+| laila, same job, just cancelled | denied. |
 | bob, never had a job | denied. |
 | Ansible (`admin`), `ansible cn001 -m ping` | `SUCCESS`. |
 

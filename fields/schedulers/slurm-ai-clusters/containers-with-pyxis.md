@@ -160,7 +160,7 @@ It worked as admin. Would it work as a user?
 
 ![Terminal strip. The container works on cn001 and fails on cn002 with permission denied on /run/user/2001. That directory exists only while the user is logged in on that node, so set node-local Enroot paths.](images/ct-user.svg)
 
-The first multi-node test as user alice worked on `cn001` and failed on `cn002`:
+The first multi-node test as user laila worked on `cn001` and failed on `cn002`:
 
 ```text
 slurmstepd-cn002: error: pyxis: failed to create container filesystem for image: /srv/labimg.sqsh
@@ -168,7 +168,7 @@ slurmstepd-cn002: error: pyxis: printing enroot log file:
 slurmstepd-cn002: error: pyxis:     mkdir: cannot create directory '/run/user/2001': Permission denied
 ```
 
-Enroot's defaults put its runtime, cache and data under the XDG directories, like `${XDG_RUNTIME_DIR}/enroot`. `/run/user/2001` only exists while alice has a login session on that node. She'd logged into `cn001` earlier; she'd never logged into `cn002`. Batch jobs don't create a login session.
+Enroot's defaults put its runtime, cache and data under the XDG directories, like `${XDG_RUNTIME_DIR}/enroot`. `/run/user/2001` only exists while laila has a login session on that node. She'd logged into `cn001` earlier; she'd never logged into `cn002`. Batch jobs don't create a login session.
 
 Set node-local paths for everyone, in `/etc/enroot/enroot.conf.d/10-paths.conf` on every node:
 
@@ -189,7 +189,7 @@ chmod 1777 /run/enroot /var/lib/enroot/cache /var/lib/enroot/data
 echo "d /run/enroot 1777 root root -" > /etc/tmpfiles.d/enroot.conf   # /run is a tmpfs: recreate at boot
 ```
 
-After that, the same step worked on both nodes for alice. `ENROOT_DATA_PATH` holds unpacked container filesystems, so put it on a local disk with room for them.
+After that, the same step worked on both nodes for laila. `ENROOT_DATA_PATH` holds unpacked container filesystems, so put it on a local disk with room for them.
 
 Once it runs, what can a container touch? Read-only by default, plus mounts.
 

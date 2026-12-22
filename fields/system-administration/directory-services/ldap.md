@@ -11,7 +11,7 @@ tags: [hpc]
 ---
 # The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree
 
-> Monday 08:00, forty new compute nodes boot and ask the new directory server who `alice` is. Nobody answers. By 08:20 no job in the new partition has started, and the server is up, healthy and listening.
+> Monday 08:00, forty new compute nodes boot and ask the new directory server who `laila` is. Nobody answers. By 08:20 no job in the new partition has started, and the server is up, healthy and listening.
 >
 > Nadia, the cluster and the host names are invented, a composite of a classic first-LDAP mistake. The commands are real; the firewall behaviour is from the firewalld documentation, and the outputs shown are the well-known messages, not re-run for this page.
 
@@ -23,12 +23,12 @@ Nadia set up the cluster's first directory server, `ldap01`, on a Friday. On the
 
 ```text
 # ldapsearch: -x simple bind (no SASL), -H server URL, -b search base, then the
-# filter uid=alice.
-$ ldapsearch -x -H ldap://ldap01 -b dc=example,dc=org uid=alice
+# filter uid=laila.
+$ ldapsearch -x -H ldap://ldap01 -b dc=example,dc=org uid=laila
 ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1)
 ```
 
-`id alice` on the node: `no such user`. Every job that needed `alice`'s files sat in the queue.
+`id laila` on the node: `no such user`. Every job that needed `laila`'s files sat in the queue.
 
 ---
 
@@ -102,13 +102,13 @@ Entry -> ObjectClass -> Attribute -> Name/Value
 Each Entry has a unique Identifier called *DN* (Distinguished Name)
 ```
 
-- An **entry** is a collection of **attributes**; each attribute is a name/value pair, such as `uid: alice`.
+- An **entry** is a collection of **attributes**; each attribute is a name/value pair, such as `uid: laila`.
 - Each entry's attributes are defined by its **objectClass** (for example `posixAccount` for a Unix user, from [RFC 2307](https://www.rfc-editor.org/rfc/rfc2307)).
 - The **DN** names an entry by its path from the leaf to the root, like a file path written backwards.
 
-![A directory information tree. The root dc=example,dc=org has two branches, ou=people and ou=groups. Under ou=people sits the entry uid=alice, whose distinguished name is uid=alice,ou=people,dc=example,dc=org; the entry holds attribute name and value pairs such as uid alice and uidNumber, defined by its objectClass posixAccount.](images/ldap-tree.svg)
+![A directory information tree. The root dc=example,dc=org has two branches, ou=people and ou=groups. Under ou=people sits the entry uid=laila, whose distinguished name is uid=laila,ou=people,dc=example,dc=org; the entry holds attribute name and value pairs such as uid laila and uidNumber, defined by its objectClass posixAccount.](images/ldap-tree.svg)
 
-*Read a DN from left to right as leaf to root: `uid=alice,ou=people,dc=example,dc=org`.*
+*Read a DN from left to right as leaf to root: `uid=laila,ou=people,dc=example,dc=org`.*
 
 ### Its own configuration is a tree too
 
@@ -134,7 +134,7 @@ firewall-cmd --permanent --list-ports     # 389/tcp: saved, never loaded
 firewall-cmd --reload
 ```
 
-The next `ldapsearch` from a compute node returned `alice`'s entry, and the queue started moving.
+The next `ldapsearch` from a compute node returned `laila`'s entry, and the queue started moving.
 
 ---
 
@@ -161,7 +161,7 @@ LDAP 389/tcp, LDAPS 636/tcp
 firewall-cmd --permanent --add-port=389/tcp  then  firewall-cmd --reload
 --list-ports (runtime) vs --permanent --list-ports (saved)
 DIT: tree of entries; entry = attributes (name: value) defined by objectClass
-DN = leaf to root: uid=alice,ou=people,dc=example,dc=org
+DN = leaf to root: uid=laila,ou=people,dc=example,dc=org
 cn=config lives in /etc/openldap/slapd.d: read it, change it with ldapmodify
 RHEL 8+: no openldap-servers; use IdM / 389 Directory Server
 test from a client: ldapsearch -x -H ldap://SERVER -b BASE uid=NAME

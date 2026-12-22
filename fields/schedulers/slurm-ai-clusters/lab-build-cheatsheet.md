@@ -147,7 +147,7 @@ EOF
 # Test users, same UIDs on every node
 for n in head01 cn001 cn002 cn003 cn004 gpu001; do
   # same names and same UIDs everywhere, as on a real cluster
-  docker exec $n bash -c 'useradd -m -u 2001 alice; useradd -m -u 2002 bob; useradd -m -u 2003 carol'
+  docker exec $n bash -c 'useradd -m -u 2001 laila; useradd -m -u 2002 bob; useradd -m -u 2003 carol'
 done
 ```
 
@@ -303,7 +303,7 @@ On `head01`:
 ```bash
 # two accounts; users belong to one each (-i: no confirmation prompt)
 sacctmgr -i add account physics,chem
-sacctmgr -i add user alice,bob,admin account=physics
+sacctmgr -i add user laila,bob,admin account=physics
 sacctmgr -i add user carol account=chem
 # gpu-normal: at most 2 GPUs per user; DenyOnLimit refuses a bigger job at submit
 sacctmgr -i add qos gpu-normal MaxTRESPerUser=gres/gpu=2
@@ -311,7 +311,7 @@ sacctmgr -i modify qos gpu-normal set flags=DenyOnLimit
 # urgent: a high priority number
 sacctmgr -i add qos urgent Priority=100
 # who may use which QOS (+= adds to the list)
-sacctmgr -i modify user alice,bob,carol,admin set qos+=gpu-normal
+sacctmgr -i modify user laila,bob,carol,admin set qos+=gpu-normal
 sacctmgr -i modify user carol set qos+=urgent
 # the whole physics account: at most 3 GPUs together
 sacctmgr -i modify account physics set GrpTRES=gres/gpu=3
@@ -326,7 +326,7 @@ chem||normal|
 chem|carol|gpu-normal,normal,urgent|
 physics||normal|gres/gpu=3|
 physics|admin|gpu-normal,normal|
-physics|alice|gpu-normal,normal|
+physics|laila|gpu-normal,normal|
 physics|bob|gpu-normal,normal|
 ```
 
@@ -355,7 +355,7 @@ sacctmgr -i modify qos scavenger set PreemptMode=requeue GraceTime=60
 # urgent jobs may evict scavenger jobs
 sacctmgr -i modify qos urgent set Preempt=scavenger
 # everyone may use the scavenger tier
-sacctmgr -i modify user alice,bob,carol,admin set qos+=scavenger
+sacctmgr -i modify user laila,bob,carol,admin set qos+=scavenger
 ```
 
 The drill: fill the `cpu` partition with `scavenger` jobs submitted with `--requeue`, then submit one `urgent` job from `carol`. The scavenger job should show `PREEMPTED` and then run again; `sacct -X -D` shows both lives (see [Autopsy of a Job](/fields/schedulers/slurm-sacct-job-forensics.md)). If nothing happens, check that the victim has `--requeue` and that the `urgent` job really asked for the same nodes.
@@ -500,8 +500,8 @@ for n in head01 cn001 cn002 cn003; do
   docker cp /srv/rootfs/srv/labimg.sqsh $n:/srv/labimg.sqsh
   docker cp /srv/rootfs/srv/ptimg.sqsh $n:/srv/ptimg.sqsh
 done
-# test as a normal user (alice): a job in the container prints its OS name
-docker exec head01 su alice -c 'cd /tmp; srun -p cpu -N2 --container-image=/srv/labimg.sqsh grep PRETTY /etc/os-release'
+# test as a normal user (laila): a job in the container prints its OS name
+docker exec head01 su laila -c 'cd /tmp; srun -p cpu -N2 --container-image=/srv/labimg.sqsh grep PRETTY /etc/os-release'
 ```
 
 Expected: `PRETTY_NAME="acot lab image 1.0"` twice.
@@ -631,7 +631,7 @@ Expected: three `up` series with value `1`, and `SUCCESS`.
 | 26.05 daemons: `auth/munge` fatal | Started before munge | `systemctl restart munge`, then start them again |
 | `slurmctld` exits after a topology change | Unequal block sizes | See step 6 |
 | `scontrol reboot` leaves nodes in `reboot^` | Containers report the host's boot time | Lab artifact; `scontrol update nodename=... state=resume` ([reboot order](/fields/schedulers/slurm-cluster-operations/slurm-reboot-order.md)) |
-| `scancel -u alice -u bob` cancels only bob's jobs | Only the last `-u` counts | Loop: `for u in alice bob; do scancel -u $u; done` |
+| `scancel -u laila -u bob` cancels only bob's jobs | Only the last `-u` counts | Loop: `for u in laila bob; do scancel -u $u; done` |
 
 Teardown: `~/alab/lab.sh down`, then `docker rm -f s26a s26b s26c`.
 

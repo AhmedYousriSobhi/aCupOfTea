@@ -116,7 +116,7 @@ Next: associations, the unit of fairness.
 
 ## Associations: the unit of fairness
 
-![Terminal tree of associations. Cluster gpucluster, account research with 96 GPUs, under it vision with 16 GPUs holding alice and bob, who has MaxJobs 4, and nlp with 48 GPUs.](images/ac-assoc.svg)
+![Terminal tree of associations. Cluster gpucluster, account research with 96 GPUs, under it vision with 16 GPUs holding laila and bob, who has MaxJobs 4, and nlp with 48 GPUs.](images/ac-assoc.svg)
 
 Every rule hangs off an **association**. The resource-limits docs define it as a 4-tuple: **cluster, account, user and (optionally) partition**. Accounting and scheduling policy are both configured per association.
 
@@ -126,7 +126,7 @@ Accounts nest, which is how organizations map onto the cluster:
 cluster: gpucluster
 └── account: research              (GrpTRES=gres/gpu=96)
     ├── account: vision            (GrpTRES=gres/gpu=16)
-    │   ├── user: alice
+    │   ├── user: laila
     │   └── user: bob              (MaxJobs=4)
     └── account: nlp               (GrpTRES=gres/gpu=48)
         └── user: carol
@@ -141,8 +141,8 @@ A typical setup, using `sacctmgr`:
 sacctmgr add account research Description="All research groups"
 # child account under it; its limits can differ from its siblings
 sacctmgr add account vision parent=research Description="Vision lab"
-# put the user alice into the vision account (her jobs now bill to it)
-sacctmgr add user alice account=vision
+# put the user laila into the vision account (her jobs now bill to it)
+sacctmgr add user laila account=vision
 # cap the whole account at 16 GPUs at once, all its jobs added together
 sacctmgr modify account vision set GrpTRES=gres/gpu=16
 ```
@@ -169,9 +169,9 @@ Grp limits are budgets for a group. Max limits are size caps for individuals. A 
 
 ## Try it before you scroll
 
-☕ The `vision` account has `GrpTRES=gres/gpu=16`. Alice submits two 8-GPU jobs; both run. Bob submits a 4-GPU job. `AccountingStorageEnforce=limits` is set. What happens to Bob's job?
+☕ The `vision` account has `GrpTRES=gres/gpu=16`. Laila submits two 8-GPU jobs; both run. Bob submits a 4-GPU job. `AccountingStorageEnforce=limits` is set. What happens to Bob's job?
 
-It **pends**. The account's running jobs already hold 16 GPUs, its group ceiling. Bob's job waits until one of Alice's finishes, even if half the cluster is idle. That's the point of a group limit, and also its cost: quotas can leave GPUs idle. That trade-off is why many sites pair hard limits with fairshare, below.
+It **pends**. The account's running jobs already hold 16 GPUs, its group ceiling. Bob's job waits until one of Laila's finishes, even if half the cluster is idle. That's the point of a group limit, and also its cost: quotas can leave GPUs idle. That trade-off is why many sites pair hard limits with fairshare, below.
 
 Limits are one dial. QOS and fairshare are the other two.
 
@@ -271,8 +271,8 @@ A limit you stored is only a note until `AccountingStorageEnforce` tells the con
 
 The page's commands were not run on a live cluster when it was written. They were run on a throwaway cluster (Slurm 26.05.5, accounting on, 2 CPU nodes and 3 GPU nodes of 8 GPUs):
 
-- **The opening story reproduces.** With the default `AccountingStorageEnforce = none`, `GrpTRES=gres/gpu=16` on `vision` (under `research`) was stored and shown by `sacctmgr show assoc`, and alice ran three 8-GPU jobs at once, 24 GPUs, with no pending reason.
-- **`limits` makes it real.** With `AccountingStorageEnforce=associations,limits`, alice's two 8-GPU jobs ran and bob's 4-GPU job waited with `AssocGrpGRES` while a whole node sat idle, which is the "Try it before you scroll" answer.
+- **The opening story reproduces.** With the default `AccountingStorageEnforce = none`, `GrpTRES=gres/gpu=16` on `vision` (under `research`) was stored and shown by `sacctmgr show assoc`, and laila ran three 8-GPU jobs at once, 24 GPUs, with no pending reason.
+- **`limits` makes it real.** With `AccountingStorageEnforce=associations,limits`, laila's two 8-GPU jobs ran and bob's 4-GPU job waited with `AssocGrpGRES` while a whole node sat idle, which is the "Try it before you scroll" answer.
 - **Grp against Max.** `MaxTRESPerJob=gres/gpu=4` on the account left an 8-GPU job waiting with `AssocMaxGRESPerJob`, while five 4-GPU jobs from the same user ran together (20 GPUs): a per-job limit does not cap the lab.
 - **`associations` blocks unknown users.** After `sacctmgr remove user bob`, his jobs were refused at submit with `Invalid account or account/partition combination specified`.
 - **`safe`.** With `AccountingStorageEnforce=safe,associations,limits` and `GrpTRESMins=cpu=10`, a 1-CPU 5-minute job ran and a 1-CPU 60-minute job waited with `AssocGrpCPUMinutesLimit`. (`scontrol show config` prints the list as `associations,limits,safe`.)

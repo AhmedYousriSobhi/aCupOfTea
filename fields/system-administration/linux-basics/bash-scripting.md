@@ -14,7 +14,7 @@ relations:
 
 > For three weeks a cleanup script on a cluster's login node ran every night at 04:00, did nothing, and told nobody. Then `/scratch` filled up on a Friday afternoon.
 >
-> Yusuf and the cluster are a composite. Every script and output on this page was run: bash 5.3 on Ubuntu 26.04, and the cron logs in a throwaway Ubuntu 26.04 VM with a real crontab, where Yusuf's account is the test user `alice`.
+> Yusuf and the cluster are a composite. Every script and output on this page was run: bash 5.3 on Ubuntu 26.04, and the cron logs in a throwaway Ubuntu 26.04 VM with a real crontab, where Yusuf's account is the test user `laila`.
 
 ---
 
@@ -24,7 +24,7 @@ Yusuf's script checked a scratch folder, ran the site's `gpu-report` tool and st
 
 ```text
 # run the script by its full path (needs the execute bit, see below)
-$ /home/alice/cleanup.sh
+$ /home/laila/cleanup.sh
 scratch exists
 gpu report: 8 GPUs healthy
 done at 21:39
@@ -33,15 +33,15 @@ done at 21:39
 He added it to his crontab the way he often ran scripts, with `sh` in front, and went home. Cron's own log said it ran, every night:
 
 ```text
-CRON[2925]: (alice) CMD (sh /home/alice/cleanup.sh)
+CRON[2925]: (laila) CMD (sh /home/laila/cleanup.sh)
 CRON[2915]: (CRON) info (No MTA installed, discarding output)
 ```
 
 "Ran" is all that line promises. The second line is where three weeks of error messages went: cron mails a job's output to its owner, and this machine had no mail system, so the output was **thrown away**. Here is what it would have said:
 
 ```text
-/home/alice/cleanup.sh: 2: [[: not found
-/home/alice/cleanup.sh: 3: gpu-report: not found
+/home/laila/cleanup.sh: 2: [[: not found
+/home/laila/cleanup.sh: 3: gpu-report: not found
 done at 21:40
 ```
 
@@ -519,8 +519,8 @@ A line is five time fields and a command (field meanings in the [reference](/fie
 Cron does **not** run your job the way your terminal does. In the test VM, a job that dumped its environment wrote this:
 
 ```text
-HOME=/home/alice
-LOGNAME=alice
+HOME=/home/laila
+LOGNAME=laila
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
 SHELL=/bin/sh
 ```
@@ -545,16 +545,16 @@ Four differences bit Yusuf, and the VM showed each:
 PATH=/opt/tools/bin:/usr/bin:/bin
 # every minute (five stars); >> appends the output to a log; 2>&1 sends errors
 # there too
-* * * * * /home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1
+* * * * * /home/laila/cleanup.sh >> /home/laila/cleanup.log 2>&1
 # % is special in a crontab, so it is escaped as \%; date +%F prints year-
 # month-day
-* * * * * echo "stamp $(date +\%F)" >> /home/alice/stamp.log
+* * * * * echo "stamp $(date +\%F)" >> /home/laila/stamp.log
 ```
 
 The `PATH` line sets the environment for every job below it; the script runs through its own shebang; `>> log 2>&1` keeps both output and errors; `\%` escapes the percent. The next minute, the journal and the files:
 
 ```text
-CRON[2959]: (alice) CMD (/home/alice/cleanup.sh >> /home/alice/cleanup.log 2>&1)
+CRON[2959]: (laila) CMD (/home/laila/cleanup.sh >> /home/laila/cleanup.log 2>&1)
 # cat prints the file
 $ cat cleanup.log
 scratch exists
