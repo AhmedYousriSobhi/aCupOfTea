@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/inference/averages-and-intervals.md">
@@ -30,7 +30,8 @@
     <p class="lead">A sample average is itself random. See how it wobbles, why it piles into a bell, and what a 95% interval really promises.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-pop">
+  <div class="bench">
+  <section class="card ctl" aria-labelledby="h-pop">
     <h2 id="h-pop"><span class="num">1</span>Pick a crowd</h2>
     <div class="seg" role="tablist" aria-label="Population" id="seg">
       <button type="button" role="tab" aria-selected="true" data-k="scores">Tasting scores</button>
@@ -50,6 +51,7 @@
     <div class="row mt12"><button class="btn" id="draw" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Draw 1,000 samples</button><span class="sub nom" id="msg" aria-live="polite"></span></div>
     <div class="minis"><div class="mini"><span>Mean of the averages</span><strong id="m-mean">&ndash;</strong></div><div class="mini"><span>SD of the averages</span><strong id="m-sd">&ndash;</strong></div></div>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-ci">
     <h2 id="h-ci"><span class="num">3</span>Intervals: how many nets catch the truth?</h2>

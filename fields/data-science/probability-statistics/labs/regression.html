@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/inference/two-things-moving-together.md">
@@ -30,7 +30,8 @@
     <p class="lead">Correlation is the average product of paired z-scores. The line is the one with the smallest total squared miss. Always draw it first.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-d">
+  <div class="bench">
+  <section class="card pick" aria-labelledby="h-d">
     <h2 id="h-d"><span class="num">1</span>Pick a scatter</h2>
     <div class="chips" id="sets" role="group" aria-label="Data set">
       <button class="chip" type="button" data-k="tea" aria-pressed="true">Tea shop: cups vs temperature</button>
@@ -58,11 +59,12 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-p">
+  <section class="card ctl" aria-labelledby="h-p">
     <h2 id="h-p"><span class="num">3</span>Predict</h2>
     <div class="dials"><div class="dial"><div class="dial-head"><label for="px">x to predict at</label><output id="px-v" for="px"></output></div><input id="px" type="range" min="0" max="50" step="0.5" value="5"><small><span id="px-lo"></span><span id="px-hi"></span></small></div></div>
     <p class="says" id="pred" aria-live="polite"></p>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-t">
     <h2 id="h-t"><span class="num">4</span>Guided experiments</h2>

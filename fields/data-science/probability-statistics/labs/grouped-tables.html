@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/describing-data/pictures-and-the-middle.md">
@@ -30,6 +30,7 @@
     <p class="lead">A grouped table trades detail for readability. Change the class width and the first class, and watch the three pictures, the grouped mean and median, and how far they drift from the raw data.</p>
   </header>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">What does grouping cost?</h2>
     <div class="result">
@@ -44,7 +45,7 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-set">
+  <section class="card ctl" aria-labelledby="h-set">
     <h2 id="h-set"><span class="num">1</span>Pick the data and the drawers</h2>
     <div class="seg" role="tablist" aria-label="Data" id="seg">
       <button type="button" role="tab" aria-selected="true" data-k="scores">20 tasting scores</button>
@@ -70,6 +71,7 @@
     <div class="dials" id="readrow" hidden><div class="dial"><div class="dial-head"><label for="rx">Read the ogive at x</label><output id="rx-v" for="rx"></output></div><input id="rx" type="range" min="0" max="100" step="0.5" value="50"><small><span id="rx-lo"></span><span id="rx-hi"></span></small></div></div>
     <p class="says" id="rmsg" aria-live="polite"></p>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-tab">
     <h2 id="h-tab"><span class="num">3</span>The table</h2>

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/probability/expectation-binomial-poisson.md">
@@ -30,6 +30,7 @@
     <p class="lead">Expected value is the seesaw of the data with probability as the weight. Change the cards and watch the balance point, the spread and the long-run average.</p>
   </header>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">What should you expect from one pull?</h2>
     <div class="result">
@@ -46,7 +47,7 @@
     <div class="legend"><span><i class="dot leaf"></i>probability of each prize</span><span><i class="dot kettle"></i>expected value (the balance point)</span></div>
   </section>
 
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a bag</h2>
     <p class="sub">Pick one, predict the expected value and the most likely prize, then look.</p>
     <div class="xcards">
@@ -66,6 +67,7 @@
       <div class="dial"><div class="dial-head"><label for="price">Price per pull</label><output id="price-v" for="price"></output></div><input id="price" type="range" min="0" max="10" step="0.5" value="5"><small><span>0</span><span>10</span></small></div>
     </div>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-sim">
     <h2 id="h-sim"><span class="num">2</span>Expect, don't predict: pull cards at random</h2>

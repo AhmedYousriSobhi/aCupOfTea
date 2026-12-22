@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md?id=try-it-will-this-job-ever-start">
@@ -30,7 +30,7 @@
     <p class="lead">Read what the user did, then say whether the job starts by itself, never starts alone, or depends on something else. The <code>Reason</code> column tells.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-j">
+  <section class="card con" aria-labelledby="h-j">
     <h2 id="h-j"><span class="num">1</span>Pick a job, then guess</h2>
     <p class="sub">Each job below was made to wait in one way. Read what the user did, guess its fate, then read the real <code>Reason</code>.</p>
     <div class="answers jobs" role="group" aria-label="Job" id="seg">
@@ -55,7 +55,7 @@
       <p class="says" id="verdict" aria-live="polite"></p>
       <pre class="term" id="term" tabindex="0" aria-label="squeue output"></pre>
       <div id="cmp" hidden><p class="sub mt10 nom" id="cmplabel"></p><pre class="term" id="term2" tabindex="0" aria-label="squeue output for the comparison job"></pre></div>
-      <p class="note mt10" id="lesson"></p>
+      <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
       <div class="row mt10"><button class="btn" id="next" type="button">Next case</button><span class="sub nom" id="tally" aria-live="polite"></span></div>
     </div>
   </section>
@@ -77,7 +77,7 @@
         </div>
       </div>
     </div>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="big" aria-live="polite"></div>
       <p class="says" id="dsay"></p>
     </div>
