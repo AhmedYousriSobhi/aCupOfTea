@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md">
@@ -36,7 +36,8 @@
     <div class="minis"><div class="mini"><span>Customers</span><strong>4,000</strong></div><div class="mini"><span>True share who would buy</span><strong id="truth"></strong></div><div class="mini"><span>Students / office / retirees</span><strong>70% / 50% / 25%</strong></div></div>
   </section>
 
-  <section class="card" aria-labelledby="h-method">
+  <div class="bench">
+  <section class="card ctl" aria-labelledby="h-method">
     <h2 id="h-method"><span class="num">2</span>Pick a way to choose</h2>
     <div class="seg" role="tablist" aria-label="Sampling method" id="seg">
       <button type="button" role="tab" aria-selected="true" data-k="door">Doorstep</button>
@@ -60,6 +61,7 @@
     <div class="minis"><div class="mini"><span>Average estimate</span><strong id="m-mean">&ndash;</strong></div><div class="mini"><span>Spread (SD) of estimates</span><strong id="m-sd">&ndash;</strong></div><div class="mini"><span>People asked per sample</span><strong id="m-n">&ndash;</strong></div></div>
     <details class="mt12" id="cmp" hidden><summary>All five methods side by side</summary><div><table><tr><th>Method</th><th>People asked</th><th>Average estimate</th><th>Spread (SD)</th></tr><tbody id="cmpb"></tbody></table></div></details>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-try">
     <h2 id="h-try"><span class="num">4</span>Guided experiments</h2>
