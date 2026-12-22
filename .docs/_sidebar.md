@@ -369,6 +369,7 @@
   * [Ubuntu Debian File Installation](tips/ubuntu-deb-file-install.md)
   * [Git](tips/version-control-git.md)
   * [Markdown](tips/markdown.md)
+  * [Two Claude Accounts at Once on Linux](tips/claude-desktop-second-account.md)
   * [HDMI Audio Gone on an NVIDIA Workstation: One udev Rule](tips/ubuntu-nvidia-hdmi-audio.md)
 * [**Journal**](journal/README.md)
 * [**References**](references/README.md)

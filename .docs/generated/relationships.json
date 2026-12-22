@@ -263,6 +263,14 @@
       "cmake-cheat-sheet"
     ]
   },
+  "claude-desktop-second-account": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "linux-app-launcher"
+    ],
+    "related_by": []
+  },
   "cluster-network-journey": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1267,7 +1275,9 @@
     "related": [
       "linux-daily-tricks"
     ],
-    "related_by": []
+    "related_by": [
+      "claude-desktop-second-account"
+    ]
   },
   "linux-daily-tricks": {
     "prerequisite_of": [],
