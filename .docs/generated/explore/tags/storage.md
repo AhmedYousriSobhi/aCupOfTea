@@ -2,6 +2,10 @@
 
 # Storage
 
+- [Chapter 12: Archiving and Copying Files Between Systems](/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md) — Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them. *(beginner · 7 min)*  
+  [`storage`](/.docs/generated/explore/tags/storage.md)
+- [Chapter 14: Accessing Linux File Systems](/fields/system-administration/linux-basics/linux-administration/file-systems.md) — See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate. *(intermediate · 8 min)*  
+  [`storage`](/.docs/generated/explore/tags/storage.md)
 - [Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md) — How Lustre-style parallel filesystems split metadata from data, why millions of small files starve GPUs, how striping works, and why checkpoints - not datasets - set your storage peak. *(intermediate · 9 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`storage`](/.docs/generated/explore/tags/storage.md)
 - [RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) — Why AI clusters use RDMA fabrics (InfiniBand or RoCE), what kernel bypass and zero-copy mean, and how GPUDirect RDMA and GPUDirect Storage move data straight into GPU memory. *(intermediate · 7 min)*  

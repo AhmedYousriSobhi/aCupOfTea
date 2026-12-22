@@ -2,7 +2,7 @@
 
 # Clustering
 
-- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*  
+- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good. *(10 min)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 - [How Many Kinds of Customers? Nobody Knows, Not Even the Data](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md) — Unsupervised learning notes on clustering (K-means, picking an algorithm and the number of clusters) and dimensionality reduction such as PCA, plus the curse of dimensionality. *(intermediate · 26 min · long read)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
