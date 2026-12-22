@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/digital-image-processing/spatial-filtering.md">
@@ -29,6 +29,7 @@
     <h1>One bad pixel: average it or sort it?</h1>
     <p class="lead">A spatial filter lets each pixel ask its neighbours. A kernel takes a weighted vote; the median sorts and takes the middle.</p>
   </header>
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">What does the middle pixel become?</h2>
     <p class="sub">Edit the nine numbers under a 3 &times; 3 window, then compare a vote with a sort.</p>
@@ -41,11 +42,12 @@
       <div><div class="grid3" id="nbg"><input class="nb" id="k0" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 1,1"><input class="nb" id="k1" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 1,2"><input class="nb" id="k2" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 1,3"><input class="nb" id="k3" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 2,1"><input class="nb" id="k4" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 2,2"><input class="nb" id="k5" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 2,3"><input class="nb" id="k6" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 3,1"><input class="nb" id="k7" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 3,2"><input class="nb" id="k8" type="number" step="1" min="0" max="255" value="10" aria-label="Neighbourhood pixel 3,3"></div><p class="sub mt6" id="sorted"></p></div>
     </div>
   </section>
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a neighbourhood</h2>
     <p class="sub">Predict the mean and the median before you press one.</p>
 <div class="xcards"><button class="xcard" type="button" data-c="10,10,10,10,90,10,10,10,10"><span class="tag">The page</span><b>The speck</b><span>Eight 10s and one 90: the mean smears it to 18.9, the median erases it to 10.</span></button><button class="xcard" type="button" data-c="10,10,90,10,10,90,10,10,90"><span class="tag">Edge</span><b>A dark-to-bright edge</b><span>The middle pixel is dark with a bright wall on its right: the mean smears the edge to 36.7, the median keeps 10.</span></button><button class="xcard" type="button" data-c="90,90,10,90,10,10,90,10,90"><span class="tag">Five agree</span><b>Five loud neighbours</b><span>Five of the nine say 90, so the median must say 90 too: a median is not magic.</span></button><button class="xcard" type="button" data-c="50,50,50,50,50,50,50,50,50"><span class="tag">Flat</span><b>A flat wall</b><span>All nine alike: every filter returns the same number.</span></button></div>
   </section>
+  </div>
   <section class="card" aria-labelledby="h-pic">
     <h2 id="h-pic"><span class="num">2</span>On a whole picture</h2>
     <p class="sub">Add noise, choose a filter and a border, and score it. PSNR is in decibels: higher is closer to the clean picture.</p>
