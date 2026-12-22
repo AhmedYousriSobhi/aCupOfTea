@@ -4,6 +4,8 @@
 
 Benchmarks, schedulers, system administration, high-performance computing.
 
+- [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md) — What containerd is and who really runs your containers: dockerd, containerd, the shim and runc, why Kubernetes skips Docker, and images it cannot see. *(intermediate · 6 min)*  
+  [`containers`](/.docs/generated/explore/tags/containers.md)
 - [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md) — Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs. *(9 min)*
 - [101 - Nvidia-smi](/fields/libraries-frameworks-containers/101-nvidia-smi.md) — How to read nvidia-smi output to monitor GPU usage, covering what the tool is, where to get it, and the GPU state and processes tables. *(5 min)*
 - [2:4 Sparsity: Half the Weights, Not Half the Time](/fields/generative-ai/llm-inference-performance/structured-sparsity.md) — How NVIDIA's 2:4 structured sparsity works, what it really saves (44% of weight bytes, not 50%), and why its doubled TFLOPS help prefill while decode only feels the byte savings. *(intermediate · 9 min)*  

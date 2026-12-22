@@ -102,6 +102,8 @@ Running Linux hosts and clusters: memory, storage, node health, MPI and GPU fail
 - [Tips - Linux Create App Launcher](/tips/linux-create-app-launcher.md) — The steps to create an app launcher on Linux. *(2 min)*
 - [Tips - Linux daily Tricks](/tips/linux-daily-tricks.md) — Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies. *(2 min)*
 - [Tips - Ubuntu Debian File Installation](/tips/ubuntu-deb-file-install.md) — How to install a .deb file from the command line on Ubuntu and fix a dependencies error. *(1 min)*
+- [tmux - Keep Your Terminal Alive](/tips/tmux.md) — tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script. *(beginner · 5 min)*  
+  [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Two Claude Accounts at Once on Linux](/tips/claude-desktop-second-account.md) — Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong. *(beginner · 2 min)*  
   [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Two Tickets About the Future: OpenMP 6, MPI 5 and What Never Expires](/fields/system-administration/openmp-and-open-mpi/where-they-are-going.md) — OpenMP 6.0 and MPI 5.0 are out. Do you have to rewrite everything? Two Monday tickets, the new GPU annex and the standard delivery box, and the ideas that will outlive every version number. *(beginner · 8 min)*  
