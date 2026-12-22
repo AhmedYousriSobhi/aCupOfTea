@@ -649,10 +649,14 @@ async function run(browser, base, label, size, phone) {
     // a lab is a card first: no frame exists until the reader opens it
     const cards = await page.locator('.markdown-section figure.lab-embed').count();
     c('labs are cards, with no frame until asked', cards >= 2 && (await page.locator('.markdown-section iframe').count()) === 0, String(cards));
-    for (const b of await page.locator('.markdown-section .lab-open').all()) await b.click();
+    // One real mouse click, on the first card. A lab that has just opened grows and pushes the cards below it away, so a second
+    // mouse click can land where the button was and leave that lab shut: the others are clicked in the page itself.
+    const opens = await page.locator('.markdown-section .lab-open').all();
+    for (const [i, b] of opens.entries()) { if (i) await b.evaluate((el) => el.click()); else await b.click(); }
+    await page.waitForFunction((n) => document.querySelectorAll('.markdown-section iframe').length >= n, cards, { timeout: 8000 }).catch(() => {});
     const lab = await page.evaluate(() => Array.from(document.querySelectorAll('.markdown-section iframe')).map((f) => ({
       sandbox: f.getAttribute('sandbox'), src: f.src, origin: location.origin, ref: f.getAttribute('referrerpolicy'), h: f.getBoundingClientRect().height })));
-    c('a lab is embedded as a frame', lab.length >= 2, String(lab.length));
+    c('every lab card opens as a frame', lab.length === cards, lab.length + ' of ' + cards);
     c('lab frames are sandboxed without same-origin access', lab.every((f) => f.sandbox === 'allow-scripts'), JSON.stringify(lab.map((f) => f.sandbox)));
     c('lab frames load only lab pages of this site', lab.every((f) => f.src.startsWith(f.origin + '/') && /\/labs\/[a-z0-9-]+\.html\?embed=1&theme=(light|dark)$/.test(f.src)), JSON.stringify(lab.map((f) => f.src)));
     c('lab frames send no referrer', lab.every((f) => f.ref === 'no-referrer'));
@@ -682,8 +686,10 @@ async function run(browser, base, label, size, phone) {
       });
       c('the framed lab cannot read the page or its storage', inner.origin === 'null' && inner.parentRead === 'blocked' && inner.store === 'blocked', JSON.stringify(inner));
       c('the framed lab runs in embed mode', inner.embed && /^9\.0%/.test(inner.posterior || ''), JSON.stringify(inner));
-      await page.waitForTimeout(500);
-      const h = await page.evaluate(() => { const f = Array.from(document.querySelectorAll('.markdown-section iframe'))[0]; return Math.round(f.getBoundingClientRect().height); });
+      // the bayes frame, the one in view: another lab on the page may be far away and, loading lazily, not have started
+      const tall = () => page.evaluate(() => Math.round(document.querySelector('.markdown-section iframe[src*="bayes.html"]').getBoundingClientRect().height));
+      let h = await tall();
+      for (const end = Date.now() + 10000; h <= 520 && Date.now() < end; h = await tall()) await page.waitForTimeout(250);
       c('the frame grows to the lab height', h > 520 && h <= 3000, h + ' px');
     } else c('the framed lab loads', false, 'no frame for bayes.html');
     for (const [slug, want] of [['data-science/probability-statistics/inference/quick-guide', 3], ['data-science/probability-statistics/describing-data/quick-guide', 3], ['digital-image-processing/quick-guide', 5]]) {
@@ -958,6 +964,60 @@ async function reducedMotion(browser, base) {
   await ctx.close();
 }
 
+// Every interactive lab (<folder>/labs/<name>.html), found in the staged site, so a new lab is covered without wiring.
+// On its own page: no script or policy error on load or after pressing every button, choosing every option and moving
+// every slider; nothing scrolls sideways; no drawing is blank after use (some start empty). In a sandboxed frame, as a page embeds it: it reports its
+// height, and that height fits the 3000 px limit of .docs/lab-embed.js.
+function findLabs(dir = root, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!e.isDirectory() || e.name.startsWith('.')) continue;
+    const sub = path.join(dir, e.name);
+    if (e.name === 'labs') fs.readdirSync(sub).filter((f) => f.endsWith('.html')).forEach((f) => out.push(path.relative(root, path.join(sub, f)).split(path.sep).join('/')));
+    else findLabs(sub, out);
+  }
+  return out.sort();
+}
+async function labs(browser, base, label, size, phone) {
+  const todo = findLabs();
+  check(`[${engine} ${label}] the staged site has labs to open`, todo.length >= 26, String(todo.length));
+  const one = async (lab) => {
+    const page = await open(browser, size, phone), bad = [];
+    try {
+      await page.goto(base + '/' + lab + '?standalone=1', { waitUntil: 'load' });
+      await page.waitForTimeout(250);
+      const look = () => page.evaluate(() => ({ csp: window.__csp.slice(0, 3), side: document.documentElement.scrollWidth - innerWidth,
+        blank: [...document.querySelectorAll('canvas')].filter((v) => v.getClientRects().length && (!v.width || !v.getContext('2d').getImageData(0, 0, v.width, v.height).data.some(Boolean))).map((v) => v.id) }));
+      const note = (when, v) => { if (v.csp.length) bad.push(when + ' policy: ' + v.csp.join(', ')); if (v.side > 1) bad.push(when + ' scrolls sideways by ' + v.side + ' px'); if (when === 'after use' && v.blank.length) bad.push(when + ' blank drawing: ' + v.blank.join(', ')); };
+      note('on load', await look());
+      await page.evaluate(async () => {
+        const pause = () => new Promise((r) => setTimeout(r, 4)), fire = (e, t) => e.dispatchEvent(new Event(t, { bubbles: true }));
+        for (const e of document.querySelectorAll('summary')) { e.click(); await pause(); }
+        for (const b of document.querySelectorAll('main button')) if (b.isConnected && b.id !== 'theme' && !b.disabled && b.getClientRects().length) { b.click(); await pause(); }
+        for (const s of document.querySelectorAll('select')) for (const o of [...s.options]) { s.value = o.value; fire(s, 'change'); await pause(); }
+        for (const r of document.querySelectorAll('input[type=range]')) for (const v of [r.min, r.max]) { r.value = v; fire(r, 'input'); await pause(); }
+      });
+      await page.waitForTimeout(150);
+      note('after use', await look());
+      if (page.errors.length) bad.push('script error: ' + page.errors.slice(0, 2).join(' | '));
+      await page.route('**/lab-holder', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta name=viewport content="width=device-width"><body>' })); // a bare page of this site to hold the frame
+      await page.goto(base + '/lab-holder');
+      const h = await page.evaluate((src) => new Promise((done) => {
+        let last = 0;
+        addEventListener('message', (e) => { if (e.data && e.data.type === 'lab-height') last = e.data.h; });
+        const f = document.createElement('iframe');
+        f.setAttribute('sandbox', 'allow-scripts');
+        f.style.cssText = 'width:' + (innerWidth < 500 ? innerWidth - 34 : 900) + 'px;height:520px;border:0';
+        f.src = src; document.body.appendChild(f);
+        setTimeout(() => done(last), 1500);
+      }), base + '/' + lab + '?embed=1&theme=light');
+      if (!(h > 240 && h <= 3000)) bad.push('framed height ' + h + ' px');
+    } catch (e) { bad.push(e.message.split('\n')[0]); }
+    await page.context().close();
+    check(`[${engine} ${label}] lab ${lab.replace(/^.*\/labs\//, '').replace('.html', '')} opens, works and fits its frame`, !bad.length, bad.join('; '));
+  };
+  await Promise.all([0, 1, 2].map(async () => { while (todo.length) await one(todo.shift()); })); // three at a time
+}
+
 (async () => {
   if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('no index.html in ' + root); process.exit(2); }
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -968,6 +1028,7 @@ async function reducedMotion(browser, base) {
     for (const [label, size, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 800 }, true]]) {
       try { await run(browser, base, label, size, phone); }
       catch (e) { check(`[${engine} ${label}] run finished`, false, e.message.split('\n')[0]); }
+      await labs(browser, base, label, size, phone).catch((e) => check(`[${engine} ${label}] labs run finished`, false, e.message.split('\n')[0]));
     }
     // Playwright's WebKit cannot reload a service-worker page with the network
     // emulated off ("internal error"); Safari itself supports service workers.
