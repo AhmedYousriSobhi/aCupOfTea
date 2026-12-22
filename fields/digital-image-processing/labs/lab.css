@@ -345,3 +345,7 @@ select { min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--line); b
   .lab .tight .imgrow:has(> :nth-child(3):last-child) { grid-template-columns: 2fr 1fr; }
   .lab .tight .imgrow > :nth-child(2):nth-last-child(2) { grid-area: 1 / 1 / span 2; }
 }
+/* one experiment at a time on phones (frequency-filters.js): a folded one keeps its heading and a button */
+.lab .unfold { display: none; }
+.lab .folded > .unfold { display: inline-flex; margin-top: 8px; }
+.lab .folded > :not(h2):not(.unfold) { display: none; }

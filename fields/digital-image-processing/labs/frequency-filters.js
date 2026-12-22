@@ -84,6 +84,24 @@
   });
 
   window.addEventListener("resize", function () { all(); renderNotch(); renderAlias(); });
+
+  // Phones: three experiments make this lab taller than its frame may be, so only one is open at a time.
+  (function oneAtATime() {
+    var narrow = window.matchMedia("(max-width: 640px)");
+    var parts = ["h-play", "h-not", "h-ali"].map(function (id) {
+      var sec = $(id).parentNode, b = document.createElement("button");
+      b.type = "button"; b.className = "btn ghost unfold"; b.textContent = "Open this experiment";
+      sec.insertBefore(b, $(id).nextSibling);
+      b.addEventListener("click", function () { show(sec); $(id).scrollIntoView({ block: "nearest" }); });
+      return sec;
+    });
+    function show(open) {
+      parts.forEach(function (sec) { sec.classList.toggle("folded", narrow.matches && sec !== open); });
+      window.dispatchEvent(new Event("resize")); // a drawing that was hidden has no size yet
+    }
+    narrow.addEventListener("change", function () { show(parts[0]); });
+    show(parts[0]);
+  })();
   setType("gauss"); setHp(false);
   document.querySelector("[data-x]").click(); document.querySelector("[data-n]").click(); document.querySelector("[data-a]").click();
 })();
