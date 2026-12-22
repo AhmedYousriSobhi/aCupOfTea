@@ -130,15 +130,25 @@ Note:
 > Be careful of breaking the reproducibility if you have altered your sandbox outside of the context of definition file, so you are advised to exercise care.
 
 ## 5.3- Notice: Size Difference between [SIF, Sandbox] Formats
-As noticed in the image above showing the size of sif file format is much larger than the sandbox directory format!!
+In the listing below, the sandbox shows 4096 bytes and the SIF file 108 MB. It looks as if the SIF format is much larger. It isn't: for a directory, `ls -l` prints the size of the directory entry, not of the files inside.
 
-This should come from many different reasons:
-- As SIF images typically include not only the filesystem layers but also metadata, including environment variables, labels, and other information associated with the container.
-- Unlike Sandbox, refers to the directory-based container image format used Singularity, where the container image is represented as a directory containing the filesystem layers and associated metadata. So Singularity accesses the env variables, labels and other info needed directly from local filesystem.
-
-Let's see the size from converting sandbox format to SIF format:
 ![size](images/singularity-image-size.png)
 *Converting from sandbox to sif format, and check the size*
+
+To compare the two honestly, ask `du`, which adds up the contents:
+```bash
+# -s = one total per argument, -h = readable units
+du -sh adder.sif adder_sandbox
+```
+
+A small Alpine image, built both ways with SingularityCE 4.6.0, gives:
+
+|Format|Size|
+|-|-|
+|SIF|3.7 MB|
+|Sandbox|8.8 MB|
+
+The SIF is the smaller one, because it holds the filesystem compressed in a single file, next to its metadata (labels, environment variables, the definition file). The sandbox keeps the same files uncompressed in a normal directory, which is why you can edit them.
 
 ## 5.4- Immutable Images Modification?
 To modify the content of an image:
@@ -188,7 +198,7 @@ Older version, there are three options so far I know about:
 3. Build from Dockerfiles as regular (non-OCI-SIF) build
 
 ## 5.7- singularity.conf file
-This file is used to edit all the configuration of singularity, could be found in directory **"/singularity/builddir/singularity.conf"**.
+This file is used to edit all the configuration of singularity, could be found in **`/etc/singularity/singularity.conf`** when installed from a package. A build from source first creates it as `builddir/singularity.conf` inside the source folder.
 
 You can edit the mount directories when a singularity container is running (mainly the system administrator task).
 

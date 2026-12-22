@@ -1591,7 +1591,7 @@
     "id": "docker-101",
     "level": "",
     "path": "fields/libraries-frameworks-containers/101-docker.md",
-    "reading_time_min": 21,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1600,7 +1600,7 @@
       ]
     },
     "status": "stable",
-    "summary": "A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use.",
+    "summary": "Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs.",
     "tags": [],
     "title": "101 - Docker",
     "type": "guide",
@@ -1864,7 +1864,7 @@
     "id": "git-cli",
     "level": "",
     "path": "programming/version-control/git-cli.md",
-    "reading_time_min": 6,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -1872,7 +1872,7 @@
       ]
     },
     "status": "stable",
-    "summary": "Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit.",
+    "summary": "The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key.",
     "tags": [],
     "title": "Git CLI",
     "type": "guide",
@@ -2904,7 +2904,7 @@
       ]
     },
     "status": "stable",
-    "summary": "A table of everyday Linux tricks, such as clearing file content in vi, searching, checking OS and shell info, and using the mouse to scroll in tmux.",
+    "summary": "Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies.",
     "tags": [],
     "title": "Tips - Linux daily Tricks",
     "type": "note",

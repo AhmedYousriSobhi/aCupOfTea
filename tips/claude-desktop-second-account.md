@@ -23,7 +23,7 @@ Sign in with the other account in the new window. The same command opens it agai
 
 The app also has a `CLAUDE_USER_DATA_DIR` variable in its code, but signed builds ignore it. Use the flag.
 
-Next: a menu icon, so there is no command to remember.
+Nobody wants to remember that line, though.
 
 ## Add a menu icon
 
@@ -45,7 +45,7 @@ EOF
 
 **Claude (second account)** then shows up in the app menu. It has the same icon as the first, so tell them apart by name. Delete the file to remove the entry.
 
-What the lines mean is in [Linux Create App Launcher](/tips/linux-create-app-launcher.md). Next: what to do if signing in opens the wrong window.
+What the lines mean is in [Linux Create App Launcher](/tips/linux-create-app-launcher.md).
 
 ## If sign-in lands in the first window
 
@@ -57,7 +57,7 @@ claude-desktop --user-data-dir="$HOME/.config/Claude-second" 'PASTE_THE_LINK_HER
 
 If the sign-in screen offers a code to type into the app, take that instead. This section is a precaution worked out from how the links are registered, not from a failed sign-in.
 
-Next: what the two copies still share.
+So the two windows can be kept apart. Their files are another story.
 
 ## What is separate and what is shared
 
