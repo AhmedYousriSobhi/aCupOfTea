@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/describing-data/quick-guide.md">
@@ -32,7 +32,8 @@
     <p class="lead">Change the picture and the data, and watch the mean, median, spread and box plot react.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-data">
+  <div class="bench">
+  <section class="card pick" aria-labelledby="h-data">
     <h2 id="h-data"><span class="num">1</span>Pick a crowd</h2>
     <div class="seg" role="tablist" aria-label="Data set" id="seg">
       <button type="button" role="tab" aria-selected="true" data-k="scores">Tasting scores</button>
@@ -52,7 +53,7 @@
     <p class="sub mt6" id="bxcap"></p>
   </section>
 
-  <section class="card" aria-labelledby="h-dials">
+  <section class="card ctl" aria-labelledby="h-dials">
     <h2 id="h-dials"><span class="num">3</span>Turn the dials</h2>
     <div class="dials">
       <div class="dial"><div class="dial-head"><label for="bin">Bin width</label><output id="bin-v" for="bin"></output></div><input id="bin" type="range" min="1" max="60" step="1" value="8"><small><span>narrow</span><span>wide</span></small><p class="hint">Too wide hides the clumps; too narrow shows noise.</p></div>
@@ -69,6 +70,7 @@
       <div class="mini"><span>Mean &minus; median</span><strong id="r-gap"></strong> <span class="badge" id="r-b"></span></div>
     </div>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-try">
     <h2 id="h-try"><span class="num">4</span>Guided experiments</h2>

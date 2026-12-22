@@ -26,6 +26,8 @@ Measuring and reasoning about performance: benchmarks, rooflines and inference s
 - [The HPC Benchmarking Landscape: A Field Guide](/fields/benchmarks/benchmarking-guide.md) — A map of the HPC benchmarks (OSU, STREAM, HPL, NCCL, affinity), the ones not yet covered, a node validation walkthrough and a diagnostic flowchart. *(8 min)*
 - [The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs](/programming/parallel-programming/parallel-programmer-journey.md) — A field told as a role, from one loop that is too slow through chip speed, threads, ranks, launchers and GPUs, and where the work branches. *(beginner · 4 min)*
 - [The Performance Engineer's Journey: Is It Fast, and Compared to What?](/fields/benchmarks/performance-engineering-journey.md) — A field told as a role, why performance work starts with a number you can compute, the stages from peak FLOPS to memory, placement, communication and the roofline, and where it branches. *(beginner · 4 min)*
+- [The Wrong Answer That Never Changed: Sharing One Counter Between Threads](/programming/parallel-programming/the-wrong-answer-that-never-changed.md) — Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs. *(intermediate · 8 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?](/fields/benchmarks/hpl-cpu-comparison.md) — Why Intel's HPL binary beats the Netlib one by 60% at small problem sizes but barely matters at large ones, and what to do about it. *(4 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

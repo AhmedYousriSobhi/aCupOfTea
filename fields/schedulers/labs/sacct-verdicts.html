@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-sacct-job-forensics.md?id=try-it-who-ended-the-job">
@@ -30,7 +30,7 @@
     <p class="lead">Read the verdict and the two-part <code>ExitCode</code> (exit code : signal) and name the cause: a person, the clock, the code or the cluster.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-j">
+  <section class="card con" aria-labelledby="h-j">
     <h2 id="h-j"><span class="num">1</span>Pick a job, then guess</h2>
     <p class="sub">Each job below was created to die in one way. Read what the test did, guess the cause, then read the real <code>sacct</code> lines.</p>
     <div class="answers jobs" role="group" aria-label="Job" id="seg">
@@ -56,7 +56,7 @@
       <label class="pill mt10" id="optrow"><input type="checkbox" id="opt" checked> <span id="optlabel"></span></label>
       <pre class="term" id="term" tabindex="0" aria-label="sacct output"></pre>
       <div id="cmp" hidden><p class="sub mt10 nom" id="cmplabel"></p><pre class="term" id="term2" tabindex="0" aria-label="sacct output for the comparison job"></pre></div>
-      <p class="note mt10" id="lesson"></p>
+      <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
       <div class="row mt10"><button class="btn" id="next" type="button">Next case</button><span class="sub nom" id="tally" aria-live="polite"></span></div>
     </div>
   </section>

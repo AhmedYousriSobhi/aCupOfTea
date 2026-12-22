@@ -16,6 +16,7 @@
       "parallel-programmer-journey",
       "parallelism-in-the-hardware",
       "performance-engineering-journey",
+      "the-wrong-answer-that-never-changed",
       "three-kinds-of-parallelism"
     ]
   },
@@ -591,6 +592,7 @@
       "slurm-version-changes",
       "sysadmin-journey",
       "systems-programmer-journey",
+      "the-wrong-answer-that-never-changed",
       "three-kinds-of-parallelism",
       "vm-metricsql-vmalert",
       "vm-retention-backups",

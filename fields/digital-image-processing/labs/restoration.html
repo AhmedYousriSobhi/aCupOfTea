@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/digital-image-processing/noise-and-restoration.md">
@@ -29,6 +29,7 @@
     <h1>The photo that turned to static</h1>
     <p class="lead">Blur multiplies each frequency by H; noise is added on top. Dividing by a small H multiplies the noise too, and Wiener stops before that happens.</p>
   </header>
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">What does dividing by the blur do to the noise?</h2>
     <p class="sub">At one frequency the blur leaves |H| of the signal, and the noise there is N. The inverse filter divides by H; Wiener divides with a safety term K.</p>
@@ -43,6 +44,7 @@
     <div class="legend"><span><i class="dot kettle"></i>inverse filter 1 / |H|</span><span><i class="dot leaf"></i>Wiener</span><span><i class="dot ink"></i>your |H|</span></div>
     <div class="dials"><div class="dial"><div class="dial-head"><label for="h">Blur strength at this frequency, log&#8321;&#8320;|H|</label><output id="h-v" for="h"></output></div><input id="h" type="range" min="-3" max="0" step="0.05" value="-2"><small><span>0.001</span><span>1</span></small><p class="hint">&minus;2 means |H| = 0.01: the blur kept one hundredth of the signal here.</p></div><div class="dial"><div class="dial-head"><label for="kw">Wiener constant, log&#8321;&#8320;K</label><output id="kw-v" for="kw"></output></div><input id="kw" type="range" min="-4" max="0" step="0.05" value="-2"><small><span>0.0001</span><span>1</span></small><p class="hint">K stands for the noise-to-signal ratio.</p></div></div>
   </section>
+  </div>
   <section class="card" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Restore a picture</h2>
     <p class="sub">The picture is blurred along x by a box of length a, then noise is added. Score each result against the clean picture.</p>

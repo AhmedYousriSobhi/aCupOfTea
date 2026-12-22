@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/programming/parallel-programming/where-parallelism-lives.md">
@@ -31,6 +31,7 @@
     <p class="lead">A wider register holds more doubles, so one instruction works on more of them. Pick a width and a core design and see the FLOPs per cycle: <code>instructions per cycle &times; doubles per instruction &times; 2</code>.</p>
   </header>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-result">
     <h2 id="h-result">FLOPs per cycle on one core</h2>
     <div class="result">
@@ -47,7 +48,7 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a situation</h2>
     <p class="sub">Pick one, guess the big number, then look.</p>
     <div class="chips" id="presets" role="group" aria-label="Situations">
@@ -81,6 +82,7 @@
     <div class="fu-row mt12" id="fus"></div>
     <p class="math" id="math"></p>
   </section>
+  </div>
 
   <details>
     <summary>Show the laptop's measurements</summary>

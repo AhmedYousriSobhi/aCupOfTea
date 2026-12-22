@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-backfill-tuning.md?id=try-it-can-backfill-see-the-big-job">
@@ -30,21 +30,22 @@
     <p class="lead">Set the planning window, its resolution and the depth, then see whether a 6-day job on a cluster with a 7-day MaxTime is covered.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-s">
+  <div class="bench">
+  <section class="card con" aria-labelledby="h-s">
     <h2 id="h-s"><span class="num">1</span>Set the planner</h2>
     <p class="sub">A cluster allows jobs of up to 7 days. Dana's 64-node job asks for 6 days. The queue holds many other pending jobs.</p>
     <div class="dials">
 <div class="dial"><div class="dial-head"><label id="bw-l"><code>bf_window</code></label></div><div class="seg" role="radiogroup" aria-labelledby="bw-l" id="bw"><button type="button" role="radio" aria-checked="true" data-v="1440">1,440 min (1 day, default)</button><button type="button" role="radio" aria-checked="false" data-v="10080">10,080 min (7 days)</button></div></div><div class="dial"><div class="dial-head"><label id="br-l"><code>bf_resolution</code></label></div><div class="seg" role="radiogroup" aria-labelledby="br-l" id="br"><button type="button" role="radio" aria-checked="true" data-v="60">60 s (default)</button><button type="button" role="radio" aria-checked="false" data-v="600">600 s</button></div></div><div class="dial"><div class="dial-head"><label id="qn-l">Pending jobs in the queue</label></div><div class="seg" role="radiogroup" aria-labelledby="qn-l" id="qn"><button type="button" role="radio" aria-checked="true" data-v="4000">4,000</button><button type="button" role="radio" aria-checked="false" data-v="500">500</button><button type="button" role="radio" aria-checked="false" data-v="100">100</button></div></div><div class="dial"><div class="dial-head"><label id="bt-l"><code>bf_max_job_test</code></label></div><div class="seg" role="radiogroup" aria-labelledby="bt-l" id="bt"><button type="button" role="radio" aria-checked="true" data-v="100">100 (default)</button><button type="button" role="radio" aria-checked="false" data-v="500">500</button></div></div>
     </div>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="fate" aria-live="polite"></div>
       <p class="says" id="fatesay"></p>
     </div>
     <pre class="term" id="term" tabindex="0" aria-label="The planner in numbers"></pre>
-    <p class="note mt10" id="lesson"></p>
+    <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
   </section>
 
-  <section class="card" aria-labelledby="h-x">
+  <section class="card ctl" aria-labelledby="h-x">
     <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
     <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
     <div class="xcards">
@@ -54,6 +55,7 @@
       <button class="xcard" type="button" data-x="deep"><span class="tag">Experiment 4</span><b>The 101st job</b><span><u>Click:</u> sets 4,000 pending jobs and the default depth.</span><span><u>Notice:</u> only 100 are tested each cycle; raise <code>bf_max_job_test</code> to 500 and 3,500 are still waiting unseen.</span></button>
     </div>
   </section>
+  </div>
 
   <details class="assume"><summary>What this assumes</summary><div>Slots are <code>bf_window</code> in minutes times 60, divided by <code>bf_resolution</code> in seconds: the page's own back-of-envelope count, not a figure from the docs. The coverage rule is the guide's: a window at least as long as the highest allowed time limit. The docs do not spell out the exact mechanism, so treat "not protected" as the symptom the page describes. Depth is the default behaviour of <code>bf_max_job_test</code>.</div></details>
   <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>

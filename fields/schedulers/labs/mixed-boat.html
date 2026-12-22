@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go">
@@ -30,21 +30,22 @@
     <p class="lead">Pick the GPUs and how the batch is split, then see what a synchronous training run is worth, in A100-equivalents.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-s">
+  <div class="bench">
+  <section class="card con" aria-labelledby="h-s">
     <h2 id="h-s"><span class="num">1</span>Pick the crew</h2>
     <p class="sub">One synchronous data-parallel training run. Speed is counted in A100-equivalents: one A100 working at full pace is 1.</p>
     <div class="dials">
 <div class="dial"><div class="dial-head"><label id="hn-l">H100s in the job</label></div><div class="seg" role="radiogroup" aria-labelledby="hn-l" id="hn"><button type="button" role="radio" aria-checked="true" data-v="8">8</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button></div></div><div class="dial"><div class="dial-head"><label id="an-l">A100s in the job</label></div><div class="seg" role="radiogroup" aria-labelledby="an-l" id="an"><button type="button" role="radio" aria-checked="true" data-v="8">8</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button><button type="button" role="radio" aria-checked="false" data-v="0">0</button></div></div><div class="dial"><div class="dial-head"><label id="bd-l">The step is limited by</label></div><div class="seg" role="radiogroup" aria-labelledby="bd-l" id="bd"><button type="button" role="radio" aria-checked="true" data-v="math">math (BF16)</button><button type="button" role="radio" aria-checked="false" data-v="mem">memory bandwidth</button></div></div><div class="dial"><div class="dial-head"><label id="sh-l">Batch split</label></div><div class="seg" role="radiogroup" aria-labelledby="sh-l" id="sh"><button type="button" role="radio" aria-checked="true" data-v="eq">equal shares</button><button type="button" role="radio" aria-checked="false" data-v="re">rebalanced (ceiling)</button></div></div>
     </div>
-    <div class="result mt12">
+    <div class="result words">
       <div class="big" id="fate" aria-live="polite"></div>
       <p class="says" id="fatesay"></p>
     </div>
     <pre class="term" id="term" tabindex="0" aria-label="The numbers"></pre>
-    <p class="note mt10" id="lesson"></p>
+    <div class="aside"><img src="../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="lesson"></p></div>
   </section>
 
-  <section class="card" aria-labelledby="h-x">
+  <section class="card ctl" aria-labelledby="h-x">
     <h2 id="h-x"><span class="num">2</span>Guided experiments</h2>
     <p class="sub">Each card sets the dials for you. Click one, then read its "Notice".</p>
     <div class="xcards">
@@ -53,6 +54,7 @@
       <button class="xcard" type="button" data-x="re"><span class="tag">Experiment 3</span><b>Rebalance the batch</b><span><u>Click:</u> same crew, rebalanced.</span><span><u>Notice:</u> the ceiling jumps to about 33, because everyone finishes together. Building that split is the research project.</span></button>
     </div>
   </section>
+  </div>
 
   <details class="assume"><summary>What this assumes</summary><div>The ratios come from the page's datasheet table (80 GB SXM parts: 989 against 312 TFLOPS dense BF16, 3.35 TB/s against 2.04 TB/s) and are ceilings, not measurements. Real steps mix math, memory and communication, so the exact waiting share differs. The direction does not: in a synchronous job the faster GPUs wait. The rebalanced figure assumes a perfect split.</div></details>
   <p class="foot">Part of <a href="../../../#/fields/schedulers/README.md">Schedulers</a>. Nothing random here: every row is a measured result.</p>

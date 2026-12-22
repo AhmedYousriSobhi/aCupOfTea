@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../../#/fields/data-science/probability-statistics/probability/expectation-binomial-poisson.md">
@@ -32,7 +32,8 @@
     <p class="lead">Bars are the exact probabilities. Draw a random sample and see how closely real data follows them, and when it does not.</p>
   </header>
 
-  <section class="card" aria-labelledby="h-pick">
+  <div class="bench">
+  <section class="card pick" aria-labelledby="h-pick">
     <h2 id="h-pick"><span class="num">1</span>What are you counting?</h2>
     <div class="seg" role="tablist" aria-label="Recipe" id="seg">
       <button type="button" role="tab" aria-selected="true" data-k="binom">Binomial</button>
@@ -56,7 +57,7 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-dials">
+  <section class="card ctl" aria-labelledby="h-dials">
     <h2 id="h-dials"><span class="num">3</span>Turn the dials</h2>
     <div class="dials">
       <div class="dial" id="g-n"><div class="dial-head"><label for="n">Tries (n)</label><output id="n-v" for="n"></output></div><input id="n" type="range" min="1" max="200" step="1" value="10"><small><span>1</span><span>200</span></small></div>
@@ -80,6 +81,7 @@
       <div class="mini" id="disp-card"><span>Variance &divide; mean</span><strong id="disp"></strong> <span class="badge" id="disp-b"></span></div>
     </div>
   </section>
+  </div>
 
   <section class="card" aria-labelledby="h-try">
     <h2 id="h-try"><span class="num">4</span>Guided experiments</h2>

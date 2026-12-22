@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/fields/digital-image-processing/intensity-transforms-and-histograms.md">
@@ -29,6 +29,7 @@
     <h1>Spread the numbers out: rescue the dark X-ray</h1>
     <p class="lead">An intensity transform is a lookup table. Equalization builds it from the running total of the histogram: s = (L &minus; 1) &middot; cumulative share.</p>
   </header>
+  <div class="bench">
   <section class="card" aria-labelledby="h-res">
     <h2 id="h-res">Where does the darkest crowd go?</h2>
     <p class="sub">Equalization sends each gray level to (L &minus; 1) times the share of pixels at or below it.</p>
@@ -42,11 +43,12 @@
     </div>
     <div class="legend"><span><i class="dot leaf"></i>before</span><span><i class="dot kettle"></i>after equalization</span></div>
   </section>
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a bag of pixels</h2>
     <p class="sub">Eight gray levels, 0 to 7. Pick a bag, predict where level 0 goes, then look.</p>
 <div class="xcards"><button class="xcard" type="button" data-p="page"><span class="tag">The page</span><b>The dark 8 &times; 8</b><span>64 pixels, counts 24, 16, 10, 6, 4, 2, 2, 0. Level 0 goes to 3; levels 4 to 7 merge into 7.</span></button><button class="xcard" type="button" data-p="flat"><span class="tag">Nothing to do</span><b>Already flat</b><span>Eight pixels at every level: the table sends every level to itself.</span></button><button class="xcard" type="button" data-p="dark"><span class="tag">Crushed</span><b>Everyone in the dark</b><span>Sixty pixels at level 0 and four at level 1: both are pulled up the scale.</span></button><button class="xcard" type="button" data-p="two"><span class="tag">Two lumps</span><b>Dark and bright only</b><span>Half at level 0, half at level 7: nothing in between to spread.</span></button></div><h3 class="mt14">Edit the counts</h3><div class="cells"><label class="cell">level 0<input id="n0" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 1<input id="n1" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 2<input id="n2" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 3<input id="n3" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 4<input id="n4" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 5<input id="n5" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 6<input id="n6" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label><label class="cell">level 7<input id="n7" type="number" min="0" max="99" step="1" value="0" inputmode="numeric"></label></div><details class="mt10" open><summary>Show the table</summary><div><table><thead><tr><th>Level r</th><th>Count</th><th>Cumulative</th><th>7 &times; cum / total</th><th>New level</th></tr></thead><tbody id="tb"></tbody></table><p class="sub mt6" id="newh"></p></div></details>
   </section>
+  </div>
   <section class="card" aria-labelledby="h-pic">
     <h2 id="h-pic"><span class="num">2</span>Now a whole picture</h2>
     <p class="sub">Same idea on 256 levels. The dark X-ray lives between about 7 and 59 out of 255.</p>
