@@ -187,7 +187,7 @@ for d in double_numbers(range(1, 900_000_000)):
 
 Look at how the lines alternate. One number goes in, one comes out, and the next isn't touched until the loop asks for it. The loop asked three times, so three numbers were doubled, and the other 899,999,996 never existed.
 
-That's called being **lazy**, and here it's a compliment. Adding up a million doubled numbers, with a list and then with the generator, and measuring the most memory each one needed:
+That's called being **lazy**, and here it's a compliment. The numbers may even go on forever: a generator with a `while True` inside is fine, as long as the loop outside knows when to stop. Adding up a million doubled numbers, with a list and then with the generator, and measuring the most memory each one needed:
 
 | | Most memory in use |
 |-|-|
@@ -276,7 +276,7 @@ with open("counts.json") as f:
 
 # the single-quoted version is not JSON
 json.loads(str(contents))
-# => JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+# => json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
 ```
 
 Files are also where things go wrong through no fault of yours: gone, locked, half-written. So it's time to talk about errors.
@@ -300,7 +300,7 @@ def read_count(text):
         print("that isn't even text")
         n = 0
     else:
-        # only when nothing went wrong
+        # only when nothing went wrong; goes after every except
         print("all good")
     finally:
         # always, whatever happened above

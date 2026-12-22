@@ -130,7 +130,7 @@ All this trouble needs an object that can change. What if it couldn't?
 
 ## Tuples: a list that has made up its mind
 
-Numbers and text can't change after they are built, and neither can a **tuple**. Two labels on one of those are harmless, since nobody can put soup in it. When you "change" a number, you really tie the label to another number:
+Numbers and text can't change after they are built, and neither can a **tuple**. Two labels on a number are harmless, since nobody can put soup in it. When you "change" a number, you really tie the label to another number:
 
 ```python
 # two labels on the number 5
@@ -161,6 +161,8 @@ a, *b, c = (1, 2, 3, 4)
 print(a, b, c)
 # => 1 [2, 3] 4
 ```
+
+One small print: a tuple can't swap its items, but a list sitting *inside* a tuple can still change.
 
 Objects that promise never to change turn out to be exactly what the next container needs.
 

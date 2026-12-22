@@ -31,7 +31,7 @@ python3 play.py 2>&1 | tail -1
 rm random.py
 ```
 
-You broke Python by practising. At least it has learned to say so: older versions stop after "no attribute", and leave you wondering who stole `randint`.
+You broke Python by practising. At least it has learned to say so (with the full path; it's shortened here). Older versions stop after "no attribute", and leave you wondering who stole `randint`.
 
 ## What `import` really does
 
@@ -104,7 +104,7 @@ python3 -c 'import drink; print(drink.__name__)'
 # => drink
 ```
 
-Names with two underscores on each side, like `__init__`, belong to Python. It calls them for you at the right moment: `__init__` when an object is made, `__str__` when it's printed. Fill in the ones that exist, and don't invent new ones.
+Names with two underscores on each side, like `__init__`, belong to Python. It calls them for you at the right moment: `__init__` when an object is made, `__str__` when it's printed, `__repr__` when the prompt or a debugger shows it. Fill in the ones that exist, and don't invent new ones.
 
 Now make two drinks.
 
@@ -303,7 +303,7 @@ class IcedTea(Tea, Iced):
         Iced.__init__(self, cubes)
 ```
 
-Both parents have a `describe` and a `served_in`. Which one does an iced tea use? Python settles it once, when the class is created, by putting all the ancestors in a queue. It's called the **method resolution order**, or MRO, and every lookup walks it from the front. (Swap a class's parents later, through `__bases__`, and Python works the queue out again. You can now forget that sentence.)
+Both parents have a `describe` and a `served_in`. Which one does an iced tea use? Python settles it once, when the class is created, by putting all the ancestors in a queue. It's called the **method resolution order**, or MRO, and every lookup walks it from the front:
 
 ```bash
 python3 -c '
@@ -324,6 +324,8 @@ print(glass.rattle())
 ![The queue for IcedTea: IcedTea, Tea, Drink, Iced, object, checked from left to right. The search for describe stops at Tea, the second in line. The search for rattle passes Tea and Drink and stops at Iced, the fourth](images/python-mro.svg)
 
 `object` stands last in every queue: it's the ancestor of all classes. And notice that `Drink` comes before `Iced`. Python asks the whole of Tea's family before it turns to the other parent.
+
+(The queue isn't carved in stone. Swap a class's parents through `__bases__` and Python works it out again. You can now forget that sentence.)
 
 There's one oddity in `IcedTea`: it calls each parent by name instead of using `super()`. A single `super().__init__` here would reach `Tea`, whose own `super()` reaches `Drink`, and there it ends, because `Drink` calls nobody. `Iced` would never get its cubes.
 
@@ -365,7 +367,7 @@ When an object with several ancestors does something you didn't expect, print `t
 
 ## One last look at the soup
 
-Four pages ago, a bowl of soup turned up in somebody's breakfast. Since then the same idea has come back as a tray with a stranger's tea on it, a decorated function that forgot its name, a waiter with nothing left to say, a practice file that hid a whole module, and a jar on one drink but not the other.
+Three pages ago, a bowl of soup turned up in somebody's breakfast. Since then the same idea has come back as a tray with a stranger's tea on it, a decorated function that forgot its name, a waiter with nothing left to say, a practice file that hid a whole module, and a jar on one drink but not the other.
 
 Names lead to objects. Ask which object, and most of Python's surprises introduce themselves.
 

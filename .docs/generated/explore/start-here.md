@@ -8,11 +8,11 @@ Pick a cup: follow a path, grab a quick read, or start with the basics.
 
 Read each path in order; every step builds on the one before.
 
-### Python · Software Engineering · 4 steps · 26 min
+### Python · Software Engineering · 4 steps · 27 min
 
 1. [101 - Python](/programming/python/101-python.md) — Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C. *(beginner · 7 min)*
 2. [Python Functions](/programming/python/python-functions.md) — Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is. *(intermediate · 6 min)*
-3. [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 6 min)*
+3. [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 7 min)*
 4. [Python Classes and Modules](/programming/python/python-classes.md) — Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once. *(intermediate · 7 min)*
 
 ### Benchmarks (from 450 Times Slower Than Its Own Chip: Where Parallelism Lives) · Benchmarks and Performance · 5 steps · 57 min
@@ -325,7 +325,6 @@ Read each path in order; every step builds on the one before.
 - [Probability & Statistics, One Sip at a Time](/fields/data-science/probability-statistics/README.md) — A slow-brewed series on the ideas in probability and statistics that make people say "wait, why?", each one told as a small story in a tea shop. *(beginner · 6 min)*
 - [Probability, Technically: Definitions, Identities and Assumptions](/fields/data-science/probability-statistics/probability/technical-reference.md) — The formal layer under parts 7 to 11: axioms, Bayes in odds form, pmf, cdf and density, moment rules, the Poisson limit, the normal approximation and each model's assumptions. *(intermediate · 6 min)*
 - [Python Functions](/programming/python/python-functions.md) — Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is. *(intermediate · 6 min)*
-- [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 6 min)*
 - [Reviewing the Design: Where Would You Push Back?](/programming/local-app-accounts/reviewing-the-design.md) — Six review questions the design leaves open, a table of mistakes it avoids, the Designing Data-Intensive Applications chapters that explain why, and six exercises. *(intermediate · 6 min)*
 - [Rolling NHC Out to a Fleet Without Draining Everything](/fields/system-administration/node-health-check/getting-started/rollout-at-scale.md) — A dry-run, canary, enforce plan for deploying NHC or a new nhc.conf to hundreds of nodes, with a circuit breaker for bad pushes. *(intermediate · 6 min)*
 - [Set Up QOS Preemption and Make Jobs Survive It](/fields/schedulers/slurm-preemption/quick-guide.md) — Steps to switch on QOS preemption, prove it with a drill, add a submit rule, and make a training job catch its warning and requeue. *(intermediate · 6 min)*
@@ -354,6 +353,7 @@ Read each path in order; every step builds on the one before.
 - [Meet Fourier](/fields/digital-image-processing/meet-fourier.md) — The story of Joseph Fourier, the prefect who drained swamps and studied heat, and why his idea that heat spreads as a sum of sine waves ended up inside every image filter. *(beginner · 7 min)*
 - [Plugging NHC into Slurm (and Friends)](/fields/system-administration/node-health-check/getting-started/slurm-integration.md) — The three slurm.conf lines, which node states to check, timeouts that don't fight each other, prolog and epilog patterns, reboots, plus PBS and cron. *(intermediate · 7 min)*
 - [Python Classes and Modules](/programming/python/python-classes.md) — Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once. *(intermediate · 7 min)*
+- [Python, One Item at a Time](/programming/python/python-iteration.md) — Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors. *(intermediate · 7 min)*
 - [RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) — Why AI clusters use RDMA fabrics (InfiniBand or RoCE), what kernel bypass and zero-copy mean, and how GPUDirect RDMA and GPUDirect Storage move data straight into GPU memory. *(intermediate · 7 min)*
 - [The Feature That Looked Useless and the One That Looked Redundant](/fields/tabular-data/data-eda/correlation/extreme-correlation.md) — Whether to remove features that are highly or lowly correlated with each other, with the benefits, the cautions and the factors to weigh before dropping any. *(intermediate · 7 min)*
 - [The Night n1 Went Down: How slurm.conf Reaches slurmd](/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd.md) — What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down. *(intermediate · 7 min)*

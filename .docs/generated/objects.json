@@ -5218,7 +5218,7 @@
     "level": "intermediate",
     "order": 3,
     "path": "programming/python/python-iteration.md",
-    "reading_time_min": 6,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [
         "python-functions"

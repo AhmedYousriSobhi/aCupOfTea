@@ -81,7 +81,7 @@ print(order("tea"), order("coffee"))
 <details class="callout tip hint ari">
 <summary>Ari's rule: a default should be something you can't put things into</summary>
 
-`None`, numbers, text and tuples are safe defaults, because no call can change them. A list, a dictionary or a set is shared by every call that doesn't bring its own.
+`None`, numbers, text and tuples made of those are safe defaults, because no call can change them. A list, a dictionary or a set is shared by every call that doesn't bring its own.
 
 </details>
 
