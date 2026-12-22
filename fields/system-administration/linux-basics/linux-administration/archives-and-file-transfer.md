@@ -9,7 +9,6 @@ type: [guide, reference]
 domains: [system-administration]
 tags: [storage]
 relations:
-  prerequisites: [linux-files-directories, linux-ssh]
   related: [linux-under-the-hood]
 ---
 # Chapter 12: Archiving and Copying Files Between Systems

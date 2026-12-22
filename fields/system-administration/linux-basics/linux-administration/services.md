@@ -7,8 +7,6 @@ summary: "What a daemon is, and how systemctl starts, stops, enables and inspect
 level: beginner
 type: [concept, guide]
 domains: [system-administration]
-relations:
-  prerequisites: [linux-processes]
 ---
 # Chapter 8: Controlling Services and Daemons
 

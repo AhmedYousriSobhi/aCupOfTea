@@ -9,7 +9,6 @@ type: [guide, reference]
 domains: [system-administration]
 tags: [storage]
 relations:
-  prerequisites: [linux-files-directories]
   related: [linux-under-the-hood]
 ---
 # Chapter 14: Accessing Linux File Systems

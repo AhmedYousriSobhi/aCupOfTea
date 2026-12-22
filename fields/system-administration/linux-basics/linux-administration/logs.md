@@ -7,8 +7,6 @@ summary: "Where Linux logs live, reading the systemd journal with journalctl, ke
 level: intermediate
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-services]
 ---
 # Chapter 10: Analyzing and Storing Logs
 

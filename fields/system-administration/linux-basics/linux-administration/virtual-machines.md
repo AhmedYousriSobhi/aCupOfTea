@@ -7,8 +7,6 @@ summary: "Create a virtual machine on a KVM host with virt-install, and the virs
 level: intermediate
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 15: Using Virtualized Systems
 

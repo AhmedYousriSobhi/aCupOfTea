@@ -8,7 +8,6 @@ level: beginner
 type: [concept, guide]
 domains: [system-administration, security]
 relations:
-  prerequisites: [linux-command-line]
   related: [linux-permissions-basics]
 ---
 # Chapter 5: Managing Local Linux Users and Groups

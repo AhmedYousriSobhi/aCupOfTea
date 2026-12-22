@@ -5449,18 +5449,7 @@
     "required_by": []
   },
   "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md": {
-    "prerequisites": [
-      {
-        "id": "linux-files-directories",
-        "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories.md",
-        "title": "Chapter 2: Managing Files From the Command Line"
-      },
-      {
-        "id": "linux-ssh",
-        "path": "fields/system-administration/linux-basics/linux-administration/ssh.md",
-        "title": "Chapter 9: Configuring and Securing OpenSSH Service"
-      }
-    ],
+    "prerequisites": [],
     "related": [
       {
         "id": "linux-under-the-hood",
@@ -5468,84 +5457,10 @@
         "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
       }
     ],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/command-line.md": {
-    "prerequisites": [
-      {
-        "id": "linux-admin-job",
-        "path": "fields/system-administration/linux-basics/linux-administration/the-administrators-job.md",
-        "title": "The Linux Administrator's Job, and the System Behind It"
-      }
-    ],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-files-directories",
-        "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories.md",
-        "title": "Chapter 2: Managing Files From the Command Line"
-      },
-      {
-        "id": "linux-getting-help",
-        "path": "fields/system-administration/linux-basics/linux-administration/getting-help.md",
-        "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
-      },
-      {
-        "id": "linux-text-files",
-        "path": "fields/system-administration/linux-basics/linux-administration/text-files.md",
-        "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
-      },
-      {
-        "id": "linux-users-groups",
-        "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups.md",
-        "title": "Chapter 5: Managing Local Linux Users and Groups"
-      },
-      {
-        "id": "linux-processes",
-        "path": "fields/system-administration/linux-basics/linux-administration/processes.md",
-        "title": "Chapter 7: Monitoring and Managing Linux Processes"
-      },
-      {
-        "id": "linux-networking",
-        "path": "fields/system-administration/linux-basics/linux-administration/networking.md",
-        "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
-      },
-      {
-        "id": "linux-software-packages",
-        "path": "fields/system-administration/linux-basics/linux-administration/software-packages.md",
-        "title": "Chapter 13: Installing and Updating Software Packages"
-      },
-      {
-        "id": "linux-virtual-machines",
-        "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines.md",
-        "title": "Chapter 15: Using Virtualized Systems"
-      }
-    ]
-  },
-  "fields/system-administration/linux-basics/linux-administration/command-review.md": {
-    "prerequisites": [
-      {
-        "id": "linux-files-directories",
-        "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories.md",
-        "title": "Chapter 2: Managing Files From the Command Line"
-      },
-      {
-        "id": "linux-processes",
-        "path": "fields/system-administration/linux-basics/linux-administration/processes.md",
-        "title": "Chapter 7: Monitoring and Managing Linux Processes"
-      }
-    ],
-    "related": [],
     "required_by": []
   },
   "fields/system-administration/linux-basics/linux-administration/file-systems.md": {
-    "prerequisites": [
-      {
-        "id": "linux-files-directories",
-        "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories.md",
-        "title": "Chapter 2: Managing Files From the Command Line"
-      }
-    ],
+    "prerequisites": [],
     "related": [
       {
         "id": "linux-under-the-hood",
@@ -5555,168 +5470,8 @@
     ],
     "required_by": []
   },
-  "fields/system-administration/linux-basics/linux-administration/files-and-directories.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-archives-transfer",
-        "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md",
-        "title": "Chapter 12: Archiving and Copying Files Between Systems"
-      },
-      {
-        "id": "linux-file-systems",
-        "path": "fields/system-administration/linux-basics/linux-administration/file-systems.md",
-        "title": "Chapter 14: Accessing Linux File Systems"
-      },
-      {
-        "id": "linux-command-review",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-review.md",
-        "title": "Chapter 16: Comprehensive Review"
-      }
-    ]
-  },
-  "fields/system-administration/linux-basics/linux-administration/getting-help.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/logs.md": {
-    "prerequisites": [
-      {
-        "id": "linux-services",
-        "path": "fields/system-administration/linux-basics/linux-administration/services.md",
-        "title": "Chapter 8: Controlling Services and Daemons"
-      }
-    ],
-    "related": [],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/networking.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/processes.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-services",
-        "path": "fields/system-administration/linux-basics/linux-administration/services.md",
-        "title": "Chapter 8: Controlling Services and Daemons"
-      },
-      {
-        "id": "linux-command-review",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-review.md",
-        "title": "Chapter 16: Comprehensive Review"
-      }
-    ]
-  },
-  "fields/system-administration/linux-basics/linux-administration/services.md": {
-    "prerequisites": [
-      {
-        "id": "linux-processes",
-        "path": "fields/system-administration/linux-basics/linux-administration/processes.md",
-        "title": "Chapter 7: Monitoring and Managing Linux Processes"
-      }
-    ],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-ssh",
-        "path": "fields/system-administration/linux-basics/linux-administration/ssh.md",
-        "title": "Chapter 9: Configuring and Securing OpenSSH Service"
-      },
-      {
-        "id": "linux-logs",
-        "path": "fields/system-administration/linux-basics/linux-administration/logs.md",
-        "title": "Chapter 10: Analyzing and Storing Logs"
-      }
-    ]
-  },
-  "fields/system-administration/linux-basics/linux-administration/software-packages.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/ssh.md": {
-    "prerequisites": [
-      {
-        "id": "linux-services",
-        "path": "fields/system-administration/linux-basics/linux-administration/services.md",
-        "title": "Chapter 8: Controlling Services and Daemons"
-      }
-    ],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-archives-transfer",
-        "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md",
-        "title": "Chapter 12: Archiving and Copying Files Between Systems"
-      }
-    ]
-  },
-  "fields/system-administration/linux-basics/linux-administration/text-files.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/the-administrators-job.md": {
-    "prerequisites": [],
-    "related": [],
-    "required_by": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ]
-  },
   "fields/system-administration/linux-basics/linux-administration/users-and-groups.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
+    "prerequisites": [],
     "related": [
       {
         "id": "linux-permissions-basics",
@@ -5724,17 +5479,6 @@
         "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
       }
     ],
-    "required_by": []
-  },
-  "fields/system-administration/linux-basics/linux-administration/virtual-machines.md": {
-    "prerequisites": [
-      {
-        "id": "linux-command-line",
-        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-        "title": "Chapter 1: Accessing the Command Line"
-      }
-    ],
-    "related": [],
     "required_by": []
   },
   "fields/system-administration/linux-basics/permissions/file-permissions.md": {

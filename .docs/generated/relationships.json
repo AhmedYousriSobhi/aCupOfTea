@@ -1278,9 +1278,7 @@
     ]
   },
   "linux-admin-job": {
-    "prerequisite_of": [
-      "linux-command-line"
-    ],
+    "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
     "related_by": []
@@ -1318,38 +1316,21 @@
   },
   "linux-archives-transfer": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-files-directories",
-      "linux-ssh"
-    ],
+    "prerequisites": [],
     "related": [
       "linux-under-the-hood"
     ],
     "related_by": []
   },
   "linux-command-line": {
-    "prerequisite_of": [
-      "linux-files-directories",
-      "linux-getting-help",
-      "linux-networking",
-      "linux-processes",
-      "linux-software-packages",
-      "linux-text-files",
-      "linux-users-groups",
-      "linux-virtual-machines"
-    ],
-    "prerequisites": [
-      "linux-admin-job"
-    ],
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-command-review": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-files-directories",
-      "linux-processes"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
@@ -1367,39 +1348,27 @@
   },
   "linux-file-systems": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-files-directories"
-    ],
+    "prerequisites": [],
     "related": [
       "linux-under-the-hood"
     ],
     "related_by": []
   },
   "linux-files-directories": {
-    "prerequisite_of": [
-      "linux-archives-transfer",
-      "linux-command-review",
-      "linux-file-systems"
-    ],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-getting-help": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-logs": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-services"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
@@ -1520,9 +1489,7 @@
   },
   "linux-networking": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
@@ -1566,50 +1533,32 @@
     ]
   },
   "linux-processes": {
-    "prerequisite_of": [
-      "linux-command-review",
-      "linux-services"
-    ],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-services": {
-    "prerequisite_of": [
-      "linux-logs",
-      "linux-ssh"
-    ],
-    "prerequisites": [
-      "linux-processes"
-    ],
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-software-packages": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-ssh": {
-    "prerequisite_of": [
-      "linux-archives-transfer"
-    ],
-    "prerequisites": [
-      "linux-services"
-    ],
+    "prerequisite_of": [],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
   "linux-text-files": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },
@@ -1627,9 +1576,7 @@
   },
   "linux-users-groups": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [
       "linux-permissions-basics"
     ],
@@ -1637,9 +1584,7 @@
   },
   "linux-virtual-machines": {
     "prerequisite_of": [],
-    "prerequisites": [
-      "linux-command-line"
-    ],
+    "prerequisites": [],
     "related": [],
     "related_by": []
   },

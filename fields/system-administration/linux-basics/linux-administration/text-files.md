@@ -7,8 +7,6 @@ summary: "Send output into a file with > and >>, and edit text with vi, nano or 
 level: beginner
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 4: Creating, Viewing, and Editing Text Files
 

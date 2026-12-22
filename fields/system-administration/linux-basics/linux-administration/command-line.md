@@ -7,8 +7,6 @@ summary: "Reach the command line from a text console or a desktop terminal, and 
 level: beginner
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-admin-job]
 ---
 # Chapter 1: Accessing the Command Line
 

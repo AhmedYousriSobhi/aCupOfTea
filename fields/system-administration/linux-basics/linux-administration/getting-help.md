@@ -7,8 +7,6 @@ summary: "Find the answer on the machine itself: --help, man, info and /usr/shar
 level: beginner
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 3: Getting Help in Red Hat Enterprise Linux
 

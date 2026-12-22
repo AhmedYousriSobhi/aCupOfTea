@@ -7,8 +7,6 @@ summary: "One table of the everyday Linux commands from the series, with what ea
 level: beginner
 type: reference
 domains: [system-administration]
-relations:
-  prerequisites: [linux-files-directories, linux-processes]
 ---
 # Chapter 16: Comprehensive Review
 

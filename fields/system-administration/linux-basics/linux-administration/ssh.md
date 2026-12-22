@@ -8,8 +8,6 @@ level: intermediate
 type: guide
 domains: [system-administration, security]
 tags: [networking]
-relations:
-  prerequisites: [linux-services]
 ---
 # Chapter 9: Configuring and Securing OpenSSH Service
 

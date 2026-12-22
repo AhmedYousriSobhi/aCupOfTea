@@ -8,8 +8,6 @@ level: intermediate
 type: guide
 domains: [system-administration]
 tags: [networking]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 11: Managing Red Hat Enterprise Linux Networking
 

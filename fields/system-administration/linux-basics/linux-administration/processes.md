@@ -7,8 +7,6 @@ summary: "Find a process with ps, move jobs with bg and fg, stop it with kill an
 level: intermediate
 type: [concept, guide]
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 7: Monitoring and Managing Linux Processes
 

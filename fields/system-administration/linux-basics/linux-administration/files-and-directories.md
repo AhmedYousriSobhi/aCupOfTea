@@ -7,8 +7,6 @@ summary: "What lives in /etc, /var, /usr and the rest of the tree, then find, cp
 level: beginner
 type: [concept, guide]
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 2: Managing Files From the Command Line
 

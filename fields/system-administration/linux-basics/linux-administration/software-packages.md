@@ -7,8 +7,6 @@ summary: "Register a Red Hat system for updates with subscription-manager, insta
 level: beginner
 type: guide
 domains: [system-administration]
-relations:
-  prerequisites: [linux-command-line]
 ---
 # Chapter 13: Installing and Updating Software Packages
 
