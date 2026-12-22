@@ -4,7 +4,7 @@
 
 Engineering practice, patterns and tooling.
 
-- [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md) — A Docker introduction: why containers exist, containers vs virtual machines, key terms and commands, and core concepts, security and real-world use. *(21 min · long read)*
+- [101 - Docker](/fields/libraries-frameworks-containers/101-docker.md) — Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs. *(9 min)*
 - [101 - Python](/programming/python/101-python.md) — A commented walk through the core of Python, from primitive types, operators and collections to the language's other main building blocks. *(7 min)*
 - [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md) — CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
@@ -16,7 +16,7 @@ Engineering practice, patterns and tooling.
   [`affinity`](/.docs/generated/explore/tags/affinity.md)
 - [Git - Case Study](/programming/version-control/case-study.md) — Two Git situations worked through, syncing a fork with an updated branch of another repo and reviewing a merged PR on your own commit. *(4 min)*
 - [Git - Know How?](/programming/version-control/know-how.md) — How-to recipes for Git and GitHub, such as the fork, modify, pull request and merge workflow, managing multiple users, removing a pushed commit and branching from upstream. *(14 min · long read)*
-- [Git CLI](/programming/version-control/git-cli.md) — Using Git and the GitHub CLI from the terminal, with SSH key setup, managing several users and undoing the last pushed commit. *(6 min)*
+- [Git CLI](/programming/version-control/git-cli.md) — The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key. *(5 min)*
 - [Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap](/fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md) — Why big jobs use MPI across nodes and OpenMP inside them, and the default - Open MPI pinning each rank to one core - that makes your threads queue on a single CPU. Tested, with the fix. *(intermediate · 7 min)*  
   [`affinity`](/.docs/generated/explore/tags/affinity.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [Know It on Sight: Reading OpenMP and MPI Code, Builds and Job Scripts](/fields/system-administration/openmp-and-open-mpi/spotting-openmp-and-mpi-code.md) — A field guide to recognizing OpenMP, MPI or both in 30 seconds - the include lines, the pragmas, the function prefixes, the compile commands, the launch lines and the environment variables. *(beginner · 7 min)*  
