@@ -136,6 +136,7 @@
     * [Backfill tuning](fields/schedulers/slurm-backfill-tuning.md)
     * [Job forensics with sacct](fields/schedulers/slurm-sacct-job-forensics.md)
     * [The Slurm admin journey](fields/schedulers/slurm-admin-journey.md)
+    * [Playground: before the tea goes cold](fields/schedulers/before-the-tea-goes-cold.md)
     * [**Inside a Slurm Job**](fields/schedulers/slurm-inside-a-job/README.md)
       * [The job script tale](fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md)
       * [slurmstepd](fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md)

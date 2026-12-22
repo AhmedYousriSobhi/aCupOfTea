@@ -209,6 +209,18 @@
       "bash-reference"
     ]
   },
+  "before-the-tea-goes-cold": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "slurm-pending-reasons"
+    ],
+    "related": [
+      "slurm-admin-journey",
+      "slurm-kill-task-failed",
+      "slurm-spool-dir-full"
+    ],
+    "related_by": []
+  },
   "bias-variance-trade-off": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -2454,6 +2466,7 @@
       "sysadmin-journey"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "cluster-reliability-journey",
       "hpc-career-journey"
     ]
@@ -2646,6 +2659,7 @@
       "slurm-cgroups-in-practice"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "draining-a-gpu-node",
       "slurm-cluster-operations-quick",
       "slurm-gpu-affinity-socket-lie",
@@ -2748,6 +2762,7 @@
   },
   "slurm-pending-reasons": {
     "prerequisite_of": [
+      "before-the-tea-goes-cold",
       "slurm-priority-multifactor",
       "slurm-qos-limits"
     ],
@@ -3064,6 +3079,7 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
+      "before-the-tea-goes-cold",
       "slurm-cluster-operations-quick",
       "slurm-conf-change-approaches",
       "slurm-conf-reaches-slurmd",

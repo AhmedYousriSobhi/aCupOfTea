@@ -510,6 +510,38 @@
       "guide"
     ]
   },
+  "before-the-tea-goes-cold": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "before-the-tea-goes-cold",
+    "level": "beginner",
+    "path": "fields/schedulers/before-the-tea-goes-cold.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [
+        "slurm-pending-reasons"
+      ],
+      "related": [
+        "slurm-admin-journey",
+        "slurm-kill-task-failed",
+        "slurm-spool-dir-full"
+      ]
+    },
+    "status": "stable",
+    "summary": "A small Slurm cluster in your browser. The same ticket hides seven different causes, every command cools your tea, and the debrief shows what you knew before you touched anything.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "Before the Tea Goes Cold: One Ticket, Seven Causes",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
+    ]
+  },
   "bias-variance-trade-off": {
     "domains": [
       "machine-learning",
