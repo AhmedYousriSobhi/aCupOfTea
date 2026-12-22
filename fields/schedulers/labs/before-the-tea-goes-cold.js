@@ -213,7 +213,7 @@
     $("next").textContent = all ? "Start the deck again" : "Next ticket";
     drawShelf(); cup();
     $("answer").hidden = $("tray").hidden = $("line").hidden = true; $("debrief").hidden = false;
-    $("h-d").focus({ preventScroll: true }); $("debrief").scrollIntoView({ block: "nearest" });
+    $("h-d").focus({ preventScroll: true }); $("debrief").scrollIntoView({ block: "start" });
   }
   var MUG = '<svg viewBox="0 0 120 104" aria-hidden="true"><path class="china" d="M22 30h70v24c0 21-14 36-35 36S22 75 22 54z"/><path class="handle" d="M92 38h7a12 12 0 0 1 0 26h-9" fill="none" stroke-width="7" stroke-linecap="round"/></svg>';
   function drawShelf() {
