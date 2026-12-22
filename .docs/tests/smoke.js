@@ -638,10 +638,14 @@ async function run(browser, base, label, size, phone) {
     // a lab is a card first: no frame exists until the reader opens it
     const cards = await page.locator('.markdown-section figure.lab-embed').count();
     c('labs are cards, with no frame until asked', cards >= 2 && (await page.locator('.markdown-section iframe').count()) === 0, String(cards));
-    for (const b of await page.locator('.markdown-section .lab-open').all()) await b.click();
+    // One real mouse click, on the first card. A lab that has just opened grows and pushes the cards below it away, so a second
+    // mouse click can land where the button was and leave that lab shut: the others are clicked in the page itself.
+    const opens = await page.locator('.markdown-section .lab-open').all();
+    for (const [i, b] of opens.entries()) { if (i) await b.evaluate((el) => el.click()); else await b.click(); }
+    await page.waitForFunction((n) => document.querySelectorAll('.markdown-section iframe').length >= n, cards, { timeout: 8000 }).catch(() => {});
     const lab = await page.evaluate(() => Array.from(document.querySelectorAll('.markdown-section iframe')).map((f) => ({
       sandbox: f.getAttribute('sandbox'), src: f.src, origin: location.origin, ref: f.getAttribute('referrerpolicy'), h: f.getBoundingClientRect().height })));
-    c('a lab is embedded as a frame', lab.length >= 2, String(lab.length));
+    c('every lab card opens as a frame', lab.length === cards, lab.length + ' of ' + cards);
     c('lab frames are sandboxed without same-origin access', lab.every((f) => f.sandbox === 'allow-scripts'), JSON.stringify(lab.map((f) => f.sandbox)));
     c('lab frames load only lab pages of this site', lab.every((f) => f.src.startsWith(f.origin + '/') && /\/labs\/[a-z0-9-]+\.html\?embed=1&theme=(light|dark)$/.test(f.src)), JSON.stringify(lab.map((f) => f.src)));
     c('lab frames send no referrer', lab.every((f) => f.ref === 'no-referrer'));
