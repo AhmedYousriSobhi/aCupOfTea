@@ -3,7 +3,7 @@ summary: What an HPC workload is, the common types, how Linux relates to them, a
 id: hpc-workloads
 sidebar_label: "WorkLoads"
 level: beginner
-title: HPC Workloads
+title: "A Job That Used 0% of the CPU and Was Not Broken"
 type: concept
 status: stable
 domains:

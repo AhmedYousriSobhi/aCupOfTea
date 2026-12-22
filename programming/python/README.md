@@ -2,7 +2,7 @@
 
 > Python programming language essentials for data science. By the end you'll be comfortable with the basics you'll use in nearly every ML script.
 
-Python is the language most ML work is written in. Start here if you want the basics laid out in one place, as a page to read and a notebook to run.
+Python is the language most ML work is written in. Start here if you want the basics laid out in one place: four short pages, one coffee each, and a notebook to run.
 
 ---
 
@@ -10,7 +10,10 @@ Python is the language most ML work is written in. Start here if you want the ba
 
 | Page | The question it answers |
 |---|---|
-| [101-python](/programming/python/101-python.md) | What are the fundamentals: types, variables, collections? |
+| [101-python](/programming/python/101-python.md) | Why did changing one list change another? Names, copies, tuples, dictionaries, sets |
+| [python-functions](/programming/python/python-functions.md) | How do functions take, return and remember things, and what is that `@`? |
+| [python-iteration](/programming/python/python-iteration.md) | How do loops, generators, files and errors work? |
+| [python-classes](/programming/python/python-classes.md) | How do I split code into files, and data into classes? |
 | [101_python_nb](/programming/python/101_python_nb.ipynb) | Can I run the basics myself? |
 
 ---
@@ -25,7 +28,10 @@ Beginners, and anyone who wants a quick refresher.
 
 | File | Description |
 |------|-------------|
-| [101-python](/programming/python/101-python.md) | Python fundamentals |
+| [101-python](/programming/python/101-python.md) | Names and objects, copies, tuples, dictionaries, sets, integer division |
+| [python-functions](/programming/python/python-functions.md) | Arguments, defaults, closures, lambda, map and filter, decorators |
+| [python-iteration](/programming/python/python-iteration.md) | Iterators, comprehensions, generators, files, JSON, exceptions |
+| [python-classes](/programming/python/python-classes.md) | Imports, classes, properties, inheritance, the method resolution order |
 | [101_python_nb](/programming/python/101_python_nb.ipynb) | Python basics notebook |
 
 Core Python concepts, syntax, and best practices for ML practitioners.
