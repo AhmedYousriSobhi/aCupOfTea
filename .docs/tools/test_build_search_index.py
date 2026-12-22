@@ -57,7 +57,7 @@ class Split(unittest.TestCase):
         titles = json.load(open(os.path.join(site, ".docs/index-titles.json")))
         bodies = json.load(open(os.path.join(site, ".docs/index-body.json")))
         self.assertNotIn("secs", titles[0])
-        self.assertEqual(titles[0]["asks"], {"rank": "one participant"})  # Ari's second sip
+        self.assertEqual({t["path"]: t.get("asks") for t in titles}["p.md"], {"rank": "one participant"})  # Ari's second sip
         self.assertNotIn("code", titles[0])
         self.assertIn("torch", bodies["p.md"]["code"])
         self.assertTrue(bodies["p.md"]["secs"])
