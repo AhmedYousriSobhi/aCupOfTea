@@ -2015,6 +2015,7 @@
     "related": [],
     "related_by": [
       "parallel-programmer-journey",
+      "the-wrong-answer-that-never-changed",
       "three-kinds-of-parallelism"
     ]
   },
@@ -2111,7 +2112,8 @@
       "three-kinds-of-parallelism"
     ],
     "related_by": [
-      "systems-programmer-journey"
+      "systems-programmer-journey",
+      "the-wrong-answer-that-never-changed"
     ]
   },
   "parallelism-in-the-hardware": {
@@ -3290,6 +3292,17 @@
       "probability-statistics-series"
     ]
   },
+  "the-wrong-answer-that-never-changed": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "three-kinds-of-parallelism"
+    ],
+    "related": [
+      "openmp-mpi-threads-and-ranks",
+      "parallel-programmer-journey"
+    ],
+    "related_by": []
+  },
   "threat-model-and-first-launch": {
     "prerequisite_of": [
       "sign-in-hygiene"
@@ -3303,7 +3316,8 @@
   "three-kinds-of-parallelism": {
     "prerequisite_of": [
       "hpl",
-      "stream"
+      "stream",
+      "the-wrong-answer-that-never-changed"
     ],
     "prerequisites": [
       "parallelism-in-the-hardware"

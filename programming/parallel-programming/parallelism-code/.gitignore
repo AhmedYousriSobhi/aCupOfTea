@@ -5,3 +5,4 @@ daxpy_*
 peak[0-9]*
 tlp
 latency
+tally

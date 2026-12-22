@@ -6458,6 +6458,11 @@
         "id": "parallel-programmer-journey",
         "path": "programming/parallel-programming/parallel-programmer-journey.md",
         "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
+      },
+      {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
       }
     ],
     "required_by": [
@@ -7332,9 +7337,36 @@
         "title": "The Systems Programmer's Journey: From np.zeros to the Machine Underneath"
       },
       {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+      },
+      {
         "id": "openmp-mpi-under-slurm",
         "path": "fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md",
         "title": "Who Starts the Ranks? OpenMP and MPI Under Slurm"
+      }
+    ],
+    "required_by": []
+  },
+  "programming/parallel-programming/the-wrong-answer-that-never-changed.md": {
+    "prerequisites": [
+      {
+        "id": "three-kinds-of-parallelism",
+        "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
+        "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
+      }
+    ],
+    "related": [
+      {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": []
@@ -7380,6 +7412,11 @@
       }
     ],
     "required_by": [
+      {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+      },
       {
         "id": "hpl",
         "path": "fields/benchmarks/hpl.md",

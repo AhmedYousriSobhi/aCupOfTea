@@ -14,6 +14,11 @@
           "title": "The Benchmark That Beat Its Own Peak: ILP, SIMD and Threads, Measured"
         },
         {
+          "min": 8,
+          "path": "programming/parallel-programming/the-wrong-answer-that-never-changed",
+          "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+        },
+        {
           "min": 14,
           "path": "fields/benchmarks/hpl",
           "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
@@ -1016,15 +1021,15 @@
       "path": "fields/benchmarks/stream",
       "title": "STREAM & BabelStream: Measuring the Thing Everyone Forgets to Measure"
     },
-    "pos": 3,
+    "pos": 4,
     "route": 0,
-    "total": 5
+    "total": 6
   },
   "fields/benchmarks/hpl-cpu-comparison": {
     "next": null,
-    "pos": 5,
+    "pos": 6,
     "route": 0,
-    "total": 5
+    "total": 6
   },
   "fields/benchmarks/nccl": {
     "next": {
@@ -1046,9 +1051,9 @@
       "path": "fields/benchmarks/hpl-cpu-comparison",
       "title": "Why Does Intel's HPL Binary Beat Netlib by 60% — Then Suddenly Not?"
     },
-    "pos": 4,
+    "pos": 5,
     "route": 0,
-    "total": 5
+    "total": 6
   },
   "fields/data-science/probability-statistics/describing-data/pictures-and-the-middle": {
     "next": {
@@ -2292,14 +2297,23 @@
     "route": 24,
     "total": 3
   },
-  "programming/parallel-programming/three-kinds-of-parallelism": {
+  "programming/parallel-programming/the-wrong-answer-that-never-changed": {
     "next": {
       "path": "fields/benchmarks/hpl",
       "title": "HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)"
     },
+    "pos": 3,
+    "route": 0,
+    "total": 6
+  },
+  "programming/parallel-programming/three-kinds-of-parallelism": {
+    "next": {
+      "path": "programming/parallel-programming/the-wrong-answer-that-never-changed",
+      "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+    },
     "pos": 2,
     "route": 0,
-    "total": 5
+    "total": 6
   },
   "programming/parallel-programming/where-parallelism-lives": {
     "next": {
@@ -2308,7 +2322,7 @@
     },
     "pos": 1,
     "route": 0,
-    "total": 5
+    "total": 6
   },
   "tips/analytic-skill": {
     "next": {

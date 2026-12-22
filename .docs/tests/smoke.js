@@ -673,6 +673,15 @@ async function run(browser, base, label, size, phone) {
     const said = await tea.locator('#out').innerText({ timeout: 5000 }).catch(() => '');
     const clock = await tea.locator('#clock').innerText({ timeout: 5000 }).catch(() => '');
     c('the Slurm playground answers a typed command and the tea cools', /PartitionTimeLimit/.test(said) && /1 min in/.test(clock), JSON.stringify([said.slice(-80), clock]));
+    // the OpenMP playground: the first run shows the recorded wrong count and asks before it judges
+    await go('programming/parallel-programming/the-wrong-answer-that-never-changed', 2000);
+    await page.locator('.markdown-section .lab-open').first().click();
+    const omp = page.frameLocator('.markdown-section iframe').first();
+    await omp.locator('#dares li').first().waitFor({ timeout: 20000 }).catch(() => {}); // the lab's script has run
+    await omp.locator('#run').click({ timeout: 5000 }).catch(() => {});
+    await omp.locator('#check').click({ timeout: 5000 }).catch(() => {});
+    const told = await omp.locator('.answer').innerText({ timeout: 5000 }).catch(() => '');
+    c('the OpenMP playground shows a recorded run and judges it when asked', /1,000,000/.test(told) && /It is wrong/.test(told) && /8,000,000/.test(told), JSON.stringify(told.slice(0, 160)));
     // a link to one lab (quick-guide.md?id=<lab>) must land on that lab, although the frames above it grow after the jump
     await go('fields/digital-image-processing/README', 1500); // click the README table link, as a reader does
     await page.locator('.markdown-section a', { hasText: 'Wavelets lab' }).first().click();

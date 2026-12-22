@@ -7191,6 +7191,38 @@
       "guide"
     ]
   },
+  "the-wrong-answer-that-never-changed": {
+    "domains": [
+      "benchmarks-and-performance",
+      "systems-and-hpc"
+    ],
+    "id": "the-wrong-answer-that-never-changed",
+    "level": "intermediate",
+    "order": 3,
+    "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+    "reading_time_min": 8,
+    "relations": {
+      "prerequisites": [
+        "three-kinds-of-parallelism"
+      ],
+      "related": [
+        "openmp-mpi-threads-and-ranks",
+        "parallel-programmer-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs.",
+    "tags": [
+      "hpc",
+      "openmp"
+    ],
+    "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "threat-model-and-first-launch": {
     "domains": [
       "software-engineering",
