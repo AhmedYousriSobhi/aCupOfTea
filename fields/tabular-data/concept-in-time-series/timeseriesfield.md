@@ -3,7 +3,7 @@ summary: A step-by-step learning path for time series analysis, from the basics 
 id: time-series-analysis
 sidebar_label: Time Series Analysis
 level: beginner
-title: Time Series Analysis
+title: "Three Forecasts That Ignored the Calendar"
 type: concept
 status: stable
 domains:

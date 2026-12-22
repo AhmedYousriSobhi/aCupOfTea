@@ -1,6 +1,8 @@
 // "Surprise me": a link at the top of the side menu that opens a random
 // content page from the menu (not a folder index, not a generated page, not
-// the page already open). Good for a coffee break, and resurfaces old pages.
+// the page already open, not a draft). Good for a coffee break, and resurfaces old pages.
+// Which pages are drafts comes from .docs/index-titles.json, loaded on the first click; without
+// that file (a local preview) every page can come up.
 (function () {
   function pages() {
     var seen = {};
@@ -13,11 +15,25 @@
     });
   }
 
+  var drafts;
+  function loadDrafts() {
+    drafts = drafts || fetch('./.docs/index-titles.json').then(function (r) {
+      return r.ok ? r.json() : [];
+    }).then(function (all) {
+      var out = {};
+      all.forEach(function (p) { if (p.draft) out['#/' + p.path.replace(/\.md$/, '')] = true; });
+      return out;
+    }).catch(function () { return {}; });
+    return drafts;
+  }
+
   function go(e) {
     e.preventDefault();
-    var here = location.hash.split('?')[0];
-    var list = pages().filter(function (h) { return h !== here; });
-    if (list.length) location.hash = list[Math.floor(Math.random() * list.length)].slice(1);
+    loadDrafts().then(function (skip) {
+      var here = location.hash.split('?')[0];
+      var list = pages().filter(function (h) { return h !== here && !skip[h.replace(/\.md$/, '')]; });
+      if (list.length) location.hash = list[Math.floor(Math.random() * list.length)].slice(1);
+    });
   }
 
   function add() {
