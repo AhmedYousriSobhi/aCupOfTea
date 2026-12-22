@@ -1,7 +1,7 @@
 ---
 id: deep-learning-basics
 sidebar_label: "Basics"
-title: Deep Learning Basics
+title: "The Ten-Layer Network That Learned Nothing"
 summary: Neurons, loss and cost, and the common activation functions, explained from first principles.
 level: beginner
 type: concept

@@ -3,7 +3,7 @@ summary: Unsupervised learning notes on clustering (K-means, picking an algorith
 id: unsupervised-learning
 sidebar_label: Unsupervised Learning
 level: intermediate
-title: Unsupervised Learning
+title: "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
 type: concept
 status: stable
 domains:

@@ -17,7 +17,7 @@
     "tags": [
       "model-evaluation"
     ],
-    "title": "Accuracy Paradox",
+    "title": "The Fraud Model With the Best Score Was the One That Did Nothing",
     "type": "concept",
     "types": [
       "concept"
@@ -562,7 +562,7 @@
     "tags": [
       "model-evaluation"
     ],
-    "title": "Bias and Variance Trade-Off",
+    "title": "The Model That Scored Zero Error and Failed in Production",
     "type": "concept",
     "types": [
       "concept"
@@ -1111,7 +1111,7 @@
     "tags": [
       "neural-networks"
     ],
-    "title": "Deep Learning Basics",
+    "title": "The Ten-Layer Network That Learned Nothing",
     "type": "concept",
     "types": [
       "concept"
@@ -2291,7 +2291,7 @@
       "prerequisites": [],
       "related": []
     },
-    "status": "stable",
+    "status": "draft",
     "summary": "A placeholder page for the history of AI; it has a title only and no content yet.",
     "tags": [],
     "title": "Deep Learning - Concepts - History of AI",
@@ -2423,7 +2423,7 @@
     "status": "stable",
     "summary": "What HPC systems are, what an HPC systems team does, the skills the role needs, and how it compares with MLOps for someone coming from data science.",
     "tags": [],
-    "title": "HPC Systems",
+    "title": "Four Failed Jobs on the HPC Team's First Morning",
     "type": "concept",
     "types": [
       "concept"
@@ -2445,7 +2445,7 @@
     "status": "stable",
     "summary": "What an HPC workload is, the common types, how Linux relates to them, and how RDMA and data science workloads fit in.",
     "tags": [],
-    "title": "HPC Workloads",
+    "title": "A Job That Used 0% of the CPU and Was Not Broken",
     "type": "concept",
     "types": [
       "concept"
@@ -3761,7 +3761,7 @@
         "openmp-and-open-mpi-overview"
       ]
     },
-    "status": "stable",
+    "status": "draft",
     "summary": "A short list of reading links for learning MPI, the Message Passing Interface.",
     "tags": [],
     "title": "MPI - Message Passing Interface",
@@ -4857,7 +4857,7 @@
       "mpi",
       "slurm"
     ],
-    "title": "Parallel Execution and Affinity",
+    "title": "Parallel Execution & Affinity: The Layer Cake Nobody Draws Correctly",
     "type": "guide",
     "types": [
       "guide"
@@ -5034,7 +5034,7 @@
     "status": "stable",
     "summary": "When to use PCA, how to choose the number of components, how to read explained variance, and how PCA compares with kernel PCA.",
     "tags": [],
-    "title": "Principal Component Analysis (PCA)",
+    "title": "Thirty Columns, Six Real Ones",
     "type": "concept",
     "types": [
       "concept"
@@ -5285,7 +5285,7 @@
     "status": "stable",
     "summary": "How to fill missing values by predicting them with a regression model built on the other features.",
     "tags": [],
-    "title": "Regression Imputing",
+    "title": "Predicting the Gaps, and Making the Data Too Tidy",
     "type": "concept",
     "types": [
       "concept"
@@ -5430,7 +5430,7 @@
       "rnn",
       "transformers"
     ],
-    "title": "Sequence Models",
+    "title": "The Autocomplete That Forgot the Start of the Sentence",
     "type": "concept",
     "types": [
       "concept"
@@ -6190,7 +6190,7 @@
       "hpc",
       "slurm"
     ],
-    "title": "pam_slurm_adopt: Closing the Slurm SSH Backdoor",
+    "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)",
     "type": "guide",
     "types": [
       "guide"
@@ -7271,7 +7271,7 @@
     "status": "stable",
     "summary": "A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.",
     "tags": [],
-    "title": "Time Series Analysis",
+    "title": "Three Forecasts That Ignored the Calendar",
     "type": "concept",
     "types": [
       "concept"
@@ -7397,7 +7397,7 @@
     "tags": [
       "clustering"
     ],
-    "title": "Unsupervised Learning",
+    "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data",
     "type": "concept",
     "types": [
       "concept"
@@ -7419,7 +7419,7 @@
     "status": "stable",
     "summary": "The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them.",
     "tags": [],
-    "title": "Used Cars Retailer Company",
+    "title": "Two Numbers for How Fast the Cars Sell",
     "type": "note",
     "types": [
       "note"

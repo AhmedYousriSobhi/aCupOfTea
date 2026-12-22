@@ -2,9 +2,9 @@
 
 # Model Evaluation
 
-- [Accuracy Paradox](/fields/tabular-data/data-evaluation/classification/accuracy-paradox.md) — Why accuracy can look high and still mislead on imbalanced classification, with the accuracy paradox explained. *(beginner · 6 min)*  
+- [The Fraud Model With the Best Score Was the One That Did Nothing](/fields/tabular-data/data-evaluation/classification/accuracy-paradox.md) — Why accuracy can look high and still mislead on imbalanced classification, with the accuracy paradox explained. *(beginner · 6 min)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
-- [Bias and Variance Trade-Off](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(beginner · 12 min · long read)*  
+- [The Model That Scored Zero Error and Failed in Production](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(beginner · 12 min · long read)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 
 [All tags](/.docs/generated/explore/tags.md)
