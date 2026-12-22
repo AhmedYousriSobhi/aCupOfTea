@@ -189,6 +189,12 @@
       "probability-statistics-series"
     ]
   },
+  "bank-classifier-problem": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
+  },
   "bash-reference": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -274,6 +280,12 @@
     "related_by": [
       "cmake-cheat-sheet"
     ]
+  },
+  "cheapest-flats-sql": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "claude-desktop-second-account": {
     "prerequisite_of": [],
@@ -1159,6 +1171,12 @@
       "draining-a-gpu-node",
       "kubernetes-at-hpc-scale"
     ]
+  },
+  "job-counter-pyspark": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": []
   },
   "job-execution-journey": {
     "prerequisite_of": [],

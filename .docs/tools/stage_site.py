@@ -362,7 +362,7 @@ HOME_QUOTE_RE = re.compile(r"^> \*\*Knowledge, served in short sips\.\*\*[^\r\n]
 def render_home(text, pages):
     """The deployed homepage, built from README.md (the source is unchanged):
     one H1 and the tagline under it, the logo from the repository, a Search button and a link to the Map,
-    a place for 'Continue reading' (filled in the browser) and page counts in the menu table."""
+    Ari's bar and a place for 'Continue reading' (both filled in the browser), and page counts in the menu table."""
     text = HOME_TOP_RE.sub(lambda m: f"# aCupOfTea\n\n*{m.group(1)}*\n", text, count=1)
     text = HOME_LOGO_RE.sub("(.docs/icons/logo.png)", text, count=1)
     counts = {}
@@ -376,6 +376,7 @@ def render_home(text, pages):
     extra = ('\n<div class="home-actions"><button type="button" class="home-search">'
              '\U0001F50D Search pages and code</button>'
              '<a class="home-map" href="#/.docs/generated/explore/map">\U0001F5FA\uFE0F Open the map of the site</a></div>\n'
+             '<div id="ari-bar"></div>\n'  # filled by .docs/ari-bar.js; empty without JavaScript
              '<div class="home-continue" hidden></div>\n')
     return HOME_QUOTE_RE.sub(lambda m: m.group(0) + extra, text, count=1)
 
@@ -427,7 +428,8 @@ def write_service_worker(src, out):
     with open(index, encoding="utf-8") as f:
         assets = [u[2:] if u.startswith("./") else u for u in ASSET_RE.findall(f.read())]
     shell = ["./", "index.html", ".docs/_sidebar.md", ".docs/_navbar.md", ".docs/_404.md", "README.md"]
-    shell += [p for p in (".docs/index-titles.json", ".docs/last-updated.json")
+    shell += [p for p in (".docs/index-titles.json", ".docs/last-updated.json", ".docs/generated/paths.json",
+                          ".docs/ari-bar.js", ".docs/ari-bar.css", ".docs/icons/ari-bar.svg")
               if os.path.exists(os.path.join(out, p))]
     shell += [a for a in assets
               if a not in shell and (a.startswith("https://") or os.path.exists(os.path.join(out, a)))]

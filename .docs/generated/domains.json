@@ -151,6 +151,7 @@
     "label": "Machine Learning",
     "objects": [
       "accuracy-paradox",
+      "bank-classifier-problem",
       "bias-variance-trade-off",
       "customer-segmentation-problem",
       "data-intelligence-osint",
@@ -248,6 +249,7 @@
     "label": "Software Engineering",
     "objects": [
       "build-process-cmake",
+      "cheapest-flats-sql",
       "cmake-cheat-sheet",
       "conda-101",
       "containerd-101",
@@ -258,6 +260,7 @@
       "git-cli",
       "git-know-how",
       "git-tips",
+      "job-counter-pyspark",
       "lock-recovery-and-going-online",
       "markdown-tips",
       "memory-bugs-and-tools",

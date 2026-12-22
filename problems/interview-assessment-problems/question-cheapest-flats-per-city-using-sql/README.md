@@ -1,4 +1,8 @@
 ---
+id: cheapest-flats-sql
+title: "The Three Cheapest Flats in Every City (SQL)"
+type: [problem, guide]
+domains: [software-engineering]
 sidebar_group: "Cheapest Flats per City (SQL)"
 summary: "An interview SQL problem: the three cheapest flats in each city, solved with ROW_NUMBER and OVER, plus the tie that makes RANK return seven rows instead of six."
 ---

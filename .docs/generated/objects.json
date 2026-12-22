@@ -459,6 +459,30 @@
       "concept"
     ]
   },
+  "bank-classifier-problem": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "bank-classifier-problem",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-machine-learning-classifier/README.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away.",
+    "tags": [
+      "model-evaluation"
+    ],
+    "title": "Who Says Yes to the Bank? (Two Classifiers)",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
+    ]
+  },
   "bash-reference": {
     "domains": [
       "system-administration"
@@ -661,6 +685,28 @@
     "type": "concept",
     "types": [
       "concept",
+      "guide"
+    ]
+  },
+  "cheapest-flats-sql": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "cheapest-flats-sql",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/README.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview SQL problem: the three cheapest flats in each city, solved with ROW_NUMBER and OVER, plus the tie that makes RANK return seven rows instead of six.",
+    "tags": [],
+    "title": "The Three Cheapest Flats in Every City (SQL)",
+    "type": "problem",
+    "types": [
+      "problem",
       "guide"
     ]
   },
@@ -2642,6 +2688,28 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "job-counter-pyspark": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "job-counter-pyspark",
+    "level": "",
+    "path": "problems/interview-assessment-problems/question-job-counter-using-pyspark/README.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine's five lines become Spark, and where the ties hide.",
+    "tags": [],
+    "title": "Counting Jobs, a Few Machines at a Time (PySpark)",
+    "type": "problem",
+    "types": [
+      "problem",
+      "guide"
     ]
   },
   "job-execution-journey": {

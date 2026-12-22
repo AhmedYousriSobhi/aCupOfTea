@@ -1,7 +1,7 @@
 // Heavy libraries load only on pages that need them: Mermaid (about 1.5 MB) for
 // a page with a ```mermaid block, KaTeX for a page with a $$ formula line
 // (.docs/math.js marks those), and the palace (our own .docs/palace.js and .css) for the
-// Map page, which has a <div id="palace">. Versions stay pinned here, like in index.html.
+// Map page, which has a <div id="palace">, and Ari's bar (.docs/ari-bar.js and .css) for the home page (<div id="ari-bar">). Versions stay pinned here, like in index.html.
 (function () {
   // [address, integrity hash]; `check_pins.py --sri --write` fills the hashes
   // The Map page opened as map?from=<route> (top bar, "Find in the palace") opens in that page's room.
@@ -18,6 +18,7 @@
       js: ['https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.js', 'sha384-QFFtAGzvvj+bfgCGxXJlNZZR1nXEZgvG8tDLCCY1F19xl20WlfTYgguB4VcNdxYk'],
     },
     palace: { css: ['.docs/palace.css'], js: ['.docs/palace.js'] },   // this site's own files: no hash
+    ari: { css: ['.docs/ari-bar.css'], js: ['.docs/ari-bar.js'] },
   };
   function attach(el, attr, pair) {
     el[attr] = pair[0];
@@ -68,6 +69,10 @@
         load('palace').then(function () {
           if (palace.isConnected && !stopPalace) stopPalace = window.palace.mount(palace, { from: fromRoute() });
         }).catch(function (e) { console.warn(e.message); });
+      }
+      var bar = document.querySelector('.markdown-section #ari-bar');
+      if (bar) {
+        load('ari').then(function () { if (bar.isConnected) window.ariBar.mount(bar); }).catch(function (e) { console.warn(e.message); });
       }
       if (document.querySelector('.markdown-section .mermaid:not([data-processed])')) {
         load('mermaid').then(function () {

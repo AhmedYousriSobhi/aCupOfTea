@@ -89,6 +89,29 @@ async function run(browser, base, label, size, phone) {
   c('home page renders with the menu', home.h1 === 'aCupOfTea' && home.nav > 50, JSON.stringify(home));
   c('home page lists recently added pages', home.recent);
   c('home page has no reading time', !home.time);
+  // Ari's bar (.docs/ari-bar.js): rules only, no page data before the first order, honest refusals, can be sent home
+  const bar = await page.evaluate(async () => {
+    const wait = (f) => new Promise((ok) => { let n = 0; const t = setInterval(() => { if (f() || ++n > 80) { clearInterval(t); ok(); } }, 50); });
+    const q = (s) => document.querySelector('.ari-bar ' + s), all = (s) => [...document.querySelectorAll('.ari-bar ' + s)];
+    const fetched = () => performance.getEntriesByType('resource').filter((r) => /generated\/paths\.json/.test(r.name)).length;
+    await wait(() => q('.ari-orders button'));
+    if (!q('.ari-orders button')) return { missing: true };
+    const early = fetched(), orders = all('.ari-orders button').length;
+    const last = () => all('.ari-turn.ari').pop();
+    const turn = async (go) => { const was = last(); go(); await wait(() => last() !== was); return { cups: [...last().querySelectorAll('.ari-cup')].map((a) => ({ href: a.getAttribute('href'), min: parseInt(a.querySelector('.ari-meta').textContent, 10) })), text: last().textContent }; };
+    const type = (t) => turn(() => { q('.ari-ask input').value = t; q('.ari-send').click(); });
+    const five = await turn(() => all('.ari-orders button')[0].click());
+    const topic = await type('why is my job pending'), off = await type('weather'), code = await type('<img src=x>');
+    const small = all(':is(button:not(.ari-home), a.ari-cup, input)').filter((e) => e.getBoundingClientRect().height < 43.5).length;
+    q('.ari-home').click();
+    const away = !q('.ari-log') && !!q('.ari-call');
+    q('.ari-call').click();
+    return { early, orders, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
+  });
+  c('Ari\'s bar opens without fetching the shelf', !bar.missing && bar.early === 0 && bar.orders >= 6 && bar.role === 'log', JSON.stringify(bar));
+  c('Ari serves a page that fits five minutes', !bar.missing && bar.five.cups.length === 1 && bar.five.cups[0].min <= 5, JSON.stringify(bar.five));
+  c('Ari finds a topic, refuses the weather and shows typed code as text', !bar.missing && /pending/.test(JSON.stringify(bar.topic.cups)) && bar.off === 0 && bar.tags === 0, JSON.stringify([bar.topic, bar.off, bar.tags]));
+  c('Ari can be sent home and called back, with 44px targets', !bar.missing && bar.away && bar.back && bar.small === 0, JSON.stringify([bar.away, bar.back, bar.small]));
   if (phone) c('tables become cards on a phone', home.cards >= 1, 'stack tables: ' + home.cards);
   if (phone) {
     await go('fields/devops/kubernetes/cheatsheet', 3500);

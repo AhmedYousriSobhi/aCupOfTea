@@ -6,5 +6,7 @@
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 - [The Model That Scored Zero Error and Failed in Production](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(beginner · 12 min · long read)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
+- [Who Says Yes to the Bank? (Two Classifiers)](/problems/interview-assessment-problems/question-machine-learning-classifier/README.md) — An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away. *(9 min)*  
+  [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 
 [All tags](/.docs/generated/explore/tags.md)
