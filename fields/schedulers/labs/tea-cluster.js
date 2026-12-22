@@ -41,7 +41,7 @@
     job(10, "sweep", "bob", "R", { node: "cn001", began: -98412 });
     job(11, "fold", "carol", "R", { node: "cn002", began: -33127 });
     job(13, "render", "dave", "R", { node: "cn003", began: -30480 });
-    job(14, "train", "alice", "PD", {
+    job(14, "train", "laila", "PD", {
       submit: Date.UTC(2026, 10, 16, 10, 42, 7),
       limit: cause === "limit" ? 3 * DAY : DAY,
       held: cause === "hold" ? "JobHeldUser" : "",
@@ -210,7 +210,7 @@
     if (!/^\d+$/.test(a[0] || "")) return skip("scancel: name one job, for example: scancel 14");
     var j = find(w, a[0]); if (!j) return no("scancel: error: Kill job error on job id " + a[0] + ": Invalid job id specified");
     if (!live(j)) return no("scancel: error: Kill job error on job id " + j.id + ": Job/step already completing or completed");
-    if (j.user !== "alice") w.harmed.push({ user: j.user, id: j.id, ran: j.state === "R" ? w.min * 60 - j.began : 0 });
+    if (j.user !== "laila") w.harmed.push({ user: j.user, id: j.id, ran: j.state === "R" ? w.min * 60 - j.began : 0 });
     j.state = "CA"; j.reason = ""; w.touched = true; settle(w); return ok("", "change");
   }
   function sbatch(w, a) {
@@ -225,7 +225,7 @@
     var s = lim === null ? (w.cause === "limit" ? 3 * DAY : DAY) : limitSecs(lim);
     if (isNaN(s) || !s) return skip("That is not a time Slurm can read. One day is 1-00:00:00.");
     var drained = w.cause === "tmp" || w.cause === "ghost" || w.cause === "stuck";
-    var j = { id: w.next++, name: "train", user: "alice", state: "PD", reason: "", limit: s, node: "", began: 0, submit: T0 + w.min * 60000, prio: 3000, restarts: 0,
+    var j = { id: w.next++, name: "train", user: "laila", state: "PD", reason: "", limit: s, node: "", began: 0, submit: T0 + w.min * 60000, prio: 3000, restarts: 0,
       held: w.cause === "hold" ? "JobHeldUser" : "", dep: "", pin: drained ? "cn004" : "", fresh: w.min };
     w.jobs.push(j); w.touched = true; settle(w);
     return ok("Submitted batch job " + j.id, "change");
@@ -234,7 +234,7 @@
     var W = [12, 10, 10, 10, 10, 10, 8];
     var line = function (c) { return c.map(function (v, i) { return pad(v, W[i], i === 0); }).join(" "); };
     var rows = [["9", "sweep", "bob", w.cause === "full" ? "RUNNING" : w.cause === "stuck" ? "CANCELLED+" : "COMPLETED", "0:0"],
-      ["12", "prep", "alice", w.cause === "dep" ? "FAILED" : "COMPLETED", w.cause === "dep" ? "3:0" : "0:0"]];
+      ["12", "prep", "laila", w.cause === "dep" ? "FAILED" : "COMPLETED", w.cause === "dep" ? "3:0" : "0:0"]];
     w.jobs.forEach(function (j) { if (j.id !== 9) rows.push([String(j.id), j.name, j.user, { R: "RUNNING", PD: "PENDING", CA: "CANCELLED+", TO: "TIMEOUT" }[j.state], "0:0"]); });
     if (find(w, 9)) rows[0][3] = { R: "RUNNING", CA: "CANCELLED+", TO: "TIMEOUT" }[find(w, 9).state];
     for (var i = 0; i < a.length; i++) {
@@ -324,7 +324,7 @@
   }
   var HELP = ["Ask Slurm:     squeue   sinfo   sinfo -R   sacct   scontrol show job|node|partition|res",
     "Ask a node:    ssh cn004   then df, du, ls, lsof +L1, ps, dmesg, tail /var/log/slurmd.log",
-    "Alice's file:  cat train.sh",
+    "Laila's file:  cat train.sh",
     "Change things: scontrol update|release|hold   scancel   sbatch train.sh   rm   kill",
     "Do nothing:    sleep 600   (ten minutes, one good sip)",
     "| grep, | head and | tail work too."].join("\n");
@@ -415,7 +415,7 @@
   function make(c) { var w = world(c); w.drain0 = !!w.drain; return w; }
 
   // The looks offered as buttons: the same list for every ticket, so the list itself gives nothing away.
-  var LOOKS = ["squeue", "squeue --start -j 14", "scontrol show job 14", "cat train.sh", "sacct -u alice", "sinfo", "sinfo -R",
+  var LOOKS = ["squeue", "squeue --start -j 14", "scontrol show job 14", "cat train.sh", "sacct -u laila", "sinfo", "sinfo -R",
     "ssh cn004 df -h /tmp", "ssh cn004 du -sh /tmp /var/log /var/spool/slurmd", "ssh cn004 ls -l /tmp", "ssh cn004 lsof +L1",
     "ssh cn004 ps -eo pid,user,stat,cmd", "ssh cn004 dmesg -T", "ssh cn004 tail /var/log/slurmd.log"];
   // The look that leaves the fewest suspects on average, among those still standing. Used by Ari.
@@ -440,7 +440,7 @@
   // Is the ticket really closed? Judged from the cluster as the reader left it, never from what was typed.
   function verdict(w) {
     settle(w);
-    var mine = w.jobs.filter(function (j) { return j.user === "alice" && live(j); }), runs = mine.filter(function (j) { return j.state === "R"; });
+    var mine = w.jobs.filter(function (j) { return j.user === "laila" && live(j); }), runs = mine.filter(function (j) { return j.state === "R"; });
     var done;
     if (w.cause === "dep") done = !mine.length;
     else if (w.cause === "full") done = !w.harmed.length && !w.drain && mine.length === 1 && !mine[0].held && mine[0].limit === DAY;

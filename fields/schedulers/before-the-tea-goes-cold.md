@@ -18,9 +18,9 @@ relations:
 
 You have just poured a cup. The first ticket of the day is already there:
 
-![Terminal window. Alice writes: my job is pending since yesterday, is the cluster broken? Under it, job 14 in state PD with its reason covered by a yellow strip saying seven things fit here. A steaming cup of tea stands on the right.](images/tea-ticket.svg)
+![Terminal window. Laila writes: my job is pending since yesterday, is the cluster broken? Under it, job 14 in state PD with its reason covered by a yellow strip saying seven things fit here. A steaming cup of tea stands on the right.](images/tea-ticket.svg)
 
-You have read this sentence before. You will read it again next week, from somebody else, and it will mean something completely different. That is the annoying part of the job: people report what they *see*, and seven different problems look exactly like this from Alice's chair.
+You have read this sentence before. You will read it again next week, from somebody else, and it will mean something completely different. That is the annoying part of the job: people report what they *see*, and seven different problems look exactly like this from Laila's chair.
 
 So here is a small cluster where you can be wrong for free. You type, it answers, and it remembers what you did to it.
 
@@ -32,7 +32,7 @@ Nobody loses because the tea went cold. It only tells you how long you walked ar
 
 ## Try it: one ticket, seven causes
 
-> **What it shows:** the same complaint with a different cause behind it each time. Find the cause, do what it needs (sometimes that is nothing at all), then answer Alice.
+> **What it shows:** the same complaint with a different cause behind it each time. Find the cause, do what it needs (sometimes that is nothing at all), then answer Laila.
 > **Start with:** `squeue`, and read it all the way to the right.
 
 [Before the tea goes cold](/fields/schedulers/labs/before-the-tea-goes-cold.html#embed ':ignore')
@@ -46,7 +46,7 @@ Nobody loses because the tea went cold. It only tells you how long you walked ar
 
 `ssh cn004 du -sh /tmp /var/log /var/spool/slurmd` says 108G, 412M and 3.1M. The folder in the error message is innocent, `/tmp` is not. One cause left, and only now is it time to touch anything. The scratch folder belongs to job 9, and `squeue` no longer knows job 9, so remove it, **then** `scontrol update nodename=cn004 state=resume`.
 
-Do those last two in the other order and the node takes Alice's job, fails to start it, and drains itself again.
+Do those last two in the other order and the node takes Laila's job, fails to start it, and drains itself again.
 
 </details>
 

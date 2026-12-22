@@ -26,7 +26,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | Lab | What you can do |
 |---|---|
-| [Before the tea goes cold](/fields/schedulers/before-the-tea-goes-cold.md?id=try-it-one-ticket-seven-causes) | Type real commands on a small cluster that remembers what you did, find out why job 14 is pending this time, and answer Alice while the tea is warm |
+| [Before the tea goes cold](/fields/schedulers/before-the-tea-goes-cold.md?id=try-it-one-ticket-seven-causes) | Type real commands on a small cluster that remembers what you did, find out why job 14 is pending this time, and answer Laila while the tea is warm |
 | [Where does the job land? lab](/fields/schedulers/slurm-ai-clusters/topology-aware-placement.md?id=try-it-where-does-the-job-land) | Pick the topology plugin and busy nodes and see whether a two-node job straddles the leaf switches |
 | [Can backfill see the big job? lab](/fields/schedulers/slurm-backfill-tuning.md?id=try-it-can-backfill-see-the-big-job) | Set the backfill window, resolution and depth and see whether a 6-day job can be planned |
 | [How fast does the boat go? lab](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md?id=try-it-how-fast-does-the-boat-go) | Pick H100s and A100s and see what a synchronous training run is worth, with and without rebalancing |

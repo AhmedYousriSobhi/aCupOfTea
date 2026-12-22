@@ -1,4 +1,4 @@
-// The desk around the small cluster in tea-cluster.js: the cup, the terminal, Alice, Ari and the debrief.
+// The desk around the small cluster in tea-cluster.js: the cup, the terminal, Laila, Ari and the debrief.
 (function () {
   "use strict";
   var $ = Lab.$, T = TeaCluster, PAUSE = "\u0000pause";
@@ -22,7 +22,7 @@
     "sinfo -R": "Somebody put that node in the corner. Did they leave a note?",
     "cat train.sh": "What did she actually ask for? Not what she says she asked for.",
     "scontrol show job 14": "The whole record is one command away.",
-    "sacct -u alice": "This job may have a past. Who came before it?",
+    "sacct -u laila": "This job may have a past. Who came before it?",
     "ssh cn004 df -h /tmp": "How full is the disk under that folder? The folder itself may be innocent.",
     "ssh cn004 du -sh /tmp /var/log /var/spool/slurmd": "Everyone blames the folder in the error message. Weigh all three.",
     "ssh cn004 lsof +L1": "Can a file be gone and still be here?",
@@ -38,8 +38,8 @@
     stuck: "You know this one. First make sure nothing is still stuck on the node. Then somebody has to say it may come back, because it will not do that by itself."
   };
   var LESSON = {
-    limit: "PartitionTimeLimit never clears by itself. Slurm accepted the job and was happy to let it wait forever. Tell Alice it now stops after a day, so she can save her work on the way.",
-    dep: "DependencyNeverSatisfied is final: the parent ended the wrong way. Cancelling is the small half of the job. The big half is telling Alice that job 12 exited with 3, because that is what she has to fix.",
+    limit: "PartitionTimeLimit never clears by itself. Slurm accepted the job and was happy to let it wait forever. Tell Laila it now stops after a day, so she can save her work on the way.",
+    dep: "DependencyNeverSatisfied is final: the parent ended the wrong way. Cancelling is the small half of the job. The big half is telling Laila that job 12 exited with 3, because that is what she has to fix.",
     hold: "JobHeldUser means priority 0. The job is not considered at all, however empty the cluster is. It was one forgotten line in her own script.",
     full: "Resources means first in line, and squeue --start even gives a time. The skill here is leaving it alone. Every other fix takes a machine away from somebody.",
     tmp: "The message says SlurmdSpoolDir, but that folder held 3 MB. The disk under it was full: job 9 was long over, its scratch files were not. And a drained node stays drained after the disk is clean, until somebody resumes it.",
@@ -120,11 +120,11 @@
   function alive() { var s = log.length ? T.suspects(W.cause, lines()) : []; return s.length ? s[s.length - 1] : T.CAUSES; }
   $("ari").addEventListener("click", function () {
     if (closed) return;
-    var left = alive(), v = T.verdict(W), said, j = W.jobs.filter(function (x) { return x.user === "alice" && x.state === "PD"; })[0];
+    var left = alive(), v = T.verdict(W), said, j = W.jobs.filter(function (x) { return x.user === "laila" && x.state === "PD"; })[0];
     if (left.length > 1) {
       var l = T.bestLook(left, lines());
       said = (ASK[l] || "One more look.") + " (" + l + ")";
-    } else if (v.done && W.cause !== "full") said = "It is fixed. Tell Alice, and drink that.";
+    } else if (v.done && W.cause !== "full") said = "It is fixed. Tell Laila, and drink that.";
     else if (j && /^launch failed/.test(j.held || "") && !v.drained) said = "Job " + j.id + " still remembers the bad launch. On the test cluster behind the spool page, releasing it ended the same way again. Cancel it and submit a fresh one: scancel " + j.id + ", then sbatch train.sh.";
     else {
       var asked = log.some(function (x) { return x.told; }), todo = T.FIX[W.cause].filter(function (f) { return lines().indexOf(f) < 0; })[0];
@@ -134,7 +134,7 @@
     $("ari-says").textContent = "Ari: " + said; $("ari-says").hidden = false; cup();
   });
 
-  /* ---------- Alice ---------- */
+  /* ---------- Laila ---------- */
   T.CAUSES.forEach(function (c) {
     var b = chip("replies", REPLY[c], function () { if (closed) return; pick = c; paint(); }); b.dataset.c = c;
   });
@@ -143,23 +143,23 @@
       b.setAttribute("aria-pressed", b.dataset.c === pick ? "true" : "false"); b.classList.toggle("tried", !!tried[b.dataset.c]);
     });
   }
-  function alice(s) { $("alice").textContent = "Alice: \u201c" + s + "\u201d"; $("alice").hidden = false; }
+  function laila(s) { $("laila").textContent = "Laila: \u201c" + s + "\u201d"; $("laila").hidden = false; }
   $("send").addEventListener("click", function () {
     if (closed) return;
-    if (!pick) { alice("hello? is anyone there?"); return; }
+    if (!pick) { laila("hello? is anyone there?"); return; }
     T.pause(W, 1);
-    var v = T.verdict(W), right = pick === W.cause, mine = W.jobs.filter(function (j) { return j.user === "alice" && j.state === "PD"; })[0];
+    var v = T.verdict(W), right = pick === W.cause, mine = W.jobs.filter(function (j) { return j.user === "laila" && j.state === "PD"; })[0];
     if ((right && (v.done || v.harmed.length)) || (v.done && v.running && W.cause !== "full")) { close(right ? "right" : "luck"); return; }
     if (right) {
-      if (W.cause === "full") alice(!mine ? "ok, but then where did my job go?" : "ok, but you changed something about my job, didn't you?");
-      else if (v.blind) alice("oh, it runs now! it is training on the data that job 12 never finished. is that good?");
-      else if (v.drained) alice("ah, that explains it! and cn004 can take jobs again?");
-      else if (mine) alice("ah, that explains it! it still says PD " + mine.reason + " though.");
-      else alice("ah, that explains it! but where is my job now?");
+      if (W.cause === "full") laila(!mine ? "ok, but then where did my job go?" : "ok, but you changed something about my job, didn't you?");
+      else if (v.blind) laila("oh, it runs now! it is training on the data that job 12 never finished. is that good?");
+      else if (v.drained) laila("ah, that explains it! and cn004 can take jobs again?");
+      else if (mine) laila("ah, that explains it! it still says PD " + mine.reason + " though.");
+      else laila("ah, that explains it! but where is my job now?");
     } else {
       tried[pick] = true; pick = null; paint();
-      if (!mine) alice("are you sure? and where did my job go?");
-      else alice(Object.keys(tried).length > 1 ? "that is what the other admin said, before you. any other ideas?" : "are you sure? that does not match what I see here.");
+      if (!mine) laila("are you sure? and where did my job go?");
+      else laila(Object.keys(tried).length > 1 ? "that is what the other admin said, before you. any other ideas?" : "are you sure? that does not match what I see here.");
     }
     cup();
   });
@@ -191,13 +191,13 @@
 
     var h, s, bob = v.harmed[0];
     if (how === "shown") { h = "It was this one"; s = REPLY[c] + " No shame in it. Pour a fresh cup and try the same ticket again, now that you know where to look." + (bob ? " (And " + bob.user + " is asking what happened to job " + bob.id + ".)" : ""); }
-    else if (bob) { h = "It works, and " + bob.user + " would like a word"; s = "You cancelled job " + bob.id + (bob.ran ? ", which had been running for " + T.span(bob.ran) : "") + ". Alice is happy. That was never the only thing to get right."; }
+    else if (bob) { h = "It works, and " + bob.user + " would like a word"; s = "You cancelled job " + bob.id + (bob.ran ? ", which had been running for " + T.span(bob.ran) : "") + ". Laila is happy. That was never the only thing to get right."; }
     else if (how === "luck") { h = "Fixed, with the wrong story"; s = "The job runs, but you told her something else. The real one: " + REPLY[c] + " She will repeat your version to everyone."; }
     else if (v.moved) { h = "Right, and she lost her place"; s = "Nothing was wrong, but her job has a new number now and starts from the back of the line."; }
     else if (left > 1) { h = "Right, and lucky"; s = "When you answered, " + left + " causes still fitted everything you had seen. The next ticket may not be so kind."; }
     else if (v.again) { h = "Fixed, on the second try"; s = "The first resume put a node with a full disk back to work. It drained itself again and took the job down with it."; }
     else if (c === "full" && !v.touched) { h = "The hardest fix: none"; s = "You looked, you knew, and you left it alone."; }
-    else { h = "Closed, and you knew why"; s = "Alice's job is " + (c === "dep" ? "out of the queue and she knows what to repair." : c === "full" && !v.running ? "still first in line." : "running."); }
+    else { h = "Closed, and you knew why"; s = "Laila's job is " + (c === "dep" ? "out of the queue and she knows what to repair." : c === "full" && !v.running ? "still first in line." : "running."); }
     $("h-d").textContent = h;
     $("d-says").textContent = s + (how === "shown" ? "" : " The tea: " + d + "\u00b0, " + feel(d) + ".");
     var g = "";
@@ -232,7 +232,7 @@
     W = T.world(deck[at]); log = []; past = []; back = 0; pick = null; tried = {}; sips = 0; closed = false;
     $("tno").textContent = at + 1; $("out").textContent = ""; $("cmd").value = "";
     print("Welcome to teapot, the machine on your desk. Four nodes, cn001 to cn004, one partition.\nType help if you are lost. Looking costs a minute of tea, touching costs two." + (window.innerWidth < 640 ? " Wide answers scroll sideways." : ""), "say");
-    $("ari-says").hidden = $("alice").hidden = $("debrief").hidden = true; $("answer").hidden = $("tray").hidden = $("line").hidden = false;
+    $("ari-says").hidden = $("laila").hidden = $("debrief").hidden = true; $("answer").hidden = $("tray").hidden = $("line").hidden = false;
     paint(); marks(); cup(); drawShelf();
   }
   function top() { document.querySelector(".desk").scrollIntoView({ block: "start" }); }

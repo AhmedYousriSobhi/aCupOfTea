@@ -44,8 +44,8 @@
 .chips .chip { font: 500 .8rem var(--mono); }
 .chip.used { color: var(--mut); border-style: dashed; }
 @media (min-width: 900px) { .desk ~ .card .chips { flex-wrap: wrap; overflow: visible; } }
-.ari-says, .alice { border-left: 4px solid var(--sky); background: var(--sky-t); border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; }
-.alice { border-color: var(--kettle); background: var(--kettle-t); }
+.ari-says, .laila { border-left: 4px solid var(--sky); background: var(--sky-t); border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; }
+.laila { border-color: var(--kettle); background: var(--kettle-t); }
 
 .replies { display: grid; gap: 8px; }
 @media (min-width: 640px) { .replies { grid-template-columns: 1fr 1fr; } }
