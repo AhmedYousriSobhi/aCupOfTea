@@ -15,13 +15,16 @@
   // Each dare looks at the run just made (c, its key k) and at everything run before it (log: keys in order).
   var DARES = [
     { id: "sure", name: "Wrong, and very sure of itself", ask: "Get the same wrong answer three times in a row from one program.",
-      why: "With -O2 each thread reads the count once, counts in a register and writes it back once at the end. The last one to finish wins, so the wrong answer is one thread's share. Running it twice proves nothing.",
+      why: function (c) { return c.s === 0 ? "With -O2 each thread reads the count once, counts in a register and writes it back once at the end. The last one to finish wins, so the wrong answer is one thread's share. Running it twice proves nothing." :
+        "With this schedule each thread writes the count back once per piece, and here the same number survived three times in a row. Try static: there it happens every time. Either way, running it twice proves nothing."; },
       test: function (c, k, log, runs) { var l = runs.slice(-3); return l.length === 3 && l.every(function (r) { return r.k === k && r.n === l[0].n && r.n !== RIGHT[c.j]; }); } },
     { id: "wild", name: "Now make it look like a race", ask: "Get three different wrong answers from one program.",
-      why: "With -O0 the count is read and written for every single hit, so threads trip over each other thousands of times, differently each time. It is the same bug. This one is only easier to notice.",
+      why: function (c) { return c.o === 0 ? "With -O0 the count is read and written for every single hit, so threads overwrite each other again and again, differently each time. It is the same bug. This one is only easier to notice." :
+        "This schedule hands the numbers out in pieces, and even with -O2 each thread reads and writes the count once per piece. Many pieces, many chances to overwrite somebody. With static there is one piece each, and the answer looks steady."; },
       test: function (c, k, log, runs) { var l = runs.slice(-3); return l.length === 3 && l.every(function (r) { return r.k === k && r.n !== RIGHT[c.j]; }) && l[0].n !== l[1].n && l[1].n !== l[2].n && l[0].n !== l[2].n; } },
     { id: "slower", name: "Slower together", ask: "A right answer, on 8 threads or more, at least ten times slower than one thread alone.",
-      why: "The threads did not share the work, they queued for one counter. Protecting a line that runs millions of times costs more than the work around it.",
+      why: function (c) { return c.h === 1 || c.h === 2 ? "The threads did not share the work, they queued for one counter. Protecting a line that runs millions of times costs more than the work around it." :
+        "Nobody waits for the counter here. The numbers are handed out one at a time, and asking for the next one costs more than answering the question about it."; },
       test: function (c, k) { return right(k) && c.t >= 8 && median(k) > 10 * alone(c); } },
     { id: "free", name: "A lock that costs nothing", ask: "Use critical or atomic on 8 threads or more, and still be at least four times faster than one thread.",
       why: "The lock did not change. The question did: finding a prime takes so long that threads rarely meet at the counter. Ask how often the line runs, not whether locks are bad.",
@@ -30,7 +33,7 @@
       why: "The threads never touch the same number, but side by side the numbers share a 64-byte cache line, and only one core may write a line at a time. It is called false sharing, and the code looks perfectly innocent.",
       test: function (c, k, log) { if (c.h !== 3 && c.h !== 4) return false; var a = key({ j: c.j, h: 3, s: c.s, o: c.o, t: c.t }), b = key({ j: c.j, h: 4, s: c.s, o: c.o, t: c.t }); return log.indexOf(a) >= 0 && log.indexOf(b) >= 0 && median(a) >= 2 * median(b); } },
     { id: "top", name: "Among the ten fastest", ask: "Land a right answer in the ten fastest right programs, for both questions.",
-      why: "Two questions, two different winners. The light loop wants to be left alone. The heavy one wants its numbers dealt out in small hands, because the big primes all sit at the end.",
+      why: "One recipe is at the top of both lists: everyone keeps their own count, and guided deals large pieces first and small ones last. That costs an even loop almost nothing and rescues an uneven one. Do not read much into the exact order up there, the next recording would shuffle it.",
       test: function (c, k, log) { return [1, 2].every(function (j) { var top = record(j).slice(0, 10); return log.some(function (x) { return top.indexOf(x) >= 0; }); }); } }
   ];
   g.RightThenFast = { key: key, unkey: unkey, median: median, right: right, alone: alone, all: all, record: record, DARES: DARES, RIGHT: RIGHT };
@@ -86,8 +89,8 @@
       var l = el("div", "who"), t = el("span"), f = el("b"); l.appendChild(el("span", "", "t" + i)); t.appendChild(f); l.appendChild(t); box.appendChild(l);
       requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.width = 100 * x / whole + "%"; }); });
     });
-    $("whos-cap").textContent = b.length === 1 ? "The one thread, busy all the way" : "Who was busy for how long. " + (idle > 0.12 ? Math.round(100 * idle) + "% of the thread time was waiting for the slowest." : "Everybody finished at nearly the same time.");
-    box.setAttribute("aria-label", b.map(function (x, i) { return "thread " + i + " busy " + ms(x); }).join(", ") + ", of " + ms(whole)); $("whos-box").hidden = false;
+    $("whos-cap").textContent = b.length === 1 ? "The one thread, in the loop all the way" : "Time each thread spent in the loop" + (now.c.h === 1 || now.c.h === 2 ? ", waiting for the counter included. " : ". ") + (idle > 0.12 ? "Another " + Math.round(100 * idle) + "% was waiting for the slowest to finish." : "They finished at nearly the same time.");
+    box.setAttribute("aria-label", b.map(function (x, i) { return "thread " + i + " in the loop " + ms(x); }).join(", ") + ", of " + ms(whole)); $("whos-box").hidden = false;
   }
 
   /* the map: time on a log axis, right answers in one band, wrong ones in the other; the dot's height inside a band only avoids overlap */
@@ -125,9 +128,9 @@
   $("fog").addEventListener("click", function () { fog = !fog; this.setAttribute("aria-pressed", String(fog)); this.textContent = fog ? "Hide them again" : "Show the ones you have not run"; map(); });
 
   function dares() {
-    DARES.forEach(function (d) { if (now && !done[d.id] && d.test(now.c, now.k, log, runs)) done[d.id] = true; });
+    DARES.forEach(function (d) { if (now && !done[d.id] && d.test(now.c, now.k, log, runs)) done[d.id] = typeof d.why === "function" ? d.why(now.c) : d.why; });
     var box = $("dares"), n = 0; box.textContent = "";
-    DARES.forEach(function (d) { var li = el("li", done[d.id] ? "done" : ""); li.appendChild(el("b", "", d.name)); li.appendChild(el("p", "", done[d.id] ? d.why : d.ask)); box.appendChild(li); n += done[d.id] ? 1 : 0; });
+    DARES.forEach(function (d) { var li = el("li", done[d.id] ? "done" : ""); li.appendChild(el("b", "", d.name)); li.appendChild(el("p", "", done[d.id] || d.ask)); box.appendChild(li); n += done[d.id] ? 1 : 0; });
     $("d-count").textContent = n === DARES.length ? "all of them. Go and drink something" : n ? n + " done" : "";
   }
   var w = 0; g.addEventListener("resize", function () { if ($("map").clientWidth !== w) { w = $("map").clientWidth; map(); } });

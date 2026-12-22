@@ -81,7 +81,8 @@
 
   <details class="assume"><summary>What was recorded, and what you may conclude</summary><div>
     <p>480 programs: 2 questions, 6 ways to count, 4 schedules, 2 compiler flags, 5 thread counts. Each ran 6 times on an Intel Core i7-11800H (8 cores, 16 hardware threads) with GCC 15.2 on Linux 7.0, one thread per core up to 8. The first run was a warm-up; pressing Run again shows the next of the other five.</p>
-    <p>The laptop was doing other work too. The whole set was recorded three times, and for each program the round with the least other activity was kept, not the best time. Small differences still wobble, big ones do not. The white part of a thread's bar is worked out: the whole run minus the time that thread was busy.</p>
+    <p>The laptop was doing other work too. The whole set was recorded three times, and for each program the round with the least other activity was kept, not the best time. In the kept rounds the other work took 8% of the machine in the middle case and 27% in the worst. Small differences still wobble, big ones do not.</p>
+    <p>The bars belong to the middle one of the five recordings, not always to the one on screen. They show time spent in the loop, and that includes standing in line for the counter. The empty part is worked out: the whole run minus that thread's time. The code above is a shortened <code>tally.c</code>.</p>
     <p>The wrong answers are what this compiler made of a broken program. Another compiler, flag or day may break it differently, and that is the point.</p></div></details>
   <p class="foot">The source and the recorder are in <a href="../../../#/programming/parallel-programming/parallelism-code/tally.c">parallelism-code</a>.</p>
 </main>

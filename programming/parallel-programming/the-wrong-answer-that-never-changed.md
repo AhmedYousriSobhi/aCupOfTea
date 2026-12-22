@@ -27,7 +27,7 @@ $ ./tally
 
 Farah has eight threads, one very fast loop and a number she trusts, because she did what careful people do: she ran it again. And again. A bug would have wobbled, wouldn't it?
 
-The right answer is 8,000,000.
+The right answer is 8,000,000. (The program also prints times. We get to those.)
 
 > Farah is invented. The programs, the numbers and the machine code are real, from the same laptop as [Part 2](/programming/parallel-programming/three-kinds-of-parallelism.md): 8 cores, GCC 15.2, Linux 7.0.
 
@@ -61,7 +61,7 @@ mov    (%rbx),%rsi        # read the shared count ONCE, into a register
                           # --- the loop starts here ---
 lea    0x1(%rsi),%r8      # my count + 1
 cmovae %r8,%rsi           # keep it if i divides by 3
-jne    1480               # next number
+jne    1540               # next number
                           # --- the loop ends here ---
 mov    %rsi,(%rbx)        # write the shared count ONCE
 ```
@@ -82,7 +82,9 @@ The primes say the same. Ask the broken program for the primes below 2,000,000 a
 Now compile the same source with `-O0`, which tells GCC to translate line by line and keep nothing in registers:
 
 ```text
+# same source, optimiser off; four runs, only the count shown
 $ gcc -O0 -fopenmp tally.c -o tally
+$ ./tally 4
 1493109
 1523029
 1540692
@@ -139,17 +141,17 @@ if (i % 3 == 0)
   mine[me]++;                     // my own, nobody else writes it
 ```
 
-No two threads touch the same number, so there is nothing to wait for. With `-O0`, so that every add really goes to memory, eight threads need 57 ms. One thread alone needs 50 ms. Then she moves the counters 64 bytes apart and changes nothing else: 7.1 ms.
+No two threads touch the same number, so there is nothing to wait for. With the optimiser off, eight threads need 57 ms. One thread alone needs 50 ms. Then she moves the counters 64 bytes apart and changes nothing else: 7.1 ms.
 
 The core does not fetch a number from memory. It fetches the 64 bytes around it, a **cache line**, and before a core may write to a line, every other core has to give up its copy. Eight counters of 8 bytes fit in one line. So eight threads, each minding its own business, spend their time passing one line around.
 
-It is called **false sharing**: the program shares nothing, and the hardware disagrees. With `-O2` the gap shrinks, 3.5 ms against 1.6 ms, but it does not close.
+It is called **false sharing**: the program shares nothing, and the hardware disagrees. With `-O2` the gap shrinks, 3.5 ms against 1.6 ms, but it does not close: this time GCC leaves the counter in memory and writes it on every hit.
 
 ## The last thread carries the big numbers
 
 One thing still bothers her about the primes. Eight cores, and 5.5 times faster. Where is the rest?
 
-`static`, the default here, cuts the numbers into eight equal pieces. Equal in length, not in work: a prime near 2,000,000 takes far longer to check than one near 2,000. This is how long each thread was busy:
+`static`, the default here, cuts the numbers into eight equal pieces. Equal in length, not in work: a prime near 2,000,000 takes far longer to check than one near 2,000. This is how long each thread spent in the loop:
 
 | Thread 0 | Thread 1 | Thread 2 | Thread 3 | Thread 4 | Thread 5 | Thread 6 | Thread 7 |
 |---|---|---|---|---|---|---|---|
@@ -180,7 +182,7 @@ gcc -O2 -fopenmp -DJOB=1 -DHOW=0 tally.c -o tally
 OMP_NUM_THREADS=8 OMP_PLACES=cores OMP_PROC_BIND=spread ./tally 3
 ```
 
-Each line is the count, the seconds, and how many milliseconds each thread was busy. Your wrong answer may be another one, or even a right one. [`record-tally.py`](/programming/parallel-programming/parallelism-code/record-tally.py) builds and records all 480 on your own machine.
+Each line is the count, the seconds, and how many milliseconds each thread was busy. Your wrong answer may be another one, or even a right one: while trying this out we also met 2,000,000, which is what you get when one thread starts after another has already written. [`record-tally.py`](/programming/parallel-programming/parallelism-code/record-tally.py) builds and records all 480 on your own machine.
 
 </details>
 
