@@ -339,7 +339,9 @@
       "containers-101",
       "docker-101"
     ],
-    "related_by": []
+    "related_by": [
+      "containers-101"
+    ]
   },
   "containers-101": {
     "prerequisite_of": [
@@ -347,7 +349,10 @@
       "singularity-containers"
     ],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "containerd-101",
+      "docker-101"
+    ],
     "related_by": [
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
@@ -721,7 +726,8 @@
     ],
     "related_by": [
       "conda-101",
-      "containerd-101"
+      "containerd-101",
+      "containers-101"
     ]
   },
   "draining-a-gpu-node": {

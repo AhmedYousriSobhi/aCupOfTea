@@ -2362,6 +2362,11 @@
     ],
     [
       220,
+      28,
+      0
+    ],
+    [
+      220,
       145,
       1
     ],
@@ -5125,9 +5130,9 @@
     [
       0,
       8,
-      1,
+      2,
       [
-        1,
+        2,
         0,
         0
       ]
@@ -6976,7 +6981,7 @@
       6,
       "",
       "tips/tmux",
-      "tips/images/tmux-panes.svg"
+      "tips/images/tmux-sc-survives.svg"
     ],
     [
       "HDMI Audio Gone on an NVIDIA Workstation: One udev Rule",
@@ -7061,13 +7066,14 @@
       8,
       "",
       "fields/libraries-frameworks-containers/101-containerd",
-      "fields/libraries-frameworks-containers/images/containerd-chain.svg"
+      "fields/libraries-frameworks-containers/images/containerd-sc-chain.svg"
     ],
     [
       "101 - Docker",
       8,
       "",
-      "fields/libraries-frameworks-containers/101-docker"
+      "fields/libraries-frameworks-containers/101-docker",
+      "fields/libraries-frameworks-containers/images/docker-sc-layers.svg"
     ],
     [
       "101 - Nvidia-smi",
@@ -7087,7 +7093,7 @@
       8,
       "",
       "fields/libraries-frameworks-containers/101-containers",
-      "fields/libraries-frameworks-containers/images/gvisor-layers.png"
+      "fields/libraries-frameworks-containers/images/vm-vs-container.svg"
     ],
     [
       "CUDA 101",

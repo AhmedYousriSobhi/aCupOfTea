@@ -37,8 +37,6 @@ So who runs your containers? On most machines the answer is **containerd**.
 
 ## Four workers and one of them is always missing
 
-![A terminal listing who does what when a container starts. docker run passes the order to dockerd, which passes it to containerd. containerd starts a shim, the shim calls runc, and runc starts sleep 300 and leaves. The line for runc is marked gone.](images/containerd-chain.svg)
-
 Starting a container is two very different jobs. One is long and dull: download the image, unpack its layers, keep track of what is running. The other takes a moment and needs the kernel: create the namespaces, set the limits, start the program. Different jobs, different programs.
 
 **containerd** has the long job. It's a service that fetches and stores images, starts containers and watches over them. Its own README says it's meant to be built into a larger system rather than used directly by people, which explains why you can use it for years without being introduced.
@@ -48,6 +46,16 @@ Starting a container is two very different jobs. One is long and dull: download 
 That leaves a gap. If runc is gone, who holds the container's output, and who notices how it ended? That's the **shim**: one small process per container, staying as long as the container does. Remove the container, and its shim disappears too.
 
 **dockerd**, the Docker service, sits on top. It offers what containerd leaves out, such as building images, Docker's networks and the friendly command line.
+
+Follow one order down the line, and watch who stays:
+
+![docker run passes the order to dockerd, which passes it to containerd. containerd starts a shim, the shim calls runc, and runc starts sleep 300 and exits. The shim stays as the parent of sleep, and its own parent is process 1](images/containerd-sc-chain.svg ':class=scrolly')
+
+1. You type `docker run`. The order goes to `dockerd`, and from there to `containerd`.
+2. containerd starts a shim, one for this container alone.
+3. The shim calls `runc`, which sets up the walls and starts `sleep 300`.
+4. `runc` has nothing left to do and exits. That's the missing worker.
+5. The shim stays with `sleep`, and its own parent is process 1. That's the family from the top of the page.
 
 <details class="callout note hint">
 <summary>Quick hint: What are namespaces and cgroups?</summary>
@@ -109,6 +117,12 @@ sudo ctr -n k8s.io images ls | grep my-app
 ```
 
 That's fine for a lab. With more than one node, push it to a registry, or you'll be doing this on every machine.
+
+![One containerd with two shelves. Docker's image my-app:1.0 sits on the shelf moby. Kubernetes looks on the shelf k8s.io and finds nothing until the image is saved from one and imported into the other](images/containerd-sc-shelves.svg ':class=scrolly')
+
+1. Docker puts `my-app:1.0` on its own shelf, `moby`.
+2. Kubernetes looks at the shelf `k8s.io`, finds nothing, and reports `ErrImageNeverPull`. Same disk, wrong shelf.
+3. `docker save` takes a copy, `ctr` puts it on the other shelf, and Kubernetes can find it.
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: before "it's missing", ask "missing from where?"</summary>
