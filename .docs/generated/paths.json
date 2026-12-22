@@ -417,6 +417,26 @@
           "min": 7,
           "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect",
           "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
+        },
+        {
+          "min": 9,
+          "path": "fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters",
+          "title": "NFS: Everyone's File Server, Until It Stops Answering"
+        },
+        {
+          "min": 10,
+          "path": "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood",
+          "title": "ls Works, cat Hangs: Lustre Under the Hood"
+        },
+        {
+          "min": 11,
+          "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families",
+          "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
+        },
+        {
+          "min": 10,
+          "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing",
+          "title": "Follow One Shard: From the Object Store to the GPU and Back"
         }
       ]
     },
@@ -2008,6 +2028,33 @@
     "route": 19,
     "total": 6
   },
+  "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families": {
+    "next": {
+      "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing",
+      "title": "Follow One Shard: From the Object Store to the GPU and Back"
+    },
+    "pos": 5,
+    "route": 13,
+    "total": 6
+  },
+  "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood": {
+    "next": {
+      "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families",
+      "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
+    },
+    "pos": 4,
+    "route": 13,
+    "total": 6
+  },
+  "fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters": {
+    "next": {
+      "path": "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood",
+      "title": "ls Works, cat Hangs: Lustre Under the Hood"
+    },
+    "pos": 3,
+    "route": 13,
+    "total": 6
+  },
   "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai": {
     "next": {
       "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect",
@@ -2015,13 +2062,22 @@
     },
     "pos": 1,
     "route": 13,
-    "total": 2
+    "total": 6
   },
   "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect": {
-    "next": null,
+    "next": {
+      "path": "fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters",
+      "title": "NFS: Everyone's File Server, Until It Stops Answering"
+    },
     "pos": 2,
     "route": 13,
-    "total": 2
+    "total": 6
+  },
+  "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing": {
+    "next": null,
+    "pos": 6,
+    "route": 13,
+    "total": 6
   },
   "fields/system-administration/directory-services/active-directory": {
     "next": {

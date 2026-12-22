@@ -120,13 +120,13 @@
     "id": "ai-storage-and-fabric-overview",
     "level": "intermediate",
     "path": "fields/system-administration/ai-storage-and-fabric/README.md",
-    "reading_time_min": 2,
+    "reading_time_min": 3,
     "relations": {
       "prerequisites": [],
       "related": []
     },
     "status": "stable",
-    "summary": "A two-part series on keeping thousands of GPUs fed - parallel filesystems, small files and checkpoint storms, then RDMA, InfiniBand, RoCE and GPUDirect.",
+    "summary": "A series on keeping thousands of GPUs fed - parallel filesystems, RDMA and GPUDirect, then NFS, Lustre, DDN and other storage systems, and how to size them.",
     "tags": [
       "gpu",
       "hpc",
@@ -134,6 +134,101 @@
       "storage"
     ],
     "title": "Storage and Fabric for AI Clusters - Overview",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ai-storage-ddn-and-families": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-ddn-and-families",
+    "level": "intermediate",
+    "order": 5,
+    "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md",
+    "reading_time_min": 11,
+    "relations": {
+      "prerequisites": [
+        "ai-storage-lustre-under-the-hood"
+      ],
+      "related": [
+        "ai-storage-nfs",
+        "ai-storage-tiers-and-sizing"
+      ]
+    },
+    "status": "stable",
+    "summary": "What DDN really sells, how Storage Scale, BeeGFS, WEKA, VAST, pNFS, CephFS, DAOS and 3FS differ, and three questions that sort any storage quote.",
+    "tags": [
+      "gpu",
+      "hpc",
+      "storage"
+    ],
+    "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ai-storage-lustre-under-the-hood": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-lustre-under-the-hood",
+    "level": "intermediate",
+    "order": 4,
+    "path": "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [
+        "ai-storage-nfs"
+      ],
+      "related": [
+        "ai-storage-ddn-and-families",
+        "ai-storage-parallel-filesystems"
+      ]
+    },
+    "status": "stable",
+    "summary": "A real Lustre 2.17, taken apart: striping, 40,000 messages for small files against 60 for a shard, one full OST, and what happens when a storage target disappears.",
+    "tags": [
+      "hpc",
+      "storage"
+    ],
+    "title": "ls Works, cat Hangs: Lustre Under the Hood",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ai-storage-nfs": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-nfs",
+    "level": "intermediate",
+    "order": 3,
+    "path": "fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [
+        "ai-storage-parallel-filesystems"
+      ],
+      "related": [
+        "ai-storage-ddn-and-families",
+        "ai-storage-lustre-under-the-hood"
+      ]
+    },
+    "status": "stable",
+    "summary": "What one cat costs over NFS, why 10,000 small files are slow, why a hung server freezes every login, and where nconnect and pNFS help. Measured on a real server.",
+    "tags": [
+      "hpc",
+      "networking",
+      "storage"
+    ],
+    "title": "NFS: Everyone's File Server, Until It Stops Answering",
     "type": "concept",
     "types": [
       "concept"
@@ -166,6 +261,38 @@
       "concept"
     ]
   },
+  "ai-storage-quick": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-quick",
+    "level": "intermediate",
+    "order": 7,
+    "path": "fields/system-administration/ai-storage-and-fabric/quick-guide.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "ai-storage-lustre-under-the-hood",
+        "ai-storage-nfs",
+        "ai-storage-tiers-and-sizing"
+      ]
+    },
+    "status": "stable",
+    "summary": "Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth.",
+    "tags": [
+      "hpc",
+      "quick",
+      "storage"
+    ],
+    "title": "Find Out Why Storage Hangs, and Set Up a Folder That Won't",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
   "ai-storage-rdma-gpudirect": {
     "domains": [
       "system-administration",
@@ -191,6 +318,38 @@
       "storage"
     ],
     "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "ai-storage-tiers-and-sizing": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-tiers-and-sizing",
+    "level": "intermediate",
+    "order": 6,
+    "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [
+        "ai-storage-lustre-under-the-hood"
+      ],
+      "related": [
+        "ai-storage-ddn-and-families",
+        "ai-storage-rdma-gpudirect"
+      ]
+    },
+    "status": "stable",
+    "summary": "Where object storage, Lustre, local NVMe and page cache each fit in an AI cluster, how a checkpoint travels back, and how to size write bandwidth with one short sum.",
+    "tags": [
+      "gpu",
+      "hpc",
+      "storage"
+    ],
+    "title": "Follow One Shard: From the Object Store to the GPU and Back",
     "type": "concept",
     "types": [
       "concept"
@@ -2043,7 +2202,7 @@
     "id": "glossary",
     "level": "",
     "path": "references/glossary.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": []

@@ -59,6 +59,14 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Instruction-Level Parallelism.** Independent instructions of one thread running at the same time inside one core. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
 
+## MDS
+
+**Metadata Server.** In a parallel file system such as Lustre, the machine that knows names, permissions and where each file's bytes are, without carrying the bytes. Read more: [Lustre under the hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md).
+
+## MDT
+
+**Metadata Target.** The storage behind a Lustre metadata server, where the names and layouts are kept. Read more: [Lustre under the hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md).
+
 ## MIG
 
 **Multi-Instance GPU.** An NVIDIA feature that splits one GPU into several isolated slices. Read more: [The socket lie in GPU affinity](/fields/schedulers/slurm-inside-a-job/slurm-gpu-affinity-socket-lie.md).
@@ -70,6 +78,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 ## NCCL
 
 **NVIDIA Collective Communications Library**, said "nickel". The library GPUs use for collective operations such as all-reduce. Read more: [NCCL](/fields/benchmarks/nccl.md).
+
+## NFS
+
+**Network File System.** A way for many machines to use the files of one server as if they were local. Read more: [NFS](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md).
 
 ## NHC
 
@@ -86,6 +98,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 ## OOM
 
 **Out Of Memory.** The moment a machine or container has no memory left; Linux then kills a process, the OOM killer. Read more: [The OOM killer](/fields/system-administration/linux-memory-pressure/the-oom-killer.md).
+
+## OST
+
+**Object Storage Target.** One of the many storage devices that hold the bytes of files in Lustre. Read more: [Lustre under the hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md).
 
 ## QOS
 

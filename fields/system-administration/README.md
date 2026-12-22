@@ -15,7 +15,7 @@ The training run died at 3 AM. Was it the node, the network, the memory or the f
 
 | Directory | Description |
 |-----------|-------------|
-| [ai-storage-and-fabric](/fields/system-administration/ai-storage-and-fabric/README.md) | Series: parallel filesystems, RDMA, InfiniBand and GPUDirect for GPU clusters |
+| [ai-storage-and-fabric](/fields/system-administration/ai-storage-and-fabric/README.md) | Series: parallel filesystems, RDMA and GPUDirect, NFS, Lustre, DDN and other storage systems for GPU clusters |
 | [directory-services](/fields/system-administration/directory-services/README.md) | Topic: LDAP and Active Directory, and joining Linux nodes to them |
 | [gpu-failure-prediction](/fields/system-administration/gpu-failure-prediction/README.md) | Series: predicting GPU node failures and draining before jobs die |
 | [linux-basics](/fields/system-administration/linux-basics/README.md) | Topic: Linux administration, Bash scripting, Q&A and Linux internals |
