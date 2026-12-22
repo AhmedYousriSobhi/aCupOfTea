@@ -5448,9 +5448,47 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/linux-administration/file-systems.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-under-the-hood",
+        "path": "fields/system-administration/linux-basics/under-the-hood.md",
+        "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/linux-administration/users-and-groups.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-permissions-basics",
+        "path": "fields/system-administration/linux-basics/permissions/file-permissions.md",
+        "title": "The Checkpoint Nobody Else Could Overwrite: Linux File Permissions"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "linux-users-groups",
+        "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups.md",
+        "title": "Chapter 5: Managing Local Linux Users and Groups"
+      },
       {
         "id": "linux-permissions-quick",
         "path": "fields/system-administration/linux-basics/permissions/quick-guide.md",
@@ -5547,6 +5585,16 @@
   "fields/system-administration/linux-basics/under-the-hood.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "linux-archives-transfer",
+        "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md",
+        "title": "Chapter 12: Archiving and Copying Files Between Systems"
+      },
+      {
+        "id": "linux-file-systems",
+        "path": "fields/system-administration/linux-basics/linux-administration/file-systems.md",
+        "title": "Chapter 14: Accessing Linux File Systems"
+      },
       {
         "id": "ai-storage-parallel-filesystems",
         "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",

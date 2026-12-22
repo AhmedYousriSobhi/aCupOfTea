@@ -956,6 +956,91 @@
       ]
     },
     {
+      "name": "Linux Administration",
+      "steps": [
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/the-administrators-job",
+          "title": "The Linux Administrator's Job, and the System Behind It"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+          "title": "Chapter 1: Accessing the Command Line"
+        },
+        {
+          "min": 10,
+          "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+          "title": "Chapter 2: Managing Files From the Command Line"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+          "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+          "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+        },
+        {
+          "min": 5,
+          "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+          "title": "Chapter 5: Managing Local Linux Users and Groups"
+        },
+        {
+          "min": 12,
+          "path": "fields/system-administration/linux-basics/linux-administration/processes",
+          "title": "Chapter 7: Monitoring and Managing Linux Processes"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/services",
+          "title": "Chapter 8: Controlling Services and Daemons"
+        },
+        {
+          "min": 4,
+          "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+          "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/logs",
+          "title": "Chapter 10: Analyzing and Storing Logs"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/networking",
+          "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+        },
+        {
+          "min": 7,
+          "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+          "title": "Chapter 12: Archiving and Copying Files Between Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+          "title": "Chapter 13: Installing and Updating Software Packages"
+        },
+        {
+          "min": 8,
+          "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+          "title": "Chapter 14: Accessing Linux File Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+          "title": "Chapter 15: Using Virtualized Systems"
+        },
+        {
+          "min": 3,
+          "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+          "title": "Chapter 16: Comprehensive Review"
+        }
+      ]
+    },
+    {
       "name": "Tips",
       "steps": [
         {
@@ -1999,6 +2084,147 @@
     "route": 8,
     "total": 6
   },
+  "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/software-packages",
+      "title": "Chapter 13: Installing and Updating Software Packages"
+    },
+    "pos": 12,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-line": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/files-and-directories",
+      "title": "Chapter 2: Managing Files From the Command Line"
+    },
+    "pos": 2,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/command-review": {
+    "next": null,
+    "pos": 16,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/file-systems": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/virtual-machines",
+      "title": "Chapter 15: Using Virtualized Systems"
+    },
+    "pos": 14,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/files-and-directories": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/getting-help",
+      "title": "Chapter 3: Getting Help in Red Hat Enterprise Linux"
+    },
+    "pos": 3,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/getting-help": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/text-files",
+      "title": "Chapter 4: Creating, Viewing, and Editing Text Files"
+    },
+    "pos": 4,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/logs": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/networking",
+      "title": "Chapter 11: Managing Red Hat Enterprise Linux Networking"
+    },
+    "pos": 10,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/networking": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer",
+      "title": "Chapter 12: Archiving and Copying Files Between Systems"
+    },
+    "pos": 11,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/processes": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/services",
+      "title": "Chapter 8: Controlling Services and Daemons"
+    },
+    "pos": 7,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/services": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/ssh",
+      "title": "Chapter 9: Configuring and Securing OpenSSH Service"
+    },
+    "pos": 8,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/software-packages": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
+      "title": "Chapter 14: Accessing Linux File Systems"
+    },
+    "pos": 13,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/ssh": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/logs",
+      "title": "Chapter 10: Analyzing and Storing Logs"
+    },
+    "pos": 9,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/text-files": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/users-and-groups",
+      "title": "Chapter 5: Managing Local Linux Users and Groups"
+    },
+    "pos": 5,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/the-administrators-job": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-line",
+      "title": "Chapter 1: Accessing the Command Line"
+    },
+    "pos": 1,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/users-and-groups": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/processes",
+      "title": "Chapter 7: Monitoring and Managing Linux Processes"
+    },
+    "pos": 6,
+    "route": 31,
+    "total": 16
+  },
+  "fields/system-administration/linux-basics/linux-administration/virtual-machines": {
+    "next": {
+      "path": "fields/system-administration/linux-basics/linux-administration/command-review",
+      "title": "Chapter 16: Comprehensive Review"
+    },
+    "pos": 15,
+    "route": 31,
+    "total": 16
+  },
   "fields/system-administration/linux-basics/permissions/file-permissions": {
     "next": {
       "path": "fields/system-administration/linux-basics/permissions/special-permissions-and-acls",
@@ -2374,7 +2600,7 @@
       "title": "Tips Concepts"
     },
     "pos": 1,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/claude-desktop-second-account": {
@@ -2383,7 +2609,7 @@
       "title": "tmux - Keep Your Terminal Alive"
     },
     "pos": 11,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/concepts": {
@@ -2392,7 +2618,7 @@
       "title": "Tips - Kaggle Tips & Tricks"
     },
     "pos": 2,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/interview-technical-info": {
@@ -2401,7 +2627,7 @@
       "title": "Tips - Value Interview"
     },
     "pos": 4,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/kaggle-tips": {
@@ -2410,7 +2636,7 @@
       "title": "Tips - Technical Info"
     },
     "pos": 3,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/linux-create-app-launcher": {
@@ -2419,7 +2645,7 @@
       "title": "Tips - Ubuntu Debian File Installation"
     },
     "pos": 7,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/linux-daily-tricks": {
@@ -2428,7 +2654,7 @@
       "title": "Tips - Linux Create App Launcher"
     },
     "pos": 6,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/markdown": {
@@ -2437,13 +2663,13 @@
       "title": "Two Claude Accounts at Once on Linux"
     },
     "pos": 10,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/tmux": {
     "next": null,
     "pos": 12,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/ubuntu-deb-file-install": {
@@ -2452,7 +2678,7 @@
       "title": "Tips - Version Control - Git"
     },
     "pos": 8,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/value-interview": {
@@ -2461,7 +2687,7 @@
       "title": "Tips - Linux daily Tricks"
     },
     "pos": 5,
-    "route": 31,
+    "route": 32,
     "total": 12
   },
   "tips/version-control-git": {
@@ -2470,7 +2696,7 @@
       "title": "Tips - Markdown"
     },
     "pos": 9,
-    "route": 31,
+    "route": 32,
     "total": 12
   }
 }
