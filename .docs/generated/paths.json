@@ -984,7 +984,7 @@
           "title": "Two Claude Accounts at Once on Linux"
         },
         {
-          "min": 5,
+          "min": 6,
           "path": "tips/tmux",
           "title": "tmux - Keep Your Terminal Alive"
         }

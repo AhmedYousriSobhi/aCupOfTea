@@ -92,6 +92,8 @@ PID   USER     TIME  COMMAND
 
 Two processes, and `sleep` is number 1, the king of a very small country. On the machine outside there were 638 processes at that moment, and the same `sleep` was number 1729654.
 
+![One process, sleep 600, seen from two sides: process number 1 inside the container, where there are two processes, and number 1729654 on the machine, where there are 638](images/containers-two-numbers.svg)
+
 Neither side is wrong. It's one process with two numbers, because it sits in its own **PID namespace**. There's a namespace for each kind of thing a process can see:
 
 | Namespace | What becomes private |
@@ -216,6 +218,16 @@ systemd-run --user --scope -p MemoryMax=32M -p MemorySwapMax=0 \
 ```
 
 Without the limit the same line prints `fits`. With it, the exit code is 137, the same ending Docker gave us.
+
+That's the whole trick, and it stacks up like this:
+
+![A shell on the one kernel, wrapped in three layers: its own files from the teabox folder, a private view made of namespaces with process number 1 and host name teabox, and a cgroup budget of at most 32 MB. The kernel below, 7.0.0-48-generic, is the machine's own](images/containers-sc-build.svg ':class=scrolly')
+
+1. An ordinary process on the kernel that is already running. No wall around it yet.
+2. `--root` gives it files of its own: the `teabox` folder becomes `/`.
+3. Namespaces give it a private view: it's process 1, on a machine called `teabox`.
+4. A cgroup gives it a budget: 32 MB, and not a byte more.
+5. Underneath, nothing changed. Ask for the kernel and it's still the machine's own.
 
 So if it's that simple, what did everybody get so excited about?
 

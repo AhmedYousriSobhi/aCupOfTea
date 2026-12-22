@@ -18,6 +18,13 @@ The training has been running for six hours, over SSH, when the train enters a t
 
 `tmux` breaks that chain. Your shells run inside a small server on the remote machine, and your terminal only looks at them. Lose the terminal and you lose the view, not the work.
 
+![A terminal attached to a tmux session named train on a remote machine, where a counter runs. The terminal is killed at tick 2, the counter goes on to tick 3, and a new terminal attaches and finds it at tick 4](images/tmux-sc-survives.svg ':class=scrolly')
+
+1. Your terminal looks at a session called `train`. A counter is running in it.
+2. The terminal is killed. Without tmux, the counter would have gone with it.
+3. Nobody is watching, and it counts on.
+4. `tmux attach -t train` from a new terminal, and there it is, further along.
+
 It also gives you several shells in one window, side by side, which is why most people stay after the tunnel is forgotten.
 
 ## Leave, and come back
