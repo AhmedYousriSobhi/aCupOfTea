@@ -73,11 +73,11 @@ Here's a basic example of using **Docker** to run a web server in a container:
 
 ```bash
 # start an nginx web server in the background, site on port 80 of this machine
-Docker run -d -p 80:80 nginx
+docker run -d -p 80:80 nginx
 ```
 
 In this command, 
-- We use **Docker** run to start a container based on the official Nginx image. 
+- We use `docker run` to start a container based on the official Nginx image. 
 - The -d flag runs the container in the background.
 - The -p 80:80 maps port 80 on the host to port 80 in the container.
 
@@ -231,8 +231,9 @@ Example Usage|docker --version: Check your Docker client version.</br>docker inf
 To start a new container from an image in detached mode (in the background), you can use:
 
 ```bash
-# start a container in the background (-d) and name it my_container
-docker run -d --name my_container ubuntu:20.04
+# start a container in the background (-d) and name it my_container;
+# -it gives its bash shell a terminal, so it waits instead of exiting
+docker run -dit --name my_container ubuntu:20.04
 ```
 
 To access a running container's shell, you can use:
@@ -254,7 +255,7 @@ Linux is a natural choice for Docker due to its close integration with the conta
 |Step|Details|
 |-|-|
 1- Check Prerequisites| Ensure that your Linux distribution is supported by Docker. Check for any specific prerequisites for your distribution.
-2- Install Docker| Use your distribution's package manager to install Docker. For example, on Ubuntu, you can run:</br>sudo apt-get update</br>sudo apt-get install docker-ce
+2- Install Docker| Use your distribution's package manager to install Docker. For example, on Ubuntu, you can run:</br>sudo apt-get update</br>sudo apt-get install docker.io</br>The docker-ce package is Docker's own build: [add Docker's repository](https://docs.docker.com/engine/install/ubuntu/) before installing it.
 3-Start and Enable Docker| Start the Docker service and enable it to start at boot:</br>sudo systemctl start docker</br>sudo systemctl enable docker
 Test Installation|Verify that Docker is correctly installed by running:</br>docker --version
 
@@ -317,14 +318,14 @@ This command creates an interactive (-it) Ubuntu container.
 
 **2- Container Execution**: After running the container, you will be inside the container's shell, where you can interact with the Ubuntu environment. Any commands you run in this shell will execute within the container.
 
-**3- Exiting a Container**: To exit the container's shell without stopping the container, you can use the exit command. This will return you to the host system's shell.
+**3- Exiting a Container**: The exit command closes the container's shell. That shell is the container's main process, so the container stops with it. To go back to the host and leave the container running, press Ctrl-P then Ctrl-Q instead.
 
 **4- Running in Detached Mode**: You can also run containers in detached mode (in the background) by adding the -d flag to the docker run command. For example:
 ```bash
-# detached run: the container has nothing to do, so it exits at once
-docker run -d ubuntu
+# detached run of a web server, which keeps running on its own
+docker run -d nginx
 ```
-The container runs in the background, and you regain control of your terminal.
+The container runs in the background, and you regain control of your terminal. It lives only as long as its main process: `docker run -d ubuntu` exits at once, because its shell has nothing to do.
 
 **5- Listing Running Containers**: To see a list of running containers, you can use the docker ps command. To view all containers (including stopped ones), add the -a flag:
 ```bash
@@ -378,6 +379,8 @@ docker scout version
     ```
 2. Check the vulnerabilities for specific image:
     ```bash
+    # list the known vulnerabilities (CVEs) found in the image
+    docker scout cves <image-name>
     # ask Scout for safer base-image suggestions (fill in your image name)
     docker scout recommendations <image-name>
     ```
