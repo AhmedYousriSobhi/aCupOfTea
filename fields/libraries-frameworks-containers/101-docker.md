@@ -79,7 +79,7 @@ A container is meant to be thrown away and started again from its image, and a n
 
 Images come from somewhere, too. A **registry** stores them, so you push an image from one machine and pull it on another. Docker Hub is the public one Docker uses by default. Companies run private registries for the images they'd rather not share, with control over who may upload or download.
 
-And who does all this work? Not the command you type. `docker` is only a client; it passes your request to the Docker server, a service that may be on the same machine or on another one. Remember that when `docker` answers but nothing runs: the client is fine, and the server is the one to look at.
+And who does all this work? Not the command you type. `docker` is only a client; it passes your request to the Docker server, a service that may be on the same machine or on another one. Remember that when `docker` answers but nothing runs: the client is fine, and the server is the one to look at. (The server delegates too: [101 - containerd](/fields/libraries-frameworks-containers/101-containerd.md) follows the order down to the last worker.)
 
 ## A container's life, one command at a time
 

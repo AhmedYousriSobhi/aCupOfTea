@@ -10,6 +10,7 @@
 |------|-------------|
 | [101-conda](/fields/libraries-frameworks-containers/101-conda.md) | Conda environment management |
 | [101-containers](/fields/libraries-frameworks-containers/101-containers.md) | Containerization basics |
+| [101-containerd](/fields/libraries-frameworks-containers/101-containerd.md) | Who really runs your containers, under Docker and Kubernetes |
 | [101-cuda](/fields/libraries-frameworks-containers/101-cuda.md) | NVIDIA CUDA programming |
 | [101-dask](/fields/libraries-frameworks-containers/101-dask.md) | Dask for parallel computing |
 | [101-docker](/fields/libraries-frameworks-containers/101-docker.md) | Docker containerization |
@@ -27,6 +28,7 @@ Covers the essential stack for ML engineering and deployment.
 |-------------------|------|
 | Keep Python environments tidy | [101-conda](/fields/libraries-frameworks-containers/101-conda.md) |
 | Package your code so it runs anywhere | [101-containers](/fields/libraries-frameworks-containers/101-containers.md), [101-docker](/fields/libraries-frameworks-containers/101-docker.md), [101-singularity](/fields/libraries-frameworks-containers/101-singularity.md) (for HPC) |
+| Know what runs underneath Docker and Kubernetes | [101-containerd](/fields/libraries-frameworks-containers/101-containerd.md) |
 | Understand and watch the GPU | [101-cuda](/fields/libraries-frameworks-containers/101-cuda.md), [101-nvidia-smi](/fields/libraries-frameworks-containers/101-nvidia-smi.md) |
 | Work with data | [101-pandas](/fields/libraries-frameworks-containers/101-pandas.md), [101-dask](/fields/libraries-frameworks-containers/101-dask.md) |
 | Train with PyTorch, then on many GPUs | [101-pytorch](/fields/libraries-frameworks-containers/101-pytorch.md), [102-pytorch-ddp](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) |

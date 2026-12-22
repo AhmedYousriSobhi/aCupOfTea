@@ -60,7 +60,7 @@ Out of the box, the wheel doesn't scroll back through a tmux window. Press `Ctrl
 setw -g mouse on
 ```
 
-It lasts until the tmux server stops. The same line in `~/.tmux.conf` makes it permanent. (Found in [this Super User answer](https://superuser.com/a/217269).)
+New to tmux? [Start here](/tips/tmux.md). The setting lasts until the tmux server stops. The same line in `~/.tmux.conf` makes it permanent. (Found in [this Super User answer](https://superuser.com/a/217269).)
 
 ## Replace the NVIDIA driver on Ubuntu
 

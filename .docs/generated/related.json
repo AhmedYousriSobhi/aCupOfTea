@@ -2921,9 +2921,30 @@
     ],
     "required_by": []
   },
+  "fields/libraries-frameworks-containers/101-containerd.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "docker-101",
+        "path": "fields/libraries-frameworks-containers/101-docker.md",
+        "title": "101 - Docker"
+      },
+      {
+        "id": "containers-101",
+        "path": "fields/libraries-frameworks-containers/101-containers.md",
+        "title": "Containers 101"
+      }
+    ],
+    "required_by": []
+  },
   "fields/libraries-frameworks-containers/101-containers.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "containerd-101",
+        "path": "fields/libraries-frameworks-containers/101-containerd.md",
+        "title": "101 - containerd"
+      },
       {
         "id": "docker-101",
         "path": "fields/libraries-frameworks-containers/101-docker.md",
@@ -3018,6 +3039,11 @@
   "fields/libraries-frameworks-containers/101-docker.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "containerd-101",
+        "path": "fields/libraries-frameworks-containers/101-containerd.md",
+        "title": "101 - containerd"
+      },
       {
         "id": "containers-101",
         "path": "fields/libraries-frameworks-containers/101-containers.md",
@@ -7550,6 +7576,22 @@
         "id": "ubuntu-deb-install",
         "path": "tips/ubuntu-deb-file-install.md",
         "title": "Tips - Ubuntu Debian File Installation"
+      },
+      {
+        "id": "tmux",
+        "path": "tips/tmux.md",
+        "title": "tmux - Keep Your Terminal Alive"
+      }
+    ],
+    "required_by": []
+  },
+  "tips/tmux.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-daily-tricks",
+        "path": "tips/linux-daily-tricks.md",
+        "title": "Tips - Linux daily Tricks"
       }
     ],
     "required_by": []
