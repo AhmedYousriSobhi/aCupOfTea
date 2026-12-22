@@ -675,8 +675,10 @@ async function run(browser, base, label, size, phone) {
       });
       c('the framed lab cannot read the page or its storage', inner.origin === 'null' && inner.parentRead === 'blocked' && inner.store === 'blocked', JSON.stringify(inner));
       c('the framed lab runs in embed mode', inner.embed && /^9\.0%/.test(inner.posterior || ''), JSON.stringify(inner));
-      await page.waitForTimeout(500);
-      const h = await page.evaluate(() => { const f = Array.from(document.querySelectorAll('.markdown-section iframe'))[0]; return Math.round(f.getBoundingClientRect().height); });
+      // the bayes frame, the one in view: another lab on the page may be far away and, loading lazily, not have started
+      const tall = () => page.evaluate(() => Math.round(document.querySelector('.markdown-section iframe[src*="bayes.html"]').getBoundingClientRect().height));
+      let h = await tall();
+      for (const end = Date.now() + 10000; h <= 520 && Date.now() < end; h = await tall()) await page.waitForTimeout(250);
       c('the frame grows to the lab height', h > 520 && h <= 3000, h + ' px');
     } else c('the framed lab loads', false, 'no frame for bayes.html');
     for (const [slug, want] of [['data-science/probability-statistics/inference/quick-guide', 3], ['data-science/probability-statistics/describing-data/quick-guide', 3], ['digital-image-processing/quick-guide', 5]]) {
