@@ -234,7 +234,11 @@ class Tea(Drink):
 
     # replaces the parent's method, and still uses it
     def describe(self):
-        return super().describe() + ", with " + " and ".join(self.extras)
+        text = super().describe()
+        # an empty list counts as "no"
+        if self.extras:
+            text += ", with " + " and ".join(self.extras)
+        return text
 
     # a method that other drinks don't have
     def steep(self):
@@ -299,7 +303,7 @@ class IcedTea(Tea, Iced):
         Iced.__init__(self, cubes)
 ```
 
-Both parents have a `describe` and a `served_in`. Which one does an iced tea use? Python settles it once, when the class is created, by putting all the ancestors in a queue. It's called the **method resolution order**, or MRO, and every lookup walks it from the front:
+Both parents have a `describe` and a `served_in`. Which one does an iced tea use? Python settles it once, when the class is created, by putting all the ancestors in a queue. It's called the **method resolution order**, or MRO, and every lookup walks it from the front. (Swap a class's parents later, through `__bases__`, and Python works the queue out again. You can now forget that sentence.)
 
 ```bash
 python3 -c '

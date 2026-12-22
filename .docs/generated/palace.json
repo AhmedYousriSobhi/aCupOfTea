@@ -6730,7 +6730,8 @@
       "101 - Python",
       3,
       "python",
-      "programming/python/101-python"
+      "programming/python/101-python",
+      "programming/python/images/python-sc-names.svg"
     ],
     [
       "Python Functions",
@@ -6748,7 +6749,8 @@
       "Python Classes and Modules",
       3,
       "python",
-      "programming/python/python-classes"
+      "programming/python/python-classes",
+      "programming/python/images/python-mro.svg"
     ],
     [
       "CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes",
