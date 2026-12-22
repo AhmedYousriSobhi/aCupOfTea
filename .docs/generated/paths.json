@@ -769,7 +769,7 @@
           "title": "Unsupervised Learning"
         },
         {
-          "min": 6,
+          "min": 10,
           "path": "problems/customer-segmentation",
           "title": "Customer Segmentation"
         }

@@ -193,7 +193,7 @@ Which brings us to the column you were asked to doubt.
 
 The task calls `duration` "the time of being a bank customer". This data looks a lot like the public [Bank Marketing data set](https://archive.ics.uci.edu/dataset/222/bank+marketing): a Portuguese bank, selling term deposits by phone, with an age, a balance, housing and personal loans, a job, an education. There, `duration` is the *length of the last phone call, in seconds*.
 
-That it's the same data is my reading of the columns; the task doesn't say. But look what depends on it. In the training file, the typical yes has a `duration` of 434 and the typical no has 161. If those are seconds, it makes sense: people who hang up after two minutes rarely open an account.
+That it's the same data is my reading of the columns; the task doesn't say. But look what depends on it. In the training file, half of the yeses have a `duration` above 430, and half of the noes are below 161. If those are seconds, it makes sense: people who hang up after two minutes rarely open an account.
 
 And then the column is useless for the job. We want to know **whom to call**, and the length of a call is known when it's over. A model that uses it is reading tomorrow's newspaper. This is called **data leakage**.
 

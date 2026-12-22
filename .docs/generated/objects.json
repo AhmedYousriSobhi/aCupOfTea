@@ -996,7 +996,7 @@
     "id": "customer-segmentation-problem",
     "level": "",
     "path": "problems/customer-segmentation.md",
-    "reading_time_min": 6,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [
         "unsupervised-learning"
@@ -1004,7 +1004,7 @@
       "related": []
     },
     "status": "stable",
-    "summary": "What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups.",
+    "summary": "What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good.",
     "tags": [
       "clustering"
     ],

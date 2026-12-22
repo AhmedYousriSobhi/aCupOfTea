@@ -6,7 +6,7 @@ Business context, KPIs and domain knowledge around the technical work.
 
 - [An Estimated Time That Was Right on Average](/business/food-delivery-service-company.md) — How a food delivery company works from order to doorstep, the KPIs it targets and how each is calculated, plus related data projects. *(beginner · 13 min · long read)*
 - [Business - HPC: Interview Questions](/business/hpc-industry/hpc-interview-questions.md) — Interview questions on HPC with answers: suitable data structures, operating systems for clusters, and the basic characteristics of an HPC solution. *(4 min)*
-- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*  
+- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good. *(10 min)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 - [HPC Systems](/business/hpc-industry/101-hpc.md) — What HPC systems are, what an HPC systems team does, the skills the role needs, and how it compares with MLOps for someone coming from data science. *(beginner · 31 min · long read)*
 - [HPC Workloads](/business/hpc-industry/workloads.md) — What an HPC workload is, the common types, how Linux relates to them, and how RDMA and data science workloads fit in. *(beginner · 13 min · long read)*

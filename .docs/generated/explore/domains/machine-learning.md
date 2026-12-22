@@ -9,7 +9,7 @@ Learning from data, general ML theory and practice.
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 - [Bias and Variance Trade-Off](/fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md) — What bias and variance are, how they trade off, and the difference between a model that is consistent but inaccurate and one that is inconsistent but accurate. *(beginner · 12 min · long read)*  
   [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
-- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, with the key points, aspects and concepts to consider when you split customers into groups. *(6 min)*  
+- [Customer Segmentation](/problems/customer-segmentation.md) — What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good. *(10 min)*  
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 - [Data Collection - Data Intelligence](/fields/data-collection/data-intelligence.md) — What Open Data Intelligence and OSINT are, how they differ and overlap, when to use both, with code examples, advanced techniques and privacy points. *(21 min · long read)*
 - [Four Columns, Four Verdicts](/fields/tabular-data/data-eda/feature-analysis.md) — What a single feature tells you about your data, from constant and binary columns to uniform and near-uniform distributions, and what to do about each. *(beginner · 11 min · long read)*
