@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<main>
+<main class="lab">
   <div class="top">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a class="pill" href="../../../#/programming/parallel-programming/where-parallelism-lives.md">
@@ -31,6 +31,7 @@
     <p class="lead">An addition takes 4 cycles to give its result, and the core has 2 units. Step through one core and watch which additions overlap. The answer is never below <code>max(4 &divide; chains, 1 &divide; units)</code> cycles per addition.</p>
   </header>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-result">
     <h2 id="h-result">Cycles per addition, over a long run of 4,096 additions</h2>
     <div class="result">
@@ -47,7 +48,7 @@
     </div>
   </section>
 
-  <section class="card" aria-labelledby="h-play">
+  <section class="card ctl" aria-labelledby="h-play">
     <h2 id="h-play"><span class="num">1</span>Try a situation</h2>
     <p class="sub">Pick one, guess the big number, then look.</p>
     <div class="chips" id="presets" role="group" aria-label="Situations">
@@ -80,7 +81,9 @@
       </div>
     </div>
   </section>
+  </div>
 
+  <div class="bench">
   <section class="card" aria-labelledby="h-step">
     <h2 id="h-step"><span class="num">2</span>Step through the core, one cycle at a time</h2>
     <p class="sub">The first 16 additions of the run. Each press of Step is one clock cycle.</p>
@@ -116,6 +119,7 @@
     <div class="hist" id="hist" role="img" aria-label="Which unit started an addition in each cycle"></div>
     <div class="hist-cap"><span>cycle 1</span><span id="hist-end"></span></div>
   </section>
+  </div>
 
   <details class="assume">
     <summary>What this assumes</summary>
