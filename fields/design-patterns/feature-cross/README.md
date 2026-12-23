@@ -1,5 +1,13 @@
 ---
+id: feature-cross
+title: "Feature Cross: Hand the Model the Combination"
 summary: "The Feature Cross pattern: join categorical features into one combined feature so a model can learn their interaction faster, even a simple linear one."
+level: beginner
+type: concept
+status: stable
+domains: [machine-learning]
+relations:
+  related: [feature-analysis]
 ---
 # Design Pattern - Feature Cross
 

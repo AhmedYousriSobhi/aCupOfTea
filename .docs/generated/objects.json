@@ -618,6 +618,32 @@
       "concept"
     ]
   },
+  "aws-for-hpc": {
+    "domains": [
+      "systems-and-hpc"
+    ],
+    "id": "aws-for-hpc",
+    "level": "intermediate",
+    "path": "programming/software-skills-and-tools/aws/README.md",
+    "reading_time_min": 10,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "kubernetes-overview"
+      ]
+    },
+    "status": "stable",
+    "summary": "The AWS services that support HPC systems, with Kubernetes and AWS ParallelCluster in more detail and interview questions for an HPC engineer role.",
+    "tags": [
+      "hpc",
+      "kubernetes"
+    ],
+    "title": "AWS Services for HPC Systems",
+    "type": "reference",
+    "types": [
+      "reference"
+    ]
+  },
   "bank-classifier-problem": {
     "domains": [
       "machine-learning"
@@ -956,6 +982,34 @@
     "type": "journey",
     "types": [
       "journey"
+    ]
+  },
+  "clustering-evaluation": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "clustering-evaluation",
+    "level": "intermediate",
+    "path": "fields/tabular-data/data-evaluation/clustering/README.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "principal-component-analysis",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to inspect clusters and turn them into groups you can name, including why only the first two PCA components are plotted and how to describe each cluster.",
+    "tags": [
+      "clustering",
+      "model-evaluation"
+    ],
+    "title": "Naming Your Clusters: From Cluster 0 to a Real Group",
+    "type": "guide",
+    "types": [
+      "guide"
     ]
   },
   "cmake-cheat-sheet": {
@@ -2076,6 +2130,29 @@
       "concept"
     ]
   },
+  "feature-cross": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "feature-cross",
+    "level": "beginner",
+    "path": "fields/design-patterns/feature-cross/README.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "feature-analysis"
+      ]
+    },
+    "status": "stable",
+    "summary": "The Feature Cross pattern: join categorical features into one combined feature so a model can learn their interaction faster, even a simple linear one.",
+    "tags": [],
+    "title": "Feature Cross: Hand the Model the Combination",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "food-delivery-kpis": {
     "domains": [
       "business"
@@ -2460,6 +2537,31 @@
       "concept"
     ]
   },
+  "handling-outliers": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "handling-outliers",
+    "level": "beginner",
+    "path": "fields/tabular-data/data-processing/handling-outliers/README.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "clustering-evaluation",
+        "feature-analysis"
+      ]
+    },
+    "status": "stable",
+    "summary": "A checklist of factors to weigh before deleting outliers in a customer segmentation task, since the answer depends on context.",
+    "tags": [],
+    "title": "Should You Delete the Outliers?",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "hardware-concepts-cpld-pci": {
     "domains": [
       "systems-and-hpc"
@@ -2486,23 +2588,30 @@
   },
   "history-of-ai": {
     "domains": [
-      "deep-learning"
+      "deep-learning",
+      "machine-learning"
     ],
     "id": "history-of-ai",
-    "level": "",
+    "level": "beginner",
     "path": "fields/deep-learning/concepts/history-of-ai.md",
-    "reading_time_min": 1,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [],
-      "related": []
+      "related": [
+        "convolution",
+        "deep-learning-basics",
+        "sequence-models"
+      ]
     },
-    "status": "draft",
-    "summary": "A placeholder page for the history of AI; it has a title only and no content yet.",
-    "tags": [],
-    "title": "Deep Learning - Concepts - History of AI",
-    "type": "note",
+    "status": "stable",
+    "summary": "From the 1958 perceptron to the transformer, told through one puzzle of four points that you can run yourself. Why AI got its winters, and what brought it back.",
+    "tags": [
+      "neural-networks"
+    ],
+    "title": "Four Dots That Stopped a Field: A Short History of AI",
+    "type": "concept",
     "types": [
-      "note"
+      "concept"
     ]
   },
   "hpc-benchmarking-guide": {
@@ -3076,6 +3185,59 @@
     "type": "journey",
     "types": [
       "journey"
+    ]
+  },
+  "kubernetes-overview": {
+    "domains": [
+      "devops",
+      "kubernetes",
+      "systems-and-hpc"
+    ],
+    "id": "kubernetes-overview",
+    "level": "beginner",
+    "path": "fields/devops/kubernetes/README.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": []
+    },
+    "status": "stable",
+    "summary": "A fifteen-page Kubernetes series for HPC people, from core concepts and a two-node lab to GPU scheduling and a job's journey, with a list of planned pages.",
+    "tags": [
+      "gpu",
+      "hpc",
+      "kubernetes"
+    ],
+    "title": "Kubernetes for HPC People - Overview",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
+  "langchain": {
+    "domains": [
+      "generative-ai"
+    ],
+    "id": "langchain",
+    "level": "beginner",
+    "path": "fields/generative-ai/langchain/README.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "llm-engineer-journey",
+        "llm-vscode"
+      ]
+    },
+    "status": "stable",
+    "summary": "What LangChain is, why people use it to build applications around language models, and where it came from.",
+    "tags": [
+      "llm"
+    ],
+    "title": "What LangChain Is and Why People Use It",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "ldap-openldap-first-server": {
@@ -4142,6 +4304,31 @@
       "concept"
     ]
   },
+  "llm-vscode": {
+    "domains": [
+      "generative-ai"
+    ],
+    "id": "llm-vscode",
+    "level": "beginner",
+    "path": "fields/generative-ai/llm-vscode/README.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "langchain"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to get code suggestions, generation and review inside VS Code with the LLM-VSCode extension and StarCoder, including rate limits, notebooks and configuration.",
+    "tags": [
+      "llm"
+    ],
+    "title": "Code Suggestions in VS Code with LLM-VSCode and StarCoder",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "lock-recovery-and-going-online": {
     "domains": [
       "software-engineering"
@@ -4348,27 +4535,35 @@
       "concept"
     ]
   },
-  "mpi-reading-list": {
+  "mpi-first-exchange": {
     "domains": [
+      "software-engineering",
       "systems-and-hpc"
     ],
-    "id": "mpi-reading-list",
-    "level": "",
+    "id": "mpi-first-exchange",
+    "level": "beginner",
     "path": "programming/parallel-programming/mpi.md",
-    "reading_time_min": 1,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": [
-        "openmp-and-open-mpi-overview"
+        "openmp-and-open-mpi-overview",
+        "openmp-mpi-threads-and-ranks",
+        "parallel-programmer-journey"
       ]
     },
-    "status": "draft",
-    "summary": "A short list of reading links for learning MPI, the Message Passing Interface.",
-    "tags": [],
-    "title": "MPI - Message Passing Interface",
-    "type": "reference",
+    "status": "stable",
+    "summary": "Two MPI processes swap a buffer, and it works until the buffer reaches 4,096 bytes. What MPI_Send really promises, how to see the hang, how to find it early and the call that fixes it.",
+    "tags": [
+      "hpc",
+      "mpi",
+      "programming"
+    ],
+    "title": "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs",
+    "type": "concept",
     "types": [
-      "reference"
+      "concept",
+      "guide"
     ]
   },
   "nccl-collective-communication": {
@@ -5865,25 +6060,28 @@
       "systems-and-hpc"
     ],
     "id": "pytorch-ddp",
-    "level": "",
+    "level": "intermediate",
     "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-    "reading_time_min": 1,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [
         "pytorch-101"
       ],
-      "related": []
+      "related": [
+        "slurm-distributed-training"
+      ]
     },
-    "status": "draft",
-    "summary": "A short pointer page on PyTorch Distributed Data Parallel: a recommended distributed training tutorial and a related read on the Python GIL.",
+    "status": "stable",
+    "summary": "DistributedDataParallel averages gradients between processes and nothing more. See it happen on a laptop with no GPU, and the missing sampler that makes two workers do the same job twice.",
     "tags": [
       "distributed-training",
       "pytorch"
     ],
-    "title": "PyTorch DDP",
-    "type": "note",
+    "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You",
+    "type": "concept",
     "types": [
-      "note"
+      "concept",
+      "guide"
     ]
   },
   "rbac-and-the-limited-viewer": {
@@ -5940,6 +6138,31 @@
       "note"
     ]
   },
+  "recommender-systems-first-look": {
+    "domains": [
+      "machine-learning",
+      "recommender-systems"
+    ],
+    "id": "recommender-systems-first-look",
+    "level": "beginner",
+    "path": "fields/recommender-systems/README.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "state-of-the-art-face-recognition",
+        "unsupervised-learning"
+      ]
+    },
+    "status": "stable",
+    "summary": "Build a tiny recommender in plain Python, from bestsellers to \"people who bought this\", then test it on 400 made-up customers and see where the simple list wins.",
+    "tags": [],
+    "title": "You Might Also Like: How a Shop Guesses Your Next Tea",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "regression-imputing": {
     "domains": [
       "machine-learning",
@@ -5965,6 +6188,32 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "regression-metrics": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "regression-metrics",
+    "level": "intermediate",
+    "path": "fields/tabular-data/data-evaluation/regression/README.md",
+    "reading_time_min": 9,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "supervised-regression"
+      ]
+    },
+    "status": "stable",
+    "summary": "A comparison of regression evaluation metrics, including MSE, RMSE, MAE, R-squared, MAPE, RMSLE, MedAE, explained variance, AIC and BIC.",
+    "tags": [
+      "model-evaluation"
+    ],
+    "title": "Regression Metrics: Which Kind of Wrong Do You Mind?",
+    "type": "reference",
+    "types": [
+      "reference"
     ]
   },
   "reinforcement-learning-basics": {
@@ -6194,6 +6443,32 @@
     "type": "guide",
     "types": [
       "guide"
+    ]
+  },
+  "sklearn-pipeline-diagram": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "sklearn-pipeline-diagram",
+    "level": "beginner",
+    "path": "fields/tabular-data/data-modeling/pipeline/README.md",
+    "reading_time_min": 1,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "clustering-evaluation",
+        "principal-component-analysis"
+      ]
+    },
+    "status": "stable",
+    "summary": "One diagram of a scikit-learn pipeline that chains preprocessing, scaling, PCA and agglomerative clustering into a single flow.",
+    "tags": [
+      "clustering"
+    ],
+    "title": "A scikit-learn Pipeline in One Diagram",
+    "type": "note",
+    "types": [
+      "note"
     ]
   },
   "slurm-accounting-multi-tenancy": {
@@ -7648,6 +7923,32 @@
       "concept"
     ]
   },
+  "statistics-curriculum": {
+    "domains": [
+      "machine-learning",
+      "statistics"
+    ],
+    "id": "statistics-curriculum",
+    "level": "beginner",
+    "path": "fields/statistics/README.md",
+    "reading_time_min": 16,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "probability-statistics-series"
+      ]
+    },
+    "status": "stable",
+    "summary": "Why statistics matters for machine learning, what it is, and a module-by-module curriculum from descriptive statistics to probability, distributions and sampling.",
+    "tags": [
+      "statistics"
+    ],
+    "title": "Statistics: Why It Matters, and a Curriculum",
+    "type": "concept",
+    "types": [
+      "concept"
+    ]
+  },
   "stream": {
     "domains": [],
     "id": "stream",
@@ -8011,6 +8312,32 @@
       "guide"
     ]
   },
+  "tracking-training-runs-wandb": {
+    "domains": [
+      "generative-ai",
+      "machine-learning"
+    ],
+    "id": "tracking-training-runs-wandb",
+    "level": "beginner",
+    "path": "fields/generative-ai/evaluation-and-debugging/README.md",
+    "reading_time_min": 2,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "llm-engineer-journey"
+      ]
+    },
+    "status": "stable",
+    "summary": "How to track and compare model training runs with Weights & Biases, including adding it to a Python script and reading its run overview.",
+    "tags": [
+      "model-evaluation"
+    ],
+    "title": "Tracking Training Runs with Weights & Biases",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
   "two-things-moving-together": {
     "domains": [
       "statistics"
@@ -8210,6 +8537,31 @@
     "type": "note",
     "types": [
       "note"
+    ]
+  },
+  "version-control-overview": {
+    "domains": [
+      "software-engineering"
+    ],
+    "id": "version-control-overview",
+    "level": "beginner",
+    "path": "programming/version-control/README.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "git-case-study",
+        "git-cli",
+        "git-know-how"
+      ]
+    },
+    "status": "stable",
+    "summary": "What version control gives you, how Git and GitHub fit together, and which page to open when a Git situation gets messy.",
+    "tags": [],
+    "title": "Version Control: Git, GitHub and How to Undo",
+    "type": "concept",
+    "types": [
+      "concept"
     ]
   },
   "vm-cheatsheet": {
@@ -8415,6 +8767,31 @@
     "type": "guide",
     "types": [
       "guide"
+    ]
+  },
+  "xgboost": {
+    "domains": [
+      "machine-learning"
+    ],
+    "id": "xgboost",
+    "level": "intermediate",
+    "path": "fields/tabular-data/data-modeling/xgboost/README.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bias-variance-trade-off",
+        "supervised-classification",
+        "supervised-regression"
+      ]
+    },
+    "status": "stable",
+    "summary": "A walk from ensembles, bagging and boosting through AdaBoost and gradient boosting to XGBoost, its architecture and its advantages.",
+    "tags": [],
+    "title": "XGBoost, from Ensembles and Boosting Up",
+    "type": "concept",
+    "types": [
+      "concept"
     ]
   },
   "your-kubeconfig-is-a-house-key": {

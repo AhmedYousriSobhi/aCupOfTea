@@ -4,6 +4,8 @@
 
 - [2:4 Sparsity: Half the Weights, Not Half the Time](/fields/generative-ai/llm-inference-performance/structured-sparsity.md) — How NVIDIA's 2:4 structured sparsity works, what it really saves (44% of weight bytes, not 50%), and why its doubled TFLOPS help prefill while decode only feels the byte savings. *(intermediate · 9 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`llm`](/.docs/generated/explore/tags/llm.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
+- [Code Suggestions in VS Code with LLM-VSCode and StarCoder](/fields/generative-ai/llm-vscode/README.md) — How to get code suggestions, generation and review inside VS Code with the LLM-VSCode extension and StarCoder, including rate limits, notebooks and configuration. *(beginner · 7 min)*  
+  [`llm`](/.docs/generated/explore/tags/llm.md)
 - [LLM Inference on the Roofline](/fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline.md) — Why your chatbot reads a novel-length prompt in a blink but types its answer like a tired intern - prefill, decode, batching and the KV cache on the roofline. *(intermediate · 9 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`llm`](/.docs/generated/explore/tags/llm.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
 - [LLM Inference Performance - Overview](/fields/generative-ai/llm-inference-performance/README.md) — Why a GPU with 3x the TFLOPS can make your chatbot only 1.6x faster - a four-part series on the roofline, LLM inference and the optimizations that actually work. *(intermediate · 4 min)*  
@@ -16,5 +18,7 @@
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`llm`](/.docs/generated/explore/tags/llm.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
 - [The Autocomplete That Forgot the Start of the Sentence](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 8 min)*  
   [`llm`](/.docs/generated/explore/tags/llm.md) [`rnn`](/.docs/generated/explore/tags/rnn.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
+- [What LangChain Is and Why People Use It](/fields/generative-ai/langchain/README.md) — What LangChain is, why people use it to build applications around language models, and where it came from. *(beginner · 2 min)*  
+  [`llm`](/.docs/generated/explore/tags/llm.md)
 
 [All tags](/.docs/generated/explore/tags.md)

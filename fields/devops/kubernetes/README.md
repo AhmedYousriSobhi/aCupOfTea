@@ -1,7 +1,14 @@
 ---
+id: kubernetes-overview
+title: "Kubernetes for HPC People - Overview"
 summary: A fifteen-page Kubernetes series for HPC people, from core concepts and a two-node lab to GPU scheduling and a job's journey, with a list of planned pages.
 sidebar_label: Kubernetes
 sidebar_group: Kubernetes
+level: beginner
+type: concept
+status: stable
+domains: [kubernetes, devops, systems-and-hpc]
+tags: [kubernetes, hpc, gpu]
 ---
 
 # Kubernetes, for People Who Have Other Things to Do

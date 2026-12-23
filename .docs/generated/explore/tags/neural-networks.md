@@ -2,6 +2,8 @@
 
 # Neural Networks
 
+- [Four Dots That Stopped a Field: A Short History of AI](/fields/deep-learning/concepts/history-of-ai.md) — From the 1958 perceptron to the transformer, told through one puzzle of four points that you can run yourself. Why AI got its winters, and what brought it back. *(beginner · 7 min)*  
+  [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
 - [The Ten-Layer Network That Learned Nothing](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 32 min · long read)*  
   [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
 

@@ -1,6 +1,14 @@
 ---
+id: xgboost
+title: "XGBoost, from Ensembles and Boosting Up"
 summary: A walk from ensembles, bagging and boosting through AdaBoost and gradient boosting to XGBoost, its architecture and its advantages.
 sidebar_group: XGBoost
+level: intermediate
+type: concept
+status: stable
+domains: [machine-learning]
+relations:
+  related: [supervised-classification, supervised-regression, bias-variance-trade-off]
 ---
 # Tabular Data - Data Modeling - XGBOOST
 

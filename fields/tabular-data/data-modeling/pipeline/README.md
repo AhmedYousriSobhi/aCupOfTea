@@ -1,6 +1,15 @@
 ---
+id: sklearn-pipeline-diagram
+title: "A scikit-learn Pipeline in One Diagram"
 summary: One diagram of a scikit-learn pipeline that chains preprocessing, scaling, PCA and agglomerative clustering into a single flow.
 sidebar_group: Pipeline
+level: beginner
+type: note
+status: stable
+domains: [machine-learning]
+tags: [clustering]
+relations:
+  related: [principal-component-analysis, clustering-evaluation]
 ---
 # Tabular Data - DATA MODELING - PIPELINE
 

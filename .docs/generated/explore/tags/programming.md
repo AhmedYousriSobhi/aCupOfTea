@@ -4,6 +4,8 @@
 
 - [CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes](/programming/software-skills-and-tools/cmake-cheat-sheet.md) — CMake at a glance: the common -D parameters, command-line tips, presets, and the eight usual find_package problems with their fixes. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`programming`](/.docs/generated/explore/tags/programming.md)
+- [It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs](/programming/parallel-programming/mpi.md) — Two MPI processes swap a buffer, and it works until the buffer reaches 4,096 bytes. What MPI_Send really promises, how to see the hang, how to find it early and the call that fixes it. *(beginner · 6 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [Reviewing the Design: Where Would You Push Back?](/programming/local-app-accounts/reviewing-the-design.md) — Six review questions the design leaves open, a table of mistakes it avoids, the Designing Data-Intensive Applications chapters that explain why, and six exercises. *(intermediate · 6 min)*  
   [`programming`](/.docs/generated/explore/tags/programming.md) [`software`](/.docs/generated/explore/tags/software.md) [`system-design`](/.docs/generated/explore/tags/system-design.md)
 - [Sign-In Hygiene: How the Clerk Says "No" Without Giving Anything Away](/programming/local-app-accounts/sign-in-hygiene.md) — Slow self-describing password hashes, a decoy check for unknown users, one identical error message, and throttling that cannot be used to lock someone out forever. *(intermediate · 5 min)*  

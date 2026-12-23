@@ -1,6 +1,15 @@
 ---
+id: aws-for-hpc
+title: "AWS Services for HPC Systems"
 sidebar_group: AWS
 summary: The AWS services that support HPC systems, with Kubernetes and AWS ParallelCluster in more detail and interview questions for an HPC engineer role.
+level: intermediate
+type: reference
+status: stable
+domains: [systems-and-hpc]
+tags: [hpc, kubernetes]
+relations:
+  related: [kubernetes-overview]
 ---
 
 # Software Tool: AWS Services for HPC Systems

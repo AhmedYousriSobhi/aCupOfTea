@@ -30,7 +30,9 @@
   "clustering": {
     "label": "Clustering",
     "objects": [
+      "clustering-evaluation",
       "customer-segmentation-problem",
+      "sklearn-pipeline-diagram",
       "unsupervised-learning"
     ]
   },
@@ -133,6 +135,7 @@
       "gpu-pred-what-fails",
       "isolating-gpu-workloads",
       "job-execution-journey",
+      "kubernetes-overview",
       "llm-inference-performance-overview",
       "llm-perf-compute-vs-memory-bound",
       "llm-perf-inference-roofline",
@@ -177,6 +180,7 @@
       "ai-storage-quick",
       "ai-storage-rdma-gpudirect",
       "ai-storage-tiers-and-sizing",
+      "aws-for-hpc",
       "bash-reference",
       "bash-scripting-basics",
       "before-the-tea-goes-cold",
@@ -197,11 +201,13 @@
       "gpu-pred-what-fails",
       "isolating-gpu-workloads",
       "job-execution-journey",
+      "kubernetes-overview",
       "ldap-openldap-first-server",
       "linux-permissions-basics",
       "linux-permissions-quick",
       "linux-permissions-special-acl",
       "linux-under-the-hood",
+      "mpi-first-exchange",
       "networking-ip-masks-vlans",
       "networking-ip-masks-vlans-quick",
       "nhc-architecture-and-case-study-quick",
@@ -285,6 +291,7 @@
     "label": "Kubernetes",
     "objects": [
       "ai-infrastructure-core-concepts",
+      "aws-for-hpc",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
       "draining-a-gpu-node",
@@ -296,6 +303,7 @@
       "kubectl-troubleshooting",
       "kubernetes-at-hpc-scale",
       "kubernetes-in-five-nouns",
+      "kubernetes-overview",
       "nvidia-cluster-readiness-engine",
       "oomkilled-with-memory-to-spare",
       "openmp-mpi-on-kubernetes",
@@ -307,12 +315,14 @@
   "llm": {
     "label": "Large Language Models",
     "objects": [
+      "langchain",
       "llm-inference-performance-overview",
       "llm-perf-inference-roofline",
       "llm-perf-optimizations",
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
+      "llm-vscode",
       "sequence-models"
     ]
   },
@@ -321,7 +331,10 @@
     "objects": [
       "accuracy-paradox",
       "bank-classifier-problem",
-      "bias-variance-trade-off"
+      "bias-variance-trade-off",
+      "clustering-evaluation",
+      "regression-metrics",
+      "tracking-training-runs-wandb"
     ]
   },
   "monitoring": {
@@ -339,6 +352,7 @@
   "mpi": {
     "label": "MPI",
     "objects": [
+      "mpi-first-exchange",
       "openmp-mpi-hybrid-binding-trap",
       "openmp-mpi-on-kubernetes",
       "openmp-mpi-spotting-the-code",
@@ -363,7 +377,8 @@
   "neural-networks": {
     "label": "Neural Networks",
     "objects": [
-      "deep-learning-basics"
+      "deep-learning-basics",
+      "history-of-ai"
     ]
   },
   "noise": {
@@ -433,6 +448,7 @@
       "cmake-cheat-sheet",
       "lock-recovery-and-going-online",
       "memory-bugs-and-tools",
+      "mpi-first-exchange",
       "old-data-and-background-work",
       "reviewing-the-design",
       "sessions-and-two-walls",
@@ -597,6 +613,7 @@
       "probability-technical-reference",
       "samples-data-types-and-tables",
       "spread-and-position",
+      "statistics-curriculum",
       "the-bell-curve",
       "the-courtroom-for-numbers",
       "the-map-of-leaf-and-kettle",

@@ -1,6 +1,15 @@
 ---
+id: regression-metrics
+title: "Regression Metrics: Which Kind of Wrong Do You Mind?"
 summary: A comparison of regression evaluation metrics, including MSE, RMSE, MAE, R-squared, MAPE, RMSLE, MedAE, explained variance, AIC and BIC.
 sidebar_group: Regression Evaluation
+level: intermediate
+type: reference
+status: stable
+domains: [machine-learning, statistics]
+tags: [model-evaluation]
+relations:
+  related: [supervised-regression]
 ---
 # Tabular Data - Data Evaluation - Regression Evaluation Metrics
 

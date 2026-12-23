@@ -449,9 +449,9 @@
           "title": "PyTorch 101"
         },
         {
-          "min": 1,
+          "min": 6,
           "path": "fields/libraries-frameworks-containers/102-pytorch-ddp",
-          "title": "PyTorch DDP"
+          "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
         }
       ]
     },
@@ -1713,7 +1713,7 @@
   "fields/libraries-frameworks-containers/101-pytorch": {
     "next": {
       "path": "fields/libraries-frameworks-containers/102-pytorch-ddp",
-      "title": "PyTorch DDP"
+      "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
     },
     "pos": 1,
     "route": 14,
