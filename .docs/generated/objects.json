@@ -2604,7 +2604,7 @@
       ]
     },
     "status": "stable",
-    "summary": "From the 1958 perceptron to the transformer, told through one puzzle of four points that you can run yourself. Why AI got its winters, and what brought it back.",
+    "summary": "One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds.",
     "tags": [
       "neural-networks"
     ],
@@ -6062,7 +6062,7 @@
     "id": "pytorch-ddp",
     "level": "intermediate",
     "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-    "reading_time_min": 6,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [
         "pytorch-101"
@@ -6072,12 +6072,12 @@
       ]
     },
     "status": "stable",
-    "summary": "DistributedDataParallel averages gradients between processes and nothing more. See it happen on a laptop with no GPU, and the missing sampler that makes two workers do the same job twice.",
+    "summary": "Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot.",
     "tags": [
       "distributed-training",
       "pytorch"
     ],
-    "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You",
+    "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You",
     "type": "concept",
     "types": [
       "concept",
@@ -6155,9 +6155,9 @@
       ]
     },
     "status": "stable",
-    "summary": "Build a tiny recommender in plain Python, from bestsellers to \"people who bought this\", then test it on 400 made-up customers and see where the simple list wins.",
+    "summary": "Laila drinks mint and sage, and the shop has room to suggest one tea. Build the guess by hand and in plain Python, then find out why the lazy bestseller list ties with it.",
     "tags": [],
-    "title": "You Might Also Like: How a Shop Guesses Your Next Tea",
+    "title": "One Empty Slot: How a Shop Guesses Your Next Tea",
     "type": "concept",
     "types": [
       "concept"

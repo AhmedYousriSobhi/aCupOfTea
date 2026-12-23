@@ -303,7 +303,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": [
@@ -1333,7 +1333,7 @@
       {
         "id": "recommender-systems-first-look",
         "path": "fields/recommender-systems/README.md",
-        "title": "You Might Also Like: How a Shop Guesses Your Next Tea"
+        "title": "One Empty Slot: How a Shop Guesses Your Next Tea"
       }
     ],
     "required_by": []
@@ -3148,7 +3148,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": []
@@ -3229,7 +3229,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ]
   },
@@ -3610,7 +3610,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": [
@@ -7110,6 +7110,11 @@
         "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
       },
       {
+        "id": "recommender-systems-first-look",
+        "path": "fields/recommender-systems/README.md",
+        "title": "One Empty Slot: How a Shop Guesses Your Next Tea"
+      },
+      {
         "id": "reinforcement-learning-basics",
         "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
         "title": "Reinforcement Learning Basics"
@@ -7123,11 +7128,6 @@
         "id": "principal-component-analysis",
         "path": "fields/tabular-data/data-feature-engineering/pca.md",
         "title": "Thirty Columns, Six Real Ones"
-      },
-      {
-        "id": "recommender-systems-first-look",
-        "path": "fields/recommender-systems/README.md",
-        "title": "You Might Also Like: How a Shop Guesses Your Next Tea"
       }
     ],
     "required_by": [

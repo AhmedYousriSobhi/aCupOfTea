@@ -1,8 +1,8 @@
 ---
 id: pytorch-ddp
-title: "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You"
+title: "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
 sidebar_label: 102 - PyTorch DDP
-summary: DistributedDataParallel averages gradients between processes and nothing more. See it happen on a laptop with no GPU, and the missing sampler that makes two workers do the same job twice.
+summary: "Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot."
 type: [concept, guide]
 status: stable
 level: intermediate
@@ -19,19 +19,121 @@ relations:
     - slurm-distributed-training
 ---
 
-# Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You
+# Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You
 
-> Omar adds a second process to his training job, and an epoch gets slower. Both processes are busy, the loss goes down, nothing complains. By the end you'll have watched DDP do its one job, and you'll know the job it never said it would do. No GPU needed.
+![Two training processes, rank 0 and rank 1, read rows 0 to 7. The same row lights up in both at the same moment. Below: one process 4.9 seconds an epoch, two processes 6.0 seconds.](images/ddp-same-rows.svg)
 
-One pass over the data took Omar 4.9 seconds with one process. He wrapped the model in `DistributedDataParallel`, started two processes, and waited for something near 2.5. He got 6.0.
+Omar's training job took 4.9 seconds an epoch. He added a second process, to halve it. Now it takes 6.0.
 
-Before we fix it, let's see what DDP does when it's working.
+Both processes are busy. The loss goes down. PyTorch has no complaints. He has hired a second worker, and somehow they are slower as a team.
 
-## Everyone gets the same average
+Look at the picture again, at which rows light up.
 
-Training is a loop: guess, measure the error, work out which way to push each weight (the gradient), push. To share that between two processes, each one keeps **its own full copy of the model** and works on **its own part of the batch**. The two gradients are then averaged, and both copies take the same push.
+> Omar is invented. The programs and the numbers are real, from one laptop. No GPU was needed.
 
-That averaging is DDP's job. Let's catch it in the act, with a model of one weight that has to learn "multiply by 3", and four rows of data split between two processes:
+## They really are a team
+
+Before we blame anybody, let's be fair to `DistributedDataParallel`, **DDP** for short. It has one job, and it does it perfectly.
+
+Training goes: guess, see how wrong you were, work out which way to push each weight (that push is the **gradient**), push. With two processes, each has its own full copy of the model. If each copy pushed its own way, you'd soon have two different models and no idea which one to keep.
+
+DDP keeps them the same. Here it is on the smallest model there is: one weight, learning to multiply by 3, with four rows of data.
+
+![Two copies of a one-weight model. They start different and DDP gives both rank 0's weight. Each computes a gradient from its own half of the rows, minus 30.1 and minus 60.1. DDP averages them, so both hold minus 45.1, the same as one process with all four rows.](images/ddp-sc-average.svg ':class=scrolly')
+
+1. The two copies start different. Wrapping them in `DDP()` gives both rank 0's weight, −0.0075.
+2. Each works on its own two rows, and wants its own push: −30.1 and −60.1.
+3. DDP averages the two. Now both copies hold −45.1 and take the same step.
+4. One process with all four rows gets −45.1 as well. Same step, half the work each.
+
+That last one is why this whole idea works. Two halves and an average **are** the full batch. (When the halves are the same size and the loss is a mean, as here.)
+
+So the team is fine. Did you spot the words "its own two rows"? Somebody has to hand those out.
+
+## Nobody handed out the rows
+
+DDP doesn't. It averages gradients, and has no opinion about where they came from.
+
+Here is what each process read from eight rows, in batches of two:
+
+```text
+# what Omar had
+rank 0   [0, 1] [2, 3] [4, 5] [6, 7]
+rank 1   [0, 1] [2, 3] [4, 5] [6, 7]
+```
+
+Everything. Both of them. They compute the same gradient, average it with an identical one, and get back exactly what they already had. Then they pay for the meeting.
+
+The missing piece is `DistributedSampler`, which deals the rows out like cards:
+
+```python
+split = DistributedSampler(rows)            # deal the rows out by rank
+loader = DataLoader(rows, batch_size=2, sampler=split)
+```
+
+```text
+# with the sampler
+rank 0   [4, 7] [2, 1]
+rank 1   [0, 3] [5, 6]
+```
+
+Four rows each, none read twice. (If they don't divide evenly, it repeats a few so that everybody gets the same number.)
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: print the row count before you print the loss</summary>
+
+A falling loss looks the same whether the work is shared or repeated. The number of rows each process reads doesn't. Add processes, and it has to shrink.
+
+</details>
+
+One line, then. What does it buy?
+
+## Back to the stopwatch
+
+16,384 rows, one CPU thread per process, middle value of three epochs:
+
+| Processes | Sampler | Rows each one reads | One epoch |
+| --- | --- | --- | --- |
+| 1 | yes | 16,384 | 4.9 s |
+| 2 | **forgotten** | 16,384 | **6.0 s** |
+| 2 | yes | 8,192 | 2.9 s |
+| 4 | yes | 4,096 | 2.0 s |
+
+There is Omar's afternoon in row two, and what he was hoping for in row three.
+
+Row four is the honest one. Four processes, and only 2.5 times faster. After every step they all exchange a full set of gradients, and hiring more people doesn't make that meeting shorter. They also share one laptop's memory. I didn't measure how much each of the two costs.
+
+On GPUs the exchange runs over NVLink or the network, through the `nccl` backend. What it costs there has [its own page](/fields/benchmarks/nccl.md).
+
+## Three smaller surprises, in the order you'll meet them
+
+**The shuffle that never shuffles.** The sampler deals the same cards every epoch unless you tell it a new one has begun. One line at the top of the loop, and it's the line everybody forgets second:
+
+```python
+split.set_epoch(epoch)      # new epoch, new deal
+```
+
+**The batch that quietly grew.** `batch_size=256` means 256 *per process*. Four processes learn from 1,024 rows at each step and take a quarter as many steps, so the learning rate you tuned for one may not suit four.
+
+**The names that don't match.** DDP wraps your model, and every weight's name gets a `module.` in front. Save `model.module.state_dict()`, and a plain model can load it later. And save it from rank 0 only, or every process will write the same file.
+
+> **If you keep one thing:** DDP makes the copies agree. It never splits the work. That line is yours.
+
+A last one, for the bus: your epoch takes as long on 8 GPUs as it did on 1, and the loss looks lovely. What do you print first?
+
+When one machine isn't enough, [Launching Distributed Training on Slurm](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) puts a process on every node with the right rank.
+
+## Run it yourself
+
+Save either file and start it with two processes:
+
+```bash
+# one machine, two processes, no GPU needed
+torchrun --standalone --nproc_per_node=2 grads.py
+```
+
+<details>
+<summary>grads.py: the one-weight model, and its output</summary>
 
 ```python
 # grads.py: one weight, two processes, one averaged gradient
@@ -74,13 +176,6 @@ for r in range(2):                       # take turns printing
 dist.destroy_process_group()             # leave the group
 ```
 
-`torchrun` starts the processes and tells each one its rank:
-
-```bash
-# one machine, two processes
-torchrun --standalone --nproc_per_node=2 grads.py
-```
-
 ```text
 rank 0
   start weight   -0.0075, after DDP() -0.0075
@@ -94,17 +189,10 @@ rank 1
   one process    -45.1123
 ```
 
-Two things happened. The weights started different, and wrapping the model gave both processes rank 0's weight, so the copies begin equal. Then each half on its own wanted a different push (−30.1 and −60.1), and DDP left both processes holding the average, −45.1.
+</details>
 
-The last line is the one to enjoy: −45.1 is also what **one process with all four rows** computes. Two halves plus an average is the same step as the whole batch. (That holds when the parts are equal in size and the loss is a mean, as here.)
-
-So the maths is right. Then why was Omar slower?
-
-## Who told them to split the data?
-
-Look at `x, y = X[rank::2]` again. *I* split the rows. DDP never touched them.
-
-Omar hadn't split anything. Here is what each process reads from eight rows, in batches of two:
+<details>
+<summary>sampler.py: who reads which rows, and its output</summary>
 
 ```python
 # sampler.py: who reads which rows?
@@ -149,53 +237,11 @@ set_epoch  epoch 1 rank 0 [[5, 2], [7, 1]]
 set_epoch  epoch 1 rank 1 [[4, 6], [3, 0]]
 ```
 
-Without a sampler, both processes read all eight rows, in the same order. They compute the same gradient, average it with itself, and get what they already had. Two workers, one job, done twice.
-
-With `DistributedSampler`, each reads four rows and no row is read twice. (If the rows don't divide evenly, it repeats a few so that everybody gets the same number.) That is the line Omar was missing.
-
-There is a second trap in the same output. The two `sampler` epochs are identical: same rows, same order, same process, for as long as you train. Shuffling needs to know the epoch, and only you can tell it, with `set_epoch`. The last four lines show the difference.
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: print the row count before you print the loss</summary>
-
-A falling loss looks the same whether the work is shared or repeated. The number of rows each process reads per epoch doesn't: it has to shrink when you add processes.
+The two `sampler` epochs are identical. The two `set_epoch` ones aren't.
 
 </details>
 
-Does it pay, though? Time to put the stopwatch back.
-
-## The stopwatch
-
-The same small network (two hidden layers of 2,048), 16,384 rows, one CPU thread per process, batches of 256 per process. Middle value of three epochs:
-
-| Processes | Sampler | Rows read by rank 0 | One epoch |
-| --- | --- | --- | --- |
-| 1 | yes | 16,384 | 4.9 s |
-| 2 | **no** | 16,384 | 6.0 s |
-| 2 | yes | 8,192 | 2.9 s |
-| 4 | yes | 4,096 | 2.0 s |
-
-Row two is Omar's afternoon: all the rows, twice, plus the cost of averaging. Row three is what he wanted. And row four says something honest: four processes gave 2.5 times the speed, not 4. Every step ends with everybody exchanging a full set of gradients, and adding processes doesn't make that exchange any smaller. They also share one laptop's memory. I didn't measure how much each one costs.
-
-On GPUs you would use the `nccl` backend instead of `gloo`, and the exchange runs over NVLink or the network. [NCCL](/fields/benchmarks/nccl.md) is where that cost gets measured.
-
-## Three things that bite next
-
-**The batch grew.** `batch_size=256` is per process. With four processes each step learns from 1,024 rows, and there are a quarter as many steps. The learning rate you tuned for one process may not suit that.
-
-**The saved names changed.** The wrapped model puts `module.` before every name: `module.weight` instead of `weight`. Save `model.module.state_dict()`, and a plain model can load it later.
-
-**Everyone runs your whole script.** Every `print` and every `torch.save` happens once per process. Guard them with `if rank == 0:`.
-
-> **Takeaway:** DDP keeps the copies equal by averaging gradients. Splitting the data is your line to write: `DistributedSampler`, plus `set_epoch` every epoch.
-
-☕ Before you go: you train on 8 GPUs and one epoch takes as long as it did on 1. Which number do you print first?
-
-When one machine isn't enough, [Launching Distributed Training on Slurm](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) gets a process started on each node with the right rank.
-
-## How this was checked
-
-All outputs are from one laptop (Intel i7-11800H, no GPU used) with PyTorch 2.0.1 on CPU and the `gloo` backend. I started the scripts with `python -m torch.distributed.run`, which is what `torchrun` calls. The times come from a machine doing other things too, so trust the pattern and not the second digit. The stopwatch script isn't on the page: it is a plain training loop around the pieces above. The GPU sentence is from the documentation, not from a run.
+Run with PyTorch 2.0.1 on an Intel i7-11800H, CPU only, `gloo` backend. The stopwatch script isn't here: it is a plain training loop around these pieces, with two hidden layers of 2,048 and batches of 256. The laptop was doing other things too, so trust the pattern and not the second digit. What I say about GPUs comes from the documentation, not from a run.
 
 ## References
 

@@ -6,7 +6,7 @@
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`pytorch`](/.docs/generated/explore/tags/pytorch.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 - [PyTorch 101](/fields/libraries-frameworks-containers/101-pytorch.md) — Notes for starting with PyTorch: where to learn, data type precision, GPU properties, the training loop, making predictions, and saving and loading models. *(5 min)*  
   [`pytorch`](/.docs/generated/explore/tags/pytorch.md)
-- [Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) — DistributedDataParallel averages gradients between processes and nothing more. See it happen on a laptop with no GPU, and the missing sampler that makes two workers do the same job twice. *(intermediate · 6 min)*  
+- [Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) — Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot. *(intermediate · 5 min)*  
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`pytorch`](/.docs/generated/explore/tags/pytorch.md)
 
 [All tags](/.docs/generated/explore/tags.md)

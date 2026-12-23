@@ -12,7 +12,7 @@ Neural networks and deep architectures.
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`gpu`](/.docs/generated/explore/tags/gpu.md)
 - [Encoder-Decoder for Machine Translation](/fields/generative-ai/machine-translator/encoder-decoder.md) — The encoder-decoder idea behind neural machine translation, with a basic seq2seq model. *(intermediate · 3 min)*  
   [`encoder-decoder`](/.docs/generated/explore/tags/encoder-decoder.md) [`rnn`](/.docs/generated/explore/tags/rnn.md)
-- [Four Dots That Stopped a Field: A Short History of AI](/fields/deep-learning/concepts/history-of-ai.md) — From the 1958 perceptron to the transformer, told through one puzzle of four points that you can run yourself. Why AI got its winters, and what brought it back. *(beginner · 7 min)*  
+- [Four Dots That Stopped a Field: A Short History of AI](/fields/deep-learning/concepts/history-of-ai.md) — One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds. *(beginner · 7 min)*  
   [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
 - [Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract](/fields/schedulers/slurm-ai-clusters/launching-distributed-training.md) — Why a 2-node training job can run on one node, the environment PyTorch needs from Slurm, launching with srun or torchrun, and the double-launch trap - tested with PyTorch 2.15 on Slurm 23.11. *(intermediate · 7 min)*  
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`pytorch`](/.docs/generated/explore/tags/pytorch.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
@@ -29,7 +29,7 @@ Neural networks and deep architectures.
 - [The Ten-Layer Network That Learned Nothing](/fields/deep-learning/concepts/basics.md) — Neurons, loss and cost, and the common activation functions, explained from first principles. *(beginner · 32 min · long read)*  
   [`neural-networks`](/.docs/generated/explore/tags/neural-networks.md)
 - [Three Billion Weights for One Photo](/fields/deep-learning/concepts/convolution.md) — Convolution for computer vision, step by step: edge-detecting filters, padding, stride, multi-channel volumes, parameter counts and pooling layers. *(intermediate · 78 min · long read)*
-- [Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) — DistributedDataParallel averages gradients between processes and nothing more. See it happen on a laptop with no GPU, and the missing sampler that makes two workers do the same job twice. *(intermediate · 6 min)*  
+- [Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) — Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot. *(intermediate · 5 min)*  
   [`distributed-training`](/.docs/generated/explore/tags/distributed-training.md) [`pytorch`](/.docs/generated/explore/tags/pytorch.md)
 
 [All domains](/.docs/generated/explore/domains.md)

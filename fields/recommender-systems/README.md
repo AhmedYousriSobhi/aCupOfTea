@@ -1,9 +1,9 @@
 ---
 id: recommender-systems-first-look
-title: "You Might Also Like: How a Shop Guesses Your Next Tea"
+title: "One Empty Slot: How a Shop Guesses Your Next Tea"
 sidebar_label: Recommender Systems
 sidebar_group: Recommender Systems
-summary: Build a tiny recommender in plain Python, from bestsellers to "people who bought this", then test it on 400 made-up customers and see where the simple list wins.
+summary: Laila drinks mint and sage, and the shop has room to suggest one tea. Build the guess by hand and in plain Python, then find out why the lazy bestseller list ties with it.
 level: beginner
 type: concept
 status: stable
@@ -11,17 +11,25 @@ domains: [recommender-systems, machine-learning]
 relations:
   related: [unsupervised-learning, state-of-the-art-face-recognition]
 ---
-# You Might Also Like: How a Shop Guesses Your Next Tea
+# One Empty Slot: How a Shop Guesses Your Next Tea
 
-> A shop has seven customers and a list of what they bought. What should it offer Laila next? By the end you'll have a working recommender in plain Python, and you'll know the two questions that decide whether it's any good.
+![A shop page for Laila, who bought mint and sage. Under the words you might also like there is one empty slot, and two teas take turns in it: black tea with five buyers and hibiscus with two.](images/rec-empty-slot.svg)
 
-![Title card reading Recommender Systems](images/recommender-systems-01.png)
+Laila buys mint and sage. The shop's page has room for one more tea, and about a second of her attention.
 
-Laila buys mint tea and sage tea. She opens the shop's page, and there is room for one suggestion. Here is everything the shop knows:
+Black tea is the bestseller: five of the shop's seven customers drink it. Hibiscus has two. Any sensible shopkeeper puts the black tea there.
+
+The sensible shopkeeper is about to lose a sale.
+
+> The shop and its customers are invented. The code runs, and every score below came out of it.
+
+## Everything the shop knows
+
+It never asked anybody what they like. It only kept the receipts:
 
 | Customer | Bought |
 | --- | --- |
-| Laila | mint, sage |
+| **Laila** | mint, sage |
 | Omar | mint, sage, hibiscus |
 | Nadia | mint, sage, hibiscus, black |
 | Yara | black, earl grey |
@@ -29,25 +37,93 @@ Laila buys mint tea and sage tea. She opens the shop's page, and there is room f
 | Hana | black, assam |
 | Sami | black, mint |
 
-Nobody rated anything, and nobody filled in a form about their taste. There's only who bought what. It turns out that's enough to start.
+Look at who drinks the black tea. Mostly people who never touch mint. "Everybody buys it" is true, and it says nothing about Laila.
 
-## First try: offer the bestseller
+Now look at Omar and Nadia. They bought exactly what she bought, and then one more thing.
 
-Count the buyers and offer the most popular tea she doesn't have. That's black tea, with five buyers. Easy, and not stupid: popular things are popular for a reason.
+You just did it. That is **collaborative filtering**: let the other customers do the recommending. The only thing left is to teach it to a machine that can't look.
 
-But look who buys it. Yara, Tarek and Hana drink black, earl grey and assam. Laila drinks herbs. The bestseller list gives every customer the same answer, because it never looks at the customer.
+## Teaching it to count
 
-So let's look at her.
-
-## Second try: people who bought this
-
-Take two teas. If mostly the same people buy both, they belong together, and we don't need to know why. That's the whole idea, and it has a name: **collaborative filtering**, because the customers do the sorting for you.
-
-"Mostly the same people" needs a number. Count the buyers they share. Then divide, or black tea will look close to everything just because it's everywhere:
+Two teas are close when the same people buy both. So count the people they share. Then divide by how popular the two are, or black tea will look close to everything, only because it's everywhere:
 
 $$\text{close}(a, b) = \frac{\text{buyers of both}}{\sqrt{\text{buyers of } a \times \text{buyers of } b}}$$
 
-It gives 1 when exactly the same people buy both, and 0 when nobody does. (This is cosine similarity, for the days when somebody asks.)
+Zero means strangers, one means twins. (It's called cosine similarity, for the days when somebody asks.)
+
+![A grid of seven customers and four teas, with a dot for each purchase. Hibiscus shares two buyers with mint and two with sage, and scores 1.52 for Laila. Black tea shares two with mint and one with sage, and scores 0.71.](images/rec-sc-dots.svg ':class=scrolly')
+
+1. Laila's two teas. Four people buy mint, three buy sage.
+2. Hibiscus has two buyers, and both of them also buy mint: `2 / √(2 × 4)` is 0.71.
+3. Black has five buyers, but shares only two with mint: `2 / √(5 × 4)` is 0.45.
+4. Do the same with sage and add up. Hibiscus 1.52, black 0.71. It isn't even close.
+
+The tea with two buyers beats the tea with five. Put hibiscus in the slot.
+
+It looks right. But it looks right for Laila, and I picked Laila. Would you bet the shop on it?
+
+## Hide one and see
+
+You can't ask the future. You can do something sneakier: take a real customer, **hide one tea they did buy**, and see whether the recommender can guess it with three tries.
+
+I made up 400 customers in four groups, each group with ten teas of its own, plus three hits that everybody buys. Then I let three shopkeepers play, five times with a new crowd each time:
+
+| Offers three teas | Found the hidden one |
+| --- | --- |
+| At random | 6 to 9% |
+| The bestsellers | 33 to 36% |
+| Close to yours | 34 to 36% |
+
+Oh.
+
+All that counting and square roots, and it ties with a list anybody can write in one line. If you had stopped reading before this section, you'd have shipped it and told everyone it works.
+
+☕ Before you scroll: the two score the same. Are they really doing the same thing? What would you measure to find out?
+
+## The same score for different reasons
+
+Ask two more questions of the same five runs. How often did it find the hidden tea when that tea *wasn't* a hit? And how much of the shop did it ever show to anybody?
+
+| | Found, when not a hit | Different teas ever shown |
+| --- | --- | --- |
+| The bestsellers | 3 to 6% | 8 or 9 of 43 |
+| Close to yours | **38 to 43%** | **42 or 43 of 43** |
+
+There it is. The bestseller list wins its points by guessing hits, which people would have found anyway. For everything else it's worse than closing your eyes and pointing (random got 7 to 10%). And more than thirty teas sit on the shelf and are never shown to a soul.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: first beat the bestseller list</summary>
+
+It costs one line, and on the plain score it's hard to beat. If your model can't win against it on something you care about, you've built a slower bestseller list.
+
+</details>
+
+## Then somebody new walks in
+
+A new customer opens the page. She has bought nothing. The score adds up how close each tea is to *her* teas, and she has none, so everything gets zero.
+
+A new tea has it worse: nobody has bought it, so it's close to nothing, so it's never shown, so nobody buys it.
+
+This is the **cold start**, and more counting won't warm it up. For the new customer, show the bestsellers. Yes, the list we just made fun of. For the new tea, look at the tea itself: it's herbal, no caffeine, so it goes next to mint. Recommending by what a thing *is*, and not by who bought it, is called **content-based**.
+
+## The same trick with a bigger shop
+
+Amazon described its version in 2003, and you already know it: compare items instead of customers, and do the slow comparing in advance, so the page only has to look things up.
+
+The next step stops counting shared buyers. It learns a short list of numbers for every customer and every item, so that the two lists match when the person would like the thing. That's **matrix factorization**. It got famous through the Netflix Prize: a million dollars for predicting film ratings 10% better than Netflix could. A team collected in 2009, with 10.06%.
+
+> **If you keep one thing:** receipts are enough to make a good guess. A good score isn't enough to trust it. Ask what it found, and what it never shows.
+
+And one to argue about over tea: the shop now suggests hibiscus to everybody like Laila, and they buy it. Next month, mint and hibiscus look closer than ever. Did their taste change, or did the shop change it?
+
+Nearby: [grouping customers nobody labelled](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md), and [deciding whether two faces match](/fields/deep-learning/concepts/state-of-art.md) with this same cosine.
+
+## Run it yourself
+
+Both need Python and nothing else.
+
+<details>
+<summary>tea.py: what should Laila try next?</summary>
 
 ```python
 # tea.py: what should Laila try next?
@@ -89,55 +165,10 @@ assam      0.00   2 buyers
 earl grey  0.00   2 buyers
 ```
 
-Hibiscus wins, with two buyers against black tea's five. Do the first line by hand once and it stops being magic. Two people bought both hibiscus and mint (Omar and Nadia). Hibiscus has 2 buyers, mint has 4: `2 / √(2 × 4)` is 0.71. With sage it's `2 / √(2 × 3)`, 0.82. Add them: 1.52 after rounding.
-
-It looks right. But "looks right for Laila" is one customer, and I picked her.
-
-## Is it any good? Hide a tea and see
-
-You can't ask the future, but you can pretend. Take each customer, **hide one tea they really bought**, let the recommender offer three, and check whether the hidden one is among them. The share of customers where it is, is called the hit rate.
-
-I made up 400 customers for this: four groups with ten teas each, every group with its own taste, plus three hits that everybody buys. Then I ran it five times with different random customers. This is the range over the five runs:
-
-| Offer three teas | Hidden tea found | Found, when it wasn't a hit | Different teas ever offered |
-| --- | --- | --- | --- |
-| at random | 6 to 9% | 7 to 10% | 43 of 43 |
-| the bestsellers | 33 to 36% | 3 to 6% | 8 or 9 |
-| close to yours | 34 to 36% | 38 to 43% | 42 or 43 |
-
-☕ Stop at the first number column for a moment. Judging by that alone, which one would you ship?
-
-It's a tie. The bestseller list needs one line of code and scores the same as the clever one. Many a recommender has been launched without anyone checking that.
-
-The other columns break the tie. When the hidden tea was something only one group drinks, the bestsellers almost never found it, and they only ever showed eight or nine teas out of 43. The rest of the shop might as well not exist.
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: first beat the bestseller list</summary>
-
-It costs one line and it's hard to beat on the plain hit rate. If your model doesn't win against it on something you care about, you have a slower bestseller list.
-
 </details>
 
-## The customer who just walked in
-
-Now a new customer opens the page and has bought nothing. The score adds up closeness to *her* teas, and she has none, so every tea gets 0. The same goes for a new tea nobody has bought yet: it's close to nothing, so it's never offered, so nobody buys it.
-
-This is the **cold start** problem, and more of the same code won't fix it. You need something else to go on. For a new customer, start with the bestsellers, the thing we just made fun of. For a new tea, use what you know about the tea itself: it's herbal, it has no caffeine, so put it next to mint. That second approach is **content-based** recommendation.
-
-## Where this grows up
-
-Real shops do exactly this, with more care. Amazon described its version in 2003: compare items instead of customers, and do the heavy comparing in advance, so that the page only looks up a table.
-
-The next step is to stop comparing teas directly and learn a short list of numbers for each customer and each tea, so that the two lists match when the customer would like it. That's **matrix factorization**. It became famous with the Netflix Prize, a million dollars for predicting film ratings 10% better than Netflix did; a team collected it in 2009 with 10.06%. Neural recommenders are built on that same idea of learned lists.
-
-> **Takeaway:** who bought what is enough to recommend something. Before you trust it, hide real purchases, compare against the bestseller list, and look at how much of the shop it ever shows.
-
-One to take with you: the shop starts offering hibiscus to everyone like Laila, and they buy it. Next month's data says hibiscus and mint are closer than ever. Did their taste change, or did the shop do that?
-
-Close by on this site: [grouping things nobody labelled](/fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md), and [deciding whether two faces match](/fields/deep-learning/concepts/state-of-art.md), which uses this same cosine.
-
 <details>
-<summary>The test with 400 made-up customers</summary>
+<summary>hide.py: the test with 400 made-up customers</summary>
 
 ```python
 # hide.py: hide one tea per customer, then try to find it again
@@ -196,13 +227,11 @@ for seed in range(5):                        # five different crowds
 4 [('random', 8, 7, 43), ('bestsellers', 35, 3, 8), ('close to yours', 36, 40, 42)]
 ```
 
-Each entry is the name, the hit rate in percent, the hit rate for teas that aren't hits, and the number of different teas offered.
+Each entry is the name, the percentage found, the percentage found when it wasn't a hit, and how many different teas were ever offered.
 
 </details>
 
-## How this was checked
-
-Both scripts ran with Python 3.14.4 and nothing installed. The customers are invented, and I gave them clear tastes; real ones are messier, so expect the tie, not the exact percentages. Amazon's and Netflix's stories come from the sources below.
+Run with Python 3.14.4. I gave the made-up customers clear tastes, and real ones are messier, so expect the pattern and not the exact percentages.
 
 ## References
 

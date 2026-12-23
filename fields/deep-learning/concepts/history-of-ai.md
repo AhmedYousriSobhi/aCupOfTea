@@ -2,7 +2,7 @@
 id: history-of-ai
 title: "Four Dots That Stopped a Field: A Short History of AI"
 sidebar_label: History of AI
-summary: From the 1958 perceptron to the transformer, told through one puzzle of four points that you can run yourself. Why AI got its winters, and what brought it back.
+summary: One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds.
 type: concept
 status: stable
 level: beginner
@@ -13,17 +13,128 @@ relations:
 ---
 # Four Dots That Stopped a Field: A Short History of AI
 
-> In 1958 a machine learned to tell left from right, and newspapers met the thinking computer. Eleven years later a book showed what a machine like that can't learn, and the example fits on four dots. You'll run both, and the history around them will make sense.
+![Four dots on the corners of a square, two filled and two empty, on opposite corners. A straight line keeps turning, trying to put the filled dots on one side and the empty ones on the other. It never gets more than three of four right.](images/ai-four-dots.svg)
 
-In July 1958 the US Office of Naval Research showed off a room-sized IBM 704. It was fed punch cards, some marked on the left and some on the right. Nobody told it the rule. After 50 tries it had worked out which was which. *The New Yorker* called the idea behind it "the first serious rival to the human brain ever devised".
+One straight line. Filled dots on one side, empty dots on the other. Go on, try. Ten seconds.
 
-The idea was the **perceptron**, by a psychologist named Frank Rosenblatt. It's small enough to fit on this page.
+You can't. Nobody can. In 1969 two professors proved it in a book, and it helped send a whole field into the cold.
 
-## The machine that learns from being wrong
+The strange part is that the way out was known, and it's one more line.
 
-A perceptron multiplies each input by a weight, adds everything up, and says "yes" if the total is above zero. To learn, it does nothing clever: when it's right, it changes nothing; when it's wrong, it nudges the weights toward the right answer.
+## A machine that learns by being wrong
 
-Give it two inputs, each 0 or 1, and ask for a rule. AND means "yes when both are 1". OR means "yes when at least one is". XOR means "yes when exactly one is".
+Eleven years earlier, everyone was in love. In July 1958 the US Office of Naval Research showed off an IBM 704, a computer the size of a room, that was fed punch cards marked on the left or on the right. Nobody told it the rule. After 50 tries it had found it. *The New Yorker* called the idea "the first serious rival to the human brain ever devised".
+
+The idea was the **perceptron**, by a psychologist named Frank Rosenblatt. For something that rivals the human brain, it's short:
+
+```python
+got = int(a * x + b * y + c > 0)     # add things up, say yes or no
+miss = want - got                    # was I wrong?
+a += miss * x                        # if so, nudge. If not, relax
+b += miss * y
+c += miss
+```
+
+That's the learning. When it's right it does nothing. When it's wrong it leans a little toward the right answer, and tries again.
+
+It works, too. So what did the two professors find?
+
+## What one line can't do
+
+Look at the first line of that code: `a*x + b*y + c > 0`. On paper, that's a straight line. Yes on one side, no on the other. Whatever the perceptron learns, it can only ever draw one of those.
+
+![A square with four dots in four versions. AND and OR are each split by one straight line. For XOR the filled dots sit on opposite corners, and one line gets three of four right at best. Two lines catch both filled dots between them.](images/ai-sc-lines.svg ':class=scrolly')
+
+1. **AND**: yes only when both inputs are 1. One line does it. The perceptron needed 6 rounds.
+2. **OR**: yes when at least one is. Easier still: 4 rounds.
+3. **XOR**: yes when exactly one is. After 1,000 rounds it's still wrong. The best any line can do is 3 of 4.
+4. Two lines, and the filled dots are caught in between. That needs two perceptrons, and a third to combine them.
+
+Marvin Minsky and Seymour Papert put the proof in a book called *Perceptrons*. They knew about step 4. The trouble was the ones in the middle: when the final answer is wrong, *which* of them made the mistake, and how do you nudge it? Nobody had a good way to tell.
+
+Money hates that kind of question. It went elsewhere.
+
+## Winter, a summer, and another winter
+
+The rest of AI wasn't doing better. The name had been around since a 1955 proposal for a summer workshop at Dartmouth, and most people in the field worked with symbols and rules, not with brain-like machines. The demos were lovely. In 1973 Sir James Lighthill was asked to look into it for the UK's Parliament, and reported that the methods solved toys and fell apart on real problems. Britain cut its funding hard. In the US, DARPA was cutting too.
+
+They called it the **AI winter**.
+
+Then rules had their summer. In the 1980s companies bought **expert systems**: sit the expert down, write out what they know as rules, let the computer follow them. One called XCON configured orders for the computer maker DEC, and it saved real money. It also grew to thousands of rules, and somebody had to keep every one of them true.
+
+In 1987 the market for the special computers that ran such programs collapsed. Winter again. If you're keeping count, that's twice that a demo was mistaken for a product.
+
+## The blame, passed backwards
+
+In between, almost quietly, somebody had answered the question about the ones in the middle.
+
+In 1986 David Rumelhart, Geoffrey Hinton and Ronald Williams published a short paper in *Nature*. Swap the hard yes/no for a smooth curve, and you can work backwards from the mistake and calculate how much each one in the middle contributed. Everybody gets nudged by exactly their share of the blame. It's called **back-propagation**. They weren't the first to think of it, but theirs is the paper that made people use it.
+
+Four dots, two units in the middle, 20,000 rounds:
+
+```text
+wanted  [0, 1, 1, 0]
+got     [0.02, 0.98, 0.98, 0.02]
+solved from 17 of 20 random starts
+```
+
+Solved. Seventeen years late, with two extra units.
+
+Read the last line too, though. Three starts out of twenty got stuck and never found it. For years that was life with neural networks: right idea, bad days. ([Jun's ten-layer network](/fields/deep-learning/concepts/basics.md) had nothing but bad days, and that page shows why.)
+
+So they had the answer in 1986. What were they waiting for?
+
+## They were waiting for graphics cards
+
+And for photographs. The method was right, and it was starving.
+
+In 2012 three researchers in Toronto, Hinton among them, entered an image-recognition contest with a network of 60 million weights. It had learned from more than a million labelled photos, on two graphics cards made for playing games. The score is how often the right answer wasn't even in the first five guesses:
+
+| ImageNet contest, 2012 | Missed |
+| --- | --- |
+| Second place | 26.2% |
+| Theirs, **AlexNet** | **15.3%** |
+
+Most of the recipe was old: layers, back-propagation, and [convolutions](/fields/deep-learning/concepts/convolution.md) from the 1980s. What had changed was how much you could feed it, and a few tricks to keep a deep network trainable.
+
+Five years later, "Attention Is All You Need" threw out the word-by-word reading of [sequence models](/fields/deep-learning/concepts/sequence-models.md) and looked at all the words together. That's the **transformer**, the thing under today's chatbots. One of its selling points should sound familiar by now: it runs well on parallel hardware. You can feed it more.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: look for the four dots</summary>
+
+Every wave had a demo that worked and a simple case that didn't. The perceptron's fits on a napkin. When the next breakthrough arrives, find its four dots before you plan around it.
+
+</details>
+
+> **If you keep one thing:** the perceptron wasn't wrong. It was one layer short, and it took seventeen years to learn how to train that layer, and twenty-six more to feed it.
+
+<details>
+<summary>The dates, for the day you need one</summary>
+
+| Year | What happened | What it left behind |
+| --- | --- | --- |
+| 1955 | The Dartmouth proposal | The name "artificial intelligence" |
+| 1958 | Rosenblatt's perceptron | Learning from mistakes |
+| 1969 | *Perceptrons*, Minsky and Papert | Proof that one layer isn't enough |
+| 1973 | The Lighthill report | The first winter |
+| 1980s | Expert systems, XCON | Rules work, until you maintain them |
+| 1986 | Back-propagation in *Nature* | A way to teach the middle |
+| 1987 | The Lisp machine market collapses | The second winter |
+| 2012 | AlexNet | Data and GPUs change the result |
+| 2017 | The transformer | The base of today's language models |
+
+</details>
+
+Which leaves the question for today's machines. They write, they draw, they pass exams. What are *their* four dots?
+
+If you want to see the middle layers do real work, [start with the basics](/fields/deep-learning/concepts/basics.md).
+
+## Run it yourself
+
+Both need Python and nothing else.
+
+<details>
+<summary>perceptron.py: one line against AND, OR and XOR</summary>
 
 ```python
 # perceptron.py: Rosenblatt's rule on three tiny puzzles
@@ -59,44 +170,10 @@ OR solved in round 4: 1*x + 1*y + 0 > 0
 XOR still wrong after 1000 rounds
 ```
 
-AND took six rounds, OR took four. XOR never comes. A million rounds won't help either, and you can see why without any maths.
+</details>
 
-## Four dots and one line
-
-`a*x + b*y + c > 0` is a straight line across the page: yes on one side, no on the other. That's all a perceptron can draw. So put the four dots down and try to separate the ● (yes) from the ○ (no) with one ruler:
-
-```text
-     AND            OR            XOR
-
-  ○       ●      ●       ●      ●       ○
-
-
-  ○       ○      ○       ●      ○       ●
-```
-
-☕ Take ten seconds with the last one. Any angle you like.
-
-There's no such line. The two ● sit on opposite corners, and whatever side you put them on, a ○ comes along. The best a single line can do is three dots out of four.
-
-In 1969 Marvin Minsky and Seymour Papert published *Perceptrons*, a book of proofs about what such machines can and can't do, and this one became the famous one. The repair was no secret: use two lines, meaning two perceptrons, and a third to combine them. The authors knew that. What nobody had was a good way to *teach* the ones in the middle. When the final answer is wrong, which of the inner ones should be nudged, and by how much?
-
-Money and interest moved elsewhere. Four dots didn't do that alone, but they made a very good argument.
-
-## The winters
-
-Neural networks were only one branch. "Artificial intelligence" had been the name of the field since a 1955 proposal for a summer workshop at Dartmouth College, and most of its people worked with symbols and rules. They had the same problem in another costume: large promises, small demos.
-
-In 1973 Sir James Lighthill reported to the UK's Parliament that the methods worked on toy problems and fell apart on real ones. British funding was cut back hard, and in the US DARPA cut its own at around the same time. People call it the first **AI winter**.
-
-Then rules had their summer. In the 1980s companies bought **expert systems**: ask the experts, write down their rules, let the computer follow them. The best known, XCON, configured computer orders for Digital Equipment Corporation, and it did save money. It also grew to thousands of rules that somebody had to keep correct by hand. In 1987 the market for the special machines that ran such programs collapsed, and it got cold again.
-
-Meanwhile, the question about the inner ones had been answered.
-
-## 1986: somebody teaches the middle
-
-David Rumelhart, Geoffrey Hinton and Ronald Williams published a short paper in *Nature* on **back-propagation**. Replace the hard yes/no with a smooth curve, and you can work backwards from the error and compute how much each inner weight contributed. Then everybody gets nudged by their share. They weren't the first to have the idea, but this is the paper that made people use it.
-
-Here are the four dots again, with two units in the middle:
+<details>
+<summary>hidden.py: the same dots, with a layer in the middle</summary>
 
 ```python
 # hidden.py: the same four dots, with a middle layer
@@ -138,59 +215,9 @@ good = sum([round(o) for o in train(s)] == xor for s in range(20))
 print(f"solved from {good} of 20 random starts")
 ```
 
-```text
-wanted  [0, 1, 1, 0]
-got     [0.02, 0.98, 0.98, 0.02]
-solved from 17 of 20 random starts
-```
-
-Solved. And the last line is worth a look: three starts out of twenty got stuck. That's also part of the story. For years, training these networks was a craft with bad days, and a bigger network had more ways to go wrong. [Jun's ten-layer network](/fields/deep-learning/concepts/basics.md) learns nothing at all, and that page shows why.
-
-So the method was there in 1986. Why did the world wait until the 2010s?
-
-## 2012: the same idea, with enough of everything
-
-Because the method was hungry. In 2012 Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton entered an image contest with a network of 60 million parameters, trained on more than a million labelled photos, on two graphics cards made for games. They count a miss when the right answer isn't in the network's first five guesses:
-
-| ImageNet contest, 2012 | Missed |
-| --- | --- |
-| Second place | 26.2% |
-| Their network, AlexNet | **15.3%** |
-
-Eleven points between first and second. The recipe was mostly old: layers, back-propagation, and [convolutions](/fields/deep-learning/concepts/convolution.md) known since the 1980s. What was new was the amount of data, the amount of computing, and a few tricks to keep a deep network trainable.
-
-Five years later came the paper behind today's chatbots. "Attention Is All You Need" (2017) dropped the word-by-word reading of [sequence models](/fields/deep-learning/concepts/sequence-models.md) for a design that looks at all the words together, the **transformer**. One reason it won will sound familiar by now: it runs well on parallel hardware, so you can feed it more.
-
-## The whole road on one card
-
-No need to memorise it. It's here for the day you want a date:
-
-| Year | What happened | What it left behind |
-| --- | --- | --- |
-| 1955 | The Dartmouth proposal | The name "artificial intelligence" |
-| 1958 | Rosenblatt's perceptron | Learning from mistakes |
-| 1969 | *Perceptrons*, Minsky and Papert | Proof that one layer isn't enough |
-| 1973 | The Lighthill report | The first winter |
-| 1980s | Expert systems, XCON | Rules work, until you maintain them |
-| 1986 | Back-propagation in *Nature* | A way to teach the middle |
-| 1987 | The Lisp machine market collapses | The second winter |
-| 2012 | AlexNet | Data and GPUs change the result |
-| 2017 | The transformer | The base of today's language models |
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: ask what it can't draw</summary>
-
-Every wave had a demo that worked and a simple case that didn't. The perceptron's fits on four dots. When the next breakthrough arrives, look for its four dots before you plan around it.
-
 </details>
 
-> **Takeaway:** the perceptron wasn't wrong, it was one layer short. The missing part was a way to train the middle, and then enough data and computing to make it worth it.
-
-To see those middle layers do real work, start with [the basics](/fields/deep-learning/concepts/basics.md).
-
-## How this was checked
-
-Both scripts ran with Python 3.14.4 and nothing installed. The "three of four" for a single line comes from trying every combination of weights on a grid. This is a short history with one thread through it, so it leaves out a lot, such as search, games, speech, robots and reinforcement learning.
+Run with Python 3.14.4. "3 of 4 at best" comes from trying every combination of weights on a grid. This is a short history with one thread through it: search, games, speech, robots and reinforcement learning all deserve their own cup.
 
 ## References
 

@@ -4,6 +4,6 @@
 
 Recommendation and ranking techniques.
 
-- [You Might Also Like: How a Shop Guesses Your Next Tea](/fields/recommender-systems/README.md) — Build a tiny recommender in plain Python, from bestsellers to "people who bought this", then test it on 400 made-up customers and see where the simple list wins. *(beginner · 6 min)*
+- [One Empty Slot: How a Shop Guesses Your Next Tea](/fields/recommender-systems/README.md) — Laila drinks mint and sage, and the shop has room to suggest one tea. Build the guess by hand and in plain Python, then find out why the lazy bestseller list ties with it. *(beginner · 6 min)*
 
 [All domains](/.docs/generated/explore/domains.md)

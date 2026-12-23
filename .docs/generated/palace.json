@@ -7577,10 +7577,11 @@
       "fields/libraries-frameworks-containers/images/singularity-adder-sig.png"
     ],
     [
-      "Two Workers, Same Speed: What PyTorch DDP Does, and What It Leaves to You",
+      "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You",
       8,
       "",
-      "fields/libraries-frameworks-containers/102-pytorch-ddp"
+      "fields/libraries-frameworks-containers/102-pytorch-ddp",
+      "fields/libraries-frameworks-containers/images/ddp-same-rows.svg"
     ],
     [
       "An Estimated Time That Was Right on Average",
@@ -7755,7 +7756,8 @@
       "Four Dots That Stopped a Field: A Short History of AI",
       12,
       "concepts",
-      "fields/deep-learning/concepts/history-of-ai"
+      "fields/deep-learning/concepts/history-of-ai",
+      "fields/deep-learning/concepts/images/ai-four-dots.svg"
     ],
     [
       "Mira at the Bank Counter: Is This the Face on the ID?",
