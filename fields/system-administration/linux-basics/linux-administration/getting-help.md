@@ -78,12 +78,14 @@ A real one, the `README.Debian` of the GCC package, read with `less`:
 
 ## Help from Red Hat itself
 
-Red Hat has its own support: the customer support portal, with documentation, knowledge base articles and support tickets. When a problem is too complex to explain in a ticket, there is a command that explains it for you: `sosreport` gathers system information into a compressed tarball you can send to Red Hat support. It is a report on the system, an **SOS report**, and it can be what resolves a complex issue.
+Red Hat has its own support: the customer support portal, with documentation, knowledge base articles and support tickets. When a problem is too complex to explain in a ticket, there is a command that explains it for you: `sos report` gathers system information into a compressed tarball you can send to Red Hat support. It is a report on the system, an **SOS report**, and it can be what resolves a complex issue.
 
 ```bash
-# sosreport collects system information into an archive, for support
-sosreport
+# sos report collects system information into an archive, for support (needs root)
+sudo sos report
 ```
+
+(Older systems and older articles write it as one word, `sosreport`. On Rocky Linux 9 that name still runs, and tells you it is deprecated.)
 
 ## Where to look first
 
@@ -91,7 +93,7 @@ A short route for any command you meet, from the quickest to the widest:
 
 | Step | Where | How |
 |---|---|---|
-| 1 | The command itself | `ls --help` (or `-h`) prints a short usage summary |
+| 1 | The command itself | `ls --help` prints a short usage summary. (Many tools also take `-h`, but not `ls`: there it means human-readable sizes) |
 | 2 | Manual pages | `man ls` |
 | 3 | Info pages | `info cp`: often more detailed and structured than man |
 | 4 | Online documentation | Many distributions publish command references and guides; search for "Linux command name documentation" |
@@ -115,4 +117,4 @@ Sam found the flag in the `tar` manual and went back to bed. Reading is half of 
 | `man` versus `info`: when do you use which? | Both are documentation systems. `man` is concise; `info` is more extensive, for in-depth explanations. Choose by the depth you need. |
 | How do you reach package-specific documentation? | It is stored in `/usr/share/doc`. Go there, list the packages with `ls`, and read a file with `less`. |
 | What does Red Hat offer for support? | A customer support portal with documentation, knowledge base articles and support tickets, plus the SOS report for troubleshooting. |
-| What is an SOS report, and how do you make one in RHEL? | A collection of system information for troubleshooting complex issues. The `sosreport` command creates a compressed tarball you can share with Red Hat support. |
+| What is an SOS report, and how do you make one in RHEL? | A collection of system information for troubleshooting complex issues. The `sos report` command creates a compressed tarball you can share with Red Hat support. |

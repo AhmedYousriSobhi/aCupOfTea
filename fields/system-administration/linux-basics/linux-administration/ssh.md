@@ -45,17 +45,24 @@ ssh-keygen -t rsa -b 2048
 
 **2. Copy the public key to the server.** Use `ssh-copy-id`, or copy the contents of the public key file into `~/.ssh/authorized_keys` on the remote server yourself.
 
-**3. Configure SSH.** Edit `/etc/ssh/sshd_config`. You can change the default SSH port, turn off password authentication and enforce other security settings.
+**3. Turn passwords off.** So far the key is only a second way in: the password still works, for you and for anyone who guesses it. First check, in a new terminal, that the key logs you in. Then set these two lines in `/etc/ssh/sshd_config`:
+
+```text
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+```
+
+Keep the session you have open until you have logged in once more. If something is wrong, it is your way back. (The same file is where you change the port and other security settings.)
 
 **4. Restart the service**, to apply the change: `systemctl restart sshd`. (The service is `sshd` on Red Hat systems and `ssh` on Debian and Ubuntu.)
 
-After these four steps, nobody needs a password to log in, and nobody can guess one.
+After these four steps a password no longer opens the door, so nobody can guess one. Someone without a key gets `Permission denied (publickey)`.
 
 ## Locking the door further
 
 The same `sshd_config` is where you adapt the service to your organization's security policies:
 
-- **Restrict who may log in.** The `AllowUsers` and `AllowGroups` directives name the users or groups that are allowed. Everyone else is refused before anything else happens.
+- **Restrict who may log in.** The `AllowUsers` and `AllowGroups` directives name the users or groups that are allowed. Everyone else is refused, even with the right password. They are still asked for it, and see an ordinary `Permission denied`; only the server's log says why: `not allowed because not listed in AllowUsers`.
 - **Change the default port (22).** It makes your SSH service harder to find for unauthorized users, which minimizes exposure to common attacks. It is a basic measure, not a replacement for keys.
 - **Customizing the service** also lets you control access, enforce security settings and improve the service's performance.
 

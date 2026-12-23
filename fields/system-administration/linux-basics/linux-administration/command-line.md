@@ -21,7 +21,7 @@ There are two ways to it, and an admin keeps both in their fingers:
 | Where you are | Keys | What you get |
 |---|---|---|
 | The desktop is broken or absent | `Ctrl+Alt+F3` (or F4, F5...) | a plain text login on a virtual terminal |
-| The desktop works (GNOME) | `Ctrl+Alt+T` | a terminal emulator in a window |
+| The desktop works | `Ctrl+Alt+T` on Ubuntu, the applications menu elsewhere | a terminal emulator in a window |
 
 ## The console, when the desktop is gone
 
@@ -31,7 +31,7 @@ This is the door for recovery and maintenance, because it needs no desktop at al
 
 ## The desktop, when it works
 
-Open the applications menu and look for the terminal, or press `Ctrl+Alt+T`. A terminal emulator is the command line in a window. You run exactly the same commands as on the console, and you can jump between graphical and command-line work without logging out.
+Open the applications menu and look for the terminal, or press `Ctrl+Alt+T` on Ubuntu. (Red Hat's GNOME has no such shortcut; you can add one in Settings, under Keyboard.) A terminal emulator is the command line in a window. You run exactly the same commands as on the console, and you can jump between graphical and command-line work without logging out.
 
 ![Empty Ubuntu terminal window showing only the shell prompt](images/linux-administration-i-02.png)
 
