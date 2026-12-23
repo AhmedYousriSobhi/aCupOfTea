@@ -1,6 +1,15 @@
 ---
+id: clustering-evaluation
+title: "Naming Your Clusters: From Cluster 0 to a Real Group"
 summary: How to inspect clusters and turn them into groups you can name, including why only the first two PCA components are plotted and how to describe each cluster.
 sidebar_group: Clustering Evaluation
+level: intermediate
+type: guide
+status: stable
+domains: [machine-learning, statistics]
+tags: [clustering, model-evaluation]
+relations:
+  related: [unsupervised-learning, principal-component-analysis]
 ---
 # Tabular Data - DATA EVALUATION - CLUSTERING
 

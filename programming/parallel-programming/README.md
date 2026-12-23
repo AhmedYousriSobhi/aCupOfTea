@@ -31,11 +31,11 @@ Anyone whose job is too big or too slow for a single process.
 | [where-parallelism-lives](/programming/parallel-programming/where-parallelism-lives.md) | Part 1, theory: one 8-core CPU drawn part by part, no code |
 | [three-kinds-of-parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md) | Part 2, practice: ILP, SIMD and threads measured, with the peak-FLOPS formula |
 | [the-wrong-answer-that-never-changed](/programming/parallel-programming/the-wrong-answer-that-never-changed.md) | Races, locks, false sharing and schedules on one small loop, with a playground of 480 recorded programs |
-| [mpi](/programming/parallel-programming/mpi.md) | Message Passing Interface for distributed computing |
+| [mpi](/programming/parallel-programming/mpi.md) | Two processes swap a buffer: why it works small, hangs large, and the call that fixes it |
 
 | Directory | Description |
 |-----------|-------------|
 | [parallelism-code](/programming/parallel-programming/parallelism-code/build.sh) | The C programs and scripts behind the measurements |
 | [labs](/programming/parallel-programming/where-parallelism-lives.md?id=try-it-how-many-cycles-does-one-addition-really-cost) | Interactive labs inside Part 1: one core cycle by cycle, vector lanes, and threads on 8 cores. Another on its own page: [Right, then fast](/programming/parallel-programming/the-wrong-answer-that-never-changed.md?id=try-it-can-you-make-it-right-then-fast) |
 
-So far this folder holds the CPU foundations page and the MPI references. Memory, placement and GPU parallelism are not written yet.
+So far this folder holds the CPU foundations pages and a first MPI page. Memory, placement and GPU parallelism are not written yet.

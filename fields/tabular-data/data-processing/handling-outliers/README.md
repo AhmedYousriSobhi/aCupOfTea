@@ -1,6 +1,14 @@
 ---
+id: handling-outliers
+title: "Should You Delete the Outliers?"
 summary: A checklist of factors to weigh before deleting outliers in a customer segmentation task, since the answer depends on context.
 sidebar_group: Outliers
+level: beginner
+type: guide
+status: stable
+domains: [machine-learning, statistics]
+relations:
+  related: [feature-analysis, clustering-evaluation]
 ---
 # Tabular Data - Data Processing - Handling Outliers
 

@@ -1,6 +1,15 @@
 ---
+id: langchain
+title: "What LangChain Is and Why People Use It"
 summary: What LangChain is, why people use it to build applications around language models, and where it came from.
 sidebar_group: Langchain
+level: beginner
+type: note
+status: stable
+domains: [generative-ai]
+tags: [llm]
+relations:
+  related: [llm-engineer-journey, llm-vscode]
 ---
 # Generative AI - Langchain
 > What LangChain is, why people reach for it, and where it came from.

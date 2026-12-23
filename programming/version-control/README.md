@@ -1,5 +1,13 @@
 ---
+id: version-control-overview
+title: "Version Control: Git, GitHub and How to Undo"
 summary: What version control gives you, how Git and GitHub fit together, and which page to open when a Git situation gets messy.
+level: beginner
+type: concept
+status: stable
+domains: [software-engineering]
+relations:
+  related: [git-cli, git-know-how, git-case-study]
 ---
 # Version Control - Overview
 

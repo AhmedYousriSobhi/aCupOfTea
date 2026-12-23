@@ -291,11 +291,6 @@
         "title": "OSU Benchmarks, Explained Like You're Debugging Them at 2 AM"
       },
       {
-        "id": "pytorch-ddp",
-        "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "PyTorch DDP"
-      },
-      {
         "id": "cluster-network-journey",
         "path": "fields/system-administration/cluster-network-journey.md",
         "title": "The Cluster Network Engineer's Journey: From Half the Cluster Is Unreachable to Feeding Every GPU"
@@ -304,6 +299,11 @@
         "id": "performance-engineering-journey",
         "path": "fields/benchmarks/performance-engineering-journey.md",
         "title": "The Performance Engineer's Journey: Is It Fast, and Compared to What?"
+      },
+      {
+        "id": "pytorch-ddp",
+        "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": [
@@ -573,6 +573,11 @@
         "id": "spread-and-position",
         "path": "fields/data-science/probability-statistics/describing-data/spread-and-position.md",
         "title": "Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot"
+      },
+      {
+        "id": "statistics-curriculum",
+        "path": "fields/statistics/README.md",
+        "title": "Statistics: Why It Matters, and a Curriculum"
       },
       {
         "id": "the-bell-curve",
@@ -1186,6 +1191,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "history-of-ai",
+        "path": "fields/deep-learning/concepts/history-of-ai.md",
+        "title": "Four Dots That Stopped a Field: A Short History of AI"
+      },
+      {
         "id": "reinforcement-learning-basics",
         "path": "fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md",
         "title": "Reinforcement Learning Basics"
@@ -1234,6 +1244,11 @@
     ],
     "related": [
       {
+        "id": "history-of-ai",
+        "path": "fields/deep-learning/concepts/history-of-ai.md",
+        "title": "Four Dots That Stopped a Field: A Short History of AI"
+      },
+      {
         "id": "dip-spatial-filtering",
         "path": "fields/digital-image-processing/spatial-filtering.md",
         "title": "One Bad Pixel: Spatial Filtering"
@@ -1247,6 +1262,27 @@
       }
     ]
   },
+  "fields/deep-learning/concepts/history-of-ai.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "sequence-models",
+        "path": "fields/deep-learning/concepts/sequence-models.md",
+        "title": "The Autocomplete That Forgot the Start of the Sentence"
+      },
+      {
+        "id": "deep-learning-basics",
+        "path": "fields/deep-learning/concepts/basics.md",
+        "title": "The Ten-Layer Network That Learned Nothing"
+      },
+      {
+        "id": "convolution",
+        "path": "fields/deep-learning/concepts/convolution.md",
+        "title": "Three Billion Weights for One Photo"
+      }
+    ],
+    "required_by": []
+  },
   "fields/deep-learning/concepts/sequence-models.md": {
     "prerequisites": [
       {
@@ -1256,6 +1292,11 @@
       }
     ],
     "related": [
+      {
+        "id": "history-of-ai",
+        "path": "fields/deep-learning/concepts/history-of-ai.md",
+        "title": "Four Dots That Stopped a Field: A Short History of AI"
+      },
       {
         "id": "data-scientist-journey",
         "path": "fields/data-science/data-scientist-journey.md",
@@ -1288,7 +1329,13 @@
         "title": "Three Billion Weights for One Photo"
       }
     ],
-    "related": [],
+    "related": [
+      {
+        "id": "recommender-systems-first-look",
+        "path": "fields/recommender-systems/README.md",
+        "title": "One Empty Slot: How a Shop Guesses Your Next Tea"
+      }
+    ],
     "required_by": []
   },
   "fields/deep-learning/deep-learning-journey.md": {
@@ -1333,6 +1380,17 @@
         "id": "deep-learning-basics",
         "path": "fields/deep-learning/concepts/basics.md",
         "title": "The Ten-Layer Network That Learned Nothing"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/design-patterns/feature-cross/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
       }
     ],
     "required_by": []
@@ -1570,6 +1628,17 @@
         "id": "sysadmin-journey",
         "path": "fields/system-administration/sysadmin-journey.md",
         "title": "The Sysadmin Journey: How You End Up Keeping the GPUs Busy"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/devops/kubernetes/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "aws-for-hpc",
+        "path": "programming/software-skills-and-tools/aws/README.md",
+        "title": "AWS Services for HPC Systems"
       }
     ],
     "required_by": []
@@ -2725,6 +2794,33 @@
     ],
     "required_by": []
   },
+  "fields/generative-ai/evaluation-and-debugging/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/generative-ai/langchain/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "llm-vscode",
+        "path": "fields/generative-ai/llm-vscode/README.md",
+        "title": "Code Suggestions in VS Code with LLM-VSCode and StarCoder"
+      },
+      {
+        "id": "llm-engineer-journey",
+        "path": "fields/generative-ai/llm-engineer-journey.md",
+        "title": "The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast"
+      }
+    ],
+    "required_by": []
+  },
   "fields/generative-ai/llm-engineer-journey.md": {
     "prerequisites": [],
     "related": [
@@ -2772,6 +2868,16 @@
         "id": "deep-learning-basics",
         "path": "fields/deep-learning/concepts/basics.md",
         "title": "The Ten-Layer Network That Learned Nothing"
+      },
+      {
+        "id": "tracking-training-runs-wandb",
+        "path": "fields/generative-ai/evaluation-and-debugging/README.md",
+        "title": "Tracking Training Runs with Weights & Biases"
+      },
+      {
+        "id": "langchain",
+        "path": "fields/generative-ai/langchain/README.md",
+        "title": "What LangChain Is and Why People Use It"
       }
     ],
     "required_by": []
@@ -2893,6 +2999,17 @@
         "title": "Sparsity vs Quantization: Who Pays, and Who Wins"
       }
     ]
+  },
+  "fields/generative-ai/llm-vscode/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "langchain",
+        "path": "fields/generative-ai/langchain/README.md",
+        "title": "What LangChain Is and Why People Use It"
+      }
+    ],
+    "required_by": []
   },
   "fields/generative-ai/machine-translator/encoder-decoder.md": {
     "prerequisites": [
@@ -3031,7 +3148,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "PyTorch DDP"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": []
@@ -3112,7 +3229,7 @@
       {
         "id": "pytorch-ddp",
         "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-        "title": "PyTorch DDP"
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ]
   },
@@ -3151,6 +3268,27 @@
         "id": "dask-101",
         "path": "fields/libraries-frameworks-containers/101-dask.md",
         "title": "Dask"
+      },
+      {
+        "id": "slurm-distributed-training",
+        "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
+        "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/recommender-systems/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
+      },
+      {
+        "id": "state-of-the-art-face-recognition",
+        "path": "fields/deep-learning/concepts/state-of-art.md",
+        "title": "Mira at the Bank Counter: Is This the Face on the ID?"
       }
     ],
     "required_by": []
@@ -3468,6 +3606,11 @@
         "id": "slurm-job-script-tale",
         "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
         "title": "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise"
+      },
+      {
+        "id": "pytorch-ddp",
+        "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
+        "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
       }
     ],
     "required_by": [
@@ -5018,6 +5161,17 @@
     ],
     "required_by": []
   },
+  "fields/statistics/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "probability-statistics-series",
+        "path": "fields/data-science/probability-statistics/README.md",
+        "title": "Probability & Statistics, One Sip at a Time"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md": {
     "prerequisites": [
       {
@@ -6506,9 +6660,9 @@
     "prerequisites": [],
     "related": [
       {
-        "id": "mpi-reading-list",
+        "id": "mpi-first-exchange",
         "path": "programming/parallel-programming/mpi.md",
-        "title": "MPI - Message Passing Interface"
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
       }
     ],
     "required_by": []
@@ -6643,6 +6797,11 @@
       }
     ],
     "related": [
+      {
+        "id": "mpi-first-exchange",
+        "path": "programming/parallel-programming/mpi.md",
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
+      },
       {
         "id": "three-kinds-of-parallelism",
         "path": "programming/parallel-programming/three-kinds-of-parallelism.md",
@@ -6892,6 +7051,11 @@
         "id": "supervised-regression",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
         "title": "The Column That Raised R² and Broke the Model"
+      },
+      {
+        "id": "xgboost",
+        "path": "fields/tabular-data/data-modeling/xgboost/README.md",
+        "title": "XGBoost, from Ensembles and Boosting Up"
       }
     ],
     "required_by": []
@@ -6910,6 +7074,11 @@
         "title": "Predicting the Gaps, and Making the Data Too Tidy"
       },
       {
+        "id": "regression-metrics",
+        "path": "fields/tabular-data/data-evaluation/regression/README.md",
+        "title": "Regression Metrics: Which Kind of Wrong Do You Mind?"
+      },
+      {
         "id": "bias-variance-trade-off",
         "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
         "title": "The Model That Scored Zero Error and Failed in Production"
@@ -6918,6 +7087,11 @@
         "id": "two-things-moving-together",
         "path": "fields/data-science/probability-statistics/inference/two-things-moving-together.md",
         "title": "Two Things Moving Together: Correlation and the Line"
+      },
+      {
+        "id": "xgboost",
+        "path": "fields/tabular-data/data-modeling/xgboost/README.md",
+        "title": "XGBoost, from Ensembles and Boosting Up"
       }
     ],
     "required_by": []
@@ -6926,9 +7100,19 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "clustering-evaluation",
+        "path": "fields/tabular-data/data-evaluation/clustering/README.md",
+        "title": "Naming Your Clusters: From Cluster 0 to a Real Group"
+      },
+      {
         "id": "supervised-classification",
         "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
         "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
+      },
+      {
+        "id": "recommender-systems-first-look",
+        "path": "fields/recommender-systems/README.md",
+        "title": "One Empty Slot: How a Shop Guesses Your Next Tea"
       },
       {
         "id": "reinforcement-learning-basics",
@@ -7002,6 +7186,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "feature-cross",
+        "path": "fields/design-patterns/feature-cross/README.md",
+        "title": "Feature Cross: Hand the Model the Combination"
+      },
+      {
         "id": "ml-workflow-and-eda",
         "path": "fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md",
         "title": "One Metric in Twenty Was \"Significant\""
@@ -7010,6 +7199,11 @@
         "id": "samples-data-types-and-tables",
         "path": "fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md",
         "title": "Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It"
+      },
+      {
+        "id": "handling-outliers",
+        "path": "fields/tabular-data/data-processing/handling-outliers/README.md",
+        "title": "Should You Delete the Outliers?"
       },
       {
         "id": "principal-component-analysis",
@@ -7056,6 +7250,32 @@
     ],
     "required_by": []
   },
+  "fields/tabular-data/data-evaluation/clustering/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "sklearn-pipeline-diagram",
+        "path": "fields/tabular-data/data-modeling/pipeline/README.md",
+        "title": "A scikit-learn Pipeline in One Diagram"
+      },
+      {
+        "id": "unsupervised-learning",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-unsupervised.md",
+        "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
+      },
+      {
+        "id": "handling-outliers",
+        "path": "fields/tabular-data/data-processing/handling-outliers/README.md",
+        "title": "Should You Delete the Outliers?"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Thirty Columns, Six Real Ones"
+      }
+    ],
+    "required_by": []
+  },
   "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md": {
     "prerequisites": [],
     "related": [
@@ -7078,6 +7298,22 @@
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      },
+      {
+        "id": "xgboost",
+        "path": "fields/tabular-data/data-modeling/xgboost/README.md",
+        "title": "XGBoost, from Ensembles and Boosting Up"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-evaluation/regression/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "The Column That Raised R² and Broke the Model"
       }
     ],
     "required_by": []
@@ -7085,6 +7321,11 @@
   "fields/tabular-data/data-feature-engineering/pca.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "sklearn-pipeline-diagram",
+        "path": "fields/tabular-data/data-modeling/pipeline/README.md",
+        "title": "A scikit-learn Pipeline in One Diagram"
+      },
       {
         "id": "feature-analysis",
         "path": "fields/tabular-data/data-eda/feature-analysis.md",
@@ -7096,9 +7337,51 @@
         "title": "How Many Kinds of Customers? Nobody Knows, Not Even the Data"
       },
       {
+        "id": "clustering-evaluation",
+        "path": "fields/tabular-data/data-evaluation/clustering/README.md",
+        "title": "Naming Your Clusters: From Cluster 0 to a Real Group"
+      },
+      {
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-modeling/pipeline/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "clustering-evaluation",
+        "path": "fields/tabular-data/data-evaluation/clustering/README.md",
+        "title": "Naming Your Clusters: From Cluster 0 to a Real Group"
+      },
+      {
+        "id": "principal-component-analysis",
+        "path": "fields/tabular-data/data-feature-engineering/pca.md",
+        "title": "Thirty Columns, Six Real Ones"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-modeling/xgboost/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "supervised-classification",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-classification.md",
+        "title": "Ninety-Nine Percent Accurate, and It Found Nobody"
+      },
+      {
+        "id": "supervised-regression",
+        "path": "fields/tabular-data/concept-in-machine-learning/ml-supervised-regression.md",
+        "title": "The Column That Raised R² and Broke the Model"
+      },
+      {
+        "id": "bias-variance-trade-off",
+        "path": "fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off.md",
+        "title": "The Model That Scored Zero Error and Failed in Production"
       }
     ],
     "required_by": []
@@ -7159,6 +7442,22 @@
         "id": "machine-learning-journey",
         "path": "fields/tabular-data/machine-learning-journey.md",
         "title": "The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/tabular-data/data-processing/handling-outliers/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "feature-analysis",
+        "path": "fields/tabular-data/data-eda/feature-analysis.md",
+        "title": "Four Columns, Four Verdicts"
+      },
+      {
+        "id": "clustering-evaluation",
+        "path": "fields/tabular-data/data-evaluation/clustering/README.md",
+        "title": "Naming Your Clusters: From Cluster 0 to a Real Group"
       }
     ],
     "required_by": []
@@ -7480,9 +7779,19 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "openmp-mpi-threads-and-ranks",
+        "path": "fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md",
+        "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
+      },
+      {
         "id": "openmp-and-open-mpi-overview",
         "path": "fields/system-administration/openmp-and-open-mpi/README.md",
         "title": "OpenMP and Open MPI - Overview"
+      },
+      {
+        "id": "parallel-programmer-journey",
+        "path": "programming/parallel-programming/parallel-programmer-journey.md",
+        "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
       }
     ],
     "required_by": []
@@ -7514,6 +7823,11 @@
         "id": "slurm-distributed-training",
         "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
         "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      },
+      {
+        "id": "mpi-first-exchange",
+        "path": "programming/parallel-programming/mpi.md",
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -7743,6 +8057,17 @@
     ],
     "required_by": []
   },
+  "programming/software-skills-and-tools/aws/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "kubernetes-overview",
+        "path": "fields/devops/kubernetes/README.md",
+        "title": "Kubernetes for HPC People - Overview"
+      }
+    ],
+    "required_by": []
+  },
   "programming/software-skills-and-tools/build-process.md": {
     "prerequisites": [],
     "related": [
@@ -7765,6 +8090,27 @@
     ],
     "required_by": []
   },
+  "programming/version-control/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "git-case-study",
+        "path": "programming/version-control/case-study.md",
+        "title": "Git - Case Study"
+      },
+      {
+        "id": "git-know-how",
+        "path": "programming/version-control/know-how.md",
+        "title": "Git - Know How?"
+      },
+      {
+        "id": "git-cli",
+        "path": "programming/version-control/git-cli.md",
+        "title": "Git CLI"
+      }
+    ],
+    "required_by": []
+  },
   "programming/version-control/case-study.md": {
     "prerequisites": [],
     "related": [
@@ -7777,6 +8123,11 @@
         "id": "git-cli",
         "path": "programming/version-control/git-cli.md",
         "title": "Git CLI"
+      },
+      {
+        "id": "version-control-overview",
+        "path": "programming/version-control/README.md",
+        "title": "Version Control: Git, GitHub and How to Undo"
       }
     ],
     "required_by": []
@@ -7798,6 +8149,11 @@
         "id": "git-tips",
         "path": "tips/version-control-git.md",
         "title": "Tips - Version Control - Git"
+      },
+      {
+        "id": "version-control-overview",
+        "path": "programming/version-control/README.md",
+        "title": "Version Control: Git, GitHub and How to Undo"
       }
     ],
     "required_by": []
@@ -7819,6 +8175,11 @@
         "id": "git-tips",
         "path": "tips/version-control-git.md",
         "title": "Tips - Version Control - Git"
+      },
+      {
+        "id": "version-control-overview",
+        "path": "programming/version-control/README.md",
+        "title": "Version Control: Git, GitHub and How to Undo"
       }
     ],
     "required_by": []

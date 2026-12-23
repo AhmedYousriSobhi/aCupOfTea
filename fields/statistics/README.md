@@ -1,5 +1,14 @@
 ---
+id: statistics-curriculum
+title: "Statistics: Why It Matters, and a Curriculum"
 summary: Why statistics matters for machine learning, what it is, and a module-by-module curriculum from descriptive statistics to probability, distributions and sampling.
+level: beginner
+type: concept
+status: stable
+domains: [statistics, machine-learning]
+tags: [statistics]
+relations:
+  related: [probability-statistics-series]
 ---
 # Statistics
 ![Title card reading Statistics under the heading Mathematics](images/statistics-01.png)

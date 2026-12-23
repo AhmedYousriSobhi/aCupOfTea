@@ -19,6 +19,8 @@ Statistical methods and probability.
   [`clustering`](/.docs/generated/explore/tags/clustering.md)
 - [Inference, Technically: Sampling Distributions, Intervals, Tests and Regression](/fields/data-science/probability-statistics/inference/technical-reference.md) — The formal layer under parts 12 to 15: the sampling distribution of the mean, intervals and the t distribution, p-values and permutation tests, multiple testing, and least-squares regression. *(intermediate · 6 min)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
+- [Naming Your Clusters: From Cluster 0 to a Real Group](/fields/tabular-data/data-evaluation/clustering/README.md) — How to inspect clusters and turn them into groups you can name, including why only the first two PCA components are plotted and how to describe each cluster. *(intermediate · 3 min)*  
+  [`clustering`](/.docs/generated/explore/tags/clustering.md) [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 - [One Average for Studios and Villas Is Wrong](/fields/tabular-data/data-processing/handling-missing-data/mean-imputing.md) — How to fill missing values with a column mean, or with a mean per category, in pandas. *(beginner · 4 min)*
 - [One Metric in Twenty Was "Significant"](/fields/tabular-data/concept-in-machine-learning/data-eda-analysis.md) — The machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features, select variables, and tell correlation from causation. *(intermediate · 35 min · long read)*
 - [Pick and Compute the Right Probability Model](/fields/data-science/probability-statistics/probability/quick-guide.md) — A cheat sheet for parts 7 to 11 - the method, the code and the expected output for counting outcomes, flipping a test result, expected value, binomial or Poisson, and the normal curve. *(beginner · 2 min)*  
@@ -30,9 +32,14 @@ Statistical methods and probability.
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Probability, Technically: Definitions, Identities and Assumptions](/fields/data-science/probability-statistics/probability/technical-reference.md) — The formal layer under parts 7 to 11: axioms, Bayes in odds form, pmf, cdf and density, moment rules, the Poisson limit, the normal approximation and each model's assumptions. *(intermediate · 6 min)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
+- [Regression Metrics: Which Kind of Wrong Do You Mind?](/fields/tabular-data/data-evaluation/regression/README.md) — A comparison of regression evaluation metrics, including MSE, RMSE, MAE, R-squared, MAPE, RMSLE, MedAE, explained variance, AIC and BIC. *(intermediate · 9 min)*  
+  [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
 - [Samples, Data Types and Tables: Who You Asked, What Kind of Column, How to Count It](/fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables.md) — A sample speaks for a crowd only if you chose it fairly. The kind of column decides which arithmetic is allowed, and a frequency table counts it without losing the shape, if the drawers touch. *(beginner · 15 min · long read)*  
   [`sampling`](/.docs/generated/explore/tags/sampling.md) [`statistics`](/.docs/generated/explore/tags/statistics.md)
+- [Should You Delete the Outliers?](/fields/tabular-data/data-processing/handling-outliers/README.md) — A checklist of factors to weigh before deleting outliers in a customer segmentation task, since the answer depends on context. *(beginner · 3 min)*
 - [Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot](/fields/data-science/probability-statistics/describing-data/spread-and-position.md) — Mean, median and mode are three attitudes to how a long walk hurts; spread is the walking left over. A value then has a position only in its crowd: rank (percentile) or distance (z-score). *(beginner · 14 min · long read)*  
+  [`statistics`](/.docs/generated/explore/tags/statistics.md)
+- [Statistics: Why It Matters, and a Curriculum](/fields/statistics/README.md) — Why statistics matters for machine learning, what it is, and a module-by-module curriculum from descriptive statistics to probability, distributions and sampling. *(beginner · 16 min · long read)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Summarise a Data Set: Which Number, Which Picture](/fields/data-science/probability-statistics/describing-data/quick-guide.md) — A cheat sheet for parts 1 to 6 - choose a sampling method, classify the data, pick the picture, pick the middle and the spread, and place one value in its crowd. *(beginner · 3 min)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)

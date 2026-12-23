@@ -26,6 +26,8 @@
   [`sampling`](/.docs/generated/explore/tags/sampling.md) [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Spread and Position: Variance, n − 1, Percentiles, Z-Scores and the Box Plot](/fields/data-science/probability-statistics/describing-data/spread-and-position.md) — Mean, median and mode are three attitudes to how a long walk hurts; spread is the walking left over. A value then has a position only in its crowd: rank (percentile) or distance (z-score). *(beginner · 14 min · long read)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
+- [Statistics: Why It Matters, and a Curriculum](/fields/statistics/README.md) — Why statistics matters for machine learning, what it is, and a module-by-module curriculum from descriptive statistics to probability, distributions and sampling. *(beginner · 16 min · long read)*  
+  [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [Summarise a Data Set: Which Number, Which Picture](/fields/data-science/probability-statistics/describing-data/quick-guide.md) — A cheat sheet for parts 1 to 6 - choose a sampling method, classify the data, pick the picture, pick the middle and the spread, and place one value in its crowd. *(beginner · 3 min)*  
   [`statistics`](/.docs/generated/explore/tags/statistics.md)
 - [The Bell Curve: Probability as Area, and One Ruler for Every Bell](/fields/data-science/probability-statistics/probability/the-bell-curve.md) — Many small nudges add up to a bell. For continuous data probability is area, and the z-score makes every bell the same bell, so one table serves all of them, until the data are not a bell. *(intermediate · 8 min)*  
