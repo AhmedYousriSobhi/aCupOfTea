@@ -208,7 +208,7 @@ The price of the shortcut:
 | What can go wrong | Why |
 |---|---|
 | Data corruption | The process was in the middle of writing or changing data, and it is left inconsistent. |
-| Resource leaks | Memory, file handles or network sockets it had allocated may not be released properly, which can affect performance. |
+| Leftovers on disk | Temporary files, lock files, PID files and shared memory segments stay behind, because removing them was the program's own job. The next start may refuse with "already running". Its memory, open files and sockets are not the problem: the kernel takes those back from any process that ends, however it ends. |
 | Incomplete transactions | Operations that need proper cleanup, such as database updates, can be left half done. |
 
 If it already happened, here is what to do about each damage. Not all of it can be fixed, and how bad it is depends on what the process was doing when it died:
@@ -216,7 +216,7 @@ If it already happened, here is what to do about each damage. Not all of it can 
 | Problem | What to do |
 |---|---|
 | Corrupted data | Restore it from backups, if you have them. Consistency matters most for critical data. |
-| Leaked resources | Close the file handles, release the memory and close the sockets the process allocated. The system sometimes cleans up some of them on its own, but not all. |
+| Leftover files | Check that the process is really gone, then remove its stale lock, PID and temporary files. `ipcs -m` lists shared memory segments that nobody is attached to. |
 | Applications with their own recovery (databases, for example) | Follow the recovery procedure in the application's documentation. |
 | Damaged file system | Run a file system check, for example `fsck` on ext4 (next). |
 | Stopped service | Once data and resources are sorted, restart the application or service. |
@@ -241,12 +241,15 @@ The syntax, with `[options]` and `[device]` as placeholders you replace (switche
 sudo fsck [options] [device]
 ```
 
-A basic check of the root file system, repairing automatically where possible:
+A check of an unmounted data disk, repairing automatically where possible:
 
 ```bash
-# fsck -y checks / and answers yes to every repair question
-sudo fsck -y /
+# unmount it first; fsck -y then answers yes to every repair question
+sudo umount /dev/sdb1
+sudo fsck -y /dev/sdb1
 ```
+
+You cannot do that to `/`, because you are standing on it. Ask for the check at the next boot instead: add `fsck.mode=force` to the kernel line in the boot menu, and systemd checks the root file system before it is mounted for writing.
 
 And the ext-family tool directly:
 

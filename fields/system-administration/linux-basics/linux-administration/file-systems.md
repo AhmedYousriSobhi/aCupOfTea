@@ -81,7 +81,7 @@ Mounting attaches a file system to the directory tree so you can use its files, 
 | Command | Syntax | Switches |
 |---|---|---|
 | `mount` | `mount [options] device_name directory` | `-t` the file system type; `-o` mount options |
-| `umount` | `umount [options] directory` | `-l` lazy unmount: detach the file system as soon as it is not in use; `-f` force unmount, even if it is in use |
+| `umount` | `umount [options] directory` | `-l` lazy unmount: take it out of the directory tree now, clean up when the last program lets go; `-f` force unmount, for an NFS server that no longer answers |
 
 To mount an ext4 file system on `/dev/sdb1` at the directory `/mnt/data`:
 
@@ -105,12 +105,21 @@ mount -t nfs -o rw,hard,intr server:/share /mnt/nfs
 umount /mnt/data
 ```
 
-And to force it:
+If a program still uses it, `umount` refuses with `target is busy`. The honest fix is to find that program and let it finish:
 
 ```bash
-# -f forces it
-umount -f /mnt/data
+# fuser -vm lists the processes that use the filesystem mounted there
+sudo fuser -vm /mnt/data
 ```
+
+`umount -f` does not help here, although the name promises it: on a busy local disk it says `target is busy` too. It is made for an NFS server that stopped answering:
+
+```bash
+# -f gives up on an NFS server that does not answer
+sudo umount -f /mnt/nfs
+```
+
+`umount -l` always seems to work, and that is the trap. The directory is empty at once, but a program with an open file keeps reading and writing to the disk behind it. So an empty directory after `-l` does not mean the disk is safe to pull out.
 
 ### Do you have to say which type?
 
@@ -201,7 +210,7 @@ The `locate` switches:
 | `-e` | prints only the entries that still exist |
 | `-b` | matches the pattern only against the file name, not the folder path |
 | `-l n` | limits the number of results to `n` |
-| `-S` | shows statistics about the database |
+| `-S` | shows statistics about the database (`mlocate`, as on Red Hat 9; see below) |
 
 To find files with a specific name:
 
@@ -267,6 +276,8 @@ The database statistics:
 # -S prints statistics about the locate database
 locate -S
 ```
+
+On Ubuntu the command behind `locate` is `plocate`, a newer and faster one, which has no `-S`: it answers `invalid option -- 'S'`.
 
 If the database is out of date, rebuild it, which needs root:
 

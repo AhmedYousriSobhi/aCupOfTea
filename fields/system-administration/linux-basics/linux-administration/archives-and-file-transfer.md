@@ -71,7 +71,7 @@ and remote to local:
 scp user@remote-host:/path/to/file.txt /local/destination
 ```
 
-It can even copy between two remote hosts: `scp user1@host1:/path/to/file user2@host2:/destination/`. It supports both password and SSH key-based authentication, and it can preserve permissions, timestamps and ownership.
+It can even copy between two remote hosts: `scp user1@host1:/path/to/file user2@host2:/destination/`. It supports both password and SSH key-based authentication, and it can preserve permissions and timestamps. Not the owner: the copy belongs to the user you logged in as.
 
 If the SSH port is not the default 22, give it with `-P` (capital P for `scp`):
 
@@ -83,7 +83,7 @@ scp -P 2222 file.txt user@remote-host:/path/to/destination
 | Switch | What it does | Example |
 |---|---|---|
 | `-P port` | a custom SSH port (the default is 22) | `scp -P 2222 local_file.txt remote_user@remote_host:/path/` |
-| `-p` | preserves permissions, timestamps and ownership | `scp -p local_file.txt remote_user@remote_host:/path/` |
+| `-p` | preserves permissions and timestamps, not the owner | `scp -p local_file.txt remote_user@remote_host:/path/` |
 | `-r` | copies directories and their contents recursively | `scp -r local_directory remote_user@remote_host:/path/` |
 | `-q` | quiet mode: suppresses non-error messages | `scp -q local_file.txt remote_user@remote_host:/path/` |
 | `-v` | verbose mode: details of the transfer | `scp -v local_file.txt remote_user@remote_host:/path/` |

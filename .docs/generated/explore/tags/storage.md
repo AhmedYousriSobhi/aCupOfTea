@@ -4,7 +4,7 @@
 
 - [Chapter 12: Archiving and Copying Files Between Systems](/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer.md) — Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them. *(beginner · 7 min)*  
   [`storage`](/.docs/generated/explore/tags/storage.md)
-- [Chapter 14: Accessing Linux File Systems](/fields/system-administration/linux-basics/linux-administration/file-systems.md) — See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate. *(intermediate · 8 min)*  
+- [Chapter 14: Accessing Linux File Systems](/fields/system-administration/linux-basics/linux-administration/file-systems.md) — See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate. *(intermediate · 9 min)*  
   [`storage`](/.docs/generated/explore/tags/storage.md)
 - [Find Out Why Storage Hangs, and Set Up a Folder That Won't](/fields/system-administration/ai-storage-and-fabric/quick-guide.md) — Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`storage`](/.docs/generated/explore/tags/storage.md)

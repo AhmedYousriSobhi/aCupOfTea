@@ -264,7 +264,7 @@ What the page does not say:
 
 - **The job that hit the full disk was not lost, it was held.** It went back to `PENDING` with reason `launch failed requeued held` (`Restarts=1`). After `scontrol release` it waited the usual two minutes in `BeginTime`, started on the node again and failed again with `slurmstepd return code -1: Unspecified error`, back in the same held state. The cause of the second failure was not found; a fresh job on the same node ran fine, and so did the job after it was cancelled and resubmitted. After a spool-full drain, look for held jobs (`squeue -t PD -o '%i %r'`) and expect to resubmit them.
 
-Setup notes, for anyone repeating it: a Docker `--tmpfs` is mounted `noexec` unless `exec` is added, which made every job fail with `execve(): .../slurm_script: Permission denied` and looked like the disk problem at first. Not run: deleted-but-open files (`lsof +L1`), the `job_container` settings, and a core file in the spool directory.
+Setup notes, for anyone repeating it: a Docker `--tmpfs` is mounted `noexec` unless `exec` is added, which made every job fail with `execve(): .../slurm_script: Permission denied` and looked like the disk problem at first. The deleted-but-open file was run too, but on a 20 MB tmpfs and not on a compute node's `SlurmdSpoolDir`: `df` said 100 %, `du` found nothing, `lsof +L1` named the process, and ending it freed the space at once. The output is in [Before the tea goes cold](/fields/schedulers/before-the-tea-goes-cold.md). Not run: the `job_container` settings, and a core file in the spool directory.
 
 ---
 
