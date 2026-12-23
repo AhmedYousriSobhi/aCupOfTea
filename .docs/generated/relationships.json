@@ -264,6 +264,14 @@
       "probability-statistics-series"
     ]
   },
+  "aws-for-hpc": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "kubernetes-overview"
+    ],
+    "related_by": []
+  },
   "bank-classifier-problem": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -311,7 +319,8 @@
     "related_by": [
       "data-scientist-journey",
       "machine-learning-journey",
-      "supervised-regression"
+      "supervised-regression",
+      "xgboost"
     ]
   },
   "broken-pods-rogues-gallery": {
@@ -401,6 +410,18 @@
     ],
     "related_by": []
   },
+  "clustering-evaluation": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "principal-component-analysis",
+      "unsupervised-learning"
+    ],
+    "related_by": [
+      "handling-outliers",
+      "sklearn-pipeline-diagram"
+    ]
+  },
   "cmake-cheat-sheet": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -473,7 +494,9 @@
     "related": [
       "dip-spatial-filtering"
     ],
-    "related_by": []
+    "related_by": [
+      "history-of-ai"
+    ]
   },
   "counting-and-conditioning": {
     "prerequisite_of": [
@@ -577,6 +600,7 @@
     "related_by": [
       "data-scientist-journey",
       "deep-learning-journey",
+      "history-of-ai",
       "image-processing-journey",
       "llm-engineer-journey",
       "reinforcement-learning-basics"
@@ -913,9 +937,19 @@
       "samples-data-types-and-tables"
     ],
     "related_by": [
+      "feature-cross",
+      "handling-outliers",
       "ml-workflow-and-eda",
       "principal-component-analysis"
     ]
+  },
+  "feature-cross": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "feature-analysis"
+    ],
+    "related_by": []
   },
   "food-delivery-kpis": {
     "prerequisite_of": [],
@@ -933,7 +967,9 @@
       "git-cli",
       "git-know-how"
     ],
-    "related_by": []
+    "related_by": [
+      "version-control-overview"
+    ]
   },
   "git-cli": {
     "prerequisite_of": [],
@@ -944,7 +980,8 @@
     "related_by": [
       "git-case-study",
       "git-know-how",
-      "git-tips"
+      "git-tips",
+      "version-control-overview"
     ]
   },
   "git-know-how": {
@@ -956,7 +993,8 @@
     ],
     "related_by": [
       "git-case-study",
-      "git-cli"
+      "git-cli",
+      "version-control-overview"
     ]
   },
   "git-tips": {
@@ -1070,6 +1108,15 @@
       "cluster-reliability-journey"
     ]
   },
+  "handling-outliers": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "clustering-evaluation",
+      "feature-analysis"
+    ],
+    "related_by": []
+  },
   "hardware-concepts-cpld-pci": {
     "prerequisite_of": [],
     "prerequisites": [],
@@ -1081,7 +1128,11 @@
   "history-of-ai": {
     "prerequisite_of": [],
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "convolution",
+      "deep-learning-basics",
+      "sequence-models"
+    ],
     "related_by": []
   },
   "hpc-benchmarking-guide": {
@@ -1358,6 +1409,25 @@
     ],
     "related_by": [
       "slurm-admin-journey"
+    ]
+  },
+  "kubernetes-overview": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [],
+    "related_by": [
+      "aws-for-hpc"
+    ]
+  },
+  "langchain": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "llm-engineer-journey",
+      "llm-vscode"
+    ],
+    "related_by": [
+      "llm-vscode"
     ]
   },
   "ldap-openldap-first-server": {
@@ -1695,7 +1765,9 @@
       "sysadmin-journey"
     ],
     "related_by": [
-      "deep-learning-journey"
+      "deep-learning-journey",
+      "langchain",
+      "tracking-training-runs-wandb"
     ]
   },
   "llm-inference-performance-overview": {
@@ -1767,6 +1839,16 @@
     ],
     "related": [],
     "related_by": []
+  },
+  "llm-vscode": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "langchain"
+    ],
+    "related_by": [
+      "langchain"
+    ]
   },
   "lock-recovery-and-going-online": {
     "prerequisite_of": [],
@@ -1850,11 +1932,13 @@
       "time-series-analysis"
     ]
   },
-  "mpi-reading-list": {
+  "mpi-first-exchange": {
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [
-      "openmp-and-open-mpi-overview"
+      "openmp-and-open-mpi-overview",
+      "openmp-mpi-threads-and-ranks",
+      "parallel-programmer-journey"
     ],
     "related_by": []
   },
@@ -2165,7 +2249,7 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
-      "mpi-reading-list"
+      "mpi-first-exchange"
     ]
   },
   "openmp-mpi-hybrid-binding-trap": {
@@ -2212,6 +2296,7 @@
     ],
     "related": [],
     "related_by": [
+      "mpi-first-exchange",
       "parallel-programmer-journey",
       "the-wrong-answer-that-never-changed",
       "three-kinds-of-parallelism"
@@ -2310,6 +2395,7 @@
       "three-kinds-of-parallelism"
     ],
     "related_by": [
+      "mpi-first-exchange",
       "systems-programmer-journey",
       "the-wrong-answer-that-never-changed"
     ]
@@ -2391,7 +2477,9 @@
       "unsupervised-learning"
     ],
     "related_by": [
-      "machine-learning-journey"
+      "clustering-evaluation",
+      "machine-learning-journey",
+      "sklearn-pipeline-diagram"
     ]
   },
   "probability-quick-guide": {
@@ -2429,6 +2517,7 @@
       "pictures-and-the-middle",
       "samples-data-types-and-tables",
       "spread-and-position",
+      "statistics-curriculum",
       "the-bell-curve",
       "the-courtroom-for-numbers",
       "the-map-of-leaf-and-kettle",
@@ -2512,7 +2601,9 @@
     "prerequisites": [
       "pytorch-101"
     ],
-    "related": [],
+    "related": [
+      "slurm-distributed-training"
+    ],
     "related_by": [
       "dask-101",
       "nccl-collective-communication"
@@ -2543,6 +2634,15 @@
       "food-delivery-kpis"
     ]
   },
+  "recommender-systems-first-look": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "state-of-the-art-face-recognition",
+      "unsupervised-learning"
+    ],
+    "related_by": []
+  },
   "regression-imputing": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -2555,6 +2655,14 @@
     "related_by": [
       "machine-learning-journey"
     ]
+  },
+  "regression-metrics": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "supervised-regression"
+    ],
+    "related_by": []
   },
   "reinforcement-learning-basics": {
     "prerequisite_of": [],
@@ -2622,6 +2730,7 @@
       "data-scientist-journey",
       "deep-learning-basics",
       "deep-learning-journey",
+      "history-of-ai",
       "llm-engineer-journey"
     ]
   },
@@ -2658,6 +2767,15 @@
     "related_by": [
       "docker-101"
     ]
+  },
+  "sklearn-pipeline-diagram": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "clustering-evaluation",
+      "principal-component-analysis"
+    ],
+    "related_by": []
   },
   "slurm-accounting-multi-tenancy": {
     "prerequisite_of": [
@@ -2804,6 +2922,7 @@
     "related_by": [
       "llm-engineer-journey",
       "parallel-programmer-journey",
+      "pytorch-ddp",
       "slurm-lab-cheatsheet",
       "slurm-topology-placement"
     ]
@@ -3401,6 +3520,16 @@
       "convolution"
     ],
     "related": [],
+    "related_by": [
+      "recommender-systems-first-look"
+    ]
+  },
+  "statistics-curriculum": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "probability-statistics-series"
+    ],
     "related_by": []
   },
   "stream": {
@@ -3421,7 +3550,9 @@
       "supervised-regression",
       "unsupervised-learning"
     ],
-    "related_by": []
+    "related_by": [
+      "xgboost"
+    ]
   },
   "supervised-regression": {
     "prerequisite_of": [],
@@ -3432,7 +3563,9 @@
     ],
     "related_by": [
       "regression-imputing",
-      "supervised-classification"
+      "regression-metrics",
+      "supervised-classification",
+      "xgboost"
     ]
   },
   "sysadmin-journey": {
@@ -3583,6 +3716,14 @@
     ],
     "related_by": []
   },
+  "tracking-training-runs-wandb": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "llm-engineer-journey"
+    ],
+    "related_by": []
+  },
   "two-things-moving-together": {
     "prerequisite_of": [],
     "prerequisites": [
@@ -3626,8 +3767,10 @@
     "prerequisites": [],
     "related": [],
     "related_by": [
+      "clustering-evaluation",
       "machine-learning-journey",
       "principal-component-analysis",
+      "recommender-systems-first-look",
       "reinforcement-learning-basics",
       "supervised-classification"
     ]
@@ -3668,6 +3811,16 @@
     "related_by": [
       "interview-questions-to-ask"
     ]
+  },
+  "version-control-overview": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "git-case-study",
+      "git-cli",
+      "git-know-how"
+    ],
+    "related_by": []
   },
   "vm-cheatsheet": {
     "prerequisite_of": [],
@@ -3751,6 +3904,16 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
+    "related_by": []
+  },
+  "xgboost": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "bias-variance-trade-off",
+      "supervised-classification",
+      "supervised-regression"
+    ],
     "related_by": []
   },
   "your-kubeconfig-is-a-house-key": {

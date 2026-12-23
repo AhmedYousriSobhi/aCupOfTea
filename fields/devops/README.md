@@ -12,7 +12,7 @@ The focus is practical and HPC-flavoured. Examples lean on GPU clusters, Slurm-s
 
 ---
 
-## The menu
+## Contents
 
 | Section | What you'll find | Best with |
 | --- | --- | --- |

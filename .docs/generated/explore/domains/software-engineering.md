@@ -41,6 +41,8 @@ Engineering practice, patterns and tooling.
   [`programming`](/.docs/generated/explore/tags/programming.md) [`software-engineering`](/.docs/generated/explore/tags/software-engineering.md) [`system-design`](/.docs/generated/explore/tags/system-design.md)
 - [Singularity](/fields/libraries-frameworks-containers/101-singularity.md) — Singularity (rootless containers for HPC): installing it, building SIF images, converting from Docker, bind mounts and definition-file variables. *(10 min)*  
   [`containers`](/.docs/generated/explore/tags/containers.md)
+- [The 96 Bytes That Froze Two Processes: Your First MPI Exchange](/programming/parallel-programming/mpi.md) — Two MPI processes swap 4,000 bytes in a blink. With 4,096 they freeze forever, busy and silent. What MPI_Send really promises, a test that catches the bug at 8 bytes, and the one-call fix. *(beginner · 5 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [The Curtain, the Locksmith and the Door Already Built](/programming/local-app-accounts/lock-recovery-and-going-online.md) — Why a lock screen is not a sign-out, how to design a recovery path that destroys what is worth stealing, and how a local sign-in can leave room for an online one. *(intermediate · 4 min)*  
   [`applications`](/.docs/generated/explore/tags/applications.md) [`design`](/.docs/generated/explore/tags/design.md) [`programming`](/.docs/generated/explore/tags/programming.md)
 - [The Library That Was Right There: Configuring a Build, and Why find_package Fails](/programming/software-skills-and-tools/build-process.md) — Why and how to configure the build of a Linux package, how CMake works in phases, why find_package fails and how to read its search log, and how to clean a build safely. *(intermediate · 6 min)*  
@@ -59,6 +61,7 @@ Engineering practice, patterns and tooling.
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
 - [Two Tribes, One Problem: Where OpenMP and MPI Came From](/fields/system-administration/openmp-and-open-mpi/where-they-came-from.md) — The 1990s story - shared-memory vendors each had their own directives, distributed-memory users each had their own message libraries, and two committees fixed it from opposite sides. *(beginner · 6 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`mpi`](/.docs/generated/explore/tags/mpi.md) [`openmp`](/.docs/generated/explore/tags/openmp.md)
+- [Version Control: Git, GitHub and How to Undo](/programming/version-control/README.md) — What version control gives you, how Git and GitHub fit together, and which page to open when a Git situation gets messy. *(beginner · 3 min)*
 - [Who's Home, and What May They Touch? Sessions and Two Walls](/programming/local-app-accounts/sessions-and-two-walls.md) — How an app remembers who is signed in, why remember-me stores a fingerprint instead of a token, and why authorization needs one check at the door and another at the data. *(intermediate · 6 min)*  
   [`programming`](/.docs/generated/explore/tags/programming.md) [`software-engineering`](/.docs/generated/explore/tags/software-engineering.md) [`system-design`](/.docs/generated/explore/tags/system-design.md)
 

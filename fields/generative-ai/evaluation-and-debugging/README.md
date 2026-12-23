@@ -1,7 +1,16 @@
 ---
+id: tracking-training-runs-wandb
+title: "Tracking Training Runs with Weights & Biases"
 summary: How to track and compare model training runs with Weights & Biases, including adding it to a Python script and reading its run overview.
 sidebar_group: Evaluation and Debugging
 sidebar_label: Evaluation with Weights and Biases
+level: beginner
+type: guide
+status: stable
+domains: [generative-ai, machine-learning]
+tags: [model-evaluation]
+relations:
+  related: [llm-engineer-journey]
 ---
 # Generative AI - Evaluation and Debugging Using Weights & Biases Tools
 

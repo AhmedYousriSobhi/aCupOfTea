@@ -82,6 +82,7 @@
       "kubectl-troubleshooting",
       "kubernetes-at-hpc-scale",
       "kubernetes-journey",
+      "kubernetes-overview",
       "nvidia-cluster-readiness-engine",
       "oomkilled-with-memory-to-spare",
       "openmp-mpi-on-kubernetes",
@@ -103,6 +104,7 @@
     "label": "Generative AI",
     "objects": [
       "encoder-decoder-machine-translation",
+      "langchain",
       "llm-engineer-journey",
       "llm-inference-performance-overview",
       "llm-perf-compute-vs-memory-bound",
@@ -111,7 +113,9 @@
       "llm-perf-sizing-70b",
       "llm-perf-sparsity-vs-quantization",
       "llm-perf-structured-sparsity",
-      "sequence-models"
+      "llm-vscode",
+      "sequence-models",
+      "tracking-training-runs-wandb"
     ]
   },
   "image-processing": {
@@ -143,6 +147,7 @@
       "fake-gpus-in-kubernetes",
       "gpu-allocation-vs-utilization",
       "kubernetes-journey",
+      "kubernetes-overview",
       "nvidia-cluster-readiness-engine"
     ]
   },
@@ -153,6 +158,7 @@
       "accuracy-paradox",
       "bank-classifier-problem",
       "bias-variance-trade-off",
+      "clustering-evaluation",
       "customer-segmentation-problem",
       "data-intelligence-osint",
       "data-scientist-journey",
@@ -162,20 +168,29 @@
       "dip-geometric-transforms-interpolation",
       "extreme-correlation",
       "feature-analysis",
+      "feature-cross",
+      "handling-outliers",
+      "history-of-ai",
       "kaggle-api-on-linux",
       "machine-learning-journey",
       "mean-imputing",
       "ml-workflow-and-eda",
       "pandas-101",
       "principal-component-analysis",
+      "recommender-systems-first-look",
       "regression-imputing",
+      "regression-metrics",
       "reinforcement-learning-basics",
+      "sklearn-pipeline-diagram",
+      "statistics-curriculum",
       "supervised-classification",
       "supervised-regression",
       "time-series-analysis",
+      "tracking-training-runs-wandb",
       "unsupervised-learning",
       "used-cars-retailer-kpis",
-      "words-similarity"
+      "words-similarity",
+      "xgboost"
     ]
   },
   "natural-language-processing": {
@@ -190,7 +205,9 @@
   "recommender-systems": {
     "description": "Recommendation and ranking techniques.",
     "label": "Recommender Systems",
-    "objects": []
+    "objects": [
+      "recommender-systems-first-look"
+    ]
   },
   "reinforcement-learning": {
     "description": "Agents learning through reward and interaction.",
@@ -264,6 +281,7 @@
       "lock-recovery-and-going-online",
       "markdown-tips",
       "memory-bugs-and-tools",
+      "mpi-first-exchange",
       "old-data-and-background-work",
       "openmp-and-open-mpi-overview",
       "openmp-mpi-hybrid-binding-trap",
@@ -283,7 +301,8 @@
       "sign-in-hygiene",
       "singularity-containers",
       "systems-programmer-journey",
-      "threat-model-and-first-launch"
+      "threat-model-and-first-launch",
+      "version-control-overview"
     ]
   },
   "statistics": {
@@ -293,6 +312,7 @@
       "accuracy-paradox",
       "averages-and-intervals",
       "bias-variance-trade-off",
+      "clustering-evaluation",
       "counting-and-conditioning",
       "data-scientist-journey",
       "describing-data-quick-guide",
@@ -306,6 +326,7 @@
       "expectation-binomial-poisson",
       "extreme-correlation",
       "feature-analysis",
+      "handling-outliers",
       "inference-quick-guide",
       "inference-technical-reference",
       "machine-learning-journey",
@@ -317,8 +338,10 @@
       "probability-statistics-series",
       "probability-technical-reference",
       "regression-imputing",
+      "regression-metrics",
       "samples-data-types-and-tables",
       "spread-and-position",
+      "statistics-curriculum",
       "supervised-regression",
       "the-bell-curve",
       "the-courtroom-for-numbers",
@@ -455,6 +478,7 @@
       "ansible-roles",
       "ansible-rolling",
       "ansible-vault",
+      "aws-for-hpc",
       "before-the-tea-goes-cold",
       "broken-pods-rogues-gallery",
       "build-a-two-node-k3s-lab",
@@ -494,6 +518,7 @@
       "kubectl-troubleshooting",
       "kubernetes-at-hpc-scale",
       "kubernetes-in-five-nouns",
+      "kubernetes-overview",
       "linux-mem-cgroup-v2",
       "linux-mem-mlockall",
       "linux-mem-oom-killer",
@@ -512,7 +537,7 @@
       "memory-bugs-and-tools",
       "memory-coalescing",
       "memory-zero-filling",
-      "mpi-reading-list",
+      "mpi-first-exchange",
       "nccl-collective-communication",
       "nccl-failure-symptoms",
       "networking-ip-masks-vlans",

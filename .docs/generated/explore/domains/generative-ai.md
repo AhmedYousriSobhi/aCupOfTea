@@ -6,6 +6,8 @@ Generative models, LLMs and their tooling.
 
 - [2:4 Sparsity: Half the Weights, Not Half the Time](/fields/generative-ai/llm-inference-performance/structured-sparsity.md) — How NVIDIA's 2:4 structured sparsity works, what it really saves (44% of weight bytes, not 50%), and why its doubled TFLOPS help prefill while decode only feels the byte savings. *(intermediate · 9 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`llm`](/.docs/generated/explore/tags/llm.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
+- [Code Suggestions in VS Code with LLM-VSCode and StarCoder](/fields/generative-ai/llm-vscode/README.md) — How to get code suggestions, generation and review inside VS Code with the LLM-VSCode extension and StarCoder, including rate limits, notebooks and configuration. *(beginner · 7 min)*  
+  [`llm`](/.docs/generated/explore/tags/llm.md)
 - [Compute-Bound vs Memory-Bandwidth-Bound](/fields/generative-ai/llm-inference-performance/compute-bound-vs-memory-bound.md) — Why a 3x faster GPU can give you 1.6x - arithmetic intensity, the ridge point and the roofline, explained with a pizza kitchen and two lines of arithmetic. *(intermediate · 9 min)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`nvidia`](/.docs/generated/explore/tags/nvidia.md)
 - [Encoder-Decoder for Machine Translation](/fields/generative-ai/machine-translator/encoder-decoder.md) — The encoder-decoder idea behind neural machine translation, with a basic seq2seq model. *(intermediate · 3 min)*  
@@ -23,5 +25,9 @@ Generative models, LLMs and their tooling.
 - [The Autocomplete That Forgot the Start of the Sentence](/fields/deep-learning/concepts/sequence-models.md) — How models handle ordered data like text, from RNNs and LSTMs to transformers and LLMs. *(intermediate · 8 min)*  
   [`llm`](/.docs/generated/explore/tags/llm.md) [`rnn`](/.docs/generated/explore/tags/rnn.md) [`transformers`](/.docs/generated/explore/tags/transformers.md)
 - [The LLM Engineer's Journey: From a Demo That Works to One That Answers Fast](/fields/generative-ai/llm-engineer-journey.md) — A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches. *(beginner · 5 min)*
+- [Tracking Training Runs with Weights & Biases](/fields/generative-ai/evaluation-and-debugging/README.md) — How to track and compare model training runs with Weights & Biases, including adding it to a Python script and reading its run overview. *(beginner · 2 min)*  
+  [`model-evaluation`](/.docs/generated/explore/tags/model-evaluation.md)
+- [What LangChain Is and Why People Use It](/fields/generative-ai/langchain/README.md) — What LangChain is, why people use it to build applications around language models, and where it came from. *(beginner · 2 min)*  
+  [`llm`](/.docs/generated/explore/tags/llm.md)
 
 [All domains](/.docs/generated/explore/domains.md)

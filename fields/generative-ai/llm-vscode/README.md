@@ -1,6 +1,15 @@
 ---
+id: llm-vscode
+title: "Code Suggestions in VS Code with LLM-VSCode and StarCoder"
 summary: How to get code suggestions, generation and review inside VS Code with the LLM-VSCode extension and StarCoder, including rate limits, notebooks and configuration.
 sidebar_group: LLM VSCode
+level: beginner
+type: guide
+status: stable
+domains: [generative-ai]
+tags: [llm]
+relations:
+  related: [langchain]
 ---
 # Generative AI - LLM VSCode
 > How to get code suggestions, code generation and code review from a language model without leaving VS Code, using the LLM-VSCode extension and StarCoder.

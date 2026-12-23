@@ -18,7 +18,7 @@
 | [101-pandas](/fields/libraries-frameworks-containers/101-pandas.md) | Pandas data manipulation |
 | [101-pytorch](/fields/libraries-frameworks-containers/101-pytorch.md) | PyTorch deep learning framework |
 | [101-singularity](/fields/libraries-frameworks-containers/101-singularity.md) | Singularity containers for HPC |
-| [102-pytorch-ddp](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) | PyTorch Distributed Data Parallel |
+| [102-pytorch-ddp](/fields/libraries-frameworks-containers/102-pytorch-ddp.md) | PyTorch Distributed Data Parallel: averaged gradients, and the data split you must add |
 
 Covers the essential stack for ML engineering and deployment.
 
