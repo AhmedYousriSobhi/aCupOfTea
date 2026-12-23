@@ -50,6 +50,8 @@ virt-install --name my-vm \
   --disk size=10
 ```
 
+`virt-install` looks at the ISO to find out which system it is. If it cannot tell, it stops, since 2022, and asks for `--osinfo`. Then name the system yourself, for example `--osinfo rocky9`; `virt-install --osinfo list` prints the names it knows.
+
 That creates a virtual machine named `my-vm` with 1 GB of memory, 2 virtual CPUs, an OS ISO image to install from and a 10 GB virtual disk.
 
 By the end of the chapter you can create a new virtual machine with `virt-install`, install an operating system of your choice and manage its basic configuration.

@@ -42,7 +42,8 @@ To see the log of one service or application, filter by unit with `-u`. For the 
 
 ```bash
 # -u shows the log of one unit (the ssh service)
-journalctl -u ssh
+journalctl -u sshd    # Red Hat, Rocky, Fedora
+journalctl -u ssh     # Debian, Ubuntu
 ```
 
 Another filter, `-t`, selects by the syslog identifier: the name a program logs under.
@@ -67,5 +68,5 @@ Sam found the 03:00 restart in `journalctl`, with the right time on it. What abo
 |---|---|
 | Why do logs matter for system administration? | They record system events and activities, which is crucial for diagnosing issues, monitoring performance and ensuring security. |
 | What is log rotation, and why is it needed? | Archiving and managing log files so they do not use too much disk space: older logs are archived and compressed, the file system does not fill up, and history is preserved. `logrotate` automates it. |
-| How do you search the journal for specific entries? | With options such as `-u` (filter by unit) or `-t` (filter by syslog identifier). For example, `journalctl -u ssh` shows the SSH-related logs. |
+| How do you search the journal for specific entries? | With options such as `-u` (filter by unit) or `-t` (filter by syslog identifier). For example, `journalctl -u sshd` shows the SSH-related logs (`-u ssh` on Debian and Ubuntu). |
 | How do you configure rotation for specific log files? | With custom configuration files in `/etc/logrotate.d/`. |

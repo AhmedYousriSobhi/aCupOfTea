@@ -95,7 +95,7 @@ Four files in `/etc` that you will meet again and again:
 | `/var` (variable data) | Files that change while the system runs: log files, mail spools, other frequently changing data.<br>![Terminal output of ls /var listing backups, cache, log, spool and other directories](images/linux-administration-i-19.png) |
 | `/tmp` (temporary files) | Scratch space for applications and users. Contents are typically volatile and often deleted on reboot. Programs can share temporary data there without cluttering other directories, which helps keep the system stable.<br>![Terminal output of ls /tmp listing temporary files and directories](images/linux-administration-i-17.png) |
 
-`/var` has its own sub-areas: `/var/spool` for data waiting to be processed (print queues, mail queues), `/var/tmp` for temporary files that are typically not preserved across reboots, and `/var/cache` for cached application data. That is where the ticket's answer lives: logs are in `/var`.
+`/var` has its own sub-areas: `/var/spool` for data waiting to be processed (print queues, mail queues), `/var/tmp` for temporary files that should survive a reboot (systemd's default is to clean out what nobody touched for 30 days, against 10 days in `/tmp`), and `/var/cache` for cached application data. That is where the ticket's answer lives: logs are in `/var`.
 
 ### Plugging things in
 

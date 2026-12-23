@@ -989,7 +989,7 @@
           "title": "The Linux Administrator's Job, and the System Behind It"
         },
         {
-          "min": 4,
+          "min": 5,
           "path": "fields/system-administration/linux-basics/linux-administration/command-line",
           "title": "Chapter 1: Accessing the Command Line"
         },
@@ -1049,7 +1049,7 @@
           "title": "Chapter 13: Installing and Updating Software Packages"
         },
         {
-          "min": 8,
+          "min": 9,
           "path": "fields/system-administration/linux-basics/linux-administration/file-systems",
           "title": "Chapter 14: Accessing Linux File Systems"
         },

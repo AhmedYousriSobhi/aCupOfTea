@@ -3233,7 +3233,7 @@
     "level": "beginner",
     "order": 2,
     "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -3302,7 +3302,7 @@
     "level": "intermediate",
     "order": 14,
     "path": "fields/system-administration/linux-basics/linux-administration/file-systems.md",
-    "reading_time_min": 8,
+    "reading_time_min": 9,
     "relations": {
       "prerequisites": [],
       "related": [
