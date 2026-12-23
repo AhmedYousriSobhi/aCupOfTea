@@ -6662,7 +6662,7 @@
       {
         "id": "mpi-first-exchange",
         "path": "programming/parallel-programming/mpi.md",
-        "title": "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs"
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
       }
     ],
     "required_by": []
@@ -6800,7 +6800,7 @@
       {
         "id": "mpi-first-exchange",
         "path": "programming/parallel-programming/mpi.md",
-        "title": "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs"
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
       },
       {
         "id": "three-kinds-of-parallelism",
@@ -7815,11 +7815,6 @@
         "title": "CUDA 101"
       },
       {
-        "id": "mpi-first-exchange",
-        "path": "programming/parallel-programming/mpi.md",
-        "title": "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs"
-      },
-      {
         "id": "openmp-mpi-hybrid-binding-trap",
         "path": "fields/system-administration/openmp-and-open-mpi/hybrid-and-the-binding-trap.md",
         "title": "Kitchens With Cooks: Hybrid MPI+OpenMP and the Binding Trap"
@@ -7828,6 +7823,11 @@
         "id": "slurm-distributed-training",
         "path": "fields/schedulers/slurm-ai-clusters/launching-distributed-training.md",
         "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
+      },
+      {
+        "id": "mpi-first-exchange",
+        "path": "programming/parallel-programming/mpi.md",
+        "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
       },
       {
         "id": "three-kinds-of-parallelism",

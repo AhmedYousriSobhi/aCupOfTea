@@ -1,8 +1,8 @@
 ---
 id: mpi-first-exchange
-title: "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs"
+title: "The 96 Bytes That Froze Two Processes: Your First MPI Exchange"
 sidebar_label: MPI
-summary: Two MPI processes swap a buffer, and it works until the buffer reaches 4,096 bytes. What MPI_Send really promises, how to see the hang, how to find it early and the call that fixes it.
+summary: Two MPI processes swap 4,000 bytes in a blink. With 4,096 they freeze forever, busy and silent. What MPI_Send really promises, a test that catches the bug at 8 bytes, and the one-call fix.
 type: [concept, guide]
 status: stable
 level: beginner
@@ -11,19 +11,131 @@ tags: [mpi, hpc, programming]
 relations:
   related: [openmp-mpi-threads-and-ranks, openmp-and-open-mpi-overview, parallel-programmer-journey]
 ---
-# It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs
+# The 96 Bytes That Froze Two Processes: Your First MPI Exchange
 
-> Two processes swap a piece of memory. With 4,000 bytes it finishes at once. With 4,096 it never finishes, and nobody prints an error. By the end you'll know why, how to catch it on day one, and which call to use instead.
+![A terminal. The first run swaps 4000 bytes and prints two lines. The second run, with 4096 bytes, prints nothing: only the cursor blinks, while both processes sit at 100 percent CPU.](images/mpi-frozen-terminal.svg)
 
-Yara splits a simulation in two. Each half runs in its own process, and after every step the two halves trade the row of numbers where they touch. She tests on a small grid: perfect. She submits the real grid, goes for tea, comes back, and the job has printed nothing. Both processes are running. Both are close to 100% CPU. It looks like hard work.
+Same program, same laptop. Yara asked for 96 bytes more, and it never came back.
 
-It isn't work. Each one is waiting for the other to go first.
+No error. No warning. Both processes at 100% CPU, so she did the reasonable thing: she let them work and went to make tea. When she came back they were still busy. They would be busy now if she hadn't killed them.
 
-## Two processes, no shared memory
+They weren't working. They were being polite.
 
-Processes can't read each other's memory. If one has a number the other needs, somebody has to send it and somebody has to receive it. MPI (Message Passing Interface) is the standard set of calls for that, and each process in the group has a number, its **rank**, counted from 0.
+> Yara is invented. The program, the freeze and every number are real, from one laptop.
 
-Here is Yara's swap, cut down to the part that matters. Both ranks run this same file:
+## Two lines that look fine
+
+Yara has split a simulation between two processes, and after every step the halves trade the numbers along the edge where they touch. Processes can't see each other's memory, so somebody has to send and somebody has to receive. **MPI** is the standard set of calls for that. Each process gets a number, its **rank**: here, 0 and 1.
+
+Both ranks run these same two lines:
+
+```c
+MPI_Send(mine, ...);      // give the other one my numbers
+MPI_Recv(theirs, ...);    // then take theirs
+```
+
+Give, then take. You'd do the same with a colleague and two folders. Read it once more, though, as both people at the same time.
+
+☕ Rank 0 is sending. Rank 1 is sending. Who is receiving?
+
+## So why did it ever work?
+
+Nobody was receiving at 4,000 bytes either. MPI was covering for her:
+
+![Two ranks and MPI between them. A small message is copied into MPI's own memory, so both sends return and both ranks go on to receive. A message that is too big is not copied: each send waits for the other rank to receive, and neither ever gets there.](images/mpi-sc-pocket.svg ':class=scrolly')
+
+1. Small messages: MPI copies each one into its own memory, its pocket. The sender is free to go.
+2. Both ranks move on to `MPI_Recv` and pick up what is waiting. Everybody is happy.
+3. Now a big one. MPI won't copy it, so `MPI_Send` waits until the other rank asks for it.
+4. The other rank is also in `MPI_Send`, also waiting to be asked. After you. No, after you.
+
+That is a **deadlock**, and nothing about it is an error. `MPI_Send` only promises that when it returns, you may reuse your memory. It never said the message arrived, and it never said how long it might take.
+
+So somewhere there is a size where MPI stops being nice. You can ask for it:
+
+```bash
+# the largest message each kind of connection will copy for you
+ompi_info --all | grep -E 'btl_(sm|tcp)_eager_limit'
+```
+
+```text
+btl_sm_eager_limit    4096     # shared memory: ranks on one machine
+btl_tcp_eager_limit   65536    # TCP
+```
+
+*(Trimmed to the names and values.)* There are Yara's 4,096 bytes. And there is a second number, sixteen times bigger. That one is worse news.
+
+## The bug that follows the network
+
+She made the same two ranks talk over TCP instead, and changed nothing else:
+
+| Bytes | Shared memory | TCP |
+| --- | --- | --- |
+| 4,000 | fine | fine |
+| 5,000 | **frozen** | fine |
+| 60,000 | **frozen** | fine |
+| 70,000 | **frozen** | **frozen** |
+
+One program, one input, and whether it lives depends on how the two ranks are connected. Test it on the lucky setup and it passes. Then somebody moves the job.
+
+The people who wrote the MPI standard know this program well. They print it, both sends first, under a line in capitals: THIS EXAMPLE IS ERRONEOUS. It isn't unlucky at 4,096 bytes. It was wrong at 4,000, and got away with it.
+
+Which means you shouldn't be hunting for the size. You should be taking the luck away.
+
+## Make it fail at 8 bytes
+
+`MPI_Ssend` is `MPI_Send` with the kindness removed. One more `s`, for synchronous: it never copies and runs, it waits for the receiver every single time. Yara swapped it in and sent **8 bytes**:
+
+```text
+$ timeout 5 mpirun -np 2 ./swap 8
+$ echo "exit $?"
+exit 124          # timeout had to kill it
+```
+
+Frozen, with a message the size of one number, on a laptop, in the first minute. No big grid, no cluster, no tea.
+
+<details class="callout tip hint ari">
+<summary>Ari's rule: test with MPI_Ssend, ship with MPI_Send</summary>
+
+The standard gives the same advice: in a correct program you can replace every send with a synchronous one and it still finishes. If yours does, it isn't living on MPI's kindness.
+
+</details>
+
+And if something is already frozen in front of you, don't guess. `gdb -p PID -batch -ex bt` asks a process where it is:
+
+```text
+# rank 0            # rank 1
+PMPI_Send ()        PMPI_Send ()
+main ()             main ()
+```
+
+Two in `Send`, none in `Recv`. Case closed. (The 100% CPU was Open MPI asking "anything yet?" over and over instead of sleeping. Busy is not the same as working.)
+
+## Stop taking turns
+
+The fix isn't a cleverer order. It's one call that does both halves, and lets MPI worry about who goes first:
+
+```c
+// give mine and take theirs, together
+MPI_Sendrecv(mine,   n, MPI_CHAR, other, 0,
+             theirs, n, MPI_CHAR, other, 0,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+```
+
+100,000 bytes: fine. 50 million: fine.
+
+In real codes you'll also meet `MPI_Isend` and `MPI_Irecv`. They return at once, you do some useful work, and `MPI_Waitall` collects the messages later. That passed with 50 million bytes too. Start with `MPI_Sendrecv`, and move to those when waiting is what hurts.
+
+> **If you keep one thing:** when `MPI_Send` returns, you know your memory is free. You don't know that anybody got the message.
+
+One for the walk back to your desk: four ranks stand in a circle, and each sends to the right before receiving from the left. It passes every test you have. What do you change first, the code or the test?
+
+From here, [Cooks and Kitchens](/fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md) puts ranks next to threads, and [Who Starts the Ranks?](/fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md) runs them on a cluster.
+
+## Freeze it yourself
+
+<details>
+<summary>The whole program and the commands</summary>
 
 ```c
 // swap.c: two ranks trade a buffer of N bytes
@@ -54,137 +166,22 @@ int main(int argc, char **argv) {
 }
 ```
 
-Build it and run it as two processes. `timeout 5` stops it after five seconds, so a hang can't eat your afternoon:
-
 ```bash
 # mpicc is the C compiler plus the MPI paths
 mpicc -O2 -Wall swap.c -o swap
-# two ranks, 4000 bytes each way
+# two ranks, 4000 bytes each way: prints two lines
 timeout 5 mpirun -np 2 ./swap 4000
-# the same program, 96 bytes more
+# 96 bytes more: timeout stops it after five seconds
 timeout 5 mpirun -np 2 ./swap 4096
-# 124 is how timeout says "I had to stop it"
+# 124 is how timeout says "I had to kill it"
 echo "exit $?"
+# the same over TCP, still on one machine
+timeout 5 mpirun --mca pml ob1 --mca btl tcp,self -np 2 ./swap 5000
 ```
-
-```text
-rank 0 got 4000 bytes of B
-rank 1 got 4000 bytes of A
-exit 124
-```
-
-No warning from the compiler, no error from MPI. So what happened between 4,000 and 4,096?
-
-## What MPI_Send actually promises
-
-Read the program as rank 0: send, then receive. Now as rank 1: send, then receive. Both send first, and nobody is receiving yet.
-
-`MPI_Send` promises one thing: when it returns, you may reuse your buffer. It does not promise that anyone has received the message. MPI has two ways to keep that promise, and it picks one for you.
-
-A short message is copied into MPI's own memory. Your buffer is free, so `MPI_Send` returns at once, and the receive comes later. This is called the **eager** way. A long message would need a long copy, so MPI waits until the other side has posted its receive, and `MPI_Send` stays inside until then. That is the **rendezvous** way.
-
-```mermaid
-sequenceDiagram
-    participant A as rank 0
-    participant B as rank 1
-    Note over A,B: short message: both sends return
-    A->>B: copy, kept until B asks
-    B->>A: copy, kept until A asks
-    Note over A,B: long message: both sends wait
-    A--xB: ready to receive?
-    B--xA: ready to receive?
-    Note over A,B: nobody reaches MPI_Recv
-```
-
-Open MPI will tell you where it changes its mind:
-
-```bash
-# print the largest message each transport sends the eager way
-ompi_info --all | grep -E 'btl_(sm|tcp)_eager_limit'
-```
-
-```text
-MCA btl sm:  "btl_sm_eager_limit"  (current value: "4096", ...)
-MCA btl tcp: "btl_tcp_eager_limit" (current value: "65536", ...)
-```
-
-*(Two lines of the output, shortened.)* `sm` is shared memory, used between processes on one machine. Its limit is 4,096 bytes. My guess for why exactly 4,096 already hangs: MPI's own small header has to fit under that limit too.
-
-Now look at the second line. The limit for TCP is sixteen times higher.
-
-## The same bug moves when the network changes
-
-Force the two ranks to talk over TCP and the same program behaves differently:
-
-| Bytes each way | Shared memory | TCP |
-| --- | --- | --- |
-| 4,000 | works | works |
-| 5,000 | hangs | works |
-| 60,000 | hangs | works |
-| 70,000 | hangs | hangs |
-
-So a program can pass on one setup and freeze on another, with not one line changed. The bug was there all along; the transport only decides when you meet it.
-
-The MPI standard prints this very program and labels it erroneous. It can only finish if MPI happens to have room to copy at least one of the messages, and nobody promised that room. Which leads to a fair question: can you find the bug while your messages are still tiny?
-
-## Ask for the strict version
-
-`MPI_Ssend` takes the same arguments as `MPI_Send`. The extra `s` is for synchronous: it never returns before the matching receive has started, whatever the size. Swap it in and send **8 bytes**:
-
-```text
-$ timeout 5 mpirun -np 2 ./swap 8     # built with MPI_Ssend
-$ echo "exit $?"
-exit 124
-```
-
-It hangs at once, on your laptop, with a message the size of one number. That is the best news of the page.
-
-<details class="callout tip hint ari">
-<summary>Ari's rule: test with MPI_Ssend, ship with MPI_Send</summary>
-
-The standard says the same: in a portable program you can replace every send with a synchronous one and it still runs. If yours does, it isn't leaning on MPI's hidden copy. Then the size of the message and the network under it can't freeze it this way.
 
 </details>
 
-And if the job is already hanging in front of you, ask it where it stands. `gdb -p PID -batch -ex bt` prints the calls a process is inside. Both of ours said the same thing:
-
-```text
-# rank 0                      # rank 1
-mca_pml_ob1_send ()           mca_pml_ob1_send ()
-PMPI_Send ()                  PMPI_Send ()
-main ()                       main ()
-```
-
-Two processes inside `Send`, none inside `Recv`. They were at 93% CPU because Open MPI keeps checking for news instead of sleeping, so a busy CPU proves nothing here.
-
-## The fix is one call
-
-Trading is so common that MPI has a call for it. You hand over both halves together, and MPI takes care of the order:
-
-```c
-// send mine and receive theirs in one step: no "who goes first"
-MPI_Sendrecv(mine,   n, MPI_CHAR, other, 0,
-             theirs, n, MPI_CHAR, other, 0,
-             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-```
-
-With that in place of the two calls, 100,000 bytes went through, and so did 50 million.
-
-There are two other ways out, and you'll see both in real code. One rank can receive first while the other sends first, which is fine for two ranks and gets fiddly with many. Or you use `MPI_Isend` and `MPI_Irecv`, which return immediately, and call `MPI_Waitall` when you need the data; that lets you compute while the message travels. That version also passed with 50 million bytes. Start with `MPI_Sendrecv`.
-
-## Back to Yara
-
-Her small grid had short rows, so MPI copied them and both sends returned. Her real grid crossed the limit. She changed two lines into one, and the only thing the job ever needed was for somebody to listen.
-
-> **Takeaway:** `MPI_Send` returning means "you can reuse your buffer", never "it arrived". If two ranks trade, use `MPI_Sendrecv`.
-
-☕ One for the road: four ranks sit in a ring, and each sends to the one on its right before receiving from its left. Small messages work. What does the large grid do?
-
-Next, put many ranks on real machines: [Cooks and Kitchens](/fields/system-administration/openmp-and-open-mpi/threads-and-ranks.md) shows ranks beside threads, and [OpenMP and MPI Under Slurm](/fields/system-administration/openmp-and-open-mpi/mpi-and-openmp-under-slurm.md) shows who starts them.
-
-## How this was checked
-
-Everything above ran in an Ubuntu 26.04.1 container on one laptop, with Open MPI 5.0.10 and gcc 15.2.0. The TCP column was measured on that same machine with `--mca pml ob1 --mca btl tcp,self`, not between two machines. Your limits depend on your MPI library and your network, so read them, don't copy them.
+Run on an Ubuntu 26.04.1 container with Open MPI 5.0.10 and gcc 15.2.0. TCP was tested between two ranks on the same machine, not between two machines. Your limits depend on your MPI library and your network, so look yours up. Why exactly 4,096 already freezes, and not 4,097, is my guess: MPI's own small header has to fit under the limit too.
 
 ## References
 

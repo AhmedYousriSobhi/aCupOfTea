@@ -7081,10 +7081,11 @@
       "programming/parallel-programming/images/tk-lost-count.svg"
     ],
     [
-      "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs",
+      "The 96 Bytes That Froze Two Processes: Your First MPI Exchange",
       3,
       "parallel-programming",
-      "programming/parallel-programming/mpi"
+      "programming/parallel-programming/mpi",
+      "programming/parallel-programming/images/mpi-frozen-terminal.svg"
     ],
     [
       "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs",

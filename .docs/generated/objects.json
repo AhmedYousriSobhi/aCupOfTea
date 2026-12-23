@@ -4543,7 +4543,7 @@
     "id": "mpi-first-exchange",
     "level": "beginner",
     "path": "programming/parallel-programming/mpi.md",
-    "reading_time_min": 6,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [
@@ -4553,13 +4553,13 @@
       ]
     },
     "status": "stable",
-    "summary": "Two MPI processes swap a buffer, and it works until the buffer reaches 4,096 bytes. What MPI_Send really promises, how to see the hang, how to find it early and the call that fixes it.",
+    "summary": "Two MPI processes swap 4,000 bytes in a blink. With 4,096 they freeze forever, busy and silent. What MPI_Send really promises, a test that catches the bug at 8 bytes, and the one-call fix.",
     "tags": [
       "hpc",
       "mpi",
       "programming"
     ],
-    "title": "It Worked with 4,000 Bytes: Your First MPI Exchange, and Why It Hangs",
+    "title": "The 96 Bytes That Froze Two Processes: Your First MPI Exchange",
     "type": "concept",
     "types": [
       "concept",
