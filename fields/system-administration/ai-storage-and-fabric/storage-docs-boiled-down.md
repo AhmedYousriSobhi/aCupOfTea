@@ -76,7 +76,7 @@ So the MDT is small, precious, and easy to forget when buying. The manual's sizi
 
 "The storage is slow" is usually one job and two hundred victims. You don't need a clever tool to find that job. The servers have been counting all along.
 
-Lustre can label each request with its Slurm job number and keep a total per job. From the manual (I have not run these two):
+Lustre can label each request with its Slurm job number and keep a total per job. Switching it on takes one command, and reading it takes another:
 
 ```bash
 # on the MGS, once: label every request with the Slurm job that sent it
@@ -85,9 +85,42 @@ lctl set_param -P jobid_var=SLURM_JOB_ID
 lctl get_param mdt.*.job_stats
 ```
 
-On an OSS the same counters are under `obdfilter.*.job_stats`, with bytes read and written. The job with a few million `open` calls is the one to have a coffee with.
+On an OSS the same counters are under `obdfilter.*.job_stats`, with bytes read and written.
 
-If talking doesn't help, there is a brake. Lustre can cap how many requests per second a job or a node may send. The manual calls it the **token bucket filter**: you get a token per request, and when your bucket is empty, you wait. For any other system, turn it into a question for the vendor: *show me the one job that is hurting everybody, and show me how to slow it down.*
+I tried it on a small real Lustre 2.17, with two pretend jobs. Job 1001 made 3,000 tiny files. Job 1002 wrote one file of 200 MiB. This is what the servers had written down, shortened:
+
+```text
+# lctl get_param mdt.*.job_stats
+- job_id: 1001    open: samples 3000    close: samples 3000
+- job_id: 1002    open: samples 1       close: samples 1
+# lctl get_param obdfilter.*.job_stats
+- job_id: 1002    write_bytes: samples 50, min 4194304, sum 209715200
+```
+
+Nobody gets away with anything. 50 writes of 4 MiB is 200 MiB, to the byte. And 1001, which moved almost no data at all, is the one that kept the MDS busy. On a real cluster, the job with a few million `open` calls is the one to have a coffee with.
+
+If talking doesn't help, there is a brake. Lustre can cap how many requests per second a job or a node may send. The manual calls it the **token bucket filter**: you get a token per request, and when your bucket is empty, you wait. On the OSS:
+
+```bash
+# hand out tokens per job
+lctl set_param ost.OSS.ost_io.nrs_policies="tbf jobid"
+# job 1002 gets 10 requests per second
+lctl set_param ost.OSS.ost_io.nrs_tbf_rule="start slowjob jobid={1002} rate=10"
+# let it go again
+lctl set_param ost.OSS.ost_io.nrs_tbf_rule="stop slowjob"
+```
+
+Each job then wrote 100 MiB in requests of 1 MiB, one job after the other:
+
+| | Job 1001 | Job 1002 |
+|---|---|---|
+| No rule | 51.4 MB/s | 51.4 MB/s |
+| 1002 capped at 10 requests per second | 58.9 MB/s | **10.5 MB/s** |
+| Rule stopped | not repeated | 52.7 MB/s |
+
+Ten requests of 1 MiB per second is 10.5 MB/s, so the brake does exactly what it says. It counts *requests*, not bytes: the same rule lets a job with 4 MiB requests move four times as much.
+
+For any other system, turn it into a question for the vendor: *show me the one job that is hurting everybody, and show me how to slow it down.*
 
 ---
 
@@ -106,7 +139,28 @@ Its authors ran the same test on the same Lustre from four nodes, and changed on
 
 From 149,473 down to 2,713, and nobody touched the storage. If a slide shows a read speed and no options, you don't know which of these four it is.
 
-You don't need a cluster to see it. This is my laptop, with one SSD, run twice:
+I ran IOR 4.0.0 too, with 4 processes on that same small Lustre. There, client and servers share one virtual machine, so the speeds say nothing about Lustre. How they *move* says a lot:
+
+| What I asked for | MiB/s |
+|---|---|
+| Write, without `-e`, nine times | from 22 to 893 |
+| Write, with `-e`, three times | 253 to 273 |
+| Read back with `-F` | 4,054 to 6,442 |
+| The same, with `-C` | 4,779 to 7,737 |
+
+Without `-e`, the same test gave answers 40 times apart. With it, they agree. And `-C` slowed nothing down, because on one machine your neighbour's memory is your own. It needs at least two nodes to mean anything.
+
+Then I found a trap that the tutorial doesn't mention. `--posix.odirect` tells IOR to go around the client's memory. Three rounds:
+
+| Read | MiB/s |
+|---|---|
+| Normal | 7,192 to 7,788 |
+| Around the client's memory | 3,332 to 4,390 |
+| The same, after emptying the memory of the servers too | 1,794 to 1,925 |
+
+The *servers* keep recently used data in RAM as well. So "we used direct I/O" still isn't "we measured the disks". The usual way out is to write much more data than all the RAM involved, clients and servers together.
+
+You don't need a cluster to see the idea. This is my laptop, with one SSD, run twice:
 
 ```bash
 # 1. write 1 GiB: dd says "done" when RAM has it
@@ -131,7 +185,7 @@ The write is about ten times "faster" when it doesn't happen.
 <details class="callout tip hint ari">
 <summary>Ari's rule: a speed without its options is a rumour</summary>
 
-Ask three things about any number: was it one file or many, could the data have come from memory, and did the clock stop before or after the bytes were safe?
+Ask three things about any number: was it one file or many, could the data have come from memory (the client's *or* the server's), and did the clock stop before or after the bytes were safe?
 
 </details>
 
@@ -144,9 +198,9 @@ One more habit from the Lustre manual: measure from the bottom up. First one bar
 Docs age. I met two places where the Lustre manual and my small Lustre 2.17 in part 4 did not say the same thing:
 
 - **Default chunk size.** The manual says 1 MB. My new files got 4 MiB.
-- **Stopping a stuck program.** The manual says a program waiting for a missing OST can be interrupted, for example with Ctrl-C. In my run, `kill -9` had not removed it 3 seconds later.
+- **Stopping a stuck program.** The manual says a program waiting for a missing OST can be interrupted, for example with Ctrl-C. I stopped one OST and tried three times, with Ctrl-C's signal, a plain `kill` and `kill -9`. Each time the program was still there 90 seconds later. It died when the OST came back, and not before.
 
-One test on one version doesn't prove the manual wrong, and the second one may behave differently on yours. But it is a good reason to end every chapter the same way: ask the machine.
+So on 2.17, for a read that has already started waiting, plan to bring the OST back instead of hunting the process. The manual covers many versions; your machine runs one. It is a good reason to end every chapter the same way: ask the machine.
 
 ---
 
@@ -197,7 +251,7 @@ Reading makes you nod. These make you remember. They go from "right now, on a la
 4. **Fill it up.** Same machine: write one big file on one stripe until it fails, then set a growing layout and write it again. *Done when* you've seen "No space left" with free space next to it.
 5. **Measure it honestly.** Run IOR four times, with the four sets of options from the picture. On a shared cluster ask the admins first, or you will become the job in the section above. *Done when* you can explain why your numbers go down each time.
 
-Numbers 1, 3 and 4 were run for this series, and their output is on these pages. Number 5 was not run yet.
+Numbers 1, 3 and 4 were run for this series, and their output is on these pages. For number 5, I ran IOR on one machine only. The four-node numbers are the tutorial's.
 
 ---
 
@@ -251,7 +305,8 @@ mirror is not backup         back up the MDT, even if nothing else
 full = one OST (lfs df -h), or no names left (lfs df -i), or your quota
 slow for everybody = look for one job (job_stats), then cap it
 benchmark: many files?  from RAM?  did it wait for the disk?
-IOR: -F own file   -C read a neighbour's   -e wait for the storage
+IOR: -F own file   -C read a neighbour's (2+ nodes)   -e wait for the storage
+direct I/O skips the client's RAM, not the server's
 measure bottom up: disk, OST, network, all       expect 85-90% of the disks
 Lustre manual: 1, 3, 19, 23, 35 first      12, 18, 25, 33, 38 when you run one
 tune last

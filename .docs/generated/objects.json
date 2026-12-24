@@ -180,7 +180,7 @@
     "level": "intermediate",
     "order": 7,
     "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
-    "reading_time_min": 13,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [
         "ai-storage-tiers-and-sizing"

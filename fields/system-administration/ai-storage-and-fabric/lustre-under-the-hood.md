@@ -222,7 +222,7 @@ Two details I didn't expect, and both can cost you an hour.
 
 **The load average stays calm.** The stuck `cat` was in state `I`, not `D`, and Linux doesn't count that one as load. After more than three minutes with one process stuck, the VM's load was 0.03. If your alert for a dead mount is "load goes up", it was written for NFS.
 
-**Killing it didn't work.** `timeout 6 cat` was still there more than three minutes later. In that same run a `kill -9` had not removed it 3 seconds on. So a health check that tries to read a file on Lustre "with a timeout" can get stuck as well, and then you have two problems. Run such checks in the background and let the parent give up on them.
+**Killing it didn't work.** `timeout 6 cat` was still there more than three minutes later. In that same run a `kill -9` had not removed it 3 seconds on. A later run waited longer: Ctrl-C's signal, a plain `kill` and `kill -9` each left the program there for 90 seconds, until the OST came back. So a health check that tries to read a file on Lustre "with a timeout" can get stuck as well, and then you have two problems. Run such checks in the background and let the parent give up on them.
 
 ### And then it just continues
 

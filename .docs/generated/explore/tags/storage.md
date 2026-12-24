@@ -6,7 +6,7 @@
   [`storage`](/.docs/generated/explore/tags/storage.md)
 - [Chapter 14: Accessing Linux File Systems](/fields/system-administration/linux-basics/linux-administration/file-systems.md) — See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate. *(intermediate · 9 min)*  
   [`storage`](/.docs/generated/explore/tags/storage.md)
-- [Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md) — What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try. *(intermediate · 13 min · long read)*  
+- [Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md) — What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try. *(intermediate · 15 min · long read)*  
   [`gpu`](/.docs/generated/explore/tags/gpu.md) [`hpc`](/.docs/generated/explore/tags/hpc.md) [`storage`](/.docs/generated/explore/tags/storage.md)
 - [Find Out Why Storage Hangs, and Set Up a Folder That Won't](/fields/system-administration/ai-storage-and-fabric/quick-guide.md) — Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth. *(intermediate · 3 min)*  
   [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`storage`](/.docs/generated/explore/tags/storage.md)

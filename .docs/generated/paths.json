@@ -439,7 +439,7 @@
           "title": "Follow One Shard: From the Object Store to the GPU and Back"
         },
         {
-          "min": 13,
+          "min": 15,
           "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down",
           "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
         }
