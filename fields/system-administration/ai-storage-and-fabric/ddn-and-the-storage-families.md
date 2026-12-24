@@ -11,6 +11,8 @@ tags: [hpc, gpu, storage]
 relations:
   prerequisites: [ai-storage-lustre-under-the-hood]
   related: [ai-storage-tiers-and-sizing, ai-storage-nfs]
+echoes:
+  metadata: "the facts about a file (name, owner, permissions, location), not what is inside it"
 ---
 
 # Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest
@@ -21,13 +23,13 @@ relations:
 
 ## The meeting with three winners
 
-Dana has three storage quotes on the table and a cluster to feed. Quote A is a DDN appliance. Quote B is a "scale-out NAS with parallel NFS". Quote C is an "AI data platform".
+Dana has three storage quotes on the table and a cluster to feed. Quote A is a DDN appliance. Quote B is a "scale-out NAS with parallel NFS" (a NAS is a file server sold as a box; *scale-out* means you can keep adding boxes). Quote C is an "AI data platform" (nobody at the table could say).
 
 All three slides say *parallel*. All three have a line going up and to the right, labelled *linear*. All three won some benchmark, which is impressive, because somebody must have lost one.
 
 She can't compare adjectives. So she asks each vendor the same three questions, and the three quotes stop looking alike:
 
-1. **Who knows where the bytes are?** (the metadata)
+1. **Who knows where the bytes are?** (the **metadata**: names, permissions, locations)
 2. **Who carries the bytes to my GPU node?** (the data path)
 3. **What do I install on that node?** (the client, which is the part *you* will be patching at 2 AM)
 
@@ -42,9 +44,9 @@ People say "we run DDN" the way they say "we run Cisco". It is a company, not a 
 | Product | What it is underneath | What DDN points it at |
 |---|---|---|
 | **EXAScaler** | Lustre, packaged with DDN's hardware, tools and support | training and checkpoints |
-| **Infinia** | a separate design: one key-value store that serves objects and KV cache, with file access being added | inference, retrieval, object data |
+| **Infinia** | a separate design: one key-value store that serves objects and KV cache (a chatbot's working notes; one line on it at the end of [part 6](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md#so-what-goes-where)), with file access being added | inference, retrieval, object data |
 
-So if quote A says EXAScaler, you already know this machine. Metadata servers, object storage servers, stripes, a kernel client: [part 4](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) took one apart. `lfs getstripe` works on a DDN box because it *is* Lustre.
+So if quote A says EXAScaler, you already know this machine. A server for the names, servers for the bytes, files cut into stripes across disks, a client in the kernel: [part 4](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) took one apart. `lfs getstripe` works on a DDN box because it *is* Lustre.
 
 What are you paying for, then, if Lustre is free? For someone else having done the hard part: hardware and Lustre already fitted together and tuned, tools to run it, and a phone number that answers.
 
@@ -53,7 +55,7 @@ What are you paying for, then, if Lustre is free? For someone else having done t
 1. In the rack: one 2U box with 24 SSDs. The quote has one line for it.
 2. On the network: every GPU node sees a mount point, `/lustre`, and nothing else.
 3. Inside: the box runs Lustre's metadata service (MDS) and object storage service (OSS).
-4. Underneath: MDTs and OSTs on flash. Add a second box and you add more OSTs to the same `/lustre`.
+4. Underneath: the disks, all flash. The names are on MDTs, the bytes on OSTs. Add a second box and the same `/lustre` gets more OSTs.
 
 The current box, the AI400X3M, was announced in June 2026 at up to 190 GB/s read and 110 GB/s write. Two numbers, and the second is the one people skip. Keep it in sight; the last section does sums with it.
 
@@ -97,8 +99,8 @@ The names in the figure, one row each. No need to learn the table; it is here to
 | **Lustre** | metadata servers (MDS) | object storage servers, directly | Lustre kernel client |
 | **pNFS** (Flex Files) | an NFSv4 metadata server that hands out a layout | storage devices that speak plain NFS, directly | the Linux NFS client |
 | **BeeGFS** | metadata servers, each directory on one of them | storage servers, directly | BeeGFS client |
-| **CephFS** | a cluster of MDS daemons | the Ceph object store, directly | Linux kernel or FUSE client |
-| **IBM Storage Scale** | the nodes themselves, coordinated with lock tokens | NSD servers, or shared disks | Storage Scale software |
+| **CephFS** | a cluster of MDS daemons | the Ceph object store, directly | a client in the Linux kernel, or one outside it (FUSE) |
+| **IBM Storage Scale** | the nodes themselves, coordinated with lock tokens | NSD servers (they share their disks over the network), or shared disks | Storage Scale software |
 | **WEKA** | spread over all backend servers | the same servers | WEKA client, or NFS / SMB / S3 |
 | **VAST** | shared state on SSDs that every server can read | any stateless server (CNode) | NFS, SMB or S3 client |
 | **DAOS** | the DAOS engines, in user space | the same engines, bypassing the kernel | DAOS library |
@@ -111,6 +113,8 @@ Three of these deserve a paragraph, because the table hides the interesting part
 If two nodes can write the same file, somebody has to referee. Asking a referee before every write would be slow. So GPFS (the old name, and still the one you will hear) hands out **tokens**.
 
 The first node to write a file gets a token for the *whole* file and stops asking. When a second node wants part of it, the token manager takes back that part only. One polite writer costs one message. Two nodes fighting over the same bytes cost a message every time, and now you know what "token thrashing" in a ticket means.
+
+![Three moments of one file: node A holds a token for all of it, node B takes over only the end, then both want the middle and every write needs a message](images/families-tokens.svg ':size=560')
 
 ### VAST: servers that own nothing
 
@@ -132,7 +136,7 @@ So, every design has a story. Do any of them actually win?
 
 Two public lists come up in every sales call.
 
-**IO500** ranks storage systems by one score: bandwidth and metadata rate, combined as a geometric mean so that being great at one can't hide being terrible at the other. Here are three rows from the November 2026 production list (SC26):
+**IO500** ranks storage systems by one score: bandwidth and metadata rate, combined as a geometric mean so that being great at one can't hide being terrible at the other. Here are three rows from the November 2026 production list (SC26). The last column counts thousands of operations a second (kIOP/s), such as creating or looking up a file:
 
 | Rank | System | File system | Client nodes | Bandwidth | Metadata |
 |---|---|---|---|---|---|
@@ -179,7 +183,7 @@ Then the questions that no benchmark answers:
 | What is the *write* number, sustained, with one node down? | checkpoints are writes, and failures don't wait for a good day |
 | What are the opens per second, not only the GB/s? | small files run out of opens long before bytes |
 | Which client, on which kernels, and who rebuilds it when we patch? | this is the part that lives on every GPU node |
-| Does RDMA and GPUDirect Storage work with it, on our network? | "supported" and "supported on your NIC" are different words |
+| Does RDMA and [GPUDirect Storage](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md#gpudirect-skipping-one-more-stop) work with it, on our network? | "supported" and "supported on your NIC" are different words |
 | How do we get the data *out* if we leave? | nobody asks this one until it is urgent |
 
 Quote A won, by the way. Not because it was fastest. Dana's team already knew what `lfs getstripe` prints, and nobody else in the building did.
