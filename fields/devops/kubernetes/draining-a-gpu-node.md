@@ -144,7 +144,7 @@ for step in range(start_step, total_steps):
         save_checkpoint(step)        # regular checkpoints: the SIGTERM one is the last chance
 ```
 
-**2. Ten minutes to pack, thirty seconds on the clock.** A checkpoint that takes minutes against a 30-second clock ends in SIGKILL mid-write: a half-file that looks like a checkpoint. Set `terminationGracePeriodSeconds` to your measured worst case plus margin. The sneaky version hides in a runbook: a copied `drain --grace-period=30` quietly throws away the number the author chose.
+**2. Ten minutes to pack, thirty seconds on the clock.** A checkpoint that takes minutes against a 30-second clock ends in SIGKILL mid-write: a half-file that looks like a checkpoint. Set `terminationGracePeriodSeconds` to your measured worst case plus margin. No measurement yet? Divide the suitcase by the door: checkpoint size by storage write speed gives the best case, and [this page](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md#the-way-back-a-checkpoint-is-not-a-small-file-with-a-big-name) works a few out. The sneaky version hides in a runbook: a copied `drain --grace-period=30` quietly throws away the number the author chose.
 
 **3. The suitcase stayed in the room.** The `--delete-emptydir-data` error is a warning, not an obstacle, and adding the flag to silence it is the temptation. Anything on `emptyDir` or the container's own filesystem dies with the pod. Checkpoints belong on a PersistentVolumeClaim, and the trainer must look there at startup.
 

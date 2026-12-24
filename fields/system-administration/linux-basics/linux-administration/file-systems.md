@@ -98,7 +98,9 @@ To mount an NFS share from a remote server, with options:
 mount -t nfs -o rw,hard,intr server:/share /mnt/nfs
 ```
 
-(The `intr` option is kept for backward compatibility; Linux has ignored it since kernel 2.6.25.) To unmount:
+(The `intr` option is kept for backward compatibility; Linux has ignored it since kernel 2.6.25.) The `hard` in that line matters more than it looks: if the server goes silent, every program that touches `/mnt/nfs` waits for it, forever if need be. [Why it hangs instead of failing](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md#why-it-hangs-instead-of-failing) shows both choices on a real server.
+
+To unmount:
 
 ```bash
 # umount detaches the filesystem mounted at /mnt/data

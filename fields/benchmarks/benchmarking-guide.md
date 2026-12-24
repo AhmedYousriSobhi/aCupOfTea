@@ -91,6 +91,8 @@ The five above get you most of the way through H200-class node validation — bu
 | **IOR / IOzone / mdtest** | Parallel filesystem I/O throughput and metadata performance | Validating Lustre/Weka/GPFS storage — the layer STREAM and OSU don't touch at all |
 | **fio** | Block-device-level I/O benchmarking | Isolating storage hardware from the parallel filesystem layer above it |
 
+Storage scores have a trap of their own: a system can move *more* bytes and still rank lower. [Reading a scoreboard without getting dizzy](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md#reading-a-scoreboard-without-getting-dizzy) shows it on real IO500 rows.
+
 ### Communication-adjacent
 
 | Benchmark | What it tests | When you'd reach for it |

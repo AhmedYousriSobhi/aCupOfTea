@@ -28,6 +28,8 @@ By morning, 400 jobs have "completed" in a few seconds each, users are filing ti
 
 HPC folks call this a **black-hole node**: a node that fails fast and therefore looks permanently available, sucking in work like a drain. The faster your scheduler, the bigger the hole.
 
+And `cn042` had the *simple* version, where the whole mount is gone. Lustre can also lose one disk out of many: `ls` still answers, most files open, and one of them hangs. [ls Works, cat Hangs](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) follows that one to the end.
+
 The fix isn't a smarter scheduler. It's a **bouncer at the door**: something on every node that asks, every few minutes and before work lands, *"are you actually fit to run a job?"*, and if the answer is no, takes the node out of rotation with a reason a human can read.
 
 > [!NOTE]

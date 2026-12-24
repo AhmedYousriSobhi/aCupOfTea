@@ -919,7 +919,7 @@
           "title": "The SSH Backdoor Every Slurm Cluster Has (Until You Close It)"
         },
         {
-          "min": 7,
+          "min": 8,
           "path": "fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed",
           "title": "Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)"
         },
@@ -959,7 +959,7 @@
       "name": "Preemption and Signals",
       "steps": [
         {
-          "min": 17,
+          "min": 18,
           "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals",
           "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
         },

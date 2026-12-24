@@ -127,7 +127,7 @@ The pause Slurm leaves between `SIGTERM` and `SIGKILL` when it ends a job: 30 se
 
 A few more things are worth knowing.
 
-**The end of the window is noticed late.** On the test cluster a 30-second grace period was noticed at about 33, 41 and 55 seconds, and a 60-second one at 64 and 83. A job that ignores `SIGTERM` then gets `KillWait` (30 seconds there) before `SIGKILL`, and only after that does the preemptor start. Budget the checkpoint accordingly.
+**The end of the window is noticed late.** On the test cluster a 30-second grace period was noticed at about 33, 41 and 55 seconds, and a 60-second one at 64 and 83. A job that ignores `SIGTERM` then gets `KillWait` (30 seconds there) before `SIGKILL`, and only after that does the preemptor start. Budget the checkpoint accordingly. The budget is one division: checkpoint size over the *write* speed of your storage. A big one doesn't fit in 30 seconds on any normal system (15 TB at 62 GB/s takes 4 minutes), and [Tiers and sizing](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md#the-way-back-a-checkpoint-is-not-a-small-file-with-a-big-name) has the table.
 
 **A job that exits early still counts as preempted.** If the job leaves before `GraceTime` runs out, Slurm handles it according to `PreemptMode`, regardless of *why* it exited. It cannot tell a clean checkpoint exit from an unrelated crash that happened to land in the window.
 
