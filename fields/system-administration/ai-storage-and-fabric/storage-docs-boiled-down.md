@@ -50,7 +50,7 @@ There is a sharp edge here. If both servers write to the same disks at once, the
 | **Lustre** | RAID under each OST and MDT, plus a partner server | can also mirror chosen files over several OSTs, but after a write the other copies are out of date until someone syncs them |
 | **BeeGFS** | pairs of targets called *buddy groups* | mirroring is **off** in a new system; you turn it on per directory |
 | **CephFS** | the object store below it keeps copies, or spare pieces | the docs recommend at least 3 copies of the metadata: lose that and you lose the file system |
-| **Storage Scale** | copies in different *failure groups*, sets of disks that could die together | with only two groups, losing the wrong one still stops the file system; a small third one breaks the tie |
+| **Storage Scale** | copies in different *failure groups*, sets of disks that could die together | the file system keeps three copies of its own description and needs two of them. With only two groups, one group holds two, and losing that one stops everything. A tiny third group (128 MB is enough) breaks the tie |
 | **WEKA** | spare pieces spread over the servers | a "+2" or "+4" says how many failures the data survives |
 | **DAOS** | copies or spare pieces, chosen per object | one target alone has no protection at all |
 
@@ -267,5 +267,5 @@ tune last
 - [CephFS: creating a file system](https://docs.ceph.com/en/latest/cephfs/createfs/) and [application best practices](https://docs.ceph.com/en/latest/cephfs/app-best-practices/)
 - [DAOS: fault model](https://docs.daos.io/latest/overview/fault/) and [architecture](https://docs.daos.io/latest/overview/architecture/)
 - [WEKA: capacity and redundancy](https://docs.weka.io/weka-system-overview/ssd-capacity-management)
-- [Configuring GPFS for reliability, IBM community](https://community.ibm.com/community/user/blogs/fred-stock1/2020/04/08/configuring-spectrum-scale-file-systems-for-reliability): from 2020, so check it against the current docs
+- Storage Scale: [IBM Redbook SG24-8254](https://www.redbooks.ibm.com/redbooks/pdfs/sg248254.pdf), "File system descriptor quorum", for the rule and the reason (written for version 4.1), and [synchronous mirroring](https://www.ibm.com/docs/en/storage-scale/5.2.1?topic=data-synchronous-mirroring-gpfs-replication) in the 5.2.1 docs, which still asks for that small third group
 - [3FS design notes](https://github.com/deepseek-ai/3FS/blob/main/docs/design_notes.md)
