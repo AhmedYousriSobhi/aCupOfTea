@@ -11,6 +11,9 @@ tags: [hpc, gpu, storage]
 relations:
   prerequisites: [ai-storage-lustre-under-the-hood]
   related: [ai-storage-ddn-and-families, ai-storage-rdma-gpudirect]
+echoes:
+  checkpoint: "the full state of a training run, saved so a failure doesn't send you back to the start"
+  object store: "storage where you put and get whole objects by name over HTTP; no folders, no edits"
 ---
 
 # Follow One Shard: From the Object Store to the GPU and Back
@@ -31,7 +34,7 @@ So the shard moves, and each stop is smaller and faster than the last.
 
 1. It rests in the object store: cheap, huge, and slow to answer the first byte.
 2. Before the job, it is staged to the parallel file system, where every node can see it.
-3. The first epoch pulls it to the node: into page cache (RAM), or onto local NVMe.
+3. The first epoch pulls it to the node: into page cache (spare RAM), or onto local NVMe (the SSDs inside the node).
 4. Later epochs read the near copy, and the batch goes on to GPU memory.
 5. A checkpoint travels the other way: out of the GPUs, to the parallel file system, then to the object store.
 
@@ -49,7 +52,7 @@ It also has its own version of the small-file problem. Amazon S3 documents at le
 
 The fix is the one from every page of this series: pack the samples into shards.
 
-Many clusters stop here for data loading and stream shards straight from the object store. It works when each shard is big and the loader reads ahead. What it can't give you is a shared POSIX path where a hundred nodes append, lock and rename. For that, the shard has to move in.
+Many clusters stop here for data loading and stream shards straight from the object store. It works when each shard is big and the loader reads ahead. What it can't give you is a shared folder that behaves like a normal one (the word on the data sheet is POSIX), where a hundred nodes append, lock and rename. For that, the shard has to move in.
 
 ---
 
@@ -90,7 +93,7 @@ second read   1 files 220 MB 0.03 s
 
 Nobody configured anything between those two lines. The second read came from the client's own RAM, and the servers never heard about it. That is also why a storage benchmark with a small file is a benchmark of your memory.
 
-From here the last centimetres are into GPU memory. Normally the bytes land in CPU memory first and are copied over. GPUDirect Storage lets the NIC or the NVMe drive write to GPU memory directly, which [part 2](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) covers.
+From here the last centimetres are into GPU memory. Normally the bytes land in CPU memory first and are copied over. GPUDirect Storage lets the network card or the NVMe drive write to GPU memory directly, which [part 2](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md) covers.
 
 The shard has arrived, and it was the easy direction. Now the traffic turns around.
 
@@ -98,7 +101,7 @@ The shard has arrived, and it was the easy direction. Now the traffic turns arou
 
 ## The way back: a checkpoint is not a small file with a big name
 
-A checkpoint holds everything needed to continue the run, and the model is the small part. In the numbers IBM published from MLPerf Storage, a 1-trillion-parameter checkpoint is **15 TB**, and 13.2 TB of it is the optimizer's state.
+A **checkpoint** holds everything needed to continue the run, and the model is the small part. In the numbers IBM published from MLPerf Storage, a 1-trillion-parameter checkpoint is **15 TB**, and 13.2 TB of it is the optimizer's state, the notes training keeps about every weight.
 
 And everyone saves at once. A plain synchronous save stops the training until the last byte is safe, so write bandwidth turns directly into GPUs doing nothing:
 
@@ -118,7 +121,9 @@ Four minutes doesn't sound terrible. It depends how often you pay it, and that i
 
 ☕ Ten seconds, before you read on: your machines fail every few hours. Do you save every 10 minutes, or every 2 hours?
 
-Save too often and you pay for saves. Save too rarely and each failure throws away more work. There is a sweet spot, and John Young wrote it down in 1974:
+Save too often and you pay for saves. Save too rarely and each failure throws away more work. ![Three timelines with a failure at the same moment. Saving too often spends the time on saves, saving too rarely means a long stretch is done again, in between loses the least](images/tiers-save-often.svg ':size=560')
+
+There is a sweet spot, and John Young wrote it down in 1974:
 
 $$T \approx \sqrt{2 \cdot C \cdot M}$$
 

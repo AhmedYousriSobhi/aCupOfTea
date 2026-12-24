@@ -106,6 +106,8 @@ A few things follow from that.
 
 **Not every case is storage.** One admin in the threads reports the same drain on a site with no Lustre at all. Treat "storage" as the leading suspect, not the only one.
 
+**On Lustre, the suspect may not be in state `D`.** When I took a storage disk away from a small Lustre 2.17, the `cat` waiting for it sat in state `I`, and the load average stayed calm. A filter that keeps only `D`, like the ones further down this page, would have shown an empty list. That is one test on one version, so on a Lustre site look for both states: the [storage quick guide](/fields/system-administration/ai-storage-and-fabric/quick-guide.md#part-1-something-hangs) has the command, and [Lustre Under the Hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md#it-hangs-more-quietly-than-nfs) has the whole scene.
+
 > [!NOTE]
 > Slurm's own reasoning, as one list reply puts it, is a heuristic: if a process could not be killed, something is wrong with the node, so keep new jobs away until a human looks.
 

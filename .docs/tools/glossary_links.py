@@ -4,8 +4,9 @@
 `references/glossary.md` has one `## TERM` section per term, starting with the
 expansion in bold (`**Message Passing Interface.** ...`). In every other staged
 page, the first use of each term becomes
-`[MPI](/references/glossary?id=mpi "Message Passing Interface")`: a plain link,
-so it works on touch screens (no script), and the title is the hover tooltip.
+`[MPI](/references/glossary?id=mpi "Message Passing Interface: The standard way ...")`: a plain
+link, so it works on touch screens (no script). The title is the long form, a colon and the
+meaning; `.docs/link-previews.js` shows it as a card on hover.
 
 Only exact, case-sensitive whole words are linked, once per page. Never touched:
 fenced and indented code, inline code, headings, existing links and images, raw
@@ -38,15 +39,24 @@ def plain(text):
 
 
 def parse(text):
-    """{term: tooltip} from the glossary source: the bold expansion, else the first sentence."""
+    """{term: "Long form: meaning"} from the glossary source; pointers to other pages are left out."""
     terms = {}
     parts = SECTION.split(text)
     for i in range(1, len(parts) - 1, 2):
         term, body = parts[i].strip(), parts[i + 1].strip()
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9+-]{1,15}", term):
             continue
-        m = re.match(r"\*\*(.+?)\.?\*\*", body)
-        tip = plain(m.group(1)) if m else plain(body.split(". ")[0])
+        m = re.match(r"\*\*(.+?)(\.?)\*\*", body)
+        if m:
+            rest = body[m.end():].split("\n\n")[0]
+            if not m.group(2):                       # "**Long form** memory. Meaning": the sentence goes on after the bold
+                rest = rest.partition(". ")[2]
+            rest = re.split(r"(?:^|\s)(?:Read more:|See) \[", rest)[0]
+            # no brackets in a link title: other staging steps find links up to the first ")"
+            rest = re.sub(r"\s*\([^)]*\)", "", plain(rest)).strip()
+            tip = plain(m.group(1)) + (": " + rest if rest else "")
+        else:
+            tip = plain(body.split(". ")[0])
         terms[term] = tip.replace('"', "'")
     return terms
 

@@ -130,6 +130,8 @@ The usual suspect: **`df` hanging on a dead NFS or Lustre mount** inside `check_
 2. Check network filesystems with `check_fs_mount*` (reads `/proc/mounts`, doesn't touch the server) instead of space checks.
 3. `DETACHED_MODE=1` so `slurmd` never blocks (accepting that failures are reported one run late).
 
+Two limits to know. `/proc/mounts` still lists a mount whose server has stopped answering, so fix 2 is safe but can't see a hang. And don't count on `timeout` to rescue a check that reads from Lustre: in our test, `timeout 6 cat` was still there more than three minutes later. Start such a check in the background and let the parent give up on it. What a hang looks like from the node: [on NFS](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md#what-a-hang-looks-like-from-outside), [on Lustre](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md#the-ost-that-went-away).
+
 Other slow spots: `nvidia-smi` on a wedged GPU (wrap it in `timeout`), `dmidecode` on some BMCs, DNS lookups in `check_net_ping` (use IPs or `/etc/hosts`).
 
 **Two NHCs at once?** NHC 1.5 keeps a per-context PID file, so a second run won't pile on top of a hung one. On older versions, overlapping runs are possible when checks run longer than the interval.

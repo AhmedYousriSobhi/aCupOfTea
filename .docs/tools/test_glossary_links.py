@@ -36,7 +36,12 @@ def link(text, page="a/b.md"):
 
 class Parse(unittest.TestCase):
     def test_terms_and_tooltips(self):
-        self.assertEqual(TERMS, {"MPI": "Message Passing Interface", "GPU": "Graphics Processing Unit", "QoS": "Quality of Service"})
+        self.assertEqual(TERMS, {"MPI": "Message Passing Interface: The standard.", "GPU": "Graphics Processing Unit: A processor.", "QoS": "Quality of Service: Limits."})
+
+
+    def test_meaning_keeps_out_pointers_brackets_and_a_running_first_sentence(self):
+        terms = gl.parse('## ECC\n\n**Error-Correcting Code** memory. Memory that fixes (some) flips; `x` too. See [y](/y.md).\n\n## OST\n\n**Object Storage Target.** Says "hi".\n\n## VM\n\n**Virtual Machine.**\n')
+        self.assertEqual(terms, {"ECC": "Error-Correcting Code: Memory that fixes flips; x too.", "OST": "Object Storage Target: Says 'hi'.", "VM": "Virtual Machine"})
 
 
 class Link(unittest.TestCase):
@@ -44,7 +49,7 @@ class Link(unittest.TestCase):
         out, n = link("# T\n\nA GPU job. Another GPU job.\n")
         self.assertEqual(n, 1)
         self.assertEqual(out.count("[GPU]"), 1)
-        self.assertIn('[GPU](/references/glossary?id=gpu "Graphics Processing Unit") job. Another GPU job.', out)
+        self.assertIn('[GPU](/references/glossary?id=gpu "Graphics Processing Unit: A processor.") job. Another GPU job.', out)
 
     def test_two_terms_in_one_line(self):
         out, n = link("# T\n\nMPI on a GPU.\n")

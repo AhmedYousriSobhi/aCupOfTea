@@ -88,7 +88,7 @@ A copy of something, kept close because fetching the original is slow. Disk is f
 
 </details>
 
-Why is `free` so small? Because the kernel is doing its job. RAM that holds nothing is wasted, so Linux fills spare memory with cached copies of files it has read recently. Next time a program asks for that file, the answer comes from RAM instead of disk.
+Why is `free` so small? Because the kernel is doing its job. RAM that holds nothing is wasted, so Linux fills spare memory with cached copies of files it has read recently. Next time a program asks for that file, the answer comes from RAM instead of disk. You can see it with a stopwatch: a 220 MB file on a test Lustre took 0.15 s the first time and 0.03 s the second, with nothing configured in between ([the copy next to the GPU](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md#stop-3-the-copy-next-to-the-gpu)).
 
 A hotel is a good picture:
 

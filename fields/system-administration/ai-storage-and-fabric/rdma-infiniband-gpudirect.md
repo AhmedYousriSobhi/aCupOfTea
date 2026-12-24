@@ -10,6 +10,11 @@ domains: [systems-and-hpc, system-administration]
 tags: [hpc, gpu, nvidia, storage]
 relations:
   prerequisites: [ai-storage-parallel-filesystems]
+echoes:
+  RDMA: "one machine's network card reads or writes another machine's memory directly, without its CPU"
+  RoCE: "RDMA carried over Ethernet"
+  InfiniBand: "a network built for RDMA from the start"
+  all-reduce: "all GPUs add up their results and each gets the total, at every training step"
 ---
 
 # RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way
@@ -22,7 +27,9 @@ relations:
 
 A team upgrades to 400 Gb/s network cards. Their data loading barely improves. Profiling shows the network links half idle and the CPUs on each node busy at 80%.
 
-The network wasn't the bottleneck. **The CPU was the middleman.** With ordinary TCP networking, every packet is handled by the operating system kernel: copied from the network card into kernel memory, processed, copied again into the application's memory, and, for a GPU workload, copied once more into GPU memory. At hundreds of gigabits per second, all that copying and interrupt handling eats the CPU alive, and the CPU becomes the speed limit of a network that could go much faster.
+The network wasn't the bottleneck. **The CPU was the middleman.** With ordinary TCP networking, every packet is handled by the operating system kernel: copied from the network card into kernel memory, processed, copied again into the application's memory, and, for a GPU workload, copied once more into GPU memory. At hundreds of gigabits per second, all that copying, and all the interrupts (the card tapping the CPU on the shoulder: "more data"), eats the CPU alive, and the CPU becomes the speed limit of a network that could go much faster.
+
+![Data goes from the network card to kernel memory, to program memory, to GPU memory: three copies, all done by a CPU that is 80 percent busy while the link is half idle](images/rdma-three-copies.svg ':size=560')
 
 AI clusters fix this by taking the CPU out of the data path. Twice.
 
@@ -37,7 +44,9 @@ A large GPU cluster usually has at least two kinds of network traffic, often on 
 | **Compute fabric** (east-west) | GPU-to-GPU traffic between nodes: gradient all-reduces, tensor and pipeline parallel exchanges | Huge, synchronized bursts; everyone waits for the slowest link | Every training step ([the rowing boat rule](/fields/schedulers/slurm-mixed-gpus/why-mixed-training-disappoints.md#the-rowing-boat-rule)) |
 | **Storage fabric** | Dataset reads, checkpoint writes | Steady streams, plus checkpoint storms | Data loading and checkpoints ([part 1](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md#the-checkpoint-storm)) |
 
-Keeping them separate means a checkpoint storm can't slow down the all-reduces, and vice versa. Many clusters also have a third, ordinary Ethernet network for management, logins and monitoring.
+![Three GPU nodes between two networks: the compute fabric above carries gradients between GPUs, the storage fabric below carries data in and checkpoints out](images/rdma-two-fabrics.svg ':size=560')
+
+Keeping them separate means a checkpoint storm can't slow down the all-reduces, and vice versa. (An **all-reduce** happens at every training step: all GPUs add up their results, and each one gets the total. Nobody continues before it is done.) Many clusters also have a third, ordinary Ethernet network for management, logins and monitoring.
 
 ---
 
@@ -64,7 +73,7 @@ RDMA runs on two main families of network:
 | | InfiniBand | RoCE (RDMA over Converged Ethernet) |
 |---|---|---|
 | What it is | A network designed around RDMA from the start | RDMA carried over Ethernet |
-| Strengths | Built-in lossless behavior and congestion handling; long HPC track record | Uses Ethernet switches and skills many organizations already have |
+| Strengths | Built-in lossless behavior (no packet is thrown away when the network is busy) and congestion handling; long HPC track record | Uses Ethernet switches and skills many organizations already have |
 | Watch out for | A separate technology and toolset to run | Needs careful configuration to stay lossless and avoid congestion problems |
 
 Both work at the largest scales. Meta's Llama 3 paper is a nice proof: the 405B model trained on a **RoCE** fabric, while smaller Llama 3 models trained on **NVIDIA Quantum-2 InfiniBand**, both with 400 Gb/s links between GPUs.
@@ -77,17 +86,17 @@ So the opinionated answer isn't "InfiniBand always." It's: **InfiniBand if you w
 
 RDMA took the kernel out. But on a GPU node there's one more stop: the data still usually lands in **CPU memory** first, then gets copied to GPU memory. NVIDIA's **GPUDirect** technologies remove that stop too.
 
-**GPUDirect RDMA** lets the network card read and write **GPU memory** directly. When NCCL sends gradients from a GPU on one node to a GPU on another, the bytes can go GPU memory → network card → network → network card → GPU memory, without a detour through either node's CPU memory.
+**GPUDirect RDMA** lets the network card read and write **GPU memory** directly. When [NCCL](/fields/benchmarks/nccl.md), the library GPUs use to talk to each other, sends gradients from a GPU on one node to a GPU on another, the bytes can go GPU memory → network card → network → network card → GPU memory, without a detour through either node's CPU memory.
 
-**GPUDirect Storage (GDS)** does the same for storage. NVIDIA's overview describes it as a direct DMA data path between storage and GPU memory that **avoids a bounce buffer through the CPU**. Without it, a read goes storage → CPU memory → GPU memory, two trips. With it, one.
+**GPUDirect Storage (GDS)** does the same for storage. NVIDIA's overview describes it as a direct DMA data path between storage and GPU memory that **avoids a bounce buffer through the CPU**. In plain words: the device writes into GPU memory by itself (DMA), with no stopover in CPU memory (the bounce buffer). Without it, a read goes storage → CPU memory → GPU memory, two trips. With it, one.
 
 What GDS needs and gives, per NVIDIA's overview guide:
 
-- **It's explicit.** Applications use the **cuFile** API, whose reads and writes work with GPU memory buffers, closely mimicking POSIX `pread` and `pwrite`.
-- **It needs `O_DIRECT`**, which bypasses the filesystem page cache, for direct transfers (newer releases can take the direct path for aligned buffers even without it).
-- **It needs GDS-enabled filesystem drivers.** The direct path depends on the filesystem's driver supporting it, which is why "does our parallel filesystem support GDS?" is a real procurement question.
+- **It's explicit.** Applications use the **cuFile** API, whose reads and writes work with GPU memory buffers, closely mimicking `pread` and `pwrite`, the usual Linux calls for reading and writing a file.
+- **It needs `O_DIRECT`**, which bypasses the filesystem page cache (spare RAM that remembers files you already read; you can watch it work in [part 6](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md#stop-3-the-copy-next-to-the-gpu)), for direct transfers (newer releases can take the direct path for aligned buffers even without it).
+- **It needs GDS-enabled filesystem drivers.** The direct path depends on the filesystem's driver supporting it, which is why "does our parallel filesystem support GDS?" is a real procurement question. Dana asks it, with four others, in [part 5](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md#what-dana-does-with-the-three-quotes).
 - **It suits big streaming transfers** better than fine-grained random access.
-- **The gain can be large on the right hardware.** NVIDIA notes that on some systems, a direct path through a PCIe switch offers at least twice the peak bandwidth of a path through the CPU.
+- **The gain can be large on the right hardware.** NVIDIA notes that on some systems, a direct path through a PCIe switch (a junction inside the server that links the cards to each other) offers at least twice the peak bandwidth of a path through the CPU.
 
 ```mermaid
 flowchart LR
@@ -127,7 +136,7 @@ Notice the pattern across this whole page: **every layer removes a middleman.** 
 
 **Takeaway:** at AI scale the CPU is the slowest thing between your data and your GPUs, so use RDMA (InfiniBand or RoCE) to remove the kernel, GPUDirect to remove the CPU memory hop, and separate fabrics so checkpoints don't trample gradients.
 
-Back to the [series overview](/fields/system-administration/ai-storage-and-fabric/README.md).
+Next: [part 3, NFS](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md), the file server you already use, and what happens on the morning it stops answering.
 
 ### References
 - [NVIDIA Magnum IO GPUDirect Storage Overview Guide](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html)
