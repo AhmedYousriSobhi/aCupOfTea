@@ -434,9 +434,14 @@
           "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
         },
         {
-          "min": 10,
+          "min": 11,
           "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing",
           "title": "Follow One Shard: From the Object Store to the GPU and Back"
+        },
+        {
+          "min": 15,
+          "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down",
+          "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
         }
       ]
     },
@@ -2035,7 +2040,7 @@
     },
     "pos": 5,
     "route": 13,
-    "total": 6
+    "total": 7
   },
   "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood": {
     "next": {
@@ -2044,7 +2049,7 @@
     },
     "pos": 4,
     "route": 13,
-    "total": 6
+    "total": 7
   },
   "fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters": {
     "next": {
@@ -2053,7 +2058,7 @@
     },
     "pos": 3,
     "route": 13,
-    "total": 6
+    "total": 7
   },
   "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai": {
     "next": {
@@ -2062,7 +2067,7 @@
     },
     "pos": 1,
     "route": 13,
-    "total": 6
+    "total": 7
   },
   "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect": {
     "next": {
@@ -2071,13 +2076,22 @@
     },
     "pos": 2,
     "route": 13,
-    "total": 6
+    "total": 7
+  },
+  "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down": {
+    "next": null,
+    "pos": 7,
+    "route": 13,
+    "total": 7
   },
   "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing": {
-    "next": null,
+    "next": {
+      "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down",
+      "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
+    },
     "pos": 6,
     "route": 13,
-    "total": 6
+    "total": 7
   },
   "fields/system-administration/directory-services/active-directory": {
     "next": {

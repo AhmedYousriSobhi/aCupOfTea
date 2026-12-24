@@ -121,6 +121,7 @@
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
       "ai-storage-ddn-and-families",
+      "ai-storage-docs-boiled-down",
       "ai-storage-parallel-filesystems",
       "ai-storage-rdma-gpudirect",
       "ai-storage-tiers-and-sizing",
@@ -174,6 +175,7 @@
       "ai-infrastructure-core-concepts",
       "ai-storage-and-fabric-overview",
       "ai-storage-ddn-and-families",
+      "ai-storage-docs-boiled-down",
       "ai-storage-lustre-under-the-hood",
       "ai-storage-nfs",
       "ai-storage-parallel-filesystems",
@@ -625,6 +627,7 @@
     "objects": [
       "ai-storage-and-fabric-overview",
       "ai-storage-ddn-and-families",
+      "ai-storage-docs-boiled-down",
       "ai-storage-lustre-under-the-hood",
       "ai-storage-nfs",
       "ai-storage-parallel-filesystems",
