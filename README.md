@@ -38,7 +38,7 @@ There are nine more, marked with a star on the [map](/.docs/generated/explore/ma
 
 ## 🆕 Recently added
 
-- 2026-12-22 · [Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md)
+- 2026-12-24 · [Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md)
 - 2026-12-22 · [The Wrong Answer That Never Changed: Sharing One Counter Between Threads](/programming/parallel-programming/the-wrong-answer-that-never-changed.md)
 - 2026-12-22 · [Python Classes and Modules](/programming/python/python-classes.md)
 - 2026-12-22 · [Before the Tea Goes Cold: One Ticket, Seven Causes](/fields/schedulers/before-the-tea-goes-cold.md)
