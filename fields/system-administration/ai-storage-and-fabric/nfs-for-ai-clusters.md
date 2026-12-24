@@ -11,6 +11,8 @@ tags: [hpc, storage, networking]
 relations:
   prerequisites: [ai-storage-parallel-filesystems]
   related: [ai-storage-lustre-under-the-hood, ai-storage-ddn-and-families]
+echoes:
+  round trip: "one question to the server and its answer, there and back"
 ---
 
 # NFS: Everyone's File Server, Until It Stops Answering
@@ -35,7 +37,7 @@ Wrong machine. The node is doing exactly what it was told. To see why, let's loo
 
 ## What one `cat` really does
 
-You have files. You have many machines that want to see the same files. So one machine keeps them and answers questions, and the others ask. That is NFS, and it has been the answer since 1984.
+You have files. You have many machines that want to see the same files. So one machine keeps them and answers questions, and the others ask. That is NFS, and it has been the answer since 1984. Hanging the remote folder somewhere on your node, such as `/nfs`, is called **mounting** it, and from then on it looks like any other folder.
 
 The word to hold on to is *ask*. The disk isn't on your node, so everything you do to a file becomes a message to the server, and a reply. Here is a 20 KB file being read, caught on the wire:
 
@@ -86,6 +88,8 @@ READ                   10000          420
 CLOSE                  10000            1
 ```
 
+![Small files go one question at a time: open, wait, read, wait, close, wait. One shard is opened once and then many reads are in flight together](images/nfs-in-flight.svg ':size=560')
+
 30,000 questions against about 420. And the shard's 420 reads are sent ahead, many at once, while the small files wait politely: open, wait, read, wait, close, wait.
 
 So a faster disk in the server fixes nothing here. The disk was never what you were waiting for. You were waiting for the *trips*.
@@ -117,6 +121,8 @@ I stopped the server and tried both.
 | What `cat` got | all 20,480 bytes, one second after the server came back | `Connection timed out` |
 | The kernel log | `not responding, still trying`, later `server ... OK` | not captured |
 
+![Three timelines. The server does not answer for 20 seconds, then is back. With hard, cat waits and then gets all its bytes. With softerr, cat gives up after 15 seconds with a time-out](images/nfs-hard-soft.svg ':size=560')
+
 Read the left column again: the server was gone for 20 seconds, and the program never knew. That is the design working. A training job survives a server reboot, and all it loses is time.
 
 "Then soft sounds friendlier, at least I get my prompt back." It does, until a *write* gives up halfway and the program doesn't check. The man page says it plainly: a soft timeout can cause silent data corruption in certain cases. Hung is annoying. Corrupt is a different week.
@@ -143,7 +149,7 @@ One more surprise is worth meeting before it meets you. It shows up when everyth
 
 Two nodes watch the same log. Node A adds a line. What does node B see?
 
-It depends how B looks. Asking the server about every `stat` would drown it in questions, so the client remembers file attributes for a few seconds. I mounted the export twice, to play both nodes:
+It depends how B looks. Asking the server about every `stat` would drown it in questions, so the client remembers file attributes for a few seconds. I mounted the shared folder (NFS calls it the *export*) twice, to play both nodes:
 
 ![Two nodes sharing one file: node A appends, node B's stat still says 4 bytes from its cache, and opening the file reads all 8](images/nfs-sc-stale.svg ':class=scrolly')
 
@@ -167,7 +173,7 @@ At some point the single server is the limit, and you have three honest ways to 
 | Option | What it changes | What it doesn't |
 |---|---|---|
 | `nconnect=8` | the client opens 8 TCP connections instead of 1 (up to 16) | the server is still one server |
-| NFS over RDMA (`proto=rdma`) | less CPU and latency per message | needs an RDMA network and a server that speaks it |
+| NFS over [RDMA](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md#rdma-three-things-the-cpu-stops-doing) (`proto=rdma`) | less CPU and latency per message | needs an RDMA network and a server that speaks it |
 | **pNFS** | the server hands out a map, and clients read from several data servers directly | only helps if your server supports it |
 
 The first is one word in the mount options. I checked it by counting connections: 1 without it, 8 with it.
@@ -179,7 +185,7 @@ mount -t nfs -o vers=4.2,nconnect=8 server:/export/data /nfs
 ss -tn state established '( dport = :2049 )'
 ```
 
-The third one is a bigger idea. In parallel NFS, one server keeps the names and tells the client where the bytes are, and the client then collects them from many machines. The Linux client has it built in. The plain Linux *server* only offers it for shared block devices, so in practice pNFS means a vendor's server.
+The third one is a bigger idea. In parallel NFS, one server keeps the names and tells the client where the bytes are, and the client then collects them from many machines. The Linux client has it built in. The plain Linux *server* only offers it for shared block devices (disks that several machines can reach directly), so in practice pNFS means a vendor's server.
 
 If "ask one, then fetch from many" sounds familiar, it should: it's the whole idea of Lustre. That is where we go next.
 

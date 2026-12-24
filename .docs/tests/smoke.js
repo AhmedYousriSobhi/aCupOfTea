@@ -168,8 +168,18 @@ async function run(browser, base, label, size, phone) {
     // glossary: the first use of a term links to its entry, with the meaning as the tooltip
     await go('fields/schedulers/slurm-mixed-gpus/four-ways-to-mix-gpus', 3500);
     const term = await page.evaluate(() => { const a = document.querySelector('.markdown-section a[href*="references/glossary"]'); return a ? { href: a.getAttribute('href'), title: a.getAttribute('title'), text: a.textContent } : null; });
-    c('a glossary term links to its entry with the meaning as tooltip', !!term && /glossary\?id=/.test(term.href) && !!term.title, JSON.stringify(term));
+    c('a glossary term links to its entry with the meaning as tooltip', !!term && /glossary\?id=/.test(term.href) && /^[^:]+: .{20,}/.test(term.title || ''), JSON.stringify(term));
     if (term) {
+      const gl = await page.$('.markdown-section a[href*="references/glossary"]');
+      await gl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(800);
+      await gl.hover();
+      await page.waitForSelector('.link-preview.open', { timeout: 4000 }).catch(() => {});
+      const tip = await page.evaluate(() => { const k = document.querySelector('.link-preview'); return k ? { title: k.querySelector('.lp-title').textContent, says: (k.querySelector('.lp-summary') || {}).textContent || '' } : null; });
+      c('hovering a glossary term shows what it means', !!tip && tip.title.startsWith(term.text + ': ') && tip.says.length > 20 && !/acronyms used across/.test(tip.says), JSON.stringify(tip));
+      await page.mouse.move(2, 2);
+      await page.waitForTimeout(300);
+      c('the glossary link gets its tooltip back', (await gl.getAttribute('title')) === term.title);
       await page.click('.markdown-section a[href*="references/glossary"]');
       await page.waitForTimeout(2500);
       const g = await page.evaluate(() => ({ h1: (document.querySelector('.markdown-section h1') || {}).textContent, hash: location.hash, target: !!document.querySelector('.markdown-section h2[id]') }));

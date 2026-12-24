@@ -21,9 +21,9 @@ A common summary of AI infrastructure says: *scaling to 10,000+ GPUs needs data 
 
 True, and incomplete in three useful ways:
 
-- **Bandwidth isn't the usual bottleneck; metadata is.** Millions of small files starve GPUs on storage with petabytes free. ([Part 1](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md))
+- **Bandwidth isn't the usual bottleneck; metadata is.** Metadata is everything about a file except its contents: its name, its owner, where it is stored. Millions of small files starve GPUs on storage with petabytes free. ([Part 1](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md))
 - **Checkpoints, not datasets, set the peak.** Meta's Llama 3 paper names bursty checkpoint writes as a major storage challenge. ([Part 1](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md#the-checkpoint-storm))
-- **"InfiniBand or RDMA" is not either/or.** InfiniBand is one way to run RDMA; RoCE is another, and Llama 3 405B trained on RoCE. And the last hop into GPU memory needs GPUDirect. ([Part 2](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md))
+- **"InfiniBand or RDMA" is not either/or.** RDMA means the network card moves data by itself, without the CPU. InfiniBand is one way to run it; RoCE is another, and Llama 3 405B trained on RoCE. And the last hop into GPU memory needs GPUDirect. ([Part 2](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md))
 
 ---
 

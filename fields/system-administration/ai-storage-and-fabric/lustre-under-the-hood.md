@@ -11,11 +11,17 @@ tags: [hpc, storage]
 relations:
   prerequisites: [ai-storage-nfs]
   related: [ai-storage-parallel-filesystems, ai-storage-ddn-and-families]
+echoes:
+  OST: "a storage disk that holds pieces of files, the bytes themselves"
+  MDT: "the disk where Lustre keeps names, permissions and locations"
+  MDS: "the server that knows where every file is, but never carries its bytes"
+  layout: "the map of one file: chunk size, and which disks hold the chunks"
+  stripe: "the part of a file that sits on one disk"
 ---
 
 # ls Works, cat Hangs: Lustre Under the Hood
 
-> **Part 4 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).** The story is invented, the output is not. It comes from a small Lustre 2.17.0 built for this page in a throwaway VM: one metadata target, four storage targets, one client, all on the same machine. Read the *counts* as true and the *speeds* as toys.
+> **Part 4 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).** The story is invented, the output is not. It comes from a small Lustre 2.17.0 built for this page in a throwaway VM: one disk for the names, four disks for the contents of files, one client, all on the same machine. Read the *counts* as true and the *speeds* as toys.
 
 ---
 
@@ -49,7 +55,12 @@ cup-OST0002_UUID     1.7G    1.4M   1.6G   /lustre[OST:2]
 cup-OST0003_UUID     1.7G    1.4M   1.6G   /lustre[OST:3]
 ```
 
-One **MDT** (metadata target) holds the names, the permissions and the map of every file. Four **OSTs** (object storage targets) hold the bytes. The servers in front of them are called MDS and OSS. That is all the vocabulary this page needs, and the names in the `lfs df` output will remind you.
+Every line is a disk. Lustre calls a disk a **target**, which is the T at the end of both names:
+
+- One **MDT** (metadata target): the disk with the names, the permissions, and the map that says where each file is.
+- Four **OSTs** (object storage targets): the disks with the bytes. When you read OST, think "a disk with pieces of files on it".
+
+The servers in front of them end in S: the **MDS** serves the MDT, and an **OSS** serves OSTs. That is all the vocabulary this page needs.
 
 ![A GPU node asks the metadata server once for a file's layout, then reads from four storage targets directly](images/lustre-sc-open.svg ':class=scrolly')
 
@@ -114,7 +125,7 @@ So, stripe everything over everything? Let's try the opposite end first: files s
 
 About 40,000 against 60. Each little file costs an open and a close at the MDS, then a size check and a read at an OST.
 
-Here Lustre does *worse* than plain NFS, which needed 30,000 for the same files. All that splitting of jobs means a small file now has two servers to visit instead of one. Lustre was built for files where that visit is a rounding error.
+Here Lustre does *worse* than plain NFS, which needed 30,000 [for the same files](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md#same-bytes-sixty-times-the-wait). All that splitting of jobs means a small file now has two servers to visit instead of one. Lustre was built for files where that visit is a rounding error.
 
 And the metadata side is the scarce one. You add OSTs when you want more bandwidth, while every open in the cluster still knocks on the MDS.
 
@@ -164,6 +175,8 @@ OST0002    68.1M used    1.6G free     5%
 OST0003   278.1M used    1.4G free    17%
 summary     2.0G used    4.5G free    32%
 ```
+
+![Four storage targets: OST1 is 100 percent full because the whole of big.bin is on it, the others are at 5, 5 and 17 percent](images/lustre-one-full.svg ':size=560')
 
 One file on one stripe can only be as big as one OST. When that OST fills, the write fails, and three empty neighbours can't help.
 
@@ -254,7 +267,7 @@ Dana's reply to the user, second attempt: "OST 2 is out, your file is on it, you
 |---|---|
 | 2.15.x | the long-term support line, still the most common on big systems; 2.15.8 is from December 2025 |
 | 2.17.0 | feature release, December 2025; the one used on this page |
-| 2.18 | in development; planned to add erasure coding for files and a read cache on the client's own NVMe |
+| 2.18 | in development; planned to add erasure coding for files (spare pieces, so a lost one can be rebuilt) and a read cache on the client's own SSDs |
 
 The commands on this page all predate 2.15, so they apply to every row. The next long-term line was still being chosen between 2.17 and 2.18 in the last public notes I found.
 

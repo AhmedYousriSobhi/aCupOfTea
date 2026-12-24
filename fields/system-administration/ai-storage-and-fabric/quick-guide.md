@@ -20,6 +20,7 @@ relations:
 
 - Run the checks from a node that has the problem, in a second session. The first one may be stuck.
 - `lfs` commands need a node with the Lustre client. Reading layouts needs no root; mounting does.
+- A Lustre *target* is one of its disks: an **OST** holds the contents of files, an **MDT** holds their names.
 
 ## Part 1: something hangs
 
