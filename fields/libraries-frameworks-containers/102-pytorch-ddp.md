@@ -29,7 +29,7 @@ Both processes are busy. The loss goes down. PyTorch has no complaints. He has h
 
 Look at the picture again, at which rows light up.
 
-> Omar is invented. The programs and the numbers are real, from one laptop. No GPU was needed.
+> Omar is invented. The programs and the numbers are real, from one laptop. You don't need a GPU to follow along.
 
 ## They really are a team
 
@@ -103,7 +103,30 @@ There is Omar's afternoon in row two, and what he was hoping for in row three.
 
 Row four is the honest one. Four processes, and only 2.5 times faster. After every step they all exchange a full set of gradients, and hiring more people doesn't make that meeting shorter. They also share one laptop's memory. I didn't measure how much each of the two costs.
 
-On GPUs the exchange runs over NVLink or the network, through the `nccl` backend. What it costs there has [its own page](/fields/benchmarks/nccl.md).
+## Two workers, one GPU
+
+The laptop also has a graphics card. One. So what happens if both processes move in?
+
+`nccl`, the backend made for NVIDIA cards, won't have it:
+
+```text
+Multiple Ranks are using the same GPU/Partition.
+Set NCCL_MULTI_RANK_GPU_ENABLE=1 to enable this configuration.
+```
+
+It does tell you how to insist. So I insisted. Same model, same 16,384 rows:
+
+| Processes on the one card | Sampler | One epoch |
+| --- | --- | --- |
+| 1 | yes | 0.17 s |
+| 2 | forgotten | 2.1 s |
+| 2 | yes | 1.05 s |
+
+The sampler still halves the time. It halves a bad idea. Even with the rows dealt out properly, two processes on this card are six times slower than one.
+
+The gradients were fine, by the way: −45.1 on both, as on the CPU. DDP kept its promise. There just wasn't a second GPU to give the second worker.
+
+So: one process per GPU. With real neighbours the exchange runs over NVLink or the network, and what it costs there has [its own page](/fields/benchmarks/nccl.md).
 
 ## Three smaller surprises, in the order you'll meet them
 
@@ -241,7 +264,24 @@ The two `sampler` epochs are identical. The two `set_epoch` ones aren't.
 
 </details>
 
-Run with PyTorch 2.0.1 on an Intel i7-11800H, CPU only, `gloo` backend. The stopwatch script isn't here: it is a plain training loop around these pieces, with two hidden layers of 2,048 and batches of 256. The laptop was doing other things too, so trust the pattern and not the second digit. What I say about GPUs comes from the documentation, not from a run.
+<details>
+<summary>The same on a GPU: what to change in grads.py</summary>
+
+```python
+dist.init_process_group("nccl")               # the backend for NVIDIA GPUs
+gpu = int(os.environ["LOCAL_RANK"])           # torchrun sets it: one GPU each (import os)
+X = X.to(gpu)                                 # the rows go to that GPU (before Y = 3 * X)
+net = torch.nn.Linear(1, 1, bias=False).to(gpu)      # so does the model
+model = DDP(net, device_ids=[gpu])            # and DDP is told which one
+```
+
+The `plain` copy inside `grad()` needs `.to(gpu)` too. With one card, use `--nproc_per_node=1`: it prints −30.0749 through DDP, because `X[rank::2]` still takes half the rows and nobody brings the other half. To repeat my crowded experiment, set `gpu = 0` for both processes and `NCCL_MULTI_RANK_GPU_ENABLE=1`.
+
+</details>
+
+The CPU numbers: PyTorch 2.0.1 on an Intel i7-11800H, `gloo` backend. The stopwatch script isn't here: it is a plain training loop around these pieces, with two hidden layers of 2,048 and batches of 256. The laptop was doing other things too, so trust the pattern and not the second digit.
+
+The GPU numbers: PyTorch 2.15.0 with NCCL 2.30.7 on a GeForce RTX 3050 Laptop (4 GB), middle value of epochs 2 to 8, and a second run agreed to about 1%. (One earlier single-process run took 0.24 s, with the laptop busy.) Don't compare them with the CPU table: the PyTorch version differs too. Training on two or more GPUs is the part I haven't run, because I have one.
 
 ## References
 

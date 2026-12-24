@@ -6062,7 +6062,7 @@
     "id": "pytorch-ddp",
     "level": "intermediate",
     "path": "fields/libraries-frameworks-containers/102-pytorch-ddp.md",
-    "reading_time_min": 5,
+    "reading_time_min": 7,
     "relations": {
       "prerequisites": [
         "pytorch-101"
