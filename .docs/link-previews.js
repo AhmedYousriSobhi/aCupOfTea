@@ -2,11 +2,12 @@
 // page shows a small card with the target page's title, kind, level, reading time and summary, so a reader can
 // get the context without leaving the place. The text comes from the search index (.docs/index-titles.json,
 // loaded on the first hover, no page fetch); without it (a local preview) nothing is shown. Never on touch.
+// A glossary link shows the term and its meaning instead, from its own title attribute (glossary_links.py).
 (function () {
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   var DELAY = 300, GAP = 8, MARGIN = 8;
-  var index = null, loading = null, card = null, timer = null, link = null, seq = 0;
+  var index = null, loading = null, card = null, timer = null, link = null, tip = null, seq = 0;
 
   function load() {
     if (index) return Promise.resolve(index);
@@ -44,11 +45,24 @@
     return text ? e : null;
   }
 
+  // [NFS](/references/glossary?id=nfs "Network File System: One computer keeps ...") -> the card of that term.
+  function term(a) {
+    if (!/^#\/references\/glossary(\.md)?\?id=/.test(a.getAttribute('href') || '')) return null;
+    var says = a === link ? tip : a.getAttribute('title');
+    if (!says) return null;
+    var at = says.indexOf(': ');
+    return { title: a.textContent.trim() + ': ' + (at < 0 ? says : says.slice(0, at)), desc: at < 0 ? '' : says.slice(at + 2), tip: says };
+  }
+
   function close() {
     clearTimeout(timer);
     timer = null;
     seq++;
-    if (link) { link.removeAttribute('aria-describedby'); link = null; }
+    if (link) {
+      link.removeAttribute('aria-describedby');
+      if (tip) link.setAttribute('title', tip);
+      link = tip = null;
+    }
     if (card) { card.remove(); card = null; }
   }
 
@@ -74,6 +88,7 @@
   function show(a, e) {
     close();
     link = a;
+    if (e.tip) { tip = e.tip; a.removeAttribute('title'); }   // the card replaces the browser's own tooltip
     card = document.createElement('div');
     card.className = 'link-preview';
     card.id = 'link-preview';
@@ -89,7 +104,7 @@
     s.textContent = e.desc;
     card.appendChild(t);
     if (m.textContent) card.appendChild(m);
-    card.appendChild(s);
+    if (e.desc) card.appendChild(s);
     document.body.appendChild(card);
     a.setAttribute('aria-describedby', card.id);
     place();
@@ -99,7 +114,8 @@
   function arm(a) {
     if (a === link) return;
     close();
-    var mine = ++seq;
+    var mine = ++seq, word = term(a);
+    if (word) { timer = setTimeout(function () { if (mine === seq) show(a, word); }, DELAY); return; }
     timer = setTimeout(function () {
       load().then(function () {
         if (mine !== seq) return;
@@ -116,7 +132,7 @@
 
   document.addEventListener('mouseover', function (ev) {
     var a = target(ev);
-    if (a) { if (index && !entry(a)) return; arm(a); }
+    if (a) { if (index && !term(a) && !entry(a)) return; arm(a); }
   });
   document.addEventListener('mouseout', function (ev) {
     var a = target(ev);

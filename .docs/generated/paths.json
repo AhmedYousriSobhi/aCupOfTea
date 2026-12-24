@@ -409,12 +409,12 @@
       "name": "Storage and Fabric for AI Clusters",
       "steps": [
         {
-          "min": 9,
+          "min": 11,
           "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai",
           "title": "Parallel Filesystems: Why 10,000 GPUs Can Starve on a Full Disk"
         },
         {
-          "min": 7,
+          "min": 8,
           "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect",
           "title": "RDMA, InfiniBand and GPUDirect: Taking the CPU Out of the Way"
         },
@@ -429,7 +429,7 @@
           "title": "ls Works, cat Hangs: Lustre Under the Hood"
         },
         {
-          "min": 11,
+          "min": 12,
           "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families",
           "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
         },

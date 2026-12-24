@@ -148,7 +148,7 @@
     "level": "intermediate",
     "order": 5,
     "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md",
-    "reading_time_min": 11,
+    "reading_time_min": 12,
     "relations": {
       "prerequisites": [
         "ai-storage-lustre-under-the-hood"
@@ -243,7 +243,7 @@
     "level": "intermediate",
     "order": 1,
     "path": "fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md",
-    "reading_time_min": 9,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -302,7 +302,7 @@
     "level": "intermediate",
     "order": 2,
     "path": "fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md",
-    "reading_time_min": 7,
+    "reading_time_min": 8,
     "relations": {
       "prerequisites": [
         "ai-storage-parallel-filesystems"
@@ -2279,7 +2279,7 @@
     "id": "glossary",
     "level": "",
     "path": "references/glossary.md",
-    "reading_time_min": 5,
+    "reading_time_min": 6,
     "relations": {
       "prerequisites": [],
       "related": []
