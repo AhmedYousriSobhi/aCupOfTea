@@ -449,7 +449,7 @@
           "title": "PyTorch 101"
         },
         {
-          "min": 5,
+          "min": 7,
           "path": "fields/libraries-frameworks-containers/102-pytorch-ddp",
           "title": "Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You"
         }
