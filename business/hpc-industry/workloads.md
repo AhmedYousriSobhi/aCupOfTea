@@ -141,6 +141,8 @@ RDMA workloads typically involve **data-intensive and communication-intensive ta
 
 RDMA workloads demand specialized hardware and network infrastructure that supports RDMA protocols. Network technologies like InfiniBand, RoCE (RDMA over Converged Ethernet), and iWARP are commonly used to enable RDMA in HPC environments.
 
+Two rows of that table have a longer story here: what a [parallel file system](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md) such as Lustre is made of, drawn one machine at a time, and [how RDMA takes the CPU out of the way](/fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect.md).
+
 In summary, RDMA workloads are characterized by the use of RDMA technology to achieve high-speed, low-latency data transfers, which is essential for many HPC applications and tasks that require fast communication and data movement within a high-performance computing cluster.
 
 ## 5- RDMA & Data Science

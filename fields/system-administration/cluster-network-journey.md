@@ -38,6 +38,13 @@ Ari's first habit: **work out the range before you blame the wire.**
 
 *Why can 10,000 GPUs starve on a full disk?* Because storage has its own limits. A parallel filesystem splits metadata from data, millions of small files starve the readers, and the real danger is the checkpoint, not the dataset: [Parallel Filesystems](/fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai.md).
 
+From there, follow whatever is in front of you:
+
+- The home folders froze and nobody can log in: [NFS](/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters.md).
+- `ls` works and `cat` hangs: [Lustre Under the Hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md).
+- Three vendors, one budget: [DDN and the storage families](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md).
+- "How much write speed do we need?": [Follow One Shard](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md).
+
 ## Stage 4: the GPUs talking to each other
 
 *What does the speed number actually mean?* Training moves gradients between GPUs with collective operations, and the number you see is not the link's number. [481 GB/s on a 900 GB/s Link](/fields/benchmarks/nccl.md) explains why a healthy node can show about half of its link speed. When it really is broken, [Eight GPUs in nvidia-smi, Zero in CUDA](/fields/benchmarks/nccl-failure-symptoms.md) sorts failures by what you see.
