@@ -5182,6 +5182,11 @@
     ],
     "related": [
       {
+        "id": "ai-storage-docs-boiled-down",
+        "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
+        "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
+      },
+      {
         "id": "ai-storage-tiers-and-sizing",
         "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md",
         "title": "Follow One Shard: From the Object Store to the GPU and Back"
@@ -5203,6 +5208,11 @@
       }
     ],
     "related": [
+      {
+        "id": "ai-storage-docs-boiled-down",
+        "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
+        "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
+      },
       {
         "id": "ai-storage-quick",
         "path": "fields/system-administration/ai-storage-and-fabric/quick-guide.md",
@@ -5296,6 +5306,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "ai-storage-docs-boiled-down",
+        "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
+        "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
+      },
+      {
         "id": "ai-storage-tiers-and-sizing",
         "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md",
         "title": "Follow One Shard: From the Object Store to the GPU and Back"
@@ -5340,6 +5355,33 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md": {
+    "prerequisites": [
+      {
+        "id": "ai-storage-tiers-and-sizing",
+        "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md",
+        "title": "Follow One Shard: From the Object Store to the GPU and Back"
+      }
+    ],
+    "related": [
+      {
+        "id": "ai-storage-quick",
+        "path": "fields/system-administration/ai-storage-and-fabric/quick-guide.md",
+        "title": "Find Out Why Storage Hangs, and Set Up a Folder That Won't"
+      },
+      {
+        "id": "ai-storage-lustre-under-the-hood",
+        "path": "fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md",
+        "title": "ls Works, cat Hangs: Lustre Under the Hood"
+      },
+      {
+        "id": "ai-storage-ddn-and-families",
+        "path": "fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md",
+        "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md": {
     "prerequisites": [
       {
@@ -5365,7 +5407,13 @@
         "title": "Three Quotes That All Say Parallel: DDN, WEKA, VAST and the Rest"
       }
     ],
-    "required_by": []
+    "required_by": [
+      {
+        "id": "ai-storage-docs-boiled-down",
+        "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
+        "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down"
+      }
+    ]
   },
   "fields/system-administration/cluster-network-journey.md": {
     "prerequisites": [],

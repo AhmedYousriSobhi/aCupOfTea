@@ -37,8 +37,9 @@ True, and incomplete in three useful ways:
 | 4 | [Lustre under the hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) | Why does `ls` work while `cat` hangs? |
 | 5 | [DDN and the storage families](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md) | Three quotes all say "parallel": what are you actually buying? |
 | 6 | [Tiers and sizing](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md) | What belongs where, and how much write speed does a checkpoint need? |
+| 7 | [The docs, boiled down](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md) | The manuals take years: what do they agree on, and what do I read and try first? |
 
-Parts 1 and 2 give the ideas. Parts 3 to 6 open the systems themselves; parts 3 and 4 show real output from a test machine.
+Parts 1 and 2 give the ideas. Parts 3 to 6 open the systems themselves; parts 3 and 4 show real output from a test machine. Part 7 is where to go from here.
 
 ## Contents
 
@@ -50,6 +51,7 @@ Parts 1 and 2 give the ideas. Parts 3 to 6 open the systems themselves; parts 3 
 | [lustre-under-the-hood](/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md) | A real Lustre 2.17: striping, message counts, a full OST, a missing OST |
 | [ddn-and-the-storage-families](/fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md) | DDN EXAScaler and Infinia, Storage Scale, BeeGFS, WEKA, VAST, CephFS, DAOS, 3FS |
 | [storage-tiers-and-sizing](/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md) | Object store, parallel file system, NVMe, page cache, and checkpoint sizing |
+| [storage-docs-boiled-down](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md) | What survives a dead server, how benchmarks lie, which manual chapters to read, five exercises |
 | [quick-guide](/fields/system-administration/ai-storage-and-fabric/quick-guide.md) | Steps: a hanging mount, a full Lustre, a new project folder, checkpoint bandwidth |
 
 ## Related reading in this repo

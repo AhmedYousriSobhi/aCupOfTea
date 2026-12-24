@@ -205,7 +205,7 @@ There is one new resident worth a line. Inference servers keep a **KV cache**, t
 
 **Takeaway:** keep the archive in objects, the hot week on the parallel file system, the re-reads on the node, and size the whole thing by how long a checkpoint may stop your GPUs.
 
-Your turn: take the checkpoint size of the last model you trained and divide it by your file system's *write* speed. If you don't know the second number, that is this week's coffee break. The sum, and the steps for when storage hangs, are in the [quick guide](/fields/system-administration/ai-storage-and-fabric/quick-guide.md).
+Your turn: take the checkpoint size of the last model you trained and divide it by your file system's *write* speed. If you don't know the second number, that is this week's coffee break. The sum, and the steps for when storage hangs, are in the [quick guide](/fields/system-administration/ai-storage-and-fabric/quick-guide.md). And if you want to go further without reading every manual, [part 7 read them for you](/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md).
 
 ### References
 

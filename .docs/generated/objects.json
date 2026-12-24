@@ -171,6 +171,40 @@
       "concept"
     ]
   },
+  "ai-storage-docs-boiled-down": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "ai-storage-docs-boiled-down",
+    "level": "intermediate",
+    "order": 7,
+    "path": "fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md",
+    "reading_time_min": 13,
+    "relations": {
+      "prerequisites": [
+        "ai-storage-tiers-and-sizing"
+      ],
+      "related": [
+        "ai-storage-ddn-and-families",
+        "ai-storage-lustre-under-the-hood",
+        "ai-storage-quick"
+      ]
+    },
+    "status": "stable",
+    "summary": "What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try.",
+    "tags": [
+      "gpu",
+      "hpc",
+      "storage"
+    ],
+    "title": "Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
+    ]
+  },
   "ai-storage-lustre-under-the-hood": {
     "domains": [
       "system-administration",
@@ -268,7 +302,7 @@
     ],
     "id": "ai-storage-quick",
     "level": "intermediate",
-    "order": 7,
+    "order": 8,
     "path": "fields/system-administration/ai-storage-and-fabric/quick-guide.md",
     "reading_time_min": 3,
     "relations": {
@@ -332,7 +366,7 @@
     "level": "intermediate",
     "order": 6,
     "path": "fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md",
-    "reading_time_min": 10,
+    "reading_time_min": 11,
     "relations": {
       "prerequisites": [
         "ai-storage-lustre-under-the-hood"

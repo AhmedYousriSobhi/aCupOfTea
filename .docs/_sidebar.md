@@ -196,6 +196,7 @@
       * [4. Lustre under the hood](fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood.md)
       * [5. DDN and the storage families](fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families.md)
       * [6. Tiers and sizing](fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing.md)
+      * [7. The docs, boiled down](fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down.md)
       * [Quick guide: storage](fields/system-administration/ai-storage-and-fabric/quick-guide.md)
     * [**Directory Services**](fields/system-administration/directory-services/README.md)
       * [LDAP: first server](fields/system-administration/directory-services/ldap.md)

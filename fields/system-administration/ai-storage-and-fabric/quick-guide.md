@@ -2,7 +2,7 @@
 id: ai-storage-quick
 title: "Find Out Why Storage Hangs, and Set Up a Folder That Won't"
 sidebar_label: "Quick guide: storage"
-order: 7
+order: 8
 summary: "Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth."
 level: intermediate
 type: [guide, reference]

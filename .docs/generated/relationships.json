@@ -62,10 +62,23 @@
       "ai-storage-tiers-and-sizing"
     ],
     "related_by": [
+      "ai-storage-docs-boiled-down",
       "ai-storage-lustre-under-the-hood",
       "ai-storage-nfs",
       "ai-storage-tiers-and-sizing"
     ]
+  },
+  "ai-storage-docs-boiled-down": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "ai-storage-tiers-and-sizing"
+    ],
+    "related": [
+      "ai-storage-ddn-and-families",
+      "ai-storage-lustre-under-the-hood",
+      "ai-storage-quick"
+    ],
+    "related_by": []
   },
   "ai-storage-lustre-under-the-hood": {
     "prerequisite_of": [
@@ -80,6 +93,7 @@
       "ai-storage-parallel-filesystems"
     ],
     "related_by": [
+      "ai-storage-docs-boiled-down",
       "ai-storage-nfs",
       "ai-storage-quick"
     ]
@@ -122,7 +136,9 @@
       "ai-storage-nfs",
       "ai-storage-tiers-and-sizing"
     ],
-    "related_by": []
+    "related_by": [
+      "ai-storage-docs-boiled-down"
+    ]
   },
   "ai-storage-rdma-gpudirect": {
     "prerequisite_of": [],
@@ -137,7 +153,9 @@
     ]
   },
   "ai-storage-tiers-and-sizing": {
-    "prerequisite_of": [],
+    "prerequisite_of": [
+      "ai-storage-docs-boiled-down"
+    ],
     "prerequisites": [
       "ai-storage-lustre-under-the-hood"
     ],
