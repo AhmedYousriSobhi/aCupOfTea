@@ -26,7 +26,7 @@ It is a good first lesson: the network is mostly arithmetic and agreements, and 
 
 ## Stage 1: addresses, masks, and who can talk to whom
 
-*Which machines can reach which?* An address, a mask, a route and a VLAN decide it all, and you can work most of it out with a pencil. The quick version is [Check a Node's Address, Mask and Route](/fields/system-administration/networking/quick-guide.md), which walks from the network address to ARP and the route.
+*Which machines can reach which?* An address, a mask, a route and a VLAN decide it all, and you can work most of it out with a pencil. The quick version is [Find Why Two Machines Can't Talk, and Fix It](/fields/system-administration/networking/quick-guide.md), with the words in one table and a fix for each `ping` error.
 
 Ari's first habit: **work out the range before you blame the wire.**
 

@@ -4665,7 +4665,7 @@
     "id": "networking-ip-masks-vlans",
     "level": "beginner",
     "path": "fields/system-administration/networking/network.md",
-    "reading_time_min": 16,
+    "reading_time_min": 15,
     "relations": {
       "prerequisites": [],
       "related": []
@@ -4700,13 +4700,13 @@
       ]
     },
     "status": "stable",
-    "summary": "Quick guide: find out why a node reaches its neighbours but not another subnet, from the network address to ARP and the gateway, and fix a wrong mask.",
+    "summary": "Quick guide: the network words in one table, what each ping error means and who sent it, and the command that fixes a wrong mask, gateway, VLAN port or router.",
     "tags": [
       "hpc",
       "networking",
       "quick"
     ],
-    "title": "Check a Node's Address, Mask and Route",
+    "title": "Find Why Two Machines Can't Talk, and Fix It",
     "type": "guide",
     "types": [
       "guide",

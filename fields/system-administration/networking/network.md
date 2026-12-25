@@ -252,27 +252,20 @@ Routing is a short list of questions. The machines ask the first five, in this o
 
 If you keep one habit from this list, keep this one: **read the address after `From`. It is the machine that gave up.** My own address means the trouble is on my side of the router; the router's address means the packet got that far.
 
-### The cases, one by one
+### What did ping print?
 
-I built this cluster out of Linux network namespaces (small isolated networks inside one machine), with one VLAN-aware switch and one router, and broke it in every way below. The results are what `ping` printed on Ubuntu 26.04 (Linux 7.0).
+You rarely start from the cause. You start from what `ping` printed. So find your line in the picture, see who is speaking, and the possible causes are right under it:
 
-| The case | What you see from `gpu-117` | What to do |
-|---|---|---|
-| Same subnet, same VLAN | a reply with `ttl=64`: no router on the way | nothing, this is healthy |
-| Another subnet, through the router | a reply with `ttl=63`: one router on the way | nothing, this is healthy |
-| Mask too **wide** (`/16`) | neighbours fine; `Host Unreachable` from my own IP for the storage | correct the mask |
-| Mask too **narrow** (`/25`) | `10.20.0.200` still replies, but every ping makes a detour, and the router says so: `Redirect Host` | correct the mask |
-| Wrong gateway address | the same as the wide mask; `ip route get` separates them: here it does show a `via` | correct the gateway |
-| No default gateway | neighbours fine; `Network is unreachable` for the rest | add the gateway |
-| Right mask, port in the wrong VLAN | `Host Unreachable` even for my own neighbours | fix the VLAN of the switch port |
-| The router doesn't know the network, and has no default route | `Destination Net Unreachable` from `10.20.0.1` | add the route on the router |
-| The storage server is off, or nobody has that IP | `Destination Host Unreachable` from `10.20.0.1` | look at the server, not at the network |
-| The router is not forwarding | silence, 100% loss | `net.ipv4.ip_forward=1` on a Linux router |
-| The storage has no gateway | silence, 100% loss, although the ping *did* arrive | add the gateway on the storage side |
-| A firewall on the storage server drops the ping | silence, 100% loss, although the ping *did* arrive | check its firewall rules |
-| Two subnets inside one VLAN | they hear each other's shouts, and still go through the router to talk | nothing is broken; the mask decides, not the wall |
+![What ping printed, grouped by who speaks. gpu-117 complains: Network is unreachable means no gateway, so add it; Host Unreachable from 10.20.0.57 means the mask is too wide, the gateway is wrong, or the switch port is in the wrong VLAN. The router complains: Net Unreachable from 10.20.0.1 means it has no route; Host Unreachable from 10.20.0.1 means the target is off or the IP is unused. Nobody speaks, 100% packet loss: the router is not forwarding, the target has no gateway, or its firewall drops the ping. A reply arrives: ttl=63 is one router on the way and ttl=64 is the same subnet, both healthy; Redirect Host means the mask is too narrow, or two subnets share one VLAN, which is healthy](images/net-what-did-ping-print.svg ':size=600')
 
-Look at the three silent rows. From `gpu-117` they are identical, so go to the other end and run `tcpdump` on the storage server. If the ping shows up there, the road in is fine: look at the server's gateway and its firewall.
+Some causes share the same line. Here is how to separate them:
+
+- **Wide mask or wrong gateway?** Run `ip route get 10.20.1.10`. With a wide mask there is no `via`. With a wrong gateway there is one, and it shows the wrong address.
+- **Port in the wrong VLAN?** Then even your neighbours, such as `gpu-116`, stop answering.
+- **Silence?** Go to the other end and run `tcpdump -ni eth0 icmp` on the storage server. If the ping shows up there, the road in is fine: look at the server's gateway and its firewall. If it doesn't, look at the router (`net.ipv4.ip_forward=1` on a Linux one).
+- **`Redirect Host`?** The ping works, but it makes a detour, and the router is telling you the target was next to you all along.
+
+I built this cluster out of Linux network namespaces (small isolated networks inside one machine), with one VLAN-aware switch and one router, and broke it in each of these ways. The lines are what `ping` printed on Ubuntu 26.04 (Linux 7.0).
 
 ### What if I want to force the gateway?
 

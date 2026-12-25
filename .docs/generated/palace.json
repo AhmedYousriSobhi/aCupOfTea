@@ -6449,10 +6449,11 @@
       "fields/system-administration/linux-memory-pressure/images/ambulance-jam.svg"
     ],
     [
-      "Check a Node's Address, Mask and Route",
+      "Find Why Two Machines Can't Talk, and Fix It",
       0,
       "networking",
-      "fields/system-administration/networking/quick-guide"
+      "fields/system-administration/networking/quick-guide",
+      "fields/system-administration/networking/images/net-every-word.svg"
     ],
     [
       "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs",
