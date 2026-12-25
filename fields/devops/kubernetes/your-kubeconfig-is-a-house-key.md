@@ -11,6 +11,10 @@ relations:
   related: [k3s-vs-kubeadm, build-a-two-node-k3s-lab]
 order: 12
 sidebar_label: Your kubeconfig is a house key
+story:
+  hook: "the teammate who pinned the master key of the whole cluster to a support ticket, to be helpful"
+  tell: "It did help: \"just use mine, it works\". It could also delete production, and that ticket system keeps attachments forever."
+  terms: [kubeconfig]
 ---
 
 # Your kubeconfig Is a House Key

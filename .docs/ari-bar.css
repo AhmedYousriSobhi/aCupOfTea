@@ -1,7 +1,11 @@
 /* Ari's bar on the home page (.docs/ari-bar.js). Loaded by lazy-libs.js only where the bar is. */
-.markdown-section .ari-bar { margin: 1.2em 0 0.4em; padding: 0 0 14px; border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; position: relative; }
-.markdown-section .ari-bar.ari-away { border: 0; padding: 0; overflow: visible; }
-.markdown-section .ari-bar .ari-scene { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; cursor: default; min-height: 96px; object-fit: cover; object-position: 50% 50%; }
+.markdown-section .ari-bar { margin: 0 0 1.2em; padding: 0 0 14px; border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 16px 16px; overflow: hidden; position: relative; }
+.markdown-section .ari-bar.ari-away { border: 0; padding: 10px 0 0; overflow: visible; }
+/* sent home: the scene goes with Ari, the sign keeps hanging */
+.markdown-section .bar-front:has(+ .ari-away) { aspect-ratio: auto; padding-bottom: 4px; border: 0; border-top: 6px solid #8a5a3c; border-radius: 0; background: none; }
+.markdown-section .bar-front:has(+ .ari-away) .bar-scene { display: none; }
+.markdown-section .bar-front:has(+ .ari-away) .bar-sign { display: flow-root; position: relative; left: 3px; width: min(280px, 80%); }
+html[data-mode="dark"] .markdown-section .bar-front:has(+ .ari-away) { --chain: #c9ced6; }
 .ari-bar .ari-log { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 4px; }
 .ari-bar .ari-turn { max-width: min(560px, 92%); }
 .ari-bar .ari-turn.me { align-self: flex-end; }
@@ -17,6 +21,8 @@
 .ari-bar .ari-orders, .ari-bar .ari-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .ari-bar .ari-orders { padding: 10px 16px 0; }
 .ari-bar .ari-more { margin-top: 8px; }
+/* phones: one row of orders to swipe, so the text box stays on the first screen */
+@media (max-width: 768px) { .ari-bar .ari-orders { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .markdown-section .ari-bar .ari-orders .ari-chip { flex: none; } }
 .markdown-section .ari-bar .ari-chip { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--border-color); border-radius: 22px; background: transparent; color: var(--color-text); font: inherit; font-size: 0.92rem; line-height: 1.2; cursor: pointer; text-decoration: none !important; }
 .markdown-section .ari-bar .ari-chip:hover { border-color: var(--link); color: var(--link); }
 .markdown-section .ari-bar a.ari-warm { margin-top: 8px; border-color: var(--link); color: var(--link); }
@@ -30,4 +36,4 @@
 /* Ari's greeting already offers the page left half read */
 .ari-bar.ari-resumes ~ .home-continue { display: none; }
 @media (prefers-reduced-motion: reduce) { .markdown-section .ari-bar a.ari-cup { animation: none; } }
-@media print { .ari-bar { display: none; } }
+@media print { .ari-bar { display: none; } .markdown-section .bar-front .bar-scene { visibility: hidden; } }

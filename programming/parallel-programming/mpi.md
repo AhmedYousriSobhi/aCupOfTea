@@ -10,6 +10,10 @@ domains: [systems-and-hpc, software-engineering]
 tags: [mpi, hpc, programming]
 relations:
   related: [openmp-mpi-threads-and-ranks, openmp-and-open-mpi-overview, parallel-programmer-journey]
+story:
+  hook: "the 96 extra bytes that froze two programs forever"
+  tell: "Both sat at 100%, so they looked hard at work. They weren't working, they were being polite."
+  terms: [MPI, MPI_Send, deadlock]
 ---
 # The 96 Bytes That Froze Two Processes: Your First MPI Exchange
 

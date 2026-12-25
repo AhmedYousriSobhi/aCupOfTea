@@ -13,6 +13,10 @@ relations:
   related: [ai-storage-lustre-under-the-hood, ai-storage-ddn-and-families]
 echoes:
   round trip: "one question to the server and its answer, there and back"
+story:
+  hook: "the morning every login froze, and the computer wouldn't even give an error"
+  tell: "No message, no timeout, no prompt. Dana did what we all do and reached for the reboot button, on the wrong machine."
+  terms: [NFS, nconnect, pNFS]
 ---
 
 # NFS: Everyone's File Server, Until It Stops Answering

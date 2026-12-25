@@ -16,6 +16,10 @@ echoes:
   drain: "no new jobs land on the node; running jobs finish normally"
 context:
   step-2-canary-then-the-rest: "five lab nodes in containers · ansible-core 2.22.0 · Slurm 23.11.4 · order: drain, change, prove, resume"
+story:
+  hook: "the two o'clock reboot that landed on jobs six days into their run"
+  tell: "The playbook was tested, and it did every step as written. Nobody had written the step that says wait."
+  terms: [canary, rolling]
 ---
 
 # The Reboot That Killed a Week of Jobs: Rolling Maintenance with Slurm

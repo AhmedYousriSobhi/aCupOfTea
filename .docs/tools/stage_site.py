@@ -38,6 +38,7 @@ shows neither the stripping nor the related-pages strip; serve --out to see them
 Usage: python3 .docs/tools/stage_site.py --out _site [--src PATH]
 """
 import argparse
+import html
 import json
 import os
 import re
@@ -58,6 +59,7 @@ import feeds  # noqa: E402
 import backlinks  # noqa: E402
 import echoes  # noqa: E402
 import keep_note  # noqa: E402
+import story_hook  # noqa: E402
 import context_strip  # noqa: E402
 import glossary_links  # noqa: E402
 from webp_images import convert_tree  # noqa: E402
@@ -358,18 +360,31 @@ def render_recent(out, recent):
     return "\n".join(lines + ["", "<!-- recent:end -->"])
 
 
-HOME_LOGO_RE = re.compile(r"\(https://github\.com/AhmedYousriSobhi/aCupOfTea/assets/[^)\s]+\)")
+HOME_LOGO_RE = re.compile(r"^!\[([^\]\n]*)\]\(https://github\.com/AhmedYousriSobhi/aCupOfTea/assets/[^)\s]+\)[ \t]*\r?\n", re.M)
 HOME_ROW_RE = re.compile(r"^(\| \[[^\]]+\]\(/([^/)]+)/README\.md\)) \|", re.M)
 HOME_TOP_RE = re.compile(r"\A# aCupOfTea[ \t]*\r?\n# ([^\r\n]+)\r?\n")
 HOME_QUOTE_RE = re.compile(r"^> \*\*Knowledge, served in short sips\.\*\*[^\r\n]*\r?\n", re.M)
 
 
-def render_home(text, pages):
-    """The deployed homepage, built from README.md (the source is unchanged):
-    one H1 and the tagline under it, the logo from the repository, a Search button and a link to the Map,
-    Ari's bar and a place for 'Continue reading' (both filled in the browser), and page counts in the menu table."""
-    text = HOME_TOP_RE.sub(lambda m: f"# aCupOfTea\n\n*{m.group(1)}*\n", text, count=1)
-    text = HOME_LOGO_RE.sub("(.docs/icons/logo.png)", text, count=1)
+def render_home(text, pages, stories=None):
+    """The deployed homepage, built from README.md (the source is unchanged): the bar comes first, with the logo and
+    the tagline hanging from the ceiling as its sign and Ari's counter under it (.docs/ari-bar.js; the drawn bar and the
+    sign are plain HTML, so they are there without JavaScript and after "Send Ari home"). Then the quote, a Search button
+    and a link to the Map, a place for 'Continue reading' (filled in the browser), and page counts in the menu table.
+    The H1 stays for search engines and screen readers; on screen the sign says the name.
+    stories: page -> {hook, ...}, the openings Ari can use before anything is fetched."""
+    logo = HOME_LOGO_RE.search(text)
+    top = HOME_TOP_RE.match(text)
+    if top and logo:
+        text = text[:logo.start()] + text[logo.end():]
+        tagline = re.sub(r"^([^:]+:) ", r"<b>\1</b> ", html.escape(top.group(1).strip()))
+        sign = ('<div class="bar-front"><img class="bar-scene" src=".docs/icons/ari-bar.svg" alt="" width="900" height="250" '
+                'loading="eager" data-no-zoom><div class="bar-sign">'
+                f'<img class="bar-logo" src=".docs/icons/logo.png" alt="{html.escape(logo.group(1), quote=True)}" '
+                'width="1061" height="365" loading="eager" data-no-zoom>'
+                f'<p class="bar-tagline">{tagline}</p></div></div>\n'
+                f'<div id="ari-bar"{story_hook.bar_attribute(stories)}></div>\n')  # filled by .docs/ari-bar.js
+        text = "# aCupOfTea\n\n" + sign + text[top.end():]
     counts = {}
     for p in pages:
         top = p.split("/")[0]
@@ -381,7 +396,6 @@ def render_home(text, pages):
     extra = ('\n<div class="home-actions"><button type="button" class="home-search">'
              '\U0001F50D Search pages and code</button>'
              '<a class="home-map" href="#/.docs/generated/explore/map">\U0001F5FA\uFE0F Open the map of the site</a></div>\n'
-             '<div id="ari-bar"></div>\n'  # filled by .docs/ari-bar.js; empty without JavaScript
              '<div class="home-continue" hidden></div>\n')
     return HOME_QUOTE_RE.sub(lambda m: m.group(0) + extra, text, count=1)
 
@@ -500,6 +514,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
     term_links = 0
     echo_marks = 0
     asks = {}  # page -> {term: reminder}, what Ari may ask about later (ari-bar.js, the second sip)
+    stories = {}  # page -> {hook, tell, terms}, how Ari tells it (story_hook.py)
     in_palace = palace_routes(out)
     page_titles = {}
     for path, text in texts.items():
@@ -532,6 +547,9 @@ def stage(src, out, base_url=DEFAULT_BASE):
         body, n_terms = glossary_links.link_terms(path, drop_toc(path, new), glossary_terms)
         term_links += n_terms
         if split is not None:
+            tale = story_hook.from_front_matter(split[0])
+            if tale and meta.get(path, {}).get("status") != "draft":
+                stories[path] = tale
             taught = echoes.from_front_matter(split[0])
             if taught:
                 asks[path] = taught
@@ -554,7 +572,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
         with open(home, encoding="utf-8", newline="") as f:
             text = f.read()
         with open(home, "w", encoding="utf-8", newline="") as f:
-            f.write(render_home(text, list_pages(out, set(subs))))
+            f.write(render_home(text, list_pages(out, set(subs)), stories))
     if recent and os.path.exists(home):
         with open(home, encoding="utf-8", newline="") as f:
             text = f.read()
@@ -566,7 +584,7 @@ def stage(src, out, base_url=DEFAULT_BASE):
         with open(os.path.join(out, ".docs/last-updated.json"), "w", encoding="utf-8") as f:
             json.dump(dates, f, sort_keys=True, separators=(",", ":"))
 
-    n_idx, titles_size, body_size = build_search_index(out, asks)
+    n_idx, titles_size, body_size = build_search_index(out, asks, stories)
     bundled = bundle_scripts(out)
     sw = write_service_worker(src, out)
     webp = convert_tree(out)

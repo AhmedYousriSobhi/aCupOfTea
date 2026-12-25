@@ -10,6 +10,10 @@ domains: [devops, systems-and-hpc]
 tags: [ansible, slurm]
 relations:
   prerequisites: [ansible-roles]
+story:
+  hook: "the key that sat in Git for two years, cloned by four admins, a contractor and a robot"
+  tell: "When it was found, somebody encrypted the file, committed, and called it done. It wasn't done."
+  terms: [munge, vault]
 ---
 
 # The Munge Key in Git: Secrets, Vault and Rotation

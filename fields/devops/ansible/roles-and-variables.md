@@ -10,6 +10,10 @@ domains: [devops, systems-and-hpc]
 tags: [ansible, slurm]
 relations:
   prerequisites: [ansible-idempotence]
+story:
+  hook: "the enormous new GPU node that the scheduler was sure was a tiny one"
+  tell: "The playbook was green and the file on the node had the right number. The controller had been writing the problem in its log for a week."
+  terms: [hostvars]
 ---
 
 # The GPU Node That Thought It Had 1000 MB: Roles and Variables

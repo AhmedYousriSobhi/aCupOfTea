@@ -11,6 +11,10 @@ tags: [fourier-transform, convolution, filtering, sampling]
 relations:
   prerequisites: [dip-fourier-transform-images]
 labs: [frequency-filters]
+story:
+  hook: "the striped shirt that started crawling on live television"
+  tell: "Forty minutes to air, slow rainbow bands all over the anchor. The first fix went live too, and added a ripple."
+  terms: [aliasing, moire, Nyquist, low-pass]
 ---
 # The Shirt That Shimmers: Frequency Filtering and Aliasing
 

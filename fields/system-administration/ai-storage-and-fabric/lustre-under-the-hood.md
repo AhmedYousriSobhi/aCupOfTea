@@ -17,6 +17,10 @@ echoes:
   MDS: "the server that knows where every file is, but never carries its bytes"
   layout: "the map of one file: chunk size, and which disks hold the chunks"
   stripe: "the part of a file that sits on one disk"
+story:
+  hook: "the folder where one file opens and the one next to it hangs forever"
+  tell: "Same folder, same second. Dana opened a file, it was fine, and Dana wrote back the three most expensive words in support: works for me."
+  terms: [Lustre, OST, MDT, stripe, striping]
 ---
 
 # ls Works, cat Hangs: Lustre Under the Hood

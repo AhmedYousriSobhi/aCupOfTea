@@ -17,6 +17,10 @@ relations:
   related:
     - probability-statistics-series
     - probability-technical-reference
+story:
+  hook: "the tin that nearly went in the bin because a test was 99% accurate"
+  tell: "The leaflet was telling the truth. It was answering a different question than the one Tala was asking."
+  terms: [Bayes, conditional probability]
 ---
 
 # Counting and Conditioning: Why a 99% Accurate Test Is Usually Wrong

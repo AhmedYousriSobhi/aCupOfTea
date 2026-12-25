@@ -8,6 +8,10 @@ level: beginner
 type: concept
 domains: [image-processing]
 tags: [sampling]
+story:
+  hook: "the medical scan that opened black, with nothing wrong in it"
+  tell: "The size was right, the dimensions were right, and the screen was black. The file and the viewer disagreed about a single number: 4095."
+  terms: [bit depth, pixel]
 ---
 # The Scan That Opened Black: Images Are Just Matrices
 

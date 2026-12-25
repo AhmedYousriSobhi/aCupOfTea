@@ -14,6 +14,10 @@ tags:
 relations:
   related:
     - accuracy-paradox
+story:
+  hook: "the model that made zero mistakes until it met a month it hadn't seen"
+  tell: "It got Noor's twelve months of tea sales exactly right, every single point. That should have been the warning."
+  terms: [bias, variance, overfitting]
 ---
 
 # The Model That Scored Zero Error and Failed in Production

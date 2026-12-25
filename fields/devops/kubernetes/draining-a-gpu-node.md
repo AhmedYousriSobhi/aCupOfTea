@@ -29,6 +29,10 @@ echoes:
   PDB: "a PodDisruptionBudget limits how many pods of a set may be down at once through voluntary disruptions, a drain among them"
 context:
   a-maintenance-night-that-keeps-the-checkpoint: "node gpu-17 · three-day training run · default grace period 30 s · Job backoffLimit default 6"
+story:
+  hook: "the word that means \"finish your drink\" in one cluster and \"everybody out\" in another"
+  tell: "Sana had used it for six years, then changed teams and typed it again. A three-day training run was on that machine."
+  terms: [drain, cordon, PDB, SIGTERM]
 ---
 
 # Draining a GPU Node With a Three-Day Run on It
