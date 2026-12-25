@@ -15,6 +15,10 @@ echoes:
 context:
   pulling-a-gpu-out: "Lab: Slurm 23.11.4 · gpu001 has four fake GPU device files · deleting one simulates a GPU falling off"
   the-bug-it-overwrote-the-admins-reason: "Lab: Slurm 23.11.4 · gpu001 has four fake GPU device files · deleting one simulates a GPU falling off"
+story:
+  hook: "the broken node that looked like the healthiest one in the whole cluster"
+  tell: "One of its GPUs vanished overnight, so every job that landed there died in the first minute. That made it always free, and it always got the next job."
+  terms: [PCIe, HealthCheckProgram, health check]
 ---
 
 # When a GPU Falls Off the Bus: Health Checks That Drain the Node

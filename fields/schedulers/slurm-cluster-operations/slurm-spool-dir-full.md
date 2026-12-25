@@ -16,6 +16,10 @@ relations:
     - slurm-slurmstepd
     - slurm-kill-task-failed
     - slurm-reboot-order
+story:
+  hook: "the folder that was reported full, and had almost nothing in it"
+  tell: "A GPU node, six days into a training run, was taken out of service over it. Somebody looked inside and found a few megabytes."
+  terms: [SlurmdSpoolDir, spool]
 ---
 
 # SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory

@@ -18,6 +18,10 @@ relations:
     - slurm-sacct-job-forensics
     - slurm-pending-reasons
     - slurm-job-submit-lua
+story:
+  hook: "the cluster that worked perfectly all weekend and remembered nothing"
+  tell: "Every job ran, every node was idle and happy. On Monday the finance office asked why its report was empty."
+  terms: [smoke test, slurmdbd]
 ---
 
 # The Cluster That Worked Perfectly and Remembered Nothing: a Two-Minute Slurm Smoke Test

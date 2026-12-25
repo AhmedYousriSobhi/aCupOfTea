@@ -9,6 +9,10 @@ domains: [software-engineering, systems-and-hpc]
 tags: [programming, hpc]
 relations:
   related: [cmake-cheat-sheet]
+story:
+  hook: "the library that was right there, exactly where the computer said it wasn't"
+  tell: "The admins had installed it the day before, and you could list the file. Both sides were telling the truth, for a whole afternoon."
+  terms: [CMake, find_package]
 ---
 # The Library That Was Right There: Configuring a Build, and Why find_package Fails
 

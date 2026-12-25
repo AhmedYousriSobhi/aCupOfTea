@@ -96,16 +96,21 @@ async function run(browser, base, label, size, phone) {
     const fetched = () => performance.getEntriesByType('resource').filter((r) => /generated\/paths\.json/.test(r.name)).length;
     await wait(() => q('.ari-orders button'));
     if (!q('.ari-orders button')) return { missing: true };
-    const early = fetched(), orders = all('.ari-orders button').length;
+    const early = fetched(), greet = q('.ari-says').textContent, offers = all('.ari-more button').map((b) => b.textContent).join(), orders = all('.ari-orders button').length;
     const last = () => all('.ari-turn.ari').pop();
     const turn = async (go) => { const was = last(); go(); await wait(() => last() !== was); return { cups: [...last().querySelectorAll('.ari-cup')].map((a) => ({ href: a.getAttribute('href'), min: parseInt(a.querySelector('.ari-meta').textContent, 10) })), text: last().textContent }; };
     const type = (t) => turn(() => { q('.ari-ask input').value = t; q('.ari-send').click(); });
-    const five = await turn(() => all('.ari-orders button')[0].click());
+    // a story: the greeting offers one, a word of a story brings the story first and the page only when asked for
+    const press = (t) => turn(() => all('.ari-more button').find((b) => b.textContent === t).click());
+    const begun = await press('What happened?');
+    const vlan = await type('what is VLAN?'), told = await press('What happened?'), subnet = await type('and a subnet?');
+    const cron = await type('what is cron'), yes = await type('no, tell me'), next = await type('tell me a story'), no = await type('no thanks');
+    const story = { greet, offers, begun: begun.cups.length, vlan, told: told.cups.map((x) => x.href).join(), tells: told.text, subnet: subnet.cups.map((x) => x.href).join(), cron: cron.cups.length, yes: yes.cups.map((x) => x.href).join(), next: next.cups.length, no: no.cups.length };
+    const five = await turn(() => all('.ari-orders button').find((b) => /5 minutes/.test(b.textContent)).click());
     const topic = await type('why is my job pending'), off = await type('weather'), code = await type('<img src=x>');
     // the second sip: a page finished five days ago brings one question, the reminder only on request
     const had = localStorage.getItem('acot-read');
     localStorage.setItem('acot-read', JSON.stringify({ '/fields/schedulers/slurm-intro': Date.now() - 5 * 864e5 }));
-    const press = (t) => turn(() => all('.ari-more button').find((b) => b.textContent === t).click());
     const ask = await type('second sip'), hidden = !last().querySelector('.ari-note');
     await press('Show me');
     const note = (last().querySelector('.ari-note') || {}).textContent || '';
@@ -115,10 +120,21 @@ async function run(browser, base, label, size, phone) {
     const small = all(':is(button:not(.ari-home), a.ari-cup, input)').filter((e) => e.getBoundingClientRect().height < 43.5).length;
     q('.ari-home').click();
     const away = !q('.ari-log') && !!q('.ari-call');
+    const box = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : { height: 0 }; };
+    const sign = { away: box('.bar-logo').height > 60 && box('.bar-scene').height === 0 };
     q('.ari-call').click();
-    return { early, orders, sip, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
+    const front = box('.bar-front'), tag = box('.bar-tagline'), logo = document.querySelector('.bar-logo');
+    sign.first = !!logo && logo.naturalWidth > 0 && front.top < box('.markdown-section blockquote').top;
+    // Ari is drawn from x 478 of 900 (the hair) and the picture is cropped on phones: the sign must end left of that
+    const scale = Math.max(front.width / 900, front.height / 250), ari = front.left - (900 * scale - front.width) * 0.33 + 478 * scale;
+    sign.clear = Math.max(tag.right, box('.bar-logo').right) < ari - 8 && Math.min(tag.left, box('.bar-logo').left) > front.left && tag.bottom < front.top + front.height * 0.75;
+    return { story, sign, early, orders, sip, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
   });
   c('Ari\'s bar opens without fetching the shelf', !bar.missing && bar.early === 0 && bar.orders >= 6 && bar.role === 'log', JSON.stringify(bar));
+  c('the home page opens with the bar, the logo hanging over it, also when Ari is away', !bar.missing && bar.sign.first && bar.sign.clear && bar.sign.away, JSON.stringify(bar.sign));
+  c('Ari opens with a story and tells what happened', !bar.missing && bar.story.greet.length > 30 && /What happened\?/.test(bar.story.offers) && bar.story.begun >= 1, JSON.stringify(bar.story));
+  c('a word of a story brings the story first, then the page', !bar.missing && /half the cluster/.test(bar.story.vlan.text) && bar.story.vlan.cups.length === 0 && /networking\/network/.test(bar.story.told) && /Tariq/.test(bar.story.tells) && /networking\/network/.test(bar.story.subnet), JSON.stringify(bar.story));
+  c('a typed answer to a story goes on or leaves it', !bar.missing && bar.story.cron === 0 && /bash-scripting/.test(bar.story.yes) && bar.story.next === 0 && bar.story.no === 0, JSON.stringify(bar.story));
   c('Ari serves a page that fits five minutes', !bar.missing && bar.five.cups.length === 1 && bar.five.cups[0].min <= 5, JSON.stringify(bar.five));
   c('Ari finds a topic, refuses the weather and shows typed code as text', !bar.missing && /pending/.test(JSON.stringify(bar.topic.cups)) && bar.off === 0 && bar.tags === 0, JSON.stringify([bar.topic, bar.off, bar.tags]));
   c('Ari\'s second sip asks first, shows the reminder on request and offers the page', !bar.missing && /partition/.test(bar.sip.ask) && bar.sip.hidden && /pool of nodes/.test(bar.sip.note) && /slurm-intro/.test(bar.sip.page), JSON.stringify(bar.sip));

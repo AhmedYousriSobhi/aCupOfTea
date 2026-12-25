@@ -5,6 +5,10 @@ level: beginner
 summary: How to find missing data that is hidden as zeros instead of NaN, using the Pima Indians Diabetes dataset, and how to visualize missing values with missingno.
 type: guide
 domains: [machine-learning, statistics]
+story:
+  hook: "the patients who had a blood pressure of zero"
+  tell: "Wen checked the file for gaps, column by column, and there were none. Then Wen looked at the smallest number in each column."
+  terms: [missing value, NaN]
 ---
 
 # The Missing Values That Were Typed as Zeros

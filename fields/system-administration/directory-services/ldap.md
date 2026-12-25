@@ -8,6 +8,10 @@ level: beginner
 type: [concept, guide]
 domains: [system-administration, security]
 tags: [hpc]
+story:
+  hook: "the server that was up, healthy, listening, and answered nobody"
+  tell: "Forty new machines booted on a Monday and asked it who laila was. From its own keyboard, every test passed."
+  terms: [LDAP, OpenLDAP, slapd]
 ---
 # The Directory Nobody Could Reach: OpenLDAP, Its Port and Its Tree
 

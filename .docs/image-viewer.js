@@ -46,7 +46,7 @@
   document.addEventListener('click', function (e) {
     if (!window.matchMedia(PHONE).matches) return;
     var img = e.target.closest && e.target.closest('.markdown-section img');
-    if (!img || img.closest('a')) return; // pictures that are links keep their link
+    if (!img || img.closest('a') || img.hasAttribute('data-no-zoom')) return; // pictures that are links keep their link; the bar on the home page is scenery
     e.preventDefault();
     e.stopPropagation();
     open(img.currentSrc || img.src, img.alt, img.naturalWidth);

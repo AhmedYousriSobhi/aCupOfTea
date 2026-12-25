@@ -19,6 +19,10 @@ relations:
     - deep-learning-basics
   related:
     - encoder-decoder-machine-translation
+story:
+  hook: "the autocomplete that forgot how its own sentence began"
+  tell: "On short sentences it was fine. At fifty words it lost the subject and got the verb wrong."
+  terms: [RNN, LSTM]
 ---
 
 # The Autocomplete That Forgot the Start of the Sentence

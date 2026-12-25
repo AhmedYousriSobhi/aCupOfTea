@@ -9,6 +9,10 @@ status: stable
 domains:
   - business
   - systems-and-hpc
+story:
+  hook: "the job that held eight cores for an hour and used none of them"
+  tell: "Tomas opened a ticket: stuck job. It wasn't stuck, and it wasn't doing anything either."
+  terms: [wall time, CPU time]
 ---
 
 # A Job That Used 0% of the CPU and Was Not Broken

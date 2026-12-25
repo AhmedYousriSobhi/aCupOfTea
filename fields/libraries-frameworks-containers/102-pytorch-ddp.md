@@ -17,6 +17,10 @@ relations:
     - pytorch-101
   related:
     - slurm-distributed-training
+story:
+  hook: "the second worker who was hired to halve the job, and made it slower"
+  tell: "Both were busy, the loss went down, PyTorch had no complaints. An epoch went from 4.9 seconds to 6.0."
+  terms: [DDP, DistributedDataParallel]
 ---
 
 # Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You

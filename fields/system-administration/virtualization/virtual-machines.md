@@ -9,6 +9,10 @@ domains: [system-administration, devops]
 tags: [hpc]
 relations:
   related: [linux-permissions-special-acl]
+story:
+  hook: "the test machine that was deleted, and took a network with it"
+  tell: "This one really happened, while testing a page for this very site. The tool said goodbye in two calm lines, and neither mentioned a network."
+  terms: [Vagrant, libvirt, KVM]
 ---
 # The Network That Left With the Test VM: Vagrant and libvirt for Throwaway Tests
 

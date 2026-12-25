@@ -9,6 +9,10 @@ domains: [software-engineering, systems-and-hpc]
 tags: [programming]
 relations:
   related: [linux-mem-oom-killer]
+story:
+  hook: "the little program that died every nine days, and that nobody ever saw crash"
+  tell: "It passed all its tests. So the page puts four suspects in a row and runs them, and three of the four walk out smiling."
+  terms: [segfault, memory leak, use after free, Valgrind, buffer overflow]
 ---
 # Three of Four Exited Zero: Memory Bugs in C and the Tools That Catch Them
 

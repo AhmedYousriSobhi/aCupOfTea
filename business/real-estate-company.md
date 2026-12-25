@@ -7,6 +7,10 @@ type: note
 domains: [business]
 relations:
   related: [used-cars-retailer-kpis]
+story:
+  hook: "the report that priced every house like a palace"
+  tell: "Four hundred sales, one honest average, and a board that set its targets by it. Eight houses had done most of the talking."
+  terms: [median]
 ---
 
 # The Report That Priced Every House Like a Palace

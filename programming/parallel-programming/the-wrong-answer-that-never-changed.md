@@ -12,6 +12,10 @@ labs: [right-then-fast]
 relations:
   prerequisites: [three-kinds-of-parallelism]
   related: [parallel-programmer-journey, openmp-mpi-threads-and-ranks]
+story:
+  hook: "the program that gave the same wrong answer every single time"
+  tell: "Eight threads, one eighth of the right count, no crash and no warning. Farah ran it again to be sure, and it agreed with itself."
+  terms: [race, lock]
 ---
 
 # The Wrong Answer That Never Changed: Sharing One Counter Between Threads

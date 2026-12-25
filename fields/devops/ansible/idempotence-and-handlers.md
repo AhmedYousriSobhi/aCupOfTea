@@ -16,6 +16,10 @@ echoes:
   check mode: "runs the playbook without changing anything; modules report what they would do"
 context:
   the-handler-that-never-ran: "ansible-core 2.22.0 · Slurm 23.11.4 on Ubuntu 24.04 · the template task notifies two restart handlers"
+story:
+  hook: "the report that said \"changed\" every single morning, until nobody read it"
+  tell: "Then came the one night it meant something. It looked exactly like all the others."
+  terms: [idempotence, handler, playbook]
 ---
 
 # The Playbook That Restarted slurmd Every Night: Idempotence and Handlers
