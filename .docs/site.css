@@ -464,8 +464,8 @@
   .markdown-section .bar-sign .bar-tagline b { display: block; color: inherit; }
   @keyframes bar-sway { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(1.6deg); } 45% { transform: rotate(-1.1deg); } 70% { transform: rotate(0.6deg); } }
   @media (prefers-reduced-motion: reduce) { .markdown-section .bar-sign { animation: none; } }
-  /* phones: the middle of the scene, closer */
-  @media (max-width: 560px) {
+  /* phones, and a narrow window beside the open menu: the middle of the scene, closer */
+  @media (max-width: 560px), (min-width: 769px) and (max-width: 1000px) {
     .markdown-section .bar-front { aspect-ratio: 511 / 250; }
     .markdown-section .bar-sign { left: 3%; width: 53%; }
     .markdown-section .bar-sign .bar-tagline { font-size: clamp(8.5px, 2.85cqw, 12.5px); border-width: 1px; }
