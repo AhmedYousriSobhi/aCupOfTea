@@ -46,9 +46,7 @@ One more clue before we start. `gpu-117` was not cut off: it could reach the Slu
 
 ## Blaming the cable
 
-The obvious suspect was the storage server. Tariq pinged `stor01` from `gpu-116`, one rack unit up: it answered at once. So the server was fine, and the problem was this node.
-
-Next suspect: the physical link. He moved `gpu-117` to another switch port and tried a new cable. Same output, same polite refusal. The link light was green the whole time, which, he would learn, was the most honest thing in the rack.
+The storage server answers `gpu-116` at once, so the server is fine and the problem is this node. That leaves the obvious suspect: the physical link. Tariq moved `gpu-117` to another switch port and tried a new cable. Same output, same polite refusal. The link light was green the whole time, which, he would learn, was the most honest thing in the rack.
 
 Look again at the error. It says `From 10.20.0.57`: the node's **own** address. No router and no storage server sent that message. The node gave up on its own, before the ping itself ever left.
 
@@ -243,14 +241,16 @@ And a **network** is all of it together: groups of machines that talk directly, 
 
 Routing is a short list of questions. The machines ask the first five, in this order; the sixth is yours to ask. A packet that fails at one of them leaves a different trace, so the error message tells you which question to look at.
 
-![Six questions in order: is the target in my subnet, do I have a route, does anyone answer my ARP, does the router know that network, can the target find the way back, and is that IP used only once. Each has the message you see when the answer is no](images/net-sc-six-questions.svg ':class=scrolly')
+![Six questions in order: is the target in my subnet, do I have a route, does anyone answer my ARP, can the router deliver it, can the target find the way back, and is that IP used only once. Each has the message you see when the answer is no](images/net-sc-six-questions.svg ':class=scrolly')
 
 1. **Is the target in my subnet?** The mask answers. Yes: I look for its MAC. No: I look for my gateway's MAC.
 2. **Do I have a route to it?** No gateway means no way out, and the node says so at once: `Network is unreachable`.
 3. **Does anyone answer my ARP?** Silence here is `Destination Host Unreachable`, sent by my own address.
-4. **Does the router know that network?** If not, the complaint comes from the *router's* address: `Destination Net Unreachable`.
-5. **Can the target find the way back?** The ping arrives, the answer can't leave, and you see nothing at all.
+4. **Can the router deliver it?** It needs a route, and a target that answers its shout. If not, the complaint comes from the *router's* address.
+5. **Can the target find the way back?** The ping arrives, the answer can't get home, and you see nothing at all.
 6. **Is that IP used only once?** If two machines have it, you may get a perfect reply from the wrong one.
+
+If you keep one habit from this list, keep this one: **read the address after `From`. It is the machine that gave up.** My own address means the trouble is on my side of the router; the router's address means the packet got that far.
 
 ### The cases, one by one
 
@@ -261,15 +261,18 @@ I built this cluster out of Linux network namespaces (small isolated networks in
 | Same subnet, same VLAN | a reply with `ttl=64`: no router on the way | nothing, this is healthy |
 | Another subnet, through the router | a reply with `ttl=63`: one router on the way | nothing, this is healthy |
 | Mask too **wide** (`/16`) | neighbours fine; `Host Unreachable` from my own IP for the storage | correct the mask |
-| Mask too **narrow** (`/25`) | `10.20.0.200` still replies, but by a detour: the router adds `Redirect Host` | correct the mask |
+| Mask too **narrow** (`/25`) | `10.20.0.200` still replies, but every ping makes a detour, and the router says so: `Redirect Host` | correct the mask |
+| Wrong gateway address | the same as the wide mask; `ip route get` separates them: here it does show a `via` | correct the gateway |
 | No default gateway | neighbours fine; `Network is unreachable` for the rest | add the gateway |
 | Right mask, port in the wrong VLAN | `Host Unreachable` even for my own neighbours | fix the VLAN of the switch port |
 | The router doesn't know the network, and has no default route | `Destination Net Unreachable` from `10.20.0.1` | add the route on the router |
+| The storage server is off, or nobody has that IP | `Destination Host Unreachable` from `10.20.0.1` | look at the server, not at the network |
 | The router is not forwarding | silence, 100% loss | `net.ipv4.ip_forward=1` on a Linux router |
 | The storage has no gateway | silence, 100% loss, although the ping *did* arrive | add the gateway on the storage side |
+| A firewall on the storage server drops the ping | silence, 100% loss, although the ping *did* arrive | check its firewall rules |
 | Two subnets inside one VLAN | they hear each other's shouts, and still go through the router to talk | nothing is broken; the mask decides, not the wall |
 
-Look at the two silent rows. From `gpu-117` they are identical, and `tcpdump` on the storage server separates them: if the ping shows up there, the problem is the way back.
+Look at the three silent rows. From `gpu-117` they are identical, so go to the other end and run `tcpdump` on the storage server. If the ping shows up there, the road in is fine: look at the server's gateway and its firewall.
 
 ### What if I want to force the gateway?
 
@@ -325,7 +328,8 @@ Switch: same L2 domain, MAC addresses, ARP finds the MAC.
 VLAN: separate L2 domains on one switch; broadcasts stay inside.
 "From <my own IP> ... Destination Host Unreachable" = ARP failed locally.
 "Network is unreachable" = I have no route. "Net Unreachable" from the router = it has none.
-Silence = look at the other end: maybe it can't find the way back.
+The address after "From" = the machine that gave up.
+Silence = look at the other end: its way back, or its firewall.
 VLAN = who hears my shout. Subnet = who I believe is near.
 Most specific route wins: /32 beats /24 beats /16 beats default.
 ip route get <ip>: no "via" = on-link; "via <gw>" = through the router.
