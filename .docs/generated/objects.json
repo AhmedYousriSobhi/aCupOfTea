@@ -963,7 +963,7 @@
     "id": "cluster-network-journey",
     "level": "beginner",
     "path": "fields/system-administration/cluster-network-journey.md",
-    "reading_time_min": 4,
+    "reading_time_min": 5,
     "relations": {
       "prerequisites": [],
       "related": [

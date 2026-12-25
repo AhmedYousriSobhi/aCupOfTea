@@ -18,7 +18,7 @@ relations:
 
 ## The node that could see half the cluster
 
-A new node joins. It reaches its neighbours and can't reach anything in the other rack. Nothing is broken in the cable, the switch or the node. A mask was off by a few bits, so the node believed half the cluster was in a different place. (That is the story of [The Node That Could See Half the Cluster](/fields/system-administration/networking/network.md).)
+A new node joins. It reaches its neighbours and can't reach the storage. Nothing is broken in the cable, the switch or the node. A mask was off by a few bits, so the node believed the storage was a neighbour on its own network. It called for it there, where nobody has that address, and never asked the router. (That is the story of [The Node That Could See Half the Cluster](/fields/system-administration/networking/network.md).)
 
 It is a good first lesson: the network is mostly arithmetic and agreements, and the failures look like physical faults until you read the numbers.
 
