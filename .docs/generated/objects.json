@@ -4665,7 +4665,7 @@
     "id": "networking-ip-masks-vlans",
     "level": "beginner",
     "path": "fields/system-administration/networking/network.md",
-    "reading_time_min": 15,
+    "reading_time_min": 16,
     "relations": {
       "prerequisites": [],
       "related": []

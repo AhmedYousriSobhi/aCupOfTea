@@ -254,16 +254,19 @@ If you keep one habit from this list, keep this one: **read the address after `F
 
 ### What did ping print?
 
-You rarely start from the cause. You start from what `ping` printed. So find your line in the picture, see who is speaking, and the possible causes are right under it:
+You rarely start from the cause. You start from what `ping` printed. So let's walk the packet along the road, one step further each time, and see what it prints when it dies there:
 
-![What ping printed, grouped by who speaks. gpu-117 complains: Network is unreachable means no gateway, so add it; Host Unreachable from 10.20.0.57 means the mask is too wide, the gateway is wrong, or the switch port is in the wrong VLAN. The router complains: Net Unreachable from 10.20.0.1 means it has no route; Host Unreachable from 10.20.0.1 means the target is off or the IP is unused. Nobody speaks, 100% packet loss: the router is not forwarding, the target has no gateway, or its firewall drops the ping. A reply arrives: ttl=63 is one router on the way and ttl=64 is the same subnet, both healthy; Redirect Host means the mask is too narrow, or two subnets share one VLAN, which is healthy](images/net-what-did-ping-print.svg ':size=600')
+![Seven cases along the road from gpu-117 through the switch and the router to the target, each with the line ping prints, its causes and the fixes: Network is unreachable, Host Unreachable from my own address, Net Unreachable from the router, Host Unreachable from the router, silence, Redirect Host, and a healthy reply](images/net-sc-ping-cases.svg ':class=scrolly')
 
-Some causes share the same line. Here is how to separate them:
+1. **`Network is unreachable`.** The packet never leaves. The node has no gateway, so give it one.
+2. **`Host Unreachable`, from my own address.** Run `ip route get 10.20.1.10`. No `via`: the mask is too wide. A `via` with the wrong address: wrong gateway. If even `gpu-116` doesn't answer, the port is in the wrong VLAN.
+3. **`Net Unreachable`, from the router.** The packet got that far, and the router has no route to that network. Add one there.
+4. **`Host Unreachable`, from the router.** The router shouted in VLAN 20 and nobody answered. The target is off, or nobody has that IP.
+5. **Silence.** Run `tcpdump -ni eth0 icmp` on the target. The ping shows up: check the target's gateway and its firewall. It doesn't: check forwarding on the router (`net.ipv4.ip_forward=1` on a Linux one).
+6. **`Redirect Host`.** It works, with a detour: the router says the target was next to you. The mask is too narrow, or two subnets share one VLAN, which is fine.
+7. **A reply.** `ttl=63` means one router on the way, `ttl=64` means none. Both are healthy.
 
-- **Wide mask or wrong gateway?** Run `ip route get 10.20.1.10`. With a wide mask there is no `via`. With a wrong gateway there is one, and it shows the wrong address.
-- **Port in the wrong VLAN?** Then even your neighbours, such as `gpu-116`, stop answering.
-- **Silence?** Go to the other end and run `tcpdump -ni eth0 icmp` on the storage server. If the ping shows up there, the road in is fine: look at the server's gateway and its firewall. If it doesn't, look at the router (`net.ipv4.ip_forward=1` on a Linux one).
-- **`Redirect Host`?** The ping works, but it makes a detour, and the router is telling you the target was next to you all along.
+Want all of them on one card, for the day you need it? It is in the [quick guide](/fields/system-administration/networking/quick-guide.md).
 
 I built this cluster out of Linux network namespaces (small isolated networks inside one machine), with one VLAN-aware switch and one router, and broke it in each of these ways. The lines are what `ping` printed on Ubuntu 26.04 (Linux 7.0).
 
