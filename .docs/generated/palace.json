@@ -6458,7 +6458,8 @@
       "The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs",
       0,
       "networking",
-      "fields/system-administration/networking/network"
+      "fields/system-administration/networking/network",
+      "fields/system-administration/networking/images/net-half-a-cluster.svg"
     ],
     [
       "Why Your Cluster Needs a Bouncer",
