@@ -426,8 +426,8 @@ async function run(browser, base, label, size, phone) {
 
   await go('fields/benchmarks/hpl');
   c('formulas render', (await page.locator('.math-block .katex').count()) >= 8);
-  await go('fields/system-administration/networking/network', 4000);
-  c('diagrams render', (await page.locator('.mermaid svg').count()) >= 3);
+  await go('fields/system-administration/openmp-and-open-mpi/threads-and-ranks', 4000); // a page with two Mermaid diagrams
+  c('diagrams render', (await page.locator('.mermaid svg').count()) >= 2);
   await go('fields/benchmarks/stream');
   c('alerts render', (await page.locator('.markdown-section .callout').count()) >= 1);
   // The palace on Explore > Map (.docs/palace.js): every area a room, a click walks in, and a finger

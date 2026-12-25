@@ -6202,7 +6202,7 @@
       {
         "id": "networking-ip-masks-vlans-quick",
         "path": "fields/system-administration/networking/quick-guide.md",
-        "title": "Check a Node's Address, Mask and Route"
+        "title": "Find Why Two Machines Can't Talk, and Fix It"
       },
       {
         "id": "cluster-network-journey",
