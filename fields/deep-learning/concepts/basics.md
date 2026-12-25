@@ -16,7 +16,7 @@ relations:
 story:
   hook: "the ten-layer network that trained for hours and learned nothing"
   tell: "No crash, no error, just a loss that would not move. Jun had done exactly what the course slide said."
-  terms: [sigmoid, vanishing gradient, activation function]
+  terms: [sigmoid, ReLU, vanishing gradient, activation function]
 ---
 
 # The Ten-Layer Network That Learned Nothing

@@ -68,10 +68,16 @@
     openearly: ['You\'re early, the kettle is barely awake. Did you hear about {h}?', 'Morning. Coffee first, or the one about {h}?'],
     openlate: ['Still up? Then you have time for the one about {h}.', 'Late shift. Quiet hour, good hour for a story: {h}.'],
     story: ['Did you hear about {h}?', 'I have one about {h}.', 'Lean in. This one is about {h}.', 'Do you know the one about {h}?', 'Somebody sat right there and told me about {h}.', 'All right: {h}.'],
-    remind: ['{w}? Oh, so you heard about {h}?', 'Funny you say {w}. That\'s how it went with {h}.', '{w}! Then you need to hear about {h}.', 'You can\'t say {w} in here without somebody bringing up {h}.', 'Ah, {w}. Has nobody told you about {h}?', '{w} in a textbook is one page. {w} in here is {h}.'],
+    remind: ['{w}? Oh, so you heard about {h}?', 'Funny you say {w}. That\'s how it went with {h}.', '{w}! Then you need to hear about {h}.', 'You can\'t say {w} in here without somebody bringing up {h}.', 'Ah, {w}. Has nobody told you about {h}?', 'Every time somebody says {w}, I think of {h}.'],
     shortest: ['The shortest one I have left is about {h}.'],
-    samestory: ['Same story, as it happens. {w} is in there too.', 'You already have the right cup for that one: {w} is in it.'],
+    samestory: ['Same story, as it happens: {w} is in there too.', 'You already have the right cup for that one: {w} is in it.'],
     keeps: ['Another time, then. What can I get you?', 'Fair enough. A good story keeps.'],
+    rest: ['That\'s as far as I tell it. The ending is on the page.', 'I never spoil an ending. It\'s all in the cup.', 'Read it and tell me if you saw it coming.'],
+    knows: ['Then you tell it better than I do. The page is here if you want the details again.', 'Ah, it got around. Here\'s the page, or pick another story.'],
+    lost: ['I lost the thread there. What can I get you?', 'We were talking about something, weren\'t we? Start me off again.'],
+    unknown: ['I don\'t know that word. The search has read every page, I\'ve only read the labels.', 'That one isn\'t on my labels. The search looks inside the pages, try it there.'],
+    help: ['Ask me what a word means, tell me how long you have, or say "a story". I\'ll find the cup.', 'You talk, I look along the shelf. A word, a problem, "5 minutes" or "a story" will do.'],
+    fine: ['All right. What else can I get you?', 'No problem, the kettle is still on.'],
     nostory: ['No story about that one, sorry. I do have the page.', 'Nobody ever told me a story about that. This is what I have on it.'],
     toldall: ['You\'ve read every story I know. Let me find you something else.', 'You know all my stories by now. Something from the shelf instead?'],
     page: ['Straight to it, then.', 'No small talk. I respect that.', 'Fair. Here it is.'],
@@ -95,30 +101,31 @@
       .then(function (d) { shelf = stock(d[0], d[1]); return shelf; }).catch(function (e) { shelving = null; throw e; });
     return shelving;
   }
-  var STOP = {};
-  ('a an the is are was were be been am i im ive id me my mine you your we us our it its this that these those of to in on for and or with at by from as so if not no do does did can could would should will have has had having got get gets give want wants like need please some something anything thing things about how what why when which who where whats let lets tell show teach explain understand learn learning read reading page pages know just really maybe bit little more much many today now there here one up out make makes making cup coffee tea brew order bring serve between good nice fun useful work works program code guy hey hi hello too very any all into than then them they he she his her best write mean means use using start heard hear').split(' ').forEach(function (w) { STOP[w] = 1; });
+  var STOP = Object.create(null);   // no inherited names: "constructor" is a word like any other
+  ('a an the is are was were be been am i im ive id me my mine you your we us our it its this that these those of to in on for and or with at by from as so if not no do does did can could would should will have has had having got get gets give want wants like need please some something anything thing things about how what why when which who where whats let lets tell show teach explain understand learn learning read reading page pages know just really maybe bit little more much many today now there here one up out make makes making cup coffee tea brew order bring serve between good nice fun useful work works program code guy hey hi hello too very any all into than then them they he she his her best write mean means use using start heard hear vs versus difference compare compared comparison theorem definition meaning tutorial intro introduction example examples never dont doesnt didnt havent cant wont isnt else').split(' ').forEach(function (w) { STOP[w] = 1; });
   function stem(w) {
+    if (w === 'caches') return 'cache';
     if (/ing$/.test(w) && w.length > 5) return w.slice(0, -3);
     if (/(ss|sh|ch|x|z)es$/.test(w)) return w.slice(0, -2);
     return w.length > 3 && /s$/.test(w) && !/(ss|[^pc]us|is)$/.test(w) ? w.slice(0, -1) : w;
   }
-  function toks(s) { return (String(s).toLowerCase().replace(/['\u2019]/g, '').match(/[a-z0-9]+/g) || []).filter(function (w) { return !STOP[w] && w.length > 1 && !/^\d+$/.test(w); }).map(stem); }
+  function toks(s) { return (String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['\u2019]/g, '').match(/[a-z0-9]+/g) || []).filter(function (w) { return !STOP[w] && w.length > 1 && !/^\d+$/.test(w); }).map(stem).filter(function (w) { return !STOP[w]; }); }
   // what readers say -> what the pages say
-  var SAME = { container: 'docker containerd', docker: 'container', pending: 'pend queue', stuck: 'pend queue', slow: 'performance benchmark', fast: 'performance benchmark', gpu: 'nvidia cuda', ai: 'llm neural deep',
+  var SAME = Object.assign(Object.create(null), { container: 'docker containerd', docker: 'container', pending: 'pend queue', stuck: 'pend queue', slow: 'performance benchmark', fast: 'performance benchmark', gpu: 'nvidia cuda', ai: 'llm neural deep',
     llm: 'inference transformer', transformer: 'sequence llm', stat: 'statistic probability', math: 'statistic probability', k8: 'kubernete', kube: 'kubernete', pod: 'kubernete', job: 'slurm', cluster: 'hpc slurm', supercomputer: 'hpc hpl',
     ram: 'memory', crash: 'oom failure', hot: 'temperature', heat: 'temperature', overheat: 'temperature', password: 'ldap directory', login: 'ldap ssh directory', overfitt: 'bias variance', overfit: 'bias variance', picture: 'image', photo: 'image', vision: 'image convolution',
-    list: 'python', tuple: 'python', dictionary: 'python', decorator: 'function python', loop: 'iteration python', accurate: 'accuracy paradox', useless: 'paradox mislead', undo: 'git', commit: 'git', branch: 'git', merge: 'git', thread: 'openmp parallel', disk: 'storage', file: 'permission', interview: 'question', regression: 'supervised', window: 'function sql', average: 'middle', sql: 'flat', spark: 'pyspark' };
-  var PHRASES = [[/\bp[- ]?values?\b/g, ' hypothesis inference '], [/\bout of memory\b/g, ' oom memory '], [/\bchat ?gpt\b/g, ' llm '], [/\brace conditions?\b/g, ' race '], [/\bpermission denied\b/g, ' permission '], [/\b(sub)?net ?masks?\b/g, ' mask '], [/\bcommand line\b|\bterminal\b/g, ' command '], [/\bhard ?drives?\b/g, ' disk '], [/\bk8s\b/g, ' kubernetes ']];
+    list: 'python', tuple: 'python', dictionary: 'python', decorator: 'function python', loop: 'iteration python', accurate: 'accuracy paradox', useless: 'paradox mislead', undo: 'git', commit: 'git', branch: 'git', merge: 'git', thread: 'openmp parallel', disk: 'storage', file: 'permission', interview: 'question', relu: 'sigmoid activation', backpropagation: 'gradient sigmoid', backprop: 'gradient sigmoid', netmask: 'mask', regression: 'supervised', window: 'function sql', average: 'middle', sql: 'flat', spark: 'pyspark' });
+  var PHRASES = [[/\bp[- ]?values?\b/g, ' hypothesis '], [/\bout of memory\b/g, ' oom memory '], [/\bchat ?gpt\b/g, ' llm '], [/\brace conditions?\b/g, ' race '], [/\bpermission denied\b/g, ' permission '], [/\b(sub)?net ?masks?\b/g, ' mask '], [/\bcommand line\b|\bterminal\b/g, ' command '], [/\bhard ?drives?\b/g, ' disk '], [/\bk8s\b/g, ' kubernetes ']];
   function area(p) { var s = p.path.split('/'); return s[0] === 'fields' ? s[1] : s[0]; }
   function stock(titles, paths) {
-    var all = titles.filter(function (p) { return p.min && p.path !== 'references/glossary.md'; }), by = {}, df = {};
+    var all = titles.filter(function (p) { return p.min && p.path !== 'references/glossary.md'; }), by = {}, df = Object.create(null);
     all.forEach(function (p) {
       by['/' + p.path.replace(/\.md$/, '')] = p;
       p.name = p.name || (p.type && !/^credits$/i.test(p.title) ? p.title : p.label);  // no metadata: the menu's name is the safe one
-      p.f = { t: toks(p.name + ' ' + p.label), g: toks((p.tags || []).concat(p.domains || []).join(' ').replace(/-/g, ' ')), u: toks(p.path.replace(/\/README\.md$|\.md$/, '').split('/').pop()), d: toks(p.desc), s: [] };
+      p.f = { t: toks(p.name + ' ' + p.label), g: toks((p.tags || []).concat(p.domains || []).join(' ').replace(/-/g, ' ')), u: toks(p.path.replace(/\/README\.md$|\.md$/, '').split('/').pop()), d: toks(p.desc), s: [], h: p.story ? toks(p.story.hook) : [] };
       if (p.story) p.story.words = (p.story.terms || []).map(function (t) { var w = toks(t); p.f.s = p.f.s.concat(w); return { term: t, w: w }; }).filter(function (x) { return x.w.length; });
       var seen = {};
-      ['t', 'g', 'u', 'd', 's'].forEach(function (k) { p.f[k].forEach(function (w) { seen[w] = 1; }); });
+      ['t', 'g', 'u', 'd', 's', 'h'].forEach(function (k) { p.f[k].forEach(function (w) { seen[w] = 1; }); });
       Object.keys(seen).forEach(function (w) { df[w] = (df[w] || 0) + 1; });
     });
     return { all: all, ready: all.filter(function (p) { return !p.draft; }), by: by, df: df, paths: paths };
@@ -149,6 +156,7 @@
     return d[a.length][b.length];
   }
   function spell(w) {
+    if (!shelf.df[w] && /s$/.test(w) && shelf.df[w.slice(0, -1)]) return w.slice(0, -1);   // MPIs
     if (shelf.df[w] || SAME[w] || w.length < 5) return w;
     var far = w.length >= 8 ? 2 : 1, best = null, bd = far + 1;
     Object.keys(shelf.df).forEach(function (v) { if (v[0] === w[0] && Math.abs(v.length - w.length) <= far) { var d = edits(w, v); if (d < bd || (d === bd && shelf.df[v] > shelf.df[best])) { best = v; bd = d; } } });
@@ -162,11 +170,14 @@
     take(/\b(thanks|thank you|cheers|bye|goodbye)\b/, function () { o.chat = 'thanks'; });
     take(/\b(hello|hi|hey|good (morning|evening|afternoon))\b/, function () { o.chat = o.chat || 'hello'; });
     take(/\bwhat (did|have) i (read|had|have)\b|\bmy tab\b|\bhistory of my reading\b/, function () { o.cmd = 'history'; });
+    take(/^\s*(i need |can you )?help( me)?\s*$|\bwhat (can|do) you (do|have|know|serve|offer|sell)\b|\bhow does this work\b|^\s*what is this\s*$/, function () { o.chat = 'help'; });
     take(/\b(second sip|(ask|test|quiz) me|what (have|did) i forg[eo]t\w*|do i (still )?remember)\b.*/, function () { o.cmd = 'sip'; });
     take(/\b(continue|carry on|where was i|where i left( off)?|pick up where)\b/, function () { o.cmd = 'resume'; });
     take(/\b(what (should|do|can) i read )next\b|^\s*next\s*$/, function () { o.cmd = 'next'; });
-    take(/\b(anything but|except|not|without|no) ([a-z0-9]+)\b/, function (m) { if (/^(read|seen|had)$/.test(m[2])) o.fresh = true; else if (!STOP[m[2]]) o.not = stem(m[2]); });
-    take(/\b(surprise me|surprise|random|anything|whatever|you choose|you pick)\b/, function () { o.cmd = o.cmd || 'surprise'; });
+    take(/\b(no|not|without|(dont|do not) (want|need|like)( to hear)?) (an? |any |the |your |more )*(story|stories|tales?)\b/, function () { o.page = o.nostory = true; });
+    take(/\b(just |only |give me |show me |open )*(the |a |that )?page( about| on| for| please)?(?= )(?! (cache|fault|table|size)s?\b)/, function () { o.page = o.paged = true; });
+    take(/\b(anything but|except|not|without|no) (?:about |on |from |in |with )?([a-z0-9]+)\b/, function (m) { if (/^(read|seen|had)$/.test(m[2])) o.fresh = true; else if (!STOP[m[2]]) o.not = stem(m[2]); });
+    take(/\b(surprise me|surprise|random|(im |i am )?bored|anything|whatever|you choose|you pick)\b/, function () { o.cmd = o.cmd || 'surprise'; });
     take(/\b(havent|have not|not|never) (read|seen|had)( yet| before)?\b|\bunread\b|\b(something )?new to me\b|\bsomething new\b/, function () { o.fresh = true; });
     take(/\b(\d+|five|ten|fifteen|twenty|thirty|half an?|an?) ?(minutes?|mins?|hour)\b/, function (m) { var k = m[1].split(' ')[0]; o.max = +k || { five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, half: 30, a: 60, an: 60 }[k]; });
     take(/\b(short|quick|small) (?=(story|tale)\b)/, function () { o.brief = true; });   // a short story is the shortest one, not "5 minutes"
@@ -174,7 +185,7 @@
     take(/\b(tired|exhausted|sleepy|(long|rough|hard) day|easy|light|relax\w*|brain is \w+|sad|stressed)\b/, function () { o.tired = true; });
     take(/\b(long|deep dive|deep one|(something |go )?deep(er)?(?! learning)|big one|proper)\b/, function () { o.min = 12; });
     take(/\b(teach me|(want|like|how|help me|trying) to (learn|start|get into|become)|learn|become an?|get into|im new to|new to|where do i start|start with|beginner|from (zero|scratch)|like im (new|five|5)|im new)\b/, function () { o.learn = true; });
-    take(/\b(another |one more )?(story|stories|tales?)\b/, function () { o.story = true; });
+    take(/\b(another |one more )?((funny|scary|spooky|sad|good|nice|great|real|true|interesting|new|bedtime|horror|best|favou?rite) )*(story|stories|tales?)\b/, function () { o.story = true; });
     PHRASES.forEach(function (r) { s = s.replace(r[0], r[1]); });
     o.rest = s; o.topic = [];
     toks(s).forEach(function (w) { w = spell(w); if (o.topic.indexOf(w) < 0) o.topic.push(w); });
@@ -183,7 +194,7 @@
   function find(o) {
     var N = shelf.all.length, idf = function (w) { return Math.log(1 + N / (shelf.df[w] || 0.5)); };
     var total = o.topic.reduce(function (n, w) { return n + idf(w); }, 0);
-    function at(p, w) { var f = p.f; return (f.t.indexOf(w) >= 0 ? 3 : 0) + (f.g.indexOf(w) >= 0 ? 2 : 0) + (f.u.indexOf(w) >= 0 ? 1.5 : 0) + (f.d.indexOf(w) >= 0 || f.s.indexOf(w) >= 0 ? 1 : 0); }
+    function at(p, w) { var f = p.f; return (f.t.indexOf(w) >= 0 ? 3 : 0) + (f.g.indexOf(w) >= 0 ? 2 : 0) + (f.u.indexOf(w) >= 0 ? 1.5 : 0) + (f.d.indexOf(w) >= 0 || f.s.indexOf(w) >= 0 || f.h.indexOf(w) >= 0 ? 1 : 0); }
     return shelf.ready.map(function (p) {
       var s = 0, hit = 0, named = false, own = false;
       o.topic.forEach(function (w) {
@@ -249,7 +260,8 @@
   }
 
   // --- stories. told: the one on the counter, waiting for "what happened?"
-  var told = null, opening = [];   // opening: [[route, hook]] written into the page, for the greeting
+  var told = null, served = null, opening = [];   // served: the story whose page was just handed over
+  //    // opening: [[route, hook]] written into the page, for the greeting
   var GOON = /^(yes|yeah|yep|yup|sure|ok|okay|please|no|nope|never|really|and|go on|go ahead|continue|tell me|tell me more|more|why|how|how come|what|what happened|then what|and then|so what happened|what was it|do tell|(no )?i (havent|didnt|have not|did not)( heard?)?( (of|about) (it|that))?|never heard( (of|about) (it|that))?|no (what happened|tell me|go on))( then| please)?$/;
   var NOTNOW = /^(no thanks?|no thank you|not now|not today|later|skip|skip it|stop|never ?mind|another time|not interested|boring|pass)$/;
   var ASKED = [['What happened?', '@tell'], ['Just the page', '@page'], ['Another story', '@story']];
@@ -260,6 +272,34 @@
     var read = load('acot-read', {}), left = list.filter(function (x) { return !read[r(x)]; }), un = left.filter(function (x) { return !heard(r(x)); });
     if (un.length || left.length < 2) return un.length ? un : left;
     return left.sort(function (a, b) { return notes.told.indexOf(r(a)) - notes.told.indexOf(r(b)); }).slice(0, Math.ceil(left.length / 2));
+  }
+  // what a plain "yes" means now: 'where was I' (warm it up?), '@sip' (may I ask you?), '@search' (shall I look in the back?), '@field' (which one?)
+  var asked = null, YES = /^\s*(yes|yeah|yep|yup|sure|ok|okay|please|yes please|go on|go ahead|why not|of course)\s*[.!]*\s*$/i, NO = /^\s*(no|nope|nah)\s*[.!]*\s*$/i;
+  // typed while a story is on the counter, or right after it: 'on' (tell it), 'page', 'other', 'knows', 'no', or null for a new order
+  var CHAT = Object.create(null);
+  'yes yeah yep no nope ok okay sure please haha hahaha lol cool wow nice hmm oh ah really seriously and then but story end ended ending finish finished happen problem wrong cause reason answer fix fixed solve solved solution rest whole give up'.split(' ').forEach(function (w) { CHAT[w] = CHAT[stem(w)] = 1; });
+  var KNOWS = /\b(i )?(already )?(know|knew|heard|read|seen)( about| of)? (it|that|this)( one| story)?( already| before)?$|\balready (know|knew|heard|read|told)\b/;
+  function reply(t, x) {
+    if (t.charAt(0) === '@') return { '@tell': 'on', '@page': 'page', '@story': 'other' }[t] || null;
+    t = t.toLowerCase().replace(/[\u2019']/g, '').replace(/[?!.,;:"\u2026]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (NOTNOW.test(t)) return 'no';
+    if (/^(no |ok |yes |please )*(another|another (one|story)|one more|(something|anything) (else|different)|a different (one|story)|(the )?next( one)?|again)( please)?$/.test(t)) return 'other';
+    if (GOON.test(t)) return 'on';
+    if (/\b(never|havent|have not|dont|do not|didnt|did not) (ever )?(heard?|know|read|seen?)\b/.test(t) && !hear(t).topic.length) return 'on';
+    if (KNOWS.test(t) && !/\b(not|never|havent|dont|didnt)\b/.test(t)) return 'knows';
+    var o = hear(t), real = o.topic.filter(function (w) { return !CHAT[w]; });
+    // "who is Tariq", "was it the cable": asked in the past tense with the story's own words (its terms are questions of their own)
+    if (x && /\b(who|was|were|did|had)\b/.test(t)) {
+      var its = toks(x.p.story.hook + ' ' + x.p.story.tell);
+      real = real.filter(function (w) { return its.indexOf(w) < 0 || x.p.f.s.indexOf(w) >= 0; });
+    }
+    if (/\b(some|any)thing else\b|\banother (one|story)\b/.test(t) && !real.length) return 'other';
+    if (o.paged && !real.length) return 'page';
+    if (o.nostory && !real.length) return 'no';
+    if (o.story && !real.length) return /\b(the|that|this|your|whole) (whole |rest of the )?(story|tale)\b/.test(t) ? 'on' : null;
+    if (real.length || o.cmd || o.chat || o.max || o.min || o.tired || o.learn || o.fresh || o.not || !/[a-z]/.test(t)) return null;
+    if (!o.topic.length && !/\b(it|that|he|she|they|him|her|who|happen\w*|end\w*|story|problem|wrong|cause|reason|answer|rest|fix\w*|did)\b/.test(t)) return null;   // "something nice to read" is an order
+    return 'on';   // "how did it end", "tell me about it", "haha": nothing in it but the story
   }
   function begin(p, pool, term, o) {
     told = { p: p, term: term, o: o }; remember(route(p));
@@ -296,10 +336,12 @@
     var step = firstStep(x.p), cups = [{ p: x.p, why: x.term && x.term + ' is in there' }];
     if (step) cups.push({ p: step.page, why: 'the story is part ' + step.pos + ' of ' + step.total + '; this is where that series starts for you' });
     if (x.o) { lastOrder = x.o; x.o.asked = true; }
+    served = x;
     return { line: line, cups: cups, chips: [['Another story', '@story']].concat(x.o ? [['Something else on it', '@again']] : []) };
   }
 
   // --- answering: {line, cups: [{p, why}], chips: [[label, order]]}
+  var OFF = /\b(weather|rain\w*|sun(ny)?|football|soccer|sports?|match|food|pizza|burger|recipe|cook\w*|movies?|films?|music|songs?|politics|elections?|news|stocks?|bitcoin|crypto|horoscope|love|girlfriend|boyfriend|joke|jokes|beer|wine|whisky|holiday|travel|car|cars)\b/;
   var MORE = [['Another one', '@again'], ['Something shorter', 'something short'], ['Something deeper', 'a deep dive']];
   function pour(p, pool, v) { v = v || {}; v.n = p.min; v.t = p.name; return { line: say(pool, v), cups: [{ p: p }], chips: MORE }; }
   function byDice(o, pool) {
@@ -322,14 +364,23 @@
       if (text.charAt(0) !== '@' && !sip.shown && !tapped && !(other.cmd && !other.topic.length)) { sip.shown = true; return reveal('typed'); }   // an answer typed to the question
       if (text !== '@sip') sip = null;
     }
-    var x = told; told = null;
-    if (x || /^@(tell|page|story)$/.test(text)) {
-      var t = text.charAt(0) === '@' ? text : text.toLowerCase().replace(/[\u2019']/g, '').replace(/[?!.,;:"]+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (x && t === '@page') return serve(x, say('page'));
-      if (x && (t === '@tell' || (!tapped && GOON.test(t)))) return serve(x, x.p.story.tell);
-      if (t.charAt(0) === '@' && t !== '@later' && t !== '@again') return anyStory({});
-      if (NOTNOW.test(t)) return { line: say('keeps'), cups: [], chips: [] };
-    }
+    var x = told, had = served, ask = asked; told = served = asked = null;
+    if (ask === '@field' && text.charAt(0) !== '@' && FIELDS.some(function (f) { return f[2].test(text.toLowerCase()); })) text = 'teach me ' + text;
+    else if (ask && ask !== '@field' && NO.test(text)) return { line: say(ask === '@sip' ? 'later' : 'fine'), cups: [], chips: [['Tell me a story', '@story'], ['Surprise me', 'surprise me']] };
+    else if (ask === '@sip' && YES.test(text)) return pourSip();
+    else if (ask === '@field' && YES.test(text)) text = 'teach me';
+    else if (ask === 'where was I' && YES.test(text)) text = ask;
+    var said = tapped && text.charAt(0) !== '@' ? null : reply(text, x || had);   // a tapped order is an order
+    if (said === 'other' && (x || had || text === '@story')) return anyStory({});
+    if (said === 'other' && text.charAt(0) !== '@') text = '@again';
+    if (x && said === 'on') return serve(x, x.p.story.tell);
+    if (x && said === 'page') return serve(x, say('page'));
+    if (x && said === 'knows') return serve(x, say('knows'));
+    if (x && said === 'no') return { line: say('keeps'), cups: [], chips: [] };
+    if (had && (said === 'on' || said === 'page')) return serve(had, say('rest'));
+    if ((had && said === 'knows') || said === 'no') return { line: say('keeps'), cups: [], chips: [['Surprise me', 'surprise me']] };
+    if (/^@(tell|page)$/.test(text)) return anyStory({});
+    if (said === 'on') return { line: say('lost'), cups: [], chips: [['Tell me a story', '@story'], ['Surprise me', 'surprise me']] };
     if (text === '@later') return { line: say('later'), cups: [], chips: [] };
     if (text === '@sip' || /^@(show|had|gone)$/.test(text)) return pourSip();
     if (text === '@again' && lastOrder) { var a = answer.run(lastOrder); if (a.cups.length) a.line = say('again'); return a; }
@@ -364,8 +415,10 @@
     if (o.learn) {
       var f = FIELDS.filter(function (x) { return x[2].test(o.rest); })[0], j = f && journey(f[1]);
       if (j && !readAt(j)) return pour(j, 'journey');
+      if (plain) asked = '@field';
       if (plain) return { line: say('teach'), cups: [], chips: FIELDS.filter(function (x) { return x[0]; }).map(function (x) { return [x[0], 'teach me ' + ({ 'The sysadmin\'s seat': 'linux', 'Chatbots and LLMs': 'llms' }[x[0]] || x[0].toLowerCase())]; }) };
     }
+    if (plain && o.nostory) return { line: say('keeps'), cups: [], chips: [] };
     if (plain && o.story) return anyStory(o);
     if (plain) return byDice(o, o.tired ? 'tired' : o.fresh ? 'fresh' : o.cmd === 'surprise' && !o.max && !o.min ? 'surprise' : o.max || o.min ? null : 'surprise');
     // a word that belongs to a story gets the story first (not for "in 5 minutes", "teach me" and the like: those want a page);
@@ -373,6 +426,7 @@
     var tale = (o.story || !(o.max || o.min || o.tired || o.learn || o.fresh)) && !(o === lastOrder && o.asked) && storyOn(o);
     if (tale) {
       var at = route(tale.p); tale.o = o;
+      if (o.page) return serve(tale, say('page'));
       if ((notes.gave || []).slice(-4).indexOf(at) >= 0) return serve(tale, say('samestory', { w: tale.term }));
       return (notes.told || []).slice(-1)[0] === at ? serve(tale, tale.p.story.tell) : begin(tale.p, 'remind', tale.term, o);
     }
@@ -382,8 +436,12 @@
     // short on request: a page on the topic that fits, if there is one; only else is it "nothing that short"
     var fits = o.max ? list.filter(function (x) { return x.own && x.p.min <= o.max; }) : [];
     if (fits.length) list = fits;
-    if (!list.length) return { line: say(o.topic.some(function (w) { return shelf.df[w] || SAME[w]; }) ? 'none' : 'off'), cups: [], chips: [['Search the shelves', '@search'], ['Surprise me', 'surprise me']] };
+    if (!list.length) return { line: say(o.topic.some(function (w) { return shelf.df[w] || SAME[w]; }) && !OFF.test(o.rest) ? 'none' : OFF.test(o.rest) ? 'off' : 'unknown'), search: true, cups: [], chips: [['Search the shelves', '@search'], ['Surprise me', 'surprise me']] };
     var rest = list.filter(function (x) { return gave.indexOf(route(x.p)) < 0; }), top = (o === lastOrder && o.asked && rest.length ? rest : list)[0].p;
+    // the best page is a story page and one of its words was said ("ansible vault"): the story goes first here too
+    var own = !o.asked && !o.page && !(o.max || o.min || o.tired || o.learn || o.fresh) && top.story && !readAt(top) && !heard(route(top)) &&
+      top.story.words.filter(function (t) { return t.w.every(function (w) { return o.topic.indexOf(w) >= 0; }); })[0];
+    if (own) return begin(top, 'remind', own.term, o);
     if (o === lastOrder && o.asked && !rest.length) return { line: say('empty'), cups: [], chips: [['Search the shelves', '@search']] };
     o.asked = true;
     var step = firstStep(top), out = { cups: [{ p: top }], chips: [['Another one', '@again'], ['Search the shelves', '@search']] };
@@ -424,7 +482,7 @@
   }
   function mount(root) {
     try { opening = JSON.parse(root.getAttribute('data-stories')) || []; } catch (e) { opening = []; }
-    root.textContent = ''; told = null;
+    root.textContent = ''; told = served = asked = null;
     root.className = 'ari-bar';
     if (notes.off) {
       var back = el('button', 'ari-chip ari-call', '\u2615 Call Ari back'); back.type = 'button';
@@ -450,6 +508,7 @@
     }
     var words = '';
     function order(what, label, from) {
+      if (asked === '@search' && YES.test(what)) { put('me', what); asked = null; what = '@search'; }
       if (what === '@search') {
         if (window.acotSearch) { window.acotSearch.open(); var s = document.querySelector('#sp-input'); if (s) { s.value = words; s.dispatchEvent(new Event('input', { bubbles: true })); } }
         return;
@@ -462,6 +521,7 @@
         tapped = !!from;
         if (opened) { var p = shelf.by[opened]; opened = null; if (p && p.story) told = { p: p }; }   // the greeting's story is the one on the counter
         var a = answer(what);
+        if (a.search) asked = '@search';
         notes.gave = (notes.gave || []).concat(a.cups.map(function (c) { return route(c.p); })).slice(-40); keep();
         return put('ari', a.line, a.cups, a.chips, a.note);
       }).catch(function (e) { console.warn('ari-bar:', e.message); return put('ari', say('broken'), [], [['Search the shelves', '@search']]); })
@@ -472,7 +532,9 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); typed(); } });
     home.addEventListener('click', function () { notes.off = true; keep(); mount(root); root.querySelector('button').focus(); });
 
-    var g = greeting(), opened = g.story, first = put('ari', g.line + (canKeep() ? '' : ' ' + LINES.nokeep[0]));
+    var g = greeting(), opened = g.story;
+    asked = g.go ? 'where was I' : g.sip ? '@sip' : null;
+    var first = put('ari', g.line + (canKeep() ? '' : ' ' + LINES.nokeep[0]));
     if (g.sip) { var m = el('div', 'ari-more'); chips(m, [['Go on, ask me', '@sip'], ['Another time', '@later']], order); first.appendChild(m); }
     if (g.story) { var s = el('div', 'ari-more'); chips(s, ASKED, order); first.appendChild(s); }
     if (g.go) { var warm = el('a', 'ari-chip ari-warm', 'Warm it up'); warm.href = '#' + g.go; first.appendChild(warm); root.classList.add('ari-resumes'); }
@@ -481,5 +543,5 @@
     [input, send].forEach(function (e) { ask.appendChild(e); });
     [log, menu, ask, home].forEach(function (e) { root.appendChild(e); });
   }
-  window.ariBar = { mount: mount, LINES: LINES, test: function () { return fetchShelf().then(function () { return function (t) { var o = hear(t); o.asked = false; lastOrder = o; var a = answer.run(o); told = null; return { line: a.line, cups: a.cups.map(function (c) { return { path: c.p.path, min: c.p.min, draft: !!c.p.draft }; }) }; }; }); } };
+  window.ariBar = { mount: mount, LINES: LINES, test: function () { return fetchShelf().then(function () { return function (t) { var o = hear(t); o.asked = false; lastOrder = o; var a = answer.run(o); told = served = asked = null; return { line: a.line, cups: a.cups.map(function (c) { return { path: c.p.path, min: c.p.min, draft: !!c.p.draft }; }) }; }; }); } };
 })();

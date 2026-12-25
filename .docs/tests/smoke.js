@@ -978,6 +978,60 @@ async function offline(browser, base) {
   }
 }
 
+// What readers say to Ari and what must come back. Each talk starts as a new visitor (the script is loaded again, so Ari
+// remembers nothing). An expectation is a pattern for "line | hrefs of the cups | buttons" of the last answer.
+const ITS_PAGE = /networking\/network\b/;
+const TALKS = [
+  [['what is vlan'], /half the cluster.* \|  \| What happened\?/],
+  [['ansible vault'], /key that sat in Git/], [['nfs vs lustre'], /every login froze|opens and the one next/], [['moir\u00e9'], /striped shirt/], [['relu'], /ten-layer/],
+  [['a story about networks'], /half the cluster/], [['a funny story'], /What happened\?/], [['a story, not about slurm'], /What happened\?/],
+  [['vlan page'], ITS_PAGE], [['vlan in 5 minutes'], /networking\/quick-guide/], [['no story please'], /^[^|]* \|  \| Surprise me$/],
+  ...['yes', 'no', 'nope, tell me', 'how did it end', 'what was the problem', 'was it the cable?', 'who is Tariq?', 'haha', "I've never heard that one", 'tell me the story'].map((t) => [['what is vlan', t], /link light stayed green.*networking\/network\b/]),
+  ...['just the page', 'no story, just the page', 'I know that one'].map((t) => [['what is vlan', t], ITS_PAGE]),
+  ...['another one', 'something else', 'another story'].map((t) => [['what is vlan', t], /\|  \| What happened\?/]),
+  [['what is vlan', 'no thanks'], /^[^|]* \|  \| $/], [['what is vlan', 'docker'], /101-docker/],
+  [['what is vlan', 'what happened', 'and then?'], ITS_PAGE], [['what is vlan', 'what happened', 'another one'], /\|  \| What happened\?/],
+  [['teach me', 'slurm'], /slurm-admin-journey/], [['docker', 'another one'], /\| #/], [['p-value'], /courtroom/],
+  [['constructor'], /Search the shelves/], [['football scores'], /\|  \| Search/], [['help'], /a story/], [['?'], /\| #/],
+];
+async function talks(browser, base, label, size, phone) {
+  const page = await open(browser, size, phone);
+  await page.goto(base + '/#/');
+  await page.waitForSelector('.ari-orders button', { timeout: 20000 });
+  const said = await page.evaluate(async (all) => {
+    const root = document.querySelector('#ari-bar'), opening = root.getAttribute('data-stories'), out = [], notes = ['acot-ari', 'acot-read', 'acot-last', 'aCupOfTea-pos'];
+    const fresh = () => new Promise((ok) => {
+      notes.forEach((k) => localStorage.removeItem(k));
+      const s = document.createElement('script'); s.src = '.docs/ari-bar.js';
+      s.onload = () => { window.ariBar.mount(root); s.remove(); ok(); };
+      document.head.appendChild(s);
+    });
+    const last = () => [...root.querySelectorAll('.ari-turn.ari')].pop();
+    const type = async (t) => {
+      const was = last();
+      root.querySelector('.ari-ask input').value = t; root.querySelector('.ari-send').click();
+      for (let i = 0; i < 300 && last() === was; i++) await new Promise((r) => setTimeout(r, 10));
+      const e = last();
+      return e === was ? 'NO ANSWER' : [e.querySelector('.ari-says').textContent, [...e.querySelectorAll('.ari-cup')].map((a) => a.getAttribute('href')).join(' '), [...e.querySelectorAll('.ari-more button')].map((b) => b.textContent).join(', ')].join(' | ');
+    };
+    root.removeAttribute('data-stories');   // the greeting picks a story by dice; the talks must not depend on it
+    for (const turns of all) { await fresh(); let a; for (const t of turns) a = await type(t); out.push(a); }
+    // Ari's own questions, answered with a plain yes
+    root.setAttribute('data-stories', opening);
+    await fresh(); const own = { story: await type('yes') };
+    await fresh(); localStorage.setItem('acot-last', JSON.stringify({ route: '/tips/tmux', title: 'tmux' })); localStorage.setItem('aCupOfTea-pos', JSON.stringify({ '/tips/tmux': { f: 0.4, t: Date.now() } }));
+    window.ariBar.mount(root); own.warm = await type('yes');
+    localStorage.removeItem('acot-last'); localStorage.removeItem('aCupOfTea-pos'); localStorage.setItem('acot-read', JSON.stringify({ '/fields/schedulers/slurm-intro': Date.now() - 5 * 864e5 }));
+    window.ariBar.mount(root); own.due = await type('yes');
+    notes.forEach((k) => localStorage.removeItem(k));
+    return { out, own };
+  }, TALKS.map((t) => t[0]));
+  await page.context().close();
+  const bad = TALKS.map((t, i) => (t[1].test(said.out[i]) ? '' : t[0].join(' > ') + ' => ' + said.out[i])).filter(Boolean);
+  check(`[${engine} ${label}] Ari understands ${TALKS.length} talks`, !bad.length, bad.join(' ;; '));
+  check(`[${engine} ${label}] a plain yes answers Ari's own question`, /\| #/.test(said.own.story) && /tips\/tmux/.test(said.own.warm) && /Show me/.test(said.own.due), JSON.stringify(said.own));
+}
+
 async function reducedMotion(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -1054,6 +1108,7 @@ async function labs(browser, base, label, size, phone) {
     for (const [label, size, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 800 }, true]]) {
       try { await run(browser, base, label, size, phone); }
       catch (e) { check(`[${engine} ${label}] run finished`, false, e.message.split('\n')[0]); }
+      if (!phone) await talks(browser, base, label, size, phone).catch((e) => check(`[${engine} ${label}] talks with Ari finished`, false, e.message.split('\n')[0]));
       await labs(browser, base, label, size, phone).catch((e) => check(`[${engine} ${label}] labs run finished`, false, e.message.split('\n')[0]));
     }
     // Playwright's WebKit cannot reload a service-worker page with the network
