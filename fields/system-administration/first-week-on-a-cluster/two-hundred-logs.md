@@ -17,7 +17,7 @@ echoes:
   pipe: "the | sign: what the command on the left prints becomes what the one on the right reads"
 context:
   the-search-for-what-isnt-there: "200 runs · 14 with ERROR · 177 finished · 200 - 177 = 23"
-  ask-the-silent-ones-where-they-were: "9 silent runs, no error and no finish"
+  where-were-you-last-night: "9 silent runs, no error and no finish"
 story:
   hook: "the nine jobs that failed without saying a word"
   tell: "The search came back with fourteen errors, and everybody was happy to have a number. Then someone counted the results."
@@ -27,17 +27,19 @@ story:
 
 ![A grid of 200 small squares, one per run. 177 are green, 14 are red and 9 are grey with a question mark.](images/fw-logs-opening.svg)
 
-Friday, 08:50. Overnight, Amal's program ran 200 times, once for each setting she wanted to try. 200 jobs, 200 log files.
+Friday, 08:50. The meeting is at ten. Two hundred jobs ran overnight, and the queue is empty, which is a lovely thing to see before coffee.
 
-She searches for errors. Fourteen. Not bad for a first try.
+Amal knows better than to trust it. She searches the logs for errors, and finds fourteen. Fourteen out of two hundred, on a first try, in a first week. She could live with that. She could put it on a slide.
 
-Then she counts the results. Twenty-three are missing.
+Then she counts the results. Not two hundred minus fourteen. Twenty-three are missing.
 
-> Day 5 of [Amal's first week](/fields/system-administration/first-week-on-a-cluster/README.md), and the last one. We ask the pile three questions: who complained, what about, and who said nothing. The logs are made up by [a small script](/fields/system-administration/first-week-on-a-cluster/code/make-logs.py), so you can have the same 200; the commands and their answers are real.
+> Day 5 of [Amal's first week](/fields/system-administration/first-week-on-a-cluster/README.md), and the last one. Seventy minutes, two hundred logs, and three questions: who complained, what about, and who said nothing. The people are invented, and the logs are made by [a small script](/fields/system-administration/first-week-on-a-cluster/code/make-logs.py), so you can have the same 200. The commands and their answers are real.
 
-## One log is a story, 200 are a crowd
+## The number that was much too big
 
-Here's one that went well:
+"Fourteen" wasn't her first answer. It's worth going back five minutes, because the first one nearly ruined her morning.
+
+She started sensibly, by opening one log to see what a good run looks like:
 
 ```text
 $ cat logs/run-001.log
@@ -51,7 +53,7 @@ step 5 of 5, residual 1e-05
 finished in 439 s
 ```
 
-You can read one of these. Nobody reads 200, and nobody has to: you ask the crowd a question, and `grep` brings the lines that answer it. So, who has an error?
+That's a pleasant little story, and there are a hundred and ninety-nine more of them. Nobody reads those before ten. What you do with a crowd is ask it a question, and let `grep` bring you the lines that answer. The obvious question first, who has an error?
 
 ```text
 # -i: ignore upper and lower case; wc -l counts the lines
@@ -59,7 +61,9 @@ $ grep -i error logs/*.log | wc -l
 296
 ```
 
-Two hundred and ninety-six errors. In 200 runs, most of which worked. Something's off, so look at the lines before you believe the number:
+Two hundred and ninety-six. In two hundred runs. For a few seconds she's composing a different kind of slide.
+
+Then Tuesday's habit kicks in: look at the thing itself before you believe the number about it.
 
 ```text
 $ grep -i error logs/*.log | head -2
@@ -67,7 +71,7 @@ logs/run-001.log:warning: 0 errors in halo check
 logs/run-001.log:warning: 0 errors in halo check
 ```
 
-*Zero* errors. That's good news, written in a way that a search can't tell from bad news. The real ones look different: they shout.
+*Zero* errors. It's good news. Idris's program says, several times per run, that nothing is wrong, and it uses the word "errors" to say it. The search did exactly what she'd typed, and what she'd typed was the wrong question. The real complaints look different. They shout:
 
 ```text
 # -l prints the file name, once, instead of every line
@@ -75,9 +79,11 @@ $ grep -l ERROR logs/*.log | wc -l
 14
 ```
 
-Fourteen runs. There's the number from this morning. Before we worry about the others, what are these fourteen complaining about?
+That's the fourteen. From two hundred and ninety-six to fourteen, by asking for the word in capitals. It's 08:55, and the pulse is coming down.
 
-## Fourteen errors, three problems
+## Fourteen errors that were three
+
+Now, what are they complaining about? She lets them speak:
 
 ```text
 # -h leaves the file names out
@@ -89,7 +95,9 @@ ERROR: cell 5231 has negative volume
 ...
 ```
 
-You could read fourteen lines. With 1,400 you couldn't, so let's build the thing that counts them for you, one small command at a time. A **pipe** (`|`) hands the output of one command to the next:
+Fourteen lines. She could read them, she has an hour. But she also has a feeling that this won't be the last time in her life that she sits in front of a pile of logs, and the next pile may have fourteen thousand. So instead of reading she builds something that reads for her.
+
+It isn't one clever command. It's four dull ones, each doing a single small thing, with a **pipe** (`|`) in between that hands the result to the next:
 
 ![Error lines flow through four small commands. grep keeps the ERROR lines; sed turns every number into N, so lines about different cells become the same line; sort puts equal lines next to each other; uniq -c counts each group: 8 negative volume, 4 no space, 2 nan.](images/fw-sc-pipe.svg ':class=scrolly')
 
@@ -107,9 +115,11 @@ $ grep -h ERROR logs/*.log | sed 's/[0-9][0-9]*/N/g' |
       2 ERROR: residual is nan
 ```
 
-Three things to fix instead of fourteen things to read. The first belongs to Amal's settings, the second to a full disk, and the third to a bug.
+And with that the morning looks manageable. Fourteen runs didn't go wrong in fourteen ways. Eight had settings that make no physical sense, and those are Amal's own fault. Four ran out of disk, which is a mail. Two hit a real bug, and Idris will be so pleased to hear from her.
 
-**The step people drop is `sort`.** `uniq` only compares a line with the one right before it. Without the `sort`, "No space left on device" came back three times, with a 2, a 1 and a 1, and no hint that anything was wrong.
+Noura leans over at this point. She has used this trick for two years and never got it to come out right: she always sees the same error several times, with different counts. Amal looks at her version. There's no `sort` in it.
+
+That's the step everybody drops, because it seems to be there for tidiness. It isn't. `uniq` has a very short memory, and compares a line only with the one right before it. Leave the `sort` out and "No space left on device" shows up three times, with a 2, a 1 and a 1, and nothing on the screen suggests that anything is wrong.
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: build a pipe one command at a time, and look each time</summary>
@@ -118,11 +128,13 @@ Run the first command. Look. Add one `|`, run again, look again. A long pipe tha
 
 </details>
 
-Fourteen runs explained. Twenty-three are missing.
+Three problems, all with names. It's five past nine. That explains fourteen runs.
+
+It doesn't explain twenty-three.
 
 ## The search for what isn't there
 
-Fourteen runs shouted. How many finished?
+She counts the finishes, to be sure. Every good run ends with the same words:
 
 ```text
 # the last line of a good run
@@ -130,11 +142,13 @@ $ grep -l 'finished in' logs/*.log | wc -l
 177
 ```
 
-200 minus 177 is 23, and only 14 of those left a message. Nine runs neither finished nor complained.
+Two hundred minus 177 is 23. Fourteen of those left a message. So there are nine runs that didn't finish, and didn't complain.
 
-☕ They have no error line, so searching for errors will never find them. What do you search for?
+If she'd stopped at "fourteen errors", she'd have stood in front of her group with nine holes in her results, and not known it. The first person to notice would have been the one with the most uncomfortable question.
 
-You search for the good news, and ask who *doesn't* have it. That's a capital `-L`: list the files with **no** match.
+☕ They have no error line, so no search for errors will ever find them. What do you search for?
+
+This is the point where it helps to turn the question round. Don't look for the bad news. Look for the *good* news, and ask who hasn't got any. `grep` can do that, with a capital `-L`: list the files where nothing matches.
 
 ```text
 # -E allows "this|that"; -L: files that have neither
@@ -148,17 +162,17 @@ reading input.dat
 step 1 of 5, residual 1e-01
 ```
 
-Step 1, and then nothing. Something stopped this run from outside, so fast that it never wrote a word. A program that's killed can't log its own death, and a machine that dies takes the last lines with it.
+Nine files. She opens the first. Step 1, and then nothing. Not an error, not a goodbye. It simply stops in the middle of the story.
 
-This is the search worth keeping. An error message is something a program does when things go *a bit* wrong. When things go very wrong, it goes quiet.
+It's an eerie thing to look at, and it makes sense once you think about who writes a log. The program does. An error message is something a program writes when things go *a bit* wrong, and it still has a moment to say so. When something stops it from outside, or the whole machine goes down, there is no moment. Nobody logs their own sudden death. The worst failures are the quiet ones.
 
 > **If you keep one thing:** don't count the errors. Count the finishes, and chase the difference.
 
-Nine silent runs. Do they have anything in common?
+Quarter past nine, nine silent runs, and no clue in any of them. Unless the clue isn't *in* them.
 
-## Ask the silent ones where they were
+## Where were you last night?
 
-The first line of every log names the machine. `awk` can pick one word out of a line: `$4` is the fourth.
+If the witnesses won't talk, ask where they were standing. The first line of every log names the machine it ran on. She already has the nine files. So: take the first line of each, pull out the fourth word with `awk`, and count. She builds it one pipe at a time, looking each time:
 
 ```text
 # silent files -> first line of each -> 4th word -> count
@@ -168,11 +182,13 @@ $ grep -LE 'finished in|ERROR' logs/*.log |
       3 node07
 ```
 
-Eight machines took part, and all nine silences come from two of them. That's no longer Amal's problem to debug. It's a short, polite mail to the admins, with two names in it, and it'll be the best ticket they get today.
+Eight machines worked last night. All nine silences come from two of them.
+
+That isn't her code, and it isn't her settings. It isn't a problem she could have solved by staring at her program until ten, which is what she'd have done on Monday. She writes to Rafi: *node03 and node07 look sick, nine jobs stopped there without a word, list attached.* He calls it, later, the best ticket of the month. Two names, a time, and no "the cluster is broken".
 
 (`xargs` turns a list of names into arguments, so `head` opens those files. If a log's name may contain spaces, use `grep -Z` with `xargs -0`.)
 
-The same `awk` can add up. How long do these runs take, so the next job asks for the right time?
+There's one more thing the logs can tell her, and she needs it right now. Nine runs are missing through no fault of their own. Is there time to run them again before ten? `awk` can add up as well as pick:
 
 ```text
 # $3 is the seconds; NR is how many lines went by
@@ -182,17 +198,21 @@ $ grep -h 'finished in' logs/*.log |
 177 406.559 560
 ```
 
-177 finished runs, 407 seconds on average, and the slowest took 560. Now `--time` has a number behind it: not the average, the slowest plus a margin.
+177 finished runs, 407 seconds on average, and the slowest took 560. Under ten minutes, even if she's unlucky. It's twenty past nine.
 
-Slurm keeps its own version of the story, and for a job that went quiet it's the one to believe: [`sacct`](/fields/schedulers/slurm-sacct-job-forensics.md) says how each job ended, even when the log doesn't.
+She sends the nine off again, with `--exclude=node03,node07` so that they can't land in the same place, and a `--time` that finally has a reason behind it: the slowest run, plus a margin.
 
-## Friday, 09:20
+## Ten o'clock
 
-Half an hour, no file opened by hand. Eight runs need another setting, four need disk space, two need a bug fix, and nine need nothing but a healthy machine.
+186 results, one picture, and a slide she hadn't planned. It says *14 runs failed, here is why*, with three lines under it. Eight settings that can't exist in nature, four full disks, one bug that hit twice. Somebody asks the uncomfortable question anyway, "so the other 186 are fine?", and she can say yes, and how she knows.
 
-On Monday Amal couldn't find a compiler. By Friday she's telling the admins which nodes are sick. In between she learned to ask four questions: *which one runs? copies or threads? whose Python? who is waiting for whom?* And today's: *who said nothing?*
+Nobody asks about the nine. She tells Rafi's part of it herself.
 
-Next week's question is what happens when 200 runs aren't enough, and [one of them needs more than one machine](/programming/parallel-programming/mpi.md).
+On Monday she couldn't find a compiler that was right in front of her. There wasn't a clever trick between then and now. She only got quicker at asking one kind of question. *Which one runs? Copies, or threads? Whose Python? Who is waiting for whom?* And today, *who said nothing?* None of them is about knowing the answer. They're about not trusting the first one.
+
+Slurm, by the way, had been keeping its own version of the night all along. For a job that went quiet it's the one to believe: [`sacct`](/fields/schedulers/slurm-sacct-job-forensics.md) says how each job ended, even when the log doesn't.
+
+And next week? Her group liked the picture. They'd like it again, please, with the waves a hundred times finer. That won't fit on one machine any more, and [that's another story](/programming/parallel-programming/mpi.md).
 
 ### Try it: find the nine
 
@@ -209,4 +229,5 @@ Run on Ubuntu 26.04 with GNU grep 3.12, GNU awk 5.3.2 and the uutils `sort` and 
 
 - [GNU grep manual](https://www.gnu.org/software/grep/manual/grep.html): `-l`, `-L`, `-h` and `-E`.
 - [uniq in GNU coreutils](https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html): why the lines must be next to each other.
+- [sbatch, `--exclude`](https://slurm.schedmd.com/sbatch.html): keep a job away from certain nodes.
 - [GNU awk manual](https://www.gnu.org/software/gawk/manual/gawk.html): fields, `NR` and `END`.

@@ -16,13 +16,15 @@ relations:
 
 > You have an account, a prompt and a deadline. Nobody has told you why `gcc` is the wrong one, why your job ran eight times, or where the output went. This is that week, from the user's side of the login prompt.
 
-It follows one person, Amal, and one small program, from Monday's compiler to Friday's 200 log files. Every day starts with something that broke, and each page is about one cup of tea long.
+Amal has one, too. On Friday at ten she shows her group two hundred results, and on Monday morning she can't get a single one. She has some code from Idris, who left in the summer. She has Rafi, who runs the machines and answers mails faster than you'd like. She has Noura at the next desk, who has made all of these mistakes already and remembers them fondly.
+
+Every day something breaks that looked finished. Every day she learns to ask one better question. By Friday the questions are worth more than the answers, and that's what the five pages are about.
 
 ## The plan
 
-![Five days, five questions. Monday, which one runs, about modules, 10 minutes. Tuesday, copies or threads, about the job script, 8 minutes. Wednesday, whose Python, about environments, 6 minutes. Thursday, who waits for whom, about threads and processes, 7 minutes. Friday, who said nothing, about 200 logs, 6 minutes.](images/fw-week.svg)
+![Five days, five questions. Monday, which one runs, about modules. Tuesday, copies or threads, about the job script. Wednesday, whose Python, about environments. Thursday, who waits for whom, about threads and processes. Friday, who said nothing, about 200 logs. Each takes nine to eleven minutes.](images/fw-week.svg)
 
-A bit over half an hour for all five, in any number of sittings. The site keeps your place: the bar at the top of each page shows which day you're on, and "Continue" in the menu brings you back to the line where you stopped.
+About fifty minutes for all five, and nobody expects you to do them in one sitting. One a day is how Amal did it. The site keeps your place: the bar at the top of each page shows which day you're on, and "Continue" in the menu brings you back to the line where you stopped.
 
 You don't need to learn anything by heart on the way. Whatever a page leans on is shown again where it's used, and when the week is over the [quick guide](/fields/system-administration/first-week-on-a-cluster/quick-guide.md) holds all of it on one page. That's the one to bookmark.
 
@@ -50,7 +52,7 @@ You don't need to learn anything by heart on the way. Whatever a page leans on i
 
 ## How the pages were tested
 
-Everything ran on one laptop, in one Ubuntu 26.04 container that played login node and compute node at once: Slurm 25.11.2 with eight CPUs, Lmod 8.7.60, GCC 13.4 to 15.2 and Python 3.14.4. The programs, scripts and logs are in [the code folder](/fields/system-administration/first-week-on-a-cluster/code/make-logs.py). Amal is invented, and so is her cluster. What broke is real.
+Everything ran on one laptop, in one Ubuntu 26.04 container that played login node and compute node at once: Slurm 25.11.2 with eight CPUs, Lmod 8.7.60, GCC 13.4 to 15.2 and Python 3.14.4. The programs, scripts and logs are in [the code folder](/fields/system-administration/first-week-on-a-cluster/code/make-logs.py). The people are invented, and so is their cluster. What broke is real.
 
 ## Where to go next
 
