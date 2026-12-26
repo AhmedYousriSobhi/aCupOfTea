@@ -10,6 +10,10 @@ domains: [system-administration, security]
 tags: [hpc]
 relations:
   related: [linux-permissions-special-acl]
+story:
+  hook: "the file that cost a team its weekend because of who had saved it"
+  tell: "The next job loaded it, trained, and died on its first save. Then it queued up and did that again, four times."
+  terms: [chmod, umask, chown, permission]
 ---
 # The Checkpoint Nobody Else Could Overwrite: Linux File Permissions
 

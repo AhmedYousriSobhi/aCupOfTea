@@ -10,6 +10,10 @@ domains: [system-administration, security]
 tags: [hpc]
 relations:
   prerequisites: [linux-permissions-basics]
+story:
+  hook: "the shared folder that was fixed with one letter, and was only half fixed"
+  tell: "Rafael had three wishes on a sticky note and knew the bit for the first one. The test file came out with the right group, and still locked the group out."
+  terms: [SUID, SGID, sticky bit, ACL]
 ---
 # A Folder That Remembers the Team: SUID, SGID, Sticky Bits and ACLs
 

@@ -15,6 +15,10 @@ relations:
   related:
     - slurm-cgroups-in-practice
     - slurm-accounting-multi-tenancy
+story:
+  hook: "the job that was killed, forgotten, and might still be running"
+  tell: "The queue moved on and the controller saw nothing wrong. Only the node knew, and at three in the morning it stopped taking work."
+  terms: [SIGKILL, KillWait, UnkillableStepProgram]
 ---
 
 # Kill Task Failed: A Murder Mystery With No Body (and One Drained Node)

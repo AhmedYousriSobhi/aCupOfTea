@@ -22,6 +22,10 @@ context:
   verdict-on-ps331: "free 789Mi · available 5.2Gi · shared 1.3Gi · swap used 1.2Gi · used 9.7Gi"
 keep: "a falling available together with swap that is moving is the warning; one snapshot of free says nothing"
 forget: "the 14.9Gi versus 14Gi detail and the 0.2Gi margin; both sit in For the curious"
+story:
+  hook: "the server with 789 megabytes left and a very worried engineer"
+  tell: "Fourteen gigabytes, nearly nothing free, and already swapping. Whether that's a disaster depends on which of six numbers you read."
+  terms: [page cache, tmpfs, swap]
 ---
 
 # The Server That Looked Full: Free vs Available Memory, Cache, and What Is Really Used

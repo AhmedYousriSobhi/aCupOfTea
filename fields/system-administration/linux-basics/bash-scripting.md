@@ -9,6 +9,10 @@ domains: [system-administration]
 tags: [hpc]
 relations:
   related: [bash-reference]
+story:
+  hook: "the script that ran every night for three weeks and never did a thing"
+  tell: "By hand it worked every time. The log said it ran, and the only message that knew better had been thrown away."
+  terms: [cron, crontab, shebang, exit status]
 ---
 # It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron
 

@@ -57,9 +57,19 @@
     ],
     "related": [
       {
+        "id": "first-week-on-a-cluster",
+        "path": "fields/system-administration/first-week-on-a-cluster/README.md",
+        "title": "First Week on a Cluster"
+      },
+      {
         "id": "slurm-intro",
         "path": "fields/schedulers/slurm-intro.md",
         "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "environment-modules",
+        "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+        "title": "The Compiler That Was Installed All Along: What module load Really Does"
       }
     ],
     "required_by": []
@@ -3034,6 +3044,11 @@
         "id": "python-101",
         "path": "programming/python/101-python.md",
         "title": "101 - Python"
+      },
+      {
+        "id": "python-in-a-job",
+        "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+        "title": "The Job That Only Worked From One Terminal: Python in a Job"
       }
     ],
     "required_by": []
@@ -3144,6 +3159,11 @@
         "id": "pandas-101",
         "path": "fields/libraries-frameworks-containers/101-pandas.md",
         "title": "101 - Pandas"
+      },
+      {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
       },
       {
         "id": "pytorch-ddp",
@@ -4273,6 +4293,11 @@
         "title": "Launching Distributed Training on Slurm: srun, torchrun, and the Rank Contract"
       },
       {
+        "id": "first-job-script",
+        "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+        "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
+      },
+      {
         "id": "slurm-spool-dir-full",
         "path": "fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md",
         "title": "SlurmdSpoolDir Is Full: The Drain That Is Not About the Spool Directory"
@@ -4334,6 +4359,16 @@
   "fields/schedulers/slurm-intro.md": {
     "prerequisites": [],
     "related": [
+      {
+        "id": "first-week-on-a-cluster",
+        "path": "fields/system-administration/first-week-on-a-cluster/README.md",
+        "title": "First Week on a Cluster"
+      },
+      {
+        "id": "first-job-script",
+        "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+        "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
+      },
       {
         "id": "hpc-gentle-introduction",
         "path": "business/hpc-industry/102-hpc.md",
@@ -4824,6 +4859,11 @@
         "id": "slurm-preemption-requeue-signals",
         "path": "fields/schedulers/slurm-preemption/slurm-preemption-requeue-signals.md",
         "title": "Dying Politely: Preemption, Requeue and the Signals Your Training Job Ignores"
+      },
+      {
+        "id": "two-hundred-logs",
+        "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+        "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs"
       },
       {
         "id": "slurm-pending-reasons",
@@ -5593,6 +5633,226 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/first-week-on-a-cluster/README.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "linux-command-line",
+        "path": "fields/system-administration/linux-basics/linux-administration/command-line.md",
+        "title": "Chapter 1: Accessing the Command Line"
+      },
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "hpc-gentle-introduction",
+        "path": "business/hpc-industry/102-hpc.md",
+        "title": "Sixteen Workers, Four Times Faster"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/first-week-on-a-cluster/environment-modules.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "bash-scripting-basics",
+        "path": "fields/system-administration/linux-basics/bash-scripting.md",
+        "title": "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron"
+      },
+      {
+        "id": "hpc-gentle-introduction",
+        "path": "business/hpc-industry/102-hpc.md",
+        "title": "Sixteen Workers, Four Times Faster"
+      },
+      {
+        "id": "build-process-cmake",
+        "path": "programming/software-skills-and-tools/build-process.md",
+        "title": "The Library That Was Right There: Configuring a Build, and Why find_package Fails"
+      },
+      {
+        "id": "first-week-on-a-cluster-quick",
+        "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+        "title": "Your First Week on a Cluster, on One Page"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "first-job-script",
+        "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+        "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
+      }
+    ]
+  },
+  "fields/system-administration/first-week-on-a-cluster/first-job-script.md": {
+    "prerequisites": [
+      {
+        "id": "environment-modules",
+        "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+        "title": "The Compiler That Was Installed All Along: What module load Really Does"
+      }
+    ],
+    "related": [
+      {
+        "id": "slurm-intro",
+        "path": "fields/schedulers/slurm-intro.md",
+        "title": "Schedulers: The Traffic Controller Nobody Thanks Until It Breaks"
+      },
+      {
+        "id": "slurm-job-script-tale",
+        "path": "fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md",
+        "title": "The Tale of a Slurm Job Script: Submission Is a Commitment, Not a Promise"
+      },
+      {
+        "id": "first-week-on-a-cluster-quick",
+        "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+        "title": "Your First Week on a Cluster, on One Page"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "python-in-a-job",
+        "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+        "title": "The Job That Only Worked From One Terminal: Python in a Job"
+      }
+    ]
+  },
+  "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md": {
+    "prerequisites": [
+      {
+        "id": "first-job-script",
+        "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+        "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
+      }
+    ],
+    "related": [
+      {
+        "id": "conda-101",
+        "path": "fields/libraries-frameworks-containers/101-conda.md",
+        "title": "Packages - Conda"
+      },
+      {
+        "id": "python-classes",
+        "path": "programming/python/python-classes.md",
+        "title": "Python Classes and Modules"
+      },
+      {
+        "id": "first-week-on-a-cluster-quick",
+        "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+        "title": "Your First Week on a Cluster, on One Page"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
+      }
+    ]
+  },
+  "fields/system-administration/first-week-on-a-cluster/quick-guide.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
+      },
+      {
+        "id": "two-hundred-logs",
+        "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+        "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs"
+      },
+      {
+        "id": "first-job-script",
+        "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+        "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
+      },
+      {
+        "id": "environment-modules",
+        "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+        "title": "The Compiler That Was Installed All Along: What module load Really Does"
+      },
+      {
+        "id": "python-in-a-job",
+        "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+        "title": "The Job That Only Worked From One Terminal: Python in a Job"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md": {
+    "prerequisites": [
+      {
+        "id": "python-in-a-job",
+        "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+        "title": "The Job That Only Worked From One Terminal: Python in a Job"
+      }
+    ],
+    "related": [
+      {
+        "id": "parallelism-in-the-hardware",
+        "path": "programming/parallel-programming/where-parallelism-lives.md",
+        "title": "450 Times Slower Than Its Own Chip: Where Parallelism Lives"
+      },
+      {
+        "id": "dask-101",
+        "path": "fields/libraries-frameworks-containers/101-dask.md",
+        "title": "Dask"
+      },
+      {
+        "id": "the-wrong-answer-that-never-changed",
+        "path": "programming/parallel-programming/the-wrong-answer-that-never-changed.md",
+        "title": "The Wrong Answer That Never Changed: Sharing One Counter Between Threads"
+      },
+      {
+        "id": "first-week-on-a-cluster-quick",
+        "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+        "title": "Your First Week on a Cluster, on One Page"
+      }
+    ],
+    "required_by": [
+      {
+        "id": "two-hundred-logs",
+        "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+        "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs"
+      }
+    ]
+  },
+  "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md": {
+    "prerequisites": [
+      {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
+      }
+    ],
+    "related": [
+      {
+        "id": "slurm-sacct-job-forensics",
+        "path": "fields/schedulers/slurm-sacct-job-forensics.md",
+        "title": "Autopsy of a Job: Reading sacct Like a Coroner"
+      },
+      {
+        "id": "bash-reference",
+        "path": "fields/system-administration/linux-basics/bash-reference.md",
+        "title": "Bash Reference: Why Bash, Naming, Test Operators and cron Syntax"
+      },
+      {
+        "id": "linux-logs",
+        "path": "fields/system-administration/linux-basics/linux-administration/logs.md",
+        "title": "Chapter 10: Analyzing and Storing Logs"
+      },
+      {
+        "id": "first-week-on-a-cluster-quick",
+        "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+        "title": "Your First Week on a Cluster, on One Page"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/gpu-failure-prediction/README.md": {
     "prerequisites": [],
     "related": [
@@ -5752,6 +6012,11 @@
     "prerequisites": [],
     "related": [
       {
+        "id": "two-hundred-logs",
+        "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+        "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs"
+      },
+      {
         "id": "bash-scripting-basics",
         "path": "fields/system-administration/linux-basics/bash-scripting.md",
         "title": "It Worked Every Time I Ran It: Bash Scripts, and What Changes Under cron"
@@ -5766,6 +6031,11 @@
         "id": "bash-reference",
         "path": "fields/system-administration/linux-basics/bash-reference.md",
         "title": "Bash Reference: Why Bash, Naming, Test Operators and cron Syntax"
+      },
+      {
+        "id": "environment-modules",
+        "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+        "title": "The Compiler That Was Installed All Along: What module load Really Does"
       }
     ],
     "required_by": []
@@ -5807,6 +6077,17 @@
     ],
     "required_by": []
   },
+  "fields/system-administration/linux-basics/linux-administration/command-line.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "first-week-on-a-cluster",
+        "path": "fields/system-administration/first-week-on-a-cluster/README.md",
+        "title": "First Week on a Cluster"
+      }
+    ],
+    "required_by": []
+  },
   "fields/system-administration/linux-basics/linux-administration/file-systems.md": {
     "prerequisites": [],
     "related": [
@@ -5814,6 +6095,17 @@
         "id": "linux-under-the-hood",
         "path": "fields/system-administration/linux-basics/under-the-hood.md",
         "title": "Under the Hood: What scp Really Runs, What a Directory Holds, and What Makes a System Unix-like"
+      }
+    ],
+    "required_by": []
+  },
+  "fields/system-administration/linux-basics/linux-administration/logs.md": {
+    "prerequisites": [],
+    "related": [
+      {
+        "id": "two-hundred-logs",
+        "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+        "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs"
       }
     ],
     "required_by": []
@@ -7920,6 +8212,11 @@
         "title": "Cooks and Kitchens: Threads, Ranks and the One Mental Model"
       },
       {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
+      },
+      {
         "id": "parallel-programmer-journey",
         "path": "programming/parallel-programming/parallel-programmer-journey.md",
         "title": "The Parallel Programmer's Journey: From One Slow Loop to Thousands of GPUs"
@@ -7999,6 +8296,11 @@
         "title": "CPU Affinity"
       },
       {
+        "id": "threads-or-processes",
+        "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+        "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
+      },
+      {
         "id": "memory-coalescing",
         "path": "programming/operating-system/memory-coalescing.md",
         "title": "Operating System - Memory Coalescing"
@@ -8062,6 +8364,11 @@
         "id": "python-iteration",
         "path": "programming/python/python-iteration.md",
         "title": "Python, One Item at a Time"
+      },
+      {
+        "id": "python-in-a-job",
+        "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+        "title": "The Job That Only Worked From One Terminal: Python in a Job"
       }
     ],
     "required_by": []
@@ -8123,6 +8430,11 @@
         "id": "cmake-cheat-sheet",
         "path": "programming/software-skills-and-tools/cmake-cheat-sheet.md",
         "title": "CMake Cheat Sheet: Parameters, Tips, Presets and find_package Fixes"
+      },
+      {
+        "id": "environment-modules",
+        "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+        "title": "The Compiler That Was Installed All Along: What module load Really Does"
       }
     ],
     "required_by": []

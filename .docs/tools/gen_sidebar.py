@@ -12,6 +12,9 @@ Rules (unchanged from the bash version):
   * A page's label is its `sidebar_label`, else the text after the last hyphen of its
     `# ` heading. A folder's group name is `sidebar_group` on its README, else the text
     before the last hyphen of the README heading; the group heading links to the README.
+  * `sidebar_also: [id]` on a folder README lists a page that lives in another folder, right
+    after the page with `order: 1`. The link has the class `section-link`: docsify-pagination and
+    sidebar-groups.js skip it, so the page keeps one place (its own folder) for Previous / Next.
   * Git submodules are listed as external links; folders without pages are skipped.
 """
 import os
@@ -80,6 +83,31 @@ def has_pages(folder):
     return False
 
 
+def pages_by_id(root, wanted):
+    """{id: path relative to the root} for the wanted front matter ids."""
+    found = {}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and not EXCLUDE_DIRS.search(d))
+        for name in sorted(filenames):
+            if name.endswith(".md") and len(found) < len(wanted):
+                page = Page(os.path.join(dirpath, name))
+                if page.field("id") in wanted:
+                    found.setdefault(page.field("id"), os.path.relpath(page.path, root).replace(os.sep, "/"))
+    return found
+
+
+def also_entries(root, readme, indent):
+    """Menu entries for the pages a folder README borrows from other folders (unknown ids are left to validate.py)."""
+    ids = Page(readme).also if os.path.isfile(readme) else []
+    where = pages_by_id(root, set(ids)) if ids else {}
+    out = []
+    for i in ids:
+        if i in where:
+            label = re.sub(r"^\d+\.\s+", "", Page(os.path.join(root, where[i])).menu_label())  # its number belongs to its own series
+            out.append(f"{indent}* [{label} ↪]({where[i]} ':class=section-link')")
+    return out
+
+
 def submodules(root):
     """{path: url without .git} from .gitmodules ({} without git or the file)."""
     gm = os.path.join(root, ".gitmodules")
@@ -121,6 +149,8 @@ def walk(root, rel, indent, subs, out):
             else:
                 order = page.order
                 files.append((1_000_000 + order if order is not None else 2_000_000, entry))
+    if rel:
+        files += [(1_000_001.5, e) for e in also_entries(root, os.path.join(here, "README.md"), indent)]
     if overview:
         out.append(overview)
     out.extend(e for _, e in sorted(files, key=lambda t: t[0]))  # stable on the key only

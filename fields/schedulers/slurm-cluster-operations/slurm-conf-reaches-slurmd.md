@@ -8,6 +8,10 @@ domains: [systems-and-hpc]
 tags: [slurm, hpc]
 relations:
   related: [slurm-conf-change-approaches, slurm-upgrade-order, slurm-spool-dir-full]
+story:
+  hook: "the node that went down although nobody had touched it"
+  tell: "Dana had only edited a file on a different machine, and reloaded it by the book. The controller's log didn't say one word about a file."
+  terms: [slurmd, configless, reconfigure]
 ---
 
 # The Night n1 Went Down: How slurm.conf Reaches slurmd

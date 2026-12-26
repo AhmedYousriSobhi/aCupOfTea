@@ -96,16 +96,21 @@ async function run(browser, base, label, size, phone) {
     const fetched = () => performance.getEntriesByType('resource').filter((r) => /generated\/paths\.json/.test(r.name)).length;
     await wait(() => q('.ari-orders button'));
     if (!q('.ari-orders button')) return { missing: true };
-    const early = fetched(), orders = all('.ari-orders button').length;
+    const early = fetched(), greet = q('.ari-says').textContent, offers = all('.ari-more button').map((b) => b.textContent).join(), orders = all('.ari-orders button').length;
     const last = () => all('.ari-turn.ari').pop();
     const turn = async (go) => { const was = last(); go(); await wait(() => last() !== was); return { cups: [...last().querySelectorAll('.ari-cup')].map((a) => ({ href: a.getAttribute('href'), min: parseInt(a.querySelector('.ari-meta').textContent, 10) })), text: last().textContent }; };
     const type = (t) => turn(() => { q('.ari-ask input').value = t; q('.ari-send').click(); });
-    const five = await turn(() => all('.ari-orders button')[0].click());
+    // a story: the greeting offers one, a word of a story brings the story first and the page only when asked for
+    const press = (t) => turn(() => all('.ari-more button').find((b) => b.textContent === t).click());
+    const begun = await press('What happened?');
+    const vlan = await type('what is VLAN?'), told = await press('What happened?'), subnet = await type('and a subnet?');
+    const cron = await type('what is cron'), yes = await type('no, tell me'), next = await type('tell me a story'), no = await type('no thanks');
+    const story = { greet, offers, begun: begun.cups.length, vlan, told: told.cups.map((x) => x.href).join(), tells: told.text, subnet: subnet.cups.map((x) => x.href).join(), cron: cron.cups.length, yes: yes.cups.map((x) => x.href).join(), next: next.cups.length, no: no.cups.length };
+    const five = await turn(() => all('.ari-orders button').find((b) => /5 minutes/.test(b.textContent)).click());
     const topic = await type('why is my job pending'), off = await type('weather'), code = await type('<img src=x>');
     // the second sip: a page finished five days ago brings one question, the reminder only on request
     const had = localStorage.getItem('acot-read');
     localStorage.setItem('acot-read', JSON.stringify({ '/fields/schedulers/slurm-intro': Date.now() - 5 * 864e5 }));
-    const press = (t) => turn(() => all('.ari-more button').find((b) => b.textContent === t).click());
     const ask = await type('second sip'), hidden = !last().querySelector('.ari-note');
     await press('Show me');
     const note = (last().querySelector('.ari-note') || {}).textContent || '';
@@ -115,10 +120,21 @@ async function run(browser, base, label, size, phone) {
     const small = all(':is(button:not(.ari-home), a.ari-cup, input)').filter((e) => e.getBoundingClientRect().height < 43.5).length;
     q('.ari-home').click();
     const away = !q('.ari-log') && !!q('.ari-call');
+    const box = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : { height: 0 }; };
+    const sign = { away: box('.bar-logo').height > 60 && box('.bar-scene').height === 0 };
     q('.ari-call').click();
-    return { early, orders, sip, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
+    const front = box('.bar-front'), tag = box('.bar-tagline'), logo = document.querySelector('.bar-logo');
+    sign.first = !!logo && logo.naturalWidth > 0 && front.top < box('.markdown-section blockquote').top;
+    // Ari is drawn from x 478 of 900 (the hair) and the picture is cropped on phones: the sign must end left of that
+    const scale = Math.max(front.width / 900, front.height / 250), ari = front.left - (900 * scale - front.width) * 0.33 + 478 * scale;
+    sign.clear = Math.max(tag.right, box('.bar-logo').right) < ari - 8 && Math.min(tag.left, box('.bar-logo').left) > front.left && tag.bottom < front.top + front.height * 0.75;
+    return { story, sign, early, orders, sip, five, topic, off: off.cups.length, tags: all('.ari-log img').length, small, away, back: !!q('.ari-log'), role: q('.ari-log').getAttribute('role') };
   });
   c('Ari\'s bar opens without fetching the shelf', !bar.missing && bar.early === 0 && bar.orders >= 6 && bar.role === 'log', JSON.stringify(bar));
+  c('the home page opens with the bar, the logo hanging over it, also when Ari is away', !bar.missing && bar.sign.first && bar.sign.clear && bar.sign.away, JSON.stringify(bar.sign));
+  c('Ari opens with a story and tells what happened', !bar.missing && bar.story.greet.length > 30 && /What happened\?/.test(bar.story.offers) && bar.story.begun >= 1, JSON.stringify(bar.story));
+  c('a word of a story brings the story first, then the page', !bar.missing && /half the cluster/.test(bar.story.vlan.text) && bar.story.vlan.cups.length === 0 && /networking\/network/.test(bar.story.told) && /Tariq/.test(bar.story.tells) && /networking\/network/.test(bar.story.subnet), JSON.stringify(bar.story));
+  c('a typed answer to a story goes on or leaves it', !bar.missing && bar.story.cron === 0 && /bash-scripting/.test(bar.story.yes) && bar.story.next === 0 && bar.story.no === 0, JSON.stringify(bar.story));
   c('Ari serves a page that fits five minutes', !bar.missing && bar.five.cups.length === 1 && bar.five.cups[0].min <= 5, JSON.stringify(bar.five));
   c('Ari finds a topic, refuses the weather and shows typed code as text', !bar.missing && /pending/.test(JSON.stringify(bar.topic.cups)) && bar.off === 0 && bar.tags === 0, JSON.stringify([bar.topic, bar.off, bar.tags]));
   c('Ari\'s second sip asks first, shows the reminder on request and offers the page', !bar.missing && /partition/.test(bar.sip.ask) && bar.sip.hidden && /pool of nodes/.test(bar.sip.note) && /slurm-intro/.test(bar.sip.page), JSON.stringify(bar.sip));
@@ -962,6 +978,60 @@ async function offline(browser, base) {
   }
 }
 
+// What readers say to Ari and what must come back. Each talk starts as a new visitor (the script is loaded again, so Ari
+// remembers nothing). An expectation is a pattern for "line | hrefs of the cups | buttons" of the last answer.
+const ITS_PAGE = /networking\/network\b/;
+const TALKS = [
+  [['what is vlan'], /half the cluster.* \|  \| What happened\?/],
+  [['ansible vault'], /key that sat in Git/], [['nfs vs lustre'], /every login froze|opens and the one next/], [['moir\u00e9'], /striped shirt/], [['relu'], /ten-layer/],
+  [['a story about networks'], /half the cluster/], [['a funny story'], /What happened\?/], [['a story, not about slurm'], /What happened\?/],
+  [['vlan page'], ITS_PAGE], [['vlan in 5 minutes'], /networking\/quick-guide/], [['no story please'], /^[^|]* \|  \| Surprise me$/],
+  ...['yes', 'no', 'nope, tell me', 'how did it end', 'what was the problem', 'was it the cable?', 'who is Tariq?', 'haha', "I've never heard that one", 'tell me the story'].map((t) => [['what is vlan', t], /link light stayed green.*networking\/network\b/]),
+  ...['just the page', 'no story, just the page', 'I know that one'].map((t) => [['what is vlan', t], ITS_PAGE]),
+  ...['another one', 'something else', 'another story'].map((t) => [['what is vlan', t], /\|  \| What happened\?/]),
+  [['what is vlan', 'no thanks'], /^[^|]* \|  \| $/], [['what is vlan', 'docker'], /101-docker/],
+  [['what is vlan', 'what happened', 'and then?'], ITS_PAGE], [['what is vlan', 'what happened', 'another one'], /\|  \| What happened\?/],
+  [['teach me', 'slurm'], /slurm-admin-journey/], [['docker', 'another one'], /\| #/], [['p-value'], /courtroom/],
+  [['constructor'], /Search the shelves/], [['football scores'], /\|  \| Search/], [['help'], /a story/], [['?'], /\| #/],
+];
+async function talks(browser, base, label, size, phone) {
+  const page = await open(browser, size, phone);
+  await page.goto(base + '/#/');
+  await page.waitForSelector('.ari-orders button', { timeout: 20000 });
+  const said = await page.evaluate(async (all) => {
+    const root = document.querySelector('#ari-bar'), opening = root.getAttribute('data-stories'), out = [], notes = ['acot-ari', 'acot-read', 'acot-last', 'aCupOfTea-pos'];
+    const fresh = () => new Promise((ok) => {
+      notes.forEach((k) => localStorage.removeItem(k));
+      const s = document.createElement('script'); s.src = '.docs/ari-bar.js';
+      s.onload = () => { window.ariBar.mount(root); s.remove(); ok(); };
+      document.head.appendChild(s);
+    });
+    const last = () => [...root.querySelectorAll('.ari-turn.ari')].pop();
+    const type = async (t) => {
+      const was = last();
+      root.querySelector('.ari-ask input').value = t; root.querySelector('.ari-send').click();
+      for (let i = 0; i < 300 && last() === was; i++) await new Promise((r) => setTimeout(r, 10));
+      const e = last();
+      return e === was ? 'NO ANSWER' : [e.querySelector('.ari-says').textContent, [...e.querySelectorAll('.ari-cup')].map((a) => a.getAttribute('href')).join(' '), [...e.querySelectorAll('.ari-more button')].map((b) => b.textContent).join(', ')].join(' | ');
+    };
+    root.removeAttribute('data-stories');   // the greeting picks a story by dice; the talks must not depend on it
+    for (const turns of all) { await fresh(); let a; for (const t of turns) a = await type(t); out.push(a); }
+    // Ari's own questions, answered with a plain yes
+    root.setAttribute('data-stories', opening);
+    await fresh(); const own = { story: await type('yes') };
+    await fresh(); localStorage.setItem('acot-last', JSON.stringify({ route: '/tips/tmux', title: 'tmux' })); localStorage.setItem('aCupOfTea-pos', JSON.stringify({ '/tips/tmux': { f: 0.4, t: Date.now() } }));
+    window.ariBar.mount(root); own.warm = await type('yes');
+    localStorage.removeItem('acot-last'); localStorage.removeItem('aCupOfTea-pos'); localStorage.setItem('acot-read', JSON.stringify({ '/fields/schedulers/slurm-intro': Date.now() - 5 * 864e5 }));
+    window.ariBar.mount(root); own.due = await type('yes');
+    notes.forEach((k) => localStorage.removeItem(k));
+    return { out, own };
+  }, TALKS.map((t) => t[0]));
+  await page.context().close();
+  const bad = TALKS.map((t, i) => (t[1].test(said.out[i]) ? '' : t[0].join(' > ') + ' => ' + said.out[i])).filter(Boolean);
+  check(`[${engine} ${label}] Ari understands ${TALKS.length} talks`, !bad.length, bad.join(' ;; '));
+  check(`[${engine} ${label}] a plain yes answers Ari's own question`, /\| #/.test(said.own.story) && /tips\/tmux/.test(said.own.warm) && /Show me/.test(said.own.due), JSON.stringify(said.own));
+}
+
 async function reducedMotion(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -1038,6 +1108,7 @@ async function labs(browser, base, label, size, phone) {
     for (const [label, size, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 800 }, true]]) {
       try { await run(browser, base, label, size, phone); }
       catch (e) { check(`[${engine} ${label}] run finished`, false, e.message.split('\n')[0]); }
+      if (!phone) await talks(browser, base, label, size, phone).catch((e) => check(`[${engine} ${label}] talks with Ari finished`, false, e.message.split('\n')[0]));
       await labs(browser, base, label, size, phone).catch((e) => check(`[${engine} ${label}] labs run finished`, false, e.message.split('\n')[0]));
     }
     // Playwright's WebKit cannot reload a service-worker page with the network

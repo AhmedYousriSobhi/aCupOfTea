@@ -11,6 +11,10 @@ tags: [kubernetes, nvidia, hpc]
 relations:
   prerequisites: [kubernetes-in-five-nouns]
   related: [containers-101]
+story:
+  hook: "the cluster where every light was green and the big job ran like a laptop on 2% battery"
+  tell: "Nothing was broken and no alert fired. But 512 GPUs walk at the pace of the slowest one."
+  terms: [NVCRE, readiness]
 ---
 
 # The Cluster That Passed Every Test Except the One That Mattered

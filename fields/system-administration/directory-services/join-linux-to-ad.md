@@ -14,6 +14,10 @@ relations:
 echoes:
   SID: "what Windows knows a user by: the domain's SID plus a RID"
   SRV records: "the DNS records Linux clients will query; if they return nothing, nothing downstream will work"
+story:
+  hook: "the user who became two different people over a weekend"
+  tell: "Six new nodes arrived, and nothing was broken on any of them. They just didn't agree on who owned the files."
+  terms: [SSSD, realm, UID]
 ---
 # Whose File Is This? Joining Linux and HPC Nodes to Active Directory
 

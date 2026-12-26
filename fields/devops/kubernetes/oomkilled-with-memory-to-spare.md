@@ -19,6 +19,10 @@ relations:
     - draining-a-gpu-node
     - linux-memory-free-vs-available
     - slurm-cgroups-in-practice
+story:
+  hook: "the training job that was killed for using too much memory, on a machine with plenty of it free"
+  tell: "Karim opened the dashboards the next morning, and every one of them said the night had been fine. The exit code said otherwise: 137."
+  terms: [OOMKilled, working set, shm]
 ---
 
 # The Pod Killed With Memory to Spare

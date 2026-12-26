@@ -72,6 +72,16 @@ fields:
     note: >
       Optional, hand-written, one short sentence (same rules as `keep`): what is fine to forget from this page.
       Either key alone is valid.
+  story:
+    type: mapping
+    required: false
+    keys: [hook, tell, terms]
+    note: >
+      Optional, hand-written, for a page that opens on a real incident: how Ari tells it on the home page
+      (.docs/tools/story_hook.py, .docs/ari-bar.js). `hook` finishes "Did you hear about ..." (max 110 characters, starts in
+      lower case, no mark at the end). `tell` is the answer to "what happened?": one or two sentences (max 220) that stop
+      before the solution. `terms` (up to 8, may be left out) are the words that bring the story up when a reader asks about
+      them; validate.py errors on one the page never uses. Plain text only.
 
   context:
     type: mapping
@@ -90,6 +100,14 @@ fields:
       Only on a folder's README.md. Names that folder's group in the generated
       sidebar (otherwise the text before the last hyphen in the README's H1).
       Must be unique among sibling folders.
+  sidebar_also:
+    type: list
+    required: false
+    max_items: 3
+    note: >
+      Only on a folder's README.md. Ids of pages that live in another folder and are also listed in this
+      folder's group of the generated sidebar, marked with ↪, right after the page with order 1. The page
+      keeps its one place: Previous / Next, the open menu group and search use its own folder.
   order:
     type: integer
     required: false

@@ -39,6 +39,10 @@ The acronyms that come up again and again in these pages, in one sentence each. 
 
 **Fused Multiply-Add.** One instruction that computes `a × b + c` with a single rounding; it counts as 2 floating-point operations. See [three kinds of parallelism](/programming/parallel-programming/three-kinds-of-parallelism.md).
 
+## GIL
+
+**Global Interpreter Lock.** The lock that lets only one thread at a time run Python code inside one Python process. See [threads or processes](/fields/system-administration/first-week-on-a-cluster/threads-or-processes.md).
+
 ## GPU
 
 **Graphics Processing Unit.** A processor built to run thousands of small calculations at once, which is why it trains neural networks and runs HPC codes.

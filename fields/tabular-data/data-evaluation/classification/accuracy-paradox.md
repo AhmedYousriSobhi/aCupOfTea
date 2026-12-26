@@ -11,6 +11,10 @@ domains:
   - statistics
 tags:
   - model-evaluation
+story:
+  hook: "the fraud detector that came first by never catching anybody"
+  tell: "Ten thousand transactions, a hundred of them fraud, three models in a ranking. The scores were honest."
+  terms: [accuracy, accuracy paradox]
 ---
 
 # The Fraud Model With the Best Score Was the One That Did Nothing

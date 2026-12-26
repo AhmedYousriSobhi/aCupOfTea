@@ -16,15 +16,17 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import echoes as echoes_mod  # noqa: E402
 import keep_note  # noqa: E402
+import story_hook  # noqa: E402
 import context_strip as context_mod  # noqa: E402
 from common import (DupKeyLoader, ID_RE, RELATION_KEYS, fallback_id, list_pages,  # noqa: E402
                     read_text, split_front_matter, submodule_paths)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # set by the run (tests use their own root)
-ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs", "echoes", "context", "keep", "forget"}
+ALLOWED_KEYS = {"id", "title", "sidebar_label", "sidebar_group", "sidebar_also", "order", "summary", "level", "type", "status", "domains", "tags", "relations", "labs", "echoes", "context", "keep", "forget", "story"}
 SUMMARY_MAX = 200
 LABEL_WARN = 40
 MAX_TAGS = 5
+MAX_ALSO = 3             # borrowed menu entries per folder
 MAX_TYPES = 2
 MAX_DOMAINS = 3          # more than this is only a warning
 
@@ -192,6 +194,18 @@ def validate_page(path, text, tax, rep):
             group = sg.strip()
             if len(group) > LABEL_WARN:
                 rep.warn(path, gl, f"sidebar_group is {len(group)} characters; keep it under {LABEL_WARN}")
+    also = []
+    if "sidebar_also" in data:
+        sa = data["sidebar_also"]
+        al = lines.get(("sidebar_also",), 1)
+        if os.path.basename(path) != "README.md":
+            rep.error(path, al, "sidebar_also only applies to a folder's README.md")
+        elif not isinstance(sa, list) or not sa or not all(isinstance(x, str) for x in sa) or len(set(sa)) != len(sa):
+            rep.error(path, al, "sidebar_also must be a list of different page ids")
+        elif len(sa) > MAX_ALSO:
+            rep.error(path, al, f"sidebar_also lists {len(sa)} pages; keep it to {MAX_ALSO}, the menu follows the folders")
+        else:
+            also = sa
     if "echoes" in data:
         el = lines.get(("echoes",), 1)
         bad = echoes_mod.problems(data["echoes"])
@@ -204,6 +218,15 @@ def validate_page(path, text, tax, rep):
                     rep.warn(path, el, f"echo {term!r} is used fewer than 2 times in the prose, so it never shows")
     for msg in keep_note.problems(data):
         rep.error(path, lines.get((msg.split()[0].rstrip(":"),), 1), msg)
+    if "story" in data:
+        sl = lines.get(("story",), 1)
+        bad = story_hook.problems(data["story"])
+        for msg in bad:
+            rep.error(path, sl, msg)
+        if not bad:
+            sbody = text.split("\n---", 1)[1] if text.startswith("---") and "\n---" in text else text
+            for term in story_hook.unused_terms(data["story"], sbody):
+                rep.error(path, sl, f"story term {term!r} is not used on the page, so Ari would promise something that is not there")
     if "context" in data:
         cl = lines.get(("context",), 1)
         bad = context_mod.problems(data["context"])
@@ -300,6 +323,7 @@ def validate_page(path, text, tax, rep):
     tags = data.get("tags") if isinstance(data.get("tags"), list) else []
     sm = data.get("summary")
     return {"has_summary": isinstance(sm, str) and bool(sm.strip()), "id": page_id, "relations": relations, "label": label, "group": group,
+            "also": also, "also_line": lines.get(("sidebar_also",), 1),
             "order": order, "order_line": lines.get(("order",), 1),
             "group_line": lines.get(("sidebar_group",), 1), "label_line": lines.get(("sidebar_label",), 1),
             "tags": [t for t in tags if isinstance(t, str)], "tags_line": lines.get(("tags",), 1)}
@@ -399,6 +423,15 @@ def run(root):
                     rep.warn(path, fm_pages[path]["order_line"],
                              f"order {mine} comes before its prerequisite {target!r} (order {theirs}); "
                              "readers are sent to the prerequisite first")
+
+    for path in sorted(fm_pages):
+        for target in fm_pages[path]["also"]:
+            other = by_id.get(target)
+            if not other:
+                rep.error(path, fm_pages[path]["also_line"], f"sidebar_also: no page has the id {target!r}")
+            elif other.endswith("README.md") or os.path.dirname(other) == os.path.dirname(path):
+                rep.error(path, fm_pages[path]["also_line"],
+                          f"sidebar_also: {target!r} must be a page (not a README) from another folder")
 
     groups = {}
     for path in sorted(fm_pages):

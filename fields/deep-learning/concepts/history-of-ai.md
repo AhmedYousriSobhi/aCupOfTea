@@ -10,6 +10,10 @@ domains: [deep-learning, machine-learning]
 tags: [neural-networks]
 relations:
   related: [deep-learning-basics, convolution, sequence-models]
+story:
+  hook: "the four dots that sent a whole field into the cold"
+  tell: "One straight line, filled dots on one side, empty ones on the other. You get ten seconds, and in 1969 two professors wrote a book about why that won't be enough."
+  terms: [perceptron]
 ---
 # Four Dots That Stopped a Field: A Short History of AI
 

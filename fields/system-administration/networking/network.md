@@ -7,6 +7,10 @@ level: beginner
 type: [concept, guide]
 domains: [system-administration, systems-and-hpc]
 tags: [hpc, networking, storage]
+story:
+  hook: "the node that passed every check and still couldn't reach half the cluster"
+  tell: "Its neighbour, same rack and same switch, read the storage all day. Tariq tried another port and a new cable, and the link light stayed green the whole time."
+  terms: [VLAN, subnet, mask, gateway, router, switch, IP address, network]
 ---
 # The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs
 

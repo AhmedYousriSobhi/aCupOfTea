@@ -10,6 +10,10 @@ domains: [devops, systems-and-hpc]
 tags: [victoriametrics, prometheus, monitoring]
 relations:
   related: [gpu-allocation-vs-utilization]
+story:
+  hook: "the harmless little flag that left a seven-hour hole in every dashboard"
+  tell: "It went on during a Friday afternoon. At 02:40 the monitoring ate all the memory, died, came back, and ate it again."
+  terms: [VictoriaMetrics, Prometheus]
 ---
 
 # The Prometheus That Ate the Head Node: Why VictoriaMetrics

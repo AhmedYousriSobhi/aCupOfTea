@@ -1,0 +1,22 @@
+/* Extra pieces for the "first week on a cluster" labs, on top of lab.css. */
+.lbl { font-weight: 650; font-size: .92rem; }
+.cmds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cmds button { font: 600 .84rem/1.3 var(--mono); min-height: 44px; padding: 8px 12px; border: 1px solid var(--edge); border-bottom-width: 3px; border-radius: 9px; background: var(--sheet); color: var(--ink); cursor: pointer; }
+.cmds button:hover { border-color: var(--leaf); }
+.cmds button[aria-pressed="true"] { background: var(--leaf-t); border-color: var(--leaf); color: var(--leaf-d); }
+.cmds button:focus-visible, .path li:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+pre.term.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.path { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.path li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--sheet); }
+.path li b { font: 600 .88rem/1.3 var(--mono); overflow-wrap: anywhere; }
+.path li i { font-style: normal; color: var(--mut); font-size: .85rem; }
+.path li.win { border-color: var(--leaf); background: var(--leaf-t); }
+.path li.win i { color: var(--leaf-d); font-weight: 700; }
+.path li.late { opacity: .72; }
+.node { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 18px; padding: 12px; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--tray); }
+.node div { min-height: 64px; display: grid; place-items: center; align-content: center; border-radius: 9px; background: var(--sheet); border: 1px dashed var(--edge); font-size: .78rem; color: var(--mut); text-align: center; line-height: 1.25; }
+.node div.on { border-style: solid; font-weight: 700; color: var(--ink); }
+.node .k0 { background: var(--leaf-t); border-color: var(--leaf); } .node .k1 { background: var(--kettle-t); border-color: var(--kettle); }
+.node div.idle { border-style: dashed; border-color: var(--kettle); }
+.lab .seg button[disabled] { opacity: .38; cursor: not-allowed; }
+@media (max-width: 480px) { .node { gap: 4px; padding: 8px; } .node div { font-size: .68rem; min-height: 54px; } }

@@ -12,6 +12,9 @@ labs: [before-the-tea-goes-cold]
 relations:
   prerequisites: [slurm-pending-reasons]
   related: [slurm-spool-dir-full, slurm-kill-task-failed, slurm-admin-journey]
+story:
+  hook: "the seven different problems that all arrive as the same sentence"
+  tell: "\"My job is pending since yesterday, is the cluster broken?\" This one you play yourself, and your tea is the clock."
 ---
 
 # Before the Tea Goes Cold: One Ticket, Seven Causes

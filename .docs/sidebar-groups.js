@@ -17,7 +17,8 @@
   function currentLink() {
     var path = decodeURIComponent(location.hash.replace(/^#/, '').split('?')[0]).replace(/\.md$/, '');
     var wanted = [path, path.replace(/\/$/, '') + '/README'];
-    var links = document.querySelectorAll('.sidebar-nav a.page-link, .sidebar-nav a[href^="#/"]');
+    // a .section-link is a page borrowed from another folder (sidebar_also): its own folder is the place to show
+    var links = document.querySelectorAll('.sidebar-nav a.page-link:not(.section-link), .sidebar-nav a[href^="#/"]:not(.section-link)');
     for (var i = 0; i < links.length; i++) {
       var h = decodeURIComponent((links[i].getAttribute('href') || '').replace(/^#/, '').split('?')[0]).replace(/\.md$/, '');
       if (wanted.indexOf(h) !== -1) return links[i];
@@ -43,7 +44,9 @@
         btn.className = 'fold';
         li.insertBefore(btn, li.firstChild);
       }
-      var holdsActive = !!li.querySelector('li.active') || (!!here && li.contains(here));
+      // Docsify marks a borrowed entry active too; it must not open this group
+      var active = Array.prototype.some.call(li.querySelectorAll('li.active'), function (x) { return !x.querySelector(':scope > a.section-link'); });
+      var holdsActive = active || (!!here && li.contains(here));
       li.classList.toggle('collapsed', !(holdsActive || open[label(li)]));
       var shut = li.classList.contains('collapsed');
       if (btn) {

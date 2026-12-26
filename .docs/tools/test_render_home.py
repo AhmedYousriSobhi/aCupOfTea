@@ -27,12 +27,15 @@ class Home(unittest.TestCase):
     def setUp(self):
         self.out = ss.render_home(README, PAGES)
 
-    def test_one_h1_and_tagline(self):
+    def test_one_h1_then_the_bar_with_its_sign(self):
         self.assertEqual(self.out.count("\n# "), 0)
-        self.assertTrue(self.out.startswith("# aCupOfTea\n\n*AI Tea Lounge"))
+        self.assertTrue(self.out.startswith('# aCupOfTea\n\n<div class="bar-front">'))
+        self.assertIn('<p class="bar-tagline"><b>AI Tea Lounge:</b> Sipping Knowledge in AI Domains</p>', self.out)
+        self.assertLess(self.out.index('<div id="ari-bar"></div>'), self.out.index("Short pages."))
 
     def test_logo_is_local(self):
-        self.assertIn("(.docs/icons/logo.png)", self.out)
+        self.assertIn('src=".docs/icons/logo.png" alt="logo"', self.out)
+        self.assertNotIn("![logo]", self.out)
         self.assertNotIn("github.com/AhmedYousriSobhi/aCupOfTea/assets", self.out)
 
     def test_counts_exclude_readmes_and_skip_empty_folders(self):
@@ -41,8 +44,11 @@ class Home(unittest.TestCase):
 
     def test_search_button_after_quote(self):
         self.assertLess(self.out.index("Short pages."), self.out.index("home-search"))
-        self.assertLess(self.out.index("home-search"), self.out.index('<div id="ari-bar"></div>'))
         self.assertIn('<a class="home-map" href="#/.docs/generated/explore/map">', self.out)
+
+    def test_stories_are_on_the_bar(self):
+        out = ss.render_home(README, PAGES, {"fields/a.md": {"hook": "the node that hung", "tell": "x", "terms": []}})
+        self.assertIn('<div id="ari-bar" data-stories="[[&quot;/fields/a&quot;,&quot;the node that hung&quot;]]"></div>', out)
 
     def test_page_without_the_expected_shape_is_left_alone(self):
         self.assertEqual(ss.render_home("# Other\n\ntext\n", []), "# Other\n\ntext\n")

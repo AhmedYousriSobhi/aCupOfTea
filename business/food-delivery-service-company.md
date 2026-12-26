@@ -7,6 +7,10 @@ type: note
 domains: [business]
 relations:
   related: [used-cars-retailer-kpis, real-estate-kpis]
+story:
+  hook: "the delivery app that was right on average and late four times out of ten"
+  tell: "Salma's model was good and the error was small. Nobody had done anything wrong, and customers still kept looking at the clock."
+  terms: [EDT, percentile]
 ---
 
 # An Estimated Time That Was Right on Average

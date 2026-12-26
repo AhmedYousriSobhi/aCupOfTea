@@ -10,6 +10,10 @@ domains: [devops, systems-and-hpc]
 tags: [ansible, slurm]
 relations:
   prerequisites: [ansible-getting-started]
+story:
+  hook: "the four machines that missed a fix, said so, and were not heard"
+  tell: "They said it four times, in the middle of four hundred lines. Three weeks later the old error came back, only for jobs that landed on them."
+  terms: [inventory, ad-hoc, too many open files]
 ---
 
 # Four Nodes Said "Too Many Open Files": Inventories and Ad-Hoc Commands
