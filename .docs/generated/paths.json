@@ -629,7 +629,7 @@
       "name": "First Week on a Cluster",
       "steps": [
         {
-          "min": 6,
+          "min": 10,
           "path": "fields/system-administration/first-week-on-a-cluster/environment-modules",
           "title": "The Compiler That Was Installed All Along: What module load Really Does"
         },

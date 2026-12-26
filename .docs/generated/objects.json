@@ -2061,7 +2061,7 @@
     "level": "beginner",
     "order": 1,
     "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
-    "reading_time_min": 6,
+    "reading_time_min": 10,
     "relations": {
       "prerequisites": [],
       "related": [

@@ -15,8 +15,8 @@ relations:
 echoes:
   module: "a small file that puts a folder at the front of your shell's list; it installs nothing"
 context:
-  a-second-list-for-libraries: "PATH finds programs · LD_LIBRARY_PATH finds the libraries they need"
-  the-viewer-that-changed-the-compiler: "Loaded before lunch: gcc/15.2 and wavelib/1.0"
+  it-ran-before-lunch: "PATH finds programs · LD_LIBRARY_PATH finds the libraries they need"
+  how-a-picture-viewer-stole-a-compiler: "Loaded before lunch: gcc/15.2 and wavelib/1.0"
 story:
   hook: "the compiler that was installed, and couldn't be found by the person it was installed for"
   tell: "The admins listed the file. Her shell had never heard of the option, and neither of them was wrong."
@@ -26,9 +26,9 @@ story:
 
 ![A terminal. gcc refuses the option -std=c23. One line, module load gcc/15.2, and the same command works.](images/fw-modules-opening.svg)
 
-Monday, 09:10. Amal has a new account on the cluster, one small C program, and a mail from the admins: *GCC 15 is installed.*
+Amal has a week. On Friday at ten she shows her group what happens to a wave when you change its settings, two hundred settings in all. Her laptop could do it, if it did nothing else for a whole day and she got everything right the first time. So on Monday morning she gets an account on the cluster, a folder of code from Idris, who left in the summer, and a one-line mail from Rafi, who runs the machines: *GCC 15 is installed, you're good to go.*
 
-Her shell disagrees.
+She isn't.
 
 ```text
 # build wave.c with the 2023 version of the C language
@@ -36,45 +36,55 @@ $ gcc -std=c23 wave.c -o wave
 gcc: error: unrecognized command-line option '-std=c23'; did you mean '-std=c2x'?
 ```
 
-She checks the mail. She checks the spelling. Then she asks the one question that was worth asking first: which `gcc` is this?
+She reads the mail again. She checks the spelling of an option that's eight characters long. Then she writes the mail everybody writes on their first day: *Hi Rafi, I think GCC 15 is missing.*
 
-> Day 1 of [Amal's first week](/fields/system-administration/first-week-on-a-cluster/README.md). Three things to see today: how the shell picks a program, how it picks a library, and what a module does to both. Amal is invented; every command and message was run.
+Rafi's answer takes a minute. It's a listing of the file. GCC 15, installed on Thursday, right where he said.
 
-## The first one found wins
+So the compiler is there, and it can't be found. They're both telling the truth, and that's the thing to understand today.
 
-You type `gcc`. The shell has no idea what that is. It holds a list of folders called **PATH**, walks it from left to right, and runs the first `gcc` it meets. Then it stops looking.
+> Day 1 of [Amal's first week](/fields/system-administration/first-week-on-a-cluster/README.md). By the end you'll know why a program you can see won't run, why one that ran before lunch won't start after it, and how a picture viewer can steal a compiler. The people are invented. Every command and message is real.
+
+## Two people, one machine, two different answers
+
+It feels as if a computer knows what's installed on it. It doesn't, and nobody ever told it. When you type `gcc`, your shell has never heard the word. All it has is a list of folders to look in, called **PATH**. It starts at the left end, opens one folder after another, and runs the first thing named `gcc` that it meets. Then it stops looking, very pleased with itself.
+
+So "is GCC 15 installed?" was the wrong question. Rafi answered it, correctly, and it didn't help. The useful one is smaller: *which `gcc` do I get?*
 
 ```text
-# which file would run?
+# which file would run, if I typed gcc now?
 $ which gcc
 /usr/bin/gcc
-# and how old is it?
+# and how old is that one?
 $ gcc --version | head -1
 gcc (Ubuntu 13.4.0-10ubuntu1.1) 13.4.0
 ```
 
-GCC 13. The option `-std=c23` arrived in GCC 14, so this compiler has honestly never heard of it. The new one is on the disk too, in a folder that isn't on the list.
+Version 13. The option she wants arrived in 14. This compiler isn't broken and it isn't being difficult. It's being asked about something that happened after its time.
 
-Why not just replace the old one? Because forty people share this machine, and one of them has a thesis that only builds with the old one. So a cluster keeps them all, side by side, and lets you choose.
+And GCC 15? Sitting in a folder of its own, on nobody's list.
 
-The choosing is called a **module**.
+You might ask why Rafi doesn't simply put the new one where the old one is. He did that once, on another machine, in his first year. By the afternoon he'd met a person whose thesis only builds with the old one, and who had eleven days left. Forty people share this cluster, and between them they need every version at the same time. So all of them stay, side by side, and each person says which one is theirs today.
 
-## A module is an edit to your shell
+There's a word for saying it.
 
-Look before you load. `module avail` lists what there is, and `module show` prints what one would do, without doing it:
+## The command that installs nothing
+
+`module load`. It's on the first page of every cluster's welcome guide, and most people type it for years without knowing what it does, because it works. Amal has just been burned by something that was supposed to work, so she looks before she loads. Two commands let you do that, and neither changes anything:
 
 ```text
-# what can I load? (D) marks the default version
+# what is there to load? (D) marks the default version
 $ module avail
    gcc/14.3    gcc/15.2 (D)    viewer/1.4    wavelib/1.0
 
-# what would this one change?
+# and what would this one do to me?
 $ module show gcc/15.2
 family("compiler")
 prepend_path("PATH","/shared/apps/gcc/15.2/bin")
 ```
 
-That second line is the whole trick. *Prepend* means "put it in front". Nothing is installed, nothing is copied. One folder goes to the head of the list:
+She expected something bigger. An installer, a download, at least a progress bar. It's one line that matters, and it says: take this folder and *prepend* it to `PATH`, which is a long word for "put it in front".
+
+That's a **module**. A small file with an edit to your list. The compiler was already there, and after loading it's exactly as much there as before. What changed is who gets asked first:
 
 ![The shell walks PATH from left to right. Before: /usr/local/bin has no gcc, /usr/bin has gcc 13.4 and it runs. After module load gcc/15.2 a new folder stands in front, its gcc 15.2 is found first, and the old one is still there but never reached.](images/fw-sc-path.svg ':class=scrolly')
 
@@ -86,10 +96,12 @@ That second line is the whole trick. *Prepend* means "put it in front". Nothing 
 ```text
 # put GCC 15.2 in front
 $ module load gcc/15.2
-# ask the same question again
+# the same question as this morning
 $ which gcc
 /shared/apps/gcc/15.2/bin/gcc
 ```
+
+Same machine, same word, another answer. She deletes the second mail to Rafi, the one she hadn't sent yet.
 
 <details class="callout tip hint ari">
 <summary>Ari's rule: ask <code>which</code> before you ask the admins</summary>
@@ -98,11 +110,11 @@ $ which gcc
 
 </details>
 
-So the error is gone. The next one was already waiting.
+It builds now. By noon she has a program that runs, and she goes to lunch thinking that Monday is done.
 
-## A second list, for libraries
+## It ran before lunch
 
-Amal's program borrows a function from a library, `wavelib`, which has a module of its own. She loads it, builds, and it runs:
+Here's what she left behind. Idris's code borrows one function from a library called `wavelib`. That has a module too, so she loaded it, built the program, and saw the first number of her week:
 
 ```text
 # the library's module, then the build, then the program
@@ -112,7 +124,7 @@ $ ./wave
 wave(0.5) = 0.4792
 ```
 
-After lunch she opens a new terminal and runs the same program. She didn't touch it.
+After lunch she opens a fresh terminal to show it to the person at the next desk. Same program. Nobody has touched it.
 
 ```text
 $ ./wave
@@ -120,24 +132,26 @@ $ ./wave
 cannot open shared object file: No such file or directory
 ```
 
-Read it slowly, because it says something useful: the program *was* found. It started, asked for `libwave.so`, and nobody could tell it where that lives.
+There's a special silence for programs that worked an hour ago.
 
-Starting a program takes two searches. The shell looks for the program in `PATH`. Then the system looks for its libraries, and one of the places it asks is another list, **LD_LIBRARY_PATH**. The module had filled in both sides. A new terminal starts with neither.
+The tempting move is to build it again, and it's worth resisting, because the message is more helpful than it looks. It doesn't say that `wave` is missing. `wave` was found, and it started. Then it asked for `libwave.so`, the file with the borrowed function in it, and nobody could tell it where that lives.
 
-`ldd` shows the second search without running anything:
+So starting a program takes *two* searches. First your shell looks for the program, in `PATH`. Then the system looks for the libraries the program needs, and one of the places it checks is a second list, with a much worse name: **LD_LIBRARY_PATH**. Loading `wavelib` had quietly filled in that one as well. The old terminal still has it. The new one has never heard of Monday morning.
+
+You can watch the second search without running anything. `ldd` asks a program what it needs, and where each piece would come from:
 
 ```text
-# which libraries does it need, and where are they?
+# in the new terminal: what does it need, and is it there?
 $ ldd ./wave
 	libwave.so => not found
 	libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6
-# load the module, ask again
+# load the library's module, and ask again
 $ module load wavelib
 $ ldd ./wave | grep libwave
 	libwave.so => /shared/apps/wavelib/1.0/lib/libwave.so
 ```
 
-*(Memory addresses cut.)* You don't need to learn these by heart. The message always tells you which search failed:
+*(Memory addresses cut.)* Two confusing messages in one day, and neither is confusing any more: each one says which search went wrong. There's a third in the family that she'll meet sooner or later. No need to learn the table, it'll be here:
 
 | The message | What was missing | Where to look |
 |---|---|---|
@@ -145,11 +159,11 @@ $ ldd ./wave | grep libwave
 | `cannot open shared object file` | a library it needs | `ldd`: load the module that has it |
 | `unrecognized command-line option` | nothing, you met the wrong version | `which`: who is first? |
 
-And a module can do one more thing to that list, behind your back.
+The neighbour is impressed, or polite. "Can I see what the wave looks like?"
 
-## The viewer that changed the compiler
+## How a picture viewer stole a compiler
 
-She loads both modules again, `gcc/15.2` and `wavelib/1.0`, and wants to look at her results. There's a module for that, too:
+Of course. There's a viewer, and it has a module like everything else here. Amal has `gcc/15.2` and `wavelib/1.0` loaded, she knows how this works now, and she types it without looking:
 
 ```text
 $ module load viewer
@@ -158,9 +172,11 @@ The following have been reloaded with a version change:
   1) gcc/15.2 => gcc/14.3
 ```
 
-She asked for a viewer and got a different compiler. The viewer was built with GCC 14, so its module loads GCC 14. Only one compiler may be loaded at a time (that was the `family("compiler")` line), so hers had to leave.
+Most people read that line the way you read the terms of a coffee-shop Wi-Fi. The picture opens, the neighbour nods, everybody is happy.
 
-Now the part that costs an afternoon. She closes the viewer and unloads it:
+But look at what it says. She asked for a viewer, and her *compiler* changed. The viewer was built with GCC 14, so its module brings GCC 14 along. And only one compiler can be loaded at a time: that was the other line in the file this morning, `family("compiler")`, the one it was easy to skip. Two can't sit in the same chair. Hers got up.
+
+Fine, she thinks, I'll close it when I'm done. So she does:
 
 ```text
 $ module unload viewer
@@ -171,20 +187,24 @@ $ which gcc
 /usr/bin/gcc
 ```
 
-No GCC 15. No GCC 14 either. The viewer took its compiler along when it left, and nobody put hers back. She's on 13.4 again, and nothing said so.
+Read that last line again. It isn't 15. It isn't 14 either. The viewer took its own compiler home, and nobody gave hers back. She's on version 13, exactly where she stood at ten past nine, and this time the screen didn't say a word.
 
-☕ Before you scroll: how would you notice this *before* a build fails?
+If she builds now, she gets this morning's error, in the afternoon, after it was fixed. That's how a person starts to suspect the cluster of having moods.
 
-Two habits, and neither needs memory. Run `module show viewer` first and look for a `load(...)` line. And when something is odd, run `module list` before anything else: it's the shortest answer to "what am I standing on?"
+☕ Before you scroll: what could she have typed *before* loading the viewer to see this coming?
+
+The same thing she typed this morning, with another name in it: `module show viewer`. It would have shown a `load("gcc/14.3")` line, in plain sight. And for afterwards there's `module list`, the shortest answer to "what am I standing on?". Whenever a cluster seems to have moods, ask that first. It's nearly always you, an hour ago.
 
 > [!NOTE]
 > This is Lmod, one of two programs that provide the `module` command. The other, Environment Modules, can refuse with a conflict error where Lmod swaps. `module --version` tells you which one you have.
 
-## Say it in the job, not in your head
+## The mail she doesn't have to write
 
-A module lives in one shell. Close the terminal and it's gone. That's why the program broke after lunch, and it's the reason most "but it worked yesterday" tickets exist.
+It's five o'clock, and she adds up the day. Three surprises, and one cause. Every time, something she'd loaded was only true in one window, for a while. `module load` changes *this shell*. Close it, and it was never there.
 
-A job script has the same problem with a twist: it may start with your modules or without them, depending on the terminal you sent it from. (That one gets a whole Wednesday.) So don't let it guess:
+On a Monday that's a small annoyance. But on Thursday night she wants to start two hundred runs and go home. Those runs won't have a person next to them who remembers what to load. If the answer lives in her head, it goes home with her.
+
+So she writes it down, in the one place that will be there at night, the script itself:
 
 ```bash
 #!/bin/bash
@@ -194,16 +214,18 @@ module list                        # leave a note in the output file
 ./wave                             # the actual work
 ```
 
-`module purge` clears whatever you had loaded by hand. The versions keep the script the same on the day the admins change the default. And `module list` costs nothing, until the day you want to know what a run from March was built on.
+Each line is there because of something that happened today. `purge` throws out whatever a viewer may have left behind. The version numbers are for the morning when Rafi makes GCC 16 the default and doesn't think to tell her. And `module list` looks useless, until March, when somebody asks which compiler made the picture on slide 12.
 
 > **If you keep one thing:** a module installs nothing. It moves a folder to the front of a list, for this shell only.
 
-Amal's program builds, runs, and survives a new terminal. It's also slow, and there's a room full of machines behind this login prompt. Tomorrow she asks for eight cores, and [gets eight of something else](/fields/system-administration/first-week-on-a-cluster/first-job-script.md).
+She sends Rafi a mail after all. *It was there. Sorry. Thanks!* He gets about one of those a week, and he keeps them.
+
+There's one thing left on her list. The program is slow, and she has read that this cluster has a great many cores. Tomorrow she asks for eight of them. She'll [get eight of something](/fields/system-administration/first-week-on-a-cluster/first-job-script.md), too.
 
 ### Try it: which gcc runs?
 
 > **What it shows:** the list your shell walks, and who wins after every load and unload.
-> **Start with:** *The viewer trap*, then try to get GCC 15.2 back in one move.
+> **Start with:** *The viewer trap*. Amal is on 13.4 and doesn't know it. Get her back to 15.2 in one move.
 
 [Which gcc runs? lab](/fields/system-administration/first-week-on-a-cluster/labs/which-gcc.html#embed ':ignore')
 
