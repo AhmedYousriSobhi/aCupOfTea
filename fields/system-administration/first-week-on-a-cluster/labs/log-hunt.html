@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Lab: find the nine</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="week.css">
+</head>
+<body>
+<main class="lab">
+  <div class="top">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a class="pill" href="../../../../#/fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md?id=try-it-find-the-nine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Read the page</a>
+      <a class="pill" href="../../../../#/fields/system-administration/first-week-on-a-cluster/README.md">First week on a cluster</a>
+    </nav>
+    <button class="pill" id="theme" type="button" aria-label="Theme: auto. Press to change.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span>Auto</span></button>
+  </div>
+  <p class="scope">Part of <b>Fourteen Errors, Twenty-Three Missing Runs</b> &middot; Answers: which runs said nothing? &middot; Start with: <i>Who complained?</i></p>
+  <header class="hero">
+    <div class="kicker">Shell lab &middot; grep, sort, uniq</div>
+    <h1>Find the nine</h1>
+    <p class="lead">200 logs and a handful of small commands. Switch each one on and see what it passes along.</p>
+  </header>
+
+  <section class="card pick" aria-labelledby="h-s">
+    <h2 id="h-s"><span class="num">1</span>Pick a question</h2>
+    <div class="chips" role="group" aria-label="Question" id="pre"><button class="chip" type="button" aria-pressed="false" data-k="who">Who complained?</button><button class="chip" type="button" aria-pressed="false" data-k="what">What about?</button><button class="chip" type="button" aria-pressed="false" data-k="nosort">The same, without sort</button><button class="chip" type="button" aria-pressed="false" data-k="trust">296 errors?</button><button class="chip" type="button" aria-pressed="false" data-k="silent">Who said nothing?</button><button class="chip" type="button" aria-pressed="false" data-k="where">Where were they?</button></div>
+    <p class="says" id="say"></p>
+  </section>
+  <section class="card con" aria-labelledby="h-t">
+    <h2 id="h-t">amal@login01: ~/sweep</h2>
+    <p class="sub">First, which lines or files?</p>
+    <div class="cmds" id="src" role="group" aria-label="The search"></div>
+    <p class="sub mt10">Then pass them on, left to right:</p>
+    <div class="cmds" id="steps" role="group" aria-label="The rest of the pipe"></div>
+    <pre class="term wrap" id="cmd" tabindex="0" aria-label="The command"></pre>
+    <pre class="term" id="out" tabindex="0" aria-label="Its output" aria-live="polite"></pre>
+    <p class="sub mt10 nom" id="more"></p>
+  </section>
+  <section class="card" aria-labelledby="h-n"><h2 id="h-n"><span class="num">2</span>What it tells you</h2><div class="aside"><img src="../../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="ari"></p></div></section>
+  <details class="assume"><summary>What this assumes</summary><div>The logs are the ones the page's script writes, rebuilt here line by line. All 640 pipes you can build were run on Ubuntu 26.04, and wherever the real commands accept the pipe, the lab prints the same lines. Only the first 12 lines of a long answer are shown.</div></details>
+  <p class="foot">Part of <a href="../../../../#/fields/system-administration/first-week-on-a-cluster/README.md">First week on a cluster</a>.</p>
+</main>
+<script src="lab-core.js"></script>
+<script src="log-hunt-data.js"></script>
+<script src="log-hunt.js"></script>
+</body>
+</html>

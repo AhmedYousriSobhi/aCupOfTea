@@ -100,6 +100,14 @@ fields:
       Only on a folder's README.md. Names that folder's group in the generated
       sidebar (otherwise the text before the last hyphen in the README's H1).
       Must be unique among sibling folders.
+  sidebar_also:
+    type: list
+    required: false
+    max_items: 3
+    note: >
+      Only on a folder's README.md. Ids of pages that live in another folder and are also listed in this
+      folder's group of the generated sidebar, marked with ↪, right after the page with order 1. The page
+      keeps its one place: Previous / Next, the open menu group and search use its own folder.
   order:
     type: integer
     required: false

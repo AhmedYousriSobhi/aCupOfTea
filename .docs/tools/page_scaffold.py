@@ -37,7 +37,7 @@ MAX_TYPES = 2
 LEVELS = ("beginner", "intermediate", "advanced")
 
 
-FM_ORDER = ("id", "title", "sidebar_label", "sidebar_group", "order", "summary", "level", "type", "status",
+FM_ORDER = ("id", "title", "sidebar_label", "sidebar_group", "sidebar_also", "order", "summary", "level", "type", "status",
             "domains", "tags", "relations")
 
 

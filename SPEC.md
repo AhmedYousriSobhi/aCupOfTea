@@ -162,6 +162,7 @@ Two navigation layers exist and both must stay accurate:
    - Inside a folder the README comes first, then pages with an `order` (front matter, §26) by that number, then the rest alphabetically; Previous/Next follow the sidebar.
    - A page's label is the text after the last hyphen of its `# H1` (the whole H1 if it has none). A `sidebar_label` in front matter overrides it without editing the heading.
    - A folder's group name is the text before the last hyphen of its `README.md` H1, and the group heading links to that README (the README is not repeated as a child entry; the chevron folds the group). A `sidebar_group` in that README overrides it; use it when sibling folders would share a name.
+   - `sidebar_also: [page-id]` in a folder's `README.md` also lists a page from another folder there (marked ↪). It is a cross-reference, not a second location (§17).
    - An additive **Explore** section (Start here, Map, Domains, Tags) comes from the metadata layer (§26); the folder tree below it is untouched.
 
 Folder `README.md` indexes SHOULD list their pages in a `| File | Description |` table under `## Contents`, the format `new_page.py` updates automatically (§27). Converging the remaining list-style indexes is tracked in issue #77.

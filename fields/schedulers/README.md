@@ -1,3 +1,7 @@
+---
+sidebar_also: [first-job-script]
+---
+
 # Schedulers - Overview
 
 How a cluster scheduler decides who runs where, with Slurm as the working example.
@@ -10,6 +14,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 |------|-------------|
 | [slurm-admin-journey](/fields/schedulers/slurm-admin-journey.md) | The field told as a role: from "why is my job pending" to changing a live cluster, and where it branches |
 | [slurm-intro](/fields/schedulers/slurm-intro.md) | What a scheduler does and why it matters |
+| [first-job-script](/fields/system-administration/first-week-on-a-cluster/first-job-script.md) | From the user's side: tasks or CPUs, memory and time, and a script to copy. Lives in the series [First Week on a Cluster](/fields/system-administration/first-week-on-a-cluster/README.md) |
 | [before-the-tea-goes-cold](/fields/schedulers/before-the-tea-goes-cold.md) | A playground: one ticket, seven hidden causes, a small cluster in your browser and a cup that cools with every command |
 | [slurm-accounting-multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md) | Who stores and who enforces multi-tenant rules: slurmdbd, associations, QOS, fairshare |
 | [slurm-backfill-tuning](/fields/schedulers/slurm-backfill-tuning.md) | Why a short bf_window hides long jobs, and how to tune backfill with sdiag |
@@ -39,6 +44,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | Start here if... | Read |
 |------------------|------|
+| You just got an account and want to run something | [Your first job script](/fields/system-administration/first-week-on-a-cluster/first-job-script.md), day 2 of [First week on a cluster](/fields/system-administration/first-week-on-a-cluster/README.md) |
 | You are new to schedulers | [slurm-intro](/fields/schedulers/slurm-intro.md), then [Inside a Slurm job](/fields/schedulers/slurm-inside-a-job/README.md) |
 | Jobs misbehave or nodes drain | [slurm-kill-task-failed](/fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md), [slurm-spool-dir-full](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) |
 | You run a multi-user cluster | [slurm-accounting-multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md), [slurm-backfill-tuning](/fields/schedulers/slurm-backfill-tuning.md), [Preemption and signals](/fields/schedulers/slurm-preemption/README.md) |

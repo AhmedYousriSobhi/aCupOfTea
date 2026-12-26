@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for pagemodel.py, gen_sidebar.py and gen_navbar.py (the menu rules)."""
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_navbar  # noqa: E402
 import gen_sidebar  # noqa: E402
 import pagemodel  # noqa: E402
+import validate  # noqa: E402
 
 
 def tree(files):
@@ -80,6 +82,38 @@ class Menu(unittest.TestCase):
         self.assertIn("* [**A**](a/README.md)", lines)
         self.assertIn("  * [**B**](a/b/README.md)", lines)
         self.assertIn("    * [P](a/b/p.md)", lines)
+
+
+    def test_borrowed_page_follows_the_first_page_and_keeps_its_own_entry(self):
+        lines = menu({
+            "README.md": "# H\n",
+            "a/README.md": "---\nsidebar_also: [far, nobody]\n---\n# A\n",
+            "a/first.md": "---\norder: 1\n---\n# First\n",
+            "a/second.md": "---\norder: 2\n---\n# Second\n",
+            "b/README.md": "# B\n",
+            "b/far.md": '---\nid: far\nsidebar_label: "2. Far page"\n---\n# Far\n',
+        })
+        i = lines.index("* [**A**](a/README.md)")
+        self.assertEqual(lines[i + 1:i + 4], ["  * [First](a/first.md)", "  * [Far page ↪](b/far.md ':class=section-link')", "  * [Second](a/second.md)"])
+        self.assertIn("  * [2. Far page](b/far.md)", lines)
+        self.assertFalse(any("nobody" in l for l in lines))
+
+
+class Borrowed(unittest.TestCase):
+    """validate.py on sidebar_also."""
+    def errors(self, readme, name="a/README.md"):
+        root, docs = tree({name: "---\n" + readme + "\n---\n# A\n", "a/near.md": "---\nid: near\n---\n# Near\n",
+                           "b/far.md": "---\nid: far\n---\n# Far\n"})
+        os.makedirs(docs, exist_ok=True)
+        shutil.copytree(os.path.join(gen_sidebar.DOCS, "metadata"), os.path.join(docs, "metadata"))
+        return [m for _, _, m in validate.run(root)[0].errors]
+
+    def test_rules(self):
+        self.assertEqual(self.errors("sidebar_also: [far]"), [])
+        self.assertIn("no page has the id", self.errors("sidebar_also: [ghost]")[0])
+        self.assertIn("from another folder", self.errors("sidebar_also: [near]")[0])
+        self.assertIn("list of different page ids", self.errors("sidebar_also: far")[0])
+        self.assertIn("only applies to a folder", self.errors("sidebar_also: [far]", "a/page.md")[0])
 
 
 class Navbar(unittest.TestCase):
