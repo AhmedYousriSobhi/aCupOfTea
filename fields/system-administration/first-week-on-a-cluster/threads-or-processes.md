@@ -3,7 +3,7 @@ id: threads-or-processes
 title: "Eight Threads, Zero Seconds Saved: Python on Eight Cores"
 sidebar_label: "4. Threads or processes"
 order: 4
-summary: Eight Python threads take as long as a plain loop, eight processes are five times faster, and with tiny tasks the pool is 1,400 times slower. When each one pays off, measured.
+summary: Eight Python threads take as long as a plain loop, eight processes are five times faster, and with tiny tasks the pool is over 1,400 times slower. When each one pays off, measured.
 level: beginner
 type: [concept, guide]
 status: stable
@@ -107,7 +107,7 @@ with ProcessPoolExecutor(8) as pool:
 
 The plain loop takes 0.0034 seconds. The pool with eight processes takes **4.95**.
 
-☕ That's about 1,400 times slower, with eight times the cores. Where did five seconds go?
+☕ That's more than 1,400 times slower, with eight times the cores. Where did five seconds go?
 
 Processes don't share memory. To give a worker one number, Python has to pack it, send it to another process, unpack it there, and then do the same with the answer on the way back. For Amal's 48 big pieces nobody notices. For 100,000 tiny ones, almost all of the five seconds is packing.
 
@@ -182,7 +182,7 @@ By Thursday evening Amal's program is fast, and tidy, and cheap enough to run as
 ### Try it: pool or loop?
 
 > **What it shows:** real timings for five kinds of work. Pick threads or processes, how many, and how many tasks per message, and race them against a plain loop.
-> **Start with:** *The five-second weekday*, then make the pool win without changing the work.
+> **Start with:** *The five-second weekday*, then try to find any pool that beats the loop at it. After that, give the workers *20,000 small sums*.
 
 [Pool or loop? lab](/fields/system-administration/first-week-on-a-cluster/labs/pool-or-loop.html#embed ':ignore')
 

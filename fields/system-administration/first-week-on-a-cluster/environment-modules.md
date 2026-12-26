@@ -22,7 +22,7 @@ story:
   tell: "The admins listed the file. Her shell had never heard of the option, and neither of them was wrong."
   terms: [module, PATH, LD_LIBRARY_PATH, compiler]
 ---
-# The Compiler That Was Installed All Along: What `module load` Really Does
+# The Compiler That Was Installed All Along: What module load Really Does
 
 ![A terminal. gcc refuses the option -std=c23. One line, module load gcc/15.2, and the same command works.](images/fw-modules-opening.svg)
 

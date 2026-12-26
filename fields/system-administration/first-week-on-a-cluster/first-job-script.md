@@ -225,7 +225,7 @@ print(f"done, peak {peak} MB")           # the most it ever held
 
 </details>
 
-Run with Slurm 25.11.2 on Ubuntu 26.04: one container playing both the login node and the only compute node, on a laptop, with eight CPUs given to Slurm. Your times will differ, and a busy laptop moved mine too: one CPU took 11.3 to 13.0 seconds, eight threads 1.8 to 2.5. Job messages are cut to fit. `srun` takes `--cpus-per-task` over from the script here. Slurm 22.05 and 23.02 did not: on those, write `srun --cpus-per-task=$SLURM_CPUS_PER_TASK` yourself.
+Run with Slurm 25.11.2 on Ubuntu 26.04: one container playing both the login node and the only compute node, on a laptop, with eight CPUs given to Slurm. Your times will differ, and a busy laptop moved mine too: one CPU took 10.9 to 13.0 seconds, eight copies 12.3 to 15.5, eight threads 1.5 to 2.5. The order never changed. Job messages are cut to fit. `srun` takes `--cpus-per-task` over from the script here. Slurm 22.05 and 23.02 did not: on those, write `srun --cpus-per-task=$SLURM_CPUS_PER_TASK` yourself.
 
 ## References
 
