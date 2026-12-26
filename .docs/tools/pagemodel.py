@@ -75,6 +75,12 @@ class Page:
         v = self.front.get("order")
         return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
 
+    @property
+    def also(self):
+        """Ids of pages from other folders that this folder README lists in its menu group."""
+        v = self.front.get("sidebar_also")
+        return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+
     def menu_label(self):
         """This page's own entry in the menu: sidebar_label, else the heading's last-hyphen part,
         else the file name in words."""

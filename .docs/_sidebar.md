@@ -132,6 +132,7 @@
       * [Reinforcement Learning](fields/reinforcement-learning/concepts-in-reinforcement-learning/basics.md)
   * [**Schedulers**](fields/schedulers/README.md)
     * [Schedulers Intro](fields/schedulers/slurm-intro.md)
+    * [Your first job script ↪](fields/system-administration/first-week-on-a-cluster/first-job-script.md ':class=section-link')
     * [Slurm accounting & multi-tenancy](fields/schedulers/slurm-accounting-multi-tenancy.md)
     * [Backfill tuning](fields/schedulers/slurm-backfill-tuning.md)
     * [Job forensics with sacct](fields/schedulers/slurm-sacct-job-forensics.md)

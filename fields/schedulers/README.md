@@ -1,3 +1,7 @@
+---
+sidebar_also: [first-job-script]
+---
+
 # Schedulers - Overview
 
 How a cluster scheduler decides who runs where, with Slurm as the working example.
