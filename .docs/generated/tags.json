@@ -192,7 +192,11 @@
       "cmake-cheat-sheet",
       "directory-services-quick",
       "draining-a-gpu-node",
+      "environment-modules",
       "fake-gpus-in-kubernetes",
+      "first-job-script",
+      "first-week-on-a-cluster",
+      "first-week-on-a-cluster-quick",
       "gpu-allocation-vs-utilization",
       "gpu-failure-prediction-overview",
       "gpu-pred-alert-to-drain",
@@ -239,6 +243,7 @@
       "openmp-mpi-where-they-came-from",
       "openmp-open-mpi-name-mixup",
       "parallelism-in-the-hardware",
+      "python-in-a-job",
       "slurm-accounting-multi-tenancy",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
@@ -284,7 +289,9 @@
       "slurm-upgrade-order",
       "slurm-version-changes",
       "the-wrong-answer-that-never-changed",
+      "threads-or-processes",
       "three-kinds-of-parallelism",
+      "two-hundred-logs",
       "vagrant-libvirt-quick",
       "vagrant-libvirt-throwaway-vms"
     ]
@@ -452,10 +459,13 @@
       "memory-bugs-and-tools",
       "mpi-first-exchange",
       "old-data-and-background-work",
+      "python-in-a-job",
       "reviewing-the-design",
       "sessions-and-two-walls",
       "sign-in-hygiene",
-      "threat-model-and-first-launch"
+      "threads-or-processes",
+      "threat-model-and-first-launch",
+      "two-hundred-logs"
     ]
   },
   "prometheus": {
@@ -481,6 +491,7 @@
       "claude-desktop-second-account",
       "dip-quick-guide",
       "directory-services-quick",
+      "first-week-on-a-cluster-quick",
       "linux-permissions-quick",
       "networking-ip-masks-vlans-quick",
       "slurm-cluster-operations-quick",
@@ -519,6 +530,9 @@
       "ansible-rolling",
       "ansible-vault",
       "before-the-tea-goes-cold",
+      "first-job-script",
+      "first-week-on-a-cluster",
+      "first-week-on-a-cluster-quick",
       "gpu-failure-prediction-overview",
       "gpu-pred-alert-to-drain",
       "gpu-pred-runbook",
@@ -538,6 +552,7 @@
       "nhc-why-node-health-check",
       "openmp-mpi-under-slurm",
       "parallel-execution-and-affinity",
+      "python-in-a-job",
       "slurm-accounting-multi-tenancy",
       "slurm-backfill-tuning",
       "slurm-cgroups-in-practice",
@@ -587,6 +602,7 @@
   "software": {
     "label": "Software",
     "objects": [
+      "environment-modules",
       "reviewing-the-design",
       "threat-model-and-first-launch"
     ]

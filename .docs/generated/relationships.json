@@ -303,7 +303,8 @@
       "bash-scripting-basics"
     ],
     "related_by": [
-      "bash-scripting-basics"
+      "bash-scripting-basics",
+      "two-hundred-logs"
     ]
   },
   "bash-scripting-basics": {
@@ -313,7 +314,8 @@
       "bash-reference"
     ],
     "related_by": [
-      "bash-reference"
+      "bash-reference",
+      "environment-modules"
     ]
   },
   "before-the-tea-goes-cold": {
@@ -380,7 +382,8 @@
       "cmake-cheat-sheet"
     ],
     "related_by": [
-      "cmake-cheat-sheet"
+      "cmake-cheat-sheet",
+      "environment-modules"
     ]
   },
   "cheapest-flats-sql": {
@@ -468,7 +471,9 @@
       "docker-101",
       "python-101"
     ],
-    "related_by": []
+    "related_by": [
+      "python-in-a-job"
+    ]
   },
   "containerd-101": {
     "prerequisite_of": [],
@@ -574,7 +579,8 @@
       "pytorch-ddp"
     ],
     "related_by": [
-      "pandas-101"
+      "pandas-101",
+      "threads-or-processes"
     ]
   },
   "data-intelligence-osint": {
@@ -908,6 +914,20 @@
       "sequence-models"
     ]
   },
+  "environment-modules": {
+    "prerequisite_of": [
+      "first-job-script"
+    ],
+    "prerequisites": [],
+    "related": [
+      "bash-scripting-basics",
+      "build-process-cmake",
+      "hpc-gentle-introduction"
+    ],
+    "related_by": [
+      "first-week-on-a-cluster-quick"
+    ]
+  },
   "expectation-binomial-poisson": {
     "prerequisite_of": [
       "the-bell-curve"
@@ -966,6 +986,43 @@
     "prerequisites": [],
     "related": [
       "feature-analysis"
+    ],
+    "related_by": []
+  },
+  "first-job-script": {
+    "prerequisite_of": [
+      "python-in-a-job"
+    ],
+    "prerequisites": [
+      "environment-modules"
+    ],
+    "related": [
+      "slurm-intro",
+      "slurm-job-script-tale"
+    ],
+    "related_by": [
+      "first-week-on-a-cluster-quick"
+    ]
+  },
+  "first-week-on-a-cluster": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "hpc-gentle-introduction",
+      "linux-command-line",
+      "slurm-intro"
+    ],
+    "related_by": []
+  },
+  "first-week-on-a-cluster-quick": {
+    "prerequisite_of": [],
+    "prerequisites": [],
+    "related": [
+      "environment-modules",
+      "first-job-script",
+      "python-in-a-job",
+      "threads-or-processes",
+      "two-hundred-logs"
     ],
     "related_by": []
   },
@@ -1185,7 +1242,10 @@
     "related": [
       "slurm-intro"
     ],
-    "related_by": []
+    "related_by": [
+      "environment-modules",
+      "first-week-on-a-cluster"
+    ]
   },
   "hpc-interview-questions": {
     "prerequisite_of": [],
@@ -1507,7 +1567,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "first-week-on-a-cluster"
+    ]
   },
   "linux-command-review": {
     "prerequisite_of": [],
@@ -1551,7 +1613,9 @@
     "prerequisite_of": [],
     "prerequisites": [],
     "related": [],
-    "related_by": []
+    "related_by": [
+      "two-hundred-logs"
+    ]
   },
   "linux-mem-cgroup-v2": {
     "prerequisite_of": [
@@ -2431,7 +2495,8 @@
     "related_by": [
       "computer-architectures",
       "memory-coalescing",
-      "parallel-programmer-journey"
+      "parallel-programmer-journey",
+      "threads-or-processes"
     ]
   },
   "performance-engineering-journey": {
@@ -2580,7 +2645,9 @@
     "related": [
       "python-iteration"
     ],
-    "related_by": []
+    "related_by": [
+      "python-in-a-job"
+    ]
   },
   "python-functions": {
     "prerequisite_of": [
@@ -2592,6 +2659,21 @@
     ],
     "related": [],
     "related_by": []
+  },
+  "python-in-a-job": {
+    "prerequisite_of": [
+      "threads-or-processes"
+    ],
+    "prerequisites": [
+      "first-job-script"
+    ],
+    "related": [
+      "conda-101",
+      "python-classes"
+    ],
+    "related_by": [
+      "first-week-on-a-cluster-quick"
+    ]
   },
   "python-iteration": {
     "prerequisite_of": [],
@@ -2980,6 +3062,8 @@
       "slurm-slurmstepd"
     ],
     "related_by": [
+      "first-job-script",
+      "first-week-on-a-cluster",
       "hpc-gentle-introduction",
       "slurm-admin-journey",
       "sysadmin-journey"
@@ -2996,6 +3080,7 @@
       "slurm-spool-dir-full"
     ],
     "related_by": [
+      "first-job-script",
       "slurm-distributed-training",
       "slurm-intro"
     ]
@@ -3285,7 +3370,8 @@
     "related_by": [
       "slurm-accounting-multi-tenancy",
       "slurm-smoke-control-plane",
-      "slurm-version-changes"
+      "slurm-version-changes",
+      "two-hundred-logs"
     ]
   },
   "slurm-signals-cheatsheet": {
@@ -3683,7 +3769,25 @@
       "openmp-mpi-threads-and-ranks",
       "parallel-programmer-journey"
     ],
-    "related_by": []
+    "related_by": [
+      "threads-or-processes"
+    ]
+  },
+  "threads-or-processes": {
+    "prerequisite_of": [
+      "two-hundred-logs"
+    ],
+    "prerequisites": [
+      "python-in-a-job"
+    ],
+    "related": [
+      "dask-101",
+      "parallelism-in-the-hardware",
+      "the-wrong-answer-that-never-changed"
+    ],
+    "related_by": [
+      "first-week-on-a-cluster-quick"
+    ]
   },
   "threat-model-and-first-launch": {
     "prerequisite_of": [
@@ -3741,6 +3845,20 @@
       "llm-engineer-journey"
     ],
     "related_by": []
+  },
+  "two-hundred-logs": {
+    "prerequisite_of": [],
+    "prerequisites": [
+      "threads-or-processes"
+    ],
+    "related": [
+      "bash-reference",
+      "linux-logs",
+      "slurm-sacct-job-forensics"
+    ],
+    "related_by": [
+      "first-week-on-a-cluster-quick"
+    ]
   },
   "two-things-moving-together": {
     "prerequisite_of": [],

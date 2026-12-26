@@ -27,6 +27,8 @@ Covers the essential stack for ML engineering and deployment.
 | If you need to... | Read |
 |-------------------|------|
 | Keep Python environments tidy | [101-conda](/fields/libraries-frameworks-containers/101-conda.md) |
+| Find the right compiler or library on a cluster | [Environment modules](/fields/system-administration/first-week-on-a-cluster/environment-modules.md) |
+| Make a Python environment work inside a job | [Python in a job](/fields/system-administration/first-week-on-a-cluster/python-in-a-job.md) |
 | Package your code so it runs anywhere | [101-containers](/fields/libraries-frameworks-containers/101-containers.md), [101-docker](/fields/libraries-frameworks-containers/101-docker.md), [101-singularity](/fields/libraries-frameworks-containers/101-singularity.md) (for HPC) |
 | Know what runs underneath Docker and Kubernetes | [101-containerd](/fields/libraries-frameworks-containers/101-containerd.md) |
 | Understand and watch the GPU | [101-cuda](/fields/libraries-frameworks-containers/101-cuda.md), [101-nvidia-smi](/fields/libraries-frameworks-containers/101-nvidia-smi.md) |

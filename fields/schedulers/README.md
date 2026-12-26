@@ -39,6 +39,7 @@ Forty people share a cluster. Everyone wants the GPUs now. Somebody has to decid
 
 | Start here if... | Read |
 |------------------|------|
+| You just got an account and want to run something | [Your first job script](/fields/system-administration/first-week-on-a-cluster/first-job-script.md), day 2 of [First week on a cluster](/fields/system-administration/first-week-on-a-cluster/README.md) |
 | You are new to schedulers | [slurm-intro](/fields/schedulers/slurm-intro.md), then [Inside a Slurm job](/fields/schedulers/slurm-inside-a-job/README.md) |
 | Jobs misbehave or nodes drain | [slurm-kill-task-failed](/fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed.md), [slurm-spool-dir-full](/fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full.md) |
 | You run a multi-user cluster | [slurm-accounting-multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md), [slurm-backfill-tuning](/fields/schedulers/slurm-backfill-tuning.md), [Preemption and signals](/fields/schedulers/slurm-preemption/README.md) |

@@ -35,3 +35,5 @@ Beginners, and anyone who wants a quick refresher.
 | [101_python_nb](/programming/python/101_python_nb.ipynb) | Python basics notebook |
 
 Core Python concepts, syntax, and best practices for ML practitioners.
+
+Running Python on a cluster is a story of its own: [the job that only worked from one terminal](/fields/system-administration/first-week-on-a-cluster/python-in-a-job.md), and [threads or processes on eight cores](/fields/system-administration/first-week-on-a-cluster/threads-or-processes.md).

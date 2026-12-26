@@ -38,4 +38,6 @@ Anyone whose job is too big or too slow for a single process.
 | [parallelism-code](/programming/parallel-programming/parallelism-code/build.sh) | The C programs and scripts behind the measurements |
 | [labs](/programming/parallel-programming/where-parallelism-lives.md?id=try-it-how-many-cycles-does-one-addition-really-cost) | Interactive labs inside Part 1: one core cycle by cycle, vector lanes, and threads on 8 cores. Another on its own page: [Right, then fast](/programming/parallel-programming/the-wrong-answer-that-never-changed.md?id=try-it-can-you-make-it-right-then-fast) |
 
+For Python, start with [threads or processes](/fields/system-administration/first-week-on-a-cluster/threads-or-processes.md): why eight threads save nothing, and when a pool is slower than a loop.
+
 So far this folder holds the CPU foundations pages and a first MPI page. Memory, placement and GPU parallelism are not written yet.

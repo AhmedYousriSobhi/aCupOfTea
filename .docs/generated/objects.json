@@ -2052,6 +2052,37 @@
       "concept"
     ]
   },
+  "environment-modules": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "environment-modules",
+    "level": "beginner",
+    "order": 1,
+    "path": "fields/system-administration/first-week-on-a-cluster/environment-modules.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "bash-scripting-basics",
+        "build-process-cmake",
+        "hpc-gentle-introduction"
+      ]
+    },
+    "status": "stable",
+    "summary": "The admins say the new compiler is installed, the shell says it isn't, and both are right. What a module changes, why the last one loaded wins, and why a program can be found and still not start.",
+    "tags": [
+      "hpc",
+      "software"
+    ],
+    "title": "The Compiler That Was Installed All Along: What module load Really Does",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "expectation-binomial-poisson": {
     "domains": [
       "statistics"
@@ -2185,6 +2216,101 @@
     "type": "concept",
     "types": [
       "concept"
+    ]
+  },
+  "first-job-script": {
+    "domains": [
+      "schedulers",
+      "systems-and-hpc"
+    ],
+    "id": "first-job-script",
+    "level": "beginner",
+    "order": 2,
+    "path": "fields/system-administration/first-week-on-a-cluster/first-job-script.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [
+        "environment-modules"
+      ],
+      "related": [
+        "slurm-intro",
+        "slurm-job-script-tale"
+      ]
+    },
+    "status": "stable",
+    "summary": "Eight tasks and eight CPUs sound the same to a person and not at all to Slurm. What each line of a job script asks for, what happens when you ask for too little, and the line Slurm ignores in silence.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
+  "first-week-on-a-cluster": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "first-week-on-a-cluster",
+    "level": "beginner",
+    "path": "fields/system-administration/first-week-on-a-cluster/README.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "hpc-gentle-introduction",
+        "linux-command-line",
+        "slurm-intro"
+      ]
+    },
+    "status": "stable",
+    "summary": "Five short pages for someone who just got a cluster account. Find the right compiler, write a job script, make Python work in a job, use eight cores properly, and question 200 logs at once.",
+    "tags": [
+      "hpc",
+      "slurm"
+    ],
+    "title": "First Week on a Cluster",
+    "type": "guide",
+    "types": [
+      "guide"
+    ]
+  },
+  "first-week-on-a-cluster-quick": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "first-week-on-a-cluster-quick",
+    "level": "beginner",
+    "order": 6,
+    "path": "fields/system-administration/first-week-on-a-cluster/quick-guide.md",
+    "reading_time_min": 3,
+    "relations": {
+      "prerequisites": [],
+      "related": [
+        "environment-modules",
+        "first-job-script",
+        "python-in-a-job",
+        "threads-or-processes",
+        "two-hundred-logs"
+      ]
+    },
+    "status": "stable",
+    "summary": "Quick guide: the module commands, one job script to copy, Python in a job, threads or processes, and the pipes that question a pile of logs. Commands and fixes only.",
+    "tags": [
+      "hpc",
+      "quick",
+      "slurm"
+    ],
+    "title": "Your First Week on a Cluster, on One Page",
+    "type": "guide",
+    "types": [
+      "guide",
+      "reference"
     ]
   },
   "food-delivery-kpis": {
@@ -6040,6 +6166,39 @@
       "guide"
     ]
   },
+  "python-in-a-job": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "python-in-a-job",
+    "level": "beginner",
+    "order": 3,
+    "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job.md",
+    "reading_time_min": 5,
+    "relations": {
+      "prerequisites": [
+        "first-job-script"
+      ],
+      "related": [
+        "conda-101",
+        "python-classes"
+      ]
+    },
+    "status": "stable",
+    "summary": "The same script, submitted from two windows, works once and fails once. How Python finds its packages, what a virtual environment is, and the one line that fixes the job.",
+    "tags": [
+      "hpc",
+      "programming",
+      "slurm"
+    ],
+    "title": "The Job That Only Worked From One Terminal: Python in a Job",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "python-iteration": {
     "domains": [
       "software-engineering"
@@ -8234,6 +8393,39 @@
       "guide"
     ]
   },
+  "threads-or-processes": {
+    "domains": [
+      "software-engineering",
+      "systems-and-hpc"
+    ],
+    "id": "threads-or-processes",
+    "level": "beginner",
+    "order": 4,
+    "path": "fields/system-administration/first-week-on-a-cluster/threads-or-processes.md",
+    "reading_time_min": 7,
+    "relations": {
+      "prerequisites": [
+        "python-in-a-job"
+      ],
+      "related": [
+        "dask-101",
+        "parallelism-in-the-hardware",
+        "the-wrong-answer-that-never-changed"
+      ]
+    },
+    "status": "stable",
+    "summary": "Eight Python threads take as long as a plain loop, eight processes are five times faster, and with tiny tasks the pool is 1,400 times slower. When each one pays off, measured.",
+    "tags": [
+      "hpc",
+      "programming"
+    ],
+    "title": "Eight Threads, Zero Seconds Saved: Python on Eight Cores",
+    "type": "concept",
+    "types": [
+      "concept",
+      "guide"
+    ]
+  },
   "threat-model-and-first-launch": {
     "domains": [
       "software-engineering",
@@ -8369,6 +8561,39 @@
     "title": "Tracking Training Runs with Weights & Biases",
     "type": "guide",
     "types": [
+      "guide"
+    ]
+  },
+  "two-hundred-logs": {
+    "domains": [
+      "system-administration",
+      "systems-and-hpc"
+    ],
+    "id": "two-hundred-logs",
+    "level": "beginner",
+    "order": 5,
+    "path": "fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md",
+    "reading_time_min": 6,
+    "relations": {
+      "prerequisites": [
+        "threads-or-processes"
+      ],
+      "related": [
+        "bash-reference",
+        "linux-logs",
+        "slurm-sacct-job-forensics"
+      ]
+    },
+    "status": "stable",
+    "summary": "200 jobs ran overnight, grep finds 14 errors, and 23 results are missing. How to question a pile of logs with grep, sort, uniq and awk, and why the most useful search looks for what isn't there.",
+    "tags": [
+      "hpc",
+      "programming"
+    ],
+    "title": "Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs",
+    "type": "concept",
+    "types": [
+      "concept",
       "guide"
     ]
   },

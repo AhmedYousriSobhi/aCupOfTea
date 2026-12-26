@@ -26,5 +26,7 @@
   [`quick`](/.docs/generated/explore/tags/quick.md)
 - [Two Claude Accounts at Once on Linux](/tips/claude-desktop-second-account.md) — Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong. *(beginner · 2 min)*  
   [`quick`](/.docs/generated/explore/tags/quick.md)
+- [Your First Week on a Cluster, on One Page](/fields/system-administration/first-week-on-a-cluster/quick-guide.md) — Quick guide: the module commands, one job script to copy, Python in a job, threads or processes, and the pipes that question a pile of logs. Commands and fixes only. *(beginner · 3 min)*  
+  [`hpc`](/.docs/generated/explore/tags/hpc.md) [`quick`](/.docs/generated/explore/tags/quick.md) [`slurm`](/.docs/generated/explore/tags/slurm.md)
 
 [All tags](/.docs/generated/explore/tags.md)
