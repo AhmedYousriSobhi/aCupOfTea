@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/two-hundred-logs/">
+<meta name="description" content="200 jobs ran overnight, grep finds 14 errors, and 23 results are missing. How to question a pile of logs with grep, sort, uniq and awk, and why the most useful search looks for what isn&#x27;t there.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs">
+<meta property="og:description" content="200 jobs ran overnight, grep finds 14 errors, and 23 results are missing. How to question a pile of logs with grep, sort, uniq and awk, and why the most useful search looks for what isn&#x27;t there.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/two-hundred-logs/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/two-hundred-logs/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/first-week-on-a-cluster/two-hundred-logs"></script>
+<main>
+<h1>Fourteen Errors, Twenty-Three Missing Runs: Searching 200 Logs</h1>
+<p><em>200 jobs ran overnight, grep finds 14 errors, and 23 results are missing. How to question a pile of logs with grep, sort, uniq and awk, and why the most useful search looks for what isn&#x27;t there.</em></p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-logs-opening.svg" alt="A grid of 200 small squares, one per run. 177 are green, 14 are red and 9 are grey with a question mark." loading="lazy"></p>
+<p>Friday, 08:50. The meeting is at ten. Two hundred jobs ran overnight, and the queue is empty, which is a lovely thing to see before coffee.</p>
+<p>Amal knows better than to trust it. She searches the logs for errors, and finds fourteen. Fourteen out of two hundred, on a first try, in a first week. She could live with that. She could put it on a slide.</p>
+<p>Then she counts the results. Not two hundred minus fourteen. Twenty-three are missing.</p>
+<blockquote><p>Day 5 of <a href="../../../../fields/system-administration/first-week-on-a-cluster/">Amal&#x27;s first week</a>, and the last one. Seventy minutes, two hundred logs, and three questions: who complained, what about, and who said nothing. The people are invented, and the logs are made by <a href="../../../../fields/system-administration/first-week-on-a-cluster/code/make-logs.py">a small script</a>, so you can have the same 200. The commands and their answers are real.</p></blockquote>
+<h2>The number that was much too big</h2>
+<p>&quot;Fourteen&quot; wasn&#x27;t her first answer. It&#x27;s worth going back five minutes, because the first one nearly ruined her morning.</p>
+<p>She started sensibly, by opening one log to see what a good run looks like:</p>
+<pre><code class="language-text">$ cat logs/run-001.log
+run 001 on node07
+reading input.dat
+step 1 of 5, residual 1e-01
+step 2 of 5, residual 1e-02
+warning: 0 errors in halo check
+...
+step 5 of 5, residual 1e-05
+finished in 439 s</code></pre>
+<p>That&#x27;s a pleasant little story, and there are a hundred and ninety-nine more of them. Nobody reads those before ten. What you do with a crowd is ask it a question, and let <code>grep</code> bring you the lines that answer. The obvious question first, who has an error?</p>
+<pre><code class="language-text"># -i: ignore upper and lower case; wc -l counts the lines
+$ grep -i error logs/*.log | wc -l
+296</code></pre>
+<p>Two hundred and ninety-six. In two hundred runs. For a few seconds she&#x27;s composing a different kind of slide.</p>
+<p>Then Tuesday&#x27;s habit kicks in: look at the thing itself before you believe the number about it.</p>
+<pre><code class="language-text">$ grep -i error logs/*.log | head -2
+logs/run-001.log:warning: 0 errors in halo check
+logs/run-001.log:warning: 0 errors in halo check</code></pre>
+<p><em>Zero</em> errors. It&#x27;s good news. Idris&#x27;s program says, several times per run, that nothing is wrong, and it uses the word &quot;errors&quot; to say it. The search did exactly what she&#x27;d typed, and what she&#x27;d typed was the wrong question. The real complaints look different. They shout:</p>
+<pre><code class="language-text"># -l prints the file name, once, instead of every line
+$ grep -l ERROR logs/*.log | wc -l
+14</code></pre>
+<p>That&#x27;s the fourteen. From two hundred and ninety-six to fourteen, by asking for the word in capitals. It&#x27;s 08:55, and the pulse is coming down.</p>
+<h2>Fourteen errors that were three</h2>
+<p>Now, what are they complaining about? She lets them speak:</p>
+<pre><code class="language-text"># -h leaves the file names out
+$ grep -h ERROR logs/*.log
+ERROR: No space left on device
+ERROR: No space left on device
+ERROR: cell 3235 has negative volume
+ERROR: cell 5231 has negative volume
+...</code></pre>
+<p>Fourteen lines. She could read them, she has an hour. But she also has a feeling that this won&#x27;t be the last time in her life that she sits in front of a pile of logs, and the next pile may have fourteen thousand. So instead of reading she builds something that reads for her.</p>
+<p>It isn&#x27;t one clever command. It&#x27;s four dull ones, each doing a single small thing, with a <strong>pipe</strong> (<code>|</code>) in between that hands the result to the next:</p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-sc-pipe.svg" alt="Error lines flow through four small commands. grep keeps the ERROR lines; sed turns every number into N, so lines about different cells become the same line; sort puts equal lines next to each other; uniq -c counts each group: 8 negative volume, 4 no space, 2 nan." loading="lazy"></p>
+<ol><li><code>grep -h ERROR</code> keeps the lines that shout: fourteen of them, in file order.</li><li><code>sed</code> replaces every number with an <code>N</code>. Eight different cells become the same complaint.</li><li><code>sort</code> puts equal lines next to each other.</li><li><code>uniq -c</code> counts each group. Fourteen errors are three problems.</li></ol>
+<pre><code class="language-text"># keep, blur the numbers, group, count, biggest first
+$ grep -h ERROR logs/*.log | sed &#x27;s/[0-9][0-9]*/N/g&#x27; |
+    sort | uniq -c | sort -rn
+      8 ERROR: cell N has negative volume
+      4 ERROR: No space left on device
+      2 ERROR: residual is nan</code></pre>
+<p>And with that the morning looks manageable. Fourteen runs didn&#x27;t go wrong in fourteen ways. Eight had settings that make no physical sense, and those are Amal&#x27;s own fault. Four ran out of disk, which is a mail. Two hit a real bug, and Idris will be so pleased to hear from her.</p>
+<p>Noura leans over at this point. She has used this trick for two years and never got it to come out right: she always sees the same error several times, with different counts. Amal looks at her version. There&#x27;s no <code>sort</code> in it.</p>
+<p>That&#x27;s the step everybody drops, because it seems to be there for tidiness. It isn&#x27;t. <code>uniq</code> has a very short memory, and compares a line only with the one right before it. Leave the <code>sort</code> out and &quot;No space left on device&quot; shows up three times, with a 2, a 1 and a 1, and nothing on the screen suggests that anything is wrong.</p>
+<p>Run the first command. Look. Add one <code>|</code>, run again, look again. A long pipe that prints a wrong number looks exactly like one that prints a right one, and the mistake is always in the step you didn&#x27;t look at.</p>
+<p>Three problems, all with names. It&#x27;s five past nine. That explains fourteen runs.</p>
+<p>It doesn&#x27;t explain twenty-three.</p>
+<h2>The search for what isn&#x27;t there</h2>
+<p>She counts the finishes, to be sure. Every good run ends with the same words:</p>
+<pre><code class="language-text"># the last line of a good run
+$ grep -l &#x27;finished in&#x27; logs/*.log | wc -l
+177</code></pre>
+<p>Two hundred minus 177 is 23. Fourteen of those left a message. So there are nine runs that didn&#x27;t finish, and didn&#x27;t complain.</p>
+<p>If she&#x27;d stopped at &quot;fourteen errors&quot;, she&#x27;d have stood in front of her group with nine holes in her results, and not known it. The first person to notice would have been the one with the most uncomfortable question.</p>
+<p>☕ They have no error line, so no search for errors will ever find them. What do you search for?</p>
+<p>This is the point where it helps to turn the question round. Don&#x27;t look for the bad news. Look for the <em>good</em> news, and ask who hasn&#x27;t got any. <code>grep</code> can do that, with a capital <code>-L</code>: list the files where nothing matches.</p>
+<pre><code class="language-text"># -E allows &quot;this|that&quot;; -L: files that have neither
+$ grep -LE &#x27;finished in|ERROR&#x27; logs/*.log
+logs/run-057.log
+logs/run-084.log
+logs/run-120.log
+...
+$ tail -n 2 logs/run-057.log
+reading input.dat
+step 1 of 5, residual 1e-01</code></pre>
+<p>Nine files. She opens the first. Step 1, and then nothing. Not an error, not a goodbye. It simply stops in the middle of the story.</p>
+<p>It&#x27;s an eerie thing to look at, and it makes sense once you think about who writes a log. The program does. An error message is something a program writes when things go <em>a bit</em> wrong, and it still has a moment to say so. When something stops it from outside, or the whole machine goes down, there is no moment. Nobody logs their own sudden death. The worst failures are the quiet ones.</p>
+<blockquote><p><strong>If you keep one thing:</strong> don&#x27;t count the errors. Count the finishes, and chase the difference.</p></blockquote>
+<p>Quarter past nine, nine silent runs, and no clue in any of them. Unless the clue isn&#x27;t <em>in</em> them.</p>
+<h2>Where were you last night?</h2>
+<p>If the witnesses won&#x27;t talk, ask where they were standing. The first line of every log names the machine it ran on. She already has the nine files. So: take the first line of each, pull out the fourth word with <code>awk</code>, and count. She builds it one pipe at a time, looking each time:</p>
+<pre><code class="language-text"># silent files -&gt; first line of each -&gt; 4th word -&gt; count
+$ grep -LE &#x27;finished in|ERROR&#x27; logs/*.log |
+    xargs head -qn1 | awk &#x27;{print $4}&#x27; | sort | uniq -c
+      6 node03
+      3 node07</code></pre>
+<p>Eight machines worked last night. All nine silences come from two of them.</p>
+<p>That isn&#x27;t her code, and it isn&#x27;t her settings. It isn&#x27;t a problem she could have solved by staring at her program until ten, which is what she&#x27;d have done on Monday. She writes to Rafi: <em>node03 and node07 look sick, nine jobs stopped there without a word, list attached.</em> He calls it, later, the best ticket of the month. Two names, a time, and no &quot;the cluster is broken&quot;.</p>
+<p>(<code>xargs</code> turns a list of names into arguments, so <code>head</code> opens those files. If a log&#x27;s name may contain spaces, use <code>grep -Z</code> with <code>xargs -0</code>.)</p>
+<p>There&#x27;s one more thing the logs can tell her, and she needs it right now. Nine runs are missing through no fault of their own. Is there time to run them again before ten? <code>awk</code> can add up as well as pick:</p>
+<pre><code class="language-text"># $3 is the seconds; NR is how many lines went by
+$ grep -h &#x27;finished in&#x27; logs/*.log |
+    awk &#x27;{ sum += $3; if ($3 &gt; max) max = $3 }
+         END { print NR, sum/NR, max }&#x27;
+177 406.559 560</code></pre>
+<p>177 finished runs, 407 seconds on average, and the slowest took 560. Under ten minutes, even if she&#x27;s unlucky. It&#x27;s twenty past nine.</p>
+<p>She sends the nine off again, with <code>--exclude=node03,node07</code> so that they can&#x27;t land in the same place, and a <code>--time</code> that finally has a reason behind it: the slowest run, plus a margin.</p>
+<h2>Ten o&#x27;clock</h2>
+<p>186 results, one picture, and a slide she hadn&#x27;t planned. It says <em>14 runs failed, here is why</em>, with three lines under it. Eight settings that can&#x27;t exist in nature, four full disks, one bug that hit twice. Somebody asks the uncomfortable question anyway, &quot;so the other 186 are fine?&quot;, and she can say yes, and how she knows.</p>
+<p>Nobody asks about the nine. She tells Rafi&#x27;s part of it herself.</p>
+<p>On Monday she couldn&#x27;t find a compiler that was right in front of her. There wasn&#x27;t a clever trick between then and now. She only got quicker at asking one kind of question. <em>Which one runs? Copies, or threads? Whose Python? Who is waiting for whom?</em> And today, <em>who said nothing?</em> None of them is about knowing the answer. They&#x27;re about not trusting the first one.</p>
+<p>Slurm, by the way, had been keeping its own version of the night all along. For a job that went quiet it&#x27;s the one to believe: <a href="../../../../fields/schedulers/slurm-sacct-job-forensics/"><code>sacct</code></a> says how each job ended, even when the log doesn&#x27;t.</p>
+<p>And next week? Her group liked the picture. They&#x27;d like it again, please, with the waves a hundred times finer. That won&#x27;t fit on one machine any more, and <a href="../../../../programming/parallel-programming/mpi/">that&#x27;s another story</a>.</p>
+<h3>Try it: find the nine</h3>
+<blockquote><p><strong>What it shows:</strong> the same 200 logs. Add one command at a time and see what each step passes to the next. <strong>Start with:</strong> <em>Who complained?</em>, then take the <code>sort</code> out and watch the counts lie.</p></blockquote>
+<p><a href="../../../../fields/system-administration/first-week-on-a-cluster/labs/log-hunt.html">Log hunt lab</a></p>
+<hr>
+<p>Run on Ubuntu 26.04 with GNU grep 3.12, GNU awk 5.3.2 and the uutils <code>sort</code> and <code>uniq</code> that come with it. The script uses a fixed seed, so your 200 logs give the same numbers. On some systems <code>grep</code> is another program in disguise (<code>grep --version</code> tells you); the options on this page are common, but not every one is in every <code>grep</code>.</p>
+<h2>References</h2>
+<ul><li><a href="https://www.gnu.org/software/grep/manual/grep.html">GNU grep manual</a>: <code>-l</code>, <code>-L</code>, <code>-h</code> and <code>-E</code>.</li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html">uniq in GNU coreutils</a>: why the lines must be next to each other.</li><li><a href="https://slurm.schedmd.com/sbatch.html">sbatch, <code>--exclude</code></a>: keep a job away from certain nodes.</li><li><a href="https://www.gnu.org/software/gawk/manual/gawk.html">GNU awk manual</a>: fields, <code>NR</code> and <code>END</code>.</li></ul>
+<p><a href="../../../../#/fields/system-administration/first-week-on-a-cluster/two-hundred-logs">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

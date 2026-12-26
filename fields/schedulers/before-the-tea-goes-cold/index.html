@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Before the Tea Goes Cold: One Ticket, Seven Causes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/before-the-tea-goes-cold/">
+<meta name="description" content="A small Slurm cluster in your browser. The same ticket hides seven different causes, every command cools your tea, and the debrief shows what you knew before you touched anything.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Before the Tea Goes Cold: One Ticket, Seven Causes">
+<meta property="og:description" content="A small Slurm cluster in your browser. The same ticket hides seven different causes, every command cools your tea, and the debrief shows what you knew before you touched anything.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/before-the-tea-goes-cold/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/before-the-tea-goes-cold/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/schedulers/before-the-tea-goes-cold"></script>
+<main>
+<h1>Before the Tea Goes Cold: One Ticket, Seven Causes</h1>
+<p><em>A small Slurm cluster in your browser. The same ticket hides seven different causes, every command cools your tea, and the debrief shows what you knew before you touched anything.</em></p>
+<p>You have just poured a cup. The first ticket of the day is already there:</p>
+<p><img src="../../../fields/schedulers/images/tea-ticket.svg" alt="Terminal window. Laila writes: my job is pending since yesterday, is the cluster broken? Under it, job 14 in state PD with its reason covered by a yellow strip saying seven things fit here. A steaming cup of tea stands on the right." loading="lazy"></p>
+<p>You have read this sentence before. You will read it again next week, from somebody else, and it will mean something completely different. That is the annoying part of the job: people report what they <em>see</em>, and seven different problems look exactly like this from Laila&#x27;s chair.</p>
+<p>So here is a small cluster where you can be wrong for free. You type, it answers, and it remembers what you did to it.</p>
+<h2>The tea is the clock</h2>
+<p>There is no countdown. The cup cools only when you run something: a look costs a minute, a change costs two. Read an answer for a quarter of an hour if you like, the tea does not mind. <strong>Thinking is free. Typing is not.</strong></p>
+<p>Nobody loses because the tea went cold. It only tells you how long you walked around before you knew.</p>
+<h2>Try it: one ticket, seven causes</h2>
+<blockquote><p><strong>What it shows:</strong> the same complaint with a different cause behind it each time. Find the cause, do what it needs (sometimes that is nothing at all), then answer Laila. <strong>Start with:</strong> <code>squeue</code>, and read it all the way to the right.</p></blockquote>
+<p><a href="../../../fields/schedulers/labs/before-the-tea-goes-cold.html">Before the tea goes cold</a></p>
+<p><code>squeue</code> says job 14 is <code>PD</code> with <code>ReqNodeNotAvail, May be reserved for other job</code>. Nothing is reserved. Three of the seven causes still fit.</p>
+<p><code>sinfo -R</code> says cn004 is drained, <code>SlurmdSpoolDir is fu</code>, cut at 20 characters. Two causes left.</p>
+<p><code>ssh cn004 du -sh /tmp /var/log /var/spool/slurmd</code> says 108G, 412M and 3.1M. The folder in the error message is innocent, <code>/tmp</code> is not. One cause left, and only now is it time to touch anything. The scratch folder belongs to job 9, and <code>squeue</code> no longer knows job 9, so remove it, <strong>then</strong> <code>scontrol update nodename=cn004 state=resume</code>.</p>
+<p>Do those last two in the other order and the node takes Laila&#x27;s job, fails to start it, and drains itself again.</p>
+<h2>The part to look at twice</h2>
+<p>When you close a ticket, the debrief lists your commands with seven small cups next to each one. A full cup is a cause that was still possible at that moment.</p>
+<p>Nobody wrote those numbers down in advance. There are seven clusters, one per cause, and your commands are run again on all of them. If two clusters gave you the same answers, you could not have told them apart, whatever your gut was saying.</p>
+<p>That shows you something a real cluster never will: whether your fix was a <strong>conclusion or a guess</strong>. Both can work. Only one of them works next week.</p>
+<p>Ask which causes would answer differently. If they would all say the same thing, the command is only there to make you feel busy, and it costs a minute of tea.</p>
+<h2>The file that is gone and still here</h2>
+<p>One of the seven deserves a proof, because it sounds made up: a disk that is 100% full, with nothing on it. We filled a 20 MB filesystem with one file, let a process hold that file open, and deleted it:</p>
+<pre><code class="language-text"># df asks the filesystem how much is used: all of it
+$ df -h /tmp/teafs
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            20M   20M     0 100% /tmp/teafs
+
+# du adds up the files it can find: there are none
+$ du -sh /tmp/teafs
+0	/tmp/teafs
+
+# lsof +L1 lists open files that no longer have a name
+$ lsof +L1 /tmp/teafs
+COMMAND     PID USER FD   TYPE DEVICE SIZE/OFF NLINK NODE NAME
+sleep   1677372 root 3r   REG  0,121 20971520     0    2 /tmp/teafs/ckpt (deleted)</code></pre>
+<p>A new write failed with <code>No space left on device</code>. We ended the process, and <code>df</code> went to 0% in the same second. The process was only <em>reading</em> the file, so a forgotten <code>tail -f</code> is enough.</p>
+<h2>The seven, when you are done</h2>
+<p>Folded, because reading it first is reading the last page of a detective story.</p>
+<table><thead><tr><th>What Slurm said</th><th>What it was</th><th>The whole story</th></tr></thead><tbody><tr><td><code>PartitionTimeLimit</code></td><td>3 days asked, 2 allowed</td><td><a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Reading the reason column</a></td></tr><tr><td><code>DependencyNeverSatisfied</code></td><td>the job before it had failed</td><td><a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Reading the reason column</a></td></tr><tr><td><code>JobHeldUser</code></td><td>a hold forgotten in the script</td><td><a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Reading the reason column</a></td></tr><tr><td><code>Resources</code></td><td>nothing, it was first in line</td><td><a href="../../../fields/schedulers/slurm-pending-jobs/who-goes-first/">Who goes first</a></td></tr><tr><td><code>ReqNodeNotAvail</code>, node drained</td><td>old scratch files filled the disk</td><td><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full/">SlurmdSpoolDir is full</a></td></tr><tr><td><code>ReqNodeNotAvail</code>, node drained</td><td>a deleted file, still held open</td><td><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-spool-dir-full/">SlurmdSpoolDir is full</a></td></tr><tr><td><code>ReqNodeNotAvail</code>, node drained</td><td>a job that could not be killed</td><td><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed/">Kill task failed</a></td></tr></tbody></table>
+<blockquote><p>[!NOTE] The cluster is a script in your browser, not Slurm. Its reasons and reactions follow the pages above; the people, nodes and minutes are invented. The deleted-file run was done on Linux 7.0 with a tmpfs, not on a compute node.</p></blockquote>
+<p>And if the ticket turns out to be the one where nothing is wrong: well done, put the keyboard down. That cup is still warm.</p>
+<p><a href="../../../#/fields/schedulers/before-the-tea-goes-cold">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

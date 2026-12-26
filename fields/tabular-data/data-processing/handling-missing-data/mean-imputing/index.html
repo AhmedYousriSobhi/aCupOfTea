@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>One Average for Studios and Villas Is Wrong</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/mean-imputing/">
+<meta name="description" content="How to fill missing values with a column mean, or with a mean per category, in pandas.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="One Average for Studios and Villas Is Wrong">
+<meta property="og:description" content="How to fill missing values with a column mean, or with a mean per category, in pandas.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/mean-imputing/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/mean-imputing/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/tabular-data/data-processing/handling-missing-data/mean-imputing"></script>
+<main>
+<h1>One Average for Studios and Villas Is Wrong</h1>
+<p><em>How to fill missing values with a column mean, or with a mean per category, in pandas.</em></p>
+<blockquote><p><strong>Part of [handling missing data](/fields/tabular-data/data-processing/handling-missing-data/README.md).</strong> Filling a gap with the column mean is the first thing everyone tries. By the end you will know when it works, when it makes the data worse, and the one-line fix of a mean per group. Omar and his listings are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Omar&#x27;s price column</h2>
+<p>Omar has 4000 rental listings of four types and <code>20%</code> of the prices are missing. He fills them with the average price, the way every tutorial does. The result is a column that looks complete and is wrong by more than the prices vary: studios get a villa-ish price and villas a studio-ish one. He then fills the same gaps with the average per type.</p>
+<p>The typical size of the miss: how far the filled-in prices are from the true ones, in the same units as the price. Smaller is better, and it can only be computed here because the data is invented, so we know the true prices.</p>
+<pre><code class="language-python">import numpy as np                              # arrays and random numbers
+
+rng = np.random.default_rng(32)                 # seeded: every run matches
+kinds = [&quot;Studio&quot;, &quot;Apartment&quot;, &quot;Villa&quot;, &quot;Cabin&quot;]   # the categorical column B
+mean_price = {&quot;Studio&quot;: 890, &quot;Apartment&quot;: 965, &quot;Villa&quot;: 1090, &quot;Cabin&quot;: 690}
+kind = rng.choice(kinds, 4000)                  # each listing has one type
+price = np.array([rng.normal(mean_price[k], 60) for k in kind])  # column A
+gone = rng.random(4000) &lt; 0.2                   # 20% of prices are missing
+known = ~gone                                   # rows we still have
+
+
+def report(name, filled):                       # score one way of filling
+    err = np.sqrt(np.mean((filled[gone] - price[gone]) ** 2))  # RMSE
+    print(f&quot;{name:&lt;18} {err:6.1f} {filled.std():7.1f}&quot;)  # error, spread
+
+
+print(&quot;fill with           RMSE    std&quot;)        # header
+print(f&quot;{&#x27;(true values)&#x27;:&lt;18} {&#x27;-&#x27;:&gt;6} {price.std():7.1f}&quot;)  # the truth
+glob = np.where(gone, price[known].mean(), price)   # one mean for everybody
+report(&quot;one global mean&quot;, glob)                 # method 1: df.A.fillna(mean)
+means = {k: price[known &amp; (kind == k)].mean() for k in kinds}  # step 1
+group = np.where(gone, [means[k] for k in kind], price)  # step 2: per type
+report(&quot;mean per type&quot;, group)                  # method 2: the dictionary
+print({k: round(v) for k, v in means.items()})  # the dictionary itself</code></pre>
+<pre><code class="language-text">fill with           RMSE    std
+(true values)           -   156.4
+one global mean     155.0   139.5
+mean per type        57.5   154.4
+{&#x27;Studio&#x27;: 891, &#x27;Apartment&#x27;: 964, &#x27;Villa&#x27;: 1092, &#x27;Cabin&#x27;: 693}</code></pre>
+<p>The global mean is off by <code>155.0</code> on average, which is about the spread of the prices themselves (<code>156.4</code>): the fill is no better than guessing the middle. The mean per type is off by <code>57.5</code>, because a villa is now filled with villa prices. Notice the <code>std</code> column too: the global fill shrinks the spread to <code>139.5</code>, the per-type one keeps it near the truth (<code>154.4</code>). That is the step-by-step code of the original, with the dictionary printed last.</p>
+<blockquote><p><strong>Takeaway:</strong> a mean is a fair fill only when the group does not matter. When the value depends on a category, compute the mean per category.</p></blockquote>
+<p>If another column explains the value, take the average within that group. If you take it across everybody, you have decided the group does not matter.</p>
+<h2>The original guide</h2>
+<p>It is recommend to read <strong>determineMissingValues</strong> before starting.</p>
+<h2>Methods for Handling Missing Values: <strong>Mean Imputing</strong></h2>
+<p>The Idea here is to get the average value of certain column to fill the missing values with it.</p>
+<pre><code class="language-python"># replace each missing value in column A with the mean of A
+df[&#x27;A&#x27;] = df.A.fillna(df.A.mean())</code></pre>
+<p>But In case that, the average value is depending on other certain categorical values, So it is recommended to calculate each mean for each unique categorical value</p>
+<h3>Step#1: Calculate the average value per categorical feature</h3>
+<p>In Omar&#x27;s run (the script at the top): one global mean gives an error (RMSE) of <code>155.0</code>, the mean per type <code>57.5</code>.</p>
+<pre><code class="language-python"># Calculate the average value for feature numeical_col &#x27;A&#x27; based on each categorical_col unique value &#x27;B&#x27;.
+fill_value = (
+    df.groupby(&#x27;B&#x27;)
+    .agg({&#x27;A&#x27;:&#x27;mean&#x27;})
+    # In case, it&#x27;s required to have integer values only
+    .round()
+    # Convert the dataframe into dictionary with list values
+    .T.to_dict(&#x27;list&#x27;)
+)
+
+display(fill_value)</code></pre>
+<p>The output should be like:</p>
+<pre><code class="language-python">{&#x27;Apartment&#x27;: [965.0],
+ &#x27;Cabin&#x27;: [688.0],
+ &#x27;Chalet&#x27;: [1207.0],
+ &#x27;Clinic&#x27;: [1159.0],
+ &#x27;Duplex&#x27;: [1127.0],
+ &#x27;Family House&#x27;: [228.0],
+ &#x27;Office&#x27;: [1121.0],
+ &#x27;Penthouse&#x27;: [989.0],
+ &#x27;Retail&#x27;: [1023.0],
+ &#x27;Serviced Apartment&#x27;: [823.0],
+ &#x27;Studio&#x27;: [887.0],
+ &#x27;Townhouse&#x27;: [1201.0],
+ &#x27;Twinhouse&#x27;: [1151.0],
+ &#x27;Villa&#x27;: [1093.0]}</code></pre>
+<h3>Step#2: Impute the missing values based on that dictionary</h3>
+<blockquote><p>[!NOTE] The lookup <code>fill_value.get(x)[0]</code> fails with a <code>TypeError</code> for any row whose category has no known value at all, or whose category is itself missing: <code>.get</code> returns <code>None</code>, and <code>None[0]</code> is an error. The <code>groupby</code> also leaves out rows with a missing category. The original code is kept as written.</p></blockquote>
+<pre><code class="language-python"># fill the gaps in A with the mean of that row&#x27;s own category
+df[&#x27;A&#x27;] = (
+    df.A
+    # for every row, look up the mean of its category in B (the first item of the list)
+    .fillna(
+        df.B.apply(lambda x: fill_value.get(x)[0])
+        )
+)</code></pre>
+<h2>Never again</h2>
+<ul><li>Never fill a column with one mean without checking what explains it. A category column usually does.</li><li>Never trust a per-group mean from a group with two or three known rows; fall back to the global mean for those.</li><li>Never impute before the train-test split using the whole table: the means must come from the training rows only.</li></ul>
+<p><strong>Next:</strong> when the value depends on several columns at once, see <a href="../../../../../fields/tabular-data/data-processing/handling-missing-data/regression-imputing/">regression imputing</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">global mean     fillna(df.A.mean()); fast, shrinks the spread, ignores groups
+group mean      groupby(B).A.mean() as a dictionary, then fillna with the lookup
+in the script   RMSE 155.0 (global) vs 57.5 (per type); std 139.5 vs 154.4 (truth 156.4)
+watch out       categories with no known value; fit the means on training rows only</code></pre>
+<p><strong>Takeaway:</strong> the group often explains the value. Average inside it.</p>
+<p><a href="../../../../../#/fields/tabular-data/data-processing/handling-missing-data/mean-imputing">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

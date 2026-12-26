@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Predicting the Gaps, and Making the Data Too Tidy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/regression-imputing/">
+<meta name="description" content="How to fill missing values by predicting them with a regression model built on the other features.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Predicting the Gaps, and Making the Data Too Tidy">
+<meta property="og:description" content="How to fill missing values by predicting them with a regression model built on the other features.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/regression-imputing/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-missing-data/regression-imputing/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/tabular-data/data-processing/handling-missing-data/regression-imputing"></script>
+<main>
+<h1>Predicting the Gaps, and Making the Data Too Tidy</h1>
+<p><em>How to fill missing values by predicting them with a regression model built on the other features.</em></p>
+<blockquote><p><strong>Part of [handling missing data](/fields/tabular-data/data-processing/handling-missing-data/README.md).</strong> Regression imputing fills a gap with a prediction instead of an average. By the end you will know why it beats the mean, and the one thing it quietly does to your data. Nadia and her patients are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Nadia&#x27;s skinfold column</h2>
+<p>Nadia has 2000 patients and <code>30%</code> of the skinfold thickness is missing, while BMI is complete and tied to it. The mean fill ignores BMI. A regression of skinfold on BMI uses it. She scores three fills on the rows she hid, where she knows the truth.</p>
+<p>A prediction lies exactly on the regression line, with none of the noise real values have. Fill 30% of a column with points on a line and the line looks tighter than it ever was.</p>
+<pre><code class="language-python">import numpy as np                              # arrays and random numbers
+
+rng = np.random.default_rng(33)                 # seeded: every run matches
+n = 2000                                        # patients, invented
+bmi = rng.normal(32, 6, n)                      # a column that is complete
+skin = 0.9 * bmi + rng.normal(0, 4, n)          # tied to bmi, plus noise
+gone = rng.random(n) &lt; 0.3                      # 30% of skin is missing
+known = ~gone                                   # rows we still have
+
+
+def report(name, filled):                       # score one way of filling
+    err = np.sqrt(np.mean((filled[gone] - skin[gone]) ** 2))   # RMSE
+    corr = np.corrcoef(bmi, filled)[0, 1]       # link to bmi after filling
+    print(f&quot;{name:&lt;12} {err:5.2f} {filled.std():5.2f} {corr:6.2f}&quot;)  # row
+
+
+print(&quot;fill with    RMSE   std   corr&quot;)         # header
+print(f&quot;{&#x27;(truth)&#x27;:&lt;12} {&#x27;-&#x27;:&gt;5} {skin.std():5.2f} &quot;
+      f&quot;{np.corrcoef(bmi, skin)[0, 1]:6.2f}&quot;)   # what we want to recover
+mean_fill = np.where(gone, skin[known].mean(), skin)   # centre of the column
+report(&quot;mean&quot;, mean_fill)                       # fill with one value
+slope, icpt = np.polyfit(bmi[known], skin[known], 1)   # the regression line
+reg_fill = np.where(gone, slope * bmi + icpt, skin)    # points on the line
+report(&quot;regression&quot;, reg_fill)                  # fill with predictions
+noisy = reg_fill + gone * rng.normal(0, 4, n)   # put the noise back
+report(&quot;reg + noise&quot;, noisy)                    # the usual repair</code></pre>
+<pre><code class="language-text">fill with    RMSE   std   corr
+(truth)          -  6.57   0.80
+mean          6.39  5.54   0.68
+regression    3.93  6.24   0.85
+reg + noise   5.65  6.60   0.81</code></pre>
+<p>On the hidden rows, the mean is off by <code>6.39</code>; the regression by <code>3.93</code>. But look at the other two columns. The true spread of the column is <code>6.57</code>; the mean fill shrinks it to <code>5.54</code>, the regression fill is closer (<code>6.24</code>). And the true correlation with BMI is <code>0.80</code>: the mean fill cuts it to <code>0.68</code>, the regression fill raises it to <code>0.85</code>. Putting the noise back (<code>reg + noise</code>) lands at <code>0.81</code>, near the truth, at the cost of a bigger error per row (<code>5.65</code>).</p>
+<blockquote><p><strong>Takeaway:</strong> regression imputing gives the best single guess for each gap, and a column that is a little too neat. If the next step looks at correlations or variance, add noise back or use multiple imputation.</p></blockquote>
+<p>A prediction is the most likely value, not a sample of the possible ones. Use it to fill for a model, be careful using it to measure spread or correlation.</p>
+<h2>The original guide</h2>
+<p>It is recommened to read <strong>determineMissingValues</strong> before starting.</p>
+<h2>Methods for Handling Missing Values: <strong>Regression Imputing</strong></h2>
+<p>From <a href="https://www.kaggle.com/code/shashankasubrahmanya/missing-data-imputation-using-regression">kaggle notebook</a>, the author tried to explain how to use the regression imputing method for missing values.</p>
+<p>The Reason for not just imputing the missing values by the <strong>Measure of centeral tendency</strong>, as this would lead to over(under)estimate, which means we add some bias in our estimation.</p>
+<p>For example, a person who earns just enough to meet his daily needs might not be comfortable in mentioning his salary, and thus the value for the variable salary would be missing for such a person. However, if we impute it with the mean value of the variable, we are overestimating that person&#x27;s salary and thus introducing bias in our analysis.</p>
+<p>So an interesting method to use is <strong>Regression Imputing</strong> which we estimate the missing values by Regression using other variables as parameters.</p>
+<p>Continuting the <strong>determineMissingValues</strong> markdown file, we saw that, there were around 5 features with missing values in the diabetes dataset, so we can&#x27;t just directly use Regression Imputation to impute one of them as the predictors contain missing data themselves.</p>
+<p>This is called <strong>Catch-22</strong> a problematic situation for which the only solution is denied by a circumstance inherent in the problem or by a rule. It was taken from the show-business catch-22 &quot;no work unless you have an agent, no agent unless you&#x27;ve worked Mary Murphy. also : the circumstance or rule that denies a solution.&quot;</p>
+<pre><code class="language-python"># the five columns whose zeros were turned into NaN
+missing_columns = [&quot;Glucose&quot;, &quot;BloodPressure&quot;, &quot;SkinThickness&quot;, &quot;Insulin&quot;, &quot;BMI&quot;]</code></pre>
+<p>We can avoid this Catch-22 situation by initially imputing all the variables with missing values using some trivial methods like Simple Random Imputation (we impute the missing data with random observed values of the variable) which is later followed by Regression Imputation of each of the variables iteratively.</p>
+<pre><code class="language-python"># fill one column with random values drawn from its own observed values
+def random_imputation(df, feature):
+
+    # how many values are missing in this column
+    number_missing = df[feature].isnull().sum()
+    
+    # the values we do have
+    observed_values = df.loc[df[feature].notnull(), feature]
+    
+    # write a random observed value into each missing spot of the new copy column (_imp)
+    df.loc[df[feature].isnull(), feature + &#x27;_imp&#x27;] = np.random.choice(observed_values, number_missing, replace = True)
+    
+    # give the dataframe back
+    return df</code></pre>
+<p>Then we apply this function on each of column of the columns which contains missing values.</p>
+<pre><code class="language-python"># for each column with gaps
+for feature in missing_columns:
+    # start the _imp copy as the original column
+    df[feature + &#x27;_imp&#x27;] = df[feature]
+    # fill its gaps randomly
+    df = random_imputation(df, feature)</code></pre>
+<p>Now we have none missing columns, which will help us use the regression imputing on each target missing column, based on other features.</p>
+<pre><code class="language-python"># an empty table to hold the regression-filled versions
+deter_data = pd.DataFrame(columns = [&quot;Det&quot; + name for name in missing_columns])
+
+# repeat for each column with gaps
+for feature in missing_columns:
+        
+    # start from the randomly filled column
+    deter_data[&quot;Det&quot; + feature] = df[feature + &quot;_imp&quot;]
+    
+    # the predictors: every column except the five with gaps and this feature copy
+    parameters = list(set(df.columns) - set(missing_columns) - {feature + &#x27;_imp&#x27;})
+    
+    #Create a Linear Regression model to estimate the missing data
+    model = linear_model.LinearRegression()
+   
+    # learn the link between the predictors and the filled column
+    model.fit(X = df[parameters], y = df[feature + &#x27;_imp&#x27;])
+    
+    #observe that I preserve the index of the missing data from the original dataframe
+    deter_data.loc[df[feature].isnull(), &quot;Det&quot; + feature] = model.predict(df[parameters])[df[feature].isnull()]
+
+    # draw the missing-data map of the new table (it should have no gaps)
+    mno.matrix(deter_data, figsize = (20,5))</code></pre>
+<h3>Disadvantage</h3>
+<p>In Nadia&#x27;s run (the script at the top): the mean fill has an error of <code>6.39</code>, the regression fill <code>3.93</code>; the regression fill keeps most of the spread (<code>6.24</code> against the true <code>6.57</code>) but makes the link with the other column stronger than it is (<code>0.85</code> against <code>0.80</code>). A major disadvantage in this method is that we reduce the inherent variability in the imputed variable. In other words, since we substitute the missing data with regression outputs, the predicted values lie along the regression hyperplane where the variable would have actually contained some noise/bias.</p>
+<p>Another point:</p>
+<p>When we compare both complete data with the incomplete data:</p>
+<ul><li>the complete data has a lesser standard deviation (thus lesser variability) than the incomplete data.</li></ul>
+<pre><code class="language-python"># side by side: the original columns and their regression-filled versions, with summary statistics
+pd.concat([df[[&quot;Insulin&quot;, &quot;SkinThickness&quot;]], deter_data[[&quot;DetInsulin&quot;, &quot;DetSkinThickness&quot;]]], axis = 1).describe().T</code></pre>
+<h3>Conclusion</h3>
+<p>Regression Imputation might not serve as the best method when a variable is missing majority of it&#x27;s data, as in case of insulin. In these cases we have to use more powerful approaches as <strong>Maximum Likelihood Imputation</strong> and <strong>Multple Imputaton</strong>.</p>
+<h2>Never again</h2>
+<ul><li>Never impute a column with a regression and then report its standard deviation or correlations as if the filled values were measured.</li><li>Never fit the imputing regression on the whole table before the train-test split; the test rows would leak into the fill.</li><li>Never use it on a column that is mostly missing: the regression is then fitted on a handful of rows.</li></ul>
+<p><strong>Next:</strong> back to the simpler fill with <a href="../../../../../fields/tabular-data/data-processing/handling-missing-data/mean-imputing/">mean imputing</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">mean fill        one value; RMSE 6.39; spread 5.54; corr with BMI 0.68
+regression fill  points on a line; RMSE 3.93; spread 6.24; corr 0.85 (truth 0.80)
+reg + noise      spread 6.60; corr 0.81; RMSE 5.65
+catch-22         predictors with gaps: random-fill first, then regress, iterate</code></pre>
+<p><strong>Takeaway:</strong> a regression fill is the best guess for each gap and too tidy for the whole column.</p>
+<p><a href="../../../../../#/fields/tabular-data/data-processing/handling-missing-data/regression-imputing">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

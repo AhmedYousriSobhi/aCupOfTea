@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Three Forecasts That Ignored the Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-time-series/timeseriesfield/">
+<meta name="description" content="A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Three Forecasts That Ignored the Calendar">
+<meta property="og:description" content="A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-time-series/timeseriesfield/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/concept-in-time-series/timeseriesfield/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/tabular-data/concept-in-time-series/timeseriesfield"></script>
+<main>
+<h1>Three Forecasts That Ignored the Calendar</h1>
+<p><em>A step-by-step learning path for time series analysis, from the basics through data preparation, analysis techniques and forecasting to advanced techniques and practical projects.</em></p>
+<blockquote><p><strong>Part of [concept in time series](/fields/tabular-data/concept-in-time-series/README.md).</strong> Data where the order of the rows matters needs its own toolbox: components, lags, decomposition and forecasts you can score. By the end you&#x27;ll know the learning path from the basics to advanced models, and why the simplest forecasts fail when there is a season. Selim and his tea sales are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Selim&#x27;s 72 months of tea sales</h2>
+<p>Selim has six years of monthly tea sales and has to forecast the next twelve months. He keeps the last twelve months aside, then tries the three simple methods from the forecasting step below: repeat the last value, average the last year, and exponentially smooth. He scores them against the twelve months he held back.</p>
+<p>A forecast is always about the future, so the test months must come after the training months. Picking random rows lets the model see months on both sides of the ones it is tested on, which is not what forecasting will ever allow.</p>
+<p>The series is built from the three components the page describes (a trend, a yearly season and noise), so the script can check what each method recovers:</p>
+<pre><code class="language-python">import numpy as np            # arrays and random numbers
+
+rng = np.random.default_rng(14)  # seeded: every run matches
+t = np.arange(72)             # 72 months = 6 years
+y = 100 + 0.8 * t + 15 * np.sin(2 * np.pi * t / 12) + rng.normal(0, 4, 72)
+train, test = y[:60], y[60:]  # forecast the last 12 months
+
+print(&quot;first 36 months mean:&quot;, round(y[:36].mean(), 1),
+      &quot; last 36:&quot;, round(y[36:].mean(), 1))  # not stationary: the mean moves
+d = np.diff(y)                # first difference: month to month
+print(&quot;after differencing:  &quot;, round(d[:35].mean(), 2),
+      round(d[35:].mean(), 2))  # the two halves now agree
+
+
+def acf(x, lag):              # autocorrelation at one lag
+    x = x - x.mean()          # centre the series
+    return np.sum(x[lag:] * x[:-lag]) / np.sum(x * x)  # corr with the past
+
+
+print(&quot;autocorrelation of the differences at lag 1, 6, 12:&quot;,
+      [round(float(acf(d, k)), 2) for k in (1, 6, 12)])  # 12 = the season
+
+trend = np.convolve(y, np.ones(12) / 12, mode=&quot;valid&quot;)  # 12-month average
+mid = y[6:6 + len(trend)]     # months the average is centred on
+gap = mid - trend             # what is left: season + noise
+month = (np.arange(len(gap)) + 6) % 12  # calendar month of each value
+season = np.array([gap[month == m].mean() for m in range(12)])  # typical season
+resid = gap - season[month]   # whatever the season cannot explain
+print(&quot;season swing:&quot;, round(season.max() - season.min(), 1),
+      &quot; residual std:&quot;, round(resid.std(), 1))  # true values: 30 and 4
+
+
+def report(name, forecast):   # score one forecast on the test
+    err = test - forecast     # forecast errors, month by month
+    mae, mse = np.abs(err).mean(), (err ** 2).mean()  # MAE and MSE
+    print(f&quot;{name:&lt;21} {mae:6.1f} {mse:8.1f} {np.sqrt(mse):6.1f}&quot;)  # + RMSE
+
+
+level = train[0]              # exponential smoothing level
+for v in train[1:]:           # walk through the history
+    level = 0.3 * v + 0.7 * level  # recent values weigh more
+print(&quot;forecast                 MAE      MSE   RMSE&quot;)  # table header
+report(&quot;naive&quot;, np.full(12, train[-1]))  # repeat the last value
+report(&quot;moving average&quot;, np.full(12, train[-12:].mean()))  # mean of last year
+report(&quot;exp. smoothing&quot;, np.full(12, level))  # the smoothed level
+report(&quot;same month last year&quot;, train[-12:])  # a seasonal naive forecast
+slope = np.polyfit(np.arange(len(trend)), trend, 1)[0]  # trend per month
+report(&quot;last year + trend&quot;, train[-12:] + 12 * slope)  # + a year of trend</code></pre>
+<pre><code class="language-text">first 36 months mean: 114.0  last 36: 143.1
+after differencing:   0.62 0.64
+autocorrelation of the differences at lag 1, 6, 12: [0.08, -0.46, 0.31]
+season swing: 32.8  residual std: 3.5
+forecast                 MAE      MSE   RMSE
+naive                   10.7    194.9   14.0
+moving average           9.7    166.2   12.9
+exp. smoothing          15.5    325.5   18.0
+same month last year     8.9    114.6   10.7
+last year + trend        5.1     35.0    5.9</code></pre>
+<p>Read the bottom table first. The three simple methods score an RMSE of <code>14.0</code>, <code>12.9</code> and <code>18.0</code>. Copying the same month from last year does better, <code>10.7</code>, because it knows about the season. Adding one year of trend on top gives <code>5.9</code>, close to the noise itself (the noise in the data has a standard deviation of <code>4</code>). The top lines explain why: the mean of the first 36 months is <code>114.0</code> and of the last 36 <code>143.1</code> (a trend, so the series is not stationary), and the 12-month decomposition recovers a seasonal swing of <code>32.8</code> and a residual spread of <code>3.5</code>.</p>
+<blockquote><p><strong>Takeaway:</strong> a series with a trend and a season punishes any forecast that forgets either one. Start with the simplest forecasts as a baseline, score them on the held-out end of the series, and let the gap tell you what the next technique must capture.</p></blockquote>
+<p>Before any advanced model, score &quot;same as last month&quot; and &quot;same month last year&quot; on held-out months. If a complex model does not beat them clearly, it has not learned anything the calendar does not already say.</p>
+<h2>The learning path</h2>
+<p>Time series analysis is a crucial skill in the field of data science, as it allows us to extract valuable insights from data that evolves over time. Let&#x27;s break down the learning process step by step:</p>
+<h2>The basics: what a time series is made of</h2>
+<p>Time series data is a sequence of observations collected at equally spaced time intervals. These observations could be stock prices, temperature readings, sales data, and more. Start by grasping the fundamental concepts:</p>
+<ol><li><strong>Time Series Components</strong>: Time series data generally consists of three main components:<ul><li>Trend: The long-term movement or pattern in the data.</li><li>Seasonality: Repeating patterns at fixed intervals (e.g., daily, monthly, yearly).</li><li>Noise: Random fluctuations that make predictions challenging. &lt;/br&gt;</li></ul></li><li><strong>Stationarity</strong>: Stationary data has constant statistical properties over time, making it easier to model. Learn about methods to check and achieve stationarity.</li></ol>
+<p>In Selim&#x27;s series: the first 36 months average <code>114.0</code> and the last 36 <code>143.1</code>, so it is not stationary. After taking month-to-month differences, the two halves agree (<code>0.62</code> and <code>0.64</code>), which is the usual first step to make a series stationary.</p>
+<h2>Preparing and exploring the data</h2>
+<p><strong>Data Collection</strong>: Obtain a relevant time series dataset. Public sources like Kaggle, government databases, or financial data providers can be good places to start.</p>
+<p><strong>Data Cleaning</strong>: Deal with missing values, outliers, and inconsistencies. In time series data, missing values might have specific implications due to temporal dependencies.</p>
+<p><strong>Data Visualization</strong>: Plot the time series to visually identify trends, seasonality, and anomalies.</p>
+<h2>Analysis techniques: lags, averages, decomposition</h2>
+<p><strong>Autocorrelation and Lag</strong>: Understand autocorrelation, which measures the relationship between a data point and its previous points at different lags.</p>
+<p><strong>Moving Averages</strong>: Learn about simple moving averages and exponentially weighted moving averages. These techniques help in smoothing out noise and highlighting trends.</p>
+<p><strong>Decomposition</strong>: Decompose a time series into its trend, seasonality, and residual components. This aids in understanding the underlying patterns.</p>
+<p>In Selim&#x27;s series: the autocorrelation of the differenced series is <code>0.08</code> at lag 1, <code>-0.46</code> at lag 6 and <code>0.31</code> at lag 12. The pull at lag 12 is the yearly season. A 12-month moving average gave the trend; subtracting it and averaging by calendar month gave a seasonal swing of <code>32.8</code> (true value <code>30</code>) and a residual spread of <code>3.5</code> (true value <code>4</code>).</p>
+<h2>Forecasting: from naive to ARIMA</h2>
+<p><strong>Forecasting Methods</strong>: Explore various forecasting techniques:</p>
+<ul><li>Naive Methods: Using the last observed value as a forecast.</li><li>Moving Averages: Using moving average values for forecasting.</li><li>Exponential Smoothing: Weighted average of past observations, with more recent observations having higher weights.</li><li>ARIMA (AutoRegressive Integrated Moving Average): A widely-used model that combines autoregression, differencing, and moving averages.</li></ul>
+<p><strong>Model Evaluation</strong>: Use appropriate metrics like Mean Absolute Error (MAE), Mean Squared Error (MSE), and Root Mean Squared Error (RMSE) to assess the accuracy of your forecasts.</p>
+<p>In Selim&#x27;s series, on the 12 held-out months (the rows of the table at the top): naive RMSE <code>14.0</code>, moving average <code>12.9</code>, exponential smoothing <code>18.0</code>. None of them knows about the season, which is why the next step lists seasonal models such as SARIMA.</p>
+<h2>Advanced techniques: when the basics run out</h2>
+<h3>Objective</h3>
+<p>The objective of using advanced techniques in time series analysis is to improve the accuracy, interpretability, and efficiency of your models when dealing with complex and challenging time series data. These techniques address specific issues and nuances that might not be adequately handled by basic methods. Here&#x27;s a breakdown of the objectives behind using advanced techniques:</p>
+<table><thead><tr><th>Objective</th><th>Description</th></tr></thead><tbody><tr><td>Improved Accuracy and Performance</td><td>Advanced techniques are designed to capture more intricate patterns and relationships present in time series data. They can lead to more accurate forecasts and better insights, especially in cases where basic methods might not adequately capture the complexity of the data.</td></tr><tr><td>Handling Complex Patterns</td><td>Time series data can exhibit various complexities, such as multiple interacting components (trend, seasonality, etc.), irregular seasonality, sudden changes, and long-term dependencies. Advanced techniques are equipped to handle these complexities, resulting in more accurate and meaningful models.</td></tr><tr><td>Incorporating Uncertainty</td><td>Many advanced techniques provide uncertainty estimates for their predictions. This is crucial in decision-making scenarios where you need to understand the range of possible outcomes. Bayesian methods and probabilistic models are particularly adept at quantifying uncertainty.</td></tr><tr><td>Interpretable Insights</td><td>Some advanced techniques offer more interpretability, allowing you to understand the underlying drivers of the observed patterns. This is essential for making informed business decisions based on the insights from your time series analysis.</td></tr><tr><td>Robustness to Noisy Data</td><td>Real-world time series data often contains noise, outliers, and missing values. Advanced techniques can be more robust to such data imperfections, producing reliable forecasts and analyses even in the presence of noise.</td></tr><tr><td>Handling Large Datasets</td><td>As the scale of time series data grows, basic techniques might struggle to provide accurate and efficient results. Advanced techniques, such as machine learning and deep learning models, can leverage the power of modern computing resources to handle large datasets effectively.</td></tr><tr><td>Scalability and Automation</td><td>Advanced techniques can sometimes be applied in a more automated and scalable manner, reducing the manual effort required for feature engineering and model tuning. This is especially beneficial when dealing with numerous time series or frequent updates to the data.</td></tr><tr><td>Tackling Specialized Domains</td><td>Certain domains have specific characteristics that demand advanced techniques. For instance, financial time series often exhibit complex nonlinear behaviors that necessitate sophisticated modeling approaches.</td></tr></tbody></table>
+<p>In essence, the objective of using advanced techniques in time series analysis is to elevate your ability to extract meaningful insights, make accurate forecasts, and handle the unique challenges posed by time-evolving data. However, it&#x27;s important to note that while these techniques offer great potential, they might also require a deeper understanding and careful parameter tuning to achieve optimal results. It&#x27;s recommended to start with basic techniques and progressively incorporate advanced ones as you become more comfortable with the concepts and practical implementations.</p>
+<h3>Techniques</h3>
+<table><thead><tr><th>Technique</th><th>Details</th></tr></thead><tbody><tr><td><strong>Seasonal Decomposition of Time Series (STL)</strong></td><td>A more sophisticated decomposition method that handles irregular seasonality.</td></tr><tr><td><strong>Machine Learning Models</strong></td><td>Explore using machine learning algorithms like Support Vector Machines, Random Forests, and Neural Networks for time series forecasting.</td></tr><tr><td><strong>Long Short-Term Memory (LSTM)</strong></td><td>Delve into deep learning with LSTMs, a type of recurrent neural network well-suited for sequential data like time series.</td></tr><tr><td><strong>Vector Autoregression (VAR)</strong></td><td>VAR models extend the idea of autoregressive models to multiple time series variables. It&#x27;s particularly useful when you have multiple interrelated time series and want to model their interactions and dependencies.</td></tr><tr><td><strong>Seasonal Autoregressive Integrated Moving-Average (SARIMA)</strong></td><td>SARIMA is an extension of the ARIMA model that includes seasonality components. It&#x27;s suitable for time series data that exhibit both trend and seasonal patterns.</td></tr><tr><td><strong>State Space Models</strong></td><td>State space models provide a flexible framework for modeling complex time series behavior. They involve two components| the observed series and an unobserved (latent) series. Kalman filters and particle filters are often used to estimate the hidden states.</td></tr><tr><td><strong>Bayesian Structural Time Series (BSTS)</strong></td><td>BSTS is a Bayesian approach to time series forecasting. It can capture various components like trend, seasonality, and holidays, along with incorporating uncertainty estimates.</td></tr><tr><td><strong>Dynamic Time Warping (DTW)</strong></td><td>DTW is used to measure the similarity between two time series sequences, even if they have different lengths or patterns. It&#x27;s valuable for cases where alignment and shape similarity matter more than specific values.</td></tr><tr><td><strong>Gaussian Process Regression (GPR)</strong></td><td>Gaussian Process models are used for non-parametric regression, which means they can capture complex patterns without assuming a specific functional form. They are especially useful when dealing with irregular and noisy data.</td></tr><tr><td><strong>Prophet</strong></td><td>Prophet is a forecasting tool developed by Facebook that can handle time series data with strong seasonality and holiday effects. It&#x27;s designed to be user-friendly and robust, making it a good choice for quick and effective forecasting.</td></tr><tr><td><strong>DeepAR</strong></td><td>DeepAR is a deep learning model specifically designed for probabilistic time series forecasting. It&#x27;s based on recurrent neural networks (RNNs) and can capture complex patterns in the data.</td></tr><tr><td><strong>Causal Inference in Time Series</strong></td><td>If you&#x27;re interested in understanding causality and how one time series might affect another, techniques like Granger Causality, Directed Acyclic Graphs (DAGs), and various causal inference frameworks can be valuable.</td></tr><tr><td><strong>Transfer Learning for Time Series</strong></td><td>Transfer learning involves training a model on one task and transferring the knowledge to a related task. In time series analysis, this could involve pretraining on a related time series and fine-tuning on the target time series.</td></tr></tbody></table>
+<p>Remember that the choice of technique depends on the specific characteristics of your data and the problem you&#x27;re trying to solve. As you become more comfortable with time series analysis, you can experiment with these advanced techniques to tackle more complex and nuanced forecasting and analytical tasks.</p>
+<h2>Practical projects and applications</h2>
+<p><strong>Real-World Projects</strong>: Apply your knowledge to real-world time series problems. This could involve stock price prediction, demand forecasting, energy consumption analysis, and more.</p>
+<p><strong>Feature Engineering</strong>: Learn how to create relevant features for time series models, such as lag features, rolling statistics, and calendar-related features.</p>
+<p>The <a href="../../../../fields/tabular-data/concept-in-time-series/Time_Series_Analysis_Guide.ipynb">notebook in this folder</a> is the hands-on companion to this page.</p>
+<h2>Never again</h2>
+<ul><li>Never shuffle a time series or split it at random. Hold out the end and forecast it.</li><li>Never trust a forecast you have not compared with &quot;same as last month&quot; and &quot;same month last year&quot;.</li><li>Never use a plain moving average or exponential smoothing on a series with a trend or a season and expect it to follow them.</li><li>Never quote a single error number without saying which one (MAE, MSE or RMSE), because they punish big misses differently.</li></ul>
+<p><strong>Next:</strong> the clean-and-explore steps before any model are in <a href="../../../../fields/tabular-data/concept-in-machine-learning/data-eda-analysis/">data EDA and analysis</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">components     trend + seasonality + noise
+stationary     constant statistical properties over time; differencing is the usual first fix
+lags           autocorrelation compares a point with its past; a peak at the season length shows the season
+decompose      moving average gives the trend; average by calendar month gives the season; the rest is noise
+baselines      naive, moving average, exponential smoothing, same month last year; score on held-out end
+metrics        MAE, MSE, RMSE (RMSE is in the units of the data and punishes big misses)
+beyond         ARIMA, SARIMA, VAR, state space, Prophet, LSTM/DeepAR, GPR, DTW, causal inference</code></pre>
+<p><strong>Takeaway:</strong> the calendar is information. Check what a series is made of before you choose how to forecast it.</p>
+<p><a href="../../../../#/fields/tabular-data/concept-in-time-series/timeseriesfield">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Two Numbers for How Fast the Cars Sell</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/business/used-cars-retailer/">
+<meta name="description" content="The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Two Numbers for How Fast the Cars Sell">
+<meta property="og:description" content="The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/business/used-cars-retailer/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/business/used-cars-retailer/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/business/used-cars-retailer"></script>
+<main>
+<h1>Two Numbers for How Fast the Cars Sell</h1>
+<p><em>The KPIs a used-car buying and selling company should target, how to calculate each, and the projects that relate to them.</em></p>
+<blockquote><p><strong>Part of [business](/business/README.md).</strong> A used car retailer buys cars first and sells them later, so its money sits on the lot until a buyer comes. By the end you will know the KPIs of that business, the difference between turnover and turnaround time, and the projects that fit. Hana and her lot are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Hana&#x27;s lot</h2>
+<p>Hana runs the lot and gets two reports. One says the stock turns over <code>9.75</code> times a year. The other says a car stays <code>34.1</code> days. She thinks they disagree. They are one number in two units: how fast money comes back. A car that sits costs interest, space and a falling price.</p>
+<p>How many times the stock is sold and replaced in a period: cars sold divided by the average number of cars on the lot. Ten turns a year means each parking spot sells ten cars.</p>
+<pre><code class="language-python">import numpy as np                       # arrays and random numbers
+
+rng = np.random.default_rng(73)          # seeded: every run matches
+period = 365                             # one year, in days
+bought = np.sort(rng.integers(0, period, 600))   # day each car was bought
+stay = rng.gamma(2.0, 18.0, 600)         # days each car waits for a buyer
+sold = bought + stay                     # day each car was sold
+done = sold &lt;= period                    # cars sold within the year
+n_sold = int(done.sum())                 # how many left the lot
+
+grid = np.arange(period)                 # every day of the year
+stock = [(np.sum((bought &lt;= d) &amp; (sold &gt; d))) for d in grid]   # cars on the lot
+avg_stock = float(np.mean(stock))        # average inventory
+turnover = n_sold / avg_stock            # sold / average inventory
+days_held = float(stay[done].mean())     # average turnaround time, in days
+print(f&quot;cars sold {n_sold}, average inventory {avg_stock:.1f}&quot;)
+print(f&quot;inventory turnover {turnover:.2f} per year&quot;)       # a ratio
+print(f&quot;turnaround time    {days_held:.1f} days&quot;)          # a number of days
+print(f&quot;365 / turnover     {period / turnover:.1f} days&quot;)  # nearly the same
+
+cost, price = 9000, 10200                # one car: bought, then sold
+print(f&quot;profit {price - cost}  margin {(price - cost) / price:.1%}&quot;
+      f&quot;  return on the money tied up {(price - cost) / cost:.1%}&quot;)</code></pre>
+<pre><code class="language-text">cars sold 542, average inventory 55.6
+inventory turnover 9.75 per year
+turnaround time    34.1 days
+365 / turnover     37.4 days
+profit 1200  margin 11.8%  return on the money tied up 13.3%</code></pre>
+<p><code>542</code> cars were sold from an average stock of <code>55.6</code>: a turnover of <code>9.75</code> a year, which is <code>365 / 9.75 = 37.4</code> days of stock. The direct count of days between buying and selling gives <code>34.1</code>, close, since the cars still unsold at the end of the year are not in it. The last line is the page&#x27;s profitability KPI on one car: a profit of <code>1,200</code> is <code>11.8%</code> of the selling price (the margin) and <code>13.3%</code> of what was paid (the return on the money tied up).</p>
+<blockquote><p><strong>Takeaway:</strong> turnover and turnaround time measure the same flow, one in times per year and one in days. Pick one for the dashboard and write its formula next to it.</p></blockquote>
+<p>Two KPIs with the same sentence under them are one KPI. Put the formula in the dashboard footer and the confusion disappears.</p>
+<h2>Most important suggested KPIs for the company to target</h2>
+<table><thead><tr><th>KPI</th><th>Description</th></tr></thead><tbody><tr><td>Acquisition Cost</td><td>Measures the average cost incurred by the company to acquire each used car. &lt;br/&gt;This includes factors such as the purchase price from the seller, any associated fees, and transportation cost. &lt;br/&gt;Company should aim to keep the acquisition cost as low as possible to maximize profitability.</td></tr><tr><td>Profitability</td><td>Main kpi the company should aim to maximize the profit margin on each acquired car. &lt;br/&gt;This could be achieved by accurately estimating the appropriate buying price based on the car&#x27;s features, condition, market demands, and competitor prices.</td></tr><tr><td>Quality of Inventory</td><td>Can be measured by evaluating the condition of the cars, their maintenance history, and the presence of any significant issues or damages. &lt;br/&gt;Maintaining a high-quality inventory helps attract customers and ensures better resale opportunities. &lt;br/&gt;In this dataset, extra_features column could be considered as quality of inventory.</td></tr><tr><td>Turnaround Time</td><td>Refers to the duration between acquiring a used car and selling it. &lt;br/&gt;A shorter turnaround time allows the company to quickly recoup their investment and maximize cash flow. &lt;br/&gt;Calculation by dividing the total number of cars sold within a specific period by the average number of cars in inventory during that period.</td></tr><tr><td>Inventory Turnover</td><td>Measures how quickly the company buys and sells used cars. &lt;br/&gt;A higher inventory turnover indicates efficient operations and a better utilization of resources. &lt;br/&gt;It can be calculated by dividing the total number of cars sold within a specific period by the average number of cars in inventory during that period</td></tr><tr><td>Market Demands</td><td>Monitoring the market demands is essential for determining the types of used cars that are high in demand. &lt;br/&gt;Analyzing customer preferences and market trends can guide the company in focusing on popular car models, features, and price ranges, which can result in faster sales and higher profits.</td></tr><tr><td>Market Share</td><td>Monitoring the company&#x27;s market share in the used car buying market is important to assess its competitive position. &lt;br/&gt;Increasing market share indicates that the company is successfully attracting sellers and outperforming competitors.</td></tr><tr><td>Customer Satisfaction</td><td>Although the company focuses on buying used cars, maintaining good relationships with sellers is crucial. &lt;br/&gt;Positive customer experiences can lead to word-of-mouth referrals and a larger pool of potential sellers. &lt;br/&gt;Gathering feedback from sellers can provide insights into their satisfaction level and identify areas for improvement.</td></tr></tbody></table>
+<p>In Hana&#x27;s script (at the top): <code>542</code> cars sold in a year from an average stock of <code>55.6</code>, so the inventory turnover is <code>9.75</code> a year, and the average turnaround time is <code>34.1</code> days. They tell the same story in two units: <code>365 / 9.75</code> is <code>37.4</code> days. Profit on one car bought at <code>9,000</code> and sold at <code>10,200</code> is <code>1,200</code>: <code>11.8%</code> of the price (margin) and <code>13.3%</code> of the money tied up (return).</p>
+<blockquote><p>[!NOTE] The Turnaround Time row of the first table gives for its calculation the number of cars sold divided by the average number in inventory. That is the formula of Inventory Turnover (the row below it). The calculation table further down defines Turnaround Time correctly, as the average days between buying and selling a car. The original text is kept as written.</p></blockquote>
+<h2>For calculation of each KPI</h2>
+<table><thead><tr><th>KPI</th><th>Calculation Method</th></tr></thead><tbody><tr><td>Acquisition Cost</td><td>Calculate the total cost incurred to acquire used cars (purchase price, fees, transportation costs, etc.). &lt;br/&gt;Divide the total acquisition cost by the number of cars acquired to get the average acquisition cost per car.</td></tr><tr><td>Profitability</td><td>Calculate the profit for each sold car by subtracting the acquisition cost from the selling price. &lt;br/&gt;Calculate the profit margin by dividing the total profit by the total revenue (sum of selling prices). &lt;br/&gt;Alternatively, calculate the return on investment (ROI) by dividing the total profit by the total investment.</td></tr><tr><td>Quality of inventory</td><td>Establish criteria for evaluating the quality of the acquired inventory (e.g., condition, maintenance history, damages). &lt;br/&gt;Assess each car against the defined criteria and assign a quality score or label. &lt;br/&gt;Calculate the percentage or ratio of high-quality cars in the inventory.</td></tr><tr><td>Turnaround Time</td><td>Track the acquisition date and the sale date for each car. &lt;br/&gt;Calculate the time difference (in days or any other unit) between acquisition and sale for each car. &lt;br/&gt;Calculate the average turnaround time by averaging the time differences across all sold cars.</td></tr><tr><td>Inventory Turnover</td><td>Track the number of used cars sold within a specific period (e.g., monthly, quarterly, annually). &lt;br/&gt;Calculate the average number of cars in inventory during that period. &lt;br/&gt;Divide the number of cars sold by the average inventory count to calculate the inventory turnover ratio.</td></tr><tr><td>Market Demands</td><td>Analyze market trends and customer preferences through market research, surveys, or monitoring industry reports. &lt;br/&gt;Identify popular car models, features, and price ranges based on market demand indicators.</td></tr><tr><td>Market Share</td><td>Collect market data on the total number of used cars sold in the market or within a specific region. &lt;br/&gt;Determine the number of used cars acquired by the company within the same market or region. &lt;br/&gt;Calculate the company&#x27;s market share by dividing the number of cars acquired by the total market sales and multiplying by 100 for a percentage value.</td></tr><tr><td>Customer Satisfaction</td><td>Gather feedback from sellers after the transaction, either through surveys or direct communication. &lt;br/&gt;Design a satisfaction rating scale (e.g., 1 to 5) or collect qualitative feedback to assess seller satisfaction. &lt;br/&gt;Calculate the average satisfaction rating or percentage of satisfied sellers based on the collected feedback.</td></tr></tbody></table>
+<h2>Projects</h2>
+<h3>Mainly Projects</h3>
+<table><thead><tr><th>Project</th><th>Description</th></tr></thead><tbody><tr><td>Estimating Used cars price</td><td>In this project, our focus is estimating the price of used cars based on its selected features.</td></tr><tr><td>Estimating Offering time for used cars</td><td>In this project, our focus is on offering time of used car, which is the time for a used car take to be sold/bought.</td></tr><tr><td>Inspection Engineers Scheduler</td><td>The company has many time slots of inspection task for different types of customers cars, So the target of this project, is to schedule the time slots for the inspection engineers of the company.</td></tr></tbody></table>
+<h3>Related Projects</h3>
+<table><thead><tr><th>Project</th><th>Description</th></tr></thead><tbody><tr><td>Demand Prediction</td><td>The company could develop a demand prediction model to forecast the demand for specific car models in the market. &lt;br/&gt;By understanding customer preferences and market trends, the company can optimize its inventory and pricing strategy.</td></tr><tr><td>Inventory Management</td><td>Developing an inventory management system that optimizes the procurement and allocation of used cars based on market demand and pricing trends. &lt;br/&gt;This system would help the company maintain a well-balanced inventory and reduce holding costs.</td></tr><tr><td>Customer Segmentation</td><td>Creating customer segmentation models to classify customers based on their preferences, buying behavior, and budget. &lt;br/&gt;This segmentation can assist in targeted marketing and personalized offerings to different customer segments.</td></tr><tr><td>Pricing Strategy Optimization</td><td>The company can work on refining its pricing strategy by considering factors such as competitors&#x27; prices, market demand, car condition, and features. &lt;br/&gt;Advanced pricing models can help maximize revenue while remaining competitive.</td></tr><tr><td>Car Valuation Tool</td><td>Building a car valuation tool that allows customers to get an estimated price for their used cars based on specific features and market data. This tool can enhance customer engagement and streamline the car buying process.</td></tr><tr><td>Market Intelligence Dashboard</td><td>Developing a real-time market intelligence dashboard that provides insights into market trends, competitor pricing, and customer preferences. &lt;br/&gt;This dashboard can aid in making data-driven decisions and staying ahead in a competitive market.</td></tr><tr><td>Customer Reviews and Sentiment Analysis</td><td>Analyzing customer reviews and feedback to understand their satisfaction levels and pain points.&lt;br/&gt; Sentiment analysis can help identify areas for improvement and enhance customer service.</td></tr><tr><td>Predictive Maintenance</td><td>Implementing predictive maintenance models for the company&#x27;s fleet of cars to proactively identify potential issues and reduce maintenance costs.</td></tr><tr><td>Trade-In Value Estimation</td><td>Creating a trade-in value estimation tool to assist customers in determining the value of their cars when considering a trade-in for a new purchase.</td></tr><tr><td>Geospatial Analysis</td><td>Conducting geospatial analysis to identify potential locations for expansion or new outlets based on customer demographics, competitor presence, and market demand.</td></tr></tbody></table>
+<h2>Never again</h2>
+<ul><li>Never give two KPIs the same formula: turnover is sales over average stock, turnaround time is days between buying and selling.</li><li>Never judge a car by margin alone: compare it with the days it sat and the money it tied up.</li><li>Never count only the cars sold when you measure how long cars wait: the unsold ones are the slowest.</li></ul>
+<p><strong>Next:</strong> the price and time projects of this business reappear on <a href="../../business/real-estate-company/">real estate</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">turnover        cars sold / average stock (542 / 55.6 = 9.75 a year)
+turnaround time days between buying and selling (34.1 in the script)
+relation        365 / turnover ~ turnaround time (37.4 vs 34.1; unsold cars skew it)
+margin          profit / selling price (11.8%); return: profit / cost (13.3%)
+projects        used car price, offering time, inspection scheduler</code></pre>
+<p><strong>Takeaway:</strong> turnover and turnaround time are one flow in two units. Define each and keep them apart.</p>
+<p><a href="../../#/business/used-cars-retailer">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

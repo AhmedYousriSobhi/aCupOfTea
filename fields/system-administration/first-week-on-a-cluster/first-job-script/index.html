@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>She Asked for Eight Cores and Got Eight Copies: Your First Job Script</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/first-job-script/">
+<meta name="description" content="Eight tasks and eight CPUs sound the same to a person and not at all to Slurm. What each line of a job script asks for, what happens when you ask for too little, and the line Slurm ignores in silence.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="She Asked for Eight Cores and Got Eight Copies: Your First Job Script">
+<meta property="og:description" content="Eight tasks and eight CPUs sound the same to a person and not at all to Slurm. What each line of a job script asks for, what happens when you ask for too little, and the line Slurm ignores in silence.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/first-job-script/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/first-job-script/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/first-week-on-a-cluster/first-job-script"></script>
+<main>
+<h1>She Asked for Eight Cores and Got Eight Copies: Your First Job Script</h1>
+<p><em>Eight tasks and eight CPUs sound the same to a person and not at all to Slurm. What each line of a job script asks for, what happens when you ask for too little, and the line Slurm ignores in silence.</em></p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-job-opening.svg" alt="Two terminals side by side. With one core the answer arrives after 12 seconds. With eight tasks, the same answer arrives eight times, after 15." loading="lazy"></p>
+<p>One core: twelve seconds. Eight cores: fifteen.</p>
+<p>Amal looks at the two numbers for a while. She&#x27;s new here, but she&#x27;s fairly sure they&#x27;re the wrong way round.</p>
+<p>It matters, too. One run of Idris&#x27;s code takes about seven minutes, and she needs two hundred of them by Friday at ten. One after another, that&#x27;s a whole day and night. With eight cores it was going to be an evening. That was the plan, until the screen filled up with this:</p>
+<pre><code class="language-text">copy 1: 1 threads on 1 CPUs, 10434507075 steps, 14.4 s
+copy 5: 1 threads on 1 CPUs, 10434507075 steps, 14.6 s
+copy 3: 1 threads on 1 CPUs, 10434507075 steps, 14.6 s
+copy 2: 1 threads on 1 CPUs, 10434507075 steps, 14.6 s</code></pre>
+<p>And four more like it. Eight cores, all busy, all correct, all with the same number. Nobody had helped anybody.</p>
+<blockquote><p>Day 2 of <a href="../../../../fields/system-administration/first-week-on-a-cluster/">Amal&#x27;s first week</a>. By the end you&#x27;ll know what she asked for by mistake, how to ask for what she meant, and which line of a job script nobody reads at all. The people are invented. The jobs, times and messages are real.</p></blockquote>
+<h2>The first thing Rafi ever asks you not to do</h2>
+<p>It started an hour earlier, with a different mistake. Amal did what you do on a laptop: she typed the program&#x27;s name and pressed Enter. It ran. A few minutes later there was a mail from Rafi, friendly, with no greeting: <em>not on the login node please :)</em></p>
+<p>The login node is the machine everybody lands on. Forty people type, edit and compile there at the same time. The machines that do the real work stand behind it, and somebody has to decide who gets which one, and when, and keep it fair while everyone is in a hurry.</p>
+<p>That somebody is a program called <strong>Slurm</strong>. You don&#x27;t run things on a cluster. You <em>ask</em>, in writing, and Slurm finds the place and the moment.</p>
+<p>The writing is one small file. It says what you need, and then what to do with it:</p>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --cpus-per-task=1    # what I need: one CPU...
+#SBATCH --time=00:05:00      # ...for five minutes at most
+./chains                     # what to do with it</code></pre>
+<pre><code class="language-text"># hand it over: Slurm answers with a number, not with a result
+$ sbatch one.sh
+Submitted batch job 27</code></pre>
+<p>The odd thing about this file is that it has two readers. Bash sees the <code>#SBATCH</code> lines as comments and skips them. Slurm reads those lines, and skips the rest. It&#x27;s harmless now, and it bites before the day is over.</p>
+<p>A number came back, and no result. That unsettles everyone the first time. The job runs somewhere else, maybe later, and what it prints lands in a file, <code>slurm-27.out</code>, in the folder you sent it from.</p>
+<p><code>chains</code>, by the way, isn&#x27;t Idris&#x27;s code. Rafi tells newcomers never to learn Slurm on the job they actually need. So she uses a toy: take every number up to 60 million, halve it if it&#x27;s even, triple it and add one if it&#x27;s odd, and count the steps down to 1. It&#x27;s pointless and always gives the same answer, so anything strange is the cluster&#x27;s doing.</p>
+<p>It ran. Twelve seconds. Now for the eight cores.</p>
+<h2>Eight what, exactly?</h2>
+<p>The manual has a long list of options, and one of them seems to have been waiting for her. She has a task. She&#x27;d like eight cores on it. <code>--ntasks=8</code>:</p>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --ntasks=8           # eight... tasks
+#SBATCH --time=00:05:00
+srun ./chains                # srun starts one copy per task</code></pre>
+<p>You&#x27;ve seen what came out. To a person the sentence is perfectly clear. To Slurm it&#x27;s just as clear, and it means something else.</p>
+<p>In Slurm&#x27;s language a <strong>task</strong> is one <em>copy of your program</em>. Eight tasks and an <code>srun</code> is an order to start the thing eight times. Some programs want exactly that: their copies talk to each other and split the work. (That&#x27;s the <a href="../../../../programming/parallel-programming/mpi/">MPI</a> kind.)</p>
+<p>Amal&#x27;s toy has never heard of the other seven. So each copy sat down on its own core and did the whole job from the beginning, very diligently.</p>
+<p>What she has is the other kind: <em>one</em> copy that splits its work inside itself, with <strong>threads</strong>. It needs one task and more CPUs under it, and that option has a longer, less inviting name: <code>--cpus-per-task=8</code>.</p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-sc-tasks.svg" alt="A node with eight CPUs. With ntasks 1 there is one program on one CPU. With ntasks 8 there are eight programs, one per CPU, and each does all the work. With cpus-per-task 8 there is one program spread over all eight CPUs, and it finishes in 1.8 seconds." loading="lazy"></p>
+<ol><li>One task, one CPU: one copy, 12.2 seconds. The other seven CPUs are free for other people.</li><li><code>--ntasks=8</code>: eight copies, one CPU each. Each does the whole job again, in about 15 seconds.</li><li><code>--cpus-per-task=8</code>: one copy with eight threads. The work is shared, and it takes 1.8.</li><li>Both can be true: two tasks with four CPUs each is two copies, four threads each.</li></ol>
+<p>From twelve seconds to under two. Both of her eight-core jobs took the same eight CPUs away from everybody else. Only one of them got something for it.</p>
+<table><thead><tr><th>Asked for</th><th>Copies</th><th>Threads in each</th><th>Time</th><th>Work done</th></tr></thead><tbody><tr><td>1 task, 1 CPU</td><td>1</td><td>1</td><td>12.2 s</td><td>once</td></tr><tr><td><strong>8 tasks</strong>, 1 CPU each</td><td>8</td><td>1</td><td>15.5 s</td><td>eight times</td></tr><tr><td>1 task, <strong>8 CPUs</strong></td><td>1</td><td>8</td><td>1.8 s</td><td>once</td></tr></tbody></table>
+<p>One program that prints its result eight times ran eight times. You can see it in the output file on the first day, long before anyone looks at a graph of wasted CPU hours.</p>
+<p>Look at how it was built or documented. Words like OpenMP, &quot;threads&quot; or <code>OMP_NUM_THREADS</code> mean threads, so ask for <code>--cpus-per-task</code>. Words like MPI, &quot;ranks&quot; or <code>mpirun</code> mean copies, so ask for <code>--ntasks</code>. If it mentions neither, assume it uses one CPU, and measure before asking for more.</p>
+<p>Out of pure suspicion she runs the wrong script once more, without the word <code>srun</code>. This time a plain <code>./chains</code> starts <em>once</em>, spreads eight threads over the CPUs it finds, and is done in 2.2 seconds. So the wrong script can be fast, and that&#x27;s worse than slow: the day somebody tidies it up and puts the <code>srun</code> back, it breaks. Ask for what you mean.</p>
+<p>She knows <em>what</em> to ask for. That leaves the question everyone skips: how much?</p>
+<h2>&quot;Just ask for plenty&quot;</h2>
+<p>That&#x27;s the advice from the next desk. Noura has been here for two years and has never once been killed for asking too much. It&#x27;s also how a cluster ends up full of reserved machines with nobody home.</p>
+<p>Amal would rather know where the edges are. If one of her two hundred runs hits one on Thursday night, nobody will be awake to notice. So she goes looking for trouble on purpose, in daylight, with jobs that cost nothing.</p>
+<p><strong>Too little memory.</strong> 200 MB sounds like a lot for a small script. This one needs 400:</p>
+<pre><code class="language-text">slurm_script: line 4:  1072 Killed        python3 eat.py 400
+error: Detected 1 oom_kill event in StepId=9.batch.
+Some of the step tasks have been OOM Killed.</code></pre>
+<p>One word, <code>Killed</code>, and not a syllable from the program itself. OOM is <em>out of memory</em>, and it&#x27;s Slurm&#x27;s line, at the very end of the file, that tells you who did it. So read to the end. (She gave it 500 MB, and it finished. It had used 408.)</p>
+<p><strong>Too little time.</strong> She gives a job one minute, lets it sleep for five, and watches to see who&#x27;s serious:</p>
+<pre><code class="language-text">step 1 done
+error: *** JOB 12 ON node01 CANCELLED AT 2026-12-26T10:59:06
+DUE TO TIME LIMIT ***</code></pre>
+<p>Slurm is serious. No warning, no &quot;nearly there&quot;. Whatever the program hadn&#x27;t saved is gone.</p>
+<p><strong>Too much.</strong> So a little is dangerous, and Noura may have a point. Why not ask for everything, every time?</p>
+<pre><code class="language-text">$ sbatch --mem=64G big.sh
+sbatch: error: Memory specification can not be satisfied</code></pre>
+<p>If no machine has that much, the answer is no, on the spot. That&#x27;s the kind case. Ask for more than you <em>need</em>, and nobody says a word. You just wait longer, and then hold machines that somebody else is waiting for.</p>
+<p>(Plenty of threads, at least? Eight threads on two CPUs took 6.2 seconds, the same as two. They don&#x27;t bring CPUs with them.)</p>
+<p>So her rule for Thursday is neither &quot;little&quot; nor &quot;plenty&quot;. Run one, see what it used, add a fifth, and write that down.</p>
+<h2>The line nobody reads</h2>
+<p>It&#x27;s nearly five. She has written six small scripts today, and she does with the seventh what everyone does: she copies the last one that worked and adds to it. An <code>echo</code> first, to see that the job has started. Then she remembers the eight CPUs, and adds those too, underneath.</p>
+<p>Slurm takes the job without a word. It runs. It&#x27;s slow again, as slow as this morning. Look closely, it&#x27;s all in here:</p>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --time=00:01:00
+echo hello
+#SBATCH --cpus-per-task=8    # ...
+nproc                        # how many CPUs do I have?</code></pre>
+<pre><code class="language-text">hello
+1</code></pre>
+<p>One CPU. She asked for eight, it&#x27;s right there in the file, and nobody refused.</p>
+<p>Nobody read it. Slurm goes through the file from the top and stops reading <code>#SBATCH</code> lines at the first real command, and <code>echo hello</code> was a real command. From there on it&#x27;s Bash&#x27;s file. And to Bash, that line has always been a comment.</p>
+<p>No error, no warning. On one run you&#x27;d notice. On two hundred, overnight, you&#x27;d find out on Friday morning.</p>
+<p>So all the <code>#SBATCH</code> lines go to the top. And from now on, her jobs have to <em>prove</em> what they got, in their own output:</p>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --job-name=chains            # a name you&#x27;ll recognise in the queue
+#SBATCH --cpus-per-task=8            # one copy, eight CPUs for its threads
+#SBATCH --mem=200M                   # memory for the job, on each node
+#SBATCH --time=00:05:00              # hours:minutes:seconds, then it&#x27;s stopped
+#SBATCH --output=%x-%j.out           # chains-23.out: name, then job number
+
+# as many threads as CPUs, without writing the number twice
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+# one line that says where I ran and what I got
+echo &quot;job $SLURM_JOB_ID on $SLURMD_NODENAME: $SLURM_CPUS_PER_TASK CPUs&quot;
+# one copy of the program
+srun ./chains</code></pre>
+<p>This is the script that survives Tuesday. Copy it, change the numbers, and forget how it goes: it&#x27;s in the <a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide/">quick guide</a> as well.</p>
+<h2>The other side of the desk</h2>
+<p>On the way out she stops at Rafi&#x27;s door, mostly to apologise for the login node. He has her script up on his screen, because a machine was busy at three o&#x27;clock and her name was on it.</p>
+<p>It&#x27;s the same dozen lines, and he sees something else in every one. Where she wrote &quot;eight CPUs&quot;, he sees a fence that has to hold. Where she wrote &quot;five minutes&quot;, he sees a gap in tonight&#x27;s queue that a short job might just fit into. For her it&#x27;s a request. For him it&#x27;s a list of promises to keep.</p>
+<p>This site has a whole room about his side: <a href="../../../../fields/schedulers/">Schedulers</a>. You don&#x27;t need it to run a job. But one day a line of yours will do something strange, and then it&#x27;s good to know which door to knock on:</p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-desk.svg" alt="A job script with six numbered marks: 1 sbatch hands the script over, 2 cpus-per-task and mem, 3 time, 4 waiting in the queue, 5 srun starts the program, 6 the job has ended." loading="lazy"></p>
+<table><thead><tr><th></th><th>Your side</th><th>What happens behind the desk</th></tr></thead><tbody><tr><td>1</td><td>You run <code>sbatch</code></td><td>Slurm takes a copy, and editing the file afterwards changes nothing: <a href="../../../../fields/schedulers/slurm-inside-a-job/slurm-job-script-tale/">the tale of a job script</a></td></tr><tr><td>2</td><td>You ask for CPUs and memory</td><td>The node fences the job in with cgroups: <a href="../../../../fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice/">what each fence stops</a></td></tr><tr><td>3</td><td>You write <code>--time</code></td><td>A short, honest limit can slip into a gap in the queue: <a href="../../../../fields/schedulers/slurm-backfill-tuning/">backfill</a></td></tr><tr><td>4</td><td>You wait</td><td>The queue gives its reason in brackets: <a href="../../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">why is my job still pending?</a></td></tr><tr><td>5</td><td><code>srun</code> starts your program</td><td>A small process on the node looks after it: <a href="../../../../fields/schedulers/slurm-inside-a-job/slurm-slurmstepd/">slurmstepd</a></td></tr><tr><td>6</td><td>It ends, well or badly</td><td>Slurm keeps a record of how: <a href="../../../../fields/schedulers/slurm-sacct-job-forensics/">reading <code>sacct</code></a></td></tr></tbody></table>
+<p>And if you&#x27;d like to see the whole room first, start with <a href="../../../../fields/schedulers/slurm-intro/">the traffic controller nobody thanks</a>.</p>
+<blockquote><p><strong>If you keep one thing:</strong> tasks are copies, CPUs are hands. Eight copies of you don&#x27;t finish one letter faster.</p></blockquote>
+<p>Three days left, and she can hand work to the cluster and get back what she asked for. Tomorrow should be easy: one small Python script, already written, already working. She submits it, and it runs. She submits it again, without changing a letter, and <a href="../../../../fields/system-administration/first-week-on-a-cluster/python-in-a-job/">it fails</a>.</p>
+<h3>Try it: copies or threads?</h3>
+<blockquote><p><strong>What it shows:</strong> 13 real jobs. Pick tasks, CPUs and threads, and see how many answers come back and how long they take. <strong>Start with:</strong> <em>Tuesday&#x27;s mistake</em>, then fix it with the same eight CPUs.</p></blockquote>
+<p><a href="../../../../fields/system-administration/first-week-on-a-cluster/labs/copies-or-threads.html">Copies or threads? lab</a></p>
+<h2>Run it yourself</h2>
+<p>The program is in <a href="../../../../fields/system-administration/first-week-on-a-cluster/code/chains.c">chains.c</a>.</p>
+<pre><code class="language-bash"># -fopenmp switches the threads on; -O2 lets the compiler do its job
+gcc -O2 -fopenmp chains.c -o chains</code></pre>
+<pre><code class="language-python"># eat.py: take some memory, then say how much
+import resource                          # asks Linux about this process
+import sys                               # for the number on the command line
+
+megabytes = int(sys.argv[1])             # how much to take
+block = bytearray(megabytes * 1024 ** 2) # ask for it
+for i in range(0, len(block), 4096):     # touch every page, so it&#x27;s really used
+    block[i] = 1
+peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+print(f&quot;done, peak {peak} MB&quot;)           # the most it ever held</code></pre>
+<p>Run with Slurm 25.11.2 on Ubuntu 26.04: one container playing both the login node and the only compute node, on a laptop, with eight CPUs given to Slurm. Your times will differ, and a busy laptop moved mine too: one CPU took 10.9 to 13.0 seconds, eight copies 12.3 to 15.5, eight threads 1.5 to 2.5. The order never changed. Job messages are cut to fit. <code>srun</code> takes <code>--cpus-per-task</code> over from the script here. Slurm 22.05 and 23.02 did not: on those, write <code>srun --cpus-per-task=$SLURM_CPUS_PER_TASK</code> yourself.</p>
+<h2>References</h2>
+<ul><li><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>: every <code>#SBATCH</code> option, and where Slurm stops reading them.</li><li><a href="https://slurm.schedmd.com/srun.html">srun</a>: one copy per task.</li><li><a href="https://github.com/SchedMD/slurm/blob/slurm-23.11/RELEASE_NOTES">Slurm 23.11 release notes</a>: <code>srun</code> reads <code>SLURM_CPUS_PER_TASK</code> again, as before 22.05.</li><li><a href="https://slurm.schedmd.com/quickstart.html">Slurm quick start</a>: jobs, steps, tasks and partitions.</li></ul>
+<p><a href="../../../../#/fields/system-administration/first-week-on-a-cluster/first-job-script">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

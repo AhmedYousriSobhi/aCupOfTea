@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Storage and Fabric for AI Clusters - Overview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/">
+<meta name="description" content="A series on keeping thousands of GPUs fed - parallel filesystems, RDMA and GPUDirect, then NFS, Lustre, DDN and other storage systems, and how to size them.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Storage and Fabric for AI Clusters - Overview">
+<meta property="og:description" content="A series on keeping thousands of GPUs fed - parallel filesystems, RDMA and GPUDirect, then NFS, Lustre, DDN and other storage systems, and how to size them.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/ai-storage-and-fabric/"></script>
+<main>
+<h1>Storage and Fabric for AI Clusters - Overview</h1>
+<p><em>A series on keeping thousands of GPUs fed - parallel filesystems, RDMA and GPUDirect, then NFS, Lustre, DDN and other storage systems, and how to size them.</em></p>
+<blockquote><p>A series on the least glamorous way to waste a GPU: making it wait for data. By the end you&#x27;ll know how parallel filesystems and RDMA fabrics keep 10,000 GPUs fed, and how to tell when they don&#x27;t.</p></blockquote>
+<hr>
+<h2>The claim, and what&#x27;s missing from it</h2>
+<p>A common summary of AI infrastructure says: <em>scaling to 10,000+ GPUs needs data ingestion built on high-performance distributed filesystems such as Lustre or GPFS, paired with InfiniBand or RDMA networks, to prevent GPU starvation.</em></p>
+<p>True, and incomplete in three useful ways:</p>
+<ul><li><strong>Bandwidth isn&#x27;t the usual bottleneck; metadata is.</strong> Metadata is everything about a file except its contents: its name, its owner, where it is stored. Millions of small files starve GPUs on storage with petabytes free. (<a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Part 1</a>)</li><li><strong>Checkpoints, not datasets, set the peak.</strong> Meta&#x27;s Llama 3 paper names bursty checkpoint writes as a major storage challenge. (<a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Part 1</a>)</li><li><strong>&quot;InfiniBand or RDMA&quot; is not either/or.</strong> RDMA means the network card moves data by itself, without the CPU. InfiniBand is one way to run it; RoCE is another, and Llama 3 405B trained on RoCE. And the last hop into GPU memory needs GPUDirect. (<a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">Part 2</a>)</li></ul>
+<hr>
+<h2>The route</h2>
+<table><thead><tr><th>#</th><th>Page</th><th>The question it answers</th></tr></thead><tbody><tr><td>1</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Parallel filesystems</a></td><td>Why can GPUs starve on storage with petabytes free and bandwidth to spare?</td></tr><tr><td>2</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA, InfiniBand and GPUDirect</a></td><td>Why does a 400 Gb/s network still leave GPUs waiting, and how do you take the CPU out of the way?</td></tr><tr><td>3</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">NFS</a></td><td>Why does one silent server freeze every login, and what does a single <code>cat</code> cost?</td></tr><tr><td>4</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">Lustre under the hood</a></td><td>Why does <code>ls</code> work while <code>cat</code> hangs?</td></tr><tr><td>5</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">DDN and the storage families</a></td><td>Three quotes all say &quot;parallel&quot;: what are you actually buying?</td></tr><tr><td>6</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/">Tiers and sizing</a></td><td>What belongs where, and how much write speed does a checkpoint need?</td></tr><tr><td>7</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/">The docs, boiled down</a></td><td>The manuals take years: what do they agree on, and what do I read and try first?</td></tr></tbody></table>
+<p>Parts 1 and 2 give the ideas. Parts 3 to 6 open the systems themselves; parts 3 and 4 show real output from a test machine. Part 7 is where to go from here.</p>
+<h2>Contents</h2>
+<table><thead><tr><th>File</th><th>Description</th></tr></thead><tbody><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">parallel-filesystems-for-ai</a></td><td>Lustre architecture, striping, the small-file trap, checkpoint storms</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">rdma-infiniband-gpudirect</a></td><td>Two fabrics, RDMA, InfiniBand vs RoCE, GPUDirect RDMA and Storage</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">nfs-for-ai-clusters</a></td><td>NFS on the wire, small files, hard and soft mounts, nconnect, pNFS</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">lustre-under-the-hood</a></td><td>A real Lustre 2.17: striping, message counts, a full OST, a missing OST</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">ddn-and-the-storage-families</a></td><td>DDN EXAScaler and Infinia, Storage Scale, BeeGFS, WEKA, VAST, CephFS, DAOS, 3FS</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/">storage-tiers-and-sizing</a></td><td>Object store, parallel file system, NVMe, page cache, and checkpoint sizing</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/">storage-docs-boiled-down</a></td><td>What survives a dead server, how benchmarks lie, which manual chapters to read, five exercises</td></tr><tr><td><a href="../../../fields/system-administration/ai-storage-and-fabric/quick-guide/">quick-guide</a></td><td>Steps: a hanging mount, a full Lustre, a new project folder, checkpoint bandwidth</td></tr></tbody></table>
+<h2>Related reading in this repo</h2>
+<ul><li><a href="../../../fields/benchmarks/nccl/">NCCL</a> and <a href="../../../fields/benchmarks/osu/">OSU</a> benchmarks: measuring the compute fabric.</li><li><a href="../../../fields/system-administration/node-health-check/">Node Health Check series</a>: catching a node whose storage mount or link has gone bad.</li><li><a href="../../../fields/system-administration/gpu-failure-prediction/">Predicting GPU Node Failures</a>: why checkpoint frequency matters at scale.</li></ul>
+<p><a href="../../../#/fields/system-administration/ai-storage-and-fabric/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

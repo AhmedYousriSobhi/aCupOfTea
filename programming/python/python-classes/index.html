@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Classes and Modules</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-classes/">
+<meta name="description" content="Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Python Classes and Modules">
+<meta property="og:description" content="Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-classes/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-classes/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/python/python-classes"></script>
+<main>
+<h1>Python Classes and Modules</h1>
+<p><em>Imports and the file you should not call random.py, then classes: shared and own attributes, properties, inheritance and two parents at once.</em></p>
+<p>You want to try out random numbers. Being a tidy person, you call the practice file <code>random.py</code>:</p>
+<pre><code class="language-bash"># a practice file, sensibly named
+echo &#x27;print(&quot;just practising&quot;)&#x27; &gt; random.py
+
+# and next to it, a program that rolls a die
+echo &#x27;import random; print(random.randint(1, 6))&#x27; &gt; play.py
+
+# show the last line of the error only
+python3 play.py 2&gt;&amp;1 | tail -1
+# =&gt; AttributeError: module &#x27;random&#x27; has no attribute &#x27;randint&#x27; (consider renaming &#x27;~/tea/random.py&#x27; since it has the same name as the standard library module named &#x27;random&#x27; and prevents importing that standard library module)
+
+# apologise, and delete it
+rm random.py</code></pre>
+<p>You broke Python by practising. At least it has learned to say so (with the full path; it&#x27;s shortened here). Older versions stop after &quot;no attribute&quot;, and leave you wondering who stole <code>randint</code>.</p>
+<h2>What <code>import</code> really does</h2>
+<p>A <strong>module</strong> is a Python file. <code>import random</code> looks for a file of that name, runs it from top to bottom, and ties the label <code>random</code> to the result. The second import in the same program doesn&#x27;t run it again; it only ties another label.</p>
+<p>Where it looks is an ordered list, <code>sys.path</code>, and the first match wins. The folder of the script you started comes first. The standard library comes after it. So your <code>random.py</code> wins against Python&#x27;s.</p>
+<p>A few modules are compiled into the <code>python3</code> program itself, and those are found before any folder is searched. Which ones depends on how your Python was built. On Ubuntu 26.04 <code>math</code> is one of them, so a file of yours called <code>math.py</code> is simply ignored. That&#x27;s a different surprise, not a better one. You can check:</p>
+<pre><code class="language-python"># the names that no file of yours can replace
+import sys
+&quot;math&quot; in sys.builtin_module_names, &quot;random&quot; in sys.builtin_module_names
+# =&gt; (True, False)</code></pre>
+<p>There are several ways to write an import, and they differ in which labels you get:</p>
+<p>| You write | Then you use | Good for | |-|-|-| | <code>import math</code> | <code>math.floor(2.7)</code> | Everyday use: you see where it comes from | | <code>from math import floor</code> | <code>floor(2.7)</code> | One or two names you use a lot | | <code>import math as m</code> | <code>m.floor(2.7)</code> | Long names, and habits like <code>import pandas as pd</code> | | <code>from math import *</code> | everything, bare | Avoid it: it can quietly replace your own names |</p>
+<p>And <code>dir(math)</code> lists everything a module has, for when you know it&#x27;s in there somewhere.</p>
+<p>Importing a file runs it. Keep that in mind, because the next file wants to be imported <em>and</em> run.</p>
+<h2>A class is a mould</h2>
+<p>When some data and the functions that work on it keep travelling together, tie them up in a <strong>class</strong>. The class describes what every drink has and can do. Each drink made from it is an <strong>instance</strong>.</p>
+<pre><code class="language-python"># file: drink.py
+class Drink:
+    # a class attribute: one value, shared by all drinks
+    served_in = &quot;cup&quot;
+
+    # runs when a drink is made; self is the new drink
+    def __init__(self, name):
+        # instance attributes: each drink has its own
+        self.name = name
+        # the underscore means &quot;internal, please don&#x27;t touch&quot;
+        self._sips = 10
+
+    # an ordinary method works on one drink
+    def describe(self):
+        return f&quot;{self.name}, in a {self.served_in}&quot;
+
+# only when this file is run, not when it is imported
+if __name__ == &quot;__main__&quot;:
+    print(Drink(&quot;water&quot;).describe())</code></pre>
+<p>The last two lines settle the &quot;imported <em>and</em> run&quot; question. Python gives every module a <code>__name__</code>. In the file you start it&#x27;s <code>&quot;__main__&quot;</code>; in an imported file it&#x27;s the module&#x27;s own name.</p>
+<pre><code class="language-bash"># run it: the last two lines take part
+python3 drink.py
+# =&gt; water, in a cup
+
+# import it: they stay quiet
+python3 -c &#x27;import drink; print(drink.__name__)&#x27;
+# =&gt; drink</code></pre>
+<p>Names with two underscores on each side, like <code>__init__</code>, belong to Python. It calls them for you at the right moment: <code>__init__</code> when an object is made, <code>__str__</code> when it&#x27;s printed, <code>__repr__</code> when the prompt or a debugger shows it. Fill in the ones that exist, and don&#x27;t invent new ones.</p>
+<p>Now make two drinks.</p>
+<h2>What is shared, and what is yours</h2>
+<pre><code class="language-python">from drink import Drink
+
+mine = Drink(&quot;Mint tea&quot;)
+yours = Drink(&quot;Coffee&quot;)
+# mine.describe() is short for Drink.describe(mine)
+print(mine.describe())
+# =&gt; Mint tea, in a cup
+
+# change the class, and every drink follows
+Drink.served_in = &quot;mug&quot;
+print(mine.describe(), &quot;|&quot;, yours.describe())
+# =&gt; Mint tea, in a mug | Coffee, in a mug
+
+# change it on one drink, and only that one differs
+mine.served_in = &quot;jar&quot;
+print(mine.describe(), &quot;|&quot;, yours.describe())
+# =&gt; Mint tea, in a jar | Coffee, in a mug</code></pre>
+<p>That&#x27;s the label rule from <a href="../../../programming/python/101-python/">101 - Python</a> in work clothes. Reading <code>mine.served_in</code> looks on the drink first, then on the class. Writing always ties a label on the drink itself.</p>
+<p>So don&#x27;t put a list in a class attribute unless every instance should share it. You know that soup by now.</p>
+<p>So far a method has worked on one drink. A few of them don&#x27;t need any.</p>
+<h2>Methods with something above them</h2>
+<p>You&#x27;ve seen <code>@</code> in <a href="../../../programming/python/python-functions/">Python Functions</a>. Python brings three decorators that change what a method is given, or how it&#x27;s called:</p>
+<pre><code class="language-python"># file: drink.py
+class Drink:
+    served_in = &quot;cup&quot;
+
+    def __init__(self, name):
+        self.name = name
+        self._sips = 10
+
+    def describe(self):
+        return f&quot;{self.name}, in a {self.served_in}&quot;
+
+    # gets the class itself, not one drink
+    @classmethod
+    def vessel(cls):
+        return cls.served_in
+
+    # gets neither; a plain function that lives here
+    @staticmethod
+    def clink():
+        return &quot;*clink*&quot;
+
+    # looks like an attribute, runs like a method
+    @property
+    def sips(self):
+        return self._sips
+
+    # runs on: drink.sips = value
+    @sips.setter
+    def sips(self, value):
+        if value &lt; 0:
+            raise ValueError(&quot;the cup is empty&quot;)
+        self._sips = value
+
+    # runs on: del drink.sips
+    @sips.deleter
+    def sips(self):
+        del self._sips</code></pre>
+<pre><code class="language-bash"># a fresh Python, so the new file is read
+python3 -c &#x27;
+from drink import Drink
+tea = Drink(&quot;Mint tea&quot;)
+# both work on the class, and on a drink too
+print(Drink.vessel(), Drink.clink(), tea.clink())
+# no parentheses: the getter and the setter run behind the scenes
+tea.sips = 3
+print(tea.sips)
+# the setter says no
+try:
+    tea.sips = -1
+except ValueError as e:
+    print(e)
+# after a delete there is nothing left to get
+del tea.sips
+print(hasattr(tea, &quot;sips&quot;))
+&#x27;
+# =&gt; cup *clink* *clink*
+# =&gt; 3
+# =&gt; the cup is empty
+# =&gt; False</code></pre>
+<p>A <strong>property</strong> without a setter can be read but not assigned. And if your getter and setter only pass a value through, skip them and use a plain attribute. You can turn it into a property later, and nobody who uses the class has to change a line. That&#x27;s why Python code isn&#x27;t full of <code>get_this()</code> and <code>set_that()</code>.</p>
+<p><code>_sips</code> is still reachable from outside, underscore or not. The underscore is a request to other developers, not a lock.</p>
+<p>Tea is a drink, but it isn&#x27;t <em>just</em> a drink.</p>
+<h2>Inheritance: like that one, except</h2>
+<p>A class can start from another one. It gets everything the parent has, and you write down only the differences:</p>
+<pre><code class="language-python"># file: tea.py
+from drink import Drink
+
+# the parent goes in the parentheses
+class Tea(Drink):
+    # replaces the parent&#x27;s value
+    served_in = &quot;glass&quot;
+
+    # None, not []: a default list would be shared by all teas
+    def __init__(self, name, milk=False, extras=None):
+        # let the parent set the name and the sips
+        super().__init__(name)
+        # then add what only teas have
+        self.milk = milk
+        self.extras = extras or []
+
+    # replaces the parent&#x27;s method, and still uses it
+    def describe(self):
+        text = super().describe()
+        # an empty list counts as &quot;no&quot;
+        if self.extras:
+            text += &quot;, with &quot; + &quot; and &quot;.join(self.extras)
+        return text
+
+    # a method that other drinks don&#x27;t have
+    def steep(self):
+        return &quot;three minutes, no peeking&quot;</code></pre>
+<p><code>super()</code> means &quot;the next class in line&quot;, which is the parent here. Without that call to <code>super().__init__</code>, your tea would have extras but no name. A child that writes no <code>__init__</code> of its own simply uses the parent&#x27;s.</p>
+<pre><code class="language-bash">python3 -c &#x27;
+from drink import Drink
+from tea import Tea
+cup = Tea(&quot;Karak&quot;, milk=True, extras=[&quot;cardamom&quot;, &quot;sugar&quot;])
+print(cup.describe())
+# inherited, but it reads the value of Tea
+print(cup.vessel(), cup.sips, cup.milk)
+print(cup.steep())
+# a tea is a drink; its exact type is Tea
+print(isinstance(cup, Drink), type(cup) is Tea, type(cup) is Drink)
+&#x27;
+# =&gt; Karak, in a glass, with cardamom and sugar
+# =&gt; glass 10 True
+# =&gt; three minutes, no peeking
+# =&gt; True True False</code></pre>
+<p>Prefer <code>isinstance</code> for such questions: it says yes to children as well, which is usually what you mean.</p>
+<p>If a child needs no differences at all, only a name of its own, its body is the single word <code>pass</code>.</p>
+<p>One parent is simple: look on the child, then on the parent. Two parents need a rule.</p>
+<h2>Two parents, and who gets asked first</h2>
+<p>Here&#x27;s a second class that has nothing to do with drinks, except that it also has a <code>describe</code>:</p>
+<pre><code class="language-python"># file: iced.py
+class Iced:
+    served_in = &quot;tall glass&quot;
+
+    def __init__(self, cubes=3):
+        self.cubes = cubes
+
+    def describe(self):
+        return &quot;something cold&quot;
+
+    def rattle(self):
+        return &quot; &quot;.join([&quot;clink&quot;] * self.cubes)</code></pre>
+<pre><code class="language-python"># file: iced_tea.py
+from tea import Tea
+from iced import Iced
+
+# two parents, and the order matters
+class IcedTea(Tea, Iced):
+    def __init__(self, name, cubes=5):
+        # each parent prepares its own part
+        Tea.__init__(self, name, extras=[&quot;lemon&quot;])
+        Iced.__init__(self, cubes)</code></pre>
+<p>Both parents have a <code>describe</code> and a <code>served_in</code>. Which one does an iced tea use? Python settles it once, when the class is created, by putting all the ancestors in a queue. It&#x27;s called the <strong>method resolution order</strong>, or MRO, and every lookup walks it from the front:</p>
+<pre><code class="language-bash">python3 -c &#x27;
+from iced_tea import IcedTea
+# the queue, by name
+print([c.__name__ for c in IcedTea.__mro__])
+glass = IcedTea(&quot;Peach tea&quot;)
+# Tea is ahead of Iced, so its describe and served_in win
+print(glass.describe())
+# only Iced has a rattle, so the search goes on until there
+print(glass.rattle())
+&#x27;
+# =&gt; [&#x27;IcedTea&#x27;, &#x27;Tea&#x27;, &#x27;Drink&#x27;, &#x27;Iced&#x27;, &#x27;object&#x27;]
+# =&gt; Peach tea, in a glass, with lemon
+# =&gt; clink clink clink clink clink</code></pre>
+<p><img src="../../../programming/python/images/python-mro.svg" alt="The queue for IcedTea: IcedTea, Tea, Drink, Iced, object, checked from left to right. The search for describe stops at Tea, the second in line. The search for rattle passes Tea and Drink and stops at Iced, the fourth" loading="lazy"></p>
+<p><code>object</code> stands last in every queue: it&#x27;s the ancestor of all classes. And notice that <code>Drink</code> comes before <code>Iced</code>. Python asks the whole of Tea&#x27;s family before it turns to the other parent.</p>
+<p>(The queue isn&#x27;t carved in stone. Swap a class&#x27;s parents through <code>__bases__</code> and Python works it out again. You can now forget that sentence.)</p>
+<p>There&#x27;s one oddity in <code>IcedTea</code>: it calls each parent by name instead of using <code>super()</code>. A single <code>super().__init__</code> here would reach <code>Tea</code>, whose own <code>super()</code> reaches <code>Drink</code>, and there it ends, because <code>Drink</code> calls nobody. <code>Iced</code> would never get its cubes.</p>
+<p>It works if every class in the queue passes the call on, along with the arguments it doesn&#x27;t know:</p>
+<pre><code class="language-python"># each class takes what it knows and hands on the rest
+class Drink:
+    def __init__(self, name, **rest):
+        super().__init__(**rest)
+        self.name = name
+
+class Iced:
+    def __init__(self, cubes=3, **rest):
+        super().__init__(**rest)
+        self.cubes = cubes
+
+class IcedTea(Drink, Iced):
+    pass
+
+# Drink takes the name, Iced takes the cubes
+vars(IcedTea(name=&quot;Peach tea&quot;, cubes=5))
+# =&gt; {&#x27;cubes&#x27;: 5, &#x27;name&#x27;: &#x27;Peach tea&#x27;}</code></pre>
+<p>That&#x27;s a promise all the classes must keep, so use it when you own all of them. When you don&#x27;t, call the parents by name, and pass each one only the arguments it expects.</p>
+<p>When an object with several ancestors does something you didn&#x27;t expect, print <code>type(x).__mro__</code>. The first class in it that has the method is the one that ran. If the queue is hard to follow, the class probably wants to <em>have</em> one of its parents as an attribute, instead of being its child.</p>
+<h2>One last look at the soup</h2>
+<p>Three pages ago, a bowl of soup turned up in somebody&#x27;s breakfast. Since then the same idea has come back as a tray with a stranger&#x27;s tea on it, a decorated function that forgot its name, a waiter with nothing left to say, a practice file that hid a whole module, and a jar on one drink but not the other.</p>
+<p>Names lead to objects. Ask which object, and most of Python&#x27;s surprises introduce themselves.</p>
+<p>From here, the <a href="../../../programming/oop/">notebook on object-oriented programming</a> asks when a class is a good idea at all, and <a href="../../../programming/python-clean-code/">clean code</a> is about writing one that others can read. Or open the <a href="../../../programming/python/101_python_nb.ipynb">basics notebook</a> and break something on purpose. It&#x27;s the quickest way to learn, and soup washes off.</p>
+<h2>References</h2>
+<ul><li>The Python documentation: <a href="https://docs.python.org/3/tutorial/modules.html">modules</a>, <a href="https://docs.python.org/3/library/sys_path_init.html">the search path</a>, <a href="https://docs.python.org/3/tutorial/classes.html">classes</a>, <a href="https://docs.python.org/3/library/functions.html#property"><code>property</code></a> and <a href="https://docs.python.org/3/howto/mro.html">the method resolution order</a></li><li><a href="https://learnxinyminutes.com/docs/python/">Learn X in Y minutes: Python</a>, which tells the same story with a superhero and a sad Batman</li><li>Every example on this page was run with Python 3.14.4 on Ubuntu 26.04.</li></ul>
+<p><a href="../../../#/programming/python/python-classes">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

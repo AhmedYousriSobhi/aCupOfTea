@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/">
+<meta name="description" content="What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down">
+<meta property="og:description" content="What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down"></script>
+<main>
+<h1>Fifteen Hours of Manual in One Cup: the Storage Docs, Boiled Down</h1>
+<p><em>What the Lustre, BeeGFS, CephFS, DAOS, WEKA and IOR docs agree on: who keeps your bytes when a server dies, how benchmarks lie, which chapters to read and what to try.</em></p>
+<blockquote><p><strong>Part 7 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).</strong> What the official docs say that parts 1 to 6 didn&#x27;t, which chapters deserve your evening, and five things to do with your own hands. Facts come from the docs linked at the end, read in December 2026. Where I ran something myself, it says so.</p></blockquote>
+<hr>
+<h2>The advice that takes fifteen hours</h2>
+<p>Ask how to learn parallel storage and somebody will tell you: &quot;read the documentation&quot;. It is good advice, in the way &quot;just get fit&quot; is good advice.</p>
+<p>I counted the Lustre manual. It has 45 chapters and about 176,000 words, so close to <strong>15 hours</strong> of plain reading, without one coffee. That is <em>one</em> file system, and <a href="../../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">part 5</a> had nine of them.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/docs-manual-chapters.svg" alt="The 45 chapters of the Lustre manual as bars, by reading time. Chapters 1, 3, 19, 23 and 35 are marked to read first, two hours together. Chapters 12, 18, 25, 33 and 38 are marked for when you run one, two more hours" loading="lazy"></p>
+<p>Most of those bars are for a day you haven&#x27;t had yet. And when you put the manuals side by side, they keep answering the same few questions. So here are the questions, with the answers.</p>
+<p>You need four words from the earlier parts. An <strong>OST</strong> is a Lustre disk that holds the contents of files. An <strong>MDT</strong> is the disk that holds their names. An <strong>OSS</strong> and an <strong>MDS</strong> are the servers in front of them.</p>
+<hr>
+<h2>A server dies. Who still has your bytes?</h2>
+<p>This is the first question to ask any storage system, and the answers fall into two camps.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/docs-dead-server.svg" alt="Two ways to survive a dead server. Top: one set of disks wired to two servers, so the second takes over the same disks. Bottom: each server has its own disk with its own copy" loading="lazy"></p>
+<p><strong>One copy, two servers wired to it.</strong> This is Lustre. The manual says it without blushing: Lustre assumes that the storage underneath is reliable, and adds no safety of its own. A dead <em>disk</em> is handled by RAID, which keeps spare pieces so the lost ones can be rebuilt. A dead <em>server</em> is handled by its partner, which is wired to the same disks and takes over.</p>
+<p>There is a sharp edge here. If both servers write to the same disks at once, the data can be badly damaged. So before the partner takes over, something must make sure the first server is really off, usually by cutting its power. That is called <strong>fencing</strong>, and Lustre leaves it to separate high-availability software. When someone shows you a Lustre with failover, ask what does the fencing.</p>
+<p><strong>Every byte on more than one server.</strong> The others spread the risk instead. The details differ, and the details are what you ask about:</p>
+<table><thead><tr><th>System</th><th>What keeps your bytes safe</th><th>The line in the docs to remember</th></tr></thead><tbody><tr><td><strong>Lustre</strong></td><td>RAID under each OST and MDT, plus a partner server</td><td>can also mirror chosen files over several OSTs, but after a write the other copies are out of date until someone syncs them</td></tr><tr><td><strong>BeeGFS</strong></td><td>pairs of targets called <em>buddy groups</em></td><td>mirroring is <strong>off</strong> in a new system; you turn it on per directory</td></tr><tr><td><strong>CephFS</strong></td><td>the object store below it keeps copies, or spare pieces</td><td>the docs recommend at least 3 copies of the metadata: lose that and you lose the file system</td></tr><tr><td><strong>Storage Scale</strong></td><td>copies in different <em>failure groups</em>, sets of disks that could die together</td><td>the file system keeps three copies of its own description and needs two of them. With only two groups, one group holds two, and losing that one stops everything. A tiny third group (128 MB is enough) breaks the tie</td></tr><tr><td><strong>WEKA</strong></td><td>spare pieces spread over the servers</td><td>a &quot;+2&quot; or &quot;+4&quot; says how many failures the data survives</td></tr><tr><td><strong>DAOS</strong></td><td>copies or spare pieces, chosen per object</td><td>one target alone has no protection at all</td></tr></tbody></table>
+<p>And one sentence BeeGFS prints as a warning, twice, which is true for every row: <strong>mirroring is not a backup.</strong> A mirror copies your <code>rm</code> just as carefully as it copies your data.</p>
+<p>The Lustre manual adds a cheap habit. Even if you can&#x27;t back up everything, back up the MDT, for example twice a week. Without the names, all those healthy OSTs are a very expensive pile of anonymous bytes.</p>
+<hr>
+<h2>&quot;Full&quot; has three meanings</h2>
+<p><a href="../../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">Part 4</a> showed a file system that was 32% used and full. The docs list two more ways to get there.</p>
+<p><strong>Out of names.</strong> Every file needs an entry on the MDT, whatever its size. With enough tiny files the entries run out while the OSTs still have room, and the error is the same <code>No space left on device</code>. The command that shows it has one more letter: <code>lfs df -i</code>.</p>
+<p>**Out of <em>your</em> share.<strong> A </strong>quota** is a limit per user, group or project. Going over gives a different error, <code>Disk quota exceeded</code>. Two things in the manual surprise people: the usage it reports is only exact when nobody is writing, and root has no limit.</p>
+<p>So the MDT is small, precious, and easy to forget when buying. The manual&#x27;s sizing is 1 to 2% of the total space for names, and 5% or more if you also keep small files there (Data-on-MDT, from part 4). CephFS has the same story in different clothes: put the metadata on SSDs, and give its MDS plenty of memory. Their tests started choking when the names no longer fit in RAM.</p>
+<hr>
+<h2>Who is eating the storage?</h2>
+<p>&quot;The storage is slow&quot; is usually one job and two hundred victims. You don&#x27;t need a clever tool to find that job. The servers have been counting all along.</p>
+<p>Lustre can label each request with its Slurm job number and keep a total per job. Switching it on takes one command, and reading it takes another:</p>
+<pre><code class="language-bash"># on the MGS, once: label every request with the Slurm job that sent it
+lctl set_param -P jobid_var=SLURM_JOB_ID
+# on an MDS: opens, closes and creates, one block per job
+lctl get_param mdt.*.job_stats</code></pre>
+<p>On an OSS the same counters are under <code>obdfilter.*.job_stats</code>, with bytes read and written.</p>
+<p>I tried it on a small real Lustre 2.17, with two pretend jobs. Job 1001 made 3,000 tiny files. Job 1002 wrote one file of 200 MiB. This is what the servers had written down, shortened:</p>
+<pre><code class="language-text"># lctl get_param mdt.*.job_stats
+- job_id: 1001    open: samples 3000    close: samples 3000
+- job_id: 1002    open: samples 1       close: samples 1
+# lctl get_param obdfilter.*.job_stats
+- job_id: 1002    write_bytes: samples 50, min 4194304, sum 209715200</code></pre>
+<p>Nobody gets away with anything. 50 writes of 4 MiB is 200 MiB, to the byte. And 1001, which moved almost no data at all, is the one that kept the MDS busy. On a real cluster, the job with a few million <code>open</code> calls is the one to have a coffee with.</p>
+<p>If talking doesn&#x27;t help, there is a brake. Lustre can cap how many requests per second a job or a node may send. The manual calls it the <strong>token bucket filter</strong>: you get a token per request, and when your bucket is empty, you wait. On the OSS:</p>
+<pre><code class="language-bash"># hand out tokens per job
+lctl set_param ost.OSS.ost_io.nrs_policies=&quot;tbf jobid&quot;
+# job 1002 gets 10 requests per second
+lctl set_param ost.OSS.ost_io.nrs_tbf_rule=&quot;start slowjob jobid={1002} rate=10&quot;
+# let it go again
+lctl set_param ost.OSS.ost_io.nrs_tbf_rule=&quot;stop slowjob&quot;</code></pre>
+<p>Each job then wrote 100 MiB in requests of 1 MiB, one job after the other:</p>
+<table><thead><tr><th></th><th>Job 1001</th><th>Job 1002</th></tr></thead><tbody><tr><td>No rule</td><td>51.4 MB/s</td><td>51.4 MB/s</td></tr><tr><td>1002 capped at 10 requests per second</td><td>58.9 MB/s</td><td><strong>10.5 MB/s</strong></td></tr><tr><td>Rule stopped</td><td>not repeated</td><td>52.7 MB/s</td></tr></tbody></table>
+<p>Ten requests of 1 MiB per second is 10.5 MB/s, so the brake does exactly what it says. It counts <em>requests</em>, not bytes: the same rule lets a job with 4 MiB requests move four times as much.</p>
+<p>For any other system, turn it into a question for the vendor: <em>show me the one job that is hurting everybody, and show me how to slow it down.</em></p>
+<hr>
+<h2>The benchmark that measured your RAM</h2>
+<p>Now the page I&#x27;d give to anybody about to buy storage. It is a tutorial for <strong>IOR</strong>, the standard tool for measuring parallel file systems, and it catches itself lying twice.</p>
+<p>Its authors ran the same test on the same Lustre from four nodes, and changed only the options.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/docs-sc-four-answers.svg" alt="Four runs of the same IOR test on the same Lustre, in MiB per second. Shared file: write 427, read 239. One file per process: 33,645 and 149,473. Reading a neighbour&#x27;s file: 41,326 and 3,310. Waiting for the storage: 2,938 and 2,713" loading="lazy"></p>
+<ol><li>64 processes write one shared file. It crawls, because they keep taking the same locks from each other.</li><li><code>-F</code> gives each process its own file. Reads jump to 149,473 MiB/s, more than the network could carry. The nodes were reading back their own memory.</li><li><code>-C</code> makes each node read what its <em>neighbour</em> wrote. Reads fall to 3,310. Writes still look heroic, because they only reached RAM.</li><li><code>-e</code> waits until the data has really been written. Both numbers land near 2,800, and now they mean something.</li></ol>
+<p>From 149,473 down to 2,713, and nobody touched the storage. If a slide shows a read speed and no options, you don&#x27;t know which of these four it is.</p>
+<p>I ran IOR 4.0.0 too, with 4 processes on that same small Lustre. There, client and servers share one virtual machine, so the speeds say nothing about Lustre. How they <em>move</em> says a lot:</p>
+<table><thead><tr><th>What I asked for</th><th>MiB/s</th></tr></thead><tbody><tr><td>Write, without <code>-e</code>, nine times</td><td>from 22 to 893</td></tr><tr><td>Write, with <code>-e</code>, three times</td><td>253 to 273</td></tr><tr><td>Read back with <code>-F</code></td><td>4,054 to 6,442</td></tr><tr><td>The same, with <code>-C</code></td><td>4,779 to 7,737</td></tr></tbody></table>
+<p>Without <code>-e</code>, the same test gave answers 40 times apart. With it, they agree. And <code>-C</code> slowed nothing down, because on one machine your neighbour&#x27;s memory is your own. It needs at least two nodes to mean anything.</p>
+<p>Then I found a trap that the tutorial doesn&#x27;t mention. <code>--posix.odirect</code> tells IOR to go around the client&#x27;s memory. Three rounds:</p>
+<table><thead><tr><th>Read</th><th>MiB/s</th></tr></thead><tbody><tr><td>Normal</td><td>7,192 to 7,788</td></tr><tr><td>Around the client&#x27;s memory</td><td>3,332 to 4,390</td></tr><tr><td>The same, after emptying the memory of the servers too</td><td>1,794 to 1,925</td></tr></tbody></table>
+<p>The <em>servers</em> keep recently used data in RAM as well. So &quot;we used direct I/O&quot; still isn&#x27;t &quot;we measured the disks&quot;. The usual way out is to write much more data than all the RAM involved, clients and servers together.</p>
+<p>You don&#x27;t need a cluster to see the idea. This is my laptop, with one SSD, run twice:</p>
+<pre><code class="language-bash"># 1. write 1 GiB: dd says &quot;done&quot; when RAM has it
+dd if=/dev/zero of=t.bin bs=1M count=1024
+# 2. the same, but wait until the disk has it
+dd if=/dev/zero of=t.bin bs=1M count=1024 conv=fsync
+# 3. read it back: it is still in RAM from step 2
+dd if=t.bin of=/dev/null bs=1M
+# 4. read it again, going around the RAM
+dd if=t.bin of=/dev/null bs=1M iflag=direct
+# clean up
+rm t.bin</code></pre>
+<table><thead><tr><th></th><th>From RAM</th><th>From the disk</th></tr></thead><tbody><tr><td>Write</td><td>4.1 and 5.2 GB/s</td><td>0.27 and 0.48 GB/s</td></tr><tr><td>Read</td><td>8.6 and 7.7 GB/s</td><td>2.1 and 1.8 GB/s</td></tr></tbody></table>
+<p>The write is about ten times &quot;faster&quot; when it doesn&#x27;t happen.</p>
+<p>Ask three things about any number: was it one file or many, could the data have come from memory (the client&#x27;s <em>or</em> the server&#x27;s), and did the clock stop before or after the bytes were safe?</p>
+<p>One more habit from the Lustre manual: measure from the bottom up. First one bare disk, then one OST, then the network, then everything together. A healthy Lustre should give you about 85 to 90% of what the bare disks can do. If you start at the top and it is slow, you know only that it is slow.</p>
+<hr>
+<h2>When the docs and the machine disagree</h2>
+<p>Docs age. I met two places where the Lustre manual and my small Lustre 2.17 in part 4 did not say the same thing:</p>
+<ul><li><strong>Default chunk size.</strong> The manual says 1 MB. My new files got 4 MiB.</li><li><strong>Stopping a stuck program.</strong> The manual says a program waiting for a missing OST can be interrupted, for example with Ctrl-C. I stopped one OST and tried three times, with Ctrl-C&#x27;s signal, a plain <code>kill</code> and <code>kill -9</code>. Each time the program was still there 90 seconds later. It died when the OST came back, and not before.</li></ul>
+<p>So on 2.17, for a read that has already started waiting, plan to bring the OST back instead of hunting the process. The manual covers many versions; your machine runs one. It is a good reason to end every chapter the same way: ask the machine.</p>
+<hr>
+<h2>What to read, in this order</h2>
+<p><strong>First, two hours of Lustre.</strong> Even if you end up with something else, because the other docs describe themselves by how they differ from this design.</p>
+<table><thead><tr><th>Chapter</th><th>Minutes</th><th>You leave with</th></tr></thead><tbody><tr><td>1. Understanding Lustre</td><td>18</td><td>the parts, and how a read travels</td></tr><tr><td>3. Understanding failover</td><td>7</td><td>the partner servers from the picture above</td></tr><tr><td>19. File layout</td><td>52</td><td>striping, properly. The one command users need most</td></tr><tr><td>23. Managing the file system and I/O</td><td>17</td><td>what to do with a full OST</td></tr><tr><td>35. Troubleshooting</td><td>22</td><td>error numbers, and what a missing OST looks like</td></tr></tbody></table>
+<p><strong>Then something shorter, for contrast:</strong></p>
+<ul><li><a href="https://ior.readthedocs.io/en/latest/userDoc/tutorial.html">The IOR tutorial</a>, about 10 minutes. The best return on this whole page.</li><li><a href="https://docs.ceph.com/en/latest/cephfs/app-best-practices/">CephFS: best practices for applications</a>, 8 minutes. The opening part, on <code>ls -l</code>, huge folders and hard links, is useful on any shared file system.</li><li><a href="https://doc.beegfs.io/latest/architecture/overview.html">BeeGFS architecture</a>, 11 minutes. The same idea as Lustre, told more simply. If chapter 1 above was heavy, start here.</li><li><a href="https://github.com/deepseek-ai/3FS/blob/main/docs/design_notes.md">DeepSeek&#x27;s 3FS design notes</a>, 24 minutes. A team explaining <em>why</em> they built a file system for training, including what they decided not to do.</li></ul>
+<p><strong>If you like a course better than a manual</strong>, the <a href="https://cvw.cac.cornell.edu/parallel-io">Cornell Virtual Workshop on parallel I/O</a> goes from the basics to Lustre to <strong>MPI-IO</strong>, the library that lets many processes write one file without fighting. The text is open to read. The exercises need an account on their machines, and it expects some MPI.</p>
+<p><strong>When you are the one holding the pager</strong>, two more hours of the Lustre manual: monitoring (12), backup (18), quotas (25), benchmarking (33) and recovery (38).</p>
+<p><strong>Leave for the day you need it:</strong> chapter 34 on tuning, almost an hour of knobs. Turning them before you have measured is how a slow system becomes a slow and <em>mysterious</em> one. The same goes for chapter 39, which lists parameters, and everything from 41 on.</p>
+<hr>
+<h2>Five things to do, not read</h2>
+<p>Reading makes you nod. These make you remember. They go from &quot;right now, on a laptop&quot; to &quot;ask someone first&quot;.</p>
+<ol><li><strong>Catch your own machine lying.</strong> Run the <code>dd</code> commands above. <em>Done when</em> you can say which of your four numbers belongs to the disk.</li><li><strong>Look at a real one.</strong> If you have an account on any cluster with Lustre, these only read, so they are safe:</li></ol>
+<pre><code class="language-bash">   # every disk on its own line, then the same for names
+   lfs df -h
+   lfs df -i
+   # where one of your big files lives
+   lfs getstripe FILE</code></pre>
+<p><em>Done when</em> you can name the OST your file is on.</p>
+<ol><li><strong>Break a small one.</strong> Client and servers can share one virtual machine for testing. Put a file on one OST, unmount that OST, and compare <code>ls</code> with <code>cat</code>. <a href="../../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">Part 4</a> shows what you should see. <em>Done when</em> the stuck <code>cat</code> finishes by itself after you mount it again.</li><li><strong>Fill it up.</strong> Same machine: write one big file on one stripe until it fails, then set a growing layout and write it again. <em>Done when</em> you&#x27;ve seen &quot;No space left&quot; with free space next to it.</li><li><strong>Measure it honestly.</strong> Run IOR four times, with the four sets of options from the picture. On a shared cluster ask the admins first, or you will become the job in the section above. <em>Done when</em> you can explain why your numbers go down each time.</li></ol>
+<p>Numbers 1, 3 and 4 were run for this series, and their output is on these pages. For number 5, I ran IOR on one machine only. The four-node numbers are the tutorial&#x27;s.</p>
+<hr>
+<h2>Do you know it yet?</h2>
+<p>☕ Try each one out loud before you open it. If you can answer all five, you know more than the slide that was trying to sell you something.</p>
+<p>RAID under the OST, not Lustre. The partner server helps with a dead server, not with a dead disk.</p>
+<p>At the names: <code>lfs df -i</code>. The MDT may be out of entries because of millions of small files.</p>
+<p>Could the nodes have been reading their own memory? Ask whether each node read data that <em>another</em> node wrote.</p>
+<p>Yes. The mirror deletes the file too.</p>
+<p>Which job sends the most requests. On Lustre that is <code>job_stats</code>, on the MDS for opens and on the OSS for bytes.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">Lustre = one copy + RAID + a partner server; ask what does the fencing
+others = copies or spare pieces on several servers (BeeGFS: switched off at first)
+mirror is not backup         back up the MDT, even if nothing else
+full = one OST (lfs df -h), or no names left (lfs df -i), or your quota
+slow for everybody = look for one job (job_stats), then cap it
+benchmark: many files?  from RAM?  did it wait for the disk?
+IOR: -F own file   -C read a neighbour&#x27;s (2+ nodes)   -e wait for the storage
+direct I/O skips the client&#x27;s RAM, not the server&#x27;s
+measure bottom up: disk, OST, network, all       expect 85-90% of the disks
+Lustre manual: 1, 3, 19, 23, 35 first      12, 18, 25, 33, 38 when you run one
+tune last</code></pre>
+<p><strong>Next:</strong> the <a href="../../../../fields/system-administration/ai-storage-and-fabric/quick-guide/">quick guide</a>, for the day something hangs. Or make a coffee and run the four <code>dd</code> lines. The kettle takes longer.</p>
+<h3>References</h3>
+<ul><li><a href="https://doc.lustre.org/lustre_manual.xhtml">Lustre Operations Manual</a>: chapters 1, 3, 5, 12, 18, 19, 22, 25, 33, 34, 35 and 38 for the facts here. Reading times are my word count at 200 words a minute, without the tables of contents</li><li><a href="https://ior.readthedocs.io/en/latest/userDoc/tutorial.html">IOR: first steps</a>, the source of the four measurements</li><li><a href="https://doc.beegfs.io/latest/architecture/overview.html">BeeGFS: architecture</a> and <a href="https://doc.beegfs.io/latest/advanced_topics/mirroring.html">mirroring</a></li><li><a href="https://docs.ceph.com/en/latest/cephfs/createfs/">CephFS: creating a file system</a> and <a href="https://docs.ceph.com/en/latest/cephfs/app-best-practices/">application best practices</a></li><li><a href="https://docs.daos.io/latest/overview/fault/">DAOS: fault model</a> and <a href="https://docs.daos.io/latest/overview/architecture/">architecture</a></li><li><a href="https://docs.weka.io/weka-system-overview/ssd-capacity-management">WEKA: capacity and redundancy</a></li><li>Storage Scale: <a href="https://www.redbooks.ibm.com/redbooks/pdfs/sg248254.pdf">IBM Redbook SG24-8254</a>, &quot;File system descriptor quorum&quot;, for the rule and the reason (written for version 4.1), and <a href="https://www.ibm.com/docs/en/storage-scale/5.2.1?topic=data-synchronous-mirroring-gpfs-replication">synchronous mirroring</a> in the 5.2.1 docs, which still asks for that small third group</li><li><a href="https://github.com/deepseek-ai/3FS/blob/main/docs/design_notes.md">3FS design notes</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

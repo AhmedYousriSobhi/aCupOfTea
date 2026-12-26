@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 13: Installing and Updating Software Packages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/software-packages/">
+<meta name="description" content="Register a Red Hat system for updates with subscription-manager, install a package with rpm, and update it with yum.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 13: Installing and Updating Software Packages">
+<meta property="og:description" content="Register a Red Hat system for updates with subscription-manager, install a package with rpm, and update it with yum.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/software-packages/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/software-packages/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/software-packages"></script>
+<main>
+<h1>Chapter 13: Installing and Updating Software Packages</h1>
+<p><em>Register a Red Hat system for updates with subscription-manager, install a package with rpm, and update it with yum.</em></p>
+<p>Installing software on a Red Hat machine, told through the day a patch cannot wait.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-42.png" alt="Section title card with the prompt line installing_and_updating_software_packages" loading="lazy"></p>
+<p>Thursday, 10:00. A security patch is announced for a library that every server uses. Sam has to get it onto the machines today, and that depends on two things he may have skipped: whether the system is allowed to receive updates at all, and which tool installs them. Software is the heart of the system, and managing it properly is vital for stability and security.</p>
+<p>This chapter has three parts: attaching a system to a subscription, working with RPM packages, and letting Yum do the heavy lifting.</p>
+<h2>Allowed to update: <code>subscription-manager</code></h2>
+<p>Attaching a system to a subscription is what lets it receive software updates, security patches and support from the software provider. On Red Hat, the tool is <code>subscription-manager</code>, a command-line tool for attaching systems to subscriptions, and this chapter needs a system running a distribution that uses subscription-based software management.</p>
+<pre><code class="language-bash"># subscription-manager registers and manages Red Hat subscriptions
+subscription-manager [options]</code></pre>
+<p>To register a system with a Red Hat account:</p>
+<pre><code class="language-bash"># register this system with a Red Hat account
+subscription-manager register --username=myusername --password=mypassword</code></pre>
+<p>Replace <code>myusername</code> and <code>mypassword</code> with your own credentials. <code>register</code> registers the system, and <code>--username</code> and <code>--password</code> provide the credentials. One caution: a password typed in a command line stays in your shell history, and others can see it while the command runs, so prefer to leave <code>--password</code> out and let the tool ask for it.</p>
+<h2>Installing: <code>rpm</code> and <code>yum</code></h2>
+<p>RPM packages are a common way to distribute software on Linux, and Yum is a package manager that simplifies installing, updating and removing them. Two tools, two levels:</p>
+<table><thead><tr><th>Tool</th><th>What it is</th></tr></thead><tbody><tr><td><code>rpm</code></td><td>the low-level command-line tool for working with individual RPM packages</td></tr><tr><td><code>yum</code></td><td>the high-level package manager: it handles dependencies and simplifies package installation and updates on Red Hat-based systems</td></tr></tbody></table>
+<p>(On recent Red Hat releases <code>yum</code> is the older name for <code>dnf</code>, and the commands carry over.)</p>
+<p>The shapes:</p>
+<pre><code class="language-bash">rpm [options] package.rpm
+yum [options] command</code></pre>
+<p>To install an RPM package file:</p>
+<pre><code class="language-bash"># rpm -ivh installs a package file: i install, v verbose, h progress hashes
+rpm -ivh package.rpm</code></pre>
+<p>The three switches in <code>-ivh</code> do one job each:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>rpm -i</code></td><td>installs the specified package</td></tr><tr><td><code>rpm -v</code></td><td>verbose mode: more detail about the installation</td></tr><tr><td><code>rpm -h</code></td><td>shows hash marks (<code>#</code>) as the installation progresses, as a visual indication of progress</td></tr></tbody></table>
+<p>To update an installed package with Yum, from the repositories:</p>
+<pre><code class="language-bash"># yum updates an installed package from the repositories
+yum update package-name</code></pre>
+<p><code>yum update</code> updates installed packages, and <code>package-name</code> is the package you want to update. That is Sam&#x27;s patch: a single line, run on each server.</p>
+<p>The software is current. Now, where does it all live on disk? Next chapter: file systems.</p>
+<h2>Packaging questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>How do you attach a system to a subscription for updates?</td><td>With <code>subscription-manager</code>: <code>subscription-manager register --username=myusername --password=mypassword</code>, with your own credentials in place of <code>myusername</code> and <code>mypassword</code>. This is also how you register a system for Red Hat software updates.</td></tr><tr><td>What is the syntax to install an RPM package?</td><td><code>rpm -ivh package.rpm</code>, with the name of your package in place of <code>package.rpm</code>.</td></tr><tr><td>How do you update packages with Yum?</td><td><code>yum update package-name</code>, with the package you want to update.</td></tr><tr><td>What are RPM and Yum, and how do they differ?</td><td>RPM is a low-level package manager for individual packages. Yum is a high-level one that handles dependencies and simplifies installation and updates on Red Hat-based systems.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/software-packages">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

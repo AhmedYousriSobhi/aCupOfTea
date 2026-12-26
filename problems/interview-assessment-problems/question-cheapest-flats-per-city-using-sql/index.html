@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Three Cheapest Flats in Every City (SQL)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/">
+<meta name="description" content="An interview SQL problem: the three cheapest flats in each city, solved with ROWNUMBER and OVER, plus the tie that makes RANK return seven rows instead of six.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Three Cheapest Flats in Every City (SQL)">
+<meta property="og:description" content="An interview SQL problem: the three cheapest flats in each city, solved with ROWNUMBER and OVER, plus the tie that makes RANK return seven rows instead of six.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/"></script>
+<main>
+<h1>The Three Cheapest Flats in Every City (SQL)</h1>
+<p><em>An interview SQL problem: the three cheapest flats in each city, solved with ROWNUMBER and OVER, plus the tie that makes RANK return seven rows instead of six.</em></p>
+<p>&quot;Show me the three cheapest flats.&quot; Easy: sort by price, take three, go for coffee.</p>
+<p>&quot;In <em>each city</em>.&quot; Ah.</p>
+<p>Those two words are the whole interview question. Here it is as it was asked, and then we&#x27;ll get it wrong a few times on purpose, because the wrong answers explain the right one.</p>
+<h2>The question</h2>
+<p>You&#x27;re given a table of flats for sale. Each row is one flat, in one city, at one price:</p>
+<pre><code class="language-sql">create table flats (
+    id integer primary key,      -- the flat&#x27;s number
+    city varchar(40) not null,   -- where it is
+    price integer not null       -- what it costs
+);</code></pre>
+<p>Write a query that finds, for each city, the three cheapest flats in that city. The fine print:</p>
+<p>| Topic | What the task says | |-|-| | Columns | <code>id</code>, <code>city</code> and <code>price</code> | | Order | The result is sorted by <code>id</code> | | Small cities | Fewer than three flats for sale? Return all of them | | Ties | Any three flats with the cheapest prices will do | | Tool | Use an <code>OVER</code> clause to simplify the solution | | Limits | At most 100 rows; prices from 1000 to 100000000 inclusive |</p>
+<p>The example has eight flats:</p>
+<table><thead><tr><th>id</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>25</td><td>London</td><td>200000</td></tr><tr><td>5</td><td>Cairo</td><td>90000</td></tr><tr><td>7</td><td>London</td><td>200000</td></tr><tr><td>18</td><td>Warsaw</td><td>150000</td></tr><tr><td>2</td><td>London</td><td>170000</td></tr><tr><td>3</td><td>Cairo</td><td>300000</td></tr><tr><td>21</td><td>London</td><td>500000</td></tr><tr><td>9</td><td>London</td><td>200000</td></tr></tbody></table>
+<p>And this is one of the accepted answers:</p>
+<table><thead><tr><th>id</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>2</td><td>London</td><td>170000</td></tr><tr><td>3</td><td>Cairo</td><td>300000</td></tr><tr><td>5</td><td>Cairo</td><td>90000</td></tr><tr><td>7</td><td>London</td><td>200000</td></tr><tr><td>9</td><td>London</td><td>200000</td></tr><tr><td>18</td><td>Warsaw</td><td>150000</td></tr></tbody></table>
+<p>Cairo has two flats and Warsaw has one, so they all get in. In London, flat 2 is the cheapest, and then three flats cost exactly the same: 7, 9 and 25. Any two of them may join it.</p>
+<p>Want to try it yourself first? Stop here. The next line starts spoiling it.</p>
+<h2>Two good ideas that don&#x27;t work</h2>
+<p>The first idea is the one from the top of the page:</p>
+<pre><code class="language-sql">-- cheapest first, then cut after three rows
+SELECT id, city, price
+FROM flats
+ORDER BY price
+LIMIT 3;</code></pre>
+<pre><code class="language-text"> 5  Cairo    90000
+18  Warsaw  150000
+ 2  London  170000</code></pre>
+<p>Three flats, all right, but three <em>in the world</em>. <code>LIMIT</code> cuts the whole result once. It has never heard of cities.</p>
+<p>What has heard of cities is <code>GROUP BY</code>:</p>
+<pre><code class="language-sql">-- one row per city, with its lowest price
+SELECT city, MIN(price)
+FROM flats
+GROUP BY city;</code></pre>
+<pre><code class="language-text">Cairo    90000
+London  170000
+Warsaw  150000</code></pre>
+<p>Now every city counts, but <code>GROUP BY</code> presses each city into a single row. We get the lowest price, and the second and third flats are gone for good.</p>
+<p>So we want the thinking of <code>GROUP BY</code> without the pressing. Something that looks at a row&#x27;s whole city and still leaves the row alone.</p>
+<h2>Give every flat a number</h2>
+<p>That something is a <strong>window function</strong>. It computes a value for a row by looking at a set of related rows, its <em>window</em>, and hands the row back in one piece. <code>OVER</code> is where you describe the window:</p>
+<pre><code class="language-sql">SELECT id, city, price,
+       ROW_NUMBER() OVER (       -- number the rows...
+           PARTITION BY city     -- ...starting again at 1 in each city
+           ORDER BY price, id    -- ...cheapest first, lower id on a tie
+       ) AS row_num
+FROM flats
+ORDER BY city, price, id;        -- only so that we can read it</code></pre>
+<pre><code class="language-text">id  city    price   row_num
+ 5  Cairo    90000  1
+ 3  Cairo   300000  2
+ 2  London  170000  1
+ 7  London  200000  2
+ 9  London  200000  3
+25  London  200000  4
+21  London  500000  5
+18  Warsaw  150000  1</code></pre>
+<p>Eight flats in, eight flats out, and each one now knows its place in its own city. Watch it happen:</p>
+<p><img src="../../../problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/images/flats-sc-row-number.svg" alt="Eight flat cards from three cities. They are split into columns for Cairo, London and Warsaw, sorted by price inside each column and numbered from 1. Cairo has numbers 1 and 2, Warsaw has 1, and in London flats 2, 7 and 9 have 1 to 3 while flats 25 and 21, with numbers 4 and 5, are faded out" loading="lazy"></p>
+<ol><li>The table as it comes: eight flats, in no order you can use.</li><li><code>PARTITION BY city</code> splits them. No flat is lost, they only stand with their neighbours.</li><li><code>ORDER BY price, id</code> sorts each city by itself. The London tie is settled by <code>id</code>.</li><li><code>ROW_NUMBER()</code> counts, and starts again at 1 in every city.</li><li>Keep 3 and below. London loses two flats; Cairo and Warsaw never had that many.</li></ol>
+<p>The last step looks like the easy one. SQL has one more surprise there.</p>
+<h2>You can&#x27;t filter on a number that isn&#x27;t there yet</h2>
+<p>The obvious place for &quot;3 and below&quot; is <code>WHERE</code>:</p>
+<pre><code class="language-sql">-- this one fails, on purpose
+SELECT id, city, price
+FROM flats
+WHERE ROW_NUMBER() OVER (PARTITION BY city ORDER BY price, id) &lt;= 3;</code></pre>
+<pre><code class="language-text">misuse of window function ROW_NUMBER()</code></pre>
+<p>A query isn&#x27;t carried out in the order you write it. <code>WHERE</code> picks the rows first, and window functions number what&#x27;s left afterwards. At the moment <code>WHERE</code> runs, nobody has a number.</p>
+<p>So do it in two rounds: number the flats, give that result a name, and filter it as if it were a table. <code>WITH</code> does the naming:</p>
+<pre><code class="language-sql">-- round 1: every flat gets its place in its own city
+WITH numbered AS (
+    SELECT id, city, price,
+           ROW_NUMBER() OVER (
+               PARTITION BY city
+               ORDER BY price, id
+           ) AS row_num
+    FROM flats
+)
+-- round 2: the numbers exist now, so we can use them
+SELECT id, city, price
+FROM numbered
+WHERE row_num &lt;= 3
+ORDER BY id;               -- the order the task asked for</code></pre>
+<pre><code class="language-text"> 2  London  170000
+ 3  Cairo   300000
+ 5  Cairo    90000
+ 7  London  200000
+ 9  London  200000
+18  Warsaw  150000</code></pre>
+<p>The six rows of the example, in the right order. You could hand this in. But the interviewer put three flats at the same price into London, and that wasn&#x27;t an accident.</p>
+<h2>The tie is the real question</h2>
+<p>SQL has three functions that count this way, and as long as no two prices are equal you can&#x27;t tell them apart. Here is London with all three, ordered by price alone (apart from <code>ROW_NUMBER</code>, which keeps <code>id</code> to settle ties):</p>
+<p>| id | price | <code>ROW_NUMBER</code> | <code>RANK</code> | <code>DENSE_RANK</code> | |-|-|-|-|-| | 2 | 170000 | 1 | 1 | 1 | | 7 | 200000 | 2 | 2 | 2 | | 9 | 200000 | 3 | 2 | 2 | | 25 | 200000 | 4 | 2 | 2 | | 21 | 500000 | 5 | 5 | 3 |</p>
+<p><code>RANK</code> works like a race: three runners share second place, and the next one is fifth. <code>DENSE_RANK</code> shares too, but leaves no gap after it. Swap them into our query, still with &quot;3 and below&quot;, and count what comes back:</p>
+<p>| Function | Rows | What slipped in | |-|-|-| | <code>ROW_NUMBER</code> | 6 | Nothing | | <code>RANK</code> | 7 | Flat 25: all three tied flats | | <code>DENSE_RANK</code> | 8 | Flat 25, and flat 21 at 500000 |</p>
+<p>With <code>DENSE_RANK</code>, the most expensive flat in London made it into the list of the cheapest three. It answers a different question: the three lowest <em>prices</em>, and every flat that has one of them.</p>
+<p>&quot;Three flats&quot; means <code>ROW_NUMBER</code>. &quot;Nobody who tied for third is left out&quot; means <code>RANK</code>. &quot;The three lowest prices&quot; means <code>DENSE_RANK</code>. All three are right, for somebody. The task settles it here: <em>any three flats</em>.</p>
+<p>The <a href="../../../problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/solution.ipynb">notebook next to this page</a> does use <code>DENSE_RANK</code>, and still gets six rows. Is that luck?</p>
+<h2>Why the notebook gets away with it</h2>
+<p>It orders by <code>price, id</code>, and no two flats share an <code>id</code>. With no ties left, all three functions give the same numbers. It&#x27;s correct, but the <code>id</code> is doing the work. Remove it as &quot;just tidying up&quot; and flat 21 walks in.</p>
+<p>Two more differences, so they don&#x27;t confuse you: the notebook&#x27;s copy of the data prices flat 2 at 178000 instead of 170000, which changes nothing about who wins. And it names its column <code>rank</code>, which is a reserved word in MySQL. A dull name like <code>row_num</code> travels better.</p>
+<p>The <code>id</code> earns its place in our version too. Without it, the database may choose any two of the three tied flats, and may choose differently tomorrow. The task allows that. Your tests won&#x27;t enjoy it.</p>
+<h2>Run it yourself</h2>
+<p>Python carries SQLite with it, so there&#x27;s nothing to install. Put any query from this page in the marked place:</p>
+<pre><code class="language-python">import sqlite3                          # part of Python itself
+
+db = sqlite3.connect(&quot;:memory:&quot;)        # a database that lives in memory
+db.execute(&quot;&quot;&quot;create table flats (
+    id integer primary key,
+    city varchar(40) not null,
+    price integer not null)&quot;&quot;&quot;)
+
+# the eight flats of the example
+db.executemany(&quot;insert into flats values (?, ?, ?)&quot;, [
+    (25, &quot;London&quot;, 200000), (5, &quot;Cairo&quot;, 90000),
+    (7, &quot;London&quot;, 200000), (18, &quot;Warsaw&quot;, 150000),
+    (2, &quot;London&quot;, 170000), (3, &quot;Cairo&quot;, 300000),
+    (21, &quot;London&quot;, 500000), (9, &quot;London&quot;, 200000),
+])
+
+query = &quot;SELECT id, city, price FROM flats&quot;   # &lt;- your query here
+for row in db.execute(query):           # run it and print every row
+    print(row)</code></pre>
+<p>And if the interviewer smiles and asks for one more: <em>the cheapest flat in each city, and how much more the second one costs</em>. You have everything you need.</p>
+<h2>References</h2>
+<ul><li><a href="https://sqlite.org/windowfunctions.html">Window functions</a> in SQLite: the three counting functions, and where a window function may appear</li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/keywords.html">Keywords and reserved words</a> in MySQL 8.4, for <code>RANK</code></li><li>Every query here was run on SQLite 3.46.1, which has had window functions since 3.25. The output is laid out by hand; the values are untouched.</li></ul>
+<p><a href="../../../#/problems/interview-assessment-problems/question-cheapest-flats-per-city-using-sql/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

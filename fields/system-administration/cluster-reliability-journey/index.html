@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Reliability Engineer&#x27;s Journey: From One Sick Node to Catching Failures Early</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-reliability-journey/">
+<meta name="description" content="A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Reliability Engineer&#x27;s Journey: From One Sick Node to Catching Failures Early">
+<meta property="og:description" content="A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-reliability-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/cluster-reliability-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/cluster-reliability-journey"></script>
+<main>
+<h1>The Reliability Engineer&#x27;s Journey: From One Sick Node to Catching Failures Early</h1>
+<p><em>A field told as a role, from one sick node eating a queue through health checks, memory pressure and failing GPUs to safe automatic action, and where it branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who keeps a large cluster&#x27;s machines honest. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>The node that ate the queue</h2>
+<p>One node is quietly broken. It looks idle, so the scheduler keeps handing it jobs, and each one dies in seconds. Within an hour a whole queue has been burned through, and every user thinks the cluster is down. Nothing is down. One machine is, and nobody told the scheduler.</p>
+<p>That story is <a href="../../../fields/system-administration/node-health-check/getting-started/why-node-health-check/">Why Your Cluster Needs a Bouncer</a>, and it is the field&#x27;s reason to exist: at scale, something is always broken, and reliability is the work of finding out early, quietly and safely.</p>
+<hr>
+<h2>Stage 1: a bouncer at the node</h2>
+<p><em>Is this node fit to take work?</em> A health check is a small script the scheduler runs on each node, and a failing one takes the node out of rotation. The craft is in the details: what to check, and how not to drain everything on a bad day.</p>
+<ul><li>Wiring it into the scheduler: <a href="../../../fields/system-administration/node-health-check/getting-started/slurm-integration/">Plugging NHC into Slurm</a>.</li><li>Checks that fit your hardware: <a href="../../../fields/system-administration/node-health-check/getting-started/writing-nhc-conf/">Writing nhc.conf That Actually Fits Your Cluster</a> and <a href="../../../fields/system-administration/node-health-check/checks-and-remediation/custom-checks/">Writing Your Own NHC Checks</a>.</li><li>Turning it on without a disaster: <a href="../../../fields/system-administration/node-health-check/getting-started/rollout-at-scale/">Rolling NHC Out to a Fleet Without Draining Everything</a>, with dry run, canary and a circuit breaker.</li></ul>
+<p>Ari&#x27;s first habit: <strong>a check that can drain the cluster needs its own safety.</strong> Try it in dry-run first, then on a canary.</p>
+<h2>Stage 2: memory that looks full</h2>
+<p><em>Is the machine really out of memory?</em> Often the alarm is wrong before the machine is. Free memory near zero is normal, and the number that matters is time lost, not bytes.</p>
+<ul><li><a href="../../../fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available/">The Server That Looked Full</a>: free versus available.</li><li><a href="../../../fields/system-administration/linux-memory-pressure/memory-pressure-psi/">Pressure Stall Information</a>: the share of time tasks spend stalled, a better alarm than free bytes.</li><li><a href="../../../fields/system-administration/linux-memory-pressure/the-oom-killer/">The OOM Killer</a>: who gets thrown overboard, and why so late.</li></ul>
+<h2>Stage 3: hardware that fails slowly</h2>
+<p><em>Can I see a GPU dying before it dies?</em> Often yes. GPU memory errors repeat and cluster, and the signals are there for anyone who reads them.</p>
+<ul><li><a href="../../../fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns/">How GPU Memory Fails, and Why You Can See It Coming</a>.</li><li><a href="../../../fields/system-administration/gpu-failure-prediction/collecting-the-signals/">Reading the GPU&#x27;s Vital Signs</a>.</li><li>In a health check: <a href="../../../fields/schedulers/slurm-ai-clusters/gpu-health-checks/">When a GPU Falls Off the Bus</a>, and <a href="../../../fields/system-administration/node-health-check/gpu-temperature/gpu-temperature-ceiling/">GPU Temperature in a Health Check: The Ceiling Rule</a>.</li></ul>
+<h2>Stage 4: act, without making it worse</h2>
+<p><em>What may a machine do on its own?</em> Detecting a sick node is half the work. The other half is the response: drain, don&#x27;t kill; restore, don&#x27;t guess. <a href="../../../fields/system-administration/gpu-failure-prediction/from-alert-to-drain/">Acting Without Making It Worse</a> sets the principles, and <a href="../../../fields/system-administration/node-health-check/checks-and-remediation/auto-remediation/">Auto-Remediation</a> builds the escalation ladder. When a job refuses to die, <a href="../../../fields/schedulers/slurm-cluster-operations/slurm-kill-task-failed/">Kill Task Failed</a> is the case.</p>
+<p>Ari&#x27;s second habit: <strong>prefer the reversible action.</strong> Draining can be undone in a second; killing a three-day run cannot.</p>
+<h2>Stage 5: is the prediction any good?</h2>
+<p><em>Did that alert earn its place?</em> A rule that fires constantly is worse than none. <a href="../../../fields/system-administration/gpu-failure-prediction/rules-that-predict/">From Signals to Decisions</a> designs the rules, and <a href="../../../fields/system-administration/gpu-failure-prediction/scoring-and-backtesting/">Is the Prediction Any Good?</a> judges them with base rates, precision, recall and lead time. The hands-on version is the <a href="../../../fields/system-administration/gpu-failure-prediction/runbook/">Runbook</a>.</p>
+<h2>Stage 6: the rescuer must survive</h2>
+<p><em>What if the emergency program itself gets starved?</em> A tool that rescues a machine under pressure has to stay alive when the machine does not: <a href="../../../fields/system-administration/linux-memory-pressure/memory-locking-mlockall/">Memory Locking</a> and <a href="../../../fields/system-administration/linux-memory-pressure/rescuer-checklist/">Making a Rescuer Survive</a>.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Expecting failure</td><td>at scale, something is always broken, so the question is how fast you find out</td></tr><tr><td>Reversible actions</td><td>the cheap mistake is the one you can undo</td></tr><tr><td>Measuring alerts, not only machines</td><td>an alert nobody trusts is as bad as no alert</td></tr><tr><td>Testing the safety net</td><td>a check that never ran is a hope</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Systems administration</td><td>the machine all of this protects</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Schedulers</td><td>drain, reservations and how jobs react</td><td><a href="../../../fields/schedulers/slurm-admin-journey/">The Slurm Admin&#x27;s Journey</a></td></tr><tr><td>DevOps</td><td>rolling a change out safely</td><td><a href="../../../fields/devops/devops-journey/">The DevOps Journey</a></td></tr><tr><td>Kubernetes</td><td>the same drain question in another system</td><td><a href="../../../fields/devops/kubernetes/draining-a-gpu-node/">Draining a GPU Node With a Three-Day Run on It</a></td></tr><tr><td>Statistics</td><td>judging a prediction honestly</td><td><a href="../../../fields/data-science/data-scientist-journey/">The Data Scientist&#x27;s Journey</a></td></tr><tr><td>Containers</td><td>where the memory limit really lives</td><td><a href="../../../fields/devops/kubernetes/oomkilled-with-memory-to-spare/">The Pod Killed With Memory to Spare</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/system-administration/cluster-reliability-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

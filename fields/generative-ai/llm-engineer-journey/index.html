@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The LLM Engineer&#x27;s Journey: From a Demo That Works to One That Answers Fast</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/generative-ai/llm-engineer-journey/">
+<meta name="description" content="A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The LLM Engineer&#x27;s Journey: From a Demo That Works to One That Answers Fast">
+<meta property="og:description" content="A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/generative-ai/llm-engineer-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/generative-ai/llm-engineer-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/generative-ai/llm-engineer-journey"></script>
+<main>
+<h1>The LLM Engineer&#x27;s Journey: From a Demo That Works to One That Answers Fast</h1>
+<p><em>A field told as a role, why LLM work starts when the demo meets real hardware, the stages from how models work to running, scaling, speeding up and checking them, and where it branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat where the machine-learning side and the machine side finally meet. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>It reads a novel in a blink</h2>
+<p>The demo worked. It took a novel-length prompt and, in a blink, started to answer. And then it typed the answer like a tired intern, one word at a time, while the GPU bill kept counting. (That contrast is the opening of <a href="../../../fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline/">LLM Inference on the Roofline</a>.)</p>
+<p>That is the moment an LLM engineer is made. Not when the model first answers, but when someone asks why it is slow, why it costs what it costs, and whether the answers are any good. Each of those questions lives on a different layer, and the job is to move between them without getting lost.</p>
+<hr>
+<h2>Stage 1: what is a model, really?</h2>
+<p><em>What is this thing made of?</em> Start from the smallest piece. A neuron, a loss, an activation function. Then the step that matters for language: how models handle things that come in order, from simple recurrent networks to the transformers behind today&#x27;s models.</p>
+<ul><li>The base: <a href="../../../fields/deep-learning/concepts/basics/">Deep Learning Basics</a>.</li><li>The leap: <a href="../../../fields/deep-learning/concepts/sequence-models/">Sequence Models</a>, from RNNs and LSTMs to transformers and LLMs.</li><li>An on-ramp with a basic seq2seq model: <a href="../../../fields/generative-ai/machine-translator/encoder-decoder/">Encoder-Decoder for Machine Translation</a>.</li></ul>
+<h2>Stage 2: make it run</h2>
+<p><em>How does the code reach the GPU?</em> In practice, through PyTorch and CUDA. Ari learned the training loop, what the precision of a number means, and what a GPU thread is.</p>
+<ul><li><a href="../../../fields/libraries-frameworks-containers/101-pytorch/">PyTorch 101</a>: the training loop, data types, GPU properties, saving and loading.</li><li><a href="../../../fields/libraries-frameworks-containers/101-cuda/">CUDA 101</a>: what a thread really is, memory coalescing, and the path from CPU to GPU.</li></ul>
+<h2>Stage 3: make it run on many GPUs</h2>
+<p><em>Why is my two-node job running on one node?</em> One GPU is never enough for long, and the first multi-node run teaches more than any tutorial. A job can start fine and still not be distributed: <a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a> covers the environment PyTorch needs from the scheduler and the double-launch trap. The data then has to arrive fast enough: <a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Parallel Filesystems</a>.</p>
+<h2>Stage 4: make it answer fast</h2>
+<p><em>Why does reading the prompt take a blink and writing the answer take so long?</em> Because the two are different kinds of work, and one picture, the roofline, explains both. Ari&#x27;s habit from this stage is the one that matters most in the field: <strong>do the pencil arithmetic first.</strong></p>
+<ul><li>The two phases and the memory they use: <a href="../../../fields/generative-ai/llm-inference-performance/llm-inference-on-the-roofline/">LLM Inference on the Roofline</a>.</li><li>A real model on real hardware, from &quot;does it fit?&quot; to the token-rate ceilings, using only a datasheet: <a href="../../../fields/generative-ai/llm-inference-performance/sizing-a-70b-model/">Sizing a 70B Model with a Pencil</a>.</li><li>Judging the fixes: <a href="../../../fields/generative-ai/llm-inference-performance/optimizations-on-the-roofline/">Optimizations, Mapped to the Roofline</a>.</li></ul>
+<h2>Stage 5: is it any good?</h2>
+<p><em>How do I know a change helped?</em> By tracking runs and comparing them, not by remembering. <a href="../../../fields/generative-ai/evaluation-and-debugging/">Evaluation and Debugging with Weights &amp; Biases</a> shows how to track and compare training runs. And when the model becomes part of an application, <a href="../../../fields/generative-ai/langchain/">LangChain</a> is the framework many people reach for.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Doing the arithmetic before the experiment</td><td>a datasheet can tell you the ceiling before you spend a week reaching it</td></tr><tr><td>Telling compute from memory</td><td>the same model is limited by different things in different phases</td></tr><tr><td>Moving between layers</td><td>a slow answer can come from the model, the code, the GPU or the data path</td></tr><tr><td>Comparing runs honestly</td><td>a change you cannot measure is a guess</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Performance engineering</td><td>why the faster GPU was not that much faster</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr><tr><td>The machines the models run on</td><td>training is a job on a cluster</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Storage and fabric</td><td>feeding thousands of GPUs, checkpoints, RDMA</td><td><a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA, InfiniBand and GPUDirect</a></td></tr><tr><td>Compression</td><td>making the model cheaper to serve</td><td><a href="../../../fields/generative-ai/llm-inference-performance/sparsity-vs-quantization/">Sparsity vs Quantization</a></td></tr><tr><td>Statistics</td><td>knowing whether a result is more than luck</td><td><a href="../../../fields/data-science/data-scientist-journey/">The Data Scientist&#x27;s Journey</a></td></tr><tr><td>The business side</td><td>what an AI cluster is for, in plain answers</td><td><a href="../../../business/hpc-industry/ai-infrastructure-core-concepts/">Core AI Infrastructure Concepts</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/generative-ai/llm-engineer-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

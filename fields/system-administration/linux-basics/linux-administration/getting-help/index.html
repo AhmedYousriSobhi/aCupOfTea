@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 3: Getting Help in Red Hat Enterprise Linux</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/getting-help/">
+<meta name="description" content="Find the answer on the machine itself: --help, man, info and /usr/share/doc, then the Red Hat support portal and SOS reports.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 3: Getting Help in Red Hat Enterprise Linux">
+<meta property="og:description" content="Find the answer on the machine itself: --help, man, info and /usr/share/doc, then the Red Hat support portal and SOS reports.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/getting-help/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/getting-help/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/getting-help"></script>
+<main>
+<h1>Chapter 3: Getting Help in Red Hat Enterprise Linux</h1>
+<p><em>Find the answer on the machine itself: --help, man, info and /usr/share/doc, then the Red Hat support portal and SOS reports.</em></p>
+<p>Nobody remembers every flag. Sam, our sysadmin, is about to need one at the worst hour, with no internet to ask.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-20.png" alt="Section title card with the prompt line getting_help_in_redhat_enterprise_linux" loading="lazy"></p>
+<p>Wednesday, 02:15. A server in a rack room, no browser, and Sam needs to remember what a flag on <code>tar</code> does. Nobody to ask, and no search engine to ask either. But the manual is on the machine, and so is a lot more. A good administrator is not the one who remembers every option; it is the one who knows where the answer is, and reaches it in ten seconds.</p>
+<p>Here are the places to look, from the quickest to the most official.</p>
+<h2><code>man</code>: the manual page</h2>
+<p><code>man</code> displays the manual page for a command: usage, options and what it does.</p>
+<pre><code class="language-bash"># man opens the manual page of ls
+man ls</code></pre>
+<p>Move through the page with the arrow keys, and press <code>q</code> to exit.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-21.png" alt="Manual page for the ls command opened with man ls, showing name, synopsis and options" loading="lazy"></p>
+<p>Manual pages are organized into sections, so a name can exist in more than one. If the first match is not the one you wanted, give the section number: <code>man 5 passwd</code> shows the file format description rather than the command.</p>
+<h2><code>info</code>: the longer read</h2>
+<p><code>info</code> is a second documentation system, with more extensive explanations for some commands and concepts.</p>
+<pre><code class="language-bash"># info opens the GNU info manual of a command
+info command</code></pre>
+<p>For example, the <code>tar</code> manual:</p>
+<pre><code class="language-bash"># the info manual of tar
+info tar</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-22.png" alt="Info page for tar opened with info tar, showing its synopsis and usage forms" loading="lazy"></p>
+<p>Info pages are structured: use the arrow keys, <code>n</code> for the next page and <code>p</code> for the previous one. When a command has both, <code>man</code> gives you the short answer and <code>info</code> the deep one, so choose by how much you need.</p>
+<h2><code>/usr/share/doc</code>: what the package shipped with</h2>
+<p>Many packages install more documentation than a manual page: README files, changelogs, usage guides. It all lives under <code>/usr/share/doc</code>, mostly as plain text, so you can read it with any viewer.</p>
+<table><thead><tr><th>Command</th><th>What it does here</th></tr></thead><tbody><tr><td><code>cd</code></td><td>changes into the documentation directory</td></tr><tr><td><code>ls</code></td><td>lists the available documentation packages</td></tr><tr><td><code>less</code></td><td>shows one documentation file, a screen at a time</td></tr></tbody></table>
+<pre><code class="language-bash"># cd = change directory
+cd /usr/share/doc
+# ls = list what is there
+ls
+# less shows a file one screen at a time (package_name is a placeholder)
+less package_name/README</code></pre>
+<p>A real one, the <code>README.Debian</code> of the GCC package, read with <code>less</code>:</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-23.png" alt="README.Debian text for the GCC setup read with less, listing default compiler versions" loading="lazy"></p>
+<h2>Help from Red Hat itself</h2>
+<p>Red Hat has its own support: the customer support portal, with documentation, knowledge base articles and support tickets. When a problem is too complex to explain in a ticket, there is a command that explains it for you: <code>sos report</code> gathers system information into a compressed tarball you can send to Red Hat support. It is a report on the system, an <strong>SOS report</strong>, and it can be what resolves a complex issue.</p>
+<pre><code class="language-bash"># sos report collects system information into an archive, for support (needs root)
+sudo sos report</code></pre>
+<p>(Older systems and older articles write it as one word, <code>sosreport</code>. On Rocky Linux 9 that name still runs, and tells you it is deprecated.)</p>
+<h2>Where to look first</h2>
+<p>A short route for any command you meet, from the quickest to the widest:</p>
+<table><thead><tr><th>Step</th><th>Where</th><th>How</th></tr></thead><tbody><tr><td>1</td><td>The command itself</td><td><code>ls --help</code> prints a short usage summary. (Many tools also take <code>-h</code>, but not <code>ls</code>: there it means human-readable sizes)</td></tr><tr><td>2</td><td>Manual pages</td><td><code>man ls</code></td></tr><tr><td>3</td><td>Info pages</td><td><code>info cp</code>: often more detailed and structured than man</td></tr><tr><td>4</td><td>Online documentation</td><td>Many distributions publish command references and guides; search for &quot;Linux command name documentation&quot;</td></tr><tr><td>5</td><td>Forums and communities</td><td>Stack Exchange, Linux forums, Reddit&#x27;s Linux subreddits</td></tr><tr><td>6</td><td>Books and guides</td><td>The in-depth explanation of each command&#x27;s use</td></tr></tbody></table>
+<p>The <code>--help</code> one-liner, since it is the fastest:</p>
+<pre><code class="language-bash"># --help prints a short usage summary of the command itself
+ls --help</code></pre>
+<p>Sam found the flag in the <code>tar</code> manual and went back to bed. Reading is half of it. The other half is writing: saving what a command prints, and editing files. That is Chapter 4.</p>
+<h2>Interview round</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What does <code>man</code> do, and how do you use it?</td><td>It shows the manual page of a command: usage, options, functionality. Type <code>man</code> and the command, for example <code>man ls</code>.</td></tr><tr><td><code>man</code> versus <code>info</code>: when do you use which?</td><td>Both are documentation systems. <code>man</code> is concise; <code>info</code> is more extensive, for in-depth explanations. Choose by the depth you need.</td></tr><tr><td>How do you reach package-specific documentation?</td><td>It is stored in <code>/usr/share/doc</code>. Go there, list the packages with <code>ls</code>, and read a file with <code>less</code>.</td></tr><tr><td>What does Red Hat offer for support?</td><td>A customer support portal with documentation, knowledge base articles and support tickets, plus the SOS report for troubleshooting.</td></tr><tr><td>What is an SOS report, and how do you make one in RHEL?</td><td>A collection of system information for troubleshooting complex issues. The <code>sos report</code> command creates a compressed tarball you can share with Red Hat support.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/getting-help">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ls Works, cat Hangs: Lustre Under the Hood</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">
+<meta name="description" content="A real Lustre 2.17, taken apart: striping, 40,000 messages for small files against 60 for a shard, one full OST, and what happens when a storage target disappears.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="ls Works, cat Hangs: Lustre Under the Hood">
+<meta property="og:description" content="A real Lustre 2.17, taken apart: striping, 40,000 messages for small files against 60 for a shard, one full OST, and what happens when a storage target disappears.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood"></script>
+<main>
+<h1>ls Works, cat Hangs: Lustre Under the Hood</h1>
+<p><em>A real Lustre 2.17, taken apart: striping, 40,000 messages for small files against 60 for a shard, one full OST, and what happens when a storage target disappears.</em></p>
+<blockquote><p><strong>Part 4 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).</strong> The story is invented, the output is not. It comes from a small Lustre 2.17.0 built for this page in a throwaway VM: one disk for the names, four disks for the contents of files, one client, all on the same machine. Read the <em>counts</em> as true and the <em>speeds</em> as toys.</p></blockquote>
+<hr>
+<h2>The file system that is half dead</h2>
+<p>A user writes: &quot;Lustre is down.&quot; Dana checks. <code>ls</code> answers instantly. She opens a file: fine. She writes back &quot;works for me&quot;, the three most expensive words in support.</p>
+<p>Then she opens <em>their</em> file.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/lustre-ost-stop.gif" alt="Terminal recording: one storage target is unmounted, ls still answers, reading a file on another target works, cat on a file stored on the missing target hangs, and it finishes with all its bytes once the target is mounted again" loading="lazy"></p>
+<p>Same folder, same mount, same second. One file opens and its neighbour hangs. On NFS a dead server took everything with it. Here three quarters of the file system didn&#x27;t notice.</p>
+<p>There is no mystery once you know where a Lustre file actually lives. So let&#x27;s go and find one.</p>
+<hr>
+<h2>One folder, two kinds of servers</h2>
+<p>You have more bytes than one server can carry. So put the bytes on many servers. Now a new problem: which server has <em>my</em> bytes? Somebody must keep the list. Lustre gives the two jobs to two kinds of machines.</p>
+<p><code>lfs df</code> shows them. This is the whole test file system:</p>
+<pre><code class="language-text"># lfs df -h /lustre   (trimmed)
+UUID                 Size    Used  Avail   Mounted on
+cup-MDT0000_UUID     1.6G    1.7M   1.4G   /lustre[MDT:0]
+cup-OST0000_UUID     1.7G    1.4M   1.6G   /lustre[OST:0]
+cup-OST0001_UUID     1.7G    1.4M   1.6G   /lustre[OST:1]
+cup-OST0002_UUID     1.7G    1.4M   1.6G   /lustre[OST:2]
+cup-OST0003_UUID     1.7G    1.4M   1.6G   /lustre[OST:3]</code></pre>
+<p>Every line is a disk. Lustre calls a disk a <strong>target</strong>, which is the T at the end of both names:</p>
+<ul><li>One <strong>MDT</strong> (metadata target): the disk with the names, the permissions, and the map that says where each file is.</li><li>Four <strong>OSTs</strong> (object storage targets): the disks with the bytes. When you read OST, think &quot;a disk with pieces of files on it&quot;.</li></ul>
+<p>The servers in front of them end in S: the <strong>MDS</strong> serves the MDT, and an <strong>OSS</strong> serves OSTs. That is all the vocabulary this page needs.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/lustre-sc-open.svg" alt="A GPU node asks the metadata server once for a file&#x27;s layout, then reads from four storage targets directly" loading="lazy"></p>
+<ol><li>One mount point, <code>/lustre</code>, with two kinds of server behind it.</li><li>To open a file, the client asks the MDS: may I, and where is it?</li><li>The reply is a layout: the chunk size and the list of OSTs.</li><li>The client reads from the OSTs directly. The MDS is out of the way.</li></ol>
+<p><code>ls</code> needs names, and names live on the MDT. <code>cat</code> needs bytes, and the bytes of that one file live on an OST that is gone. Half the story is solved, and we&#x27;ve only read <code>df</code>.</p>
+<p>The other half: which OST? You can ask.</p>
+<hr>
+<h2>Ask a file where it lives</h2>
+<p>I told a folder to spread its files over four OSTs in 4 MiB chunks, then wrote 64 MiB into it:</p>
+<pre><code class="language-bash"># new files in &quot;wide&quot; use 4 OSTs, 4 MiB per chunk
+lfs setstripe -c 4 -S 4M wide
+# write 64 MiB of random data into it
+dd if=/dev/urandom of=wide/model.bin bs=1M count=64
+# ask where the pieces went
+lfs getstripe wide/model.bin</code></pre>
+<pre><code class="language-text">lmm_stripe_count:  4
+lmm_stripe_size:   4194304        # 4 MiB, also the default in 2.17
+lmm_stripe_offset: 1              # the first chunk is on OST 1
+      obdidx                      # the OSTs, in order
+           1
+           2
+           3
+           0</code></pre>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/lustre-sc-stripe.svg" alt="A 64 MiB file cut into sixteen 4 MiB chunks, dealt in turn to OST1, OST2, OST3 and OST0, four chunks on each" loading="lazy"></p>
+<ol><li>64 MiB at 4 MiB per chunk is 16 chunks.</li><li>The layout starts at OST1, so chunk 0 lands there.</li><li>Chunks 1, 2 and 3 go to the next OSTs in the list.</li><li>Then round again. Every OST ends up with four chunks.</li></ol>
+<p>I read the file back and counted: exactly 4 read requests went to each OST. The picture is not a metaphor.</p>
+<p>Notice the default, too. If you never touch <code>setstripe</code>, the stripe <em>count</em> is 1: a whole file on one OST. That is the right default for small files, and it quietly puts a ceiling on your 2 TB one.</p>
+<p>So, stripe everything over everything? Let&#x27;s try the opposite end first: files so small that there is nothing to split.</p>
+<hr>
+<h2>40,000 messages for 200 MB</h2>
+<p>☕ A guess before you scroll. 10,000 files of 20 KB, against the same files in one <code>shard.tar</code>. How many messages does the client send to read each?</p>
+<table><thead><tr><th>Read from Lustre</th><th>To the metadata server</th><th>To the storage servers</th></tr></thead><tbody><tr><td>10,000 small files</td><td>about 20,000</td><td>20,000</td></tr><tr><td>one <code>shard.tar</code></td><td>5</td><td>55</td></tr></tbody></table>
+<p>About 40,000 against 60. Each little file costs an open and a close at the MDS, then a size check and a read at an OST.</p>
+<p>Here Lustre does <em>worse</em> than plain NFS, which needed 30,000 <a href="../../../../fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">for the same files</a>. All that splitting of jobs means a small file now has two servers to visit instead of one. Lustre was built for files where that visit is a rounding error.</p>
+<p>And the metadata side is the scarce one. You add OSTs when you want more bandwidth, while every open in the cluster still knocks on the MDS.</p>
+<p>The bytes are on the OSTs, so the OSTs are the ones that know how long a file really is while people are writing to it. Lustre asks them with a quick lock request called a <strong>glimpse</strong>. It is why <code>ls -l</code>, which wants sizes, can be slow or hang in a folder where plain <code>ls</code> is instant.</p>
+<h3>Two tricks for files you can&#x27;t pack</h3>
+<p><strong>Data-on-MDT</strong> stores the first piece of every file next to its metadata. The open already goes to the MDS, so the bytes can come back from the same place:</p>
+<pre><code class="language-bash"># the first 64 KiB live on the MDT, anything longer goes to an OST
+lfs setstripe -E 64K -L mdt -E -1 -c 1 -S 4M dom</code></pre>
+<p>The same 10,000 files, read again: still about 20,000 messages to the MDS, and <strong>not one read</strong> sent to the OSTs. Half the traffic disappeared. The price is that small files now eat MDT space, which is usually the smallest disk you own.</p>
+<p><strong>Progressive layouts</strong> (PFL) are for folders where you don&#x27;t know what&#x27;s coming. The file starts narrow and widens as it grows:</p>
+<pre><code class="language-bash"># up to 4 MiB: 1 OST. up to 64 MiB: 2 OSTs. beyond that: 4 OSTs
+lfs setstripe -E 4M -c 1 -E 64M -c 2 -E -1 -c 4 pfl</code></pre>
+<p>I wrote a 1 MiB file and a 100 MiB file there. The small one took one object on one OST and stopped. The big one had filled in all three parts, on 1, then 2, then 4 OSTs. One rule for the folder, and nobody had to guess.</p>
+<p>If you set one thing on a new project folder, set this one. It also softens the next trap.</p>
+<hr>
+<h2>&quot;No space left&quot;, with 4.5 GB free</h2>
+<p>A second user, same afternoon: &quot;Lustre says it&#x27;s full. It&#x27;s at 32%.&quot; Both halves of that sentence are true:</p>
+<pre><code class="language-text"># writing one big file into a folder with stripe count 1
+dd: error writing &#x27;full/big.bin&#x27;: No space left on device
+
+# lfs df -h, straight after (trimmed)
+OST0000    68.1M used    1.6G free     5%
+OST0001     1.6G used    892K free   100%   # &lt;- the file is here
+OST0002    68.1M used    1.6G free     5%
+OST0003   278.1M used    1.4G free    17%
+summary     2.0G used    4.5G free    32%</code></pre>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/lustre-one-full.svg" alt="Four storage targets: OST1 is 100 percent full because the whole of big.bin is on it, the others are at 5, 5 and 17 percent" loading="lazy"></p>
+<p>One file on one stripe can only be as big as one OST. When that OST fills, the write fails, and three empty neighbours can&#x27;t help.</p>
+<p>Plain <code>df</code> shows only the last line, which is how this hides for days. On Lustre, always use <code>lfs df</code>.</p>
+<p>Everything so far was design. Back to the thing that broke.</p>
+<hr>
+<h2>The OST that went away</h2>
+<p>Now Dana knows how to look. She asks the hanging file where it lives:</p>
+<pre><code class="language-bash"># which OST holds this file? (-i prints only its number)
+lfs getstripe -i /lustre/f/on-ost2
+# and which OSTs can this client reach right now?
+lfs check osts</code></pre>
+<p>The first answer is 2. The second one, in my run, listed every target as <code>active</code> except one:</p>
+<pre><code class="language-text">check &#x27;cup-OST0002-osc-...&#x27;: Resource temporarily unavailable (11)</code></pre>
+<p>Here is the full list of what worked while OST 2 was missing, and what didn&#x27;t. Each line was run:</p>
+<table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody><tr><td><code>ls /lustre/f</code></td><td>instant</td></tr><tr><td>reading a file on another OST</td><td>fine</td></tr><tr><td>creating a <em>new</em> file</td><td>fine, it landed on OST 0</td></tr><tr><td><code>cat</code> of the file on OST 2</td><td>hangs</td></tr><tr><td><code>ls -l</code> of the folder</td><td>hangs, because it wants that file&#x27;s size</td></tr><tr><td><code>lfs df</code></td><td>prints up to OST 1, then hangs</td></tr></tbody></table>
+<p>That <code>ls -l</code> is the cruel one. One missing target makes the whole folder look dead to anyone whose <code>ls</code> is an alias for <code>ls -l</code>. The user who said &quot;Lustre is down&quot; was not being dramatic.</p>
+<h3>It hangs more quietly than NFS</h3>
+<p>Two details I didn&#x27;t expect, and both can cost you an hour.</p>
+<p><strong>The load average stays calm.</strong> The stuck <code>cat</code> was in state <code>I</code>, not <code>D</code>, and Linux doesn&#x27;t count that one as load. After more than three minutes with one process stuck, the VM&#x27;s load was 0.03. If your alert for a dead mount is &quot;load goes up&quot;, it was written for NFS.</p>
+<p><strong>Killing it didn&#x27;t work.</strong> <code>timeout 6 cat</code> was still there more than three minutes later. In that same run a <code>kill -9</code> had not removed it 3 seconds on. A later run waited longer: Ctrl-C&#x27;s signal, a plain <code>kill</code> and <code>kill -9</code> each left the program there for 90 seconds, until the OST came back. So a health check that tries to read a file on Lustre &quot;with a timeout&quot; can get stuck as well, and then you have two problems. Run such checks in the background and let the parent give up on them.</p>
+<h3>And then it just continues</h3>
+<p>I mounted the OST again and touched nothing else:</p>
+<pre><code class="language-text"># the server&#x27;s log, then the client&#x27;s cat
+cup-OST0002: Will be in recovery for at least 5:00, or until 2 clients reconnect
+cup-OST0002: Recovery over after 0:01, of 2 clients 2 recovered and 0 were evicted.
+2000000                       # cat | wc -c, complete, 13 seconds after it started</code></pre>
+<p>The server came back and waited for the clients it remembered. They reconnected, asked again for whatever was unanswered, and the program never saw an error. A job caught in this just has a hole in its timeline.</p>
+<p>The word to look for is <strong>evicted</strong>. In an earlier run I forced the unmount, the server forgot its clients, and the same <code>cat</code> came back with <code>Input/output error</code>. &quot;Recovered&quot; means jobs continue. &quot;Evicted&quot; means they got errors, so go and look at them.</p>
+<p><code>lfs getstripe -i</code> turns &quot;Lustre is down&quot; into &quot;OST 2 is down&quot;, and that is a sentence somebody can act on. It also tells you who is <em>not</em> affected, which is most people.</p>
+<p>The <code>lfs check</code>, <code>lfs df</code> and kill results come from a run where I forced the unmount; the rest of the table and the recovery come from a clean one.</p>
+<p>Client and servers shared one machine, and Lustre skips recovery for such local clients by default. I mounted the target with <code>localrecov</code> to get the behaviour a normal remote client has.</p>
+<p>Nothing crossed a real network, so I give message counts here and no speeds. A production system also has a second server ready to take over a target, which I didn&#x27;t build.</p>
+<p>Dana&#x27;s reply to the user, second attempt: &quot;OST 2 is out, your file is on it, your job will continue by itself when it&#x27;s back.&quot; Shorter than &quot;works for me&quot;, if you count the whole ticket.</p>
+<hr>
+<h2>Which version you will meet</h2>
+<table><thead><tr><th>Version</th><th>Where it stands (December 2026)</th></tr></thead><tbody><tr><td>2.15.x</td><td>the long-term support line, still the most common on big systems; 2.15.8 is from December 2025</td></tr><tr><td>2.17.0</td><td>feature release, December 2025; the one used on this page</td></tr><tr><td>2.18</td><td>in development; planned to add erasure coding for files (spare pieces, so a lost one can be rebuilt) and a read cache on the client&#x27;s own SSDs</td></tr></tbody></table>
+<p>The commands on this page all predate 2.15, so they apply to every row. The next long-term line was still being chosen between 2.17 and 2.18 in the last public notes I found.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Use `lfs df`, not `df`.</strong> One full or missing target hides inside the total.</li><li><strong>Set a progressive layout on project folders</strong>, so nobody has to think about stripes.</li><li><strong>Pack small files.</strong> If you can&#x27;t, look at Data-on-MDT, and watch the MDT fill.</li><li><strong>Alert on `lfs check`, not on load.</strong> A Lustre hang doesn&#x27;t raise it.</li><li><strong>Never let a health check read Lustre in the foreground.</strong> <code>timeout</code> may not save you.</li><li><strong>After an outage, search the logs for &quot;evicted&quot;.</strong> Those are the jobs to check.</li></ul>
+<p><strong>Next:</strong> <a href="../../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">part 5</a>. You now know what is inside a box that costs more than your house. Who sells it, and what are the others selling?</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">MDT = names, permissions, layouts        OST = bytes
+lfs df -h                 every target on its own line
+lfs getstripe FILE        where a file lives      -i  only the first OST
+lfs setstripe -c 4 -S 4M DIR       4 OSTs, 4 MiB chunks, for new files
+lfs setstripe -E 4M -c 1 -E 64M -c 2 -E -1 -c 4 DIR      grows with the file
+lfs setstripe -E 64K -L mdt -E -1 -c 1 DIR     small files on the MDT
+lfs check osts            which targets answer
+ls works + cat hangs      = one OST is missing
+ENOSPC with space free    = one OST is full
+&quot;recovered&quot; = jobs go on       &quot;evicted&quot; = jobs got I/O errors</code></pre>
+<h3>References</h3>
+<ul><li><a href="https://wiki.lustre.org/Lustre_Architecture_for_Admins">Lustre wiki: architecture for admins</a> and <a href="https://wiki.lustre.org/Lustre_Striping_Best_Practices">striping best practices</a></li><li><a href="https://wiki.lustre.org/Progressive_File_Layouts">Lustre wiki: progressive file layouts</a> and <a href="https://wiki.lustre.org/Data_on_MDT">Data on MDT</a></li><li><a href="https://downloads.whamcloud.com/public/lustre/lustre-2.17.0/">Lustre 2.17.0 packages</a> used for the test</li><li><a href="https://www.lustre.org/">Lustre.org: releases</a>, <a href="https://www.opensfs.org/wp-content/uploads/01-Community-Release-Update-LUG-2026-FINAL.pdf">community release update, April 2026</a> and <a href="https://www.eofs.eu/wp-content/uploads/2026/10/02-Andreas-Dilger.pdf">Lustre 2.18 and beyond, September 2026</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

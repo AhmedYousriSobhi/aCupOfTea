@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 5: Managing Local Linux Users and Groups</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/users-and-groups/">
+<meta name="description" content="Become root with su, create an account with useradd and passwd, add it to a group with usermod -aG, and where file permissions continue.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 5: Managing Local Linux Users and Groups">
+<meta property="og:description" content="Become root with su, create an account with useradd and passwd, add it to a group with usermod -aG, and where file permissions continue.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/users-and-groups/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/users-and-groups/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/users-and-groups"></script>
+<main>
+<h1>Chapter 5: Managing Local Linux Users and Groups</h1>
+<p><em>Become root with su, create an account with useradd and passwd, add it to a group with usermod -aG, and where file permissions continue.</em></p>
+<p>A new colleague needs a way in. Chapter 6, on what he may touch once he is in, grew into its own series, and the end of this page points to it.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-25.png" alt="Section title card with the prompt line managing_local_linux_users_and_groups" loading="lazy"></p>
+<p>Monday, 09:00. Bard starts today. By 09:30 he needs an account, a password and a seat in the <code>developers</code> group, and the only person who can give him all three is whoever has superuser access. Today that is Sam.</p>
+<p>Users and groups are how Linux decides who may do what, so this chapter is system security in its smallest unit: one person, one account, a few groups.</p>
+<h2>Users and groups</h2>
+<table><thead><tr><th>Term</th><th>What it is</th></tr></thead><tbody><tr><td>User</td><td>An individual account that can log in to the system.</td></tr><tr><td>Group</td><td>A collection of users with similar privileges.</td></tr></tbody></table>
+<p>Users are the people (and services) that act; groups let you grant something to many of them at once. Together they control file access, permissions and resource allocation. A group is how you say &quot;all the developers may read this&quot; without listing them one by one every time.</p>
+<p>Effective management is what keeps this safe, and it never ends: review user accounts and group memberships regularly, and audit them.</p>
+<h2>Becoming root: <code>su</code></h2>
+<p>The superuser, usually called <strong>root</strong>, has elevated privileges and can do the administrative tasks that regular users cannot. You gain access with <code>su</code> (substitute user), or by logging in as root directly.</p>
+<pre><code class="language-bash"># su switches user (root by default); the - gives a full login environment
+su -</code></pre>
+<p>It switches you to root, provided you know the root password. Be careful once you are there: root has unrestricted access to the system, so log in as root sparingly, and leave when the task is done.</p>
+<h2>Creating the account</h2>
+<p>Four commands do the whole job of looking after accounts:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>useradd</code></td><td>creates a new user account</td></tr><tr><td><code>usermod</code></td><td>modifies a user account&#x27;s properties</td></tr><tr><td><code>userdel</code></td><td>deletes a user account</td></tr><tr><td><code>passwd</code></td><td>sets or changes a user&#x27;s password</td></tr></tbody></table>
+<p>For Bard, two lines:</p>
+<pre><code class="language-bash"># To create new user:
+useradd username
+
+# To set a password for the user:
+passwd username</code></pre>
+<p>Set up the account&#x27;s properties properly: home directory, default shell and group memberships. And audit them now and then, so accounts nobody uses do not pile up.</p>
+<h2>Giving him the group</h2>
+<p>To put an existing user into a group, <code>usermod</code> takes the user&#x27;s name and the group&#x27;s name. To add <code>bard</code> to <code>developers</code>:</p>
+<pre><code class="language-bash"># usermod changes a user: -a appends, -G names the extra groups; bard joins
+# developers
+usermod -a -G developers bard</code></pre>
+<p>Two options, and the second one matters: <code>-G</code> says &quot;change this user&#x27;s group memberships&quot;, and <code>-a</code> says &quot;append&quot;. With <code>-a</code>, Bard joins <code>developers</code> and keeps every other group he is in. Leave it out, and the groups you list <em>replace</em> his current ones.</p>
+<p>Check that it worked:</p>
+<pre><code class="language-bash"># groups lists the groups a user belongs to
+groups bard</code></pre>
+<p>It prints the groups <code>bard</code> belongs to.</p>
+<p>The other half of the story is making the group itself, if it does not exist yet. That is <code>groupadd</code>:</p>
+<pre><code class="language-bash"># groupadd creates a group; -f means no error if it already exists
+groupadd -f developers</code></pre>
+<p><code>-f</code> makes the command succeed quietly when the group is already there. <code>groupadd</code> creates groups; it does not put users into them. That is <code>usermod</code>&#x27;s job, as above.</p>
+<p>Bard is in, and he can log in. Now: what exactly may he touch once he does? That is permissions, and it has a series of its own.</p>
+<h2>Account questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why do user accounts and groups matter, and why manage them well?</td><td>Accounts give individual access; groups manage privileges. Good management is essential for security, access control and resource allocation.</td></tr><tr><td>User versus group, and how do they work together?</td><td>Users are individual accounts, groups are collections of users. Groups grant permissions to many users at once, which simplifies access control.</td></tr><tr><td>How do you create a user?</td><td>With <code>useradd</code>: <code>sudo useradd newuser</code> creates an account named <code>newuser</code>.</td></tr><tr><td>What is superuser access, how do you get it, and what are the precautions?</td><td>The superuser, &quot;root&quot;, has elevated privileges. Use <code>su</code>, and use it sparingly, because it gives unrestricted access.</td></tr><tr><td>How do you set or change a password?</td><td>With <code>passwd</code>. Use strong passwords, change them regularly and protect the password hashes.</td></tr></tbody></table>
+<h2>Chapter 6: Controlling Access to Files with Linux File System Permissions</h2>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-26.png" alt="Section title card with the prompt line controlling_access_to_files_with_linux_file_system_permissions" loading="lazy"></p>
+<p>Bard is in the <code>developers</code> group. Which files can that group read, write or run? Permissions answer that, and the answer grew too big for a chapter of notes. It now has its own series, rewritten with tested examples and the corrections listed there (the umask digits and how deletion is decided):</p>
+<table><thead><tr><th>Page</th><th>What it covers</th></tr></thead><tbody><tr><td><a href="../../../../../fields/system-administration/linux-basics/permissions/file-permissions/">Part 1: Linux file permissions</a></td><td>read, write and execute for owner, group and others, symbolic and numeric <code>chmod</code>, <code>chown</code>, <code>chgrp</code> and <code>umask</code></td></tr><tr><td><a href="../../../../../fields/system-administration/linux-basics/permissions/special-permissions-and-acls/">Part 2: SUID, SGID, sticky bits and ACLs</a></td><td>special bits, a shared team folder with a default ACL, and NFS root squash</td></tr><tr><td><a href="../../../../../fields/system-administration/linux-basics/permissions/quick-guide/">Quick guide</a></td><td>just the steps</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/users-and-groups">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

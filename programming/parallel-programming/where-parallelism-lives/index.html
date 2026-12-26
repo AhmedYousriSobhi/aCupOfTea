@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>450 Times Slower Than Its Own Chip: Where Parallelism Lives</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/where-parallelism-lives/">
+<meta name="description" content="The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="450 Times Slower Than Its Own Chip: Where Parallelism Lives">
+<meta property="og:description" content="The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/where-parallelism-lives/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/where-parallelism-lives/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/parallel-programming/where-parallelism-lives"></script>
+<main>
+<h1>450 Times Slower Than Its Own Chip: Where Parallelism Lives</h1>
+<p><em>The theory before the code - a real 8-core CPU drawn part by part, showing where ILP, SIMD and threads happen and why every core waits on memory.</em></p>
+<blockquote><p><strong>Part 1 of 2: the machine itself, no code.</strong> Yara and her loop are invented; every number was measured on the author&#x27;s laptop, an Intel Core i7-11800H. <a href="../../../programming/parallel-programming/three-kinds-of-parallelism/">Part 2</a> reruns each measurement with the code.</p></blockquote>
+<p>Yara&#x27;s loop adds 1.1 billion numbers a second. The laptop it runs on has done 513 billion floating-point operations a second, same chip, same afternoon. She has a plan for the gap: eight cores, eight threads, done by lunch. The plan is worth a factor of 8, out of 450.</p>
+<hr>
+<h2>A loop, a laptop and a factor of 450</h2>
+<p>Yara needs a column of doubles added up, so she writes the loop everyone writes first: a running total, one number after another. She times it. Then she remembers the peak test that ran on this same laptop earlier, and puts the two side by side:</p>
+<table><thead><tr><th>Measured on this laptop</th><th>Per second</th></tr></thead><tbody><tr><td>Yara&#x27;s loop: one running total, one core</td><td>1.1 billion additions</td></tr><tr><td>The peak test: all 8 cores</td><td>513 billion FLOPs</td></tr></tbody></table>
+<p>Her reading is the obvious one. The peak test used 8 cores and her loop used 1, so 8 threads should close the gap.</p>
+<p>Run the arithmetic on her own plan. Eight cores can at most multiply 1.1 billion by 8: about 9 billion a second. The peak test is still <strong>57 times</strong> further away. That factor isn&#x27;t in any extra core. It is inside the one core she already has, and getting it out needs no new thread at all.</p>
+<p>So where does one core keep a factor of 57?</p>
+<hr>
+<h2>One chip, drawn from the inside out</h2>
+<p><img src="../../../programming/parallel-programming/images/hw-chip-map.svg" alt="Blueprint of the i7-11800H. Core 0 is opened: a front end that fetches and decodes, an out-of-order engine with 352 instructions in flight (ILP, coral), two 256-bit FMA units and 32 vector registers of 512 bits (DLP, teal), and private L1 48 KB and L2 1.25 MB caches. Cores 1 to 7 are copies (TLP, purple). Below them all: one L3 cache of 24 MB shared by the 8 cores, one memory controller with 2 channels, and 15 GB of DRAM." loading="lazy"></p>
+<p>The drawing is the i7-11800H, read from the inside out:</p>
+<ul><li><strong>Core 0</strong> is opened up. Each core is a complete processor: it fetches instructions, decides what to run, computes, and keeps its own small caches.</li><li><strong>Cores 1 to 7</strong> are identical copies of it.</li><li><strong>Below every core</strong> sit the parts they all share: one L3 cache, one memory controller, and the DRAM outside the chip.</li></ul>
+<p>The colours mark three different kinds of parallelism, each living in a different part. <strong>Coral</strong> is inside one core (ILP), <strong>teal</strong> is inside one unit (DLP), <strong>purple</strong> is whole cores (TLP). Grey is the path to memory. Yara&#x27;s plan only touches the purple.</p>
+<p>An execution unit is the circuit that actually computes, for example adding or multiplying two numbers. Everything else in a core exists to keep the units fed with work and data.</p>
+<p><strong>One line to keep:</strong> one chip, 8 identical cores, one shared path to memory under all of them.</p>
+<hr>
+<h2>Four cycles an addition spends waiting</h2>
+<p><img src="../../../programming/parallel-programming/images/hw-pipeline.svg" alt="Blueprint of one core, top to bottom. The front end fetches and decodes in program order. Rename removes false dependencies. The reorder buffer holds 352 instructions in flight and the scheduler sends the ready ones first. Execution ports start several each cycle: FMA 0, FMA 1, 2 loads, 2 stores. Retire makes results visible in program order. A bracket marks the top and bottom as in order and the middle as out of order. A note: your program only sees the two in-order ends; ILP happens in the middle, out of sight." loading="lazy"></p>
+<p>Start from one fact about this core: an addition takes <strong>4 cycles</strong> to give its result, and <strong>2 units</strong> can each start a new one every cycle. Run instructions strictly one after another and those units sit idle most of the time.</p>
+<p>Everything in the drawing exists to stop that. Run it, one cycle at a time:</p>
+<h3>Try it: how many cycles does one addition really cost?</h3>
+<blockquote><p><strong>What it shows:</strong> 16 additions moving through one core: fetched in program order, waiting in the reorder buffer until their input exists, 4 cycles on one of 2 units, retired in program order. <strong>Start with:</strong> <em>The page: one running total</em>, then <em>8 chains</em>.</p></blockquote>
+<p><a href="../../../programming/parallel-programming/labs/one-core.html">One-core lab</a></p>
+<p>With one running total, each addition waits for the one before: 4 cycles each, and one unit of two starts work once every 4 cycles. With 8 separate totals, both units start an addition every cycle: 0.5 cycles each. The laptop measured 3.96 and 0.52.</p>
+<p>That overlap is <strong>instruction-level parallelism (ILP)</strong>: independent instructions from <em>one</em> list running at the same time. The program only ever sees the in-order ends.</p>
+<p>A program has few register names (16 for whole numbers, 32 for vectors), so unrelated values keep reusing one name. The core <strong>renames</strong>: every new value gets its own hidden slot, so an instruction waits only for a result it really needs.</p>
+<p>After a wrong guess at a branch or a missing page, the program must still look as if it ran line by line. So results are made final, <strong>retired</strong>, in the original order. Up to <strong>352 instructions</strong> are in flight between the two ends.</p>
+<p><strong>One line to keep:</strong> ILP is one core running independent instructions at once, in the out-of-order middle.</p>
+<hr>
+<h2>No instruction says &quot;run these together&quot;</h2>
+<p>ILP has no instruction of its own, and it can&#x27;t have one. The <strong>instruction set</strong> (x86-64 here), the contract between the chip and all software, promises <strong>sequential behaviour</strong>: every instruction acts as if it ran after the one before. Programs, compilers and debuggers see only that promise: the in-order ends of the drawing.</p>
+<p>How a chip keeps the promise is its <strong>microarchitecture</strong>, free to do anything inside as long as the visible result is identical. The chip may cheat, provided nobody can tell. ILP lives in that freedom: the hardware finds it at run time, and software never sees it.</p>
+<p><strong>VLIW</strong> chips (Intel Itanium, many signal processors) chose the other way: each instruction word holds several operations, picked by the compiler to run together.</p>
+<p>The instruction set says <em>what</em> each instruction does, and is the same on every x86-64 chip. The microarchitecture is <em>how</em> one chip family does it: its pipeline, buffers and units. &quot;Willow Cove&quot; is the microarchitecture of this laptop&#x27;s cores.</p>
+<hr>
+<h2>The graph decides, the core obeys</h2>
+<p>If ILP can&#x27;t be commanded, the amount of it is decided somewhere else: by the <strong>dependencies</strong> between instructions.</p>
+<p><img src="../../../programming/parallel-programming/images/hw-dependency-graph.svg" alt="Three graphs of the same 8 additions, each taking 4 cycles. One chain of 8 linked additions: critical path D = 8, 32 cycles. Four chains of 2: D = 2, 8 cycles. Eight independent additions: D = 1, 4 cycles. The bound below: time is at least the larger of D times 4 cycles and 8 additions divided by 2 units. Ari&#x27;s tip: shorter chains mean shorter time until D times 4 equals 8 divided by 2; past that the 2 units are the limit." loading="lazy"></p>
+<p>Draw the work as a graph. Each operation is a dot, and an arrow joins two dots when one needs the other&#x27;s result. The drawing shows the same 8 additions three ways. Two numbers describe each graph:</p>
+<ul><li><strong>D</strong>, the critical path: the longest chain of arrows.</li><li><strong>W</strong>, the work: 8 additions in all three.</li></ul>
+<p>A core with <strong>P</strong> units, where each operation takes <strong>L</strong> cycles to give its result, can never beat either limit:</p>
+<p>With L = 4 cycles and P = 2 units, as on this core, one chain of 8 is stuck behind its arrows: 32 cycles, while the second unit watches. Eight independent additions hit the units&#x27; limit instead: 4 cycles, where both limits meet. The hardware can only overlap what the graph allows.</p>
+<p>Yara&#x27;s running total is the first graph: one chain, each addition waiting 4 cycles for the last.</p>
+<p>The core picks the order. The program decides how long the chains are. Shorten D until D × L reaches W ÷ P, then stop: the units are full.</p>
+<p><strong>One line to keep:</strong> the critical path D sets the amount of ILP; no core goes below D × L.</p>
+<hr>
+<h2>Eight numbers in one register</h2>
+<p><img src="../../../programming/parallel-programming/images/hw-lanes.svg" alt="Blueprint of a 512-bit register zmm0 as 8 lanes of 64 bits, x0 to x7. Lanes 0 to 3 feed FMA unit 0 and lanes 4 to 7 feed FMA unit 1, each doing 4 times a·b + c at once. A 256-bit FMA uses one unit: 4 doubles, 8 FLOPs per cycle. A 512-bit FMA uses both units: 8 doubles, 16 FLOPs. Two 256-bit FMAs, one per unit: also 8 doubles, 16 FLOPs. A watch note: this core joins its two units for one 512-bit FMA, so peak stays 16 FLOPs per cycle either way." loading="lazy"></p>
+<p>The second kind of parallelism changes the instruction itself. A <strong>vector register</strong> is wide: 512 bits here, room for 8 numbers of 64 bits (doubles), each in its own <strong>lane</strong>. Each FMA unit is 256 bits wide, so one instruction computes <code>a·b + c</code> for 4 lanes at once.</p>
+<p>That&#x27;s <strong>data-level parallelism (DLP)</strong>, also called SIMD: single instruction, multiple data. Unlike ILP it <em>is</em> part of the contract. A vector instruction is defined to work on 4 or 8 lanes, so the compiler or the programmer chooses it.</p>
+<p>The catch is at the bottom of the drawing. A 512-bit FMA runs on both 256-bit units at once: two 256-bit FMAs wearing one name. So it doubles nothing here; two separate 256-bit FMAs do the same 16 operations per cycle. Many Xeon server cores differ: they have a second full 512-bit unit.</p>
+<p><strong>Fused multiply-add</strong> computes <code>a·b + c</code> as one operation. It counts as <strong>2 floating-point operations (FLOPs)</strong>: one multiply, one add. Peak speed is quoted in FLOPs per second.</p>
+<h3>Try it: how much work does one instruction do?</h3>
+<blockquote><p><strong>What it shows:</strong> the register as 8 lanes, what each FMA unit does in one cycle, and the FLOPs per cycle, next to what the laptop measured. <strong>Start with:</strong> <em>The page: 256 bits on the laptop</em>, then <em>512 bits on the laptop</em>.</p></blockquote>
+<p><a href="../../../programming/parallel-programming/labs/lanes.html">Lanes lab</a></p>
+<p><strong>One line to keep:</strong> DLP is one instruction across several lanes; on this core, 2 units × 4 lanes × 2 = 16 FLOPs per cycle.</p>
+<hr>
+<h2>What eight cores share</h2>
+<p><img src="../../../programming/parallel-programming/images/hw-private-shared.svg" alt="Blueprint of two cores. Each holds two hardware threads, thread A and thread B, one out-of-order engine, one pair of FMA units and its own L1 and L2. Six more cores like these: private parts multiply. All of them feed one L3 of 24 MB and one memory controller to DRAM with 51.2 GB/s for all 8 cores: shared parts do not multiply. Ari&#x27;s tip: thread A and B share one engine and one pair of units; SMT fills gaps, it does not add FMA units." loading="lazy"></p>
+<p>The third kind is the one most people mean by &quot;parallel&quot;, and the one in Yara&#x27;s plan: several cores, each running <strong>its own instruction list</strong>. That&#x27;s <strong>thread-level parallelism (TLP)</strong>. Every core in the drawing has its own engine, units and L1/L2 caches, so 8 cores really do 8 times the work, <em>of the private parts</em>.</p>
+<p>Two details decide whether that holds:</p>
+<ul><li><strong>Two hardware threads per core.</strong> One core can hold two instruction lists at once (simultaneous multithreading, SMT; Intel says Hyper-Threading). They share <strong>one</strong> engine and <strong>one</strong> pair of units. When one thread waits, the other fills the gap; when both compute flat out, they split the same units. The operating system counts 16 CPUs on this chip, with 8 cores&#x27; worth of FMA units behind them.</li><li><strong>The shared bottom.</strong> L3, the memory controller and DRAM don&#x27;t multiply with cores: eight cores ask the same controller for data. Its ceiling on this chip is <strong>51.2 GB/s</strong>: 2 channels × 8 bytes × 3200 million transfers per second, with both channels filled with DDR4-3200.</li></ul>
+<p>Unlike ILP, TLP needs the programmer: the work has to be split into separate lists, and the operating system decides which core runs each one. That choice of core is <strong>affinity</strong>, and it&#x27;s why the same 8 threads can land on 8 cores or on 4.</p>
+<h3>Try it: what do eight cores buy?</h3>
+<blockquote><p><strong>What it shows:</strong> threads placed on the 8 cores (two CPUs each), the arithmetic they do, and a memory-bound loop beside it on the same scale. <strong>Start with:</strong> <em>The page: 8 threads, one per core</em>, then <em>8 threads, packed in pairs</em>.</p></blockquote>
+<p><a href="../../../programming/parallel-programming/labs/cores.html">Cores lab</a></p>
+<p><strong>One line to keep:</strong> TLP multiplies the private parts of a core; nothing below L2 multiplies.</p>
+<hr>
+<h2>Every load is a trip down the ladder</h2>
+<p><img src="../../../programming/parallel-programming/images/hw-memory-ladder.svg" alt="Blueprint ladder of memory, measured on this laptop. Registers inside the core need no load. L1, 48 KB per core: 1.1 ns, about 5 cycles. L2, 1.25 MB per core: 3 ns, about 13 cycles. L3, 24 MB shared by 8 cores: 10 ns, about 45 cycles. DRAM, 15 GB off the chip: 110 to 125 ns, about 500 cycles. Below: everything moves in 64-byte cache lines of 8 doubles. A watch note: one DRAM load is about 530 cycles, time for about 8,000 FLOPs on this core, so cores mostly wait." loading="lazy"></p>
+<p>Everything so far assumed the numbers were already in registers. They rarely are. Each step away from the core holds more and answers later; one load on this laptop took:</p>
+<table><thead><tr><th>Level</th><th>Size</th><th>One load</th><th>In core cycles</th></tr></thead><tbody><tr><td>L1</td><td>48 KB per core</td><td>1.1 ns</td><td>about 5</td></tr><tr><td>L2</td><td>1.25 MB per core</td><td>3 ns</td><td>about 13</td></tr><tr><td>L3</td><td>24 MB, shared</td><td>10 ns</td><td>about 45</td></tr><tr><td>DRAM</td><td>15 GB</td><td>110-125 ns</td><td>about 500</td></tr></tbody></table>
+<p>Two facts follow:</p>
+<ul><li><strong>Data moves in lines, never alone.</strong> Every level hands over a whole <strong>64-byte cache line</strong>: 8 doubles. Reading one number brings its 7 neighbours along for free. Reading numbers scattered across memory pays a full line for each one.</li><li><strong>The core is much faster than memory.</strong> In the 500 cycles of one DRAM load, this core could do about 8,000 FLOPs. It does mostly none. Caches, the 352 instructions in flight and many loads at once are largely there to hide that wait.</li></ul>
+<p>A cache is a small, fast copy of recently used memory, kept close to the core. If the data is there (a hit), the load is quick. If not (a miss), the line is fetched from the next level down.</p>
+<p><strong>One line to keep:</strong> every load is a trip down the ladder, and the bottom rung is about 100 times slower than the top.</p>
+<hr>
+<h2>450, taken apart</h2>
+<p>Back to Yara&#x27;s two numbers: 1.1 billion additions a second for her loop, 513 billion FLOPs a second for the peak test. Every factor between them now has a place on the map:</p>
+<table><thead><tr><th>What changes</th><th>Part of the chip</th><th>Factor</th></tr></thead><tbody><tr><td>8 independent chains instead of one running total</td><td>the graph, and the 4-cycle wait</td><td>× 4</td></tr><tr><td>the second unit gets work too</td><td>the 2 FMA units</td><td>× 2</td></tr><tr><td>a multiply-add counts 2 FLOPs, an add counts 1</td><td>the FMA itself</td><td>× 2</td></tr><tr><td>4 doubles per instruction</td><td>the lanes</td><td>× 4</td></tr><tr><td>8 cores</td><td>the cores</td><td>× 8</td></tr></tbody></table>
+<p>That&#x27;s 4 × 2 × 2 × 4 × 8 = <strong>512 times</strong> more per cycle. Her loop ran on one core at about 4.4 GHz, the 8 busy cores at about 3.9, which shrinks 512 to about 450. Every factor accounted for.</p>
+<p>Her plan bought the last row. The other four, a factor of 64, were inside the core she already had. In one line, the chip&#x27;s peak:</p>
+<p>The FMA units count under ILP because keeping both busy takes independent instructions. The grey part of the map has no factor, and it&#x27;s why this is a <em>peak</em>: if Yara&#x27;s column lives in DRAM rather than L1, all 8 cores wait on one shared controller.</p>
+<p>Every benchmark measures one piece of this map:</p>
+<table><thead><tr><th>Map part</th><th>Benchmark</th></tr></thead><tbody><tr><td>Cores × units × lanes × clock</td><td><a href="../../../fields/benchmarks/hpl/">HPL</a></td></tr><tr><td>The grey bottom: memory bandwidth</td><td><a href="../../../fields/benchmarks/stream/">STREAM</a></td></tr><tr><td>Beyond one chip: links between GPUs and nodes</td><td><a href="../../../fields/benchmarks/osu/">OSU</a>, <a href="../../../fields/benchmarks/nccl/">NCCL</a></td></tr></tbody></table>
+<hr>
+<h2>Never again...</h2>
+<p>...add threads to a loop before asking what one core is doing with it. Say which kind of parallelism is missing: inside a core (ILP), inside an instruction (DLP) or across cores (TLP). Each lives in a different part of the chip, and each runs out for a different reason.</p>
+<p><strong>Next:</strong> do those five factors really show up when the code runs? <a href="../../../programming/parallel-programming/three-kinds-of-parallelism/">Part 2</a> runs a small program for each box on the map and measures it on this laptop.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<table><thead><tr><th>Kind</th><th>Where on the chip</th><th>Who finds it</th><th>What limits it</th></tr></thead><tbody><tr><td>ILP</td><td>out-of-order engine, inside one core</td><td>the hardware, at run time</td><td>the critical path D of the dependency graph</td></tr><tr><td>DLP</td><td>lanes of a vector unit</td><td>the compiler or programmer</td><td>lane width (4 doubles per unit here)</td></tr><tr><td>TLP</td><td>whole cores</td><td>the programmer and the OS</td><td>the shared parts below L2</td></tr><tr><td>Memory</td><td>L1 → L2 → L3 → DRAM</td><td></td><td>about 1 ns at the top, 120 ns at the bottom; 64-byte lines</td></tr></tbody></table>
+<ul><li>T ≥ max(D × L, W ÷ P): shorten chains until the units are full.</li><li>2 hardware threads share one core&#x27;s units.</li><li>Peak = cores × units × lanes × 2 × clock; memory decides how close a program gets.</li></ul>
+<h2>For the curious</h2>
+<ul><li><strong>How the memory times were measured.</strong> A chain of loads where each address comes from the previous load, in random order, so no two loads overlap and the prefetcher can&#x27;t guess. The array sat on 2 MB pages to keep address-translation misses out. The program is <a href="../../../programming/parallel-programming/parallelism-code/latency.c"><code>latency.c</code></a>, pinned to one core at about 4.4 GHz. Repeat runs moved the L3 value between about 10 and 16 ns; DRAM between 108 and 127 ns.</li><li><strong>The 51.2 GB/s ceiling</strong> is Intel&#x27;s maximum for this chip (2 channels of DDR4-3200). Reading which modules are actually installed needs root, so it wasn&#x27;t checked on this laptop.</li><li><strong>Why three kinds, historically.</strong> Until about 2004, chips turned extra transistors into more ILP: deeper pipelines, wider issue, bigger buffers. Programs got faster unchanged. Then real programs ran out of graph width and power ran out of headroom, and the transistors went into more cores and wider lanes instead. Since then, finding parallelism has been partly the programmer&#x27;s job.</li><li><strong>The names.</strong> Flynn&#x27;s classification (1966) calls one instruction list on one data stream SISD, vector lanes SIMD, and many cores MIMD. Hennessy and Patterson organise their architecture textbook around ILP, DLP and TLP.</li></ul>
+<h2>References</h2>
+<ul><li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Sunny_Cove_(microarchitecture">Sunny Cove (microarchitecture)</a>): 352-entry reorder buffer, 10 execution ports; Willow Cove is its successor in this laptop.</li><li>WikiChip, <a href="https://en.wikichip.org/wiki/intel/willow_cove">Willow Cove</a>: the 1.25 MB L2.</li><li>AnandTech, <a href="https://at-web1.www.anandtech.com/show/14514/examining-intels-ice-lake-microarchitecture-and-sunny-cove/3">Examining Intel&#x27;s Ice Lake processors: Sunny Cove</a>.</li><li>Chips and Cheese, <a href="https://old.chipsandcheese.com/2022/06/07/sunny-cove-intels-lost-generation/">Sunny Cove: Intel&#x27;s lost generation</a>.</li><li>Intel, <a href="https://www.intel.com/content/www/us/en/products/sku/213803/intel-core-i711800h-processor-24m-cache-up-to-4-60-ghz/specifications.html">Core i7-11800H specifications</a> and the <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel64-and-ia32-architectures-optimization.html">Intel 64 and IA-32 Architectures Optimization Reference Manual</a>.</li><li>J. Hennessy and D. Patterson, <em>Computer Architecture: A Quantitative Approach</em>: ILP, DLP and TLP; the dependency limits; Tomasulo&#x27;s out-of-order algorithm.</li><li>M. Flynn, &quot;Very high-speed computing systems&quot;, Proceedings of the IEEE, 1966.</li></ul>
+<p><a href="../../../#/programming/parallel-programming/where-parallelism-lives">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

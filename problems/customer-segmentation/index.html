@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customer Segmentation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/customer-segmentation/">
+<meta name="description" content="What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Customer Segmentation">
+<meta property="og:description" content="What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/customer-segmentation/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/customer-segmentation/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/problems/customer-segmentation"></script>
+<main>
+<h1>Customer Segmentation</h1>
+<p><em>What customer segmentation is, told with twelve café regulars: which question to start from, how K-means groups people, why the units can fool it, and how to tell whether the groups are any good.</em></p>
+<p>A small café has one free afternoon and one message to send. &quot;Come back, we miss you&quot;? To the man who&#x27;s there every morning, that&#x27;s a strange thing to read. &quot;Your tenth coffee is free&quot;? The family that comes on Sundays for cake will need until summer.</p>
+<p>One message for everybody fits nobody. Writing a different one for each customer takes forever. <strong>Customer segmentation</strong> is the middle road: split the customers into a few groups that behave alike, and treat each group as if you knew it.</p>
+<p>The café and its customers are invented. The grouping further down is real: it was run, and it went wrong the first time.</p>
+<h2>Start with the decision, not with the data</h2>
+<p>Before any algorithm: what will you <em>do</em> differently for each group? If the answer is &quot;nothing&quot;, you don&#x27;t need groups. If there is an answer, it tells you what to split by.</p>
+<p>| Split by | Looks at | Good when you decide | |-|-|-| | <strong>Demographics</strong> | Age, gender, income, education | Who the product is for, and at what price | | <strong>Psychographics</strong> | Lifestyle, attitudes, values, interests | What to say, and in which tone | | <strong>Behaviour</strong> | What they buy, how often, how loyal they are, what they do online | What to offer next | | <strong>Geography</strong> | Country, city, neighbourhood | Where to open, what to stock |</p>
+<p>Our café has a decision: which of three offers to send to whom. That&#x27;s about habits, so behaviour it is. Luckily, habits are what the till remembers.</p>
+<h2>Twelve regulars</h2>
+<p>| Customer | Visits a month | Euros a year | |-|-|-| | Adam | 21 | 780 | | Basma | 19 | 690 | | Carl | 22 | 640 | | Dina | 18 | 730 | | Emil | 4 | 760 | | Farah | 3 | 650 | | Gina | 5 | 700 | | Hani | 4 | 800 | | Iris | 1 | 60 | | Jonas | 2 | 95 | | Karim | 1 | 40 | | Lena | 2 | 110 |</p>
+<p>With twelve people you can see it yourself. Four come nearly every working day for a coffee. Four come once a week and order for the whole table. Four drop in now and then.</p>
+<p>With twelve thousand you can&#x27;t, so let&#x27;s find out whether a computer sees the same thing.</p>
+<h2>Let K-means have a go</h2>
+<p><strong>K-means</strong> is the classic way to do it. You tell it how many groups you want. It puts that many centres among the customers, sends everybody to the nearest centre, moves each centre to the middle of its group, and repeats until nobody changes place.</p>
+<p>Nobody tells it what the right groups are; that&#x27;s what makes it <a href="../../fields/tabular-data/concept-in-machine-learning/ml-unsupervised/">unsupervised learning</a>. We ask for three:</p>
+<pre><code class="language-text">Adam, Dina, Emil, Hani
+Basma, Carl, Farah, Gina
+Iris, Jonas, Karim, Lena</code></pre>
+<p>The occasional visitors are right. The other two groups are nonsense: Adam comes 21 times a month and Emil four times, and they landed in the same group.</p>
+<p>The algorithm did exactly what it was told. So what did we tell it?</p>
+<h2>Euros shout, visits whisper</h2>
+<p>&quot;Nearest&quot; means distance, and distance is just numbers. It has no idea what they measure:</p>
+<p>| Compared with Adam | Difference in visits | Difference in euros | Distance | |-|-|-|-| | Basma, who lives like him | 2 | 90 | 90.02 | | Emil, who doesn&#x27;t | 17 | 20 | 26.25 |</p>
+<p>Euros run into the hundreds and visits stop at 22, so the euros decide everything. Measure the money in cents and the visits disappear completely.</p>
+<p>The cure is to give both columns the same ruler. For each value, ask how far it is from the average, counted in standard deviations (the usual distance from that average). That&#x27;s called <strong>standardising</strong>, and it takes one line:</p>
+<pre><code class="language-python">scaled_value = (value - mean(column)) / pstdev(column)</code></pre>
+<p>Same customers, same algorithm, same three groups to find:</p>
+<pre><code class="language-text">Adam, Basma, Carl, Dina
+Emil, Farah, Gina, Hani
+Iris, Jonas, Karim, Lena</code></pre>
+<p><img src="../../problems/images/segmentation-two-rulers.svg" alt="Two charts of the same twelve customers, visits a month against euros a year. On the left, with the numbers as they are, the two groups at the top each mix frequent and rare visitors. On the right, after rescaling, the frequent visitors form one group, the weekly ones another, and the occasional ones a third" loading="lazy"></p>
+<p>There they are. The points haven&#x27;t moved, only the ruler has.</p>
+<p>Any method that works with distances listens to the column with the widest range. Rescale before you group. If one column <em>should</em> count more, decide that yourself, and don&#x27;t let the unit decide it for you.</p>
+<pre><code class="language-python">from itertools import combinations
+from math import dist
+from statistics import mean, pstdev
+
+# name: (visits a month, euros a year)
+people = {
+    &quot;Adam&quot;: (21, 780), &quot;Basma&quot;: (19, 690), &quot;Carl&quot;:  (22, 640), &quot;Dina&quot;: (18, 730),
+    &quot;Emil&quot;: (4, 760),  &quot;Farah&quot;: (3, 650),  &quot;Gina&quot;:  (5, 700),  &quot;Hani&quot;: (4, 800),
+    &quot;Iris&quot;: (1, 60),   &quot;Jonas&quot;: (2, 95),   &quot;Karim&quot;: (1, 40),   &quot;Lena&quot;: (2, 110),
+}
+
+def kmeans(customers, k):
+    best = None
+    # the start matters, so try every set of k customers as first centres
+    for centres in combinations(customers.values(), k):
+        while True:
+            # everybody goes to the nearest centre
+            groups = [[] for _ in range(k)]
+            for name, point in customers.items():
+                nearest = min(range(k), key=lambda c: dist(point, centres[c]))
+                groups[nearest].append(name)
+            # every centre moves to the middle of its group
+            # (a centre nobody chose stays where it is)
+            moved = tuple(
+                tuple(map(mean, zip(*(customers[n] for n in g)))) if g else c
+                for g, c in zip(groups, centres))
+            if moved == centres:        # nothing moved: done
+                break
+            centres = moved
+        # squared distances to the own centre, added up: smaller is tighter
+        spread = sum(dist(customers[n], c) ** 2
+                     for g, c in zip(groups, centres) for n in g)
+        if best is None or spread &lt; best[0]:
+            best = spread, sorted(groups)
+    return best
+
+def rescale(customers):
+    columns = list(zip(*customers.values()))
+    return {name: tuple((v - mean(c)) / pstdev(c) for v, c in zip(point, columns))
+            for name, point in customers.items()}
+
+for title, data in (&quot;as they are&quot;, people), (&quot;rescaled&quot;, rescale(people)):
+    print(title)
+    for group in kmeans(data, 3)[1]:
+        print(&quot;  &quot;, &quot;, &quot;.join(group))
+
+# how much spread is left with 1 to 5 groups?
+for k in range(1, 6):
+    print(k, &quot;groups:&quot;, f&quot;{kmeans(rescale(people), k)[0]:.2f}&quot;)
+
+# leave out one customer at a time: do the others stay together?
+everyone, same = kmeans(rescale(people), 3)[1], 0
+for absent in people:
+    rest = {n: p for n, p in people.items() if n != absent}
+    expected = sorted([n for n in g if n != absent] for g in everyone)
+    same += kmeans(rescale(rest), 3)[1] == expected
+print(&quot;same groups in&quot;, same, &quot;of&quot;, len(people), &quot;runs&quot;)</code></pre>
+<pre><code class="language-text">as they are
+   Adam, Dina, Emil, Hani
+   Basma, Carl, Farah, Gina
+   Iris, Jonas, Karim, Lena
+rescaled
+   Adam, Basma, Carl, Dina
+   Emil, Farah, Gina, Hani
+   Iris, Jonas, Karim, Lena
+1 groups: 24.00
+2 groups: 7.98
+3 groups: 0.47
+4 groups: 0.33
+5 groups: 0.21
+same groups in 12 of 12 runs</code></pre>
+<p>We told it &quot;three&quot;, though, because we&#x27;d already peeked. What if you haven&#x27;t?</p>
+<h2>How many groups?</h2>
+<p>Try several numbers and measure how far people are from their own centre, all added up. More groups always bring that down. The question is when it stops being worth it:</p>
+<p>| Groups | Spread that&#x27;s left | |-|-| | 1 | 24.00 | | 2 | 7.98 | | 3 | 0.47 | | 4 | 0.33 | | 5 | 0.21 |</p>
+<p>From two to three is a big step, and after that you&#x27;re only slicing friends apart. That bend is called the <em>elbow</em>, and there&#x27;s <a href="../../fields/tabular-data/data-modeling/clustering/cluster_elbow_method.py">a script that draws it</a>. Real data rarely bends this politely, so also ask the other judge: how many different offers can the café really handle?</p>
+<p>K-means isn&#x27;t the only tool in the drawer:</p>
+<p>| Method | Reach for it when | |-|-| | <strong>K-means</strong> | You have numbers, and a rough idea of how many groups | | <strong>Hierarchical clustering</strong> | You&#x27;d like a family tree of groups, and to choose afterwards where to cut it | | <strong>Decision tree</strong> | You already know an outcome (left or stayed) and want readable rules that lead to it | | <strong>Regression</strong> | You want to predict a number, such as next year&#x27;s spending, and split people by that |</p>
+<p>An algorithm always returns groups, even when there aren&#x27;t any. Which raises an uncomfortable question about ours.</p>
+<h2>Are the groups real?</h2>
+<p>Four checks, from cheap to expensive:</p>
+<p>| Check | The question | In our café | |-|-|-| | <strong>Stability</strong> | Hide some customers and group again. Same groups? | We left out each customer in turn, 12 runs: the others never changed group | | <strong>Size</strong> | Is each group big enough to say something about it? | Four people is an anecdote. Fine for a web page, not for a budget | | <strong>Fairness of the sample</strong> | Do the data look like <em>all</em> your customers? | Only people with a loyalty card would leave out the tourists | | <strong>Meaning</strong> | Can you describe a group in one sentence? | &quot;Weekly, orders for the table&quot; |</p>
+<p>The first one protects you from <strong>overfitting</strong>: groups so well tailored to today&#x27;s list that tomorrow&#x27;s customer fits nowhere. It&#x27;s the same idea as cross-validation, and it&#x27;s cheap, so do it every time.</p>
+<p>The last check is the one people skip. &quot;Cluster 2&quot; isn&#x27;t a segment until somebody can say who&#x27;s in it (<a href="../../fields/tabular-data/data-evaluation/clustering/">five ways to find out</a>). And the final judge is the real world: do people in a group really behave alike, next month too?</p>
+<p>All of this assumes the numbers were right in the first place.</p>
+<h2>Before and after the algorithm</h2>
+<p>The grouping took a second. In a real project, the work is around it:</p>
+<p>| When | What to do | Why | |-|-|-| | Before | Bring the sources together: profiles, purchases, website visits, surveys | Each one knows a different side of the customer | | Before | Clean up: wrong and old records, missing values, outliers | One wedding order for 3000 euros drags a whole centre with it | | Before | Ask what you may use: laws such as GDPR and CCPA, consent, protection of the data | It&#x27;s their life, not your column | | After | Give each group its own message, product, price or service | This is what you did it for | | After | Measure it: conversion rate, customers who stay, revenue growth | Otherwise it&#x27;s a nice chart | | After | Ask the customers themselves, in every group | The till knows what they bought, and not why | | Always | Keep marketing, sales and the data people at one table | One knows the customers, one talks to them, one has the numbers | | Always | Group again from time to time | Adam changes jobs, and your morning regular becomes a Sunday one |</p>
+<p>For twelve customers a notebook will do. A company would add an analytics platform, a machine learning library and its CRM, the system that keeps the customer records.</p>
+<p>Done well, you get what the whole thing promises: messages that fit, more of them answered, less money spent on the wrong people, and customers who stay. Done once and framed on the wall, it&#x27;s out of date by next year.</p>
+<h2>Fifteen projects to steal</h2>
+<p>If you&#x27;d like to try it on something bigger than a café, pick a row. The first twelve split customers in some way. The last three are close relatives: they predict or describe, and their results make good columns to split by.</p>
+<p>| Idea | What you look at | What you could build | |-|-|-| | Demographics | Age, gender, income | Customer personas for targeted marketing | | Psychographics | Interests, values, lifestyle | A survey that feeds personal content and offers | | Behaviour | Purchases and engagement | Product recommendations | | Geography | Location or region | Local promotions and local stock | | RFM | <em>Recency, frequency, monetary</em>: how lately, how often, how much | A loyalty programme for the best customers | | Lifetime value (CLV) | What a customer brings in over the whole relationship | A plan to keep the most valuable groups | | Purchase channel | Where they buy: shop, website, app | Marketing for each channel | | Many channels at once | All the places where they meet you | One strategy across all of them | | Seasons | What changes at holidays and through the year | Seasonal campaigns | | Competitors | Your groups next to theirs | A list of gaps, and groups nobody serves | | Product launch | Who tries new things first | A launch aimed at those early adopters | | Automatic groups | Machine learning finds the split | A model that you keep refining | | Churn | Who is about to leave | A prediction, and a campaign to keep them | | Market basket | What&#x27;s bought together | Bundles and cross-selling | | Sentiment | Reviews and feedback | A list of worries to fix in the product |</p>
+<p>Our twelve customers, by the way, already used two thirds of RFM: frequency and money. The missing third is recency. Suppose Carl hasn&#x27;t been in since October. Which group is he in now, and which message does he get?</p>
+<p>For the real thing, on real data, continue with the <a href="../../projects/customer-segmentation/">customer segmentation project</a>.</p>
+<h2>References</h2>
+<ul><li><a href="../../fields/tabular-data/concept-in-machine-learning/ml-unsupervised/">Unsupervised learning</a> and <a href="../../fields/tabular-data/data-modeling/clustering/">clustering</a> on this site</li><li><a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">K-means</a> and <a href="https://scikit-learn.org/stable/modules/preprocessing.html#standardization-or-mean-removal-and-variance-scaling">standardisation</a> in the scikit-learn user guide</li><li>The script was run on Python 3.14, with nothing installed. The customers are made up, and made up to be tidy: real ones aren&#x27;t.</li></ul>
+<p><a href="../../#/problems/customer-segmentation">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

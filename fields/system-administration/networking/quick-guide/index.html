@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Find Why Two Machines Can&#x27;t Talk, and Fix It</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/">
+<meta name="description" content="Quick guide: the network words in one table, what each ping error means and who sent it, and the command that fixes a wrong mask, gateway, VLAN port or router.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Find Why Two Machines Can&#x27;t Talk, and Fix It">
+<meta property="og:description" content="Quick guide: the network words in one table, what each ping error means and who sent it, and the command that fixes a wrong mask, gateway, VLAN port or router.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/networking/quick-guide"></script>
+<main>
+<h1>Find Why Two Machines Can&#x27;t Talk, and Fix It</h1>
+<p><em>Quick guide: the network words in one table, what each ping error means and who sent it, and the command that fixes a wrong mask, gateway, VLAN port or router.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>. Use it when a machine reaches some hosts but not others. Read the <code>ping</code> line, find who sent it, run the fix.</p></blockquote>
+<h2>The concepts</h2>
+<p><img src="../../../../fields/system-administration/networking/images/net-every-word.svg" alt="The cluster with numbered parts: 1 the address of gpu-117, 2 the subnet 10.20.0.0/24, 3 the switch, 4 VLAN 20 on that switch, 5 the shout who has, 6 the router with an address on each side, 7 the way from the node to its gateway" loading="lazy"></p>
+<table><thead><tr><th></th><th>Word</th><th>What it is</th><th>Check it with</th></tr></thead><tbody><tr><td>1</td><td><strong>IP address</strong></td><td>which machine</td><td><code>ip addr</code></td></tr><tr><td>2</td><td><strong>Subnet</strong> and mask</td><td>which addresses I treat as local</td><td><code>ip addr</code> (the <code>/24</code>)</td></tr><tr><td>3</td><td><strong>Switch</strong></td><td>carries frames by MAC, inside one VLAN</td><td>the switch itself</td></tr><tr><td>4</td><td><strong>VLAN</strong></td><td>who can hear my broadcast</td><td>the switch port&#x27;s config</td></tr><tr><td>5</td><td><strong>ARP</strong></td><td>finds the MAC that owns an IP</td><td><code>ip neigh</code></td></tr><tr><td>6</td><td><strong>Router</strong></td><td>forwards between subnets, by IP</td><td><code>ip route</code>, on the router</td></tr><tr><td>7</td><td><strong>Gateway</strong></td><td>the router&#x27;s address in my subnet</td><td><code>ip route</code> (the <code>default</code> line)</td></tr></tbody></table>
+<p>Four rules cover the rest:</p>
+<ul><li><strong>Target in my subnet:</strong> ARP for the target, send to it directly.</li><li><strong>Target outside:</strong> ARP for the gateway, send to the router.</li><li><strong>Several routes fit:</strong> the most specific wins. <code>/32</code> beats <code>/24</code> beats <code>/16</code> beats <code>default</code>.</li><li><strong>At each router:</strong> the MACs change, the IPs stay, <code>ttl</code> drops by 1.</li></ul>
+<table><thead><tr><th>Mask</th><th>Dotted</th><th>Fixed part</th><th>Range, for <code>10.20.0.57</code></th></tr></thead><tbody><tr><td><code>/8</code></td><td><code>255.0.0.0</code></td><td>1 octet</td><td><code>10.0.0.0</code> to <code>10.255.255.255</code></td></tr><tr><td><code>/16</code></td><td><code>255.255.0.0</code></td><td>2 octets</td><td><code>10.20.0.0</code> to <code>10.20.255.255</code></td></tr><tr><td><code>/24</code></td><td><code>255.255.255.0</code></td><td>3 octets</td><td><code>10.20.0.0</code> to <code>10.20.0.255</code></td></tr><tr><td><code>/32</code></td><td>all fixed</td><td>4 octets</td><td><code>10.20.0.57</code> only</td></tr></tbody></table>
+<h2>Find the cause</h2>
+<p>The examples use <code>10.20.0.57/24</code> as this machine, <code>10.20.0.1</code> as its gateway and <code>10.20.1.10</code> as the target.</p>
+<ol><li>Ping the target, and read the address after <code>From</code>: it is the machine that gave up.</li></ol>
+<pre><code class="language-bash">   # Send 2 pings to the target.
+   ping -c 2 10.20.1.10</code></pre>
+<p><strong>Expect:</strong> replies. <strong>If not:</strong> find your line here.</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-what-did-ping-print.svg" alt="What ping printed, grouped by who speaks. gpu-117 complains: Network is unreachable means no gateway; Host Unreachable from 10.20.0.57 means a mask that is too wide, a wrong gateway, or a port in the wrong VLAN. The router complains: Net Unreachable from 10.20.0.1 means no route; Host Unreachable from 10.20.0.1 means the target is off or the IP is unused. Nobody speaks: the router is not forwarding, the target has no gateway, or its firewall drops the ping. A reply arrives: ttl=63 and ttl=64 are healthy; Redirect Host means the mask is too narrow, or two subnets share one VLAN" loading="lazy"></p>
+<ol><li>Ask the kernel which way it sends the packet.</li></ol>
+<pre><code class="language-bash">   # Show the route used for this one address.
+   ip route get 10.20.1.10</code></pre>
+<p><strong>Expect:</strong> <code>via 10.20.0.1</code>, your real gateway. <strong>If not:</strong> no <code>via</code> means the mask is too wide (fix A); another address after <code>via</code> means a wrong gateway (fix B); <code>Network is unreachable</code> means no gateway (fix B).</p>
+<ol><li>Ping a neighbour in your own subnet.</li></ol>
+<pre><code class="language-bash">   # A machine in the same subnet, no router involved.
+   ping -c 2 10.20.0.56</code></pre>
+<p><strong>Expect:</strong> replies with <code>ttl=64</code>. <strong>If not:</strong> with a correct mask, the switch port is in the wrong VLAN (fix C).</p>
+<ol><li>If <code>ping</code> is silent, listen on the target while you ping it.</li></ol>
+<pre><code class="language-bash">   # On the target: show the pings that arrive on eth0.
+   tcpdump -ni eth0 icmp</code></pre>
+<p><strong>Expect:</strong> <code>echo request</code> and <code>echo reply</code>. <strong>If not:</strong> a request alone means the target&#x27;s gateway or its firewall (fix E); nothing at all means the router (fix D).</p>
+<h2>Fix it</h2>
+<blockquote><p>[!WARNING] Changing the address of the interface you are logged in through can cut your own session. Work from the console (BMC or serial).</p></blockquote>
+<p><strong>A. The mask is wrong</strong></p>
+<pre><code class="language-bash"># Remove the address that has the wrong mask.
+ip addr del 10.20.0.57/16 dev eth0
+# Add it back with the right mask.
+ip addr add 10.20.0.57/24 dev eth0
+# Put the default gateway back.
+ip route replace default via 10.20.0.1
+# Forget the old neighbour (ARP) entries.
+ip neigh flush dev eth0</code></pre>
+<p>Can&#x27;t touch the mask today? Send one address through the router:</p>
+<pre><code class="language-bash"># For this one address (/32), use the gateway.
+ip route add 10.20.1.10/32 via 10.20.0.1</code></pre>
+<p><strong>B. The gateway is missing or wrong</strong></p>
+<pre><code class="language-bash"># Set it, or overwrite the wrong one.
+ip route replace default via 10.20.0.1</code></pre>
+<p><strong>C. The switch port is in the wrong VLAN.</strong> Fix it on the switch. Nothing on the node can.</p>
+<p><strong>D. The router</strong></p>
+<pre><code class="language-bash"># On a Linux router: does it know both subnets?
+ip route
+# Let it forward packets between them.
+sysctl -w net.ipv4.ip_forward=1</code></pre>
+<p><strong>E. The target.</strong> Check that it is on, that it has its own gateway (<code>ip route</code>), and that its firewall lets the ping in.</p>
+<p><strong>After any fix,</strong> run steps 1 and 2 again. Then put the same change in the machine&#x27;s saved network config: these commands are live only, and a reboot brings the old values back.</p>
+<h2>The same IP on both sides</h2>
+<table><thead><tr><th>What is duplicated</th><th>Does <code>/32 via</code> the gateway help?</th><th>Clean fix</th></tr></thead><tbody><tr><td>One IP</td><td>yes, if the router knows that subnet on one side only</td><td>give one machine another IP</td></tr><tr><td>The whole subnet</td><td>no, the router can&#x27;t tell the two apart</td><td>renumber one side, or NAT on both sides</td></tr></tbody></table>
+<h2>Roll back</h2>
+<pre><code class="language-bash"># Undo the /32 route.
+ip route del 10.20.1.10/32</code></pre>
+<p>For fix A, run the same commands with the old prefix, from the console.</p>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>. Next: <a href="../../../../fields/system-administration/node-health-check/">Node Health Check</a>.</p>
+<p><a href="../../../../#/fields/system-administration/networking/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

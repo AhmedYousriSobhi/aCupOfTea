@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 7: Monitoring and Managing Linux Processes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/processes/">
+<meta name="description" content="Find a process with ps, move jobs with bg and fg, stop it with kill and pkill, repair with fsck, and watch priorities with top and nice.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 7: Monitoring and Managing Linux Processes">
+<meta property="og:description" content="Find a process with ps, move jobs with bg and fg, stop it with kill and pkill, repair with fsck, and watch priorities with top and nice.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/processes/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/processes/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/processes"></script>
+<main>
+<h1>Chapter 7: Monitoring and Managing Linux Processes</h1>
+<p><em>Find a process with ps, move jobs with bg and fg, stop it with kill and pkill, repair with fsck, and watch priorities with top and nice.</em></p>
+<p>Something on the machine is too busy, and Sam has to find out what.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-31.png" alt="Section title card with the prompt line monitoring_and_managing_linux_processes" loading="lazy"></p>
+<p>Friday, 16:05. The build server crawls. Something is eating a whole CPU, and Sam has about four jobs of his own running too. To fix it he needs to do four things, in order: find the process, tame the jobs he owns, stop the one that misbehaves, and watch the machine while it recovers.</p>
+<p>Processes are how a Linux system does everything, so monitoring and managing them is how you keep it stable, use resources well and keep it responsive for users. This chapter takes those four steps one by one.</p>
+<h2>Find it: <code>ps</code> and <code>pstree</code></h2>
+<p><code>ps</code> lists the running processes: each one&#x27;s process ID (PID), CPU and memory use, and more, and you can customize the output to view specific details. To find the PID of a process that eats too much CPU:</p>
+<pre><code class="language-bash"># ps aux lists all processes (a = all users, u = user format, x = also those
+# without a terminal)
+# grep keeps only the lines that contain the process name
+ps aux | grep &lt;process_name&gt;</code></pre>
+<p>Read it left to right:</p>
+<table><thead><tr><th>Piece</th><th>What it does</th></tr></thead><tbody><tr><td><code>ps</code></td><td>&quot;process status&quot;: lists information about running processes</td></tr><tr><td><code>a</code></td><td>processes of all users that have a terminal</td></tr><tr><td><code>u</code></td><td>user-oriented format: who started each process, plus CPU and memory usage</td></tr><tr><td><code>x</code></td><td>adds the processes that have no terminal, such as background and daemon processes</td></tr><tr><td><code>|</code> (pipe)</td><td>sends the output of <code>ps</code> as input to the next command</td></tr><tr><td><code>grep &lt;process_name&gt;</code></td><td>keeps only the lines that match the name you give it</td></tr></tbody></table>
+<p>So <code>ps aux</code> produces the full list, with PIDs, users, CPU, memory and the command, and the pipe hands it to <code>grep</code>, which filters it down to the one you care about. With a process named &quot;myapp&quot;:</p>
+<pre><code class="language-bash"># list all processes, keep the lines that mention myapp
+ps aux | grep myapp</code></pre>
+<p>Here is <code>ps</code> and <code>ps aux</code> on a real machine:</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-32.png" alt="Terminal output of ps and ps aux listing running processes" loading="lazy"></p>
+<p>And <code>ps aux</code> piped through <code>grep bash</code>, which leaves only the matching lines, each with its PID, owner and other details:</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-33.png" alt="Terminal output of ps aux piped through grep bash, showing matching bash processes" loading="lazy"></p>
+<p>For who started what, <code>pstree</code> draws the processes as a tree, which makes parents and children easy to see:</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-34.png" alt="Terminal output of pstree showing the process tree rooted at systemd" loading="lazy"></p>
+<p><code>ps</code> and <code>pstree</code> together help you diagnose issues and understand how the processes on your system are connected. Sam has the PID. Before he stops it, a word on the jobs in his own terminal.</p>
+<h2>Juggle your own jobs: <code>bg</code>, <code>fg</code>, <code>jobs</code></h2>
+<p>A <strong>job</strong> is a command running under your current shell. Three commands move jobs between the foreground, where you interact with them, and the background, where they run without you:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>bg</code></td><td>resumes a stopped job in the background, so it continues without interaction</td></tr><tr><td><code>fg</code></td><td>brings a background job to the foreground, to see its output or give it input</td></tr><tr><td><code>jobs</code></td><td>lists the jobs of your current shell session, background or stopped, with their job IDs</td></tr></tbody></table>
+<p>Say you ran a command in the foreground by accident and it is hogging your terminal. Press <code>Ctrl+Z</code> to stop it, then <code>bg</code> to let it carry on in the background:</p>
+<pre><code class="language-bash"># Run a job in the foreground
+myjob
+
+# Suspend the job (press Ctrl+Z)
+[1]+  Stopped    myjob
+
+# Resume the job in the background using &#x27;bg&#x27;
+bg
+[1]+ myjob &amp;
+
+# The job is now running in the background.</code></pre>
+<p>Or bring it back to interact with it directly, with <code>fg</code>:</p>
+<pre><code class="language-bash"># Run a job in the foreground
+myjob
+
+# Suspend the job (press Ctrl+Z)
+[1]+  Stopped    myjob
+
+# Resume the job in the foreground using &#x27;fg&#x27;
+fg
+
+# You can now interact with the job.</code></pre>
+<p>To start a job in the background right away, end the command with <code>&amp;</code>. Then <code>jobs</code> lists what is running:</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-35.png" alt="Terminal output of sleep 60 in the background followed by jobs showing it running" loading="lazy"></p>
+<pre><code class="language-bash"># Start a job in the background
+sleep 60 &amp;
+
+# List the background jobs
+jobs</code></pre>
+<p><code>sleep 60</code> waits for 60 seconds, and <code>&amp;</code> keeps it out of your way. The output looks like this:</p>
+<pre><code class="language-bash">[1]+  Running                 sleep 60 &amp;</code></pre>
+<p><code>[1]+</code> is the job ID (1 here), and the job is running in the background. You can use that number to bring the job to the foreground or send it signals.</p>
+<p>Which one when? It depends on whether you need to talk to the job:</p>
+<table><thead><tr><th>Run it in the foreground when...</th><th>Run it in the background when...</th></tr></thead><tbody><tr><td>you need to interact with it directly, watch its output live and give it input</td><td>you want to multitask: start several things, like a download, a script and a compile, without waiting for each</td></tr><tr><td>you want immediate feedback, such as error messages and progress, for debugging</td><td>it does not need your constant attention, or it takes a long time (big transfers, backups, updates)</td></tr><tr><td>you want fine-grained control: pause, resume and stop it with shortcuts</td><td>a script should start it without blocking its own execution</td></tr></tbody></table>
+<p>Sam&#x27;s own jobs are tidy now. Time for the one that is not.</p>
+<h2>Stop it: <code>kill</code> and <code>pkill</code></h2>
+<p><code>kill</code> ends a process by sending it a signal. It is a powerful tool for processes that misbehave or stop responding. <code>pkill</code> does the same, but it finds processes by name or other attributes instead of by number, which is more convenient for ending several at once.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>kill</code></td><td>terminates a process by sending a signal, by PID</td></tr><tr><td><code>pkill</code></td><td>terminates processes by name or other attributes</td></tr></tbody></table>
+<p>The polite way first. To ask the process with a given PID to end:</p>
+<pre><code class="language-bash"># kill sends a signal (SIGTERM by default) to the process with that id
+kill &lt;PID&gt;</code></pre>
+<p>With a real PID, 1234:</p>
+<pre><code class="language-bash"># send the default signal (SIGTERM) to process 1234
+kill 1234</code></pre>
+<p>By default <code>kill</code> sends TERM. A different signal goes after <code>-s</code>, by name or by number. To send HUP (hang-up) to process 5678:</p>
+<pre><code class="language-bash"># -s HUP names the signal to send to process 5678
+kill -s HUP 5678</code></pre>
+<p>Or the same signal by its number (HUP is 1):</p>
+<pre><code class="language-bash"># the same signal by number: 1 = HUP
+kill -1 5678</code></pre>
+<p>To end every process with a given name, use <code>pkill</code>:</p>
+<pre><code class="language-bash"># pkill finds processes by name instead of id
+pkill myprocess</code></pre>
+<p>And the last resort. If the process does not answer TERM, the KILL signal (number 9) ends it by force:</p>
+<pre><code class="language-bash"># -9 = SIGKILL: the process cannot catch it
+kill -9 1234</code></pre>
+<p>Replace 1234 with the real PID, and remember that stopping processes can affect system stability, so use these with care.</p>
+<h3>The signals you will meet</h3>
+<table><thead><tr><th>Signal</th><th>What it does</th></tr></thead><tbody><tr><td><code>SIGHUP</code> (1)</td><td>the hang-up signal, often used to tell a process to reload its configuration or restart</td></tr><tr><td><code>SIGINT</code> (2)</td><td>the interrupt signal: what you send with <code>Ctrl+C</code></td></tr><tr><td><code>SIGQUIT</code> (3)</td><td>like SIGINT, but it also produces a core dump, which can help with debugging</td></tr><tr><td><code>SIGKILL</code> (9)</td><td>forcefully terminates a process, with no cleanup: a last resort</td></tr><tr><td><code>SIGUSR1</code> (10), <code>SIGUSR2</code> (12)</td><td>user-defined signals, for custom actions inside a process</td></tr><tr><td><code>SIGPIPE</code> (13)</td><td>generated when a process writes to a pipe with no readers, which is how broken pipes are detected</td></tr><tr><td><code>SIGALRM</code> (14)</td><td>the alarm signal: sets a timer that triggers an action after a specified time</td></tr><tr><td><code>SIGTERM</code> (15)</td><td>asks a process to terminate gracefully, so it can clean up before exiting</td></tr><tr><td><code>SIGCONT</code> (18), <code>SIGSTOP</code> (19)</td><td><code>STOP</code> pauses a process and <code>CONT</code> resumes a paused one</td></tr></tbody></table>
+<h3>Why <code>kill -9</code> is the last resort</h3>
+<p>TERM asks. KILL does not. With TERM, the process can clean up, save its state, release its resources and exit properly, which is why it is the preferred way. With KILL it is halted at once, with no chance to finish what it was doing. The advice is: try TERM first, and use <code>kill -9</code> only when the process is unresponsive and nothing else works.</p>
+<p>The price of the shortcut:</p>
+<table><thead><tr><th>What can go wrong</th><th>Why</th></tr></thead><tbody><tr><td>Data corruption</td><td>The process was in the middle of writing or changing data, and it is left inconsistent.</td></tr><tr><td>Leftovers on disk</td><td>Temporary files, lock files, PID files and shared memory segments stay behind, because removing them was the program&#x27;s own job. The next start may refuse with &quot;already running&quot;. Its memory, open files and sockets are not the problem: the kernel takes those back from any process that ends, however it ends.</td></tr><tr><td>Incomplete transactions</td><td>Operations that need proper cleanup, such as database updates, can be left half done.</td></tr></tbody></table>
+<p>If it already happened, here is what to do about each damage. Not all of it can be fixed, and how bad it is depends on what the process was doing when it died:</p>
+<table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>Corrupted data</td><td>Restore it from backups, if you have them. Consistency matters most for critical data.</td></tr><tr><td>Leftover files</td><td>Check that the process is really gone, then remove its stale lock, PID and temporary files. <code>ipcs -m</code> lists shared memory segments that nobody is attached to.</td></tr><tr><td>Applications with their own recovery (databases, for example)</td><td>Follow the recovery procedure in the application&#x27;s documentation.</td></tr><tr><td>Damaged file system</td><td>Run a file system check, for example <code>fsck</code> on ext4 (next).</td></tr><tr><td>Stopped service</td><td>Once data and resources are sorted, restart the application or service.</td></tr><tr><td>It happening again</td><td>Better process management, monitoring and error handling; regular backups and data validation; better monitoring and logging, to catch issues earlier and avoid needing <code>kill -9</code> at all.</td></tr></tbody></table>
+<h3>When the file system took the hit: <code>fsck</code></h3>
+<p><code>fsck</code> (file system consistency check) examines a file system and repairs inconsistencies. The exact tool depends on the file system type (ext4, xfs, btrfs...); <code>e2fsck</code> is the one for ext2, ext3 and ext4.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>fsck</code></td><td>checks and repairs file systems for errors and inconsistencies</td></tr></tbody></table>
+<blockquote><p>[!WARNING] Run <code>fsck</code> on an unmounted file system, or during system boot. Checking a mounted one can cause data corruption. For the root file system that means during boot or from a rescue environment, because you cannot unmount the root while you are using it.</p></blockquote>
+<p>The syntax, with <code>[options]</code> and <code>[device]</code> as placeholders you replace (switches such as <code>-f</code> and <code>-y</code> each have their own function):</p>
+<pre><code class="language-bash"># fsck checks and repairs a filesystem; [options] and [device] are
+# placeholders
+sudo fsck [options] [device]</code></pre>
+<p>A check of an unmounted data disk, repairing automatically where possible:</p>
+<pre><code class="language-bash"># unmount it first; fsck -y then answers yes to every repair question
+sudo umount /dev/sdb1
+sudo fsck -y /dev/sdb1</code></pre>
+<p>You cannot do that to <code>/</code>, because you are standing on it. Ask for the check at the next boot instead: add <code>fsck.mode=force</code> to the kernel line in the boot menu, and systemd checks the root file system before it is mounted for writing.</p>
+<p>And the ext-family tool directly:</p>
+<pre><code class="language-bash"># e2fsck checks an ext2/3/4 filesystem; -f forces a check even if it looks
+# clean
+sudo e2fsck -f /dev/sdXY</code></pre>
+<ul><li><code>sudo</code>: runs with superuser privileges, which file system checks require.</li><li><code>e2fsck</code>: checks and repairs ext2, ext3 and ext4.</li><li><code>-f</code>: forces the check even if the file system appears clean.</li><li><code>/dev/sdXY</code>: replace it with the device and partition you want to check; the first partition on the first SATA drive would be <code>/dev/sda1</code>.</li></ul>
+<p>It prints its progress, and what it repaired. A simplified example of the output (the placeholders stand for real numbers):</p>
+<pre><code class="language-text">e2fsck 1.45.6 (20-Mar-2020)
+/dev/sdXY: clean, XXX/YYY files, ZZZ/TTT blocks
+[...]
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+&lt;file system details...&gt;
+&lt;additional checks...&gt;
+/dev/sdXY: ***** FILE SYSTEM WAS MODIFIED *****
+/dev/sdXY: XXX/YYY files (ZZ.Z% non-contiguous), PPP/RRR blocks
+[...]</code></pre>
+<p>The output tells you how many files and blocks were checked and what was fixed. &quot;FILE SYSTEM WAS MODIFIED&quot; means changes were made to correct inconsistencies. You reach for <code>fsck</code> when you suspect file system errors, for maintenance, and as part of system recovery.</p>
+<p>The process is gone. Did the machine recover?</p>
+<h2>Watch it: <code>top</code> and <code>nice</code></h2>
+<p><code>top</code> is a dynamic, interactive tool with real-time information about the system&#x27;s processes: CPU and memory use, process details and more. It is how you see which processes use too many resources, right now.</p>
+<pre><code class="language-bash"># top shows the running processes live
+top</code></pre>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-36.png" alt="Terminal output of top showing system summary and processes sorted by CPU usage" loading="lazy"></p>
+<p>Without options it opens a live screen, with the summary at the top and the processes below. What to look at, and the keys to use:</p>
+<table><thead><tr><th>On the screen</th><th>What it tells you, and what to press</th></tr></thead><tbody><tr><td>Load averages</td><td>at the top: an overview of system activity</td></tr><tr><td>System information</td><td>memory usage, CPU statistics and more, in the header</td></tr><tr><td>Process list</td><td>sorted by CPU usage by default. Arrow keys to move; <code>k</code> to send a signal to the selected process (<code>15</code> for SIGTERM); <code>r</code> to renice it (change its priority); <code>q</code> to quit</td></tr><tr><td>Sorting</td><td><code>P</code> sorts by CPU usage, <code>M</code> by memory usage</td></tr><tr><td>Filtering</td><td><code>o</code> filters the processes by an attribute such as user or command name</td></tr><tr><td>Searching</td><td><code>L</code> locates a string</td></tr><tr><td>Colours and settings</td><td>processes can be colour-coded by resource usage; <code>z</code> toggles colour, <code>Z</code> changes the colour mapping, and <code>W</code> writes your settings to the configuration file</td></tr><tr><td>Help</td><td><code>h</code> shows the list of keyboard shortcuts</td></tr></tbody></table>
+<p>If a process is not misbehaving, only greedy, you do not need to kill it. Give it a lower priority and let it yield: that is <code>nice</code>.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>nice</code></td><td>adjusts the scheduling priority of a process: how it competes for CPU</td></tr></tbody></table>
+<pre><code class="language-bash"># nice -n 10 runs the command with niceness 10 (a lower priority)
+nice -n 10 mycommand</code></pre>
+<p><code>-n 10</code> sets the niceness to 10, and <code>mycommand</code> is the command or script to run. The value goes from -20 (highest priority) to 19 (lowest), with 0 the default. A process with a lower priority yields the CPU to higher-priority ones when they compete. Note that raising a process&#x27;s priority (giving it more CPU time) typically needs superuser privileges, since lowering it is the thing a regular user is more commonly allowed to do.</p>
+<p>Why -20 to 19? The range is inherited from Unix, where it has been used for decades, which is why Unix-like systems read the same values the same way:</p>
+<table><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td>negative (down to -20)</td><td>higher priority: -20 is the highest, and -1 beats the default</td></tr><tr><td>0</td><td>the default: neither favoured nor penalized</td></tr><tr><td>positive (up to 19)</td><td>lower priority: 19 is the lowest, and it yields CPU time to the rest</td></tr></tbody></table>
+<p>The feel of it is intuitive: a lower number says &quot;this one is important&quot;. In practice you meet this range with <code>nice</code> and with <code>renice</code>, which changes the priority of a process that is already running.</p>
+<p>Sam&#x27;s build server is calm again. The next time something eats the CPU, he knows the four steps: find, tame, stop, watch. Next chapter: the processes that should always be running, and who starts them.</p>
+<h2>Process questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td><code>ps</code> versus <code>top</code>?</td><td><code>ps</code> is static: it lists processes once. <code>top</code> is dynamic: it gives real-time information about processes and system performance, is interactive, and updates continuously.</td></tr><tr><td><code>kill</code> or <code>pkill</code>?</td><td><code>kill</code> when you know the PID of the process. <code>pkill</code> to kill processes by name or other attributes.</td></tr><tr><td>How do you prioritize a process over others without killing them?</td><td>Change its nice value: a higher value gives lower priority, a lower value gives higher priority. For a process that is already running, use <code>renice</code>, for example <code>renice -n -10 -p 123</code> for PID 123.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/processes">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

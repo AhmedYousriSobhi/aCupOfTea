@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Follow One Shard: From the Object Store to the GPU and Back</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/">
+<meta name="description" content="Where object storage, Lustre, local NVMe and page cache each fit in an AI cluster, how a checkpoint travels back, and how to size write bandwidth with one short sum.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Follow One Shard: From the Object Store to the GPU and Back">
+<meta property="og:description" content="Where object storage, Lustre, local NVMe and page cache each fit in an AI cluster, how a checkpoint travels back, and how to size write bandwidth with one short sum.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing"></script>
+<main>
+<h1>Follow One Shard: From the Object Store to the GPU and Back</h1>
+<p><em>Where object storage, Lustre, local NVMe and page cache each fit in an AI cluster, how a checkpoint travels back, and how to size write bandwidth with one short sum.</em></p>
+<blockquote><p><strong>Part 6 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).</strong> One 200 MB file, the places it lives, and the much bigger file that travels the other way. By the end you can say what belongs where, and how many GB/s of <em>write</em> to ask for.</p></blockquote>
+<hr>
+<h2>One file, several homes</h2>
+<p>Somebody asks Dana a fair question: &quot;We bought a parallel file system. Why is there still an object store, an NFS server and a disk in every node?&quot;</p>
+<p>Because a file is not one kind of thing during its life. A training shard, <code>shard-0001.tar</code>, is archived for years, read hard for a week, and needed by a GPU for a few milliseconds. No single system is good at all three, or rather, the one that is will send an invoice to match.</p>
+<p>So the shard moves, and each stop is smaller and faster than the last.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/tiers-sc-journey.svg" alt="A training shard moving from the object store through Lustre, local NVMe and page cache to GPU memory, then a checkpoint travelling back out" loading="lazy"></p>
+<ol><li>It rests in the object store: cheap, huge, and slow to answer the first byte.</li><li>Before the job, it is staged to the parallel file system, where every node can see it.</li><li>The first epoch pulls it to the node: into page cache (spare RAM), or onto local NVMe (the SSDs inside the node).</li><li>Later epochs read the near copy, and the batch goes on to GPU memory.</li><li>A checkpoint travels the other way: out of the GPUs, to the parallel file system, then to the object store.</li></ol>
+<p>Follow it stop by stop, and at each one ask the same thing: what would break if we skipped this?</p>
+<hr>
+<h2>Stop 1: the object store, where nothing is ever &quot;opened&quot;</h2>
+<p>An object store has no directories, no open files and no partial edits. You PUT a whole object under a name and GET it back, over HTTP. That sounds like a step backwards, and it is exactly why it grows so well: there is no shared &quot;who has this file open&quot; for thousands of clients to agree on.</p>
+<p>You pay in latency and in habits. Every request is an HTTP round trip, and renaming a &quot;folder&quot; of a million objects means copying a million objects, because the folder was only ever part of the name.</p>
+<p>It also has its own version of the small-file problem. Amazon S3 documents at least 3,500 writes or 11,000 reads per second <em>per partitioned prefix</em>, growing as traffic grows. Ten million tiny samples through one prefix would need about 15 minutes of nothing but asking.</p>
+<p>The fix is the one from every page of this series: pack the samples into shards.</p>
+<p>Many clusters stop here for data loading and stream shards straight from the object store. It works when each shard is big and the loader reads ahead. What it can&#x27;t give you is a shared folder that behaves like a normal one (the word on the data sheet is POSIX), where a hundred nodes append, lock and rename. For that, the shard has to move in.</p>
+<hr>
+<h2>Stop 2: the parallel file system, the shared workbench</h2>
+<p>This is Lustre, Storage Scale, WEKA or one of their cousins, and <a href="../../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">part 5</a> sorts them. Its job is the week when the data is hot: every node sees the same path, and hundreds read at once.</p>
+<p>It is a workbench, not a cupboard. Two rules follow, and both are usually learned the expensive way:</p>
+<ul><li><strong>It is not a backup.</strong> One wrong <code>rm -rf</code> reaches every node at the speed of a parallel file system.</li><li><strong>It fills up.</strong> Most sites delete old files from scratch space on a schedule. If the only copy of your shard lives there, the schedule is your data policy.</li></ul>
+<p>Lustre can link files to an object store and fetch them on first use (its HSM feature), and the cloud versions offer that kind of link as a setting. Handy, as long as you know the first read pays for the trip.</p>
+<p>The shard is now one hop from the GPU node. Is one hop close enough?</p>
+<hr>
+<h2>Stop 3: the copy next to the GPU</h2>
+<p>Training reads the same data again and again. NVIDIA&#x27;s own SuperPOD guide calls re-read the key I/O operation in deep learning. So the cheapest byte is the one that never crosses the network twice.</p>
+<p>Two places on the node can keep it:</p>
+<table><thead><tr><th></th><th>Page cache</th><th>Local NVMe</th></tr></thead><tbody><tr><td>What it is</td><td>spare RAM, filled by the kernel without being asked</td><td>the SSDs inside the node</td></tr><tr><td>Good for</td><td>datasets smaller than spare RAM</td><td>datasets smaller than the disks</td></tr><tr><td>What bites</td><td>it shrinks the moment your loaders need the memory</td><td>you copy the data in, and clean it up after</td></tr></tbody></table>
+<p>I measured the first one on the test VM from <a href="../../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">part 4</a>. It has no real network, so even the slow read is fast. Look at the gap:</p>
+<pre><code class="language-text"># one 220 MB shard.tar, read twice in a row on the same client
+first read    1 files 220 MB 0.15 s
+second read   1 files 220 MB 0.03 s</code></pre>
+<p>Nobody configured anything between those two lines. The second read came from the client&#x27;s own RAM, and the servers never heard about it. That is also why a storage benchmark with a small file is a benchmark of your memory.</p>
+<p>From here the last centimetres are into GPU memory. Normally the bytes land in CPU memory first and are copied over. GPUDirect Storage lets the network card or the NVMe drive write to GPU memory directly, which <a href="../../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">part 2</a> covers.</p>
+<p>The shard has arrived, and it was the easy direction. Now the traffic turns around.</p>
+<hr>
+<h2>The way back: a checkpoint is not a small file with a big name</h2>
+<p>A <strong>checkpoint</strong> holds everything needed to continue the run, and the model is the small part. In the numbers IBM published from MLPerf Storage, a 1-trillion-parameter checkpoint is <strong>15 TB</strong>, and 13.2 TB of it is the optimizer&#x27;s state, the notes training keeps about every weight.</p>
+<p>And everyone saves at once. A plain synchronous save stops the training until the last byte is safe, so write bandwidth turns directly into GPUs doing nothing:</p>
+<table><thead><tr><th>Storage write speed</th><th>Time to save 15 TB</th></tr></thead><tbody><tr><td>20 GB/s</td><td>12.5 minutes</td></tr><tr><td>62 GB/s</td><td>4 minutes</td></tr><tr><td>250 GB/s</td><td>1 minute</td></tr></tbody></table>
+<p>Those three speeds are not random. They are NVIDIA&#x27;s SuperPOD B200 write guidelines: <em>standard</em> for 256 GPUs, <em>enhanced</em> for 256, and <em>enhanced</em> for 1,024.</p>
+<p>Four minutes doesn&#x27;t sound terrible. It depends how often you pay it, and that is not up to you. It is up to how often things break.</p>
+<hr>
+<h2>The sum that decides the purchase</h2>
+<p>☕ Ten seconds, before you read on: your machines fail every few hours. Do you save every 10 minutes, or every 2 hours?</p>
+<p>Save too often and you pay for saves. Save too rarely and each failure throws away more work. <img src="../../../../fields/system-administration/ai-storage-and-fabric/images/tiers-save-often.svg" alt="Three timelines with a failure at the same moment. Saving too often spends the time on saves, saving too rarely means a long stretch is done again, in between loses the least" loading="lazy"></p>
+<p>There is a sweet spot, and John Young wrote it down in 1974:</p>
+<p><code>T</code> is the time between saves, <code>C</code> is how long one save takes, and <code>M</code> is the average time between failures.</p>
+<p>For <code>M</code>, use a real run. Meta reported 419 unexpected interruptions in 54 days of Llama 3 training. That is one about every 3 hours. Put in the same 15 TB checkpoint:</p>
+<table><thead><tr><th>Write speed</th><th>One save (<code>C</code>)</th><th>Save every (<code>T</code>)</th><th>Time lost to saving and redoing</th></tr></thead><tbody><tr><td>20 GB/s</td><td>12.5 min</td><td>68 min</td><td>about 37%</td></tr><tr><td>62 GB/s</td><td>4 min</td><td>39 min</td><td>about 21%</td></tr><tr><td>250 GB/s</td><td>1 min</td><td>19 min</td><td>about 10%</td></tr></tbody></table>
+<p>Read the last column as money. On the slow storage, more than a third of the cluster&#x27;s time goes into saving and repeating work. Nobody will see it on a utilization graph labelled &quot;storage&quot;. They will just say training is slow.</p>
+<p>Two honest limits. This mixes one company&#x27;s failure rate with another&#x27;s checkpoint size, to show the shape rather than to predict your run. And the formula is a rough one, at its best when a save is short next to the time between failures, so the first row is the shakiest.</p>
+<p>Take your checkpoint size and divide it by the seconds of pause you can live with. That is the write bandwidth to ask for, sustained, at the file system and not at one box. Reads can hide behind caches. A synchronous save can&#x27;t hide behind anything.</p>
+<p>There is a second way to shrink <code>C</code>, and it costs no hardware.</p>
+<hr>
+<h2>Don&#x27;t wait for the slow part</h2>
+<p>Split the save in two. First copy the state from GPU memory to CPU memory, which is quick because it stays inside the node. Then let the training go on while a background thread writes that copy to storage.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/tiers-sc-async.svg" alt="Two timelines: a synchronous save stops the GPUs until storage has everything, an asynchronous save stops them only for the copy to RAM" loading="lazy"></p>
+<ol><li>Synchronous: training stops, and the GPUs wait until storage has every byte.</li><li>Asynchronous: the GPUs stop only for the copy into CPU memory.</li><li>Storage still needs the same time to write, now behind the training.</li><li>The catch: the write must finish before the next save starts, and the node needs RAM for the copy.</li></ol>
+<p>PyTorch ships this as <code>async_save</code> in its distributed checkpoint module:</p>
+<pre><code class="language-python"># the distributed checkpoint module that comes with PyTorch
+import torch.distributed.checkpoint as dcp
+
+# wait for the previous background write, so two never overlap
+if previous is not None:
+    previous.result()
+
+# copy the state to CPU memory, then write it from a background thread
+previous = dcp.async_save(state, checkpoint_id=f&quot;/lustre/ckpt/step-{step}&quot;)
+# training continues here while the bytes travel</code></pre>
+<p>(Written from the PyTorch documentation; I have not run it on a cluster.)</p>
+<p>Notice what this does <em>not</em> do: it doesn&#x27;t make the storage faster. The same 15 TB must land before the next save, so the bandwidth sum still holds. You bought back the pause, not the bytes.</p>
+<hr>
+<h2>So what goes where</h2>
+<p>Dana&#x27;s answer to that first question fits in one picture. Start from what you are storing, not from what you bought.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/tiers-homes.svg" alt="Four kinds of data and where each belongs: home folders and code on NFS, raw data and old checkpoints in the object store, shards in use and fresh checkpoints on the parallel file system, one node&#x27;s scratch on local NVMe" loading="lazy"></p>
+<p><em>Four kinds of data, four homes. The arrows between them are your staging scripts.</em></p>
+<p>And the mistakes, each one a real system used for its neighbour&#x27;s job:</p>
+<table><thead><tr><th>What people do</th><th>What happens</th><th>Move it to</th></tr></thead><tbody><tr><td>Python environments on Lustre</td><td>thousands of tiny opens per <code>import</code>, times every rank</td><td>a container image, or NFS or local disk</td></tr><tr><td>Checkpoints on the NFS home server</td><td>one door for the whole cluster, and logins freeze with it</td><td>the parallel file system</td></tr><tr><td>The only copy of the dataset on scratch</td><td>a cleanup policy or one <code>rm</code> ends it</td><td>the object store, then stage it</td></tr><tr><td>Millions of loose samples, anywhere</td><td>every tier runs out of requests before bytes</td><td>shards, before anything else</td></tr></tbody></table>
+<p>There is one new resident worth a line. Inference servers keep a <strong>KV cache</strong>, the model&#x27;s working notes on a conversation, and it outgrows GPU memory quickly. Vendors now offer shared storage as an extra shelf for it, and MLPerf Storage 3.0 added a test for exactly that. A road sign for now, not a stop on this page.</p>
+<p><strong>Takeaway:</strong> keep the archive in objects, the hot week on the parallel file system, the re-reads on the node, and size the whole thing by how long a checkpoint may stop your GPUs.</p>
+<p>Your turn: take the checkpoint size of the last model you trained and divide it by your file system&#x27;s <em>write</em> speed. If you don&#x27;t know the second number, that is this week&#x27;s coffee break. The sum, and the steps for when storage hangs, are in the <a href="../../../../fields/system-administration/ai-storage-and-fabric/quick-guide/">quick guide</a>. And if you want to go further without reading every manual, <a href="../../../../fields/system-administration/ai-storage-and-fabric/storage-docs-boiled-down/">part 7 read them for you</a>.</p>
+<h3>References</h3>
+<ul><li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/storage-architecture.html">NVIDIA DGX SuperPOD B200: storage architecture (tables 5 and 6)</a></li><li><a href="https://research.ibm.com/blog/ibm-storage-scale-mlperf">IBM Research: Storage Scale in MLPerf Storage v2.0, with checkpoint sizes</a></li><li><a href="https://arxiv.org/abs/2407.21783">Grattafiori et al., &quot;The Llama 3 Herd of Models&quot;</a></li><li><a href="https://doi.org/10.1145/361147.361115">J. W. Young, &quot;A first order approximation to the optimum checkpoint interval&quot;, CACM 1974</a></li><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">Amazon S3: performance design patterns</a></li><li><a href="https://docs.pytorch.org/docs/stable/distributed.checkpoint.html">PyTorch: distributed checkpoint and <code>async_save</code></a> and the <a href="https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html">async checkpoint recipe</a></li><li><a href="https://www.storagereview.com/news/mlperf-storage-v3-0-877-gib-s-checkpoints-a-cloud-first-and-a-leaderboard-turned-over">StorageReview on MLPerf Storage v3.0</a></li><li><a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html">NVIDIA GPUDirect Storage overview</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

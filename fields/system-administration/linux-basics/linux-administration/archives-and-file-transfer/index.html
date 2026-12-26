@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 12: Archiving and Copying Files Between Systems</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer/">
+<meta name="description" content="Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 12: Archiving and Copying Files Between Systems">
+<meta property="og:description" content="Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer"></script>
+<main>
+<h1>Chapter 12: Archiving and Copying Files Between Systems</h1>
+<p><em>Bundle files with tar, copy them once with scp, keep two places in step with rsync, and how to choose between them.</em></p>
+<p>Copying a folder to another machine sounds like one job. It turns out to be three.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-41.png" alt="Section title card with the prompt line archiving_and_copying_files_between_systems" loading="lazy"></p>
+<p>Friday, 17:30. The project folder has to be on the backup server before the weekend. Sam needs three tools, and each does a different job: <code>tar</code> bundles many files into one, <code>scp</code> carries something across securely, and <code>rsync</code> keeps two places in step. They are essential for backing up, transferring and managing files efficiently.</p>
+<h2>Bundling: <code>tar</code></h2>
+<p><code>tar</code> creates, extracts and manages archive files. The name stands for &quot;<strong>tape archive</strong>&quot;, and it is commonly used on Unix-like systems. An archive stores groups of files and directories efficiently, preserving the structure, so it is easy to store and transfer.</p>
+<p>To create an archive of the <code>files/</code> directory (<code>-c</code> create, <code>-v</code> verbose, <code>-f</code> the archive file&#x27;s name):</p>
+<pre><code class="language-bash"># tar: -c create an archive, -v list files as it goes, -f archive file name
+tar -cvf archive.tar files/</code></pre>
+<p>You get an archive named <code>archive.tar</code> containing the files from <code>files/</code>. The switches you will use, with an example each:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td><code>-c</code></td><td>creates a new archive</td><td><code>tar -cf archive.tar file1.txt file2.txt</code></td></tr><tr><td><code>-x</code></td><td>extracts the contents of an archive</td><td><code>tar -xf archive.tar</code></td></tr><tr><td><code>-t</code></td><td>lists the contents without extracting</td><td><code>tar -tf archive.tar</code></td></tr><tr><td><code>-f</code></td><td>names the archive file; give it every time, followed by the name</td><td><code>tar -cf mydata.tar files...</code></td></tr><tr><td><code>-v</code></td><td>verbose mode: shows what is being archived or extracted, which tracks progress</td><td><code>tar -cvf archive.tar files...</code></td></tr><tr><td><code>-z</code></td><td>gzip compression: a <code>.tar.gz</code> or <code>.tgz</code> file</td><td><code>tar -czf archive.tar.gz files...</code></td></tr><tr><td><code>-C</code></td><td>a different directory as the extraction destination</td><td><code>tar -xf archive.tar -C /path/to/destination</code></td></tr><tr><td><code>-r</code></td><td>appends files to an existing archive</td><td><code>tar -rf archive.tar additional_file.txt</code></td></tr><tr><td><code>--delete</code></td><td>removes specific files from an existing archive</td><td><code>tar --delete -f archive.tar files...</code></td></tr><tr><td><code>--exclude</code></td><td>leaves out files that match a pattern</td><td><code>tar --exclude=&#x27;*.log&#x27; -cf archive.tar directory</code></td></tr><tr><td><code>--preserve-permissions</code></td><td>when extracting, sets file permissions to those recorded in the archive (this is the default for the superuser)</td><td><code>tar --preserve-permissions -xf archive.tar</code></td></tr></tbody></table>
+<p>Real examples: <code>tar -czf mydata.tar.gz file1.txt file2.txt</code> makes a compressed archive, <code>tar -xf mydata.tar -C /mydata/backup</code> extracts one into another directory, and <code>tar --exclude=&#x27;*.log&#x27; -cf mydata.tar mydata_directory</code> leaves the logs out.</p>
+<h2>One-time delivery: <code>scp</code></h2>
+<p><code>scp</code> stands for &quot;secure copy&quot;: it copies files and directories between local and remote hosts, using SSH for the transfer, so the data travels over an encrypted connection and suits sensitive data. Current OpenSSH versions use the SFTP protocol under the hood. The shape is <code>user@host:path</code> for the remote side:</p>
+<pre><code class="language-bash"># scp = secure copy over SSH; user@host:path is the remote side
+scp localfile.txt user@remote_server:/path/to/destination/</code></pre>
+<p>Replace <code>user</code>, <code>remote_server</code> and the destination path as needed. The file is securely copied to the destination on the remote server. It works in both directions, local to remote:</p>
+<pre><code class="language-bash"># copy a local file to the remote host
+scp file.txt user@remote-host:/path/to/destination</code></pre>
+<p>and remote to local:</p>
+<pre><code class="language-bash"># copy a remote file to a local folder
+scp user@remote-host:/path/to/file.txt /local/destination</code></pre>
+<p>It can even copy between two remote hosts: <code>scp user1@host1:/path/to/file user2@host2:/destination/</code>. It supports both password and SSH key-based authentication, and it can preserve permissions and timestamps. Not the owner: the copy belongs to the user you logged in as.</p>
+<p>If the SSH port is not the default 22, give it with <code>-P</code> (capital P for <code>scp</code>):</p>
+<pre><code class="language-bash"># -P gives the SSH port (capital P for scp)
+scp -P 2222 file.txt user@remote-host:/path/to/destination</code></pre>
+<table><thead><tr><th>Switch</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td><code>-P port</code></td><td>a custom SSH port (the default is 22)</td><td><code>scp -P 2222 local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-p</code></td><td>preserves permissions and timestamps, not the owner</td><td><code>scp -p local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-r</code></td><td>copies directories and their contents recursively</td><td><code>scp -r local_directory remote_user@remote_host:/path/</code></td></tr><tr><td><code>-q</code></td><td>quiet mode: suppresses non-error messages</td><td><code>scp -q local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-v</code></td><td>verbose mode: details of the transfer</td><td><code>scp -v local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-C</code></td><td>compression during the transfer, which reduces the bandwidth used</td><td><code>scp -C local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-l limit</code></td><td>limits the bandwidth, in Kbit/s, so the transfer does not use it all</td><td><code>scp -l 1000 local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-F file</code></td><td>an alternative SSH configuration file</td><td><code>scp -F /path/to/ssh_config local_file.txt remote_user@remote_host:/path/</code></td></tr><tr><td><code>-i file</code></td><td>the SSH identity (private key) file to authenticate with</td><td><code>scp -i /path/to/private_key local_file.txt remote_user@remote_host:/path/</code></td></tr></tbody></table>
+<h2>Keeping in step: <code>rsync</code></h2>
+<p><code>rsync</code> copies and synchronizes files and directories between a source and a destination, efficiently. It is particularly useful for remote synchronization, and for keeping the same data on several systems. The general shape:</p>
+<pre><code class="language-bash"># rsync copies files, sending only the differences
+rsync [options] source destination</code></pre>
+<p>What makes it different from <code>scp</code>:</p>
+<table><thead><tr><th>Feature</th><th>What it means</th></tr></thead><tbody><tr><td>Incremental transfer</td><td>only the differences between source and destination are transferred, which reduces transfer time</td></tr><tr><td>Remote synchronization</td><td>works between local and remote systems, using SSH</td></tr><tr><td>Partial transfers</td><td>an interrupted transfer can resume where it left off (with <code>--partial</code>)</td></tr><tr><td>Bandwidth limitation</td><td>you can limit the bandwidth <code>rsync</code> uses</td></tr><tr><td>Filtering</td><td>include or exclude specific files or directories</td></tr></tbody></table>
+<p>The switches that matter first:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-a</code>, <code>--archive</code></td><td>archive mode, the common choice for most synchronization tasks: preserves permissions, timestamps and other attributes</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>detailed output, including the names of the files being transferred</td></tr><tr><td><code>-r</code>, <code>--recursive</code></td><td>copies directories and their contents recursively</td></tr><tr><td><code>-z</code>, <code>--compress</code></td><td>compression during the transfer, which can reduce network traffic</td></tr><tr><td><code>-h</code>, <code>--human-readable</code></td><td>file sizes in a human-readable format</td></tr><tr><td><code>-n</code>, <code>--dry-run</code></td><td>a dry run: shows what would be done without changing anything, for previewing</td></tr></tbody></table>
+<p>To synchronize a local directory to a remote server:</p>
+<pre><code class="language-bash"># -a archive mode (keeps permissions, times, links), -v verbose, -z compress
+# while sending
+rsync -avz /local/directory/ user@remote_server:/remote/directory/</code></pre>
+<p>And the other way, remote to local:</p>
+<pre><code class="language-bash"># the same, in the other direction: remote to local
+rsync -avz user@remote_server:/remote/directory/ /local/directory/</code></pre>
+<p>Mind the slash at the end of the source:</p>
+<pre><code class="language-bash"># trailing / on source/ means: copy its contents, not the folder itself
+rsync -avz source/ user@remote_server:/path/to/destination/</code></pre>
+<p>The files and directories from <code>source/</code> are synchronized with the location on the remote server. It works for two local directories too: just give local paths as the source and the destination.</p>
+<h2>Which one, when?</h2>
+<table><thead><tr><th>Reach for...</th><th>When</th></tr></thead><tbody><tr><td><code>scp</code></td><td>a one-time secure copy; you are sending a single file or a few files to another system; the task is simple and needs no ongoing synchronization</td></tr><tr><td><code>rsync</code></td><td>you synchronize directories regularly and want minimal data transfer; the files are many and change over time; you want backups or a mirror where source and destination end up identical</td></tr></tbody></table>
+<p>Both need SSH key or password access to the remote system. <code>scp</code> shows a progress indicator as it copies, and <code>rsync</code> does with <code>--progress</code>. (<code>scp</code> is not the only secure way: SFTP is another, and so is <code>rsync</code> over SSH.)</p>
+<p>The weekend backup is a good <code>rsync</code>: one command, and from Saturday on only what changed travels. The files are safe. Next chapter: getting software onto the machine in the first place.</p>
+<h2>Questions about archives and copies</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Archiving versus compressing?</td><td>Archiving bundles multiple files or directories into one file, preserving their structure and permissions. Compressing reduces the size of a file or archive to save storage space. The two are often combined, as in <code>tar</code>.</td></tr><tr><td>How do you extract a tar archive?</td><td><code>tar -xvf archive.tar</code>: <code>-x</code> extracts, and the files and directories are unpacked from the archive.</td></tr><tr><td>Is <code>scp</code> the only secure way to copy files between systems?</td><td>No. There are also SFTP (SSH File Transfer Protocol) and <code>rsync</code> over SSH. The choice depends on your requirements.</td></tr><tr><td>Can <code>rsync</code> synchronize two local directories?</td><td>Yes: give local paths as the source and destination.</td></tr><tr><td>Why compress tar archives?</td><td>The archive is smaller, which is more efficient for storage and transfer, and it can save bandwidth and time during transfers.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/archives-and-file-transfer">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

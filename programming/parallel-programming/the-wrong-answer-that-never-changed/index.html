@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Wrong Answer That Never Changed: Sharing One Counter Between Threads</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/the-wrong-answer-that-never-changed/">
+<meta name="description" content="Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Wrong Answer That Never Changed: Sharing One Counter Between Threads">
+<meta property="og:description" content="Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/the-wrong-answer-that-never-changed/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/parallel-programming/the-wrong-answer-that-never-changed/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/parallel-programming/the-wrong-answer-that-never-changed"></script>
+<main>
+<h1>The Wrong Answer That Never Changed: Sharing One Counter Between Threads</h1>
+<p><em>Eight threads count to the same wrong number every time. Why the compiler makes a race look trustworthy, what a lock really costs, and a playground of 480 recorded programs.</em></p>
+<pre><code class="language-text">$ ./tally
+1000000
+$ ./tally
+1000000
+$ ./tally
+1000000</code></pre>
+<p>Farah has eight threads, one very fast loop and a number she trusts, because she did what careful people do: she ran it again. And again. A bug would have wobbled, wouldn&#x27;t it?</p>
+<p>The right answer is 8,000,000. (The program also prints times. We get to those.)</p>
+<blockquote><p>Farah is invented. The programs, the numbers and the machine code are real, from the same laptop as <a href="../../../programming/parallel-programming/three-kinds-of-parallelism/">Part 2</a>: 8 cores, GCC 15.2, Linux 7.0.</p></blockquote>
+<h2>The loop</h2>
+<p>It walks over 24 million numbers and counts the ones that divide by 3. One line makes it parallel:</p>
+<pre><code class="language-c">long count = 0;
+// split the numbers between the threads
+#pragma omp parallel for
+for (long i = 0; i &lt; 24000000; i++)
+  if (i % 3 == 0)
+    count++;          // everybody adds to the same count</code></pre>
+<p>On one thread it takes 13 ms and prints 8,000,000. On eight it takes 1.8 ms, which is 7.3 times faster, and prints 1,000,000. The program did not crash, did not warn, and got faster. It has every sign of success except the answer.</p>
+<p>Eight threads, one eighth of the count. That is too neat to be an accident.</p>
+<h2>What the compiler did with count++</h2>
+<p><img src="../../../programming/parallel-programming/images/tk-lost-count.svg" alt="Two builds of count++ on several threads. With -O2 each thread reads the shared count once, adds a million in its own register and writes once, so the last write leaves 1,000,000. With -O0 every hit reads and writes the shared count, and the answer is different every time." loading="lazy"></p>
+<p>You have probably heard how this bug works: two threads read the same value, both add one, both write it back, and one of the two additions is lost. That happens by chance, so the answer should change from run to run.</p>
+<p>Farah&#x27;s answer doesn&#x27;t, because that isn&#x27;t the program that ran. Here is the loop after <code>gcc -O2</code>, trimmed: the arithmetic of <code>i % 3</code> and the loop counter are left out.</p>
+<pre><code class="language-text">mov    (%rbx),%rsi        # read the shared count ONCE, into a register
+                          # --- the loop starts here ---
+lea    0x1(%rsi),%r8      # my count + 1
+cmovae %r8,%rsi           # keep it if i divides by 3
+jne    1540               # next number
+                          # --- the loop ends here ---
+mov    %rsi,(%rbx)        # write the shared count ONCE</code></pre>
+<p>A small slot inside the core. Nobody else can see it, and it is much faster than going to memory. Compilers move values into registers whenever they are allowed to.</p>
+<p>Memory is slow, so the compiler keeps the count in a register and touches the shared one twice: once at the start, once at the end. That is a good idea, and it is legal, because C lets the compiler assume that no other thread is writing <code>count</code> at the same time. We broke that promise, not the compiler.</p>
+<p>So every thread reads 0, counts its own million in private, and writes &quot;1,000,000&quot; over whatever is there. The last one to finish wins. <strong>The answer never changed because it was never a sum. It was one thread&#x27;s share.</strong></p>
+<p>The primes say the same. Ask the broken program for the primes below 2,000,000 and eight threads answer 17,325 every time. That is exactly how many primes there are in the last eighth of the numbers.</p>
+<p>Now compile the same source with <code>-O0</code>, which tells GCC to translate line by line and keep nothing in registers:</p>
+<pre><code class="language-text"># same source, optimiser off; four runs, only the count shown
+$ gcc -O0 -fopenmp tally.c -o tally
+$ ./tally 4
+1493109
+1523029
+1540692
+1555595</code></pre>
+<p>There is the bug everybody describes. It is the same bug in the same source, and only one of the two builds has the decency to look broken.</p>
+<p>Repeating a parallel program tells you whether it is steady, not whether it is right. Compare it with one thread, on an input small enough to wait for.</p>
+<p>So the count needs protecting. How much does that cost?</p>
+<h2>The lock that made eight threads slower than one</h2>
+<p>The obvious repair is to let one thread at a time touch the count:</p>
+<pre><code class="language-c">if (i % 3 == 0) {
+  // one thread at a time, everybody else waits here
+  #pragma omp critical
+  count++;
+}</code></pre>
+<p>It prints 8,000,000. It also takes 784 ms on eight threads, where the plain loop on <strong>one</strong> thread took 13 ms. Farah has made it right and 59 times slower than not bothering.</p>
+<p>Nothing is broken. The line runs eight million times, and each time the threads queue for it. <code>atomic</code>, which asks the CPU itself to do the add in one piece, is lighter: 224 ms. Still slower than one thread working alone.</p>
+<p>Then she changes one line, the question. Instead of &quot;does it divide by 3&quot; she asks &quot;is it a prime&quot;, which takes far longer to answer, and keeps the very same lock:</p>
+<table><thead><tr><th>Eight threads, <code>-O2</code></th><th>Divides by 3</th><th>Is a prime</th></tr></thead><tbody><tr><td>one thread, for comparison</td><td>13 ms</td><td>418 ms</td></tr><tr><td><code>critical</code></td><td>784 ms</td><td>74 ms</td></tr><tr><td><code>atomic</code></td><td>224 ms</td><td>74 ms</td></tr><tr><td><code>reduction</code></td><td>2.0 ms</td><td>76 ms</td></tr></tbody></table>
+<p>On the right-hand side the lock costs next to nothing. The threads are busy hunting for divisors and hardly ever meet at the counter. So &quot;locks are slow&quot; is not quite the rule. <strong>A lock costs you every time you reach for it, so count how often you do.</strong></p>
+<p><code>reduction(+:count)</code> is the one that holds up on both sides, and it is not magic: each thread gets a count of its own, and OpenMP adds them up at the end. That is almost what the broken program did. The only thing it was missing was the adding up.</p>
+<h2>Neighbours</h2>
+<p>Farah likes to see how things work, so she builds the reduction herself. One counter per thread, in an array:</p>
+<pre><code class="language-c">long mine[64];                    // one counter for each thread
+if (i % 3 == 0)
+  mine[me]++;                     // my own, nobody else writes it</code></pre>
+<p>No two threads touch the same number, so there is nothing to wait for. With the optimiser off, eight threads need 57 ms. One thread alone needs 50 ms. Then she moves the counters 64 bytes apart and changes nothing else: 7.1 ms.</p>
+<p>The core does not fetch a number from memory. It fetches the 64 bytes around it, a <strong>cache line</strong>, and before a core may write to a line, every other core has to give up its copy. Eight counters of 8 bytes fit in one line. So eight threads, each minding its own business, spend their time passing one line around.</p>
+<p>It is called <strong>false sharing</strong>: the program shares nothing, and the hardware disagrees. With <code>-O2</code> the gap shrinks, 3.5 ms against 1.6 ms, but it does not close: this time GCC leaves the counter in memory and writes it on every hit.</p>
+<h2>The last thread carries the big numbers</h2>
+<p>One thing still bothers her about the primes. Eight cores, and 5.5 times faster. Where is the rest?</p>
+<p><code>static</code>, the default here, cuts the numbers into eight equal pieces. Equal in length, not in work: a prime near 2,000,000 takes far longer to check than one near 2,000. This is how long each thread spent in the loop:</p>
+<table><thead><tr><th>Thread 0</th><th>Thread 1</th><th>Thread 2</th><th>Thread 3</th><th>Thread 4</th><th>Thread 5</th><th>Thread 6</th><th>Thread 7</th></tr></thead><tbody><tr><td>24 ms</td><td>39 ms</td><td>47 ms</td><td>54 ms</td><td>64 ms</td><td>65 ms</td><td>71 ms</td><td>76 ms</td></tr></tbody></table>
+<p>Thread 0 is done early and waits for thread 7. <code>schedule(dynamic,1000)</code> deals the numbers out a thousand at a time instead, and whoever is free takes the next thousand: 76 ms becomes 55 ms.</p>
+<p>Dealing them out one by one sounds even fairer. On the primes it still beats <code>static</code>, with 68 ms. On the light loop it takes 335 ms instead of 2.0 ms, because asking for the next number costs more than answering the question about it.</p>
+<h2>Try it: can you make it right, then fast?</h2>
+<blockquote><p><strong>What it shows:</strong> the loop from this page with every part open to change: the question, the counting, the schedule, the compiler flag and the threads. All 480 combinations were built and run on the laptop, and pressing Run shows a recording, not an estimate. <strong>Start with:</strong> press Run without changing anything, and decide whether you would ship it.</p></blockquote>
+<p><a href="../../../programming/parallel-programming/labs/right-then-fast.html">Right, then fast</a></p>
+<p>The program is <a href="../../../programming/parallel-programming/parallelism-code/tally.c"><code>tally.c</code></a>. <code>HOW</code> is 0 for the broken count, 1 critical, 2 atomic, 3 neighbours, 4 neighbours 64 bytes apart, 5 reduction:</p>
+<pre><code class="language-bash"># go to the folder with the programs
+cd programming/parallel-programming/parallelism-code
+# light question, unprotected count
+gcc -O2 -fopenmp -DJOB=1 -DHOW=0 tally.c -o tally
+# 8 threads, one per core, three runs
+OMP_NUM_THREADS=8 OMP_PLACES=cores OMP_PROC_BIND=spread ./tally 3</code></pre>
+<p>Each line is the count, the seconds, and how many milliseconds each thread was busy. Your wrong answer may be another one, or even a right one: while trying this out we also met 2,000,000, which is what you get when one thread starts after another has already written. <a href="../../../programming/parallel-programming/parallelism-code/record-tally.py"><code>record-tally.py</code></a> builds and records all 480 on your own machine.</p>
+<h2>Back to the million</h2>
+<p>Farah&#x27;s number was steady, quick, and an eighth of the truth. What gave it away was not a second run. It was asking one thread, slowly, and noticing that the two answers were a factor of exactly eight apart.</p>
+<p>She keeps the one-thread build next to the fast one now. It is 6.8 times slower, and it has never lied to her.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">Same answer twice   = steady, not right. Compare with one thread.
+Shared count++      = a data race. The compiler may turn it into &quot;last thread wins&quot;.
+critical, atomic    = right. Cost = how often you get there, not how long the loop is.
+reduction(+:x)      = right, and usually what you wanted.
+mine[thread]++      = right, but neighbours share a 64-byte cache line. Space them out.
+schedule            = static for equal work, dynamic,&lt;chunk&gt; when some pieces are heavier.</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.openmp.org/specifications/">OpenMP specifications</a>: the <code>reduction</code>, <code>critical</code>, <code>atomic</code> and <code>schedule</code> rules, and what counts as a data race.</li><li><a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">GCC: options that control optimization</a>: what <code>-O0</code> and <code>-O2</code> turn on.</li><li><a href="https://docs.kernel.org/kernel-hacking/false-sharing.html">Linux kernel documentation: false sharing</a>: how to find it with <code>perf c2c</code>.</li></ul>
+<p><a href="../../../#/programming/parallel-programming/the-wrong-answer-that-never-changed">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

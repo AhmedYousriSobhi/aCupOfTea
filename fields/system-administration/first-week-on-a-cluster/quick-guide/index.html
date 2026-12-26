@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your First Week on a Cluster, on One Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/quick-guide/">
+<meta name="description" content="Quick guide: the module commands, one job script to copy, Python in a job, threads or processes, and the pipes that question a pile of logs. Commands and fixes only.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Your First Week on a Cluster, on One Page">
+<meta property="og:description" content="Quick guide: the module commands, one job script to copy, Python in a job, threads or processes, and the pipes that question a pile of logs. Commands and fixes only.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/first-week-on-a-cluster/quick-guide"></script>
+<main>
+<h1>Your First Week on a Cluster, on One Page</h1>
+<p><em>Quick guide: the module commands, one job script to copy, Python in a job, threads or processes, and the pipes that question a pile of logs. Commands and fixes only.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/first-week-on-a-cluster/">First Week on a Cluster</a>. For the moment you&#x27;re at the prompt and need the line, not the story. Take what you need.</p></blockquote>
+<table><thead><tr><th>You&#x27;re stuck on</th><th>Go to</th></tr></thead><tbody><tr><td>wrong version, missing library</td><td><a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide.md%3Fid%3D_1-modules">1. Modules</a></td></tr><tr><td>what to ask Slurm for</td><td><a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide.md%3Fid%3D_2-the-job-script">2. The job script</a></td></tr><tr><td>Python can&#x27;t find a package</td><td><a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide.md%3Fid%3D_3-python-in-a-job">3. Python in a job</a></td></tr><tr><td>eight cores, no speed</td><td><a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide.md%3Fid%3D_4-threads-or-processes">4. Threads or processes</a></td></tr><tr><td>too many logs to read</td><td><a href="../../../../fields/system-administration/first-week-on-a-cluster/quick-guide.md%3Fid%3D_5-logs">5. Logs</a></td></tr></tbody></table>
+<h2>1. Modules</h2>
+<pre><code class="language-bash">which gcc                          # which file would run?
+module avail                       # what can I load?
+module show gcc/15.2               # what would it change? (changes nothing)
+module load gcc/15.2 wavelib/1.0   # switch on, versions included
+module list                        # what is on now?
+module purge                       # switch everything off</code></pre>
+<table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody><tr><td><code>command not found</code></td><td>load the program&#x27;s module</td></tr><tr><td><code>cannot open shared object file</code></td><td><code>ldd ./program</code>, then load the module that has the library</td></tr><tr><td><code>unrecognized command-line option</code></td><td><code>which gcc</code>: an older version is first</td></tr><tr><td><code>reloaded with a version change</code></td><td>a module swapped your compiler: <code>module list</code>, then load yours again</td></tr></tbody></table>
+<p>A module lasts as long as the shell. Put the <code>module</code> lines in the job script.</p>
+<h2>2. The job script</h2>
+<pre><code class="language-bash">#!/bin/bash
+#SBATCH --job-name=chains            # a name you&#x27;ll recognise
+#SBATCH --cpus-per-task=8            # one copy, eight CPUs for its threads
+#SBATCH --mem=200M                   # memory for the job, on each node
+#SBATCH --time=00:05:00              # hours:minutes:seconds
+#SBATCH --output=%x-%j.out           # name, then job number
+
+module purge                         # start from nothing
+module load gcc/15.2 wavelib/1.0     # exactly these
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK   # threads = CPUs
+echo &quot;job $SLURM_JOB_ID on $SLURMD_NODENAME: $SLURM_CPUS_PER_TASK CPUs&quot;
+srun ./chains                        # one copy per task</code></pre>
+<table><thead><tr><th>Your program</th><th>Ask for</th></tr></thead><tbody><tr><td>uses threads (OpenMP)</td><td><code>--cpus-per-task=8</code></td></tr><tr><td>starts copies that talk (MPI)</td><td><code>--ntasks=8</code></td></tr><tr><td>neither</td><td>one CPU, until you&#x27;ve measured</td></tr></tbody></table>
+<table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody><tr><td>the same answer eight times</td><td>use <code>--cpus-per-task</code>, not <code>--ntasks</code></td></tr><tr><td><code>Killed</code> and <code>oom_kill</code></td><td>ask for more <code>--mem</code></td></tr><tr><td><code>CANCELLED ... DUE TO TIME LIMIT</code></td><td>ask for more <code>--time</code></td></tr><tr><td><code>Memory specification can not be satisfied</code></td><td>no machine has that much: ask for less</td></tr><tr><td>an option has no effect</td><td>move the <code>#SBATCH</code> line above the first command</td></tr></tbody></table>
+<h2>3. Python in a job</h2>
+<pre><code class="language-bash">python3 -m venv .venv                              # make it, once
+.venv/bin/python3 -m pip install numpy             # install into it
+.venv/bin/python3 -m pip freeze &gt; requirements.txt # keep the list</code></pre>
+<p>In the script, name the Python. No <code>activate</code>:</p>
+<pre><code class="language-bash">.venv/bin/python3 average.py</code></pre>
+<p>Test it with an empty shell before you queue it:</p>
+<pre><code class="language-bash">env -i HOME=&quot;$HOME&quot; PATH=/usr/bin:/bin bash job.sh</code></pre>
+<table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody><tr><td><code>No module named &#x27;numpy&#x27;</code>, only in the job</td><td>write <code>.venv/bin/python3</code> in the script</td></tr><tr><td><code>No module named pip</code></td><td>make a venv and use its <code>pip</code></td></tr><tr><td><code>bad interpreter</code></td><td>the environment was moved: rebuild it from <code>requirements.txt</code></td></tr><tr><td><code>module &#x27;numpy&#x27; has no attribute</code></td><td>rename your own <code>numpy.py</code></td></tr></tbody></table>
+<h2>4. Threads or processes</h2>
+<table><thead><tr><th>The work</th><th>Use</th></tr></thead><tbody><tr><td>computes, in Python</td><td><code>ProcessPoolExecutor</code></td></tr><tr><td>waits (files, downloads)</td><td><code>ThreadPoolExecutor</code></td></tr><tr><td>many small tasks</td><td>processes, with <code>chunksize</code></td></tr><tr><td>tiny tasks</td><td>a plain loop</td></tr></tbody></table>
+<pre><code class="language-python">import os                                        # to ask about CPUs
+from concurrent.futures import ProcessPoolExecutor
+
+if __name__ == &quot;__main__&quot;:                       # needed for processes
+    workers = os.process_cpu_count()             # what the job was given
+    with ProcessPoolExecutor(workers) as pool:
+        totals = list(pool.map(chain_steps, pieces))</code></pre>
+<p>Handing over one task cost about 0.05 thousandths of a second here. A task should be worth more than that.</p>
+<h2>5. Logs</h2>
+<pre><code class="language-bash"># how many finished? compare it with how many you started
+grep -l &#x27;finished in&#x27; logs/*.log | wc -l
+# who said nothing: no error and no finish
+grep -LE &#x27;finished in|ERROR&#x27; logs/*.log
+# which errors, most common first
+grep -h ERROR logs/*.log | sed &#x27;s/[0-9][0-9]*/N/g&#x27; | sort | uniq -c | sort -rn
+# which machines did the silent ones run on?
+grep -LE &#x27;finished in|ERROR&#x27; logs/*.log | xargs head -qn1 |
+    awk &#x27;{print $4}&#x27; | sort | uniq -c</code></pre>
+<table><thead><tr><th>Letter</th><th><code>grep</code> prints</th></tr></thead><tbody><tr><td><code>-l</code></td><td>names of files that match</td></tr><tr><td><code>-L</code></td><td>names of files that don&#x27;t</td></tr><tr><td><code>-h</code></td><td>lines, without the file names</td></tr><tr><td><code>-i</code></td><td>matches in upper or lower case</td></tr></tbody></table>
+<blockquote><p>[!WARNING] <code>uniq</code> without <code>sort</code> gives wrong counts and no error.</p></blockquote>
+<p><strong>Why it works:</strong> the story behind each part is one page: <a href="../../../../fields/system-administration/first-week-on-a-cluster/environment-modules/">modules</a>, <a href="../../../../fields/system-administration/first-week-on-a-cluster/first-job-script/">job script</a>, <a href="../../../../fields/system-administration/first-week-on-a-cluster/python-in-a-job/">Python</a>, <a href="../../../../fields/system-administration/first-week-on-a-cluster/threads-or-processes/">threads or processes</a>, <a href="../../../../fields/system-administration/first-week-on-a-cluster/two-hundred-logs/">logs</a>.</p>
+<p><a href="../../../../#/fields/system-administration/first-week-on-a-cluster/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

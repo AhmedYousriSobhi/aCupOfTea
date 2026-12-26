@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 11: Managing Red Hat Enterprise Linux Networking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/networking/">
+<meta name="description" content="List, create, change and activate network connections with nmcli, then the hostname and DNS settings of a Red Hat machine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 11: Managing Red Hat Enterprise Linux Networking">
+<meta property="og:description" content="List, create, change and activate network connections with nmcli, then the hostname and DNS settings of a Red Hat machine.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/networking/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/networking/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/networking"></script>
+<main>
+<h1>Chapter 11: Managing Red Hat Enterprise Linux Networking</h1>
+<p><em>List, create, change and activate network connections with nmcli, then the hostname and DNS settings of a Red Hat machine.</em></p>
+<p>A healthy server nobody can reach is no use to anyone, so Sam gives it an address.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-40.png" alt="Section title card with the prompt line managing_redhat_enterprice_linux_networking" loading="lazy"></p>
+<p>Monday, 11:00. A new server is racked, powered on and perfectly healthy, and nobody can reach it. A well-configured network is what lets servers talk to each other, stay connected and reach the internet, so this chapter is about validating a network configuration, configuring it with <code>nmcli</code>, and the pieces around it: hostnames and name resolution.</p>
+<h2>The tools</h2>
+<table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>nmcli</code></td><td>the command-line client for NetworkManager, used for network configuration</td></tr><tr><td><code>nm-connection-editor</code></td><td>the graphical tool for editing network connections</td></tr><tr><td><code>hostnamectl</code></td><td>views and configures the system&#x27;s hostname</td></tr><tr><td><code>resolv.conf</code></td><td>the configuration file for DNS name resolution settings</td></tr><tr><td><code>ifconfig</code></td><td>the older command for viewing and configuring network interfaces</td></tr></tbody></table>
+<p>NetworkManager is the utility that manages network connections. It simplifies network configuration, with an intuitive way to manage interfaces and connections. (<code>ifconfig</code> is the older tool; <code>ip addr</code> is the modern way to see addresses.)</p>
+<h2>Four <code>nmcli</code> steps</h2>
+<p><strong>List the connections that exist:</strong></p>
+<pre><code class="language-bash"># nmcli is the NetworkManager command line; this lists the connections
+nmcli connection show</code></pre>
+<p><strong>Create a new one.</strong> To add an Ethernet connection on the interface <code>eth0</code>:</p>
+<pre><code class="language-bash"># add a new ethernet connection on the interface eth0
+nmcli connection add type ethernet ifname eth0</code></pre>
+<p>This creates a new Ethernet connection for <code>eth0</code>. If you do not name it, NetworkManager picks a name itself (for example <code>ethernet-eth0</code>), and the next commands, which call it <code>eth0</code>, would not find it. Add <code>con-name eth0</code> to give it that name:</p>
+<pre><code class="language-bash"># the same, with the connection named eth0 as well
+nmcli connection add type ethernet con-name eth0 ifname eth0</code></pre>
+<p><strong>Modify its settings.</strong> To set a static IP address, use <code>nmcli connection modify</code>:</p>
+<pre><code class="language-bash"># set the IPv4 address (with prefix length) of the connection eth0
+nmcli connection modify eth0 ipv4.addresses 192.168.1.10/24</code></pre>
+<p>The address comes with a prefix length (<code>/24</code>, not a subnet mask), and the gateway goes in the same way, in <code>ipv4.gateway</code>. For a fully static setup also set <code>ipv4.method manual</code>.</p>
+<p><strong>Activate it:</strong></p>
+<pre><code class="language-bash"># bring the connection eth0 up
+nmcli connection up eth0</code></pre>
+<p>With those four commands, the system is properly connected and able to communicate with other devices.</p>
+<h2>A name for the machine</h2>
+<p>The hostname identifies a system on a network, so setting it is essential for system identification and proper network communication (<code>hostnamectl</code> does it). <code>resolv.conf</code> is where the DNS settings live: the DNS servers and search domains used to resolve host names. And if you prefer clicking to typing, <code>nm-connection-editor</code> configures connections through a graphical interface.</p>
+<p>The server is reachable, and it has a name. Now the question every administrator gets next: how do I move files to it?</p>
+<h2>Questions about networking</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is NetworkManager, and why use it in RHEL?</td><td>A utility for managing network connections. It simplifies network configuration and manages interfaces and connections in an intuitive way.</td></tr><tr><td>How do you configure a static IP address with <code>nmcli</code>?</td><td>With <code>nmcli connection modify</code>, as above: the address with its prefix length, and the gateway.</td></tr><tr><td>Why set the hostname?</td><td>It identifies a system on a network, which is essential for system identification and proper network communication.</td></tr><tr><td>What is <code>resolv.conf</code> for?</td><td>It holds the DNS name resolution settings: the DNS servers and search domains used for host name resolution.</td></tr><tr><td>Can you configure connections graphically in RHEL?</td><td>Yes, with <code>nm-connection-editor</code>.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/networking">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

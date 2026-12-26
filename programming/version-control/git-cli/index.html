@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Git CLI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/version-control/git-cli/">
+<meta name="description" content="The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Git CLI">
+<meta property="og:description" content="The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/version-control/git-cli/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/version-control/git-cli/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/version-control/git-cli"></script>
+<main>
+<h1>Git CLI</h1>
+<p><em>The GitHub CLI (gh) from the terminal: install it, sign in, open issues, pull requests and releases, clone, and replace a broken SSH key.</em></p>
+<p>Your code is committed and pushed, and now you need a pull request. So you leave the terminal, open a browser, find the repository, find the button. <code>gh</code>, the GitHub CLI, is for people who would rather have stayed where they were.</p>
+<p>Two tools, two jobs. <code>git</code> keeps the history of your files and works with any server. <code>gh</code> talks to GitHub about the things Git knows nothing about: issues, pull requests and releases.</p>
+<p>If it&#x27;s Git itself you came for, <a href="../../../programming/version-control/know-how/">Git know-how</a> covers the daily workflow, several accounts on one machine and undoing a pushed commit, and the <a href="../../../programming/version-control/case-study/">case study</a> covers the messy situations.</p>
+<h2>Install it and sign in</h2>
+<p>| System | How to install <code>gh</code> | |-|-| | macOS | Homebrew, or the binary from the GitHub CLI website | | Windows | Chocolatey, or the installer from the website | | Linux | Your distribution&#x27;s package manager |</p>
+<p>Then introduce yourself, once:</p>
+<pre><code class="language-bash"># sign in to GitHub; it asks a few questions and stores the credentials
+gh auth login</code></pre>
+<p>That&#x27;s the whole setup. What does it buy you?</p>
+<h2>The commands you&#x27;ll type most</h2>
+<pre><code class="language-bash"># open an issue in the repository you are standing in
+gh issue create --title &quot;Short title&quot; --body &quot;Describe the issue here&quot;
+
+# list the open pull requests
+gh pr list
+
+# publish a release: the tag first, then the title people will read
+gh release create v1.0.0 --title &quot;Version 1.0.0&quot;</code></pre>
+<p>Watch the order in the last one. The first word after <code>create</code> is the tag, and a Git tag can&#x27;t contain spaces. <code>gh release create &quot;Version 1.0.0&quot;</code> asks for a tag that can&#x27;t exist.</p>
+<p>Nobody remembers the rest, and nobody has to:</p>
+<pre><code class="language-bash"># list every command
+gh help
+# explain one of them, here &quot;gh pr&quot;
+gh help pr</code></pre>
+<p>Because these are plain commands, a script can run them too: opening the same issue every Monday, or updating a pull request at the end of a build. When you catch yourself typing the same long line again, give it a short name with <code>gh alias</code>, or look for an extension that already does it.</p>
+<p>There&#x27;s one more command everybody meets early, and it has a reputation it didn&#x27;t earn.</p>
+<h2>Does gh clone faster than git?</h2>
+<p>No. Here is <code>gh repo clone</code> with Git&#x27;s own tracing switched on:</p>
+<pre><code class="language-bash"># GIT_TRACE=1 makes Git print each command it is asked to run
+GIT_TRACE=1 gh repo clone octocat/Hello-World
+# trace: built-in: git clone git@github.com:octocat/Hello-World.git Hello-World
+# (the address starts with https:// when that is your protocol)</code></pre>
+<p>It runs <code>git clone</code>. Same download, same speed, same reliability. What you get is less typing and a little help with forks:</p>
+<p>| | <code>git clone</code> | <code>gh repo clone</code> | |-|-|-| | You type | The full address | <code>OWNER/REPO</code> is enough | | Protocol | The one in the address | Your setting: <code>gh config get git_protocol</code> | | Private repositories | Yes, once Git has your SSH key or token | Yes, once <code>gh auth login</code> is done | | Cloning a fork | You add the original repository yourself | Adds it as a remote named <code>upstream</code> |</p>
+<p>Want the folder to have another name? Put it at the end:</p>
+<pre><code class="language-bash"># the same repository, into a folder named hello
+gh repo clone octocat/Hello-World hello</code></pre>
+<p>All of this assumes GitHub recognises you. Some mornings it doesn&#x27;t.</p>
+<h2>When GitHub stops accepting your SSH key</h2>
+<p>You push, and GitHub answers <code>Permission denied (publickey)</code>. If the key is lost, mixed up or simply not yours any more, the quickest way out is a fresh pair: remove the old key on both sides, make a new one, and show GitHub the public half.</p>
+<h3>1. Remove the old key</h3>
+<blockquote><p>[!WARNING] Check what else uses this key before you delete it.</p>
+<p>The same key may open other servers, and deleting the private half locks you out of all of them. There is no recycle bin behind <code>rm</code>.</p>
+<p>Renaming both files instead of deleting them gives you the same clean start, and a way back.</p></blockquote>
+<pre><code class="language-bash"># delete the private key file
+rm ~/.ssh/id_ed25519
+# delete the matching public key file
+rm ~/.ssh/id_ed25519.pub</code></pre>
+<p>Your files may be called <code>id_rsa</code> and <code>id_rsa.pub</code>: that was the default name before OpenSSH 9.5.</p>
+<p>On GitHub, open <strong>Settings</strong>, then <strong>SSH and GPG keys</strong>, find the old key and click <strong>Delete</strong>.</p>
+<h3>2. Make a new one</h3>
+<pre><code class="language-bash"># create a key pair; it asks for a file name and a passphrase
+ssh-keygen</code></pre>
+<p>Press Enter to accept the default name. The passphrase is optional, and worth having: without it, anyone who copies the file is you.</p>
+<p>You now have two files. <code>id_ed25519</code> is the private key and never leaves your machine. <code>id_ed25519.pub</code> is the public one, and it&#x27;s the only one you ever paste anywhere.</p>
+<h3>3. Give GitHub the public half</h3>
+<pre><code class="language-bash"># print the public key, ready to copy
+cat ~/.ssh/id_ed25519.pub</code></pre>
+<p>Back in <strong>SSH and GPG keys</strong>, click <strong>New SSH key</strong>, paste the line into <strong>Key</strong>, and give it a title you&#x27;ll recognise in a year. &quot;My new SSH key&quot; won&#x27;t be new for long; the name of the laptop will still be true.</p>
+<h3>4. Point your tools at it</h3>
+<pre><code class="language-bash"># tell gh to clone over SSH from now on
+gh config set git_protocol ssh
+
+# say hello; -T means &quot;no shell, just check the login&quot;
+ssh -T git@github.com</code></pre>
+<p>GitHub greets you by name and adds that it does not provide shell access. That second half sounds like a refusal. It&#x27;s the success message.</p>
+<p>Only if you saved the key under a name of your own, tell Git where it is:</p>
+<pre><code class="language-bash"># use this key file for every repository of this user
+git config --global core.sshCommand &quot;ssh -o IdentityFile=$HOME/.ssh/my_key_name&quot;</code></pre>
+<p><code>core.sshCommand</code> with <code>--global</code> applies one key to every repository you have. With a second GitHub account that is exactly wrong. Give each account its own key and its own entry in the SSH config, as in <a href="../../../programming/version-control/know-how/">Git know-how</a>.</p>
+<p>Now run the command that failed this morning.</p>
+<h2>References</h2>
+<ul><li>GitHub CLI: <a href="https://github.com/cli/cli">https://github.com/cli/cli</a></li><li>OpenSSH 9.5 release notes, where Ed25519 became the default key: <a href="https://www.openssh.com/txt/release-9.5">https://www.openssh.com/txt/release-9.5</a></li></ul>
+<p><a href="../../../#/programming/version-control/git-cli">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

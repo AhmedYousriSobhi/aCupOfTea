@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Sysadmin Journey: How You End Up Keeping the GPUs Busy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/sysadmin-journey/">
+<meta name="description" content="A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Sysadmin Journey: How You End Up Keeping the GPUs Busy">
+<meta property="og:description" content="A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/sysadmin-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/sysadmin-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/sysadmin-journey"></script>
+<main>
+<h1>The Sysadmin Journey: How You End Up Keeping the GPUs Busy</h1>
+<p><em>A field told as a role, why a systems administrator exists, how you reach the seat, what you learn in what order, and which other fields the work branches into.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person: the order of the stages is the usual one, and every page this story points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>3 AM</h2>
+<p>The training run died at 3 AM. Nobody asks whether it was the model first. They ask the person who can look at the machine.</p>
+<p>That is the whole reason the job exists. A computer on its own is simple. Computers that are shared are not: a kernel decides who gets memory, a network decides who can talk, a filesystem decides who can read, a scheduler decides who goes first, and a person decides who is allowed to do any of it. Things break in the gaps between those layers, and somebody has to know every layer well enough to find the gap.</p>
+<p>That somebody is a systems administrator. Ari became one by accident, which is the usual way.</p>
+<hr>
+<h2>Stage 1: someone has to own the box</h2>
+<p>Ari started as a developer, the one who &quot;knew a bit of Linux&quot;. Then a teammate could not read a file, and the first real question of the job arrived: <em>who is allowed to do what?</em> The answer is nine characters long, <code>rw-r-----</code>, and it takes a week to really understand. It is the same idea as everything that follows, only small: a rule, who it applies to, and who checks it.</p>
+<ul><li>The first surprise was permissions: <a href="../../../fields/system-administration/linux-basics/permissions/file-permissions/">The Checkpoint Nobody Else Could Overwrite</a>.</li><li>The second was a script that worked by hand and failed from cron: <a href="../../../fields/system-administration/linux-basics/bash-scripting/">It Worked Every Time I Ran It</a>.</li><li>The third was a server that looked full and was fine: <a href="../../../fields/system-administration/linux-memory-pressure/linux-memory-free-vs-available/">The Server That Looked Full</a>, and later the day it really was not fine: <a href="../../../fields/system-administration/linux-memory-pressure/the-oom-killer/">The OOM Killer</a>.</li></ul>
+<p>Ari&#x27;s habit from this stage is the one that matters most: do not trust the explanation, run the command. <code>free</code>, <code>ls -l</code>, <code>strace</code>. <a href="../../../fields/system-administration/linux-basics/under-the-hood/">Under the Hood</a> shows the habit one level lower, and <a href="../../../fields/system-administration/linux-basics/q-and-a/">Questions &amp; Answers</a> is where to practise it.</p>
+<h2>Stage 2: the machine is not alone</h2>
+<p>A node could reach half the cluster and not the other half. Nothing was broken except an assumption about a mask. After that Ari stopped treating the network as plumbing and started treating it as a map: <a href="../../../fields/system-administration/networking/network/">The Node That Could See Half the Cluster</a>.</p>
+<p>Then people arrived, and with them a new question: <em>who is this user, on every machine at once?</em> That led to directories and logins: <a href="../../../fields/system-administration/directory-services/ldap/">The Directory Nobody Could Reach</a> and <a href="../../../fields/system-administration/directory-services/join-linux-to-ad/">Whose File Is This?</a>. Identity turned out to be the quiet backbone of everything else.</p>
+<h2>Stage 3: many machines, one queue</h2>
+<p>Once there were a hundred nodes and a hundred users, nobody could run jobs by hand. A scheduler decides, and a scheduler&#x27;s decisions need explaining to angry people: <a href="../../../fields/schedulers/slurm-intro/">Schedulers: The Traffic Controller Nobody Thanks</a> and <a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Why Is My Slurm Job Pending?</a>.</p>
+<p>A scheduler also hands jobs to broken nodes unless something stops it. Ari&#x27;s answer was a bouncer at the door: <a href="../../../fields/system-administration/node-health-check/getting-started/why-node-health-check/">Why Your Cluster Needs a Bouncer</a>. It is the first place the work stops being reactive.</p>
+<h2>Stage 4: a fleet, not a pet</h2>
+<p>Fixing one node by hand is craft. Fixing two hundred the same way is a risk. So Ari learned to change things in a way that is safe to repeat: <a href="../../../fields/devops/ansible/idempotence-and-handlers/">The Playbook That Restarted slurmd Every Night</a>, and to know when the numbers go wrong before the users do: <a href="../../../fields/devops/victoriametrics/why-victoriametrics/">The Prometheus That Ate the Head Node</a>. Some of the work moved onto Kubernetes, with a different vocabulary and the same instincts: <a href="../../../fields/devops/kubernetes/kubernetes-in-five-nouns/">Kubernetes in Five Nouns</a>.</p>
+<h2>Stage 5: the expensive layer</h2>
+<p>GPUs changed what a mistake costs. A failing card in the middle of a three-day run is not a ticket, it is money. This is where the job turned into engineering, with a question that can be measured: <em>is this hardware doing what it promised?</em></p>
+<ul><li>Measure it: <a href="../../../fields/benchmarks/hpl/">HPL</a>, <a href="../../../fields/benchmarks/stream/">STREAM</a>, <a href="../../../fields/benchmarks/nccl/">NCCL</a>.</li><li>Feed it: <a href="../../../fields/system-administration/ai-storage-and-fabric/parallel-filesystems-for-ai/">Parallel Filesystems</a> and <a href="../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA and GPUDirect</a>.</li><li>Predict its failure: <a href="../../../fields/system-administration/gpu-failure-prediction/what-fails-and-what-warns/">How GPU Memory Fails, and Why You Can See It Coming</a>.</li></ul>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Reading evidence before theory</td><td>the first answer from a user is rarely the cause</td></tr><tr><td>Layers and where they leak</td><td>every outage is a boundary: kernel and network, scheduler and cgroup, identity and file</td></tr><tr><td>Changing things safely</td><td>an operation that works on one node is a different thing on two hundred</td></tr><tr><td>Explaining to non-experts</td><td>the person with the dead job is not asking for a kernel lecture</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<p>Nobody stays inside one field. Each door below leads out of system administration, and each one is a reason to learn something else.</p>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Security</td><td>identity, who can reach which node, keys in the wrong place</td><td><a href="../../../fields/schedulers/slurm-cluster-operations/slurm-pam-adopt-ssh-access/">pam_slurm_adopt</a>, <a href="../../../fields/devops/kubernetes/your-kubeconfig-is-a-house-key/">Your kubeconfig Is a House Key</a></td></tr><tr><td>Automation and DevOps</td><td>the second time you do something by hand</td><td><a href="../../../fields/devops/ansible/rolling-maintenance/">Rolling Maintenance</a>, <a href="../../../fields/devops/kubernetes/kubernetes-at-hpc-scale/">Kubernetes at HPC Scale</a></td></tr><tr><td>Performance engineering</td><td>the number that is lower than it should be</td><td><a href="../../../fields/benchmarks/parallel-execution-affinity-master-guide/">Parallel Execution and Affinity</a></td></tr><tr><td>The machine learning side</td><td>the people your cluster serves, and what their jobs need</td><td><a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a>, <a href="../../../fields/libraries-frameworks-containers/102-pytorch-ddp/">PyTorch DDP</a></td></tr><tr><td>The business side</td><td>what an HPC team is for, and what it is asked</td><td><a href="../../../business/hpc-industry/101-hpc/">HPC Systems</a>, <a href="../../../business/hpc-industry/ai-infrastructure-core-concepts/">Core AI Infrastructure Concepts</a></td></tr><tr><td>Virtualization</td><td>testing a change without risking the real machine</td><td><a href="../../../fields/system-administration/virtualization/virtual-machines/">Vagrant and libvirt for Throwaway VMs</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one, and which other worlds they reach, and lets you look at a neighbour without leaving. When you want the whole picture at once, open the Map.</p>
+<p><a href="../../../#/fields/system-administration/sysadmin-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

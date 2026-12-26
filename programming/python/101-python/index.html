@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>101 - Python</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/101-python/">
+<meta name="description" content="Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="101 - Python">
+<meta property="og:description" content="Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/101-python/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/101-python/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/python/101-python"></script>
+<main>
+<h1>101 - Python</h1>
+<p><em>Python from its one big idea, names on objects: is and ==, copies, tuples, dictionaries, sets, and the two operators that surprise people from C.</em></p>
+<p>Open a terminal, type <code>python3</code>, and plan two meals:</p>
+<pre><code class="language-python"># a list with two things in it
+breakfast = [&quot;tea&quot;, &quot;toast&quot;]
+# lunch starts out the same
+lunch = breakfast
+# and then gets something extra
+lunch.append(&quot;soup&quot;)
+
+print(breakfast)
+# =&gt; [&#x27;tea&#x27;, &#x27;toast&#x27;, &#x27;soup&#x27;]</code></pre>
+<p>There is soup in the breakfast. Nobody touched <code>breakfast</code>, and Python did exactly what it was told.</p>
+<p>(<code># =&gt;</code> marks what Python answers. Everything else after a <code>#</code> is me talking.)</p>
+<p>This one surprise explains a good part of the language: why some copies aren&#x27;t copies, why a list can&#x27;t be a dictionary key, and a bug that waits for you in <a href="../../../programming/python/python-functions/">functions</a>. So let&#x27;s take it apart slowly.</p>
+<h2>A name is a label, not a box</h2>
+<p>Many of us learned that a variable is a box with a value inside. In C that&#x27;s a fair picture. In Python it will hurt you.</p>
+<p>Python keeps <strong>objects</strong> in memory: a list, a number, a piece of text. A <strong>name</strong> is a label tied to one of them. The <code>=</code> sign ties the label. It never copies the object, no matter how big or small it is.</p>
+<p><img src="../../../programming/python/images/python-sc-names.svg" alt="Two labels, breakfast and lunch, tied to the same list. Adding soup through lunch shows up under both labels. After lunch = breakfast.copy() there are two lists, and adding cake through lunch leaves breakfast alone" loading="lazy"></p>
+<ol><li><code>breakfast = [&quot;tea&quot;, &quot;toast&quot;]</code> builds one list and ties a label to it.</li><li><code>lunch = breakfast</code> ties a second label to the same list. Nothing was copied.</li><li><code>lunch.append(&quot;soup&quot;)</code> changes the list. Both labels lead to it, so both show soup.</li><li><code>lunch = breakfast.copy()</code> builds a second list and moves the <code>lunch</code> label over.</li><li><code>lunch.append(&quot;cake&quot;)</code> now changes only the second list. Breakfast is safe.</li></ol>
+<p>So the question to ask about two names is never &quot;do they look the same?&quot; It&#x27;s &quot;do they lead to the same thing?&quot; Python has a word for each.</p>
+<h2>Same thing, or just alike?</h2>
+<p><code>is</code> asks whether two names lead to the same object. <code>==</code> asks whether the objects have the same contents.</p>
+<pre><code class="language-python"># two labels on one list
+a = [1, 2, 3, 4]
+b = a
+print(b is a, b == a)
+# =&gt; True True
+
+# a new list that happens to look the same
+b = [1, 2, 3, 4]
+print(b is a, b == a)
+# =&gt; False True</code></pre>
+<p>Two cups of tea can be equal and still be two cups. You can drink one of them.</p>
+<p>Nearly always you want <code>==</code>. The famous exception is <code>None</code>, Python&#x27;s object for &quot;nothing here&quot;. There is only one <code>None</code> in the whole program, so asking &quot;is it that very one?&quot; is the right question:</p>
+<pre><code class="language-python"># nobody has ordered yet
+answer = None
+print(answer is None)
+# =&gt; True
+
+# an empty text is something, not nothing
+answer = &quot;&quot;
+print(answer is None, answer is not None)
+# =&gt; False True</code></pre>
+<p><code>== None</code> often works too, but a class can redefine <code>==</code> to answer whatever it likes. Nobody can redefine <code>is</code>.</p>
+<p>Back to that <code>.copy()</code>, because it&#x27;s a little less generous than it sounds.</p>
+<h2>A copy goes one layer deep</h2>
+<p>Put lists inside a list and copy the outer one:</p>
+<pre><code class="language-python"># two tables, each with its own order
+tables = [[&quot;tea&quot;], [&quot;coffee&quot;]]
+# a new outer list...
+backup = tables.copy()
+# ...so adding a table to the backup is harmless
+backup.append([&quot;juice&quot;])
+# but changing an order inside it is not
+backup[0].append(&quot;cake&quot;)
+
+print(tables)
+# =&gt; [[&#x27;tea&#x27;, &#x27;cake&#x27;], [&#x27;coffee&#x27;]]</code></pre>
+<p>The juice stayed out and the cake got in. <code>.copy()</code> made a new outer list and filled it with the <em>same</em> inner lists. It&#x27;s called a <strong>shallow copy</strong>: labels copied, objects shared.</p>
+<p>When you need the whole tree, ask for it:</p>
+<pre><code class="language-python"># the standard tool for copying all the way down
+import copy
+
+tables = [[&quot;tea&quot;], [&quot;coffee&quot;]]
+backup = copy.deepcopy(tables)
+backup[0].append(&quot;cake&quot;)
+print(tables)
+# =&gt; [[&#x27;tea&#x27;], [&#x27;coffee&#x27;]]</code></pre>
+<p>If two names may end up changing the same list, dictionary or set, write the copy yourself: <code>.copy()</code> when it&#x27;s flat, <code>copy.deepcopy()</code> when there are containers inside. It costs memory, so do it where you need it, not everywhere.</p>
+<p>All this trouble needs an object that can change. What if it couldn&#x27;t?</p>
+<h2>Tuples: a list that has made up its mind</h2>
+<p>Numbers and text can&#x27;t change after they are built, and neither can a <strong>tuple</strong>. Two labels on a number are harmless, since nobody can put soup in it. When you &quot;change&quot; a number, you really tie the label to another number:</p>
+<pre><code class="language-python"># two labels on the number 5
+x = 5
+y = x
+# x moves to the number 6; y stays where it was
+x += 1
+print(x, y)
+# =&gt; 6 5</code></pre>
+<p>You write a tuple with commas. The parentheses are mostly there to keep the rain out, which shows when there&#x27;s just one item:</p>
+<pre><code class="language-python">type((1))    # just the number 1 in parentheses
+# =&gt; &lt;class &#x27;int&#x27;&gt;
+type((1,))   # the comma makes the tuple
+# =&gt; &lt;class &#x27;tuple&#x27;&gt;
+type(())     # the empty one needs no comma
+# =&gt; &lt;class &#x27;tuple&#x27;&gt;</code></pre>
+<p>You can also take a tuple (or a list) apart in one move. A star collects whatever is left over:</p>
+<pre><code class="language-python"># first, last, and everybody in between
+a, *b, c = (1, 2, 3, 4)
+print(a, b, c)
+# =&gt; 1 [2, 3] 4</code></pre>
+<p>One small print: a tuple can&#x27;t swap its items, but a list sitting <em>inside</em> a tuple can still change.</p>
+<p>Objects that promise never to change turn out to be exactly what the next container needs.</p>
+<h2>Dictionaries: ask by name</h2>
+<p>To find something in a list, Python walks through it from the start. In a list of 100,000 numbers, finding the last one took about 1.6 milliseconds on the machine used for this page. In a dictionary of the same size it took about 0.1 *micro*seconds, more than ten thousand times less.</p>
+<p>The trick is a <strong>hash</strong>: a number computed from the key, which tells Python where to look. No walking. But it only works if the key still gives the same number tomorrow, so a list isn&#x27;t allowed to be one:</p>
+<pre><code class="language-python"># a tuple is a fine key, and the value can be anything
+seats = {(1, 2, 3): [&quot;window&quot;, &quot;aisle&quot;]}
+
+# a list could change later, so Python refuses it
+seats = {[1, 2, 3]: &quot;window&quot;}
+# =&gt; TypeError: cannot use &#x27;list&#x27; as a dict key (unhashable type: &#x27;list&#x27;)</code></pre>
+<p>The word to remember from that message is <strong>hashable</strong>. Integers, floats, text and tuples are, as long as a tuple has nothing unhashable inside: <code>(1, [2])</code> is refused too.</p>
+<p>Now the everyday part. What do you want to happen when the key isn&#x27;t there?</p>
+<p>| You write | Key is there | Key is missing | |-|-|-| | <code>d[&quot;four&quot;]</code> | Its value | <code>KeyError</code> | | <code>d.get(&quot;four&quot;)</code> | Its value | <code>None</code> | | <code>d.get(&quot;four&quot;, 4)</code> | Its value | <code>4</code>, and <code>d</code> stays as it was | | <code>d.setdefault(&quot;four&quot;, 4)</code> | Its value, unchanged | <code>4</code>, and <code>d</code> now has it |</p>
+<p>The last two look alike and aren&#x27;t. One answers the question, the other also writes the answer down:</p>
+<pre><code class="language-python">prices = {&quot;tea&quot;: 1, &quot;coffee&quot;: 2, &quot;juice&quot;: 3}
+
+# get only answers
+prices.get(&quot;cake&quot;, 4)
+# =&gt; 4
+&quot;cake&quot; in prices
+# =&gt; False
+
+# setdefault answers and remembers, the first time only
+prices.setdefault(&quot;cake&quot;, 5)
+# =&gt; 5
+prices.setdefault(&quot;cake&quot;, 6)
+# =&gt; 5</code></pre>
+<p>Adding, merging and listing:</p>
+<pre><code class="language-python"># one key at a time
+prices[&quot;water&quot;] = 0
+# several at once; existing keys are overwritten
+prices.update({&quot;tea&quot;: 2, &quot;soup&quot;: 4})
+
+# the values, in the order the keys were first added
+list(prices.values())
+# =&gt; [2, 2, 3, 5, 0, 4]
+
+# ** pours one dictionary into a new one; the last one wins
+{&quot;a&quot;: 1, **{&quot;b&quot;: 2}}
+# =&gt; {&#x27;a&#x27;: 1, &#x27;b&#x27;: 2}
+{&quot;a&quot;: 1, **{&quot;a&quot;: 2}}
+# =&gt; {&#x27;a&#x27;: 2}</code></pre>
+<p>That order is a promise since Python 3.7. Before that you couldn&#x27;t count on it, so old answers on the internet may show the values shuffled. <code>list()</code> is there because <code>values()</code> gives you a live view of the dictionary, not a list. That&#x27;s a story for <a href="../../../programming/python/python-iteration/">the page about loops</a>.</p>
+<p>Throw away the values, keep only the keys, and you have the last container.</p>
+<h2>Sets: no duplicates, no order</h2>
+<p>A <strong>set</strong> keeps one of each. Like dictionary keys, its members must be hashable:</p>
+<pre><code class="language-python"># the repeats disappear
+drinks = {1, 1, 2, 2, 3, 4}
+print(drinks)
+# =&gt; {1, 2, 3, 4}
+
+# a tuple may join
+{(1,), 1} == {1, (1,)}
+# =&gt; True
+# a list may not
+{[1], 1}
+# =&gt; TypeError: cannot use &#x27;list&#x27; as a set element (unhashable type: &#x27;list&#x27;)</code></pre>
+<p>Before you run the next one, guess what <code>drinks</code> is at the end:</p>
+<pre><code class="language-python"># give the set a second... what, exactly?
+more = drinks
+# add a new member, then add it again
+more.add(5)
+more.add(5)</code></pre>
+<p>Decided? Then ask it:</p>
+<pre><code class="language-python">print(drinks)
+# =&gt; {1, 2, 3, 4, 5}
+
+# with a real copy, the two go their own way
+more = drinks.copy()
+more is drinks
+# =&gt; False</code></pre>
+<p>If you said the 5 is in both, you&#x27;ve got it. It&#x27;s the soup again, in a different bowl.</p>
+<p>Sets earn their place when you compare two groups. With <code>a = {1, 2, 3, 4}</code> and <code>b = {2, 3, 5}</code>:</p>
+<p>| Question | You write | Answer | |-|-|-| | Who is in both? (intersection) | <code>a &amp; b</code> | <code>{2, 3}</code> | | Who is in either? (union) | <code>a \| b</code> | <code>{1, 2, 3, 4, 5}</code> | | Who is in <code>a</code> but not in <code>b</code>? (difference) | <code>a - b</code> | <code>{1, 4}</code> | | Who is in exactly one? (symmetric difference) | <code>a ^ b</code> | <code>{1, 4, 5}</code> | | Is everyone in <code>{1, 2}</code> also in <code>a</code>? (subset) | <code>{1, 2} &lt;= a</code> | <code>True</code> | | Does <code>{1, 2}</code> contain all of <code>a</code>? (superset) | <code>{1, 2} &gt;= a</code> | <code>False</code> |</p>
+<p>&quot;Which columns are missing from the new file?&quot; is one minus sign.</p>
+<p>One loose end before the coffee is finished. It isn&#x27;t about containers at all.</p>
+<h2>Two sums that surprise people</h2>
+<pre><code class="language-python"># // divides and rounds down, towards the smaller number
+5 // 3
+# =&gt; 1
+-5 // 3
+# =&gt; -2
+
+# % is what remains, with the sign of the number on the right
+-7 % 3
+# =&gt; 2
+7 % -3
+# =&gt; -2</code></pre>
+<p>C would say -1 for <code>-5 / 3</code>, cutting towards zero, and -1 for <code>-7 % 3</code>. Python rounds <em>down</em>, and the remainder follows from that: -7 is three steps of -3, plus 2.</p>
+<p>It&#x27;s useful more often than you&#x27;d think. Anything that goes round in a circle just works:</p>
+<pre><code class="language-python"># it is 2 at night; what did the clock say five hours ago?
+(2 - 5) % 24
+# =&gt; 21</code></pre>
+<h2>The label and the function</h2>
+<p>You now know what happens when you write <code>lunch = breakfast</code>. So here&#x27;s one to take with you: when you <em>hand</em> a list to a function, does the function get the list, or a copy?</p>
+<p>No <code>=</code> in sight, and yet it&#x27;s the same question. The answer, and a tray that remembers the previous customer, are in <a href="../../../programming/python/python-functions/">Python Functions</a>.</p>
+<h2>References</h2>
+<ul><li><a href="https://learnxinyminutes.com/docs/python/">Learn X in Y minutes: Python</a>, the commented tour these four pages grew out of. If you want the whole syntax in one sitting, go there</li><li>The Python documentation on <a href="https://docs.python.org/3/reference/datamodel.html#objects-values-and-types">objects and values</a>, <a href="https://docs.python.org/3/library/copy.html">copy</a> and <a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict">dictionaries</a></li><li>Courses, when you&#x27;d like exercises: <a href="https://developers.google.com/edu/python?hl=en">Google&#x27;s Python Class</a>, <a href="https://www.codecademy.com/learn/learn-python-3">Codecademy</a>, <a href="https://pythonspot.com/">PythonSpot</a></li><li>On this site: a <a href="../../../programming/python/101_python_nb.ipynb">notebook with the basics</a> to run yourself, and <a href="../../../programming/data-structure/">data structures</a> for what is under the containers</li><li>Every Python example on this page was run with Python 3.14.4 on Ubuntu 26.04. Older versions word some error messages differently.</li></ul>
+<p><a href="../../../#/programming/python/101-python">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

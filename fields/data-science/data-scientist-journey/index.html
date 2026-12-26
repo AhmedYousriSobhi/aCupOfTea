@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Data Scientist&#x27;s Journey: Could Plain Luck Have Done This?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/data-scientist-journey/">
+<meta name="description" content="A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Data Scientist&#x27;s Journey: Could Plain Luck Have Done This?">
+<meta property="og:description" content="A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/data-scientist-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/data-science/data-scientist-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/data-science/data-scientist-journey"></script>
+<main>
+<h1>The Data Scientist&#x27;s Journey: Could Plain Luck Have Done This?</h1>
+<p><em>A field told as a role, why data science starts with doubting a number, the stages from what you collected to describing, testing, cleaning and honest model scoring, and where the work branches.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is a very different seat from <a href="../../../fields/system-administration/sysadmin-journey/">the sysadmin&#x27;s</a>: here the machine is only the place the questions run. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>A very good score</h2>
+<p>Ari&#x27;s first model scored 99% accuracy. It was proud for about an hour, until someone asked how many of the rare cases it had found. It had found none: when almost every answer is &quot;no&quot;, a model that always says &quot;no&quot; scores very well.</p>
+<p>That is the field in one scene. A number is not an answer; it is a claim that has to survive a doubting question. Data science is the habit of asking the doubting question, and learning enough statistics to ask the right one.</p>
+<hr>
+<h2>Stage 1: what did you actually collect?</h2>
+<p><em>Who did I ask, and what kind of thing did I record?</em> Before any model, a sample speaks for a crowd only if it was chosen fairly, and the kind of column decides which arithmetic is allowed. <a href="../../../fields/data-science/probability-statistics/describing-data/samples-data-types-and-tables/">Samples, Data Types and Tables</a> is the first page of the series for a reason.</p>
+<h2>Stage 2: what does it look like?</h2>
+<p><em>Where is the middle, and how spread out is it?</em> Describe the data in numbers and pictures before you trust anything built on it: <a href="../../../fields/data-science/probability-statistics/describing-data/pictures-and-the-middle/">Pictures and the Middle</a> and <a href="../../../fields/data-science/probability-statistics/describing-data/spread-and-position/">Spread and Position</a>.</p>
+<h2>Stage 3: could luck do this?</h2>
+<p><em>Is that difference real?</em> This is the stage that makes the field a science. Probability is counting, conditioning shrinks the crowd, and a hypothesis test asks one question: could plain luck produce a difference this big?</p>
+<ul><li>Counting: <a href="../../../fields/data-science/probability-statistics/probability/counting-and-conditioning/">Counting and Conditioning</a>.</li><li>Testing: <a href="../../../fields/data-science/probability-statistics/inference/the-courtroom-for-numbers/">The Courtroom for Numbers</a>, including how testing twenty things fools you.</li><li>Two things moving together: <a href="../../../fields/data-science/probability-statistics/inference/two-things-moving-together/">Two Things Moving Together</a>. Its rule is Ari&#x27;s habit for the whole field: <strong>graph first, always.</strong></li></ul>
+<h2>Stage 4: the table is never clean</h2>
+<p><em>What do I do with the holes, and with a hundred columns?</em> Real tables have missing values and too many features. <a href="../../../fields/tabular-data/data-processing/handling-missing-data/regression-imputing/">Regression Imputing</a> fills holes by predicting them, and <a href="../../../fields/tabular-data/data-feature-engineering/pca/">Principal Component Analysis</a> squeezes many columns into a few.</p>
+<h2>Stage 5: score it honestly</h2>
+<p><em>Is the model good, or does it only look good?</em> That brings Ari back to the first scene: <a href="../../../fields/tabular-data/data-evaluation/classification/accuracy-paradox/">Accuracy Paradox</a> explains why high accuracy can mislead, and <a href="../../../fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off/">Bias and Variance Trade-Off</a> explains the two ways a model can be wrong. When there are no labels at all, <a href="../../../fields/tabular-data/concept-in-machine-learning/ml-unsupervised/">Unsupervised Learning</a> is the next room, and <a href="../../../fields/tabular-data/concept-in-time-series/timeseriesfield/">Time Series Analysis</a> is the one for data that arrives in order.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Doubting a number before using it</td><td>a score alone cannot tell a good model from a lazy one</td></tr><tr><td>Looking before computing</td><td>the same summary can hide very different data</td></tr><tr><td>Asking what luck could do</td><td>most patterns in small samples are not patterns</td></tr><tr><td>Saying how sure you are</td><td>an answer without its uncertainty is half an answer</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Deep learning</td><td>tables are not the only kind of data</td><td><a href="../../../fields/deep-learning/concepts/basics/">Deep Learning Basics</a>, <a href="../../../fields/deep-learning/concepts/sequence-models/">Sequence Models</a></td></tr><tr><td>The machines your models run on</td><td>training is a job on a cluster</td><td><a href="../../../fields/system-administration/sysadmin-journey/">The Sysadmin Journey</a></td></tr><tr><td>Performance</td><td>why a bigger GPU did not make it faster</td><td><a href="../../../fields/benchmarks/performance-engineering-journey/">The Performance Engineer&#x27;s Journey</a></td></tr><tr><td>Running models in practice</td><td>getting a distributed job to start</td><td><a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a></td></tr><tr><td>The whole series in one picture</td><td>seeing every idea at once</td><td><a href="../../../fields/data-science/probability-statistics/the-map-of-leaf-and-kettle/">The Map of Leaf &amp; Kettle</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/data-science/data-scientist-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/machine-learning-journey/">
+<meta name="description" content="A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust">
+<meta property="og:description" content="A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/machine-learning-journey/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/machine-learning-journey/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/tabular-data/machine-learning-journey"></script>
+<main>
+<h1>The Machine Learning Journey: From a CSV and a Friday Deadline to a Model You Can Trust</h1>
+<p><em>A field told as a role, from a messy CSV through cleaning, exploring, features, models and honest scoring, and where the work branches into statistics and deep learning.</em></p>
+<blockquote><p>One field, told from the inside. Ari is a composite, not a real person, and this is the seat of the one who builds models on rows and columns. It follows the order a real project takes. The order of the stages is the usual one, and every page this points to is real. Read it once from above, then follow whichever door pulls at you.</p></blockquote>
+<hr>
+<h2>A CSV and a deadline</h2>
+<p>Some cells are empty, a few numbers look absurd, and somebody wants a model by Friday. (That is the opening of the <a href="../../../fields/tabular-data/">Tabular Data overview</a>.) The tempting move is to reach for a model. The better one is to start with the data, because most of what goes wrong later was already in the file.</p>
+<hr>
+<h2>Stage 1: the workflow, and how data gets messy</h2>
+<p><em>What are the steps?</em> <a href="../../../fields/tabular-data/concept-in-machine-learning/data-eda-analysis/">Data EDA and Analysis</a> lays out the machine learning workflow, how data gets messy, and how to handle missing values and outliers, run EDA, transform features and select variables.</p>
+<h2>Stage 2: find what is missing, and fill it</h2>
+<p><em>Where are the holes?</em> Missing data can hide as zeros instead of empty cells: <a href="../../../fields/tabular-data/data-processing/handling-missing-data/determine-missing-values/">Determining Missing Data</a> shows how to find it. Then the fixes, from simple to clever: <a href="../../../fields/tabular-data/data-processing/handling-missing-data/mean-imputing/">Mean Imputing</a> and <a href="../../../fields/tabular-data/data-processing/handling-missing-data/regression-imputing/">Regression Imputing</a>. Outliers are a judgement call: <a href="../../../fields/tabular-data/data-processing/handling-outliers/">Handling Outliers</a> is a checklist of what to weigh before deleting any.</p>
+<p>Ari&#x27;s first habit: <strong>find the hidden zeros before you impute.</strong> A fix applied to the wrong hole is worse than none.</p>
+<h2>Stage 3: look before you model</h2>
+<p><em>What does each column say?</em> <a href="../../../fields/tabular-data/data-eda/feature-analysis/">Feature Analysis</a> looks at one column at a time, <a href="../../../fields/tabular-data/data-eda/visualization-graphs/">Visualization Graphs</a> reads box plots and error bars, and the correlation pages ask whether two features say the same thing: <a href="../../../fields/tabular-data/data-eda/correlation/detect-multicollinearity/">Detect Multicollinearity</a> and <a href="../../../fields/tabular-data/data-eda/correlation/extreme-correlation/">Extreme Correlation</a>.</p>
+<h2>Stage 4: reshape the features</h2>
+<p><em>Can fewer columns say the same thing?</em> <a href="../../../fields/tabular-data/data-feature-engineering/pca/">Principal Component Analysis</a> covers when to use PCA, how to choose the number of components and how to read explained variance.</p>
+<h2>Stage 5: the models</h2>
+<p><em>Which family fits the question?</em> With labels, you predict: <a href="../../../fields/tabular-data/concept-in-machine-learning/ml-supervised-classification/">Supervised Classification</a> and <a href="../../../fields/tabular-data/concept-in-machine-learning/ml-supervised-regression/">Supervised Regression</a>. Without labels, you group: <a href="../../../fields/tabular-data/concept-in-machine-learning/ml-unsupervised/">Unsupervised Learning</a>. A walk from ensembles to boosting is in <a href="../../../fields/tabular-data/data-modeling/xgboost/">XGBoost</a>, a pipeline chaining the steps is in <a href="../../../fields/tabular-data/data-modeling/pipeline/">Pipeline</a>, and when the rows arrive in time order, <a href="../../../fields/tabular-data/concept-in-time-series/timeseriesfield/">Time Series Analysis</a> is the path.</p>
+<h2>Stage 6: judge it honestly</h2>
+<p><em>Is it good, or does it only look good?</em> <a href="../../../fields/tabular-data/data-evaluation/classification/accuracy-paradox/">Accuracy Paradox</a> shows how accuracy misleads on imbalanced classes. <a href="../../../fields/tabular-data/data-evaluation/model-behavior/bias-variance-trade-off/">Bias and Variance Trade-Off</a> shows the two ways a model can be wrong. For regression, <a href="../../../fields/tabular-data/data-evaluation/regression/">Regression Evaluation Metrics</a> compares MSE, RMSE, MAE, R-squared and more.</p>
+<p>The second habit: <strong>pick the metric before you fit the model.</strong> What counts as good is part of the question.</p>
+<hr>
+<h2>What the job quietly teaches you</h2>
+<table><thead><tr><th>You get fluent in</th><th>Because</th></tr></thead><tbody><tr><td>Starting with the data</td><td>most failures were already in the file</td></tr><tr><td>Choosing a metric first</td><td>the wrong one makes a bad model look good</td></tr><tr><td>Fewer, better features</td><td>more columns is not more information</td></tr><tr><td>Telling bias from variance</td><td>the fix for one makes the other worse</td></tr></tbody></table>
+<h2>From above: where this field branches</h2>
+<table><thead><tr><th>If you are pulled toward</th><th>What pulls you</th><th>Start with</th></tr></thead><tbody><tr><td>Statistics</td><td>knowing when a pattern is more than luck</td><td><a href="../../../fields/data-science/data-scientist-journey/">The Data Scientist&#x27;s Journey</a></td></tr><tr><td>Deep learning</td><td>learned features instead of designed ones</td><td><a href="../../../fields/deep-learning/deep-learning-journey/">The Deep Learning Journey</a></td></tr><tr><td>Language models</td><td>the same questions on text</td><td><a href="../../../fields/generative-ai/llm-engineer-journey/">The LLM Engineer&#x27;s Journey</a></td></tr><tr><td>Images</td><td>features from pixels</td><td><a href="../../../fields/digital-image-processing/image-processing-journey/">The Image Processing Journey</a></td></tr></tbody></table>
+<h2>How to use this page</h2>
+<p>Read it top to bottom once, like a tour. After that it is a map: the <strong>Realm around this page</strong> panel under it shows which pages connect to this one and which other worlds they reach, and lets you look at a neighbour without leaving.</p>
+<p><a href="../../../#/fields/tabular-data/machine-learning-journey">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Functions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-functions/">
+<meta name="description" content="Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Python Functions">
+<meta property="og:description" content="Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-functions/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-functions/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/python/python-functions"></script>
+<main>
+<h1>Python Functions</h1>
+<p><em>Why a default list remembers the last caller, what star arguments do, how functions carry memory (closures), and what the @ of a decorator really is.</em></p>
+<p>A tiny café program. Each customer orders a drink and gets a tray:</p>
+<pre><code class="language-python"># put a drink on a tray; without a tray, start with an empty one
+def order(drink, tray=[]):
+    tray.append(drink)
+    return tray
+
+print(order(&quot;tea&quot;))
+# =&gt; [&#x27;tea&#x27;]
+print(order(&quot;coffee&quot;))
+# =&gt; [&#x27;tea&#x27;, &#x27;coffee&#x27;]</code></pre>
+<p>The second customer asked for a coffee and got somebody else&#x27;s tea with it. Every line looks innocent, and this has been catching people for decades.</p>
+<p>Two facts explain it, and both are about labels. The first one answers a question left open in <a href="../../../programming/python/101-python/">101 - Python</a>.</p>
+<h2>You hand over the label, not a copy</h2>
+<p>When you pass a list to a function, the parameter becomes one more label on the same list. It&#x27;s <code>=</code> in disguise, and <code>=</code> never copies.</p>
+<pre><code class="language-python"># drink is a label on whatever the caller passed
+def add_sugar(drink):
+    # changes the caller&#x27;s own list
+    drink.append(&quot;sugar&quot;)
+
+mug = [&quot;tea&quot;]
+add_sugar(mug)
+print(mug)
+# =&gt; [&#x27;tea&#x27;, &#x27;sugar&#x27;]</code></pre>
+<p>Often that&#x27;s what you want, because copying a big table on every call would be slow. When it isn&#x27;t, copy inside the function: <code>drink = drink.copy()</code>.</p>
+<p>So <code>order</code> changes the tray it&#x27;s given. But nobody gave it one, twice. Which tray was that?</p>
+<h2><code>def</code> runs once</h2>
+<p>A <code>def</code> is not a description that Python consults later. It&#x27;s an instruction: when Python reaches it, it builds a function <em>object</em>, right then, and the default values are built with it. One time.</p>
+<p>You can look at the tray. It&#x27;s hanging on the function:</p>
+<pre><code class="language-python"># the default values this function carries around
+print(order.__defaults__)
+# =&gt; ([&#x27;tea&#x27;, &#x27;coffee&#x27;],)</code></pre>
+<p>There it is, tea and all. Every call without a tray gets that one list. The cure is a default that can&#x27;t change, and a new list made <em>inside</em>, where the code runs on every call:</p>
+<pre><code class="language-python"># None means &quot;nobody gave me a tray&quot;
+def order(drink, tray=None):
+    # so make a fresh one for this call
+    if tray is None:
+        tray = []
+    tray.append(drink)
+    return tray
+
+print(order(&quot;tea&quot;), order(&quot;coffee&quot;))
+# =&gt; [&#x27;tea&#x27;] [&#x27;coffee&#x27;]</code></pre>
+<p><code>None</code>, numbers, text and tuples made of those are safe defaults, because no call can change them. A list, a dictionary or a set is shared by every call that doesn&#x27;t bring its own.</p>
+<p>Good. Now, what about a customer who orders seven things?</p>
+<h2>Any number of arguments</h2>
+<p>A star in front of a parameter means &quot;collect the rest here&quot;. One star collects the values given by position, into a tuple. Two stars collect the values given by name, into a dictionary.</p>
+<pre><code class="language-python"># args and kwargs are only habits; the stars do the work
+def receipt(*args, **kwargs):
+    print(args)
+    print(kwargs)
+
+receipt(&quot;tea&quot;, &quot;cake&quot;, table=4, paid=True)
+# =&gt; (&#x27;tea&#x27;, &#x27;cake&#x27;)
+# =&gt; {&#x27;table&#x27;: 4, &#x27;paid&#x27;: True}</code></pre>
+<p>In a call, the same stars do the reverse. They open a tuple or a dictionary and lay the contents out as arguments:</p>
+<pre><code class="language-python"># things we already have in containers
+items = (&quot;tea&quot;, &quot;cake&quot;)
+details = {&quot;table&quot;: 4, &quot;paid&quot;: True}
+
+# same as receipt(&quot;tea&quot;, &quot;cake&quot;, table=4, paid=True)
+receipt(*items, **details)
+# =&gt; (&#x27;tea&#x27;, &#x27;cake&#x27;)
+# =&gt; {&#x27;table&#x27;: 4, &#x27;paid&#x27;: True}</code></pre>
+<p>Either star works alone, too: <code>receipt(*items)</code>, or <code>receipt(**details)</code>. Collect in the <code>def</code>, spread in the call. Keep that pair near; a decorator is built on it.</p>
+<p>What goes in can be many things. What comes out is always one object, although it doesn&#x27;t always look that way.</p>
+<h2>Returning two things</h2>
+<pre><code class="language-python"># a comma makes a tuple, here as anywhere
+def swap(x, y):
+    return y, x
+
+print(swap(1, 2))
+# =&gt; (2, 1)
+
+# and the tuple is taken apart on arrival
+x, y = swap(1, 2)
+print(x, y)
+# =&gt; 2 1</code></pre>
+<p>One tuple leaves, two labels catch it. Parentheses are allowed on either side and change nothing: <code>(x, y) = swap(1, 2)</code>.</p>
+<p>So a function can return any object. We&#x27;ve also just seen that a function <em>is</em> an object. Put those two sentences next to each other.</p>
+<h2>Functions that make functions</h2>
+<pre><code class="language-python"># build a function and return it, without calling it
+def create_adder(x):
+    # this inner function uses the outer x
+    def adder(y):
+        return x + y
+    # no parentheses: the function itself
+    return adder
+
+add_10 = create_adder(10)
+print(add_10(3))
+# =&gt; 13</code></pre>
+<p>Read it again slowly, there&#x27;s something odd in it. By the time you call <code>add_10(3)</code>, <code>create_adder</code> has finished and gone home. Its <code>x</code> should be gone too. Yet the 10 is still there.</p>
+<p>The inner function kept it. A function that remembers the variables around the place where it was born is called a <strong>closure</strong>. The memory is real, and you can peek at it:</p>
+<pre><code class="language-python"># what add_10 packed when it left home
+print(add_10.__closure__[0].cell_contents)
+# =&gt; 10</code></pre>
+<p>(You&#x27;ll never need that line at work. It&#x27;s just nice to see that nothing magical is going on.)</p>
+<p>It can read what it packed. Can it change it?</p>
+<h2>Changing what you remember</h2>
+<p>Here is a function that keeps a running average:</p>
+<pre><code class="language-python"># builds a function with a memory
+def create_avg():
+    # the memory: sum so far, numbers so far
+    total = 0
+    count = 0
+    def avg(n):
+        # these two belong to create_avg, don&#x27;t make new ones
+        nonlocal total, count
+        total += n
+        count += 1
+        return total / count
+    return avg
+
+avg = create_avg()
+print(avg(3), avg(5), avg(7))
+# =&gt; 3.0 4.0 5.0</code></pre>
+<p>The line that matters is <code>nonlocal</code>. Assigning to a name inside a function normally creates a <em>new</em> local name, so <code>total += n</code> would try to add to a <code>total</code> that doesn&#x27;t exist yet:</p>
+<pre><code class="language-python"># the same thing, without nonlocal
+def create_broken_avg():
+    total = 0
+    def avg(n):
+        total += n
+        return total
+    return avg
+
+create_broken_avg()(3)
+# =&gt; UnboundLocalError: cannot access local variable &#x27;total&#x27; where it is not associated with a value</code></pre>
+<p><code>nonlocal</code> looks in the enclosing functions, nearest first. It never reaches the names at the top level of the file; those have a keyword of their own, <code>global</code>.</p>
+<p>Each call to <code>create_avg()</code> starts a separate average, with its own total. Two customers, two trays, this time on purpose.</p>
+<p>Some functions are so small that a name is more than they deserve.</p>
+<h2>Functions without a name</h2>
+<p><code>lambda</code> builds a function from a single expression:</p>
+<pre><code class="language-python"># is the argument bigger than 2?
+(lambda x: x &gt; 2)(3)
+# =&gt; True
+# two arguments, one result
+(lambda x, y: x ** 2 + y ** 2)(2, 1)
+# =&gt; 5</code></pre>
+<p>Nobody writes it like that in earnest. A lambda is for handing a small rule to another function, and Python has two old friends that live on this: <code>map</code> applies a function to every item, and <code>filter</code> keeps the items for which it says yes.</p>
+<pre><code class="language-python"># add 10 to each number
+list(map(add_10, [1, 2, 3]))
+# =&gt; [11, 12, 13]
+
+# with two lists, map takes one item from each
+list(map(max, [1, 2, 3], [4, 2, 1]))
+# =&gt; [4, 2, 3]
+
+# keep the numbers above 5
+list(filter(lambda x: x &gt; 5, [3, 4, 5, 6, 7]))
+# =&gt; [6, 7]</code></pre>
+<p>The middle one deserves a slower look. <code>map</code> walks both lists side by side:</p>
+<p>| From the first list | From the second | <code>max</code> of the two | |-|-|-| | 1 | 4 | 4 | | 2 | 2 | 2 | | 3 | 1 | 3 |</p>
+<p>And why is <code>list()</code> wrapped around everything? Take it off and you get no numbers at all, only an object that says it&#x27;s a <code>map</code>. It hasn&#x27;t done any work yet. That&#x27;s the opening scene of <a href="../../../programming/python/python-iteration/">the next page</a>, so leave it wrapped for now.</p>
+<p><code>map</code> takes a function. <code>create_adder</code> returns one. The last trick on this page does both.</p>
+<h2>A function that wraps a function</h2>
+<p>Say you want to know when a function starts and ends. You could add two <code>print</code> lines to it, and to the next one, and to the other forty. Or you could write the two lines once:</p>
+<pre><code class="language-python"># takes a function, returns a chattier one
+def log_function(func):
+    # *args, **kwargs: accept whatever the original accepts
+    def wrapper(*args, **kwargs):
+        print(&quot;Entering&quot;, func.__name__)
+        # ...and pass it all on
+        result = func(*args, **kwargs)
+        print(&quot;Exiting&quot;, func.__name__)
+        # hand back what the original returned
+        return result
+    return wrapper</code></pre>
+<p>You&#x27;ve met every piece of it: a closure (<code>wrapper</code> remembers <code>func</code>), stars that collect, stars that spread. Now put it on a function:</p>
+<pre><code class="language-python"># the line with @ means: brew = log_function(brew)
+@log_function
+def brew(water, leaves):
+    return water + leaves
+
+print(brew(1, 2))
+# =&gt; Entering brew
+# =&gt; Exiting brew
+# =&gt; 3</code></pre>
+<p>That&#x27;s a <strong>decorator</strong>. The <code>@</code> adds no new power, only comfort: the same thing written in a nicer way, which people call <em>syntactic sugar</em>. The comfort is real, though. The wrapping is announced above the function, instead of in a line after its end that nobody reads.</p>
+<p>There&#x27;s one little lie in it.</p>
+<h2>Give the name back</h2>
+<p>Ask the function who it is:</p>
+<pre><code class="language-python">print(brew.__name__)
+# =&gt; wrapper</code></pre>
+<p>Of course. The label <code>brew</code> now leads to the <code>wrapper</code> that came out of <code>log_function</code>. Error messages, help pages and debuggers will all talk about a certain <code>wrapper</code>, and with forty decorated functions that&#x27;s not much help.</p>
+<p>The cure is itself a decorator, from the standard library:</p>
+<pre><code class="language-python"># copies the name, the docs and more from one function to another
+from functools import wraps
+# shows how a function wants to be called
+from inspect import signature
+
+def log_function(func):
+    # dress the wrapper up as func
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print(&quot;Entering&quot;, func.__name__)
+        result = func(*args, **kwargs)
+        print(&quot;Exiting&quot;, func.__name__)
+        return result
+    return wrapper
+
+@log_function
+def brew(water, leaves):
+    return water + leaves
+
+print(brew.__name__, signature(brew))
+# =&gt; brew (water, leaves)</code></pre>
+<p><code>wraps</code> copies the labels, not the code. The number of named parameters in the compiled code is still the wrapper&#x27;s, which has none of its own, only the two starred ones:</p>
+<pre><code class="language-python"># named parameters of the wrapper: *args and **kwargs don&#x27;t count
+print(brew.__code__.co_argcount)
+# =&gt; 0
+# the original is kept here
+print(brew.__wrapped__.__code__.co_argcount)
+# =&gt; 2</code></pre>
+<p><code>signature</code> gives the right answer because it follows <code>__wrapped__</code>.</p>
+<p>More patterns to run and break are in the <a href="../../../programming/decorators/">decorators notebook</a>.</p>
+<p>And the <code>map</code> that hadn&#x27;t done any work? Ask it for its total twice and you get two different answers. <a href="../../../programming/python/python-iteration/">Python, One Item at a Time</a> starts right there.</p>
+<h2>References</h2>
+<ul><li>The Python documentation: <a href="https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions">defining functions</a>, with the warning about default values, <a href="https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement"><code>nonlocal</code></a> and <a href="https://docs.python.org/3/library/functools.html#functools.wraps"><code>functools.wraps</code></a></li><li><a href="https://learnxinyminutes.com/docs/python/">Learn X in Y minutes: Python</a>, where <code>create_adder</code>, <code>create_avg</code> and <code>log_function</code> come from</li><li>Every example on this page was run with Python 3.14.4 on Ubuntu 26.04.</li></ul>
+<p><a href="../../../#/programming/python/python-functions">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

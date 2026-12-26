@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 15: Using Virtualized Systems</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/virtual-machines/">
+<meta name="description" content="Create a virtual machine on a KVM host with virt-install, and the virsh and virt-viewer commands to run and reach it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 15: Using Virtualized Systems">
+<meta property="og:description" content="Create a virtual machine on a KVM host with virt-install, and the virsh and virt-viewer commands to run and reach it.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/virtual-machines/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/virtual-machines/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/virtual-machines"></script>
+<main>
+<h1>Chapter 15: Using Virtualized Systems</h1>
+<p><em>Create a virtual machine on a KVM host with virt-install, and the virsh and virt-viewer commands to run and reach it.</em></p>
+<p>When you need a second computer and do not have one, you can make one out of the first.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-44.png" alt="Section title card with the prompt line using_virtualized_systems" loading="lazy"></p>
+<p>Wednesday, 16:00. Sam needs a throwaway machine to test tonight&#x27;s change, and there is no spare hardware. He does not need any. Virtualization lets you run several operating systems on one physical machine, which is why it is used for server consolidation, test environments and development, and why it brings flexibility, resource optimization and efficient infrastructure management.</p>
+<p>This chapter is about managing a local virtualization host and installing a new virtual machine, mostly with <strong>KVM</strong> (Kernel-Based Virtual Machine) and its tools.</p>
+<table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>virsh</code></td><td>a command-line utility for managing virtual machines using libvirt</td></tr><tr><td><code>virsh list</code></td><td>lists the running virtual machines</td></tr><tr><td><code>virsh start</code></td><td>starts a virtual machine</td></tr><tr><td><code>virt-install</code></td><td>creates virtual machines</td></tr><tr><td><code>virt-viewer</code></td><td>a graphical tool for accessing virtual machines</td></tr></tbody></table>
+<h2>Building the machine: <code>virt-install</code></h2>
+<p><code>virt-install</code> is a command-line tool for creating and installing virtual machines: it creates, configures and installs virtualized instances of various operating systems, and it is commonly used in KVM environments. You need the ISO image of the operating system you want to install. Syntax: <code>virt-install [OPTIONS]</code>.</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>--name</code></td><td>the name of the virtual machine</td></tr><tr><td><code>--memory</code></td><td>the amount of memory allocated to it</td></tr><tr><td><code>--vcpus</code></td><td>the number of virtual CPUs</td></tr><tr><td><code>--cdrom</code></td><td>the ISO image to install the operating system from</td></tr><tr><td><code>--disk</code></td><td>the virtual disk&#x27;s storage</td></tr><tr><td><code>--network NETWORK</code></td><td>the virtual machine&#x27;s network</td></tr></tbody></table>
+<pre><code class="language-bash"># virt-install creates a virtual machine: --name its name, --memory in MiB,
+# --vcpus CPU count,
+# --cdrom the installer image, --disk size=10 a new disk of 10 GB
+virt-install --name my-vm \
+  --memory 1024 \
+  --vcpus 2 \
+  --cdrom /path/to/your-os.iso \
+  --disk size=10</code></pre>
+<p><code>virt-install</code> looks at the ISO to find out which system it is. If it cannot tell, it stops, since 2022, and asks for <code>--osinfo</code>. Then name the system yourself, for example <code>--osinfo rocky9</code>; <code>virt-install --osinfo list</code> prints the names it knows.</p>
+<p>That creates a virtual machine named <code>my-vm</code> with 1 GB of memory, 2 virtual CPUs, an OS ISO image to install from and a 10 GB virtual disk.</p>
+<p>By the end of the chapter you can create a new virtual machine with <code>virt-install</code>, install an operating system of your choice and manage its basic configuration.</p>
+<p>Sam&#x27;s test machine is running, and the week is nearly over. One last chapter is left: the review.</p>
+<h2>Virtual machine questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is the main purpose of creating a virtual machine?</td><td>To simulate a separate, self-contained computing environment inside a physical host. You can run several operating systems on one physical server, use the hardware efficiently, and make testing, development and system management easier.</td></tr><tr><td>Can you install any operating system with <code>virt-install</code>?</td><td>A wide range, yes. If you have the ISO image of the operating system, you can create a virtual machine and install it.</td></tr><tr><td>How do you manage a virtual machine&#x27;s resources?</td><td>By the options (memory, CPU cores, disk size) you give <code>virt-install</code>, and later you can change them with tools such as <code>virsh</code>.</td></tr><tr><td>Can several virtual machines share one physical server?</td><td>Yes. How many depends on the server&#x27;s hardware resources, but platforms like KVM are designed to support multiple virtual machines on one host.</td></tr><tr><td>How do you reach a virtual machine after you create it?</td><td>Through methods such as remote desktop access or SSH, depending on the operating system you installed and how it is configured.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/virtual-machines">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

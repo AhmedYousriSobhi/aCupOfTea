@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Lab: copies or threads?</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="week.css">
+</head>
+<body>
+<main class="lab">
+  <div class="top">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a class="pill" href="../../../../#/fields/system-administration/first-week-on-a-cluster/first-job-script.md?id=try-it-copies-or-threads">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Read the page</a>
+      <a class="pill" href="../../../../#/fields/system-administration/first-week-on-a-cluster/README.md">First week on a cluster</a>
+    </nav>
+    <button class="pill" id="theme" type="button" aria-label="Theme: auto. Press to change.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span>Auto</span></button>
+  </div>
+  <p class="scope">Part of <b>She Asked for Eight Cores and Got Eight Copies</b> &middot; Answers: copies or threads? &middot; Start with: <i>Tuesday&#39;s mistake</i></p>
+  <header class="hero">
+    <div class="kicker">Slurm lab &middot; sbatch</div>
+    <h1>Copies or threads?</h1>
+    <p class="lead">The same program, 13 real jobs. Change the request and see what comes back.</p>
+  </header>
+
+  <section class="card pick" aria-labelledby="h-s">
+    <h2 id="h-s"><span class="num">1</span>Pick a job</h2>
+    <div class="chips" role="group" aria-label="Job" id="pre"><button class="chip" type="button" aria-pressed="false" data-k="bad">Tuesday&#39;s mistake</button><button class="chip" type="button" aria-pressed="false" data-k="good">The fix</button><button class="chip" type="button" aria-pressed="false" data-k="one">Just one CPU</button><button class="chip" type="button" aria-pressed="false" data-k="idle">Eight asked, one used</button><button class="chip" type="button" aria-pressed="false" data-k="crowd">Eight threads, two CPUs</button><button class="chip" type="button" aria-pressed="false" data-k="both">Two copies, four threads</button></div>
+    <p class="says" id="say"></p>
+  </section>
+  <section class="card" aria-labelledby="h-r">
+    <h2 id="h-r"><span class="num">2</span>What came back</h2>
+    <div class="result words"><div class="big" id="big" aria-live="polite"></div><p class="says" id="why"></p></div>
+    <div class="node" id="node" role="img"></div>
+    <div class="minis"><div class="mini"><span>CPU time held</span><strong id="held"></strong></div><div class="mini" id="m-w"><span>Of it, needed for one answer</span><strong id="need"></strong></div></div>
+  </section>
+  <section class="card ctl" aria-labelledby="h-c">
+    <h2 id="h-c"><span class="num">3</span>Change the request</h2>
+    <div class="dials">
+      <div class="dial"><div class="dial-head"><span class="lbl" id="tasks-l"><code>--ntasks</code></span></div><div class="seg" role="group" aria-labelledby="tasks-l" id="tasks"><button type="button" aria-pressed="false" data-k="1">1</button><button type="button" aria-pressed="false" data-k="2">2</button><button type="button" aria-pressed="false" data-k="4">4</button><button type="button" aria-pressed="false" data-k="8">8</button></div></div>
+      <div class="dial"><div class="dial-head"><span class="lbl" id="cpus-l"><code>--cpus-per-task</code></span></div><div class="seg" role="group" aria-labelledby="cpus-l" id="cpus"><button type="button" aria-pressed="false" data-k="1">1</button><button type="button" aria-pressed="false" data-k="2">2</button><button type="button" aria-pressed="false" data-k="4">4</button><button type="button" aria-pressed="false" data-k="8">8</button></div></div>
+      <div class="dial"><div class="dial-head"><span class="lbl" id="thr-l"><code>OMP_NUM_THREADS</code></span></div><div class="seg" role="group" aria-labelledby="thr-l" id="thr"><button type="button" aria-pressed="false" data-k="same">same as CPUs</button><button type="button" aria-pressed="false" data-k="1">1</button><button type="button" aria-pressed="false" data-k="2">2</button><button type="button" aria-pressed="false" data-k="8">8</button></div></div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <pre class="term" id="term" tabindex="0" aria-label="The job script"></pre>
+    <div class="aside"><img src="../../../../.docs/icons/ari.svg" width="44" height="44" alt=""><p class="note" id="ari"></p></div>
+  </section>
+  <details class="assume"><summary>What this assumes</summary><div>Every time here is one run of <code>chains</code> on one node with eight CPUs (Slurm 25.11.2, on a laptop), started with <code>srun</code>. Nothing is calculated: a combination that was not run is not offered. Your cluster is faster; the pattern is the same.</div></details>
+  <p class="foot">Part of <a href="../../../../#/fields/system-administration/first-week-on-a-cluster/README.md">First week on a cluster</a>.</p>
+</main>
+<script src="lab-core.js"></script>
+<script src="copies-or-threads.js"></script>
+</body>
+</html>

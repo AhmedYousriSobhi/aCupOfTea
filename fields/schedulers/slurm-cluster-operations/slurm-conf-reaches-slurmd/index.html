@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Night n1 Went Down: How slurm.conf Reaches slurmd</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd/">
+<meta name="description" content="What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Night n1 Went Down: How slurm.conf Reaches slurmd">
+<meta property="og:description" content="What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd"></script>
+<main>
+<h1>The Night n1 Went Down: How slurm.conf Reaches slurmd</h1>
+<p><em>What makes a slurmd fetch a new slurm.conf, what is pulled and what is pushed, how a file mismatch is detected, and which mismatches really put a node down.</em></p>
+<blockquote><p>The names and the night are invented; the runs are not. Every log line below was captured on throwaway Slurm 26.05.6 containers, one controller and one <code>slurmd</code>. The message names (<code>REQUEST_CONFIG</code> and friends) come from those logs, since the docs do not list them. The rest comes from SchedMD&#x27;s configless, <code>slurm.conf</code> and <code>scontrol</code> pages.</p></blockquote>
+<hr>
+<h2>The node nobody touched</h2>
+<p>At 09:14 <code>sinfo</code> shows <code>n1 down*</code>. Nobody touched n1. Dana only edited the file on the controller and ran <code>scontrol reconfigure</code>, the way the <a href="../../../../fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches/">page on changing slurm.conf</a> told her to.</p>
+<p>She asks Ari. Ari does not guess. Ari starts at the controller and follows the evidence, one command at a time.</p>
+<pre><code class="language-text"># first look: which nodes are in trouble?
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1  down* n1
+# why? the reason column
+$ sinfo -R
+REASON               USER      TIMESTAMP           NODELIST
+Not responding       slurm     2026-12-20T11:03:04 n1
+# the same node, with its state flags
+$ scontrol show node n1 | grep -E &quot;State=|Reason=&quot;
+   State=DOWN+NOT_RESPONDING ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Reason=Not responding [slurm@2026-12-20T11:03:04]
+# what did the controller log about it?
+$ grep n1 /var/log/slurm/slurmctld.log | grep -E &quot;error|DOWN&quot;
+[2026-12-20T11:02:33.001] error: Nodes n1 not responding
+[2026-12-20T11:02:44.001] error: Nodes n1 not responding
+[2026-12-20T11:02:55.000] error: Nodes n1 not responding
+[2026-12-20T11:02:58.000] error: Nodes n1 not responding</code></pre>
+<p>Not one word about a file. The controller is not complaining that n1&#x27;s config is wrong. It is saying it cannot hear n1 at all, and that is a different problem: &quot;Not responding&quot; means the <code>slurmd</code> on the node is gone or deaf.</p>
+<p>&quot;So go and look at the node,&quot; says Ari.</p>
+<pre><code class="language-text"># no output means no process: slurmd is not running on n1
+$ pgrep -a slurmd
+# why did it stop? the end of its log
+$ tail -n 3 /var/log/slurm/slurmd.log
+[2026-12-20T11:02:19.983] Caught SIGHUP. Triggering reconfigure.
+[2026-12-20T11:02:19.983] all threads complete
+[2026-12-20T11:02:19.986] error: Unable to find node record for n1</code></pre>
+<p>There it is, 26 seconds before the controller gave up on the node. The reload reached n1 (<code>Caught SIGHUP</code>), the <code>slurmd</code> re-read its own file, did not find a line for n1 in it, and quit. One more question: is that file the same as the controller&#x27;s?</p>
+<pre><code class="language-text"># fetch the controller&#x27;s copy, then compare it with n1&#x27;s (left is the controller)
+$ scp ctl:/etc/slurm/slurm.conf /tmp/ctl.conf
+$ diff /tmp/ctl.conf /etc/slurm/slurm.conf
+13d12
+&lt; NodeName=n1 CPUs=2 RealMemory=200 NodeAddr=n1 State=UNKNOWN</code></pre>
+<p>One line. n1&#x27;s copy was older than n1 itself.</p>
+<pre><code class="language-text"># put the controller&#x27;s file on the node and start slurmd again
+$ scp ctl:/etc/slurm/slurm.conf /etc/slurm/slurm.conf
+$ systemctl start slurmd
+# on the controller, a few seconds later
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1   down n1</code></pre>
+<p>The star is gone, so the controller hears <code>slurmd</code> again. But the node is still <code>down</code>.</p>
+<p>That is the part that surprises people. With the default <code>ReturnToService=0</code>, a node that went DOWN stays DOWN &quot;even if the slurmd daemon registers and resumes communications&quot;. Somebody has to say it is fine.</p>
+<pre><code class="language-text"># the node is healthy again; tell the controller so
+$ scontrol update nodename=n1 state=resume
+$ sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+p*           up   infinite      1   idle n1</code></pre>
+<p>(In the test the node was a container, so &quot;start <code>slurmd</code>&quot; was a container start. On a real node it is <code>systemctl start slurmd</code>.)</p>
+<p>The reload did not break n1. It asked n1 to re-read its own file, and its own file had never heard of n1. How does a <code>slurmd</code> get its file, and when does it look again?</p>
+<hr>
+<h2>Pulled at the start, pushed at the reload</h2>
+<p>There are two kinds of setup, and the file travels differently in each.</p>
+<table><thead><tr><th>Setup</th><th>At <code>slurmd</code> start</th><th>At <code>scontrol reconfigure</code></th></tr></thead><tbody><tr><td><strong>A copy on each node</strong></td><td>Reads its own local file</td><td>Told to reload, so it re-reads its own local file</td></tr><tr><td><strong>Configless</strong></td><td>Pulls the files from the controller</td><td>The controller pushes the files along with the reload request</td></tr></tbody></table>
+<p>The second row has a detail the docs do not spell out. At start the node asks (<code>REQUEST_CONFIG</code>). At a reload the controller does not wait to be asked: it sends the new files inside the reload message (<code>REQUEST_RECONFIGURE_WITH_CONFIG</code>). The node writes them into its cache and reloads.</p>
+<p>Watch one node go through it.</p>
+<p><img src="../../../../fields/schedulers/slurm-cluster-operations/images/slurm-conf-sc-journey.svg" alt="A slurmd pulls its files at start, nothing changes after an edit until a reconfigure, the controller then pushes the files, and the node registers so the files can be compared" loading="lazy"></p>
+<ol><li><code>slurmd</code> starts and asks the controller for its files. They land in <code>conf-cache/</code>.</li><li>The file is edited on the controller. Forty-five seconds later the node still has the old value.</li><li><code>scontrol reconfigure</code>: the controller pushes the files, and the node reloads from its cache.</li><li>The node registers with the controller again. This is where the two files get compared.</li></ol>
+<p>Nothing in this picture ever polls. We will come back to that.</p>
+<hr>
+<h2>What starts it, and what does not</h2>
+<p>Short answer to &quot;is it automatic&quot;: no. A <code>slurmd</code> has the attention span of a cat watching a closed door: nothing, nothing, nothing, until somebody knocks.</p>
+<table><thead><tr><th>What happens</th><th>Does the node get the new file?</th></tr></thead><tbody><tr><td><code>slurmd</code> starts or restarts</td><td>Yes (configless: it pulls them)</td></tr><tr><td><code>scontrol reconfigure</code></td><td>Yes (configless: the controller pushes them)</td></tr><tr><td>You edit the file on the controller</td><td>No. After 45 seconds the node still had <code>MaxJobCount=10000</code>, and so did the controller</td></tr><tr><td><code>slurmctld</code> restarts</td><td>No, unless <code>SlurmctldParameters=reconfig_on_restart</code> is set (25.11 and later)</td></tr><tr><td>The DNS record&#x27;s TTL runs out</td><td>Irrelevant. The docs say the TTL &quot;does not affect the validity&quot; of the file</td></tr></tbody></table>
+<p>The docs put it the same way: nodes &quot;will have to be notified of any changes to the configuration file through an scontrol reconfig or a slurmd restart&quot;.</p>
+<p>The 45-second run, in a terminal:</p>
+<pre><code class="language-text"># after editing MaxJobCount on the controller, and waiting 45 seconds with no reload
+$ grep ^MaxJobCount /var/spool/slurmd/conf-cache/slurm.conf
+MaxJobCount=10000
+$ scontrol show config | grep ^MaxJobCount
+MaxJobCount             = 10000
+# now the knock
+$ scontrol reconfigure
+$ grep ^MaxJobCount /var/spool/slurmd/conf-cache/slurm.conf
+MaxJobCount=12345</code></pre>
+<p>So a file edited on the controller and never reloaded is a time bomb with a very long fuse. The node that restarts three weeks later pulls the new file and you meet your own edit, unprepared.</p>
+<p>How does the controller notice when the two files disagree?</p>
+<hr>
+<h2>How a mismatch is detected</h2>
+<p>When a node registers (at start, and again after every reload), the controller compares its own <code>slurm.conf</code> with the one the node reports. If they differ, it logs one line.</p>
+<pre><code class="language-text"># node n1&#x27;s copy had MaxJobCount=777; the controller&#x27;s had 10000
+error: Node n1 appears to have a different slurm.conf than the slurmctld.  This could cause issues with communication and functionality.  Please review both files and make sure they are the same.  If this is expected ignore, and set DebugFlags=NO_CONF_HASH in your slurm.conf.</code></pre>
+<p>It is only a line. The node stayed <code>idle</code> in both tests below, and <code>DebugFlags=NO_CONF_HASH</code> (&quot;do not log when the slurm.conf files differ between Slurm daemons&quot;, says the man page) made the line disappear.</p>
+<table><thead><tr><th>The node&#x27;s copy differs in</th><th>Result</th></tr></thead><tbody><tr><td><code>MaxJobCount</code> only</td><td>The line above. The node stays <code>idle</code></td></tr><tr><td><code>CPUs</code>: 4 on the node, 2 on the controller (hardware has 16)</td><td>The same line. The node stays <code>idle</code></td></tr></tbody></table>
+<p>In configless mode the line does not appear, because both sides hold the same file. That is half the point of configless.</p>
+<p>So a mismatch is a smoke alarm, not a fire. What does put a node down?</p>
+<hr>
+<h2>What really puts a node down</h2>
+<p>Three different things look like &quot;a slurm.conf mismatch&quot; from the outside. Only one is.</p>
+<table><thead><tr><th>Cause</th><th>What you see</th></tr></thead><tbody><tr><td>The node&#x27;s <code>slurmd</code> cannot start or reload on its own file</td><td>The process exits. After <code>SlurmdTimeout</code> the controller logs <code>not responding, setting DOWN</code>. That is the opening scene. With the default <code>ReturnToService=0</code> the node then stays <code>DOWN</code> after <code>slurmd</code> is back, until an admin resumes it</td></tr><tr><td>The file promises more hardware than the node has</td><td><code>INVALID_REG</code>: the node is drained with a reason such as <code>Low CPUs</code>. It is not <code>DOWN</code></td></tr><tr><td>A configless node cannot read an included file</td><td><code>slurmd</code> exits after a minute and the node shows <code>down*</code> (see the <a href="../../../../fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches.md%3Fid%3Dtwo-rules-that-bite">include rules</a>)</td></tr></tbody></table>
+<p><code>SlurmdTimeout</code> is the controller&#x27;s patience: the interval it waits for a <code>slurmd</code> to respond &quot;before configuring that node&#x27;s state to DOWN&quot;. It was 30 seconds in the test. In the log the first <code>not responding</code> came 26 seconds after the reload and <code>setting DOWN</code> at 47, because the controller checks in rounds, so expect the timing to be approximate.</p>
+<p>The second row, as it appeared when the file said 64 CPUs and the hardware had 16:</p>
+<pre><code class="language-text"># the controller saw the registration and compared it with the file
+error: Setting node n1 state to INVAL with reason:Low socket*core*thread count, Low CPUs
+$ scontrol show node n1
+State=UNKNOWN+DRAIN+INVALID_REG
+Reason=Low socket*core*thread count, Low CPUs</code></pre>
+<p>The <code>different slurm.conf</code> line is the only early warning you get, and it costs nothing to read. Grep the controller log for it after every reload. If it shows up, fix the copy before the node&#x27;s next restart.</p>
+<hr>
+<h2>Still unchecked</h2>
+<ul><li>What the hash covers: the main file only, or its includes, and whether comments and spaces change it.</li><li>Configless on 25.05.9, 25.11.9 and 26.05.5: the journey was run on 26.05.6.</li><li>A backup controller, and <code>sackd</code> on a login node, which also fetch their files.</li><li>A real cluster: one controller and one <code>slurmd</code> in containers.</li></ul>
+<hr>
+<h2>References</h2>
+<ul><li><a href="https://slurm.schedmd.com/configless_slurm.html">Slurm: Configless</a> (start, reconfigure, TTL, <code>reconfig_on_restart</code>)</li><li><a href="https://slurm.schedmd.com/slurm.conf.html">Slurm: slurm.conf</a> (<code>DebugFlags=NO_CONF_HASH</code>, <code>SlurmdTimeout</code>, <code>config_overrides</code>)</li><li><a href="../../../../fields/schedulers/slurm-cluster-operations/slurm-conf-change-approaches/">One slurm.conf, Many Nodes</a> (the sibling page on changing the file)</li></ul>
+<p><a href="../../../../#/fields/schedulers/slurm-cluster-operations/slurm-conf-reaches-slurmd">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

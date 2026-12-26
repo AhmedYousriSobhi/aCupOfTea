@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Run Checks in a Throwaway Vagrant VM and Leave the Host Clean</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/quick-guide/">
+<meta name="description" content="Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Run Checks in a Throwaway Vagrant VM and Leave the Host Clean">
+<meta property="og:description" content="Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/virtualization/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/virtualization/quick-guide"></script>
+<main>
+<h1>Run Checks in a Throwaway Vagrant VM and Leave the Host Clean</h1>
+<p><em>Quick guide: install KVM, libvirt and Vagrant with the libvirt plugin, then run checks in a VM that is destroyed afterwards, saving and restoring the vagrant-libvirt network.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/virtualization/virtual-machines/">The Network That Left With the Test VM</a>. You will end with a VM that comes up, runs a script as root, is destroyed, and leaves the host as it was.</p></blockquote>
+<h2>Before you start</h2>
+<ul><li>An Ubuntu host with <code>sudo</code>, and a cached box (<code>vagrant box list</code>).</li><li>A new, empty folder for the test.</li><li>A <code>checks.sh</code> that prints real output.</li></ul>
+<h2>Steps</h2>
+<ol><li>Check KVM and your group.</li></ol>
+<pre><code class="language-bash">   kvm-ok
+   id -nG</code></pre>
+<p><strong>Expect:</strong> <code>KVM acceleration can be used</code>, and <code>libvirt</code> in your groups. <strong>If not:</strong> <code>sudo adduser $USER libvirt</code>, then log in again.</p>
+<ol><li>Install the stack once.</li></ol>
+<pre><code class="language-bash">   sudo apt install -y libvirt-daemon-system libvirt-clients bridge-utils virt-manager libvirt-dev qemu-kvm
+   vagrant plugin install vagrant-libvirt</code></pre>
+<p><strong>Expect:</strong> <code>vagrant plugin list</code> shows <code>vagrant-libvirt</code>.</p>
+<ol><li>Write a Vagrantfile with no synced folder and a clear prefix.</li></ol>
+<pre><code class="language-ruby">   config.vm.synced_folder &quot;.&quot;, &quot;/vagrant&quot;, disabled: true
+   config.vm.provider :libvirt do |lv|
+     lv.default_prefix = &quot;permtest-&quot;
+   end</code></pre>
+<ol><li>Record the host and save the network.</li></ol>
+<pre><code class="language-bash">   virsh -c qemu:///system list --all &gt; host-before.txt
+   virsh -c qemu:///system net-list --all &gt;&gt; host-before.txt
+   virsh -c qemu:///system net-dumpxml vagrant-libvirt &gt; vagrant-libvirt-net.xml</code></pre>
+<p><strong>Expect:</strong> the XML file is not empty.</p>
+<ol><li>Run with the cleanup in a <code>trap</code>.</li></ol>
+<pre><code class="language-bash">   cleanup() {
+     vagrant destroy -f
+     virsh -c qemu:///system net-info vagrant-libvirt &gt;/dev/null 2&gt;&amp;1 \
+       || virsh -c qemu:///system net-define vagrant-libvirt-net.xml
+   }
+   trap cleanup EXIT
+   vagrant up --provider=libvirt &amp;&amp; vagrant ssh -c &quot;sudo bash -s&quot; &lt; checks.sh</code></pre>
+<p><strong>Expect:</strong> your checks&#x27; output, then <code>Removing domain...</code>. <strong>If not:</strong> read <code>vagrant up</code> output before rerunning.</p>
+<ol><li>Compare the host.</li></ol>
+<pre><code class="language-bash">   virsh -c qemu:///system list --all &gt; host-after.txt
+   virsh -c qemu:///system net-list --all &gt;&gt; host-after.txt
+   diff host-before.txt host-after.txt</code></pre>
+<p><strong>Expect:</strong> no difference. <strong>If not:</strong> a network missing means step 5&#x27;s restore did not run.</p>
+<h2>Tips and tricks</h2>
+<ul><li>The <code>N: Download is performed unsandboxed as root</code> line when installing a <code>.deb</code> is a notice: <code>chmod a+r</code> the file to silence it.</li><li>rsync synced folders go host to guest only; <code>vagrant rsync-auto</code> watches the host.</li><li><code>[fog][WARNING] Unrecognized arguments: libvirt_ip_command</code> was harmless in the tested run.</li></ul>
+<h2>Warnings</h2>
+<blockquote><p>[!WARNING] <code>vagrant destroy</code> removed a pre-existing, shared <code>vagrant-libvirt</code> network on the tested host without saying so. Save it before every run.</p></blockquote>
+<ul><li>If the network was inactive before, stop it again afterwards (<code>virsh net-destroy vagrant-libvirt</code> stops it, it does not delete it).</li></ul>
+<h2>If it fails</h2>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>net-info</code> fails after the run</td><td>Destroy removed the network</td><td><code>virsh net-define vagrant-libvirt-net.xml</code></td></tr><tr><td>Permission errors from libvirt</td><td>Not in group <code>libvirt</code> yet</td><td>Log in again after <code>adduser</code></td></tr><tr><td>Files changed in the VM vanish</td><td>rsync is one-way</td><td>Edit on the host</td></tr></tbody></table>
+<h2>Roll back</h2>
+<p><code>vagrant destroy -f</code> in the test folder, then delete the folder. <strong>Don&#x27;t:</strong> run tests on a lab VM someone else uses.</p>
+<p><strong>Why it works:</strong> <a href="../../../../fields/system-administration/virtualization/virtual-machines/">The Network That Left With the Test VM</a>.</p>
+<p><a href="../../../../#/fields/system-administration/virtualization/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

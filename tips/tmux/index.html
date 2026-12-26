@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>tmux - Keep Your Terminal Alive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/tmux/">
+<meta name="description" content="tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="tmux - Keep Your Terminal Alive">
+<meta property="og:description" content="tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/tmux/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/tmux/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/tips/tmux"></script>
+<main>
+<h1>tmux - Keep Your Terminal Alive</h1>
+<p><em>tmux keeps your shells running when the SSH connection drops, and puts several in one window: sessions, windows, panes, a short configuration and a workspace script.</em></p>
+<p>The training has been running for six hours, over SSH, when the train enters a tunnel. The connection drops. The shell dies with the connection, and the training dies with the shell. Nothing was wrong with your code.</p>
+<p><code>tmux</code> breaks that chain. Your shells run inside a small server on the remote machine, and your terminal only looks at them. Lose the terminal and you lose the view, not the work.</p>
+<p><img src="../../tips/images/tmux-sc-survives.svg" alt="A terminal attached to a tmux session named train on a remote machine, where a counter runs. The terminal is killed at tick 2, the counter goes on to tick 3, and a new terminal attaches and finds it at tick 4" loading="lazy"></p>
+<ol><li>Your terminal looks at a session called <code>train</code>. A counter is running in it.</li><li>The terminal is killed. Without tmux, the counter would have gone with it.</li><li>Nobody is watching, and it counts on.</li><li><code>tmux attach -t train</code> from a new terminal, and there it is, further along.</li></ol>
+<p>It also gives you several shells in one window, side by side, which is why most people stay after the tunnel is forgotten.</p>
+<h2>Leave, and come back</h2>
+<pre><code class="language-bash"># start a session and give it a name you will recognise tomorrow
+tmux new -s train</code></pre>
+<p>You&#x27;re in a normal shell, with a green line at the bottom. Start something long in it, then press <code>Ctrl-b</code>, let go, and press <code>d</code>. You&#x27;re back where you came from, and the session carries on without you.</p>
+<pre><code class="language-bash"># which sessions are running here?
+tmux ls
+
+# go back into the one named train
+tmux attach -t train</code></pre>
+<p>To see whether it survives a real accident, I started a counter in a session and killed the terminal, no goodbye. It was at 2 or so. Two seconds later, from another terminal:</p>
+<pre><code class="language-text"># the session is still there
+$ tmux ls
+train: 1 windows (created Tue Dec 22 12:49:09 2026)
+
+# and the counter never stopped (last two lines on its screen)
+tick 3
+tick 4</code></pre>
+<p>One line covers both the first visit and all the others:</p>
+<pre><code class="language-bash"># attach to &quot;train&quot; if it exists (-A), create it if it doesn&#x27;t
+tmux new -A -s train</code></pre>
+<p>A program that is already running in a plain shell can&#x27;t simply be moved into tmux afterwards. So on a remote machine, open the session before you start anything you&#x27;d hate to lose.</p>
+<p>That key, <code>Ctrl-b</code>, opens every tmux command. It&#x27;s called the <strong>prefix</strong>: press it, release it, then press the next key. Everything below assumes you have.</p>
+<h2>One window, several shells</h2>
+<p><img src="../../tips/images/tmux-panes.svg" alt="A tmux screen drawn as a terminal. Two panes side by side: the left one runs python train.py, the right one shows htop. The green status line at the bottom reads work in brackets, then 0:code with a star and 1:logs." loading="lazy"></p>
+<p>Three words, from the outside in. A <strong>session</strong> is one piece of work, here <code>work</code>. It holds <strong>windows</strong>, which behave like browser tabs: the green line lists them, and the star marks the one you&#x27;re looking at. A window can be cut into <strong>panes</strong>, each with a shell of its own.</p>
+<p>| After <code>Ctrl-b</code> | What happens | |-|-| | <code>%</code> | Split: a new pane on the right | | <code>&quot;</code> | Split: a new pane below | | an arrow key | Move to the pane in that direction | | <code>z</code> | Make this pane fill the window; again to put it back | | <code>c</code> | New window | | <code>n</code>, <code>p</code> | Next window, previous window | | <code>0</code> to <code>9</code> | Jump to that window | | <code>,</code> | Rename the window | | <code>s</code> | Pick a session from a list | | <code>x</code> | Close this pane, after asking | | <code>d</code> | Leave, everything keeps running | | <code>?</code> | List every key |</p>
+<p>Four of them carry most of a working day: <code>%</code>, the arrows, <code>z</code> and <code>d</code>. Come back for the others when you miss them.</p>
+<p><code>exit</code> closes a pane like any shell. Close the last pane of the last window and the session is gone, so leave with <code>d</code> when you mean &quot;see you later&quot;.</p>
+<p>Now you have panes, and the output in one of them has just run off the top.</p>
+<h2>Read what scrolled away</h2>
+<p><code>Ctrl-b</code> then <code>[</code> freezes the pane and lets you move through its history with the arrows and Page Up. <code>q</code> brings you back to the present.</p>
+<p>By default tmux remembers 2,000 lines per pane, and a chatty training run gets through those before the first epoch ends. Both the number and the mouse wheel are a matter of configuration.</p>
+<h2>Five lines of configuration</h2>
+<p>Put these in <code>~/.tmux.conf</code>:</p>
+<pre><code class="language-bash"># scroll with the wheel, click to choose a pane, drag borders to resize
+set -g mouse on
+
+# remember more output per pane (the default is 2000 lines)
+set -g history-limit 50000
+
+# count windows from 1, so the first one is under your left hand
+set -g base-index 1
+
+# split with | and -, and stay in the same folder
+bind | split-window -h -c &quot;#{pane_current_path}&quot;
+bind - split-window -v -c &quot;#{pane_current_path}&quot;</code></pre>
+<p>A running tmux doesn&#x27;t notice the file has changed:</p>
+<pre><code class="language-bash"># read the configuration again
+tmux source-file ~/.tmux.conf</code></pre>
+<p>The history limit applies to panes you open from now on. And with the mouse on, tmux takes over text selection too: in most terminals, holding Shift while you drag gives you the old behaviour back.</p>
+<p>The keys are yours now. The next step is not to press them at all.</p>
+<h2>Build the whole workspace with one command</h2>
+<p>Every tmux key is also a command, so a script can lay out your morning for you:</p>
+<pre><code class="language-bash">#!/bin/bash
+# one name for the session, used in every line below
+S=work
+# already running? then just walk back in and stop here
+tmux has-session -t &quot;$S&quot; 2&gt;/dev/null &amp;&amp; exec tmux attach -t &quot;$S&quot;
+# start it in the background (-d), with a first window named code
+tmux new-session -d -s &quot;$S&quot; -n code
+# split that window: a second pane on the right
+tmux split-window -h -t &quot;$S:code&quot;
+# type a command into the new pane and press Enter for it
+tmux send-keys -t &quot;$S:code&quot; &#x27;htop&#x27; Enter
+# a second window for the logs
+tmux new-window -t &quot;$S&quot; -n logs
+# start on the first window, then show it all
+tmux select-window -t &quot;$S:code&quot;
+tmux attach -t &quot;$S&quot;</code></pre>
+<p>Run it twice and you get one workspace, not two: the second run finds the session and walks in.</p>
+<p>Have several servers to look at? Open one pane for each, connect them all, and type once:</p>
+<pre><code class="language-bash"># send what you type to every pane of this window
+tmux setw synchronize-panes on
+# back to one pane at a time
+tmux setw synchronize-panes off</code></pre>
+<blockquote><p>[!WARNING] Switch it off as soon as you&#x27;re done.</p>
+<p>Nothing on the screen shouts that it&#x27;s on. An <code>rm</code> meant for one server runs on all of them, at the same moment, with the same confidence.</p></blockquote>
+<h2>When it surprises you</h2>
+<p>| What you see | What is going on | What to do | |-|-|-| | <code>sessions should be nested with care</code> | You ran <code>tmux</code> inside tmux | Use <code>Ctrl-b</code> <code>s</code> to change session instead | | A tmux on the server, inside a tmux on your laptop | The outer one takes your prefix | Press <code>Ctrl-b</code> twice; the second one goes through | | <code>no server running on ...</code> | No session is left, or it&#x27;s another machine | Check the host name first: clusters often have several login nodes | | All sessions gone after a reboot | They lived in memory | Keep the script above, and save checkpoints | | Sessions vanish when you log out | The system ends all your processes at logout (<code>KillUserProcesses</code> in <code>logind.conf</code>) | Ask the administrator what is allowed |</p>
+<p>One thing tmux is not: a job scheduler. On a cluster, a session on the login node keeps your <em>shell</em> alive, and that&#x27;s the right use for it. The six-hour training itself belongs in a job, where <a href="../../fields/schedulers/slurm-intro/">Slurm</a> gives it a machine and nobody&#x27;s connection matters.</p>
+<h2>References</h2>
+<ul><li>tmux, Getting Started: <a href="https://github.com/tmux/tmux/wiki/Getting-Started">https://github.com/tmux/tmux/wiki/Getting-Started</a></li><li>The manual on your own machine: <code>man tmux</code></li><li>Commands on this page were run with tmux 3.6 on Ubuntu 26.04. The logout setting was read, not provoked.</li></ul>
+<p><a href="../../#/tips/tmux">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

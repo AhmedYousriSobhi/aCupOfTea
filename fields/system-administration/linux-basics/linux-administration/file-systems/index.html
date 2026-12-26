@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 14: Accessing Linux File Systems</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/file-systems/">
+<meta name="description" content="See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 14: Accessing Linux File Systems">
+<meta property="og:description" content="See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/file-systems/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/file-systems/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/file-systems"></script>
+<main>
+<h1>Chapter 14: Accessing Linux File Systems</h1>
+<p><em>See disks with df and lsblk, mount and unmount them, make hard and symbolic links with ln, and search with find and locate.</em></p>
+<p>Chapter 2 walked the directory tree. This page looks at the disks underneath it, and at a faster way to find a file.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-43.png" alt="Section title card with the prompt line accessing_linux_file_systems" loading="lazy"></p>
+<p>Tuesday, 14:00. The monitoring warns that a disk is nearly full, and a new one is waiting in the box. Before Sam touches anything he needs four skills, which are the four sections of this chapter: to <strong>identify</strong> the file systems and devices, to <strong>mount</strong> and unmount them, to <strong>link</strong> files so the same data can be reached from several places, and to <strong>locate</strong> files on the system. Together they enable the organization of data, storage management and efficient retrieval.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>df</code></td><td>displays disk space usage</td></tr><tr><td><code>lsblk</code></td><td>lists block devices</td></tr><tr><td><code>mount</code></td><td>mounts a file system</td></tr><tr><td><code>umount</code></td><td>unmounts a file system</td></tr><tr><td><code>ln</code></td><td>creates links between files</td></tr><tr><td><code>find</code></td><td>searches for files and directories</td></tr></tbody></table>
+<h2>Identify: <code>df</code> and <code>lsblk</code></h2>
+<p>Identifying file systems and devices is the first step in managing storage, and it is what lets an administrator make informed decisions about disk space allocation and organization.</p>
+<p><code>df</code> (&quot;disk free&quot;) shows disk space usage: the file system, total, used and available space, and the mount point. It helps you monitor space on mounted file systems and identify them and where they are mounted.</p>
+<pre><code class="language-bash"># df shows free space of the mounted filesystems; -h human-readable sizes
+df -h</code></pre>
+<p>For the file system that holds one directory:</p>
+<pre><code class="language-bash"># the filesystem that holds this directory
+df -h /path/to/directory</code></pre>
+<p>Syntax: <code>df [options] [file|directory]</code>. The <code>-h</code> switch gives sizes in a human-readable format, such as kilobytes and megabytes.</p>
+<p><code>lsblk</code> lists block devices in a tree, with disks, partitions and how they relate, which makes the hierarchy easy to understand. Syntax: <code>lsblk [options]</code>.</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-a</code></td><td>shows all devices, including empty ones</td></tr><tr><td><code>-b</code></td><td>prints sizes in bytes</td></tr><tr><td><code>-d</code></td><td>does not list the devices that sit under a disk, such as its partitions (no slaves or holders)</td></tr><tr><td><code>-f</code></td><td>shows information about the file systems: type, label and UUID</td></tr></tbody></table>
+<pre><code class="language-bash"># lsblk lists block devices; -a also shows empty ones
+lsblk -a</code></pre>
+<pre><code class="language-bash"># -b prints sizes in bytes
+lsblk -b</code></pre>
+<pre><code class="language-bash"># -f shows filesystem type, label and UUID
+lsblk -f</code></pre>
+<p><code>df -h</code> shows the file systems, their sizes and where they are mounted. <code>lsblk</code> shows the disks and partitions and how they relate. With both, Sam knows where the new disk is.</p>
+<h2>Mount and unmount: <code>mount</code> and <code>umount</code></h2>
+<p>Mounting attaches a file system to the directory tree so you can use its files, and unmounting detaches it. Mounting makes the data available, and unmounting removes that access. You use <code>mount</code> for partitions, external drives, network shares and other storage, and you need <code>umount</code> before physically removing a device or disconnecting a network share. Doing both properly avoids data corruption and keeps the system stable.</p>
+<table><thead><tr><th>Command</th><th>Syntax</th><th>Switches</th></tr></thead><tbody><tr><td><code>mount</code></td><td><code>mount [options] device_name directory</code></td><td><code>-t</code> the file system type; <code>-o</code> mount options</td></tr><tr><td><code>umount</code></td><td><code>umount [options] directory</code></td><td><code>-l</code> lazy unmount: take it out of the directory tree now, clean up when the last program lets go; <code>-f</code> force unmount, for an NFS server that no longer answers</td></tr></tbody></table>
+<p>To mount an ext4 file system on <code>/dev/sdb1</code> at the directory <code>/mnt/data</code>:</p>
+<pre><code class="language-bash"># mount attaches the filesystem on /dev/sdb1 at /mnt/data; -t gives the
+# filesystem type
+mount -t ext4 /dev/sdb1 /mnt/data</code></pre>
+<p>To mount an NFS share from a remote server, with options:</p>
+<pre><code class="language-bash"># mount an NFS share from a server; -o gives mount options (rw = read-write)
+mount -t nfs -o rw,hard,intr server:/share /mnt/nfs</code></pre>
+<p>(The <code>intr</code> option is kept for backward compatibility; Linux has ignored it since kernel 2.6.25.) The <code>hard</code> in that line matters more than it looks: if the server goes silent, every program that touches <code>/mnt/nfs</code> waits for it, forever if need be. <a href="../../../../../fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">Why it hangs instead of failing</a> shows both choices on a real server.</p>
+<p>To unmount:</p>
+<pre><code class="language-bash"># umount detaches the filesystem mounted at /mnt/data
+umount /mnt/data</code></pre>
+<p>If a program still uses it, <code>umount</code> refuses with <code>target is busy</code>. The honest fix is to find that program and let it finish:</p>
+<pre><code class="language-bash"># fuser -vm lists the processes that use the filesystem mounted there
+sudo fuser -vm /mnt/data</code></pre>
+<p><code>umount -f</code> does not help here, although the name promises it: on a busy local disk it says <code>target is busy</code> too. It is made for an NFS server that stopped answering:</p>
+<pre><code class="language-bash"># -f gives up on an NFS server that does not answer
+sudo umount -f /mnt/nfs</code></pre>
+<p><code>umount -l</code> always seems to work, and that is the trap. The directory is empty at once, but a program with an open file keeps reading and writing to the disk behind it. So an empty directory after <code>-l</code> does not mean the disk is safe to pull out.</p>
+<h3>Do you have to say which type?</h3>
+<p>Not necessarily. Without <code>-t</code>, <code>mount</code> guesses the file system type itself, by looking at the device:</p>
+<pre><code class="language-bash"># mount without -t: the type is detected
+mount /dev/sdb1 /mnt/data</code></pre>
+<p>There is no fixed default type. <code>/etc/fstab</code> comes in elsewhere: it is the system configuration file that lists disk drives and partitions, their mount points and their file system types, and <code>mount</code> reads it when you name only the device or only the directory. If neither works, say the type explicitly with <code>-t</code>.</p>
+<h2>Links: <code>ln</code></h2>
+<p>Links let you reach the same data from several places, as a shortcut or a more efficient way to organize files. <code>ln</code> creates them, in two kinds:</p>
+<table><thead><tr><th></th><th>Hard link</th><th>Symbolic link (symlink)</th></tr></thead><tbody><tr><td>What it is</td><td>another directory entry that points to the same inode, which holds the file&#x27;s data</td><td>a special file that points to another file or directory, more like a shortcut in Windows</td></tr><tr><td>Disk space</td><td>doesn&#x27;t occupy additional disk space</td><td>occupies its own disk space</td></tr><tr><td>Changes</td><td>a change made through one hard link shows in all the others</td><td>the symlink points at the original, so it follows the file; if the original goes away, the symlink is left pointing at nothing</td></tr><tr><td>Across file systems</td><td>cannot span different file systems</td><td>can</td></tr><tr><td>Command</td><td><code>ln target link_name</code> (the default)</td><td><code>ln -s target link_name</code></td></tr></tbody></table>
+<p>Syntax: <code>ln [options] target link_name</code>. <code>-s</code> makes symbolic links instead of hard links, and <code>-t</code> names the directory where the link is created.</p>
+<pre><code class="language-bash"># ln makes a hard link: a second name for the same file
+ln /path/to/original-file /path/to/hard-link</code></pre>
+<pre><code class="language-bash"># ln -s makes a symbolic link: a small file that points to a path
+ln -s /path/to/original-file /path/to/symlink</code></pre>
+<p>Three real examples. A hard link <code>backup.txt</code> for <code>data.txt</code>, in the same directory:</p>
+<pre><code class="language-bash"># This creates a hard link in the same directory.
+ln data.txt backup.txt</code></pre>
+<p>A symbolic link <code>shortcut</code>, for <code>document.pdf</code> in <code>/home/user/documents</code>:</p>
+<pre><code class="language-bash"># This creates a symbolic link in a different directory.
+ln -s /home/user/documents/document.pdf /path/to/shortcut</code></pre>
+<p>And a symbolic link created in a chosen directory with <code>-t</code>:</p>
+<pre><code class="language-bash"># This creates a symbolic link in the specified target directory.
+ln -s -t /path/to/target-directory /path/to/symlink-directory</code></pre>
+<p>When you make symlinks, give the full path to the target file or directory.</p>
+<h2>Locate: <code>find</code> and <code>locate</code></h2>
+<p>Locating files, configuration files or specific data, efficiently, is an essential skill. There are two tools with different strengths: <code>find</code> walks the file system and checks each file against your criteria, and <code>locate</code> looks up a pre-built database, which makes it faster, but it may not have the most up-to-date results.</p>
+<table><thead><tr><th></th><th><code>find</code></th><th><code>locate</code></th></tr></thead><tbody><tr><td>Syntax</td><td><code>find [path] [expression]</code>: <code>[path]</code> is where to start, <code>[expression]</code> the criteria</td><td><code>locate [options] pattern</code></td></tr><tr><td>Strength</td><td>powerful and flexible: criteria such as name, type, size and timestamps, and it can run commands on what it finds with <code>-exec</code></td><td>fast: it searches a pre-built database; case-insensitive and regular-expression search; statistics about the database</td></tr><tr><td>Catch</td><td>slower; granular control</td><td>results may be out of date until the database is rebuilt</td></tr></tbody></table>
+<p>The <code>find</code> switches:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-name pattern</code></td><td>files and directories with a specific name pattern</td></tr><tr><td><code>-type type</code></td><td>the type of file to search for: <code>-type f</code> for files, <code>-type d</code> for directories</td></tr><tr><td><code>-size size</code></td><td>files of a specific size</td></tr><tr><td><code>-exec command {} \;</code></td><td>executes a command on the found items</td></tr><tr><td><code>-ctime n</code>, <code>-mtime n</code></td><td>files whose status changed (<code>-ctime</code>) or data was modified (<code>-mtime</code>) <code>n</code> days ago; write <code>-n</code> (for example <code>-mtime -7</code>) for &quot;within the last n days&quot;</td></tr><tr><td><code>-maxdepth levels</code></td><td>limits the search depth to that number of directory levels</td></tr><tr><td><code>-mindepth levels</code></td><td>the minimum directory depth for the search</td></tr></tbody></table>
+<p>The <code>locate</code> switches:</p>
+<table><thead><tr><th>Switch</th><th>What it does</th></tr></thead><tbody><tr><td><code>-i</code></td><td>case-insensitive search</td></tr><tr><td><code>-r</code></td><td>treats the pattern as a regular expression</td></tr><tr><td><code>-e</code></td><td>prints only the entries that still exist</td></tr><tr><td><code>-b</code></td><td>matches the pattern only against the file name, not the folder path</td></tr><tr><td><code>-l n</code></td><td>limits the number of results to <code>n</code></td></tr><tr><td><code>-S</code></td><td>shows statistics about the database (<code>mlocate</code>, as on Red Hat 9; see below)</td></tr></tbody></table>
+<p>To find files with a specific name:</p>
+<pre><code class="language-bash"># find searches from this folder; -name matches the file name
+find /path/to/search -name &quot;filename&quot;</code></pre>
+<p>To find the files that contain a text pattern, combine <code>find</code> with <code>grep</code>:</p>
+<pre><code class="language-bash"># -type f only files; -exec runs grep -l on each one ({} is the file name,
+# \; ends the command);
+# grep -l prints the names of the files that contain the pattern
+find /path/to/search -type f -exec grep -l &quot;pattern&quot; {} \;</code></pre>
+<p>Some concrete searches. Every file called <code>file.txt</code> under the current directory:</p>
+<pre><code class="language-bash"># search from the current folder (.) for files named file.txt
+find . -name &quot;file.txt&quot;</code></pre>
+<p>The files modified in the last 7 days in <code>/data</code>, listed with <code>ls -l</code>:</p>
+<pre><code class="language-bash"># -type f only files; -mtime -7 modified within the last 7 days; -exec ...
+# {} \; runs ls -l on each match
+find /data -type f -mtime -7 -exec ls -l {} \;</code></pre>
+<p>Every file larger than 10 MB under the home directory:</p>
+<pre><code class="language-bash"># ~/ is your home folder; -size +10M means bigger than 10 MiB
+find ~/ -type f -size +10M</code></pre>
+<p>And <code>locate</code>. Anything with &quot;document&quot; in its name, fast:</p>
+<pre><code class="language-bash"># locate searches a prebuilt file-name database (fast)
+locate pattern</code></pre>
+<pre><code class="language-bash"># find paths containing the word document
+locate document</code></pre>
+<p>A case-insensitive search for names that begin with &quot;backup&quot; (the <code>^</code> means &quot;starts with&quot;, which needs <code>-r</code>, the regular expression switch):</p>
+<pre><code class="language-bash"># -i ignore case; -r the pattern is a regular expression; -b match only the
+# file name (not the folder path); ^ = starts with
+locate -i -r -b &quot;^backup&quot;</code></pre>
+<p>The database statistics:</p>
+<pre><code class="language-bash"># -S prints statistics about the locate database
+locate -S</code></pre>
+<p>On Ubuntu the command behind <code>locate</code> is <code>plocate</code>, a newer and faster one, which has no <code>-S</code>: it answers <code>invalid option -- &#x27;S&#x27;</code>.</p>
+<p>If the database is out of date, rebuild it, which needs root:</p>
+<pre><code class="language-bash"># updatedb rebuilds that database (needs root)
+sudo updatedb</code></pre>
+<p>Reach for <code>find</code> when you need specific criteria and want current results, and for <code>locate</code> for a quick search by file name.</p>
+<p>Sam found the disk, mounted it and linked the old path to the new one. One more thing the data centre does for him: it lets him pretend to have more machines than he does.</p>
+<h2>File system questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why identify file systems and devices?</td><td>It is essential for managing storage: you learn which file systems are available, which devices are connected and how they are organized, which you need for mounting, unmounting and managing storage.</td></tr><tr><td>When do you use <code>mount</code>?</td><td>When you need to make the content of a storage device accessible to your file system: partitions, external drives, network shares and other storage, attached to specific directories.</td></tr><tr><td>Mounting versus unmounting?</td><td>Mounting attaches a storage device&#x27;s content to a directory in the hierarchy, which makes the data available. Unmounting detaches it, which makes it inaccessible.</td></tr><tr><td>How do you identify file systems and devices?</td><td>With <code>df</code> (disk space usage and mounted file systems) and <code>lsblk</code> (block devices, including disks and partitions).</td></tr><tr><td>What are symbolic links?</td><td>Files that act as pointers to other files or directories: a convenient way to reference them without duplicating data. They are created with <code>ln -s</code>.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/file-systems">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

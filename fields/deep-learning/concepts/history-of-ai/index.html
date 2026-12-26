@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Four Dots That Stopped a Field: A Short History of AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/history-of-ai/">
+<meta name="description" content="One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Four Dots That Stopped a Field: A Short History of AI">
+<meta property="og:description" content="One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/history-of-ai/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/history-of-ai/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/deep-learning/concepts/history-of-ai"></script>
+<main>
+<h1>Four Dots That Stopped a Field: A Short History of AI</h1>
+<p><em>One straight line, four dots, and a field that went cold. The history of AI from the 1958 perceptron to the transformer, told through a puzzle you can fail at yourself in ten seconds.</em></p>
+<p><img src="../../../../fields/deep-learning/concepts/images/ai-four-dots.svg" alt="Four dots on the corners of a square, two filled and two empty, on opposite corners. A straight line keeps turning, trying to put the filled dots on one side and the empty ones on the other. It never gets more than three of four right." loading="lazy"></p>
+<p>One straight line. Filled dots on one side, empty dots on the other. Go on, try. Ten seconds.</p>
+<p>You can&#x27;t. Nobody can. In 1969 two professors proved it in a book, and it helped send a whole field into the cold.</p>
+<p>The strange part is that the way out was known, and it&#x27;s one more line.</p>
+<h2>A machine that learns by being wrong</h2>
+<p>Eleven years earlier, everyone was in love. In July 1958 the US Office of Naval Research showed off an IBM 704, a computer the size of a room, that was fed punch cards marked on the left or on the right. Nobody told it the rule. After 50 tries it had found it. <em>The New Yorker</em> called the idea &quot;the first serious rival to the human brain ever devised&quot;.</p>
+<p>The idea was the <strong>perceptron</strong>, by a psychologist named Frank Rosenblatt. For something that rivals the human brain, it&#x27;s short:</p>
+<pre><code class="language-python">got = int(a * x + b * y + c &gt; 0)     # add things up, say yes or no
+miss = want - got                    # was I wrong?
+a += miss * x                        # if so, nudge. If not, relax
+b += miss * y
+c += miss</code></pre>
+<p>That&#x27;s the learning. When it&#x27;s right it does nothing. When it&#x27;s wrong it leans a little toward the right answer, and tries again.</p>
+<p>It works, too. So what did the two professors find?</p>
+<h2>What one line can&#x27;t do</h2>
+<p>Look at the first line of that code: <code>a*x + b*y + c &gt; 0</code>. On paper, that&#x27;s a straight line. Yes on one side, no on the other. Whatever the perceptron learns, it can only ever draw one of those.</p>
+<p><img src="../../../../fields/deep-learning/concepts/images/ai-sc-lines.svg" alt="A square with four dots in four versions. AND and OR are each split by one straight line. For XOR the filled dots sit on opposite corners, and one line gets three of four right at best. Two lines catch both filled dots between them." loading="lazy"></p>
+<ol><li><strong>AND</strong>: yes only when both inputs are 1. One line does it. The perceptron needed 6 rounds.</li><li><strong>OR</strong>: yes when at least one is. Easier still: 4 rounds.</li><li><strong>XOR</strong>: yes when exactly one is. After 1,000 rounds it&#x27;s still wrong. The best any line can do is 3 of 4.</li><li>Two lines, and the filled dots are caught in between. That needs two perceptrons, and a third to combine them.</li></ol>
+<p>Marvin Minsky and Seymour Papert put the proof in a book called <em>Perceptrons</em>. They knew about step 4. The trouble was the ones in the middle: when the final answer is wrong, <em>which</em> of them made the mistake, and how do you nudge it? Nobody had a good way to tell.</p>
+<p>Money hates that kind of question. It went elsewhere.</p>
+<h2>Winter, a summer, and another winter</h2>
+<p>The rest of AI wasn&#x27;t doing better. The name had been around since a 1955 proposal for a summer workshop at Dartmouth, and most people in the field worked with symbols and rules, not with brain-like machines. The demos were lovely. In 1973 Sir James Lighthill was asked to look into it for the UK&#x27;s Parliament, and reported that the methods solved toys and fell apart on real problems. Britain cut its funding hard. In the US, DARPA was cutting too.</p>
+<p>They called it the <strong>AI winter</strong>.</p>
+<p>Then rules had their summer. In the 1980s companies bought <strong>expert systems</strong>: sit the expert down, write out what they know as rules, let the computer follow them. One called XCON configured orders for the computer maker DEC, and it saved real money. It also grew to thousands of rules, and somebody had to keep every one of them true.</p>
+<p>In 1987 the market for the special computers that ran such programs collapsed. Winter again. If you&#x27;re keeping count, that&#x27;s twice that a demo was mistaken for a product.</p>
+<h2>The blame, passed backwards</h2>
+<p>In between, almost quietly, somebody had answered the question about the ones in the middle.</p>
+<p>In 1986 David Rumelhart, Geoffrey Hinton and Ronald Williams published a short paper in <em>Nature</em>. Swap the hard yes/no for a smooth curve, and you can work backwards from the mistake and calculate how much each one in the middle contributed. Everybody gets nudged by exactly their share of the blame. It&#x27;s called <strong>back-propagation</strong>. They weren&#x27;t the first to think of it, but theirs is the paper that made people use it.</p>
+<p>Four dots, two units in the middle, 20,000 rounds:</p>
+<pre><code class="language-text">wanted  [0, 1, 1, 0]
+got     [0.02, 0.98, 0.98, 0.02]
+solved from 17 of 20 random starts</code></pre>
+<p>Solved. Seventeen years late, with two extra units.</p>
+<p>Read the last line too, though. Three starts out of twenty got stuck and never found it. For years that was life with neural networks: right idea, bad days. (<a href="../../../../fields/deep-learning/concepts/basics/">Jun&#x27;s ten-layer network</a> had nothing but bad days, and that page shows why.)</p>
+<p>So they had the answer in 1986. What were they waiting for?</p>
+<h2>They were waiting for graphics cards</h2>
+<p>And for photographs. The method was right, and it was starving.</p>
+<p>In 2012 three researchers in Toronto, Hinton among them, entered an image-recognition contest with a network of 60 million weights. It had learned from more than a million labelled photos, on two graphics cards made for playing games. The score is how often the right answer wasn&#x27;t even in the first five guesses:</p>
+<table><thead><tr><th>ImageNet contest, 2012</th><th>Missed</th></tr></thead><tbody><tr><td>Second place</td><td>26.2%</td></tr><tr><td>Theirs, <strong>AlexNet</strong></td><td><strong>15.3%</strong></td></tr></tbody></table>
+<p>Most of the recipe was old: layers, back-propagation, and <a href="../../../../fields/deep-learning/concepts/convolution/">convolutions</a> from the 1980s. What had changed was how much you could feed it, and a few tricks to keep a deep network trainable.</p>
+<p>Five years later, &quot;Attention Is All You Need&quot; threw out the word-by-word reading of <a href="../../../../fields/deep-learning/concepts/sequence-models/">sequence models</a> and looked at all the words together. That&#x27;s the <strong>transformer</strong>, the thing under today&#x27;s chatbots. One of its selling points should sound familiar by now: it runs well on parallel hardware. You can feed it more.</p>
+<p>Every wave had a demo that worked and a simple case that didn&#x27;t. The perceptron&#x27;s fits on a napkin. When the next breakthrough arrives, find its four dots before you plan around it.</p>
+<blockquote><p><strong>If you keep one thing:</strong> the perceptron wasn&#x27;t wrong. It was one layer short, and it took seventeen years to learn how to train that layer, and twenty-six more to feed it.</p></blockquote>
+<table><thead><tr><th>Year</th><th>What happened</th><th>What it left behind</th></tr></thead><tbody><tr><td>1955</td><td>The Dartmouth proposal</td><td>The name &quot;artificial intelligence&quot;</td></tr><tr><td>1958</td><td>Rosenblatt&#x27;s perceptron</td><td>Learning from mistakes</td></tr><tr><td>1969</td><td><em>Perceptrons</em>, Minsky and Papert</td><td>Proof that one layer isn&#x27;t enough</td></tr><tr><td>1973</td><td>The Lighthill report</td><td>The first winter</td></tr><tr><td>1980s</td><td>Expert systems, XCON</td><td>Rules work, until you maintain them</td></tr><tr><td>1986</td><td>Back-propagation in <em>Nature</em></td><td>A way to teach the middle</td></tr><tr><td>1987</td><td>The Lisp machine market collapses</td><td>The second winter</td></tr><tr><td>2012</td><td>AlexNet</td><td>Data and GPUs change the result</td></tr><tr><td>2017</td><td>The transformer</td><td>The base of today&#x27;s language models</td></tr></tbody></table>
+<p>Which leaves the question for today&#x27;s machines. They write, they draw, they pass exams. What are <em>their</em> four dots?</p>
+<p>If you want to see the middle layers do real work, <a href="../../../../fields/deep-learning/concepts/basics/">start with the basics</a>.</p>
+<h2>Run it yourself</h2>
+<p>Both need Python and nothing else.</p>
+<pre><code class="language-python"># perceptron.py: Rosenblatt&#x27;s rule on three tiny puzzles
+points = [(0, 0), (0, 1), (1, 0), (1, 1)]        # the four possible inputs
+puzzles = {&quot;AND&quot;: [0, 0, 0, 1],                  # yes when both are 1
+           &quot;OR&quot;:  [0, 1, 1, 1],                  # yes when any is 1
+           &quot;XOR&quot;: [0, 1, 1, 0]}                  # yes when they differ
+
+
+def learn(answers, rounds=1000):
+    a = b = c = 0                                # two weights and an offset
+    for n in range(1, rounds + 1):               # go over the dots again
+        mistakes = 0
+        for (x, y), want in zip(points, answers):
+            got = int(a * x + b * y + c &gt; 0)     # the whole machine
+            miss = want - got                    # 0 when it was right
+            a += miss * x                        # nudge only when wrong
+            b += miss * y
+            c += miss
+            mistakes += miss != 0
+        if mistakes == 0:                        # a clean round: done
+            return f&quot;solved in round {n}: {a}*x + {b}*y + {c} &gt; 0&quot;
+    return f&quot;still wrong after {rounds} rounds&quot;
+
+
+for name, answers in puzzles.items():
+    print(name, learn(answers))</code></pre>
+<pre><code class="language-text">AND solved in round 6: 2*x + 1*y + -2 &gt; 0
+OR solved in round 4: 1*x + 1*y + 0 &gt; 0
+XOR still wrong after 1000 rounds</code></pre>
+<pre><code class="language-python"># hidden.py: the same four dots, with a middle layer
+import math, random
+
+points = [(0, 0), (0, 1), (1, 0), (1, 1)]    # the inputs
+xor = [0, 1, 1, 0]                           # yes when they differ
+
+
+def smooth(z):                               # a soft yes/no, from 0 to 1
+    return 1 / (1 + math.exp(-z))
+
+
+def train(seed, rounds=20000, rate=0.5):
+    r = random.Random(seed)                  # random starting weights
+    w = [[r.uniform(-1, 1) for _ in range(3)] for _ in range(2)]   # middle
+    v = [r.uniform(-1, 1) for _ in range(3)]                       # final
+
+    def run(x, y):                           # forward: middle, then final
+        h = [smooth(p * x + q * y + s) for p, q, s in w]
+        return h, smooth(v[0] * h[0] + v[1] * h[1] + v[2])
+
+    for _ in range(rounds):
+        for (x, y), want in zip(points, xor):
+            h, out = run(x, y)
+            d = (out - want) * out * (1 - out)        # blame at the end
+            for i in range(2):
+                e = d * v[i] * h[i] * (1 - h[i])      # blame passed back
+                v[i] -= rate * d * h[i]               # nudge the final one
+                for k, value in enumerate((x, y, 1)):
+                    w[i][k] -= rate * e * value       # nudge the middle
+            v[2] -= rate * d
+    return [run(x, y)[1] for x, y in points]
+
+
+print(&quot;wanted &quot;, xor)
+print(&quot;got    &quot;, [round(o, 2) for o in train(seed=0)])
+good = sum([round(o) for o in train(s)] == xor for s in range(20))
+print(f&quot;solved from {good} of 20 random starts&quot;)</code></pre>
+<p>Run with Python 3.14.4. &quot;3 of 4 at best&quot; comes from trying every combination of weights on a grid. This is a short history with one thread through it: search, games, speech, robots and reinforcement learning all deserve their own cup.</p>
+<h2>References</h2>
+<ul><li><a href="https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon">Professor&#x27;s perceptron paved the way for AI, 60 years too soon</a>, Cornell Chronicle, 2019: the 1958 demonstration and the press.</li><li><a href="https://en.wikipedia.org/wiki/Perceptron">Perceptron</a>, Wikipedia: Minsky and Papert&#x27;s result, and what is often misquoted about it.</li><li><a href="https://en.wikipedia.org/wiki/AI_winter">AI winter</a>, Wikipedia: the Lighthill report, DARPA, expert systems and Lisp machines.</li><li><a href="https://en.wikipedia.org/wiki/Xcon">XCON</a>, Wikipedia: its rules and savings.</li><li>J. McCarthy and others, <a href="http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf">A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence</a>, 1955.</li><li>D. Rumelhart, G. Hinton, R. Williams, <a href="https://www.nature.com/articles/323533a0">Learning representations by back-propagating errors</a>, <em>Nature</em>, 1986.</li><li>A. Krizhevsky, I. Sutskever, G. Hinton, <a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">ImageNet Classification with Deep Convolutional Neural Networks</a>, 2012.</li><li>A. Vaswani and others, <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, 2017.</li></ul>
+<p><a href="../../../../#/fields/deep-learning/concepts/history-of-ai">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

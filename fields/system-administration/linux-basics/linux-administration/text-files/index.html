@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 4: Creating, Viewing, and Editing Text Files</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/text-files/">
+<meta name="description" content="Send output into a file with &gt; and &gt;&gt;, and edit text with vi, nano or a graphical editor, including how to save and leave vi.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 4: Creating, Viewing, and Editing Text Files">
+<meta property="og:description" content="Send output into a file with &gt; and &gt;&gt;, and edit text with vi, nano or a graphical editor, including how to save and leave vi.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/text-files/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/text-files/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/text-files"></script>
+<main>
+<h1>Chapter 4: Creating, Viewing, and Editing Text Files</h1>
+<p><em>Send output into a file with &gt; and &gt;&gt;, and edit text with vi, nano or a graphical editor, including how to save and leave vi.</em></p>
+<p>A small favour for a colleague: Rafael needs what is on Sam&#x27;s screen.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-24.png" alt="Section title card with the prompt line creating_viewing_and_editing_text_files" loading="lazy"></p>
+<p>Thursday, 11:30. Rafael wants to see exactly what the server printed, and Sam is not going to paste forty lines into a chat. So the output goes into a file, and the file goes to Rafael. Text files are how Linux is configured, scripted and administered, so this chapter is about three things: sending output into files, editing them in the terminal, and editing them with a window.</p>
+<h2>Sending output into a file: <code>&gt;</code> and <code>&gt;&gt;</code></h2>
+<p>By default a command prints to the screen. Redirection sends that output to a file, or on to another program. Two operators do the file part:</p>
+<table><thead><tr><th>Operator</th><th>What it does</th></tr></thead><tbody><tr><td><code>&gt;</code></td><td>Redirects output to a file, and overwrites the file if it exists.</td></tr><tr><td><code>&gt;&gt;</code></td><td>Appends output to the end of an existing file.</td></tr></tbody></table>
+<pre><code class="language-bash"># Redirect the output of a command to a file (overwrite if it exists)
+command &gt; output.txt
+
+# Append the output of a command to an existing file
+command &gt;&gt; output.txt</code></pre>
+<p>The difference is one character, and it matters: <code>&gt;</code> creates a file or replaces what was in it, while <code>&gt;&gt;</code> adds to it without touching what is already there. When in doubt, ask yourself which of the two you would rather get wrong.</p>
+<h2>Editing in the terminal: <code>vi</code> and <code>nano</code></h2>
+<p>Linux has text editors that run in the terminal, both popular, and both open (or create) the file you name:</p>
+<table><thead><tr><th>Command</th><th>What it is</th></tr></thead><tbody><tr><td><code>vi</code> (vim)</td><td>A powerful, modal editor, with modes for navigating, inserting and running commands.</td></tr><tr><td><code>nano</code></td><td>A straightforward, user-friendly editor with basic editing capabilities.</td></tr></tbody></table>
+<pre><code class="language-bash"># vi is a terminal text editor
+vi filename.txt
+
+# nano is a simpler terminal text editor
+nano filename.txt</code></pre>
+<p>Nano shows you what to do. Vi does not, so here is the first thing to know: in <code>vi</code> you press <code>i</code> to enter insert mode and type, and <code>Esc</code> to leave it. Vim has three primary modes (Normal, Insert and Visual), and <code>Esc</code> takes you back to Normal mode, where you run commands. To save and exit, go to Normal mode and type <code>:wq</code>, then press <code>Enter</code>.</p>
+<h2>Editing with a window: <code>gedit</code> and <code>mousepad</code></h2>
+<p>In a graphical environment, editors such as Gedit and Mousepad do the same job with menus and keyboard shortcuts.</p>
+<table><thead><tr><th>Command</th><th>What it opens</th></tr></thead><tbody><tr><td><code>gedit</code></td><td>the Gedit graphical text editor</td></tr><tr><td><code>mousepad</code></td><td>the Mousepad graphical text editor</td></tr></tbody></table>
+<pre><code class="language-bash"># gedit is a graphical text editor
+gedit filename.txt</code></pre>
+<p>Graphical editors are the friendlier choice for long edits. <code>vi</code> and <code>nano</code> are what you reach for in a terminal session, for a quick change on a server that has no desktop at all.</p>
+<p>Rafael got his file, and Sam got a lesson: output goes where you point it, and text is the language of the system. Files are readable by someone, though. Who is that someone? That is Chapter 5: users and groups.</p>
+<h2>Interview round</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why are text files essential for system administration?</td><td>They store configuration data, scripts and system information, which allows easy configuration management and automation.</td></tr><tr><td>Command-line editors (<code>vi</code>, <code>nano</code>) versus graphical ones (Gedit): when do you use which?</td><td>Command-line editors are for terminal sessions and quick edits. Graphical editors have a friendlier interface and are preferred for more extensive editing.</td></tr><tr><td>How do you create a text file, and open it in <code>vi</code>?</td><td>Create it with <code>touch</code> and edit it with <code>vi filename.txt</code>. For an existing file, <code>vi existing_file.txt</code>.</td></tr><tr><td>What are the modes in Vim, and how do you switch?</td><td>Normal, Insert and Visual. <code>Esc</code> goes from Insert to Normal, and <code>i</code> enters Insert. Commands run in Normal mode.</td></tr><tr><td>Why use Vim, and how do you save and exit?</td><td>It is highly configurable, with powerful text manipulation and a strong community. Press <code>Esc</code>, type <code>:wq</code>, press <code>Enter</code>.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/text-files">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

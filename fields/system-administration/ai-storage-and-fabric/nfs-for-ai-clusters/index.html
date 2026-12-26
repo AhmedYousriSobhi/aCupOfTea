@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NFS: Everyone&#x27;s File Server, Until It Stops Answering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">
+<meta name="description" content="What one cat costs over NFS, why 10,000 small files are slow, why a hung server freezes every login, and where nconnect and pNFS help. Measured on a real server.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="NFS: Everyone&#x27;s File Server, Until It Stops Answering">
+<meta property="og:description" content="What one cat costs over NFS, why 10,000 small files are slow, why a hung server freezes every login, and where nconnect and pNFS help. Measured on a real server.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters"></script>
+<main>
+<h1>NFS: Everyone&#x27;s File Server, Until It Stops Answering</h1>
+<p><em>What one cat costs over NFS, why 10,000 small files are slow, why a hung server freezes every login, and where nconnect and pNFS help. Measured on a real server.</em></p>
+<blockquote><p><strong>Part 3 of the [Storage and Fabric for AI Clusters series](/fields/system-administration/ai-storage-and-fabric/README.md).</strong> The story is invented. The output is real: one throwaway VM (Rocky Linux 9, kernel 5.14, nfs-utils 2.5.4) that was both server and client, mounted over NFS 4.2.</p></blockquote>
+<hr>
+<h2>The morning nobody could log in</h2>
+<p>At 09:05 the chat fills up. Logins hang. <code>ls</code> hangs. A training job that was fine at 09:00 is still &quot;running&quot; and has printed nothing since.</p>
+<p>Dana opens a session on a compute node, types <code>cat /nfs/two.bin</code>, and gets the most annoying answer a computer can give: none.</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/nfs-server-stop.gif" alt="Terminal recording: the NFS server is stopped, cat on a file prints nothing, the kernel logs that the server is not responding, and 21 seconds later the server returns and cat finishes with all 20480 bytes" loading="lazy"></p>
+<p>No error, no timeout, no prompt. She does what everyone does and reaches for the reboot button on the <em>node</em>.</p>
+<p>Wrong machine. The node is doing exactly what it was told. To see why, let&#x27;s look at what it was told, starting with a day when everything works.</p>
+<hr>
+<h2>What one <code>cat</code> really does</h2>
+<p>You have files. You have many machines that want to see the same files. So one machine keeps them and answers questions, and the others ask. That is NFS, and it has been the answer since 1984. Hanging the remote folder somewhere on your node, such as <code>/nfs</code>, is called <strong>mounting</strong> it, and from then on it looks like any other folder.</p>
+<p>The word to hold on to is <em>ask</em>. The disk isn&#x27;t on your node, so everything you do to a file becomes a message to the server, and a reply. Here is a 20 KB file being read, caught on the wire:</p>
+<pre><code class="language-text"># tshark on port 2049, while &quot;cat /nfs/one.bin&quot; runs (trimmed)
+Call   ACCESS                      # may this user look in the folder?
+Reply  ACCESS
+Call   OPEN   one.bin              # open this name for me
+Reply  OPEN
+Call   READ   Offset: 0 Len: 20480 # give me the bytes
+Reply  READ
+Call   CLOSE                       # done
+Reply  CLOSE</code></pre>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/nfs-sc-cat.svg" alt="A GPU node and an NFS server exchanging four messages for one cat: ACCESS, OPEN, READ and CLOSE" loading="lazy"></p>
+<ol><li>A node wants <code>one.bin</code>. The disk is on the other side.</li><li>ACCESS: is this user allowed in the folder?</li><li>OPEN: the name travels with the request.</li><li>READ: the only one of the four that carries your data.</li><li>CLOSE: four round trips, for 20 KB.</li></ol>
+<p>Four questions, one of them useful. Harmless for one file. So what happens when a data loader asks for ten thousand?</p>
+<hr>
+<h2>Same bytes, sixty times the wait</h2>
+<p>I made 10,000 files of 20 KB, then packed the same files into one <code>shard.tar</code>. Then I read both over NFS, one after the other.</p>
+<p>The first run had almost no network in the way. For the second I added 0.1 ms of delay in each direction, to stand in for the switches between a node and its server.</p>
+<table><thead><tr><th>Read over NFS</th><th>Round trip 0.05 ms</th><th>Round trip 0.3 ms</th></tr></thead><tbody><tr><td>10,000 small files, 205 MB</td><td>1.75 s</td><td><strong>8.29 s</strong></td></tr><tr><td>one <code>shard.tar</code>, 220 MB</td><td>0.10 s</td><td><strong>0.14 s</strong></td></tr></tbody></table>
+<p>Same samples. With a very ordinary network delay, the loose files took about 60 times longer.</p>
+<p>The client&#x27;s own counters say why:</p>
+<pre><code class="language-text"># per-operation counts from /proc/self/mountstats
+                 small files    shard.tar
+OPEN                   10000            1
+READ                   10000          420
+CLOSE                  10000            1</code></pre>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/nfs-in-flight.svg" alt="Small files go one question at a time: open, wait, read, wait, close, wait. One shard is opened once and then many reads are in flight together" loading="lazy"></p>
+<p>30,000 questions against about 420. And the shard&#x27;s 420 reads are sent ahead, many at once, while the small files wait politely: open, wait, read, wait, close, wait.</p>
+<p>So a faster disk in the server fixes nothing here. The disk was never what you were waiting for. You were waiting for the <em>trips</em>.</p>
+<p>Time lost is roughly the number of round trips, times the round-trip time, divided by how many are in flight at once. Bandwidth isn&#x27;t in that sentence at all. Packing files attacks the first number, and more loader workers attack the last one.</p>
+<p>Fine, that is slow. Dana&#x27;s problem is not slow. It is <em>stopped</em>.</p>
+<hr>
+<h2>Why it hangs instead of failing</h2>
+<p>Picture the client&#x27;s position. It asked a question and no reply came. The server could be gone, or rebooting, or just slow. The client can&#x27;t tell which.</p>
+<p>So somebody has to choose what happens next, and that somebody was whoever wrote the mount options.</p>
+<p><strong>Hard</strong> is the default: keep asking, forever. The program waits, and nothing is lost. <strong>Soft</strong> (and its more honest cousin <strong>softerr</strong>): give up after a few tries and hand the program an error.</p>
+<p>I stopped the server and tried both.</p>
+<table><thead><tr><th></th><th><code>hard</code> (the default)</th><th><code>softerr,timeo=50,retrans=2</code></th></tr></thead><tbody><tr><td>While the server was down</td><td><code>cat</code> waited</td><td><code>cat</code> waited 15 s</td></tr><tr><td>What <code>cat</code> got</td><td>all 20,480 bytes, one second after the server came back</td><td><code>Connection timed out</code></td></tr><tr><td>The kernel log</td><td><code>not responding, still trying</code>, later <code>server ... OK</code></td><td>not captured</td></tr></tbody></table>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/nfs-hard-soft.svg" alt="Three timelines. The server does not answer for 20 seconds, then is back. With hard, cat waits and then gets all its bytes. With softerr, cat gives up after 15 seconds with a time-out" loading="lazy"></p>
+<p>Read the left column again: the server was gone for 20 seconds, and the program never knew. That is the design working. A training job survives a server reboot, and all it loses is time.</p>
+<p>&quot;Then soft sounds friendlier, at least I get my prompt back.&quot; It does, until a <em>write</em> gives up halfway and the program doesn&#x27;t check. The man page says it plainly: a soft timeout can cause silent data corruption in certain cases. Hung is annoying. Corrupt is a different week.</p>
+<h3>What a hang looks like from outside</h3>
+<p>This is the waiting <code>cat</code>, in <code>ps</code>:</p>
+<pre><code class="language-text"># the state column and the kernel function it sleeps in
+ PID STAT WCHAN                   CMD
+2249 D    rpc_wait_bit_killable   cat /nfs/two.bin</code></pre>
+<p><code>D</code> is uninterruptible sleep, and Linux counts it as load. After 20 seconds with one stuck <code>cat</code>, this idle VM&#x27;s one-minute load was 0.49 and climbing towards 1. Now picture 500 stuck processes on a login node: a load average in the hundreds and an idle CPU. That pair is the signature of a dead NFS mount.</p>
+<p>So the pager was right that something was wrong, and Dana was one click away from rebooting the only healthy machine in the story. She restarts <code>nfs-server</code> on the <em>server</em>, and 500 prompts come back at once.</p>
+<p>One more surprise is worth meeting before it meets you. It shows up when everything is healthy.</p>
+<hr>
+<h2>Two nodes, one file, two answers</h2>
+<p>Two nodes watch the same log. Node A adds a line. What does node B see?</p>
+<p>It depends how B looks. Asking the server about every <code>stat</code> would drown it in questions, so the client remembers file attributes for a few seconds. I mounted the shared folder (NFS calls it the <em>export</em>) twice, to play both nodes:</p>
+<p><img src="../../../../fields/system-administration/ai-storage-and-fabric/images/nfs-sc-stale.svg" alt="Two nodes sharing one file: node A appends, node B&#x27;s stat still says 4 bytes from its cache, and opening the file reads all 8" loading="lazy"></p>
+<ol><li>Both nodes know the file: 4 bytes.</li><li>A appends a line and closes the file. The server has 8 bytes now.</li><li>B runs <code>stat</code> and still sees 4, from its own cache. It took about 2 seconds to catch up.</li><li>B <em>opens</em> the file and gets the new content at once.</li></ol>
+<p>Step 4 is a promise with a name, <strong>close-to-open</strong>: what one client wrote and closed, the next client to <em>open</em> the file will see. Between those two moments, no promises.</p>
+<p>In a cluster this appears as &quot;the job says the file isn&#x27;t there, but I can see it&quot;. The usual cause is a script that polls for a marker file from another node. Give it a few seconds before you call it a bug.</p>
+<p>(Newer mounts can hide this by accident. Two processes on the <em>same</em> node share one cache, so test it from two nodes.)</p>
+<hr>
+<h2>Making one server go further</h2>
+<p>At some point the single server is the limit, and you have three honest ways to push.</p>
+<table><thead><tr><th>Option</th><th>What it changes</th><th>What it doesn&#x27;t</th></tr></thead><tbody><tr><td><code>nconnect=8</code></td><td>the client opens 8 TCP connections instead of 1 (up to 16)</td><td>the server is still one server</td></tr><tr><td>NFS over <a href="../../../../fields/system-administration/ai-storage-and-fabric/rdma-infiniband-gpudirect/">RDMA</a> (<code>proto=rdma</code>)</td><td>less CPU and latency per message</td><td>needs an RDMA network and a server that speaks it</td></tr><tr><td><strong>pNFS</strong></td><td>the server hands out a map, and clients read from several data servers directly</td><td>only helps if your server supports it</td></tr></tbody></table>
+<p>The first is one word in the mount options. I checked it by counting connections: 1 without it, 8 with it.</p>
+<pre><code class="language-bash"># mount with eight TCP connections instead of one
+mount -t nfs -o vers=4.2,nconnect=8 server:/export/data /nfs
+# count the connections to the NFS port
+ss -tn state established &#x27;( dport = :2049 )&#x27;</code></pre>
+<p>The third one is a bigger idea. In parallel NFS, one server keeps the names and tells the client where the bytes are, and the client then collects them from many machines. The Linux client has it built in. The plain Linux <em>server</em> only offers it for shared block devices (disks that several machines can reach directly), so in practice pNFS means a vendor&#x27;s server.</p>
+<p>If &quot;ask one, then fetch from many&quot; sounds familiar, it should: it&#x27;s the whole idea of Lustre. That is where we go next.</p>
+<hr>
+<h2>So where does NFS belong in an AI cluster?</h2>
+<p>In the middle of everything, and in the path of nothing heavy.</p>
+<table><thead><tr><th>Give it to NFS</th><th>Keep it off NFS</th></tr></thead><tbody><tr><td>home folders, dotfiles, small scripts</td><td>checkpoints from many nodes at once</td></tr><tr><td>shared software and configs</td><td>the live training dataset, unless the server is built for it</td></tr><tr><td>anything edited by people</td><td>anything written by 500 processes together</td></tr></tbody></table>
+<p>One caution in the other direction: &quot;NFS&quot; on a quote doesn&#x27;t always mean one little server. Several AI storage products speak NFS to your nodes and spread the work over many machines behind it. <a href="../../../../fields/system-administration/ai-storage-and-fabric/ddn-and-the-storage-families/">Part 5</a> opens those boxes.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Reboot the server, not the client.</strong> High load, idle CPU and processes in <code>D</code> state point at the mount.</li><li><strong>Keep `hard` for anything you write.</strong> Choose <code>softerr</code> only for mounts you could lose without crying.</li><li><strong>Don&#x27;t put login on a mount that can hang.</strong> If a home server is down, admins still need a local account to get in.</li><li><strong>Pack small files</strong> before you ask for a faster server.</li><li><strong>Poll from another node with patience.</strong> <code>stat</code> can be a few seconds behind, an <code>open</code> is not.</li></ul>
+<p><strong>Next:</strong> <a href="../../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">part 4, Lustre under the hood</a>, where a server dies too, and this time <code>ls</code> keeps working.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">one cat over NFS 4.2 = ACCESS, OPEN, READ, CLOSE   (4 round trips)
+time lost = round trips x round-trip time / how many in flight
+hard (default) = wait forever, lose nothing
+softerr        = give up with ETIMEDOUT; dangerous for writes
+D state + high load + idle CPU = a mount is hanging; look at the SERVER
+close-to-open: written and closed there, then opened here = you see it
+nconnect=N  more TCP connections (max 16)      pNFS  data from many servers
+mountstats /nfs      what your client is really asking for</code></pre>
+<h3>References</h3>
+<ul><li><a href="https://man7.org/linux/man-pages/man5/nfs.5.html">nfs(5): mount options, <code>hard</code> / <code>soft</code> / <code>softerr</code>, <code>nconnect</code>, close-to-open</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8881.html">RFC 8881: NFS version 4.1, including pNFS</a></li><li><a href="https://docs.kernel.org/admin-guide/nfs/nfs-rdma.html">Linux kernel docs: NFS over RDMA</a> and <a href="https://docs.kernel.org/admin-guide/nfs/pnfs-block-server.html">pNFS block layout server</a></li><li><a href="https://blogs.oracle.com/linux/parallelize-nfs-with-pnfs">Oracle Linux blog: Parallelize NFS with pNFS</a></li><li><a href="https://www.vastdata.com/whitepaper/">The VAST white paper: NFS history and <code>nconnect</code></a></li></ul>
+<p><a href="../../../../#/fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

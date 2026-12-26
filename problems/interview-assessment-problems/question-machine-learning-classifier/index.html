@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Who Says Yes to the Bank? (Two Classifiers)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-machine-learning-classifier/">
+<meta name="description" content="An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Who Says Yes to the Bank? (Two Classifiers)">
+<meta property="og:description" content="An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-machine-learning-classifier/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-machine-learning-classifier/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/problems/interview-assessment-problems/question-machine-learning-classifier/"></script>
+<main>
+<h1>Who Says Yes to the Bank? (Two Classifiers)</h1>
+<p><em>An interview ML problem on bank customers: a logistic regression and a random forest that predict who opens a term deposit, why 93% accuracy can mean nothing, and which column gives the answer away.</em></p>
+<p>A bank wants to sell term deposits: you lock your money away for a while, and it pays you a little more for it. It has a list of customers and a phone. Whom should it call first?</p>
+<p>Here&#x27;s a model that gets 93% of the test customers right:</p>
+<pre><code class="language-python">def will_subscribe(customer):
+    return &quot;no&quot;          # to everybody, always</code></pre>
+<p>Of the 100 customers in the test file, 7 said yes. This model finds none of them, and it still scores 93%. The whole assignment is about not handing in a longer version of those two lines.</p>
+<h2>The question</h2>
+<p>Write a function <code>identify_customers(data_train, data_test)</code> that builds two classifiers. Both arguments are pandas DataFrames with the same columns:</p>
+<p>| Columns | What&#x27;s in them | |-|-| | <code>label</code> | 1 if the client subscribed to a term deposit, 0 if not | | <code>age</code>, <code>account</code>, <code>duration</code> | Whole numbers: the age, the account balance, and the time of being a customer (hold on to your doubts about that last one) | | 17 more | <code>yes</code> or <code>no</code>: married, has a loan, is a student, and so on |</p>
+<p>Inside the function:</p>
+<ol><li>Turn <code>yes</code> into 1 and <code>no</code> into 0 in the 17 columns, and leave the rest alone. Call the results <code>onehot_train</code> and <code>onehot_test</code>.</li><li>Compute <code>prep</code>, the share of clients in <code>onehot_train</code> who subscribed, rounded to 3 decimals.</li><li>Train a <code>LogisticRegression</code> on <code>onehot_train</code> with <code>class_weight={0: prep, 1: 1-prep}</code>, <code>random_state=0</code>, <code>max_iter=50</code>.</li><li>Train a <code>RandomForestClassifier</code> on it with <code>max_depth=10</code>, <code>random_state=0</code>, <code>n_estimators=30</code> and the same <code>class_weight</code>.</li><li>Predict on <code>onehot_test</code>.</li></ol>
+<p>Then return a dictionary:</p>
+<p>| Key | Value | |-|-| | <code>onehot_train</code>, <code>onehot_test</code> | The two converted DataFrames, without <code>label</code> | | <code>prep</code> | The share from step 2 | | <code>negative_impact</code> | Names of the columns that lower the chance of a yes when they go up, read from the logistic regression | | <code>feature_importance</code> | The five most important columns of the random forest, as <code>(name, importance)</code> pairs | | <code>lr_recall</code>, <code>rf_recall</code> | For each model, the pair (recall on train, recall on test) | | <code>lr_obs</code>, <code>rf_obs</code> | The probabilities each model gives |</p>
+<p>It looks like a shopping list. Most of the items are one line of code. The interesting ones are <code>prep</code>, <code>recall</code> and <code>negative_impact</code>, so we&#x27;ll take those slowly.</p>
+<h2>Eleven in a hundred</h2>
+<p>The training file next to this page holds 4400 customers. Plain Python is enough to count them:</p>
+<pre><code class="language-python">import csv
+
+with open(&quot;data/data_train.csv&quot;, newline=&quot;&quot;) as f:
+    labels = [int(row[&quot;label&quot;]) for row in csv.DictReader(f)]
+
+yes = sum(labels)                       # a yes is a 1, so the sum counts them
+no = len(labels) - yes
+prep = round(yes / len(labels), 3)      # the share the task asks for
+print(yes, no, prep)
+
+# what each side weighs with class_weight={0: prep, 1: 1-prep}
+print(round(yes * (1 - prep)), round(no * prep))</code></pre>
+<pre><code class="language-text">512 3888 0.116
+453 451</code></pre>
+<p>512 said yes, 3888 said no. Left alone, a model hears &quot;no&quot; almost eight times for every &quot;yes&quot;, and learns the lazy lesson from the top of this page.</p>
+<p>Now look at the second line of output. The weights are crossed on purpose: every no counts for 0.116 and every yes for 0.884. Added up, the two sides weigh the same. That&#x27;s all <code>class_weight</code> does here: it gives the small group a microphone.</p>
+<p>What does the microphone change?</p>
+<h2>Recall: how many of the yeses did we find?</h2>
+<p><strong>Recall</strong> is the share of the real yeses that the model catches. The lazy model has a recall of 0, and that&#x27;s why the task asks for recall and not for accuracy. (More on that trap: <a href="../../../fields/tabular-data/data-evaluation/classification/accuracy-paradox/">the accuracy paradox</a>.)</p>
+<p>Here is the same logistic regression with and without the weights, on the 4400 training customers:</p>
+<p>| | No weights | With the weights | |-|-|-| | Yeses found, of 512 | 106 | 393 | | Recall | 0.207 | 0.768 | | False alarms | 63 | 784 | | Accuracy | 0.893 | 0.795 |</p>
+<p>The weighted model finds almost four times as many future customers, and its accuracy got <em>worse</em>. It pays with false alarms: twelve times as many calls to people who will say no.</p>
+<p>Is that a good trade? A phone call is cheap and a new deposit isn&#x27;t, so probably. If a false alarm meant blocking somebody&#x27;s card, you&#x27;d think again. The numbers don&#x27;t decide that. You do, and saying so in the interview is worth more than the code.</p>
+<blockquote><p>[!NOTE] These numbers come from the small solver folded at the end of this page, not from scikit-learn, which wasn&#x27;t installed where it was written. It minimises the same formula, all the way to the bottom. scikit-learn may stop earlier, at <code>max_iter=50</code>, so its numbers may differ from these.</p></blockquote>
+<p>On the 100 test customers the weighted model finds 6 of the 7 yeses, a recall of 0.857. Lovely, but one customer more or less moves that by 14 points. Seven people aren&#x27;t a test, they&#x27;re a dinner party.</p>
+<h2>The whole function</h2>
+<pre><code class="language-python">from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import recall_score
+
+def to_numbers(df):
+    df = df.copy()                      # never change the caller&#x27;s data
+    # the yes/no columns are the ones that hold nothing else
+    yes_no = [c for c in df if set(df[c].unique()) &lt;= {&quot;yes&quot;, &quot;no&quot;}]
+    df[yes_no] = (df[yes_no] == &quot;yes&quot;).astype(int)
+    return df
+
+def identify_customers(data_train, data_test):
+    # step 1: words to numbers, then set the answers apart
+    x_train, x_test = to_numbers(data_train), to_numbers(data_test)
+    y_train, y_test = x_train.pop(&quot;label&quot;), x_test.pop(&quot;label&quot;)
+
+    # step 2: the share of yeses, and the crossed weights
+    prep = round(float(y_train.mean()), 3)
+    weights = {0: prep, 1: 1 - prep}
+
+    # steps 3 and 4: the two models, with the settings from the task
+    lr = LogisticRegression(class_weight=weights, random_state=0, max_iter=50)
+    rf = RandomForestClassifier(max_depth=10, random_state=0,
+                                n_estimators=30, class_weight=weights)
+    lr.fit(x_train, y_train)
+    rf.fit(x_train, y_train)
+
+    def recalls(model):                 # step 5 happens inside: predict
+        return (recall_score(y_train, model.predict(x_train)),
+                recall_score(y_test, model.predict(x_test)))
+
+    # a minus sign means: when this goes up, the chance of a yes goes down
+    negative = [c for c, w in zip(x_train.columns, lr.coef_[0]) if w &lt; 0]
+
+    # pair every column with its importance, biggest first, keep five
+    top5 = sorted(zip(x_train.columns, rf.feature_importances_),
+                  key=lambda pair: pair[1], reverse=True)[:5]
+
+    return {
+        &quot;onehot_train&quot;: x_train, &quot;onehot_test&quot;: x_test,
+        &quot;prep&quot;: prep,
+        &quot;negative_impact&quot;: negative,
+        &quot;feature_importance&quot;: top5,
+        &quot;lr_recall&quot;: recalls(lr), &quot;rf_recall&quot;: recalls(rf),
+        # column 1 is the probability of label 1, one number per customer
+        &quot;lr_obs&quot;: lr.predict_proba(x_test)[:, 1],
+        &quot;rf_obs&quot;: rf.predict_proba(x_test)[:, 1],
+    }</code></pre>
+<p>This function was <strong>not run</strong> here, for the same reason as above; it&#x27;s written against the scikit-learn documentation. So there are no random forest numbers on this page: I&#x27;d rather leave a hole than guess them.</p>
+<p>Two footnotes on the task. Its text says <code>max_inter</code>; the parameter is <code>max_iter</code>. And it describes <code>lr_obs</code> only as &quot;the probability of variables&quot;, which could mean several things. I read it as each test customer&#x27;s chance of a yes. In a real interview, ask.</p>
+<p>One line in there is the most common place to slip.</p>
+<h2>A small number is not a negative number</h2>
+<p><code>negative_impact</code> wants the columns that push <em>towards no</em>. In a logistic regression every column gets a coefficient, and the <strong>sign</strong> tells the direction. These are the five lowest and all the positive ones, from the weighted fit:</p>
+<p>| Column | Coefficient | Pushes towards | |-|-|-| | <code>if_housing</code> | -1.09 | No | | <code>education_primary</code> | -0.82 | No | | <code>occupation_own-business</code> | -0.74 | No | | <code>if_loan</code> | -0.65 | No | | <code>occupation_cleaner</code> | -0.62 | No | | <code>account</code> | 0.00002 | Yes | | <code>duration</code> | 0.005 | Yes | | <code>occupation_student</code> | 0.20 | Yes | | <code>if_active_selling</code> | 0.61 | Yes | | <code>occupation_retired</code> | 0.64 | Yes |</p>
+<p>Fifteen of the twenty are negative. A housing loan or another loan lowers the chance; being retired or a student raises it. (The job columns are compared with the customers whose job has no column of its own.)</p>
+<p>It&#x27;s tempting to sort by size and take the smallest. The <a href="../../../problems/interview-assessment-problems/question-machine-learning-classifier/solution.ipynb">notebook next to this page</a> does that, with <code>abs()</code>, and with these coefficients it would pick <code>account</code>, <code>duration</code> and <code>age</code>. Two of those three push towards <em>yes</em>.</p>
+<p>And don&#x27;t read <code>account</code> as useless because its number is tiny. It&#x27;s the effect of <strong>one more euro</strong> in the account. A thousand more is a different conversation. Coefficients of columns with different units can&#x27;t be compared by size.</p>
+<p>The sign says which way a column pushes, whatever it&#x27;s measured in. The size says how much <em>per unit</em>, and one euro, one year and one yes are very different units. Rescale the columns first if you want to compare sizes.</p>
+<p>Which brings us to the column you were asked to doubt.</p>
+<h2>The column that knows too much</h2>
+<p>The task calls <code>duration</code> &quot;the time of being a bank customer&quot;. This data looks a lot like the public <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing data set</a>: a Portuguese bank, selling term deposits by phone, with an age, a balance, housing and personal loans, a job, an education. There, <code>duration</code> is the <em>length of the last phone call, in seconds</em>.</p>
+<p>That it&#x27;s the same data is my reading of the columns; the task doesn&#x27;t say. But look what depends on it. In the training file, half of the yeses have a <code>duration</code> above 430, and half of the noes are below 161. If those are seconds, it makes sense: people who hang up after two minutes rarely open an account.</p>
+<p>And then the column is useless for the job. We want to know <strong>whom to call</strong>, and the length of a call is known when it&#x27;s over. A model that uses it is reading tomorrow&#x27;s newspaper. This is called <strong>data leakage</strong>.</p>
+<p>Here is the weighted regression again, without that column:</p>
+<p>| Training customers | With <code>duration</code> | Without | |-|-|-| | Recall | 0.768 | 0.629 | | False alarms | 784 | 1412 |</p>
+<p>Worse on both counts, and more honest. In the interview, build what the task asks, with the column. Then say this sentence: <em>&quot;Before I&#x27;d use it, I&#x27;d check when `duration` is known.&quot;</em></p>
+<h2>Before you compare notes with the notebook</h2>
+<p>The notebook is the original attempt, kept as it was. It has no saved results, and it differs from the task in a few places:</p>
+<p>| In the notebook | What the task asks | |-|-| | <code>negative_impact</code> holds the three coefficients closest to zero | The negative ones | | <code>rf_recall</code> gives the training recall twice | Train, then test | | <code>feature_importance</code> has names only | Pairs of name and importance | | The key is called <code>prop</code> | <code>prep</code> | | The returned DataFrames still contain <code>label</code> | Without it | | <code>lr_obs</code> and <code>rf_obs</code> are row numbers, sorted by probability | The probabilities |</p>
+<p>None of those would raise an error. Nothing in Python tells you that you answered a different question, and that may be the most useful thing this assignment teaches.</p>
+<pre><code class="language-python">import csv, math
+
+def load(path):
+    word = {&quot;yes&quot;: 1, &quot;no&quot;: 0}
+    with open(path, newline=&quot;&quot;) as f:
+        return [{k: word[v] if v in word else int(v) for k, v in row.items()}
+                for row in csv.DictReader(f)]
+
+train, test = load(&quot;data/data_train.csv&quot;), load(&quot;data/data_test.csv&quot;)
+names = [c for c in train[0] if c != &quot;label&quot;]
+
+def chance(w, x):                       # the logistic curve: any number to 0..1
+    return 1 / (1 + math.exp(-sum(a * b for a, b in zip(w, x))))
+
+def solve(A, b):                        # solve A*x = b by elimination
+    M, n = [row + [v] for row, v in zip(A, b)], len(b)
+    for i in range(n):
+        p = max(range(i, n), key=lambda r: abs(M[r][i]))
+        M[i], M[p] = M[p], M[i]
+        for r in range(n):
+            if r != i:
+                f = M[r][i] / M[i][i]
+                M[r] = [a - f * c for a, c in zip(M[r], M[i])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+def fit(cols, w_no, w_yes):             # Newton&#x27;s method, 25 rounds
+    n = len(cols) + 1                   # one extra for the intercept
+    w = [0.0] * n
+    for _ in range(25):
+        # the L2 penalty of scikit-learn&#x27;s default; the intercept is free
+        g = w[:-1] + [0.0]
+        H = [[float(i == j &lt; n - 1) for j in range(n)] for i in range(n)]
+        for row in train:
+            x = [row[c] for c in cols] + [1]
+            p, y = chance(w, x), row[&quot;label&quot;]
+            s = w_yes if y else w_no    # the class weight
+            for i in range(n):
+                g[i] += s * (p - y) * x[i]
+                if x[i]:
+                    k = s * p * (1 - p) * x[i]
+                    for j in range(n):
+                        H[i][j] += k * x[j]
+        w = [a - d for a, d in zip(w, solve(H, g))]
+    return w
+
+def report(title, cols, w, data):
+    said_yes = [chance(w, [r[c] for c in cols] + [1]) &gt;= 0.5 for r in data]
+    found = sum(s and r[&quot;label&quot;] for s, r in zip(said_yes, data))
+    alarms = sum(said_yes) - found
+    total = sum(r[&quot;label&quot;] for r in data)
+    right = len(data) - alarms - (total - found)
+    print(title, f&quot;found {found} of {total}, recall {found / total:.3f},&quot;,
+          f&quot;false alarms {alarms}, accuracy {right / len(data):.3f}&quot;)
+
+plain = fit(names, 1, 1)
+weighted = fit(names, 0.116, 0.884)
+fewer = [c for c in names if c != &quot;duration&quot;]
+honest = fit(fewer, 0.116, 0.884)
+
+report(&quot;no weights, train: &quot;, names, plain, train)
+report(&quot;weighted, train:   &quot;, names, weighted, train)
+report(&quot;weighted, test:    &quot;, names, weighted, test)
+report(&quot;no duration, train:&quot;, fewer, honest, train)
+
+# the coefficients, lowest first
+for value, name in sorted(zip(weighted, names)):
+    print(f&quot;{value:9.5f}  {name}&quot;)</code></pre>
+<pre><code class="language-text">no weights, train:  found 106 of 512, recall 0.207, false alarms 63, accuracy 0.893
+weighted, train:    found 393 of 512, recall 0.768, false alarms 784, accuracy 0.795
+weighted, test:     found 6 of 7, recall 0.857, false alarms 22, accuracy 0.770
+no duration, train: found 322 of 512, recall 0.629, false alarms 1412, accuracy 0.636
+ -1.09156  if_housing
+ -0.82254  education_primary
+ -0.74435  occupation_own-business
+ -0.65465  if_loan
+ -0.61704  occupation_cleaner
+ -0.61241  occupation_services
+ -0.56827  occupation_production
+ -0.56433  occupation_unemployed
+ -0.45052  education_secondary
+ -0.42159  occupation_management
+ -0.35179  occupation_technician
+ -0.23777  if_default
+ -0.21457  if_marital
+ -0.02102  education_unknown
+ -0.00906  age
+  0.00002  account
+  0.00504  duration
+  0.19594  occupation_student
+  0.60553  if_active_selling
+  0.64426  occupation_retired</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">LogisticRegression</a>, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">RandomForestClassifier</a> and <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html">recall_score</a> in the scikit-learn documentation</li><li><a href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression">The formula behind the logistic regression</a>, including the class weights and the penalty</li><li>S. Moro, P. Rita and P. Cortez, <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing</a>, UCI Machine Learning Repository, 2014, <a href="https://doi.org/10.24432/C5K306">doi:10.24432/C5K306</a></li><li>The counting and the solver were run on Python 3.14, on the two CSV files in the <code>data</code> folder.</li></ul>
+<p><a href="../../../#/problems/interview-assessment-problems/question-machine-learning-classifier/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

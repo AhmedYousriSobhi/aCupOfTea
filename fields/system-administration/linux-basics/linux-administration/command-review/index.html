@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 16: Comprehensive Review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/command-review/">
+<meta name="description" content="One table of the everyday Linux commands from the series, with what each one does, its syntax and its most used switches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 16: Comprehensive Review">
+<meta property="og:description" content="One table of the everyday Linux commands from the series, with what each one does, its syntax and its most used switches.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/command-review/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/command-review/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/command-review"></script>
+<main>
+<h1>Chapter 16: Comprehensive Review</h1>
+<p><em>One table of the everyday Linux commands from the series, with what each one does, its syntax and its most used switches.</em></p>
+<p>The end of the week, and the page to keep open while you work.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-45.png" alt="Section title card with the prompt line comprehensive_review" loading="lazy"></p>
+<p>Friday, 17:55. Sam closes the laptop and looks back over the week: he has logged in two ways, found files, made accounts, stopped a runaway process, locked down SSH, read the logs, patched a server, mounted a disk and started a virtual machine. This last chapter is the review. It has no sections of its own: it is a series of questions and tasks that test your knowledge of system administration, file management, users and groups, permissions, processes, networking and more.</p>
+<p>The point is to reinforce what you know and to prepare you for real administration tasks: to assess your understanding, to practise real-world problems, and to consolidate your expertise, so that you can tackle Linux system administration tasks with confidence, troubleshoot common issues and show your proficiency.</p>
+<p>Here are the commands from the course on one table:</p>
+<table><thead><tr><th>Command</th><th>What it does</th><th>Syntax</th><th>Switches</th></tr></thead><tbody><tr><td><code>cd</code></td><td>changes the current working directory</td><td><code>cd [directory]</code></td><td></td></tr><tr><td><code>pwd</code></td><td>prints the current working directory (its absolute path)</td><td><code>pwd</code></td><td></td></tr><tr><td><code>ls</code></td><td>lists files and directories in a directory</td><td><code>ls [options] [directory]</code></td><td><code>-l</code> long format, <code>-a</code> all files, <code>-h</code> human-readable size</td></tr><tr><td><code>find</code></td><td>searches for files and directories</td><td><code>find [path] [expression]</code></td><td><code>-name</code> by name, <code>-type</code> by type, <code>-exec</code> execute a command</td></tr><tr><td><code>locate</code></td><td>quickly finds files and directories, using a pre-built index</td><td><code>locate [options] &lt;file&gt;</code></td><td></td></tr><tr><td><code>cp</code></td><td>copies files and directories</td><td><code>cp [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-r</code> recursive, <code>-i</code> interactive, <code>-u</code> update</td></tr><tr><td><code>mv</code></td><td>moves or renames files and directories</td><td><code>mv [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-i</code> interactive, <code>-u</code> update</td></tr><tr><td><code>rm</code></td><td>removes files and directories</td><td><code>rm [options] &lt;file(s)&gt;</code></td><td><code>-r</code> recursive, <code>-i</code> interactive</td></tr><tr><td><code>nano</code></td><td>a simple text editor, for editing text files in the terminal</td><td><code>nano [options] [file]</code></td><td></td></tr><tr><td><code>vim</code></td><td>a powerful text editor, for advanced text editing</td><td><code>vim [options] [file]</code></td><td></td></tr><tr><td><code>man</code></td><td>reads manual pages: documentation and help</td><td><code>man [command]</code></td><td></td></tr><tr><td><code>ps</code></td><td>lists information about processes</td><td><code>ps [options]</code></td><td><code>aux</code> lists all processes, <code>-ef</code> lists every process in full format</td></tr><tr><td><code>kill</code></td><td>terminates processes, with different signals</td><td><code>kill [options] &lt;process ID&gt;</code></td><td><code>-9</code> forceful termination, <code>-15</code> graceful termination</td></tr><tr><td><code>chmod</code></td><td>changes file permissions</td><td><code>chmod [options] &lt;permissions&gt; &lt;file&gt;</code></td><td><code>+x</code> add execute permission, <code>-w</code> remove write permission</td></tr><tr><td><code>chown</code></td><td>changes file ownership</td><td><code>chown [options] &lt;user:group&gt; &lt;file&gt;</code></td><td></td></tr><tr><td><code>df</code></td><td>displays disk space usage</td><td><code>df [options] [filesystem]</code></td><td><code>-h</code> human-readable size</td></tr><tr><td><code>lsblk</code></td><td>lists block devices</td><td><code>lsblk [options] [device]</code></td><td></td></tr><tr><td><code>mount</code></td><td>mounts a file system</td><td><code>mount [options] &lt;device&gt; &lt;mountpoint&gt;</code></td><td></td></tr><tr><td><code>umount</code></td><td>unmounts a file system</td><td><code>umount [options] &lt;mountpoint&gt;</code></td><td></td></tr><tr><td><code>ln</code></td><td>creates links (hard or symbolic) between files</td><td><code>ln [options] &lt;source&gt; &lt;destination&gt;</code></td><td><code>-s</code> symbolic link, <code>-T</code> treat the link name as a normal file</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/command-review">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

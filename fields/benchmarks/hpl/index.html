@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl/">
+<meta name="description" content="A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)">
+<meta property="og:description" content="A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/benchmarks/hpl/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/benchmarks/hpl"></script>
+<main>
+<h1>HPL: The Benchmark That Built the TOP500 (and Why Your GFLOPS Number Lies a Little)</h1>
+<p><em>A deep dive into HPL: what it measures, how to calculate theoretical peak, why GFLOPS fall short of it, and how HPL-GPU differs.</em></p>
+<blockquote><p>HPL is the benchmark everyone&#x27;s heard of and almost nobody fully understands. This page goes from &quot;what is DGEMM&quot; to &quot;why is my node only getting 80% of theoretical peak&quot;, the way I think about it when a job finishes and the number on screen isn&#x27;t the one I expected. The one thing to keep: the number you get (Rmax) is always smaller than the number on paper (Rpeak), and the rest of the page explains the gap.</p></blockquote>
+<p><strong>Where this page goes:</strong> Part 1 is the software side of the gap (DGEMM, the grid, rank placement). Part 2 is the silicon side (what Rpeak is, and the clock trap). Part 3 is what changes when the work moves to a GPU.</p>
+<hr>
+<h2>Part 1: What HPL Actually Measures</h2>
+<p><strong>HPL (High-Performance Linpack)</strong> is a program that solves one big dense system of linear equations and reports how many floating-point operations per second it managed. That is all it does. The same workload has produced the TOP500 list for three decades, which is why one number from it can be compared across every machine on the list.</p>
+<p>It prints two numbers you&#x27;ll always see:</p>
+<table><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Rpeak</strong></td><td>Theoretical peak performance: what the silicon <em>could</em> do on paper</td></tr><tr><td><strong>Rmax</strong></td><td>What HPL actually measured: what the silicon <em>did</em> do</td></tr></tbody></table>
+<p>Everything below is an exercise in explaining the gap between those two numbers. Part 1 is the software side of the gap, Part 2 is the silicon side, and Part 3 is what changes when the work moves to a GPU.</p>
+<h3>The core kernel: DGEMM</h3>
+<p><code>DGEMM</code> = <strong>D</strong>ouble-precision <strong>GE</strong>neral <strong>M</strong>atrix <strong>M</strong>ultiply:</p>
+<p>This one operation eats <strong>95–99% of HPL&#x27;s total runtime</strong>. Everything else, MPI, orchestration, I/O, is rounding error by comparison. So when HPL is slow, the question is almost always &quot;is DGEMM slow?&quot;.</p>
+<p>Plain words first. DGEMM multiplies two big grids of numbers and adds the result into a third. A big grid is a lot of arithmetic, and how fast a CPU does it depends on how well the code uses the machine.</p>
+<p>When people say &quot;MKL DGEMM&quot;, they mean Intel&#x27;s hand-optimized implementation from oneAPI MKL. It makes the multiplication fast with four tricks. Here they are one at a time. Keep reading: the picture stays in view and changes with each step. You&#x27;ll meet all four again on this page:</p>
+<p><strong>1 of 4 · Multithreaded matrix multiplication.</strong></p>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-threads.svg" alt="Four cores fill one result grid at once, while one core fills the same grid in turn" loading="lazy"></p>
+<ol><li>Cut the result grid into four parts.</li><li>Four cores each take one part and start together. That&#x27;s the left grid, all four quarters filling at once.</li><li>Now hand the same job to one core. The right grid fills quarter by quarter, and when the left side says done it has only just finished its first.</li><li>Same work, same four parts. Only who does them changed.</li></ol>
+<p><strong>2 of 4 · Cache blocking.</strong></p>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-cache.svg" alt="Without blocking every multiply makes a long trip from memory; with cache blocking one trip brings a tile into the cache and many short trips reuse it" loading="lazy"></p>
+<ol><li>Memory is slow, and the CPU&#x27;s cache is small and fast.</li><li>Top row: every multiply sends a dot the whole way from memory to the core, and each long trip is a wait.</li><li>Bottom row: one small tile makes the trip into the cache, once.</li><li>After that the core takes from the cache, and the short green trips repeat until the tile is used up. Same multiplications, far fewer long trips.</li></ol>
+<p><strong>3 of 4 · SIMD vectorization (AVX2/AVX-512, depending on CPU).</strong></p>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-simd.svg" alt="Adding two rows of eight numbers: a plain loop lights the results up one per step over eight steps, the AVX-512 vector instruction lights all eight in one step" loading="lazy"></p>
+<ol><li>Two rows of eight numbers, A and B, to add.</li><li>The plain loop adds one pair, then the next. The counter climbs to 8 steps before the last result lights up.</li><li>The vector instruction takes all eight pairs in one go, so the whole row is lit in 1 step.</li><li>A register holds eight numbers on AVX-512 and four on AVX2. That 8 comes back in Part 2.</li></ol>
+<p><strong>4 of 4 · Partial NUMA-aware memory access.</strong></p>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-numa.svg" alt="A core in socket 0 asks for data: the dot to its own socket&#x27;s memory lands at once, the dot to the other socket&#x27;s memory is still crossing the link" loading="lazy"></p>
+<ol><li>A core on socket 0 asks for data.</li><li>If the data sits in its own socket&#x27;s memory, the green dot lands almost at once.</li><li>If it sits in the other socket&#x27;s memory, the red dot has to cross the link between sockets. It is still travelling when the green one has long arrived.</li><li>NUMA-aware code keeps a thread&#x27;s data on its own side. MKL does that only partly.</li></ol>
+<p>Now put DGEMM next to the MPI layer around it, and you get the mental model that actually matters:</p>
+<pre><code class="language-text">HPL performance  ≈  MPI decomposition efficiency  ×  MKL DGEMM efficiency</code></pre>
+<p>MPI slices and distributes the matrix. MKL does the heavy lifting inside each rank. Get either one wrong and your GFLOPS number suffers, which is why the grid shape and rank placement (the next two sections) matter so much.</p>
+<p><strong>So far:</strong> DGEMM is almost the whole runtime, MKL makes it fast with four tricks, and MPI&#x27;s job is to hand each rank a good slice.</p>
+<h3>P × Q: the grid shape that decides your fate</h3>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-pq.svg" alt="Eight ranks as a 4 by 2 grid whose first column handshakes one rank after another, then as a 2 by 4 grid with a short handshake and a broadcast along the wide row, with a timeline showing the 2 by 4 step finishing first" loading="lazy"></p>
+<ol><li>Eight ranks, laid out as a grid of P rows by Q columns. This one is 4×2.</li><li>A factorization step: the four ranks in a column have to handshake, one after another. That is the red bar.</li><li>The same eight ranks as 2×4: only two share a column, so the handshake is short.</li><li>The wide row gives the look-ahead pipeline room to hide the broadcast behind the update. The 2×4 step finishes first.</li></ol>
+<p>HPL arranges your MPI processes (or GPUs) into a 2D grid: <strong>P rows × Q columns</strong>. The matrix is chopped into <code>NB</code>-sized blocks and dealt out block by block, round-robin, across that grid (block-cyclic). Two phases alternate, and P versus Q governs which bottleneck you hit:</p>
+<table><thead><tr><th>Phase</th><th>Governed by</th><th>What happens</th><th>Sensitivity</th></tr></thead><tbody><tr><td><strong>Column ops</strong> (factorization)</td><td><code>P</code></td><td>LU factorization on a vertical matrix slice: needs synchronous communication among <em>all</em> ranks in that column</td><td>High latency sensitivity: small, frequent messages</td></tr><tr><td><strong>Row ops</strong> (broadcast + update)</td><td><code>Q</code></td><td>The factorized column is broadcast horizontally; other ranks update their portion via GEMM</td><td>Bandwidth/compute bound, largely hidden by look-ahead pipelining</td></tr></tbody></table>
+<p>Read the table once for what to do about it:</p>
+<blockquote><p>[!TIP] <strong>Rule of thumb: keep P ≤ Q, and keep P as small as practically possible.</strong></p>
+<ul><li><code>P=4, Q=2</code>: too many ranks stall waiting on column-factorization handshakes, so GPUs/CPUs idle and GFLOPS drop.</li><li><code>P=2, Q=4</code>: minimal column-sync overhead, and the wider row dimension gives the look-ahead pipeline more parallel breadth to hide broadcast time behind computation.</li></ul>
+<p>For an 8-GPU run, <code>P=2, Q=4</code> isn&#x27;t just <em>a</em> valid choice, it&#x27;s close to mathematically optimal.</p></blockquote>
+<p>Next question: once the grid is right, where do the ranks sit on the node?</p>
+<h3>MPI rank placement: the mistake almost everyone makes</h3>
+<p>Most HPL guides say &quot;1 MPI rank per NUMA domain&quot;. That advice <strong>silently assumes `OMP_NUM_THREADS &gt; 1`</strong>. Get the flags wrong and you can burn a node down to single-digit core utilization without a single error message.</p>
+<pre><code class="language-bash">#SBATCH --cpus-per-task=23         # each task is given 23 cores
+#SBATCH --ntasks=4                 # four MPI ranks in total
+export OMP_NUM_THREADS=1           # but each rank runs only ONE thread
+
+mpirun --report-bindings \
+  -np 4 \
+  --bind-to core \
+  --map-by ppr:1:numa \
+  ./xhpl</code></pre>
+<p>This allocates 23 cores × 4 tasks = 92 cores to the job. With <code>OMP_NUM_THREADS=1</code> and each rank pinned to a single core, <strong>only 4 out of 92 allocated cores ever do work.</strong> That&#x27;s about 4% utilization, and it silently produces a low GFLOPS number with zero errors.</p>
+<pre><code class="language-bash">mpirun \
+  -np 4 \
+  --map-by ppr:1:numa:PE=23 \
+  --bind-to core \
+  ./xhpl</code></pre>
+<p><code>PE=23</code> tells OpenMPI each rank owns <strong>23 Processing Elements</strong>, so all 92 cores are claimed by the 4 ranks.</p>
+<h3>Debugging checklist</h3>
+<p>Run these <em>before</em> you trust a GFLOPS number:</p>
+<pre><code class="language-bash"># 1. Is the job even alive? (thread-level view: pid, thread id, core, name)
+ps -eLo pid,tid,psr,comm | grep xhpl
+
+# 2. What binding did MPI actually apply?
+mpirun --report-bindings -np 4 --bind-to core --map-by ppr:1:numa hostname
+
+# 3. Is Slurm doing what you think it&#x27;s doing? (mask of each task, verbose)
+srun -n 4 --cpu-bind=verbose bash -c &#x27;echo Rank=$SLURM_PROCID; taskset -cp $$&#x27;</code></pre>
+<p>Expected shape of the output of step 3 (masks will differ per node and topology):</p>
+<pre><code class="language-text">cpu-bind=MASK - gpu209-06, task  0  0 [3585787]: mask 0x1fffff9 set
+cpu-bind=MASK - gpu209-06, task  1  1 [3585788]: mask 0x33ffffe000000 set
+...
+pid 3585787&#x27;s current affinity list: 0,3-24
+pid 3585788&#x27;s current affinity list: 25-45,48,49</code></pre>
+<pre><code class="language-text">3521137 3521137   0 xhpl      ← main rank thread, core 0
+3521137 3521163  95 xhpl      ← worker thread pinned to core 95
+3521137 3521164  94 xhpl      ← worker thread pinned to core 94
+...
+(dozens more lines, one per OS thread, each pinned to a distinct core)
+...
+3521140 3521540   0 xhpl      ← last thread of last rank</code></pre>
+<p>The pattern to look for: each rank should spread its worker threads across a <em>distinct, non-overlapping</em> block of cores. If you see multiple ranks&#x27; threads piling onto the same core numbers, your binding is broken.</p>
+<p><strong>One more question worth asking every time:</strong> <em>which BLAS is actually linked into this binary?</em> Some vendor HPL builds spawn internally-threaded MKL DGEMM kernels even when <code>OMP_NUM_THREADS=1</code>, silently using far more cores than your environment variables suggest.</p>
+<pre><code class="language-bash"># list the math libraries this binary is linked against
+ldd ./xhpl | egrep &quot;mkl|openblas|blis&quot;</code></pre>
+<p><strong>So far:</strong> the software side of the gap is the grid shape (<code>P ≤ Q</code>, small <code>P</code>) and where the ranks and threads actually land. Now the silicon side: what is Rpeak, exactly?</p>
+<hr>
+<h2>Part 2: Calculating Theoretical Peak (HPL-CPU)</h2>
+<p><em>You are here: Part 2 of 3. Part 1 covered the software side of the gap; this part works out Rpeak. Next, Part 3 moves the work to a GPU.</em></p>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-rpeak.svg" alt="Rpeak built up as a product: 96 cores times 32 FLOPs per cycle per core times 2.301 GHz equals 7.07 TFLOPS, then the 32 split into 8 FP64 values times 2 FLOPs per FMA times 2 FMA units" loading="lazy"></p>
+<ol><li>Start with the cores: 96 on this node.</li><li>Each core can do 32 FLOPs per cycle.</li><li>At the base clock that is 2.301 billion cycles every second.</li><li>Multiply them: 7.07 TFLOPS. That is Rpeak.</li><li>Where does the 32 come from? 8 FP64 values per vector, times 2 FLOPs per FMA (multiply plus add), times 2 FMA units per core.</li></ol>
+<p>Rpeak isn&#x27;t a number you read off a box, it&#x27;s a product you compute. The worked example here is an <strong>Intel Xeon Platinum 8568Y+ (Emerald Rapids)</strong>: 2 sockets × 48 cores = 96 total cores, 4 NUMA nodes, AVX-512 capable. Intel rates it at a <strong>2.3 GHz base</strong> and a <strong>4.0 GHz max turbo</strong> (<a href="https://www.intel.com/content/www/us/en/products/sku/237248/intel-xeon-platinum-8568y-processor-300m-cache-2-3-ghz/specifications.html">Intel&#x27;s spec page</a>). The OS may report <strong>2.301 GHz</strong> as the top frequency: that is the base clock plus 1 MHz, the firmware&#x27;s marker for &quot;turbo allowed&quot;, not the real maximum. The math below uses it, so it is a peak <strong>at the base clock</strong>.</p>
+<table><thead><tr><th>NUMA Node</th><th>CPUs</th></tr></thead><tbody><tr><td>0</td><td>0–23</td></tr><tr><td>1</td><td>24–47</td></tr><tr><td>2</td><td>48–71</td></tr><tr><td>3</td><td>72–95</td></tr></tbody></table>
+<h3>The building blocks: SIMD, AVX-512, FMA</h3>
+<p><strong>SIMD</strong> (Single Instruction, Multiple Data) means one instruction operates on many numbers at once instead of one:</p>
+<pre><code class="language-text">Without SIMD:   a1 + b1
+With SIMD:      [a1 a2 a3 a4 a5 a6 a7 a8] + [b1 b2 b3 b4 b5 b6 b7 b8]   ← one instruction</code></pre>
+<p><strong>AVX-512</strong> means a 512-bit register. Since FP64 = 64 bits:</p>
+<p><strong>FMA (Fused Multiply-Add)</strong> collapses <code>c = a*b; d = c+e</code> into a single instruction, <code>d = a*b + e</code>. That&#x27;s <strong>1 multiply + 1 add = 2 FLOPs</strong>, done in one shot.</p>
+<h3>Doing the math</h3>
+<p><strong>Step 1: FLOPs per FMA instruction.</strong></p>
+<p><strong>Step 2: why multiply by 2 again.</strong> The 8568Y+ core has <strong>2 independent AVX-512 FMA execution units</strong> (this comes from Intel&#x27;s Emerald Rapids microarchitecture docs, not from <code>lscpu</code>):</p>
+<p><strong>Step 3: the theoretical peak formula.</strong></p>
+<p>Plug in the numbers:</p>
+<pre><code class="language-text">96 cores × 32 FLOPs/cycle          = 3,072 FLOPs/cycle
+3,072 × 2.301 × 10⁹ cycles/sec     = 7.068672 × 10¹² FLOPs/sec
+                                    = 7.07 TFLOPS  (Rpeak, full 96-core node)</code></pre>
+<p><strong>Step 4: adjust for what Slurm actually gave you.</strong> If the job only saw 94 cores (2 reserved elsewhere, for example for the Weka filesystem):</p>
+<p><strong>Step 5: compare with what you measured.</strong> Say HPL reported <code>5,590.64 GFLOPS = 5.59 TFLOPS</code>:</p>
+<p>That gap (about 20%) isn&#x27;t a red flag by itself, it&#x27;s expected. Real systems lose ground to memory stalls, instruction scheduling overhead, AVX frequency throttling, OS jitter, and MPI/OpenMP overhead. <code>Rmax &lt; Rpeak</code> is the rule, not the exception.</p>
+<p>One assumption hides in that sum, and it moves the answer a lot. Which one?</p>
+<h3>The AVX frequency trap</h3>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-sweep.svg" alt="The measured 5.59 TFLOPS judged against Rpeak at three clocks: 2.301 GHz gives 79.1%, 1.9 GHz gives 95.8% and 3.0 GHz gives 60.6%" loading="lazy"></p>
+<ol><li>HPL measured 5.59 TFLOPS.</li><li>Against Rpeak at the base clock, 2.301 GHz, that is 7.07 TFLOPS, so 79.1%.</li><li>If heavy AVX-512 work pulled the clock down to about 1.9 GHz, Rpeak is 5.84 TFLOPS and the same run is 95.8%.</li><li>If turbo held the cores near 3.0 GHz, Rpeak is 9.22 TFLOPS and the same run is 60.6%.</li></ol>
+<p>The formula assumed the CPU runs at its <strong>base clock (2.301 GHz as reported)</strong> for the whole run. It doesn&#x27;t have to. Heavy AVX-512 work under thermal and power limits can pull the clock below base, and with turbo enabled the cores can also run above it (up to 4.0 GHz on one core; Intel&#x27;s spec page doesn&#x27;t give the all-core AVX-512 clock). The same 5.59 TFLOPS then means very different things:</p>
+<p>The same sweep as a table:</p>
+<table><thead><tr><th>Sustained AVX Frequency</th><th>Theoretical Peak</th><th>Efficiency of 5.59 TFLOPS</th></tr></thead><tbody><tr><td>3.00 GHz</td><td>9.22 TFLOPS</td><td>60.6%</td></tr><tr><td>2.80 GHz</td><td>8.60 TFLOPS</td><td>65.0%</td></tr><tr><td>2.60 GHz</td><td>7.99 TFLOPS</td><td>70.0%</td></tr><tr><td>2.30 GHz</td><td>7.07 TFLOPS</td><td>79.1%</td></tr><tr><td>2.20 GHz</td><td>6.76 TFLOPS</td><td>82.7%</td></tr><tr><td>2.10 GHz</td><td>6.45 TFLOPS</td><td>86.7%</td></tr><tr><td>2.00 GHz</td><td>6.14 TFLOPS</td><td>91.0%</td></tr><tr><td>1.90 GHz</td><td>5.84 TFLOPS</td><td>95.8%</td></tr></tbody></table>
+<blockquote><p>[!IMPORTANT] This is why &quot;efficiency&quot; numbers can be misleading in either direction. If this CPU sustained about 1.9–2.0 GHz under AVX-512 load, that same 5.59 TFLOPS result reflects <strong>91–96% efficiency</strong>; if turbo held it near 3.0 GHz, it reflects about <strong>61%</strong>. Nobody can tell which from the spec sheet. Measure the clock <strong>during</strong> the run instead of guessing it, for example <code>sudo turbostat --quiet --show Busy%,Bzy_MHz --interval 5</code> on the node while <code>xhpl</code> runs (<code>Bzy_MHz</code> is the average clock while busy), and put that clock in the denominator. <a href="../../../programming/parallel-programming/three-kinds-of-parallelism.md%3Fid%3Dthe-clock-in-the-denominator">Part 2 of the parallelism foundations</a> shows the same mistake on a laptop, where the base clock gave 174% of &quot;peak&quot;.</p></blockquote>
+<h3>Everything on one screen</h3>
+<table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>CPU</td><td>Intel Xeon Platinum 8568Y+</td></tr><tr><td>Total Cores</td><td>96</td></tr><tr><td>SIMD Width</td><td>512-bit</td></tr><tr><td>FP64 per vector</td><td>8</td></tr><tr><td>FLOPs per FMA</td><td>16</td></tr><tr><td>FMA units/core</td><td>2</td></tr><tr><td>FLOPs/cycle/core</td><td>32</td></tr><tr><td>Frequency used</td><td>2.301 GHz (base clock, as reported)</td></tr><tr><td>Rpeak (96 cores)</td><td>7.07 TFLOPS</td></tr><tr><td>Rpeak (94 cores)</td><td>6.92 TFLOPS</td></tr><tr><td>Measured HPL</td><td>5.59 TFLOPS</td></tr><tr><td>Efficiency (96c)</td><td>79.1%</td></tr><tr><td>Efficiency (94c)</td><td>80.8%</td></tr></tbody></table>
+<p><strong>Key takeaways:</strong></p>
+<ol><li>Peak depends on core count × SIMD width × FMA units × sustained frequency, nothing else.</li><li>AVX-512 processes 8 FP64 values per instruction.</li><li>FMA doubles throughput by fusing multiply + add.</li><li>This CPU&#x27;s ceiling: 32 FP64 FLOPs/cycle/core.</li><li>5.59 TFLOPS on this node is 79% of the peak at the base clock. Whether that is mediocre or great depends on the clock the run actually had, so measure it.</li></ol>
+<hr>
+<h2>Part 3: HPL-GPU, a Completely Different Animal</h2>
+<p><em>You are here: Part 3 of 3, the last. Parts 1 and 2 were about CPUs; here the GPU does the multiplying.</em></p>
+<p>Everything above was CPU-bound HPL. <strong>HPL-GPU flips the script.</strong> The GPU now does more than 95% of the DGEMM trailing-matrix-update FLOPs, and the CPU&#x27;s job shrinks to three supporting roles:</p>
+<ol><li><strong>Panel factorization.</strong> The LU decomposition of the <em>current</em> panel runs on the host CPU (threaded BLAS) while the GPU chews on the <em>previous</em> panel&#x27;s trailing update. NVIDIA&#x27;s <code>hpl.sh</code> pipelines this via look-ahead, so it&#x27;s overlapped, not serial.</li><li><strong>Data staging.</strong> Packing and unpacking buffers before handing them to the GPU across PCIe/NVLink.</li><li><strong>MPI communication.</strong> Broadcasting panels between ranks.</li></ol>
+<p><img src="../../../fields/benchmarks/images/hpl-sc-look.svg" alt="CPU and GPU lanes over time: with enough cores the CPU factors the next panel while the GPU updates with the last one and never waits; with too few cores the CPU is slow and the GPU sits idle between updates" loading="lazy"></p>
+<ol><li>Two lanes, CPU and GPU. Time runs left to right.</li><li>Enough cores: the CPU factors the next panel inside the time the GPU takes to update with the last one. The GPU never waits.</li><li>Too few cores: the CPU is the slow one, and the GPU finishes and sits idle.</li><li>A waiting GPU shows up as low GPU utilization, not as a clean slowdown.</li></ol>
+<p>Because of that overlap, HPL-GPU is <strong>far less core-hungry</strong> than CPU-only HPL. Core count matters, but as a threshold, not a straight line:</p>
+<pre><code class="language-text">Too few cores    →  panel factorization can&#x27;t keep pace with GPU trailing update
+                 →  GPU stalls waiting on the CPU  →  shows up as low GPU utilization,
+                     not a clean linear slowdown
+
+Enough cores     →  factorization comfortably finishes inside the look-ahead window
+                 →  GPU stays fed  →  adding *more* cores past this point gives
+                     diminishing-to-zero returns, because the GPU is now the bound resource</code></pre>
+<p>Where exactly that &quot;enough&quot; sits isn&#x27;t fixed. It depends on problem size (<code>N</code>) and block size (<code>NB</code>): a bigger <code>N</code> per rank means a bigger panel to factor at each step, which needs more host threads to hide the work under the same GPU compute window.</p>
+<p><strong>The practical implication:</strong> don&#x27;t throw more CPU cores at an HPL-GPU job expecting linear gains the way you would with HPL-CPU. Find the threshold where the GPU stops stalling, and stop there. Anything beyond is wasted allocation you could give to another job.</p>
+<p><a href="../../../#/fields/benchmarks/hpl">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

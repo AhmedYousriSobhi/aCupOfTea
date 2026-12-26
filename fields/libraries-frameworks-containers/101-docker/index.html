@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>101 - Docker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/101-docker/">
+<meta name="description" content="Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="101 - Docker">
+<meta property="og:description" content="Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/101-docker/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/101-docker/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/libraries-frameworks-containers/101-docker"></script>
+<main>
+<h1>101 - Docker</h1>
+<p><em>Docker from the first container to the first repair: containers vs virtual machines, images, daily commands, installing, checking for vulnerabilities, and GPUs.</em></p>
+<p>It works on your machine. It doesn&#x27;t work on the server, and the server has a different Python, a missing library and a colleague who is sure nothing changed. You can spend the afternoon making the two machines alike, or you can ship the machine along with the program.</p>
+<p>Docker does the second one, minus the weight. It packs an application with its libraries and settings into one unit, and that unit runs the same on your laptop, on the test server and in production.</p>
+<p>Here is a web server you didn&#x27;t install:</p>
+<pre><code class="language-bash"># start an nginx web server in the background, site on port 80 of this machine
+docker run -d -p 80:80 nginx</code></pre>
+<p><code>docker run</code> starts a container from the official <code>nginx</code> image. <code>-d</code> puts it in the background. <code>-p 80:80</code> connects port 80 of your machine to port 80 inside the container. Open <code>http://localhost</code> and nginx answers.</p>
+<p>Three words went by there: container, image, and the unnamed place the image came from. We&#x27;ll pick them up one at a time.</p>
+<h2>Isn&#x27;t that just a virtual machine?</h2>
+<p>It&#x27;s the first thing everybody asks. A virtual machine imitates a whole computer and then boots a whole operating system on it, kernel included. Run five of them and you run five operating systems.</p>
+<p>A container boots nothing. It&#x27;s an ordinary process on your machine, using the kernel that is already running, but with its own view of the world: its own files, its own libraries, its own settings. So you install only the packages the application needs, never a full system.</p>
+<p>| | Virtual machine | Container | |-|-|-| | Kernel | Its own | The host&#x27;s, shared | | Weight | A full operating system each | The application and its packages | | Start | Boots like a computer | Starts like a program | | Isolation | At the hardware level | At the process level |</p>
+<p>The part of the operating system that talks to the hardware and decides which program runs when. Ubuntu, Alpine and Red Hat are different sets of files around the same Linux kernel, which is why a container can look like one of them while running on another.</p>
+<p>The last row of the table is the price. Containers keep applications out of each other&#x27;s way, but they all lean on one kernel, so the wall between them is thinner than between virtual machines. <a href="../../../fields/libraries-frameworks-containers/101-containers/">101 - Containers</a> shows how Linux builds that wall.</p>
+<p>Five complaints made containers popular, and you have probably voiced a few of them:</p>
+<p>| The complaint | What a container does about it | |-|-| | &quot;It works on my machine&quot; | Development, test and production run the same package | | Two applications want different versions of one library | Each carries its own | | Moving to another server takes a week | Any machine with Docker can run it | | A virtual machine per service eats the memory | One shared kernel, little overhead | | Traffic doubled | Start more copies of the same image |</p>
+<h2>An image is the recipe, a container is the dish</h2>
+<p>An <strong>image</strong> is a read-only package: the code, the libraries, the settings. It does nothing by itself. A <strong>container</strong> is what you get when you run it, and you can run the same image as many times as you like, each time with other settings.</p>
+<p>| | Image | Container | |-|-|-| | What it is | A template | A running (or stopped) copy of it | | Can it change? | No | Yes, while it lives | | On disk | Layers, one per change to the files | The image&#x27;s layers plus one thin writable layer | | You use it to | Ship the same thing everywhere | Run the application |</p>
+<p>That thin writable layer explains the surprise most beginners meet in their first week. Everything the application writes goes there. Remove the container and the layer goes with it, database and all.</p>
+<p>Data that should survive has to live outside, in a <strong>volume</strong> (storage Docker manages) or a <strong>bind mount</strong> (a folder of yours, shown inside the container).</p>
+<p><img src="../../../fields/libraries-frameworks-containers/images/docker-sc-layers.svg" alt="An image made of read-only layers, with a thin writable layer on top that belongs to the container. A database written there disappears with docker rm, while the image and a database kept in a volume stay" loading="lazy"></p>
+<ol><li>The image: a stack of layers, all read-only.</li><li>Run it, and the container adds one thin writable layer on top.</li><li>Your application writes its database. It lands in that thin layer.</li><li><code>docker rm</code>: the layer goes, and the database with it. The image didn&#x27;t notice.</li><li>Put the database in a volume, outside the stack, and it&#x27;s still there tomorrow.</li></ol>
+<p>A container is meant to be thrown away and started again from its image, and a new one starts clean. If losing it would hurt, something inside belongs in a volume or in the image.</p>
+<p>Images come from somewhere, too. A <strong>registry</strong> stores them, so you push an image from one machine and pull it on another. Docker Hub is the public one Docker uses by default. Companies run private registries for the images they&#x27;d rather not share, with control over who may upload or download.</p>
+<p>And who does all this work? Not the command you type. <code>docker</code> is only a client; it passes your request to the Docker server, a service that may be on the same machine or on another one. Remember that when <code>docker</code> answers but nothing runs: the client is fine, and the server is the one to look at. (The server delegates too: <a href="../../../fields/libraries-frameworks-containers/101-containerd/">101 - containerd</a> follows the order down to the last worker.)</p>
+<h2>A container&#x27;s life, one command at a time</h2>
+<p>Start with an image. You can search for one, but the pull is what brings it home:</p>
+<pre><code class="language-bash"># search Docker Hub for images whose name matches &quot;ubuntu&quot;
+docker search ubuntu
+
+# download it without running it; no version given means the tag &quot;latest&quot;
+docker pull ubuntu
+
+# the same image, a version you chose yourself
+docker pull ubuntu:20.04
+
+# list the images on this machine
+docker images</code></pre>
+<p>Now step inside:</p>
+<pre><code class="language-bash"># start ubuntu and attach your terminal to it (-i keep input, -t terminal)
+docker run -it ubuntu</code></pre>
+<p>You&#x27;re in an Ubuntu shell, and whatever you type runs in the container. Then you type <code>exit</code>, and the container is gone from <code>docker ps</code>.</p>
+<p>That&#x27;s not a crash. A container lives exactly as long as its main process, and here the main process was the shell you just closed. To leave it running, press <code>Ctrl-P</code> then <code>Ctrl-Q</code> instead: you walk out and the shell stays.</p>
+<p>The same rule explains the other classic. <code>docker run -d ubuntu</code> seems to do nothing: the shell starts in the background, finds no one to talk to, and ends. A server such as nginx has a reason to stay.</p>
+<pre><code class="language-bash"># in the background (-d), with a terminal so the shell waits (-it),
+# and a name you can remember
+docker run -dit --name my_container ubuntu:20.04
+
+# open a second shell inside the running container
+docker exec -it my_container /bin/bash</code></pre>
+<p>Typing <code>exit</code> in this one is safe. It&#x27;s a visitor, not the main process.</p>
+<p>The rest of its life is short commands:</p>
+<pre><code class="language-bash"># list running containers
+docker ps
+# list all of them, the stopped ones too
+docker ps -a
+
+# read what the application has printed
+docker logs my_container
+
+# freeze it without ending it
+docker pause my_container
+# carry on from the same spot
+docker unpause my_container
+
+# ask it to stop; if it takes too long, Docker kills it
+docker stop my_container
+# start the stopped container again, its changes still there
+docker start my_container
+# stop and start in one go
+docker restart my_container
+
+# stop it, then remove it: everything written inside goes too
+docker stop my_container
+docker rm my_container
+
+# remove the image once no container uses it
+docker rmi ubuntu:20.04</code></pre>
+<p>One container you can manage by hand. For an application made of several, Docker Compose describes them all in one file. For many machines there are orchestrators such as Docker Swarm and Kubernetes, which start, stop and multiply containers for you. A big word for another day, and there is a <a href="../../../fields/devops/kubernetes/">whole folder</a> waiting when it comes.</p>
+<p>All of this assumed Docker was already there.</p>
+<h2>Install Docker</h2>
+<p><strong>On Ubuntu</strong>, the quick way is the package Ubuntu itself ships:</p>
+<pre><code class="language-bash"># refresh the package list
+sudo apt-get update
+# install Docker as packaged by Ubuntu
+sudo apt-get install docker.io
+
+# start the service now, and at every boot
+sudo systemctl start docker
+sudo systemctl enable docker</code></pre>
+<p>Many guides say <code>docker-ce</code> instead. That is Docker&#x27;s own build, and Ubuntu doesn&#x27;t carry it: <code>apt</code> won&#x27;t find it until you <a href="https://docs.docker.com/engine/install/ubuntu/">add Docker&#x27;s repository</a>. Other distributions have their own pages in the same place.</p>
+<p><strong>On Windows and macOS</strong>, install Docker Desktop from the official website. It needs virtualization enabled, on Windows in the BIOS settings. The reason is the shared kernel again: Linux containers need a Linux kernel, so Docker Desktop quietly runs a small Linux virtual machine for them.</p>
+<p>Then check, on any system:</p>
+<pre><code class="language-bash"># the version of the client
+docker --version
+# client and server versions, in detail
+docker version
+# the state of the whole installation
+docker info</code></pre>
+<p>The last two also talk to the server. If <code>docker --version</code> works and <code>docker info</code> complains, either the service isn&#x27;t running or your user isn&#x27;t allowed to talk to it.</p>
+<h2>Build your own image</h2>
+<p>Sooner or later the image you want doesn&#x27;t exist, because it&#x27;s your application. A <strong>Dockerfile</strong> is the text file that describes it: which image to start from, what to copy in, how to set it up.</p>
+<p>The smallest useful one, from the <a href="https://hub.docker.com/_/nginx">nginx image&#x27;s own page</a>:</p>
+<pre><code class="language-text"># start from the official nginx image
+FROM nginx
+# add your web pages to the folder nginx serves
+COPY static-html-directory /usr/share/nginx/html</code></pre>
+<pre><code class="language-bash"># build an image from the Dockerfile in this folder (.) and name it
+docker build -t some-content-nginx .
+# run it like any other image
+docker run -d -p 8080:80 some-content-nginx</code></pre>
+<p>The gain is that the setup is written down. Nobody has to remember which packages went in, and the same file gives the same recipe to your colleague and to the build server.</p>
+<p>It also means you inherit everything in that <code>FROM</code> line, including its security holes.</p>
+<h2>What&#x27;s hiding in your image? Docker Scout</h2>
+<p>Docker Scout reads an image, lists the packages inside, and compares them with the known vulnerabilities. Install it as a plugin:</p>
+<pre><code class="language-bash"># create the folder Docker looks in for plugins
+mkdir -p ~/.docker/cli-plugins
+
+# download the official install script
+# (from https://docs.docker.com/scout/install/#installation-script)
+curl -fsSL https://raw.githubusercontent.com/docker/scout-cli/main/install.sh -o install-scout.sh
+
+# read it if you like, then run it
+bash install-scout.sh
+
+# check that it works
+docker scout version</code></pre>
+<p>If that last command isn&#x27;t found, check that <code>~/.docker/cli-plugins/docker-scout</code> is there and executable.</p>
+<p>Scout wants a Docker account, and then answers two different questions:</p>
+<pre><code class="language-bash"># log in to Docker Hub
+docker login
+
+# what is wrong with this image?
+docker scout cves &lt;image-name&gt;
+
+# which base image would be better?
+docker scout recommendations &lt;image-name&gt;</code></pre>
+<h3>Reading a real report</h3>
+<p>This is <code>recommendations</code> for <code>nvcr.io/nvidia/ai-workbench/python-basic:1.0.8</code>. The full output is long, so here are the lines that matter.</p>
+<pre><code class="language-text">✓ Indexed 368 packages
+i Base image was auto-detected.
+  Base image is  ubuntu:22.04</code></pre>
+<p>Scout found 368 packages and worked out that somebody built this on Ubuntu 22.04. It guessed the base image from the contents. Building with provenance attestations would let it know for sure; that&#x27;s optional.</p>
+<pre><code class="language-text">Vulnerabilities │ 0C  0H  5M  14L
+Pushed          │ 3 months ago</code></pre>
+<p>The letters are severities: <strong>C</strong>ritical, <strong>H</strong>igh, <strong>M</strong>edium, <strong>L</strong>ow. So the base image has 19 known problems, none of them serious, and it&#x27;s three months old. Scout offers two ways out:</p>
+<p>| Option | New base | Vulnerabilities | What it costs | |-|-|-|-| | Refresh | A newer build of 22.04 | 2M, 12L | A rebuild | | Change | 24.04 | 2M, 5L | A new Ubuntu release | | Change | 25.10 | 0 | An interim Ubuntu release, supported for nine months | | Change | 25.04 | 2M, 4L | Interim as well |</p>
+<p>Refresh first. You stay on the same release and five problems disappear, though Scout still warns that any rebuild can break something. Changing the release fixes more and deserves a test of the whole application.</p>
+<pre><code class="language-bash"># analyse this image and print recommended base-image fixes
+docker scout recommendations nvcr.io/nvidia/ai-workbench/python-basic:1.0.8
+    ✓ Image stored for indexing
+    ✓ Indexed 368 packages
+
+    i Base image was auto-detected. To get more accurate recommendations, build images with max-mode provenance attestations.
+      Review docs.docker.com ↗ for more information.
+      Alternatively, use  docker scout recommendations --tag &lt;base image tag&gt;  to pass a specific base image tag.
+
+  Target   │  nvcr.io/nvidia/ai-workbench/python-basic:1.0.8   
+    digest │  d077a020500e                                     
+
+## Recommended fixes
+
+  Base image is  ubuntu:22.04 
+
+  Name            │  22.04                                                                     
+  Digest          │  sha256:da5fdf346e5313bef2a3dd2476c0251d48103213a5e3a0cb3afbb8909f3cf50f   
+  Vulnerabilities │    0C     0H     5M    14L                                                 
+  Pushed          │ 3 months ago                                                               
+  Size            │ 30 MB                                                                      
+  Packages        │ 143                                                                        
+  Flavor          │ ubuntu                                                                     
+  OS              │ 22.04                                                                      
+
+                                                                                             
+  │ The base image is also available under the supported tag(s)  jammy . If you want to       
+  │ display recommendations specifically for a different tag, please re-run the command using 
+  │ the  --tag  flag.                                                                         
+
+
+
+Refresh base image
+  Rebuild the image using a newer base image version. Updating this may result in breaking changes.
+
+
+            Tag            │                        Details                        │   Pushed   │       Vulnerabilities        
+───────────────────────────┼───────────────────────────────────────────────────────┼────────────┼──────────────────────────────
+   22.04                   │ Benefits:                                             │ 1 week ago │    0C     0H     2M    12L   
+  Newer image for same tag │ • Newer image for same tag                            │            │                  -3     -2   
+  Also known as:           │ • Tag was pushed more recently                        │            │                              
+  • jammy                  │ • Image has similar size                              │            │                              
+  • jammy-20251001         │ • Image introduces no new vulnerability but removes 5 │            │                              
+                           │ • Image contains equal number of packages             │            │                              
+                           │ • 22.04 was pulled 1.7M times last month              │            │                              
+                           │                                                       │            │                              
+                           │ Image details:                                        │            │                              
+                           │ • Size: 30 MB                                         │            │                              
+                           │ • Flavor: ubuntu                                      │            │                              
+                           │ • OS: 22.04                                           │            │                              
+                           │                                                       │            │                              
+                           │                                                       │            │                              
+                           │                                                       │            │                              
+
+
+Change base image
+  The list displays new recommended tags in descending order, where the top results are rated as most suitable.
+
+
+            Tag           │                        Details                         │   Pushed   │       Vulnerabilities        
+──────────────────────────┼────────────────────────────────────────────────────────┼────────────┼──────────────────────────────
+   24.04                  │ Benefits:                                              │ 1 week ago │    0C     0H     2M     5L   
+  Tag is latest           │ • Image contains 12 fewer packages                     │            │                  -3     -9   
+  Also known as:          │ • Tag was pushed more recently                         │            │                              
+  • noble                 │ • Image has similar size                               │            │                              
+  • latest                │ • Tag is latest                                        │            │                              
+  • noble-20251001        │ • Image introduces no new vulnerability but removes 12 │            │                              
+                          │ • Major OS version update                              │            │                              
+                          │                                                        │            │                              
+                          │ Image details:                                         │            │                              
+                          │ • Size: 30 MB                                          │            │                              
+                          │ • OS: 24.04                                            │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                              
+   25.10                  │ Benefits:                                              │ 6 days ago │    0C     0H     0M     0L   
+  Major OS version update │ • Image contains 19 fewer packages                     │            │                  -5    -14   
+  Also known as:          │ • Tag was pushed more recently                         │            │                              
+  • rolling               │ • Image has similar size                               │            │                              
+  • questing              │ • Image introduces no new vulnerability but removes 19 │            │                              
+  • questing-20251007     │ • Major OS version update                              │            │                              
+                          │                                                        │            │                              
+                          │ Image details:                                         │            │                              
+                          │ • Size: 34 MB                                          │            │                              
+                          │ • OS: 25.10                                            │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                              
+   25.04                  │ Benefits:                                              │ 1 week ago │    0C     0H     2M     4L   
+  Major OS version update │ • Image contains 21 fewer packages                     │            │                  -3    -10   
+  Also known as:          │ • Tag was pushed more recently                         │            │                              
+  • plucky                │ • Image has similar size                               │            │                              
+  • plucky-20251001       │ • Image introduces no new vulnerability but removes 13 │            │                              
+                          │ • Major OS version update                              │            │                              
+                          │                                                        │            │                              
+                          │ Image details:                                         │            │                              
+                          │ • Size: 30 MB                                          │            │                              
+                          │ • OS: 25.04                                            │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                              
+                          │                                                        │            │                            </code></pre>
+<p>One repair is left, and it&#x27;s the one machine learning people meet on day one.</p>
+<h2>&quot;could not select device driver&quot;: the GPU that Docker can&#x27;t see</h2>
+<p>You add <code>--gpus all</code>, and Docker replies:</p>
+<pre><code class="language-text">docker: Error response from daemon: could not select device driver &quot;&quot; with capabilities: [[gpu]]</code></pre>
+<p>Read it as &quot;I don&#x27;t know what a GPU is&quot;. Docker itself has no idea how to hand an NVIDIA card to a container; a separate toolkit does that, and Docker found none.</p>
+<p><strong>1. Make sure the machine sees the GPU.</strong> If this fails, the driver is the problem and Docker is innocent:</p>
+<pre><code class="language-bash"># should print a table with your GPU
+nvidia-smi</code></pre>
+<p><strong>2. Install the toolkit.</strong> It comes from NVIDIA&#x27;s own repository, so add that first by following the <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">install guide</a>:</p>
+<pre><code class="language-bash"># refresh the package list, now with NVIDIA&#x27;s repository in it
+sudo apt update
+# install the toolkit that hands the GPU to containers
+sudo apt install -y nvidia-container-toolkit</code></pre>
+<p><strong>3. Introduce the two to each other:</strong></p>
+<pre><code class="language-bash"># write the NVIDIA runtime into Docker&#x27;s config
+sudo nvidia-ctk runtime configure --runtime=docker
+# restart Docker so it reads that config (running containers may stop)
+sudo systemctl restart docker</code></pre>
+<p><strong>4. Look from the inside:</strong></p>
+<pre><code class="language-bash"># all GPUs, the host&#x27;s network, and a shell
+docker run --gpus all --network=host -it &lt;image&gt;:&lt;tag&gt; bash
+
+# then, inside the container: the same table as in step 1
+nvidia-smi</code></pre>
+<p>The same table, from inside a box that knows nothing about the machine around it. On a shared cluster, though, you&#x27;ll rarely be allowed to run Docker at all, and that is where <a href="../../../fields/libraries-frameworks-containers/101-singularity/">Singularity</a> takes over.</p>
+<p><a href="../../../#/fields/libraries-frameworks-containers/101-docker">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

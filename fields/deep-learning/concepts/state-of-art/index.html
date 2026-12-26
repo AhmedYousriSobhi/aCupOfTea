@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mira at the Bank Counter: Is This the Face on the ID?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/state-of-art/">
+<meta name="description" content="What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Mira at the Bank Counter: Is This the Face on the ID?">
+<meta property="og:description" content="What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/state-of-art/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/deep-learning/concepts/state-of-art/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/deep-learning/concepts/state-of-art"></script>
+<main>
+<h1>Mira at the Bank Counter: Is This the Face on the ID?</h1>
+<p><em>What state of the art means, shown through face detection and recognition: history, current models, the RetinaFace architecture and face embeddings.</em></p>
+<blockquote><p><strong>Part of [deep learning concepts](/fields/deep-learning/concepts/README.md).</strong> &quot;State of the art&quot; is a moving target, so this page shows one task from end to end: finding a face on an ID, turning it into numbers and deciding whether two faces match. By the end you will know the pipeline, what an embedding is, and how a single threshold trades missed matches for false ones. Mira and her bank are invented. The numbers are real, from two scripts on this page (Python 3.14.4, numpy 2.5.5, no other library; the embeddings are random vectors made to behave like face embeddings, not a real model).</p></blockquote>
+<h2>Mira&#x27;s threshold</h2>
+<p>Mira checks customers against the face on their ID. The model gives each photo a vector of 128 numbers. The decision is one number: how close two vectors have to be before the bank says &quot;same person&quot;. Set it too strict and honest customers are turned away; too loose and a stranger gets in.</p>
+<p>The cosine of the angle between two vectors: <code>1</code> for the same direction, <code>0</code> for unrelated, <code>-1</code> for opposite. It ignores the length of the vectors and looks only at where they point.</p>
+<pre><code class="language-python">import numpy as np                       # arrays and random numbers
+
+rng = np.random.default_rng(62)          # seeded: every run matches
+people, dim = 300, 128                   # 300 people, 128-number embeddings
+base = rng.normal(size=(people, dim))    # each person&#x27;s &quot;true&quot; face vector
+a = base + 0.8 * rng.normal(size=(people, dim))   # photo 1 (ID card)
+b = base + 0.8 * rng.normal(size=(people, dim))   # photo 2 (live camera)
+a /= np.linalg.norm(a, axis=1, keepdims=True)     # length 1 for every vector
+b /= np.linalg.norm(b, axis=1, keepdims=True)     # so only direction is left
+
+cos = a @ b.T                            # cosine similarity, all pairs
+same = np.diag(cos)                      # photo 1 vs photo 2 of one person
+diff = cos[~np.eye(people, dtype=bool)]  # photos of two different people
+print(f&quot;same person   mean cosine {same.mean():.2f}&quot;)   # high
+print(f&quot;different     mean cosine {diff.mean():.2f}&quot;)   # near zero
+print(&quot;threshold  missed matches  false matches&quot;)      # the trade-off
+for th in (0.2, 0.3, 0.4, 0.5):          # try four thresholds
+    miss = np.mean(same &lt; th)            # a real match scored below threshold
+    false = np.mean(diff &gt;= th)          # a stranger scored above threshold
+    print(f&quot;{th:9.1f}  {miss:14.3f}  {false:13.4f}&quot;)    # both error rates
+
+dist2 = ((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)   # squared Euclidean
+print(&quot;euclid^2 == 2 - 2*cosine:&quot;, np.allclose(dist2, 2 - 2 * cos))   # exact
+print(&quot;same ranking for person 0:&quot;,
+      np.array_equal(np.argsort(-cos[0]), np.argsort(dist2[0])))  # same order</code></pre>
+<pre><code class="language-text">same person   mean cosine 0.60
+different     mean cosine -0.00
+threshold  missed matches  false matches
+      0.2           0.000         0.0113
+      0.3           0.000         0.0003
+      0.4           0.003         0.0000
+      0.5           0.047         0.0000
+euclid^2 == 2 - 2*cosine: True
+same ranking for person 0: True</code></pre>
+<p>Two photos of the same person score a mean cosine of <code>0.60</code>; two different people score <code>-0.00</code>. The table is the whole trade-off: at a threshold of <code>0.2</code> nobody honest is turned away but <code>1.13%</code> of stranger pairs pass; at <code>0.4</code> almost nobody of either kind goes wrong (<code>0.3%</code> missed, no false matches); at <code>0.5</code> strangers are all rejected and <code>4.7%</code> of honest customers are. The last two lines show that for vectors of length 1, cosine and Euclidean distance carry the same information: the squared distance is <code>2 - 2 * cosine</code> and the ranking is identical.</p>
+<blockquote><p><strong>Takeaway:</strong> the model gives a similarity; the threshold is a business decision. Choose it by the cost of a false match against the cost of a refused customer, on data that looks like yours.</p></blockquote>
+<p>A threshold from a paper was set on someone else&#x27;s photos. Take your own matched and unmatched pairs, plot both error rates against the threshold, and choose the point your risk team can live with.</p>
+<h2>Mira loads the embeddings file</h2>
+<p>The page below stores the known faces in a pickle file. One more small script, because loading a pickle is not as innocent as it looks:</p>
+<pre><code class="language-python">import pickle                            # the module DeepFace uses to save
+
+
+class Harmless:                          # a class that runs code when loaded
+    def __reduce__(self):                # pickle asks this how to rebuild it
+        return (print, (&quot;this ran just by loading the file&quot;,))   # a call
+
+
+blob = pickle.dumps({&quot;John Doe&quot;: [0.1, 0.2], &quot;x&quot;: Harmless()})   # &quot;the file&quot;
+print(&quot;loading it now...&quot;)               # nothing has run yet
+data = pickle.loads(blob)                # load: the call happens right here
+print(&quot;loaded keys:&quot;, list(data))        # and the data looks normal</code></pre>
+<pre><code class="language-text">loading it now...
+this ran just by loading the file
+loaded keys: [&#x27;John Doe&#x27;, &#x27;x&#x27;]</code></pre>
+<p>The message printed between &quot;loading it now...&quot; and &quot;loaded keys&quot; came from the file, not from the loader. The data looks normal afterwards, so nothing warns you.</p>
+<h2>The original guide</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/state-of-art-01.png" alt="Title card reading State-of-Art under the heading AI Realm" loading="lazy"></p>
+<h2>Abstract</h2>
+<p>Machine learning and deep learning have revolutionized the way we approach and solve real-life problems across various domains. This blog explores the applications of state-of-the-art models in addressing some of the most prominent challenges faced by society today. From image recognition and natural language processing to medical diagnostics and autonomous systems, machine learning algorithms have demonstrated exceptional capabilities in analyzing complex data patterns, making informed decisions, and driving innovation. This abstract provides an overview of the significant impact of these models on real-life scenarios, highlighting their ability to extract meaningful insights, enhance decision-making processes, and pave the way for future advancements. Through an examination of recent developments and breakthroughs, we showcase the power of machine learning and deep learning in transforming the landscape of problem-solving, ultimately leading to more efficient and effective solutions for a wide range of practical challenges</p>
+<p>The term &quot;state of the art&quot; refers to the current highest level of development or advancement in a particular field or technology. It describes the most advanced and innovative techniques, methods, or models that are currently being used or recognized as the best solutions to a specific problem. In the context of machine learning and deep learning, the &quot;state of the art&quot; refers to the most advanced and effective models, algorithms, and approaches that have been developed to tackle various challenges.</p>
+<p>For example, in image recognition, the &quot;state of the art&quot; model might refer to the most accurate and efficient deep learning architecture that can accurately classify objects within images. Similarly, in natural language processing, the &quot;state of the art&quot; might describe the most advanced language model capable of understanding and generating human-like text.</p>
+<p>&quot;State of the art&quot; is often used to highlight the cutting-edge advancements in a particular field and represents the highest standard of performance or innovation at a given point in time.</p>
+<h2>Architecture Vs Model</h2>
+<table><thead><tr><th>KeyWord</th><th>Definition</th></tr></thead><tbody><tr><td><strong>Architecture</strong></td><td>An architecture refers to the overall design and structure of a neural network or a machine learning algorithm.It encompasses the arrangement of layers, types of layers, and how they are connected.&lt;br&gt;&lt;br&gt;Architectures define the high-level framework of the model, including the flow of data and the transformations applied to that data. &lt;br&gt;&lt;br&gt;Different architectures are designed to address specific types of problems or challenges. They can have various configurations of layers, connections, and operations.&lt;br&gt;&lt;br&gt;Examples of architectures include convolutional neural networks (CNNs), recurrent neural networks (RNNs), and transformer architectures.</td></tr><tr><td><strong>Model</strong></td><td>A model is a specific instance or implementation of an architecture with specific weights and parameters trained on a dataset.&lt;br&gt;&lt;br&gt;Models are the learned representations that result from training an architecture on a specific task or dataset. While architectures provide the blueprint, models have actual numerical values assigned to the parameters that make the architecture capable of performing tasks.&lt;br&gt;&lt;br&gt;Models are what get deployed and used for inference on new, unseen data.</td></tr></tbody></table>
+<h2>Id Face Extraction</h2>
+<p><img src="../../../../fields/deep-learning/concepts/images/state-of-art-02.png" alt="Title card reading ID Face Extraction" loading="lazy"></p>
+<h3>Introduction</h3>
+<p>ID face extraction is a specific task within the realm of computer vision that involves extracting and recognizing faces from identification documents, such as passports, driver&#x27;s licenses, and ID cards. The goal is to accurately locate and extract facial images from these documents, which can then be used for various purposes, such as identity verification, biometric authentication, and database management</p>
+<p>This can be done using a variety of computer vision techniques, such as:</p>
+<ul><li><strong>Face Detection</strong>: This is the process of finding the face in the image. This can be done using a variety of algorithms, such as Haar Cascades, Convolution neural networks (CNNs), and region proposal networks (RPNs).</li><li><strong>Face Alignment</strong>: This is the process of adjusting the position of the face so that it is centered and aligned. This can be done using a variety of algorithms, such as affine transfromation and similarity transformations.</li><li><strong>Face Cropping</strong>: This is the process of cropping the image to only include the face. This can be done using the bounding box generated by the face detection algorithm.</li></ul>
+<p>ID face extraction can be used for a variety of applications, such as:</p>
+<ul><li><strong>Identity verification</strong>: This is the process of verifying the identity of an individual by comparing their face to a face in a database.</li><li><strong>Fraud detection</strong>: This is the process of detecting fraudulent ID documents, such as fake passports or driver&#x27;s licenses.</li><li><strong>Access control</strong>: This is the process of controlling access to a restricted area by verifying the identity of individuals.</li></ul>
+<p>ID face extraction is a challenging task because ID images can be of poor quality, and the faces in the images can be obscured by sunglasses, hats, or other objects. However, recent advances in computer vision have made ID face extraction more accurate and reliable.</p>
+<p>Here are some of the challenges of ID face extraction:</p>
+<p>|Challenge|Description| |-|-| |<strong>Variation in ID document formats</strong>| ID documents come in a variety of formats, such as driver&#x27;s licenses, passports, and ID cards. This can make it difficult to develop a single algorithm that can extract faces from all types of ID documents. | |<strong>Variation in face quality</strong>| The quality of the face in an ID image can vary significantly. Some images may be of high quality, while others may be of poor quality due to factors such as blur, noise, or occlusion. | |<strong>Occlusion</strong>| The face in an ID image may be partially or completely obscured by objects such as sunglasses, hats, or other objects. This can make it difficult to extract the face from the image. |</p>
+<h3>Approaches for ID Face Extraction</h3>
+<p>The task of ID face extraction typically involves several key steps:</p>
+<ol><li><strong>Image Preprocessing</strong>: The document images need to be preprocessed to enhance the quality of the images and improve the accuracy of subsequent steps. This can involve techniques like resizing, normalization, and noise reduction.</li><li><strong>Face Detection</strong>: Face detection is the process of locating faces within an image. Various algorithms, both traditional and deep learning-based, are used for this purpose. Deep learning-based methods, especially convolutional neural networks (CNNs), have shown superior performance in detecting faces even under challenging conditions.</li><li><strong>Face Recognition</strong>: After face detection, the next step is to recognize and extract the face region accurately. This can involve tasks like aligning the face to a standardized orientation and cropping it for further processing</li></ol>
+<h3>Face Detection</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/state-of-art-03.png" alt="Title card reading Face Detection" loading="lazy"></p>
+<h4>History Timeline</h4>
+<table><thead><tr><th>TimeLine</th><th>Event</th></tr></thead><tbody><tr><td><strong>Early Days: Viola-Jones Algorithm (2001)</strong></td><td>Our story begins in the early 2000s when Paul Viola and Michael Jones introduced the Viola-Jones algorithm. This algorithm laid the foundation for modern face detection. Using Haar-like features and a cascading architecture, it could quickly identify faces in real-time. Although simple by today&#x27;s standards, the Viola-Jones algorithm showcased the potential of machine learning in solving complex tasks like face detection.</td></tr><tr><td><strong>Mid-2000s: Haar Cascades and Boosting</strong></td><td>As the mid-2000s rolled around, the concept of using cascades to efficiently detect faces gained momentum. Adaboost, a boosting algorithm, was integrated with Haar-like features to create robust face detection systems. This era marked an essential shift from traditional computer vision techniques towards machine learning-based approaches.</td></tr><tr><td><strong>2010s: Deep Learning Revolution</strong></td><td>The landscape of face detection underwent a revolutionary transformation with the rise of deep learning. In 2012, AlexNet demonstrated the power of deep convolutional neural networks (CNNs) in image classification. The idea quickly extended to face detection. Researchers began applying CNNs to detect faces, and models like the Deep Pyramid Deformable Part Model (DP2M) and Multi-task Cascaded Convolutional Networks (MTCNN) brought significant improvements.</td></tr><tr><td><strong>2014: R-CNN and the Birth of Region-based Approaches</strong></td><td>In 2014, the introduction of R-CNN (Region Convolutional Neural Network) further advanced face detection. R-CNN combined CNNs with region proposals to achieve object detection. While not exclusively designed for faces, this approach paved the way for more accurate and scalable face detection by focusing on regions of interest.</td></tr><tr><td><strong>2015: Faster R-CNN and YOLO</strong></td><td>The following year, Faster R-CNN refined the R-CNN concept by integrating the region proposal process into the CNN itself. This innovation streamlined the detection pipeline, leading to more efficient and accurate results. Around the same time, the You Only Look Once (YOLO) algorithm presented a groundbreaking approach by performing object detection in a single pass. YOLO&#x27;s real-time capabilities were particularly promising for real-world applications.</td></tr><tr><td><strong>Present: Specialized Architectures and State-of-the-Art Models</strong></td><td>As we reach the present day, specialized architectures like RetinaFace and CenterFace have emerged. These models focus on handling varying scales and orientations of faces in challenging environments. Moreover, ArcFace, FaceNet, and OpenFace have revolutionized face recognition with embedding techniques, enabling precise identification and verification.</td></tr><tr><td><strong>The Future: Advancements Await</strong></td><td>The journey of face detection models has seen an evolution from traditional methods to machine learning-based approaches, and eventually to deep learning breakthroughs. As technology continues to advance, we can anticipate even more accurate, efficient, and adaptable models that can detect faces across diverse scenarios, contributing to enhanced security, user experiences, and human-computer interaction.</td></tr></tbody></table>
+<h4>Current Architectures</h4>
+<p>Table 1: Face Detection Architectures</p>
+<table><thead><tr><th>Architecture</th><th>Year</th><th>Paper</th><th>Notable Features</th><th>How It Works</th><th>Performance</th><th>Availability</th></tr></thead><tbody><tr><td>MTCNN</td><td>2016</td><td>&quot;Joint Face Detection and Alignment&quot; by Zhang et al.</td><td>Cascade architecture, handles multiple scales, detects landmarks</td><td>Multi-stage network for detection and alignment, progressively refines face regions</td><td>Widely used, real-time</td><td><a href="https://github.com/kpzhang93/MTCNN_face_detection_alignment">GitHub</a></td></tr><tr><td>RetinaFace</td><td>2019</td><td>&quot;RetinaFace: Single-stage Dense Face Localisation in the Wild&quot; by Deng et al.</td><td>Single-stage detector, robust to scale variations</td><td>Single-shot network with anchor-based predictions, utilizes dense feature maps</td><td>High accuracy</td><td><a href="https://github.com/deepinsight/insightface/tree/master/RetinaFace">GitHub</a></td></tr><tr><td>YOLO (You Only Look Once)</td><td>Varies</td><td>Original YOLO Paper by Redmon et al.</td><td>Unified object detection, real-time</td><td>Single-stage architecture that simultaneously predicts bounding boxes and class probabilities</td><td>Fast and accurate</td><td><a href="https://github.com/AlexeyAB/darknet">GitHub</a></td></tr></tbody></table>
+<h3>Face Recognition</h3>
+<p><img src="../../../../fields/deep-learning/concepts/images/state-of-art-04.png" alt="Title card reading Face Recognition" loading="lazy"></p>
+<h4>Current Models</h4>
+<p>Table 2: Face Recognition Models</p>
+<table><thead><tr><th>Model</th><th>Architecture</th><th>Year</th><th>Paper</th><th>Notable Features</th><th>How It Works</th><th>Performance</th><th>Availability</th></tr></thead><tbody><tr><td>DeepID</td><td>Multi-layer neural network</td><td>2014</td><td>&quot;Deep Learning Face Representation from Predicting 10,000 Classes&quot; by Sun et al.</td><td>Deep features for face recognition</td><td>Multi-layer architecture learns deep representations for faces</td><td>Notable at the time</td><td>-</td></tr><tr><td>VGGNet</td><td>CNN (VGG architecture)</td><td>2014</td><td>&quot;Very Deep Convolutional Networks for Large-Scale Image Recognition&quot; by Simonyan and Zisserman</td><td>Uniform architecture, deep layers</td><td>Consists of convolutional layers with 3x3 filters and max-pooling layers</td><td>Benchmark architecture</td><td>-</td></tr><tr><td>FaceNet</td><td>CNN (GoogleNet inception)</td><td>2015</td><td>&quot;FaceNet: A Unified Embedding for Face Recognition and Clustering&quot; by Schroff et al.</td><td>Triplet loss, embedding space</td><td>Learns embeddings such that distances correspond to similarity</td><td>State-of-the-art</td><td><a href="https://github.com/davidsandberg/facenet">GitHub</a></td></tr><tr><td>OpenFace</td><td>CNN (GoogleNet inception)</td><td>2015</td><td>&quot;OpenFace: A General-Purpose Face Recognition Framework&quot; by Amos et al.</td><td>Triplet loss, 3D alignment</td><td>Embeds face images in a shared space, using triplets for learning</td><td>Notable at the time</td><td><a href="https://github.com/cmusatyalab/openface">GitHub</a></td></tr><tr><td>ResNet</td><td>CNN (Residual architecture)</td><td>2015</td><td>&quot;Deep Residual Learning for Image Recognition&quot; by He et al.</td><td>Residual blocks, deep network</td><td>Introduces residual connections for training deep networks</td><td>State-of-the-art</td><td><a href="https://github.com/KaimingHe/deep-residual-networks">GitHub</a></td></tr><tr><td>ArcFace</td><td>CNN (various backbones)</td><td>2018</td><td>&quot;ArcFace: Additive Angular Margin Loss for Deep Face Recognition&quot; by Deng et al.</td><td>Margin-based loss, improved discrimination</td><td>Embeds angular margin in softmax loss for enhanced feature separation</td><td>State-of-the-art</td><td><a href="https://github.com/deepinsight/insightface">GitHub</a></td></tr></tbody></table>
+<h3>Exploring Detection Model: RetinaFace</h3>
+<p>RetinaFace is a single-stage face detection model developed by the InsightFace team at the University of Chinese Academy of Sciences in 2019. It is one of the most accurate and efficient face detection models available, achieving state-of-the-art results on several benchmark datasets.</p>
+<h4>RetinaFace Architecture</h4>
+<p>RetinaFace is based on a feature pyramid network (FPN), which allows it to extract features at multiple scales from the input image. This is important for face detection, as faces can vary greatly in size and appearance.</p>
+<p><strong>The RetinaFace architecture consists of three main components:</strong></p>
+<table><thead><tr><th>Component</th><th>Details</th></tr></thead><tbody><tr><td>Feature pyramid network (FPN)</td><td>The FPN extracts features from the input image at multiple scales. This is done by combining the outputs of different layers of a convolutional neural network (CNN).</td></tr><tr><td>Context modules</td><td>The context modules model the long-range dependencies between features at different scales. This helps to improve the accuracy of face detection, especially in challenging conditions such as occlusion and heavy makeup.</td></tr><tr><td>Classification and regression heads</td><td>The classification head predicts the probability that a given anchor box contains a face. The regression head predicts the bounding box of the face, as well as the location of five key facial landmarks.</td></tr></tbody></table>
+<h4>RetinaFace Development</h4>
+<p>The RetinaFace model was developed using a combination of supervised and unsupervised learning. Supervised learning was used to train the model to predict the bounding boxes and key facial landmarks of faces in a labeled dataset. Unsupervised learning was used to train the model to learn the long-range dependencies between features at different scales.</p>
+<h4>Technical Information About RetinaFace</h4>
+<p><strong>RetinaFace is a single-stage face detection model</strong>, which means that it can detect faces in a single forward pass through the network. This makes it very efficient, as it does not require any iterative refinement steps.</p>
+<p><strong>RetinaFace is a multi-scale face detection model</strong>, which means that it can detect faces of different sizes. This is done by using a feature pyramid network (FPN) to extract features at multiple scales from the input image.</p>
+<p><strong>RetinaFace is a context-aware face detection model</strong>, which means that it can model the long-range dependencies between features at different scales. This helps to improve the accuracy of face detection in challenging conditions such as occlusion and heavy makeup.</p>
+<h4>RetinaFace Benefits</h4>
+<p>RetinaFace has a number of benefits over other face detection models, including:</p>
+<ul><li>It is very accurate, achieving state-of-the-art results on several benchmark datasets.</li><li>It is very efficient, as it can detect faces in a single forward pass through the network.</li><li>It is robust to challenging conditions such as occlusion and heavy makeup.</li><li>It is open source and freely available.</li></ul>
+<h4>RetinaFace Applications</h4>
+<p>RetinaFace can be used for a variety of applications, including:</p>
+<ul><li>Face detection in images and videos</li><li>Face recognition</li><li>Face tracking</li><li>Augmented reality</li><li>Virtual reality</li></ul>
+<h3>Face Embedding Representation</h3>
+<p>The embedding representation of a face is a vector of numbers that represents the face in a high-dimensional space. This representation is generated by a deep learning model, and it is unique to each face.</p>
+<p>Here is an example of the embedding representation of a face, in Python code:</p>
+<pre><code class="language-Python">
+# numpy: arrays of numbers
+import numpy as np
+
+# one face as a list of numbers (a vector); the dots stand for the rest of the 128 numbers
+face_embedding = np.array([
+    0.12345,
+    0.56789,
+    0.98765,
+    ...
+])</code></pre>
+<p>This face embedding representation is a 128-dimensional vector. Each number in the vector represents a different feature of the face. For example, the first number might represent the distance between the eyes, the second number might represent the shape of the nose, and so on.</p>
+<p>In Mira&#x27;s script, the embeddings are <code>128</code> numbers each, as here: two photos of the same person score a mean cosine of <code>0.60</code>, photos of two different people <code>-0.00</code>.</p>
+<p>Deep learning models are trained to learn the features that are most important for face recognition. By comparing the face embedding representations of different faces, the model can identify faces and verify that people are who they say they are.</p>
+<h3>Face Matching Comparision Methods</h3>
+<h4>Distance Metric</h4>
+<p>The comparison of face embedding representations is done using a distance metric. A distance metric is a function that measures the distance between two points in a vector space.</p>
+<h5>Cosine Similarity</h5>
+<p>One common distance metric used for comparing face embedding representations is the cosine similarity. The cosine similarity between two vectors is a measure of how similar the two vectors are in direction.</p>
+<p>To compare two face embedding representations using the cosine similarity, you would first calculate the cosine similarity between the two vectors. Then, you would compare the cosine similarity to a threshold value. If the cosine similarity is greater than the threshold value, then the two faces are considered to be a match. Otherwise, the two faces are not considered to be a match.</p>
+<p>The threshold value is a hyperparameter that needs to be tuned for each specific application. The higher the threshold value, the more confident you can be that a match is genuine. However, the higher the threshold value, the more likely it is that you will miss genuine matches.</p>
+<p>In Mira&#x27;s script (at the top): with a cosine threshold of <code>0.2</code> no real match is missed but <code>1.13%</code> of stranger pairs are accepted; at <code>0.5</code> no stranger is accepted but <code>4.7%</code> of real matches are missed.</p>
+<h5>Eculidean Distance</h5>
+<p>Another common distance metric used for comparing face embedding representations is the Euclidean distance. The Euclidean distance between two vectors is the length of the line segment that connects the two vectors.</p>
+<p>To compare two face embedding representations using the Euclidean distance, you would first calculate the Euclidean distance between the two vectors. Then, you would compare the Euclidean distance to a threshold value. If the Euclidean distance is less than the threshold value, then the two faces are considered to be a match. Otherwise, the two faces are not considered to be a match.</p>
+<p>Again, the threshold value is a hyperparameter that needs to be tuned for each specific application. The lower the threshold value, the more confident you can be that a match is genuine. However, the lower the threshold value, the more likely it is that you will get false positives (i.e., matches that are not actually genuine).</p>
+<blockquote><p>[!NOTE] For embeddings of length 1, which is what the script uses, the squared Euclidean distance is exactly <code>2 - 2 * cosine</code> (checked in Mira&#x27;s script), so both metrics rank the same faces in the same order. They differ in the number you compare with a threshold, not in who is closest. The advice below about choosing one metric for confidence and the other for catching all matches is kept as written, but the trade-off is set by the threshold.</p></blockquote>
+<h5>Important Note</h5>
+<p>Which distance metric you use to compare face embedding representations depends on the specific application. The cosine similarity is often used for applications where you need to be confident that a match is genuine, such as unlocking a smartphone with facial recognition. The Euclidean distance is often used for applications where you need to be able to identify all genuine matches, even if it means getting some false positives, such as identifying criminals in surveillance footage.</p>
+<h3>DeepFace</h3>
+<h4>Face Representation Pickle File</h4>
+<p>The pickle file that DeepFace uses to store the representation embeddings for database faces contains a list of dictionaries. Each dictionary contains the following information for a single face:</p>
+<pre><code>identity: The name of the person in the face.
+embedding: A NumPy array containing the face embedding representation.</code></pre>
+<p>The face embedding representation is a vector of numbers that represents the face in a high-dimensional space. This representation is generated by a deep learning model, and it is unique to each face.</p>
+<p>When DeepFace needs to perform face recognition, it loads the pickle file and compares the face embedding representations of the database faces to the face embedding representation of the input face. The face with the most similar face embedding representation is considered to be a match.</p>
+<p>Here is an example of how to load the pickle file and get the face embedding representation for a single face:</p>
+<pre><code class="language-Python">
+# pickle: Python module that saves and loads objects from a file
+import pickle
+
+# Load the pickle file
+# open it for reading in binary mode (rb); it closes at the end of the block
+with open(&#x27;database_embeddings.pickle&#x27;, &#x27;rb&#x27;) as f:
+    # load the saved dictionary: person name -&gt; face vector
+    database_embeddings = pickle.load(f)
+
+# Get the face embedding representation for a single face
+face_embedding = database_embeddings[&#x27;John Doe&#x27;]</code></pre>
+<p>The face_embedding variable will contain a NumPy array containing the face embedding representation for the person named John Doe.</p>
+<blockquote><p>[!NOTE] <code>pickle.load</code> runs code that is inside the file. In the script, a file holding a harmless object whose rebuild step calls <code>print</code> prints its message the moment it is loaded, and a real attacker would call something worse. Load an embeddings pickle only from a place you control, or store the vectors in a format that holds no code (for example <code>.npy</code> with <code>allow_pickle=False</code>, or JSON). The original text is kept as written.</p></blockquote>
+<h2>Never again</h2>
+<ul><li>Never copy a similarity threshold from a paper. Measure both error rates on your own pairs.</li><li>Never load a pickle you did not write. It can run code.</li><li>Never read a single dimension of an embedding as &quot;the distance between the eyes&quot;: the meaning is spread over all of them.</li><li>Never call a model &quot;state of the art&quot; without saying on which data and in which year.</li></ul>
+<p><strong>Next:</strong> the ideas for ordered data, in <a href="../../../../fields/deep-learning/concepts/sequence-models/">sequence models</a>.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">pipeline     detect the face -&gt; align and crop -&gt; embed (128 numbers) -&gt; compare -&gt; threshold
+cosine       1 same direction, 0 unrelated; for unit vectors euclid^2 = 2 - 2 cos
+threshold    higher: fewer false matches, more missed matches (0.2: 1.13% false, 0.5: 4.7% missed)
+pickle       loading runs code; load only files you wrote
+state of art a model, a dataset and a year, never a word on its own</code></pre>
+<p><strong>Takeaway:</strong> a face match is a distance and a threshold. Know both before you trust the answer.</p>
+<p><a href="../../../../#/fields/deep-learning/concepts/state-of-art">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

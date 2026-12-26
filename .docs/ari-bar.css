@@ -1,0 +1,39 @@
+/* Ari's bar on the home page (.docs/ari-bar.js). Loaded by lazy-libs.js only where the bar is. */
+.markdown-section .ari-bar { margin: 0 0 1.2em; padding: 0 0 14px; border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 16px 16px; overflow: hidden; position: relative; }
+.markdown-section .ari-bar.ari-away { border: 0; padding: 10px 0 0; overflow: visible; }
+/* sent home: the scene goes with Ari, the sign keeps hanging */
+.markdown-section .bar-front:has(+ .ari-away) { aspect-ratio: auto; padding-bottom: 4px; border: 0; border-top: 6px solid #8a5a3c; border-radius: 0; background: none; }
+.markdown-section .bar-front:has(+ .ari-away) .bar-scene { display: none; }
+.markdown-section .bar-front:has(+ .ari-away) .bar-sign { display: flow-root; position: relative; left: 3px; width: min(280px, 80%); }
+html[data-mode="dark"] .markdown-section .bar-front:has(+ .ari-away) { --chain: #c9ced6; }
+.ari-bar .ari-log { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 4px; }
+.ari-bar .ari-turn { max-width: min(560px, 92%); }
+.ari-bar .ari-turn.me { align-self: flex-end; }
+.markdown-section .ari-bar p.ari-says { margin: 0; padding: 9px 14px; border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--theme-color) 14%, var(--color-bg)); color: var(--color-text); line-height: 1.45; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.markdown-section .ari-bar .me p.ari-says { border-radius: 14px 4px 14px 14px; background: color-mix(in srgb, var(--color-text) 9%, var(--color-bg)); }
+.markdown-section .ari-bar a.ari-cup { display: block; margin: 8px 0 0; padding: 10px 14px 10px 44px; position: relative; border: 1px solid var(--border-color); border-radius: 12px; background: var(--color-bg); color: var(--color-text); text-decoration: none !important; line-height: 1.35; animation: ari-serve 0.35s ease-out; }
+.markdown-section .ari-bar a.ari-cup::before { content: "\2615"; position: absolute; left: 13px; top: 10px; font-size: 1.15em; }
+.markdown-section .ari-bar a.ari-cup:hover, .markdown-section .ari-bar a.ari-cup:focus-visible { border-color: var(--link); }
+.markdown-section .ari-bar a.ari-cup b { display: block; color: var(--link); }
+.markdown-section .ari-bar p.ari-note { margin: 8px 0 0; padding: 8px 14px; border-left: 4px solid var(--theme-color); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--color-text) 5%, var(--color-bg)); color: var(--color-text); line-height: 1.45; }
+.ari-bar .ari-meta { display: block; margin-top: 2px; font-size: 0.82rem; color: color-mix(in srgb, var(--color-text) 80%, var(--color-bg)); }
+@keyframes ari-serve { from { transform: translateX(36px); opacity: 0; } }
+.ari-bar .ari-orders, .ari-bar .ari-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.ari-bar .ari-orders { padding: 10px 16px 0; }
+.ari-bar .ari-more { margin-top: 8px; }
+/* phones: one row of orders to swipe, so the text box stays on the first screen */
+@media (max-width: 768px) { .ari-bar .ari-orders { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .markdown-section .ari-bar .ari-orders .ari-chip { flex: none; } }
+.markdown-section .ari-bar .ari-chip { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--border-color); border-radius: 22px; background: transparent; color: var(--color-text); font: inherit; font-size: 0.92rem; line-height: 1.2; cursor: pointer; text-decoration: none !important; }
+.markdown-section .ari-bar .ari-chip:hover { border-color: var(--link); color: var(--link); }
+.markdown-section .ari-bar a.ari-warm { margin-top: 8px; border-color: var(--link); color: var(--link); }
+.ari-bar .ari-ask { display: flex; gap: 8px; padding: 10px 16px 0; }
+.markdown-section .ari-bar .ari-ask input { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 12px; background: var(--color-bg); color: var(--color-text); font: inherit; font-size: 16px; }
+.markdown-section .ari-bar .ari-ask input::placeholder { color: color-mix(in srgb, var(--color-text) 72%, var(--color-bg)); opacity: 1; }
+.markdown-section .ari-bar .ari-send { min-height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: var(--link); color: var(--color-bg); font: inherit; font-weight: 600; cursor: pointer; }
+.markdown-section .ari-bar .ari-home { display: block; min-height: 32px; margin: 6px 10px -6px auto; padding: 4px 8px; border: 0; background: transparent; color: color-mix(in srgb, var(--color-text) 78%, var(--color-bg)); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ari-bar .ari-turn:focus { outline: none; }
+.ari-bar :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+/* Ari's greeting already offers the page left half read */
+.ari-bar.ari-resumes ~ .home-continue { display: none; }
+@media (prefers-reduced-motion: reduce) { .markdown-section .ari-bar a.ari-cup { animation: none; } }
+@media print { .ari-bar { display: none; } .markdown-section .bar-front .bar-scene { visibility: hidden; } }

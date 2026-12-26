@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tips - Linux daily Tricks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/linux-daily-tricks/">
+<meta name="description" content="Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Tips - Linux daily Tricks">
+<meta property="og:description" content="Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/linux-daily-tricks/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/linux-daily-tricks/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/tips/linux-daily-tricks"></script>
+<main>
+<h1>Tips - Linux daily Tricks</h1>
+<p><em>Everyday Linux tricks to look up in a hurry: empty a file in vi, find a file, check the system, scroll in tmux, reinstall the NVIDIA driver, trace package dependencies.</em></p>
+<p>The commands I look up again and again, collected so I only have to look in one place. Nothing here needs reading in order: find your line, copy it, go back to work.</p>
+<h2>Which machine am I on?</h2>
+<p>Four questions you ask in the first minute on a server that isn&#x27;t yours:</p>
+<pre><code class="language-bash"># which kernel, which version, which machine type
+uname -a
+
+# which distribution and release
+cat /etc/os-release
+
+# which shell am I typing into (bash, zsh, ...)
+echo $0
+
+# which device holds / (-o source = only that column, -n = no header)
+findmnt / -o source -n</code></pre>
+<h2>Find a file when you only know its name</h2>
+<pre><code class="language-bash"># search the whole disk; 2&gt;/dev/null hides the &quot;Permission denied&quot; noise
+find / -name &lt;target-to-find&gt; 2&gt;/dev/null</code></pre>
+<p>It finds files and folders alike. Starting at <code>/</code> is slow on a big disk, so give it a smaller folder if you have a guess.</p>
+<h2>Empty a file in vi</h2>
+<pre><code class="language-bash"># open the file
+vi &lt;script-name&gt;
+
+# then type this, without a colon:
+# gg = go to the first line, dG = delete from here to the last line
+ggdG</code></pre>
+<p>Changed your mind? <code>u</code> brings it all back, as long as you haven&#x27;t left vi.</p>
+<h2>Scroll with the mouse in tmux</h2>
+<p>Out of the box, the wheel doesn&#x27;t scroll back through a tmux window. Press <code>Ctrl-b</code>, then <code>:</code>, and enter:</p>
+<pre><code class="language-bash"># mouse on, for every window: scroll, and click to change panes
+setw -g mouse on</code></pre>
+<p>New to tmux? <a href="../../tips/tmux/">Start here</a>. The setting lasts until the tmux server stops. The same line in <code>~/.tmux.conf</code> makes it permanent. (Found in <a href="https://superuser.com/a/217269">this Super User answer</a>.)</p>
+<h2>Replace the NVIDIA driver on Ubuntu</h2>
+<p>When the driver is broken or half upgraded, take everything out first:</p>
+<pre><code class="language-bash"># see which NVIDIA packages are installed
+dpkg -l | grep nvidia
+
+# remove them with their config files (--purge);
+# the quotes stop the shell from expanding the star itself
+sudo apt-get --purge remove &quot;*nvidia*&quot;
+
+# remove packages that were only there as dependencies
+sudo apt autoremove
+
+# delete downloaded package files that are no longer available
+sudo apt autoclean
+
+# restart, so the old driver is no longer loaded
+sudo reboot</code></pre>
+<p>Read the list <code>apt-get</code> prints before you say yes. The star also matches things like the container toolkit, if you have it.</p>
+<p>Then let Ubuntu pick the new one:</p>
+<pre><code class="language-bash"># show the drivers that fit this machine
+sudo ubuntu-drivers list
+
+# install the recommended one
+sudo ubuntu-drivers install</code></pre>
+<h2>Ask the package manager</h2>
+<p>&quot;What does it need?&quot; and &quot;who needs it?&quot; sound alike and go in opposite directions. The second is the one to ask before removing something.</p>
+<p>| Question | Fedora / Red Hat | Debian / Ubuntu | |-|-|-| | What does this package need? | <code>dnf repoquery --requires gcc</code> | <code>apt-cache depends gcc</code> | | Who needs this package? | <code>dnf repoquery --whatrequires gcc</code> | <code>apt-cache rdepends gcc</code> | | Which package brings this file? | <code>dnf provides ld-linux.so.2</code> | <code>dpkg -S &lt;path&gt;</code>, for installed packages |</p>
+<p>On Debian and Ubuntu, <code>apt-cache rdepends --installed gcc</code> cuts the answer down to what is on this machine. On older Red Hat systems, <code>yum provides</code> does the same as <code>dnf provides</code>.</p>
+<h2>OpenConnect is missing from the VPN settings</h2>
+<p>You open the network settings to add a VPN, and OpenConnect isn&#x27;t in the list. The client alone isn&#x27;t enough; the settings window needs its plugin too:</p>
+<pre><code class="language-bash"># install the OpenConnect VPN client
+sudo apt install openconnect
+
+# install its NetworkManager plugin, and the GNOME settings screen for it
+sudo apt install network-manager-openconnect network-manager-openconnect-gnome
+
+# restart NetworkManager so it sees the plugin (the network drops briefly)
+sudo systemctl restart NetworkManager</code></pre>
+<p><a href="../../#/tips/linux-daily-tricks">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 8: Controlling Services and Daemons</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/services/">
+<meta name="description" content="What a daemon is, and how systemctl starts, stops, enables and inspects services, with the difference between start and enable.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 8: Controlling Services and Daemons">
+<meta property="og:description" content="What a daemon is, and how systemctl starts, stops, enables and inspects services, with the difference between start and enable.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/services/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/services/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/services"></script>
+<main>
+<h1>Chapter 8: Controlling Services and Daemons</h1>
+<p><em>What a daemon is, and how systemctl starts, stops, enables and inspects services, with the difference between start and enable.</em></p>
+<p>Some processes should never be missing. This page is about those, and about who starts them when nobody is awake.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-37.png" alt="Section title card with the prompt line controlling_services_and_daemons" loading="lazy"></p>
+<p>Saturday, 02:00. The web server is down, and Sam starts it by hand. It works. At 03:00 the server reboots after an update, and the web server is down again. Sam started the service, but he never <em>enabled</em> it, and those are two different things.</p>
+<p>This chapter is about the background processes that keep a machine useful, and about <code>systemctl</code>, the command that starts, stops and enables them.</p>
+<h2>What is a daemon?</h2>
+<p>A <strong>daemon</strong> (pronounced &quot;dee-mun&quot;) is a background process, or service, that runs without direct interaction with a user. It typically runs continuously and waits for specific events or conditions to trigger its action. Daemons handle system services, background jobs and network services, and they are essential for the proper functioning and automation of many services and tasks. They run in the background, have no user interface, and their names typically end in &quot;d&quot; (<code>httpd</code>, <code>sshd</code>).</p>
+<table><thead><tr><th>Daemon</th><th>What it does</th></tr></thead><tbody><tr><td>HTTP daemon (<code>httpd</code>)</td><td>serves web pages and handles HTTP requests, like Apache or Nginx</td></tr><tr><td>SSH daemon (<code>sshd</code>)</td><td>manages Secure Shell connections and allows secure remote access</td></tr><tr><td>Print spooler</td><td>handles the print jobs sent to printers</td></tr><tr><td>Cron daemon (<code>cron</code>)</td><td>runs scheduled tasks at specified times</td></tr><tr><td><code>systemd</code></td><td>the system and service manager: it controls the boot process and manages system services</td></tr></tbody></table>
+<p>In this chapter you learn to identify the processes the system starts automatically, to control system services with <code>systemctl</code>, to enable and disable them, to manage service units, and to investigate a service&#x27;s status. You may need to start, stop, restart, enable or disable services to meet the system&#x27;s requirements, which makes it a fundamental part of Linux administration.</p>
+<h2><code>systemctl</code>, the control panel</h2>
+<p><code>systemctl</code> controls and manages system services. The commands you need, with <code>&lt;service&gt;</code> standing for the service&#x27;s name:</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>systemctl start &lt;service&gt;</code></td><td>starts a service now</td></tr><tr><td><code>systemctl stop &lt;service&gt;</code></td><td>stops a service now</td></tr><tr><td><code>systemctl restart &lt;service&gt;</code></td><td>restarts a service</td></tr><tr><td><code>systemctl enable &lt;service&gt;</code></td><td>makes a service start at boot</td></tr><tr><td><code>systemctl disable &lt;service&gt;</code></td><td>stops it from starting at boot</td></tr><tr><td><code>systemctl status &lt;service&gt;</code></td><td>shows its status, log lines and other details</td></tr></tbody></table>
+<p>Take the <code>httpd</code> service, the Apache HTTP server, as the example:</p>
+<pre><code class="language-bash"># start the service now
+systemctl start httpd
+
+# stop the service now
+systemctl stop httpd
+
+# stop it and start it again
+systemctl restart httpd
+
+# make it start at boot
+systemctl enable httpd
+
+# do not start it at boot
+systemctl disable httpd</code></pre>
+<p>Those five commands make <code>httpd</code> start, stop or restart as needed, and configure it to run automatically at boot, or not.</p>
+<p>That is Sam&#x27;s mistake, in one line each. <strong>Starting</strong> a service means it runs immediately. <strong>Enabling</strong> it means it starts automatically during boot, so it is there after a reboot. Disabling is the opposite, which suits services that are only needed on demand. The fix for the 03:00 outage is <code>systemctl enable httpd</code>, on top of the <code>start</code>. <code>systemctl status httpd</code> shows how it is doing.</p>
+<p>One more door: service startup options live in the service&#x27;s <strong>unit file</strong>, usually found in <code>/etc/systemd/system/</code>, and you can edit it to set specific behaviors for a service.</p>
+<h2>Service questions</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why enable or disable a service at boot?</td><td>Enabling means the service starts automatically when the system boots, so it is available. Disabling prevents that, which suits services only needed on demand.</td></tr><tr><td>How do you check the status of a service?</td><td><code>systemctl status &lt;service&gt;</code>: the status, the log and other information about the service.</td></tr><tr><td>Starting versus enabling a service?</td><td>Starting runs it immediately. Enabling makes it start automatically during system boot.</td></tr><tr><td>Can you customize a service&#x27;s startup options?</td><td>Yes, by editing its service unit file, usually found in <code>/etc/systemd/system/</code>, to set specific behaviors.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/services">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

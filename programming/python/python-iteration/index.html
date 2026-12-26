@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python, One Item at a Time</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-iteration/">
+<meta name="description" content="Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Python, One Item at a Time">
+<meta property="og:description" content="Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-iteration/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/programming/python/python-iteration/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/programming/python/python-iteration"></script>
+<main>
+<h1>Python, One Item at a Time</h1>
+<p><em>Why a total can be 12 the first time and 0 the second: iterables and iterators, comprehensions, generators with yield, reading files, and handling errors.</em></p>
+<p>Double three numbers, then add them up. Twice, to be sure:</p>
+<pre><code class="language-python"># double every number
+doubled = map(lambda x: x * 2, [1, 2, 3])
+
+print(sum(doubled))
+# =&gt; 12
+print(sum(doubled))
+# =&gt; 0</code></pre>
+<p>No error and no warning, just a different answer. If the second <code>sum</code> sits forty lines further down, you&#x27;ll suspect everything except that line.</p>
+<p><code>doubled</code> was never a list of numbers. It&#x27;s something that hands out numbers, one at a time, and it had already handed out all of them.</p>
+<h2>The menu and the waiter</h2>
+<p>There are two kinds of object in every loop, and it pays to tell them apart.</p>
+<p>An <strong>iterable</strong> is anything you can go through: a list, a dictionary, a set, a piece of text, a file. An <strong>iterator</strong> is the one who goes through it and remembers where he is. Think of a menu, and a waiter reading it to you. The menu can be read again. The waiter goes forward only.</p>
+<pre><code class="language-python">drinks = {&quot;tea&quot;: 1, &quot;coffee&quot;: 2, &quot;juice&quot;: 3}
+
+# the menu: a view of the dictionary&#x27;s keys
+menu = drinks.keys()
+print(menu)
+# =&gt; dict_keys([&#x27;tea&#x27;, &#x27;coffee&#x27;, &#x27;juice&#x27;])
+
+# iter() calls a waiter
+waiter = iter(menu)
+# next() asks him for one item
+next(waiter)
+# =&gt; &#x27;tea&#x27;
+next(waiter)
+# =&gt; &#x27;coffee&#x27;
+
+# list() takes everything he has left...
+list(waiter)
+# =&gt; [&#x27;juice&#x27;]
+# ...so now he has nothing
+list(waiter)
+# =&gt; []
+
+# the menu itself never wore out
+list(menu)
+# =&gt; [&#x27;tea&#x27;, &#x27;coffee&#x27;, &#x27;juice&#x27;]</code></pre>
+<p><code>map</code> and <code>filter</code> return waiters. That&#x27;s the whole mystery: the first <code>sum</code> heard him out, and the second got silence. If you need the values twice, keep them in a list.</p>
+<p>Being iterable is a modest promise, by the way. It doesn&#x27;t include page numbers:</p>
+<pre><code class="language-python"># a view of the keys can be walked, not indexed
+menu[1]
+# =&gt; TypeError: &#x27;dict_keys&#x27; object is not subscriptable</code></pre>
+<p>How does a loop know that the waiter is done?</p>
+<h2>What <code>for</code> does for you</h2>
+<p>He says so, by raising an error:</p>
+<pre><code class="language-python">waiter = iter([&quot;tea&quot;])
+next(waiter)
+# =&gt; &#x27;tea&#x27;
+# nothing left
+next(waiter)
+# =&gt; StopIteration</code></pre>
+<p>A <code>for</code> loop is this exact conversation, held politely. It calls <code>iter()</code> once, calls <code>next()</code> over and over, and when <code>StopIteration</code> arrives it ends the loop instead of bothering you.</p>
+<pre><code class="language-python">for name in menu:
+    print(name)
+# =&gt; tea
+# =&gt; coffee
+# =&gt; juice</code></pre>
+<p>One protocol, and every container, file and generator speaks it. So the same loop works on all of them.</p>
+<p>The loops you&#x27;ll write most are short ones that fill a new list, and Python has a shorthand for those.</p>
+<h2>A loop inside brackets</h2>
+<pre><code class="language-python"># x * 2, for every x
+[x * 2 for x in [1, 2, 3]]
+# =&gt; [2, 4, 6]
+# only the ones that pass a test
+[x for x in [3, 4, 5, 6, 7] if x &gt; 5]
+# =&gt; [6, 7]</code></pre>
+<p>That&#x27;s a <strong>comprehension</strong>. It does what <code>map</code> and <code>filter</code> do, needs no lambda, and gives you a real list. Read it from the middle: <em>for every x in here, if this holds, give me that.</em></p>
+<p>Change the brackets and you get the other containers:</p>
+<pre><code class="language-python"># curly brackets: a set, so no repeats
+letters = {x for x in &quot;abcddeef&quot; if x not in &quot;abc&quot;}
+# a set has no order of its own, so sort it to show it
+sorted(letters)
+# =&gt; [&#x27;d&#x27;, &#x27;e&#x27;, &#x27;f&#x27;]
+
+# key: value makes a dictionary
+{x: x ** 2 for x in range(5)}
+# =&gt; {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</code></pre>
+<p>If a comprehension no longer fits on a line, it has stopped being a shorthand. Write the loop.</p>
+<p>All of these build the whole result before you see the first item. That&#x27;s fine for five numbers. How about nine hundred million?</p>
+<h2>Functions that pause</h2>
+<p>Put <code>yield</code> in a function and it becomes a different animal, a <strong>generator function</strong>. Calling it runs nothing. It gives you a waiter, and the body runs only as far as you ask:</p>
+<pre><code class="language-python"># yield hands out a value and pauses right there
+def my_generator():
+    print(&quot;  (woke up)&quot;)
+    yield 1
+    print(&quot;  (woke up again)&quot;)
+    yield 2
+
+# nothing is printed yet
+gen = my_generator()
+
+print(next(gen))
+# =&gt;   (woke up)
+# =&gt; 1
+print(next(gen))
+# =&gt;   (woke up again)
+# =&gt; 2
+# the function reaches its end
+next(gen)
+# =&gt; StopIteration</code></pre>
+<p>A <code>return</code> ends a function and forgets its variables. A <code>yield</code> freezes it mid-line, variables and all, until somebody says <code>next</code>.</p>
+<p>So this is no problem at all:</p>
+<pre><code class="language-python"># doubles whatever it is given, one item at a time
+def double_numbers(numbers):
+    for i in numbers:
+        print(&quot;  doubling&quot;, i)
+        yield i + i
+
+# almost a billion numbers, in theory
+for d in double_numbers(range(1, 900_000_000)):
+    print(&quot;got&quot;, d)
+    # stop as soon as we have enough
+    if d &gt;= 6:
+        break
+# =&gt;   doubling 1
+# =&gt; got 2
+# =&gt;   doubling 2
+# =&gt; got 4
+# =&gt;   doubling 3
+# =&gt; got 6</code></pre>
+<p>Look at how the lines alternate. One number goes in, one comes out, and the next isn&#x27;t touched until the loop asks for it. The loop asked three times, so three numbers were doubled, and the other 899,999,996 never existed.</p>
+<p>That&#x27;s called being <strong>lazy</strong>, and here it&#x27;s a compliment. The numbers may even go on forever: a generator with a <code>while True</code> inside is fine, as long as the loop outside knows when to stop.</p>
+<p>The gain is easy to measure. Adding up a million doubled numbers, with a list and then with the generator, and measuring the most memory each one needed:</p>
+<p>| | Most memory in use | |-|-| | <code>sum([i + i for i in range(1_000_000)])</code> | 40 MB | | <code>sum(double_numbers(range(1_000_000)))</code> | 0.004 MB |</p>
+<p>The same answer, from ten thousand times less memory. (The <code>print</code> was taken out for that one. A million lines of &quot;doubling&quot; helps nobody.)</p>
+<p>Short generators have a shorthand too: a comprehension in round brackets, as in <code>sum(i + i for i in range(1_000_000))</code>.</p>
+<p>People often say so, and it&#x27;s lazy like one, but it&#x27;s closer to a menu than to a waiter. It can be read again and even has page numbers:</p>
+<pre><code class="language-python">r = range(1, 900_000_000)
+# item number 10, computed on the spot
+r[10]
+# =&gt; 11
+# it isn&#x27;t an iterator, so next() doesn&#x27;t work on it
+next(r)
+# =&gt; TypeError: &#x27;range&#x27; object is not an iterator</code></pre>
+<p>It stores only the start, the end and the step. In Python 2 the lazy one was called <code>xrange</code>, which you may still meet in old code; Python 3 kept the behaviour and dropped the x.</p>
+<p>The best-known lazy thing in Python isn&#x27;t a function you write. You open it.</p>
+<h2>Files are read line by line</h2>
+<pre><code class="language-python"># &quot;w&quot; is for writing: creates the file, or empties an old one
+with open(&quot;orders.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;tea\n&quot;)
+    f.write(&quot;coffee\n&quot;)
+
+# no letter means &quot;r&quot;, reading; f hands out one line at a time
+with open(&quot;orders.txt&quot;) as f:
+    for line in f:
+        # each line still ends with its line break; strip() removes it
+        print(line.strip())
+# =&gt; tea
+# =&gt; coffee</code></pre>
+<p>A file is one more iterable, so a log of 50 GB passes through this loop in little more than the memory of its longest line. <code>f.read()</code> is the opposite: the whole file, as one text.</p>
+<p>The letter decides what you may do, and one of them bites:</p>
+<p>| Mode | Read | Write | What happens to an existing file | If it doesn&#x27;t exist | |-|-|-|-|-| | <code>r</code> | yes | | Kept, you start at the beginning | <code>FileNotFoundError</code> | | <code>r+</code> | yes | yes | Kept, you start at the beginning and write over it | <code>FileNotFoundError</code> | | <code>w</code> | | yes | <strong>Emptied on opening</strong> | Created | | <code>w+</code> | yes | yes | <strong>Emptied on opening</strong> | Created | | <code>a</code> | | yes | Kept, you write at the end | Created |</p>
+<p>Writing a dictionary takes one more decision, because a file holds text:</p>
+<pre><code class="language-python"># the standard module for JSON, a text format every language reads
+import json
+
+contents = {&quot;aa&quot;: 12, &quot;bb&quot;: 21}
+# Python&#x27;s own spelling, then the JSON spelling
+print(str(contents))
+# =&gt; {&#x27;aa&#x27;: 12, &#x27;bb&#x27;: 21}
+print(json.dumps(contents))
+# =&gt; {&quot;aa&quot;: 12, &quot;bb&quot;: 21}</code></pre>
+<p>Single quotes, double quotes. It looks like nothing, and it&#x27;s the difference between a file you can load again and one you can&#x27;t:</p>
+<pre><code class="language-python"># write JSON straight into a file...
+with open(&quot;counts.json&quot;, &quot;w&quot;) as f:
+    json.dump(contents, f)
+
+# ...and get a real dictionary back
+with open(&quot;counts.json&quot;) as f:
+    print(json.load(f)[&quot;bb&quot;])
+# =&gt; 21
+
+# the single-quoted version is not JSON
+json.loads(str(contents))
+# =&gt; json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></pre>
+<p>Files are also where things go wrong through no fault of yours: gone, locked, half-written. So it&#x27;s time to talk about errors.</p>
+<h2>When something goes wrong</h2>
+<p>Python reports trouble by raising an <strong>exception</strong>, an object that travels up through the calls until someone catches it. If nobody does, the program ends with a traceback.</p>
+<pre><code class="language-python"># how many cups are on the order?
+def read_count(text):
+    try:
+        # the one line that may fail
+        n = int(text)
+    except ValueError as e:
+        # only for this kind of error; e is the error itself
+        print(&quot;not a number:&quot;, e)
+        n = 0
+    except (TypeError, OverflowError):
+        # several kinds, handled the same way
+        print(&quot;that isn&#x27;t even text&quot;)
+        n = 0
+    else:
+        # only when nothing went wrong; goes after every except
+        print(&quot;all good&quot;)
+    finally:
+        # always, whatever happened above
+        print(&quot;next, please&quot;)
+    return n
+
+read_count(&quot;3&quot;)
+# =&gt; all good
+# =&gt; next, please
+# =&gt; 3
+read_count(&quot;three&quot;)
+# =&gt; not a number: invalid literal for int() with base 10: &#x27;three&#x27;
+# =&gt; next, please
+# =&gt; 0
+read_count(None)
+# =&gt; that isn&#x27;t even text
+# =&gt; next, please
+# =&gt; 0</code></pre>
+<p>You can raise one yourself, and you should when your function is handed nonsense: <code>raise ValueError(&quot;a cup can&#x27;t be negative&quot;)</code>. The caller finds out today, rather than next month in a report.</p>
+<p>What you do in the <code>except</code> matters more than having one. This is legal, and it&#x27;s how errors get lost:</p>
+<pre><code class="language-python"># please don&#x27;t
+try:
+    raise IndexError(&quot;the shelf has no third row&quot;)
+except IndexError:
+    # says nothing, fixes nothing
+    pass</code></pre>
+<p>Catch the errors you have an answer for, and let the others through.</p>
+<blockquote><p>[!WARNING] Never write <code>except:</code> with nothing after it.</p>
+<p>It catches everything, including <code>KeyboardInterrupt</code>, so your program may ignore Ctrl+C. If you really need a wide net, write <code>except Exception as e:</code> and log <code>e</code>.</p></blockquote>
+<h2>What <code>with</code> was doing all along</h2>
+<p>Now you can read it. A file should be closed whatever happens, which is a job for <code>finally</code>. These two do the same:</p>
+<pre><code class="language-python"># by hand
+f = open(&quot;orders.txt&quot;)
+try:
+    first = f.readline()
+finally:
+    # runs even if the reading failed
+    f.close()
+
+# the short way
+with open(&quot;orders.txt&quot;) as f:
+    first = f.readline()
+# already closed, without asking
+f.closed
+# =&gt; True</code></pre>
+<p>Anything that must be given back works like this: files, locks, network connections. If it can go in a <code>with</code>, put it in one.</p>
+<p>By now your script has functions, loops, files and a few apologies for errors, and it&#x27;s getting long. The natural move is to split it into several files. Just don&#x27;t call one of them <code>random.py</code>; <a href="../../../programming/python/python-classes/">Python Classes and Modules</a> opens with what happens.</p>
+<h2>References</h2>
+<ul><li>The Python documentation: <a href="https://docs.python.org/3/tutorial/classes.html#iterators">iterators and generators</a>, <a href="https://docs.python.org/3/library/functions.html#open"><code>open()</code> and its modes</a>, <a href="https://docs.python.org/3/tutorial/errors.html">errors and exceptions</a>, <a href="https://docs.python.org/3/library/json.html"><code>json</code></a></li><li><a href="https://stackoverflow.com/questions/1466000/difference-between-modes-a-a-w-w-and-r-in-built-in-open-function">The difference between the file modes</a>, with a good table, on Stack Overflow</li><li><a href="https://learnxinyminutes.com/docs/python/">Learn X in Y minutes: Python</a>, the source of <code>double_numbers</code></li><li>Every example on this page was run with Python 3.14.4 on Ubuntu 26.04. The memory was measured with the standard <code>tracemalloc</code> module.</li></ul>
+<p><a href="../../../#/programming/python/python-iteration">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

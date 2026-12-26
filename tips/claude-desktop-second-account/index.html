@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Two Claude Accounts at Once on Linux</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/claude-desktop-second-account/">
+<meta name="description" content="Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Two Claude Accounts at Once on Linux">
+<meta property="og:description" content="Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/claude-desktop-second-account/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/tips/claude-desktop-second-account/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../.docs/prerender-redirect.js" data-target="../../#/tips/claude-desktop-second-account"></script>
+<main>
+<h1>Two Claude Accounts at Once on Linux</h1>
+<p><em>Run a second Claude desktop app on Linux, signed in to another account, next to the first one: its own data folder, a menu icon, and where sign-in can go wrong.</em></p>
+<blockquote><p>Tried with the <code>claude-desktop</code> package 19.39161.7. A second copy stayed open next to the first. Signing in with a second account was not tested.</p></blockquote>
+<p>The Claude desktop app keeps its login in one data folder. Give a second copy its own folder and both accounts stay open side by side:</p>
+<pre><code class="language-bash">claude-desktop --user-data-dir=&quot;$HOME/.config/Claude-second&quot;</code></pre>
+<p>Sign in with the other account in the new window. The same command opens it again next time, and your normal Claude icon still opens the first one.</p>
+<p>The app also has a <code>CLAUDE_USER_DATA_DIR</code> variable in its code, but signed builds ignore it. Use the flag.</p>
+<p>Nobody wants to remember that line, though.</p>
+<h2>Add a menu icon</h2>
+<p>Paste this once. It writes a launcher for your user only:</p>
+<pre><code class="language-bash">mkdir -p ~/.local/share/applications
+cat &gt; ~/.local/share/applications/claude-second.desktop &lt;&lt;EOF
+[Desktop Entry]
+Type=Application
+Name=Claude (second account)
+Comment=Claude with a separate login
+Exec=claude-desktop --user-data-dir=&quot;$HOME/.config/Claude-second&quot; %U
+Icon=claude-desktop
+Terminal=false
+Categories=Utility;
+EOF</code></pre>
+<p><strong>Claude (second account)</strong> then shows up in the app menu. It has the same icon as the first, so tell them apart by name. Delete the file to remove the entry.</p>
+<p>What the lines mean is in <a href="../../tips/linux-create-app-launcher/">Linux Create App Launcher</a>.</p>
+<h2>If sign-in lands in the first window</h2>
+<p>Sign-in links from the browser start with <code>claude://</code>, and the system hands those to the first copy. Keep the second window open, copy the link behind the browser&#x27;s &quot;Open Claude&quot; button, and pass it over yourself:</p>
+<pre><code class="language-bash">claude-desktop --user-data-dir=&quot;$HOME/.config/Claude-second&quot; &#x27;PASTE_THE_LINK_HERE&#x27;</code></pre>
+<p>If the sign-in screen offers a code to type into the app, take that instead. This section is a precaution worked out from how the links are registered, not from a failed sign-in.</p>
+<p>So the two windows can be kept apart. Their files are another story.</p>
+<h2>What is separate and what is shared</h2>
+<table><thead><tr><th>Thing</th><th>Separate?</th></tr></thead><tbody><tr><td>App login, window and app settings</td><td>Yes, in the second data folder</td></tr><tr><td>Claude Code settings, memory, skills and history in <code>~/.claude</code></td><td>No, shared by default</td></tr></tbody></table>
+<p>To split the second row too, set <code>CLAUDE_CONFIG_DIR</code> to a folder such as <code>~/.claude-second</code> in the second copy&#x27;s Code settings, under environment variables. Not tested.</p>
+<p>One thing seen once: closing the second copy removed <code>~/.local/share/applications/com.anthropic.Claude.desktop</code>, a file the app generates for extra right-click shortcuts. The system launcher stayed.</p>
+<h2>In a terminal</h2>
+<p>The command line version needs only its own config folder. Run it, then type <code>/login</code> with the other account:</p>
+<pre><code class="language-bash">CLAUDE_CONFIG_DIR=&quot;$HOME/.claude-second&quot; claude</code></pre>
+<p><a href="../../#/tips/claude-desktop-second-account">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

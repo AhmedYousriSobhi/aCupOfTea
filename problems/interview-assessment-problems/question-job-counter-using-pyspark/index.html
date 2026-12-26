@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Counting Jobs, a Few Machines at a Time (PySpark)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-job-counter-using-pyspark/">
+<meta name="description" content="An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine&#x27;s five lines become Spark, and where the ties hide.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Counting Jobs, a Few Machines at a Time (PySpark)">
+<meta property="og:description" content="An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine&#x27;s five lines become Spark, and where the ties hide.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-job-counter-using-pyspark/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/problems/interview-assessment-problems/question-job-counter-using-pyspark/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/problems/interview-assessment-problems/question-job-counter-using-pyspark/"></script>
+<main>
+<h1>Counting Jobs, a Few Machines at a Time (PySpark)</h1>
+<p><em>An interview PySpark problem: count how often each job appears in a CSV and return a sorted dictionary. Why one machine&#x27;s five lines become Spark, and where the ties hide.</em></p>
+<p>How many baristas are in this file?</p>
+<pre><code class="language-text">name,job
+Candice Turner,Banker
+Keith Flores,Designer
+...</code></pre>
+<p>There are 299 people in it, so you could count them with a pencil. The interviewer doesn&#x27;t want the number, though. They want to see whether you can count in a way that would still work if the file were too big for your laptop.</p>
+<h2>The question</h2>
+<p>You&#x27;re given the path to a CSV file, <code>jobs.csv</code>, with people&#x27;s names and job titles: Dancer, Nurse, Pilot and so on. It has two columns, <code>name</code> and <code>job</code>, and both are strings. The task shows it like this:</p>
+<table><thead><tr><th>name</th><th>job</th></tr></thead><tbody><tr><td>Tony Sullivan</td><td>Office Manager</td></tr><tr><td>Mary Henry</td><td>Film Editor</td></tr><tr><td>...</td><td>...</td></tr><tr><td>Tiffany Young</td><td>Dancer</td></tr></tbody></table>
+<p>(Those three are only there to show the shape. None of them is in the file that sits next to this page.)</p>
+<p>Implement a method <code>group_sort(input_path)</code>, using PySpark:</p>
+<p>| Part | What the task asks | |-|-| | Argument | <code>input_path</code>, the path to the CSV file | | Returns | A dictionary: the job is the key, the number of times it appears is the value | | Order | By count, smallest first. Jobs with the same count go from A to Z |</p>
+<p>Two verbs, then: group and sort. Let&#x27;s do it without Spark first, so we know what the right answer looks like.</p>
+<h2>On one machine it&#x27;s five lines</h2>
+<pre><code class="language-python">import csv
+from collections import Counter
+
+def group_sort(input_path):
+    with open(input_path, newline=&quot;&quot;) as f:
+        # DictReader reads the first line as column names
+        counts = Counter(row[&quot;job&quot;] for row in csv.DictReader(f))
+    # sort by the count first, then by the job&#x27;s name
+    return dict(sorted(counts.items(), key=lambda kv: (kv[1], kv[0])))
+
+# print one job per line
+for job, count in group_sort(&quot;jobs.csv&quot;).items():
+    print(count, job)</code></pre>
+<pre><code class="language-text">15 Pilot
+24 Teacher
+28 Barista
+29 Designer
+31 Banker
+31 Office manager
+33 Software engineer
+34 Dancer
+34 Nurse
+40 Film editor</code></pre>
+<p>Twenty-eight baristas. A city with good priorities.</p>
+<p>Look at the two ties: 31 and 31, 34 and 34. That&#x27;s what the second half of the order is for. The key <code>(kv[1], kv[0])</code> is a pair, and Python compares pairs from the left: the count decides, and the name is only asked when the counts are equal.</p>
+<p>It works, and it reads the file from top to bottom, on one machine, in one go. What if the file doesn&#x27;t fit there?</p>
+<h2>Count in pieces, then add</h2>
+<p>Give the file to three friends. Each one takes a pile of pages and keeps a tally of their own. At the end you don&#x27;t need the pages any more, only three short lists, and you add them up.</p>
+<p>It&#x27;s worth checking that this gives the same answer:</p>
+<pre><code class="language-python">import csv
+from collections import Counter
+
+with open(&quot;jobs.csv&quot;, newline=&quot;&quot;) as f:
+    jobs = [row[&quot;job&quot;] for row in csv.DictReader(f)]
+
+# three friends: each takes every third line and counts alone
+tallies = [Counter(jobs[i::3]) for i in range(3)]
+for t in tallies:
+    print(t[&quot;Barista&quot;], &quot;baristas, from&quot;, sum(t.values()), &quot;people&quot;)
+
+# add the three tallies and compare with counting in one go
+total = tallies[0] + tallies[1] + tallies[2]
+print(total[&quot;Barista&quot;], total == Counter(jobs))</code></pre>
+<pre><code class="language-text">7 baristas, from 100 people
+10 baristas, from 100 people
+11 baristas, from 99 people
+28 True</code></pre>
+<p>Counting survives being cut into pieces, and that&#x27;s why it&#x27;s everybody&#x27;s first exercise in this field. Spark is, at heart, a very organised way to have friends: it cuts the data into <strong>partitions</strong>, lets many workers count their own, and then brings the numbers for the same job together. Moving them between workers is called a <strong>shuffle</strong>.</p>
+<p>You only say <em>what</em> you want. Dividing the work is Spark&#x27;s problem.</p>
+<h2>The same thing in PySpark</h2>
+<pre><code class="language-python">from pyspark.sql import SparkSession
+
+# connect to Spark, or start one on this machine
+spark = SparkSession.builder.appName(&quot;JobCounter&quot;).getOrCreate()
+
+def group_sort(input_path):
+    # header=True: the first line holds the column names
+    df = spark.read.csv(input_path, header=True)
+    counts = (
+        df.groupBy(&quot;job&quot;)            # all rows with the same job together
+          .count()                   # one row per job, new column &quot;count&quot;
+          .orderBy(&quot;count&quot;, &quot;job&quot;)   # smallest count first, then A to Z
+    )
+    # collect() brings the few remaining rows back to our own program
+    return {row[&quot;job&quot;]: row[&quot;count&quot;] for row in counts.collect()}
+
+print(group_sort(&quot;jobs.csv&quot;))</code></pre>
+<blockquote><p>[!NOTE] This block was <strong>not run</strong> for this page: the machine it was written on has no PySpark. It&#x27;s written against the PySpark documentation. The two blocks before it were run, and the first one gives you the answer to compare with.</p></blockquote>
+<p>Line for line it&#x27;s the same program as before: group, count, sort by count and then name, turn it into a dictionary. Three details are worth saying out loud in the interview.</p>
+<p>| Line | Why it&#x27;s like that | |-|-| | <code>orderBy(...)</code> | <code>groupBy</code> promises groups, not an order. If you want one, ask for it, and ask after the count | | <code>row[&quot;count&quot;]</code> | A row already has a method called <code>count</code>, so <code>row.count</code> gives you the method and not your number | | <code>collect()</code> | It pulls everything into one program&#x27;s memory. Fine for ten jobs, a very bad idea for the original file |</p>
+<p>Before <code>collect()</code>, ask how many rows are left. After a <code>groupBy</code> it&#x27;s one per group, whatever the size of the file. Without one, it&#x27;s the whole file, moving into the one place that was too small for it to begin with.</p>
+<p>Now for the part where a correct-looking solution loses points.</p>
+<h2>Three ways to be almost right</h2>
+<p><strong>You return a list.</strong> <code>sorted()</code> gives a list of pairs, whatever you feed it. The <a href="../../../problems/interview-assessment-problems/question-job-counter-using-pyspark/solution.ipynb">notebook next to this page</a> stops there: right pairs, right order, but the task said dictionary. Wrap it in <code>dict(...)</code>. Since Python 3.7 a dictionary keeps the order you put things in, so nothing is lost.</p>
+<p>(The notebook&#x27;s last cell also calls <code>group_sort()</code> without a path, so what it shows is an error, not a result.)</p>
+<p><strong>Your test can&#x27;t see the order.</strong> Dictionaries compare by content only:</p>
+<pre><code class="language-python">wrong = {&quot;Nurse&quot;: 34, &quot;Pilot&quot;: 15}      # biggest first: not what was asked
+right = {&quot;Pilot&quot;: 15, &quot;Nurse&quot;: 34}
+
+print(wrong == right)                   # same content, so Python is happy
+print(list(wrong) == list(right))       # a list of the keys does see order</code></pre>
+<pre><code class="language-text">True
+False</code></pre>
+<p><strong>A to Z has small print.</strong> Python sorts text by character code, and every capital comes before every small letter:</p>
+<pre><code class="language-python">print(sorted([&quot;dancer&quot;, &quot;Nurse&quot;, &quot;Pilot&quot;]))</code></pre>
+<pre><code class="language-text">[&#x27;Nurse&#x27;, &#x27;Pilot&#x27;, &#x27;dancer&#x27;]</code></pre>
+<p>In our file every job starts with a capital, so it doesn&#x27;t show. In a file typed by humans, <code>Dancer</code>, <code>dancer</code> and <code>Dancer</code> with a space at the end are three different professions. Ask whether you may clean the names before counting.</p>
+<h2>So when is Spark worth it?</h2>
+<p>Not for 299 lines. I would expect Spark to spend longer waking up than counting them, and that&#x27;s a perfectly good thing to say in an interview: <em>&quot;For this file I&#x27;d use plain Python. I&#x27;d reach for Spark when the data no longer fits on one machine.&quot;</em></p>
+<p>One more for the road. Counting splits into pieces and adds up again. Does the <em>average</em> salary per job? Give your three friends a pile each, let each one hand you an average, and see what goes wrong when the piles aren&#x27;t the same size.</p>
+<h2>References</h2>
+<ul><li><a href="https://spark.apache.org/docs/latest/sql-data-sources-csv.html">CSV files</a> in the Spark documentation: <code>header</code>, and <code>inferSchema</code>, which costs an extra pass over the data and isn&#x27;t needed for two text columns</li><li><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.groupBy.html">groupBy</a>, <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.orderBy.html">orderBy</a> and <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.collect.html">collect</a> in the PySpark reference</li><li><a href="https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations">Shuffle operations</a> in the Spark documentation</li><li>The plain Python blocks were run on Python 3.14.</li></ul>
+<p><a href="../../../#/problems/interview-assessment-problems/question-job-counter-using-pyspark/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

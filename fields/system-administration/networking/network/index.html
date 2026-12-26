@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/">
+<meta name="description" content="Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs">
+<meta property="og:description" content="Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/networking/network/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/networking/network"></script>
+<main>
+<h1>The Node That Could See Half the Cluster: IP Addresses, Masks, Switches, Routers and VLANs</h1>
+<p><em>Short notes on IP addresses and masks, how to work out an address range, and what a switch, a router and a VLAN do, told through a GPU node with one wrong netmask.</em></p>
+<blockquote><p>09:02, a new GPU node joins the cluster. 09:15, it accepts its first training job. 09:16, the job dies reading its dataset, and so does every job after it.</p>
+<p>The cluster, the hosts and Tariq are invented (a composite of a common provisioning mistake); every address, mask and command behaviour below is real.</p></blockquote>
+<hr>
+<h2>A node that passes every check but one</h2>
+<p>A cluster is many machines wired together. Some of them compute: here, the GPU nodes. Some of them only keep files: the storage servers. A job runs on the first kind and reads its data from the second, so a GPU node that can&#x27;t reach the storage is an expensive heater.</p>
+<p>Tariq racked <code>gpu-117</code> on a Monday morning. He copied the network config from an older node, set the address to <code>10.20.0.57</code>, and watched it register with the Slurm controller, the machine that hands out the jobs. Health check green. Node <code>idle</code>. Done before coffee.</p>
+<p>Fifteen minutes later the first job on it failed. The dataset lives on the storage server <code>stor01</code> at <code>10.20.1.10</code>, and from <code>gpu-117</code> that server simply was not there:</p>
+<pre><code class="language-text"># Send 2 echo requests (-c 2) to the address.
+$ ping -c 2 10.20.1.10
+PING 10.20.1.10 (10.20.1.10) 56(84) bytes of data.
+From 10.20.0.57 icmp_seq=1 Destination Host Unreachable
+From 10.20.0.57 icmp_seq=2 Destination Host Unreachable</code></pre>
+<p>Now the strange part. <code>gpu-116</code>, one slot up in the same rack and on the same switch, reads from <code>stor01</code> all day:</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-half-a-cluster.svg" alt="Two GPU nodes in the group of computing machines and one storage server in another group, joined by a router. The path from gpu-116 goes through the router and reaches stor01. The path from gpu-117 stops right after it leaves the node" loading="lazy"></p>
+<p>So here is the question for the rest of this page: <strong>two nodes, same rack, same switch, same storage. Why does one get there and the other not?</strong></p>
+<p>Answering it takes a handful of words you have probably heard many times: IP, mask, subnet, switch, VLAN, router, gateway. We meet them one at a time, each when the story needs it. At the end you can take any two machines and say how a packet travels between them, or where it dies.</p>
+<p>One more clue before we start. <code>gpu-117</code> was not cut off: it could reach the Slurm controller, the login node and its neighbour <code>gpu-116</code>. It could not reach anything the jobs actually needed.</p>
+<hr>
+<h2>Blaming the cable</h2>
+<p>The storage server answers <code>gpu-116</code> at once, so the server is fine and the problem is this node. That leaves the obvious suspect: the physical link. Tariq moved <code>gpu-117</code> to another switch port and tried a new cable. Same output, same polite refusal. The link light was green the whole time, which, he would learn, was the most honest thing in the rack.</p>
+<p>Look again at the error. It says <code>From 10.20.0.57</code>: the node&#x27;s <strong>own</strong> address. No router and no storage server sent that message. The node gave up on its own, before the ping itself ever left.</p>
+<pre><code class="language-text"># Show which route the kernel would use to reach this address.
+$ ip route get 10.20.1.10
+10.20.1.10 dev eth0 src 10.20.0.57 uid 0
+    cache</code></pre>
+<p>A trip through a router would say <code>via</code> and the router&#x27;s address. There is no <code>via</code> here, so the node thinks <code>stor01</code> is a direct neighbour that needs no router at all. Who told it that?</p>
+<hr>
+<h2>Four numbers and a mask</h2>
+<h3>IP addresses and octets</h3>
+<ul><li>Each NIC gets an <code>IP</code> address (a NIC can carry more than one). Addresses are either <strong>private</strong> (used inside a site) or <strong>public</strong> (routable on the internet).</li><li>An IPv4 address is 4 <code>octet</code>s: [<code>octet.octet.octet.octet</code>].</li><li>An octet is 8 bits, so each one holds a value from 0 to 255. It is not a digit: a digit is a single symbol from 0 to 9.</li><li>The private ranges are set by <a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a>:</li></ul>
+<table><thead><tr><th>Range</th><th>Prefix</th><th>First address</th><th>Last address</th></tr></thead><tbody><tr><td>10.x.x.x</td><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code></td><td><code>10.255.255.255</code></td></tr><tr><td>172.16-31.x.x</td><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code></td><td><code>172.31.255.255</code></td></tr><tr><td>192.168.x.x</td><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code></td><td><code>192.168.255.255</code></td></tr></tbody></table>
+<blockquote><p>[!NOTE] An earlier version of this page gave the middle range as <code>172.16.0.0 : 172.32.0.0</code>. RFC 1918 ends it at <code>172.31.255.255</code>; <code>172.32.0.0</code> is public address space.</p></blockquote>
+<h3>The mask decides who is a neighbour</h3>
+<ul><li>A <strong>mask</strong> (/8, /16, /24 or /32) says how many leading bits of the address are fixed. Those fixed bits are the network; the rest pick a host inside it.</li><li><code>/8</code> means 8 bits = (255.0.0.0) decimal = (11111111.00000000.00000000.00000000) binary.</li><li><code>/16</code> means 16 bits = (255.255.0.0) decimal = (11111111.11111111.00000000.00000000).</li><li><code>/24</code> fixes three octets (255.255.255.0). <code>/32</code> fixes all 4 octets, so the range holds exactly one IP.</li><li>A <strong>subnet</strong> is a range of IP addresses written as network address + mask, for example <code>192.168.1.0/24</code>.</li></ul>
+<p>Some ranges, octet by octet:</p>
+<ul><li>Each IP <code>10.x.x.x (/8)</code> has 1 fixed octet: every address starts with 10, from <code>10.0.0.0</code> till <code>10.255.255.255</code>.</li><li>Each IP <code>192.168.x.x (/16)</code> has 2 fixed octets: every address starts with 192.168, from <code>192.168.0.0</code> till <code>192.168.255.255</code>.</li></ul>
+<h3>How to calculate the network address</h3>
+<p>The host takes its address and the mask and combines them with a bitwise <strong>AND</strong> (not an addition):</p>
+<pre><code class="language-text">IP: 192.168.1.130
+Mask: 255.255.255.0   (/24)
+
+IP:    11000000.10101000.00000001.10000010
+Mask:  11111111.11111111.11111111.00000000
+-----------------------------------------
+AND:   11000000.10101000.00000001.00000000
+
+Result: 192.168.1.0   ← network address</code></pre>
+<p>AND works by logical necessity, not by convention: a mask bit of <code>1</code> keeps the IP bit, a <code>0</code> zeroes it out. So every host in the same subnet produces the same network address, and hosts in different subnets do not.</p>
+<p>That one rule is how a host decides where to send a packet:</p>
+<ul><li><strong>Destination in my network</strong> (same result after the AND): deliver it directly on the local link.</li><li><strong>Destination outside it:</strong> hand it to the default gateway, a router.</li></ul>
+<hr>
+<h2>Who answers on the wire</h2>
+<h3>Switch</h3>
+<p>Each device connects to a <code>switch</code> through a <code>port</code>, and can reach its neighbours on the same switch directly: they share the same subnet.</p>
+<p>Recall the layers: Physical Layer -&gt; Data Link Layer -&gt; Network Layer -&gt; Transport Layer, and so on. A switch works at the Data Link Layer, which deals in MAC addresses only: each frame carries a source MAC and a destination MAC.</p>
+<h3>ARP: from an IP to a MAC</h3>
+<p>How does a host learn the destination MAC? With <strong>ARP</strong>, the Address Resolution Protocol (<a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826</a>):</p>
+<ol><li>The host checks its ARP cache for the target IP. If it is there, it uses the stored MAC.</li><li>If not, it broadcasts an ARP request: &quot;who has this IP?&quot;. The switch floods a broadcast out of every port in the same Layer 2 domain.</li><li>The host that owns the IP replies with its MAC, and the asker caches the pair.</li><li>Nobody answers? On Linux the entry goes <code>INCOMPLETE</code>, then <code>FAILED</code>, and the sender reports <code>Destination Host Unreachable</code> from its own address (states listed in <a href="https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"><code>ip-neighbour(8)</code></a>).</li></ol>
+<p><img src="../../../../fields/system-administration/networking/images/net-arp-shout.svg" alt="gpu-117 shouts who has 10.20.0.56, the switch repeats the shout out of every port, gpu-116 answers with its MAC and slurmctld stays quiet because the address is not its own" loading="lazy"></p>
+<p>Point 4 is the error Tariq was looking at. His node shouted, and nobody answered.</p>
+<h3>Router</h3>
+<p>To reach a device in another subnet, a host sends to the <code>router</code>, which has a leg in both. The host still uses ARP, but only to find the router&#x27;s MAC. <code>ip route get</code> shows this as <code>via &lt;gateway&gt;</code>. <strong>Gateway</strong> is not another box: it is the router&#x27;s address on your side, the door you leave by.</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-sc-two-hops.svg" alt="A message from gpu-117 to stor01 in two hops. On the first hop the next-stop MAC is the router, on the second it is stor01. The IP addresses inside stay the same, and the ttl drops from 64 to 63" loading="lazy"></p>
+<ol><li>A healthy <code>gpu-117</code> wants <code>10.20.1.10</code>. Its own subnet is <code>10.20.0.0/24</code>, so the target is outside.</li><li>It shouts for the <strong>router</strong> instead of the storage: &quot;who has <code>10.20.0.1</code>?&quot; The router answers with its MAC.</li><li>The message leaves with two addresses on it. The MAC says &quot;router&quot;, the next stop. The IP says <code>10.20.1.10</code>, the final one.</li><li>The router puts it in a new envelope, addressed to <code>stor01</code>&#x27;s MAC. The IPs inside have not changed. The <code>ttl</code>, a counter that drops at every router, went from 64 to 63.</li></ol>
+<p>You can watch that happen. These are the same ping, captured on the two machines (I shortened the lines and wrote names in place of the MAC addresses):</p>
+<pre><code class="language-text"># On gpu-117: the MAC goes to the router, the IP goes to the storage.
+gpu-117 &gt; router   10.20.0.57 &gt; 10.20.1.10: ICMP echo request
+# On stor01: another pair of MACs, the same pair of IPs.
+router  &gt; stor01   10.20.0.57 &gt; 10.20.1.10: ICMP echo request</code></pre>
+<h3>VLAN</h3>
+<p>A <strong>VLAN</strong> splits one physical switch into separate Layer 2 networks (tagged with IEEE 802.1Q), so devices in different VLANs can&#x27;t reach each other directly. A broadcast, including an ARP request, stays inside its own VLAN. Traffic between VLANs has to go through a router.</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-one-switch-two-vlans.svg" alt="One switch cut in two: the ports of VLAN 10 with gpu-116 and gpu-117, the ports of VLAN 20 with stor01. A shout from gpu-117 reaches gpu-116 and stops at the line, and only the router has a leg on each side" loading="lazy"></p>
+<p>VLAN and subnet are easy to mix up, because we usually give each VLAN its own subnet. They answer two different questions:</p>
+<table><thead><tr><th></th><th>It decides</th><th>Who enforces it</th></tr></thead><tbody><tr><td><strong>VLAN</strong></td><td>who can hear my shout</td><td>the switch</td></tr><tr><td><strong>Subnet</strong></td><td>who I <em>believe</em> is close enough to shout for</td><td>the node itself, from its mask</td></tr></tbody></table>
+<p>When the two agree, everything works. When they disagree, you get Tariq&#x27;s Monday.</p>
+<hr>
+<h2>The mask that was right three years ago</h2>
+<p>Here is the cluster Tariq was actually on:</p>
+<p>Compute sits in VLAN 10 with the subnet <code>10.20.0.0/24</code>. Storage sits in VLAN 20 with <code>10.20.1.0/24</code>. The router joins them, as <code>10.20.0.1</code> on one side and <code>10.20.1.1</code> on the other. Every node in VLAN 10 has a <code>/24</code> mask, except one: <code>gpu-117</code> has <code>/16</code>.</p>
+<p>The template he copied came from the days when the cluster was one flat <code>10.20.0.0/16</code> network. The storage VLAN was split off later. Run the AND both ways for <code>stor01</code>:</p>
+<table><thead><tr><th>Mask on gpu-117</th><th>Its network</th><th>Is <code>10.20.1.10</code> inside?</th><th>What the node does</th></tr></thead><tbody><tr><td><code>/16</code> (the copied config)</td><td><code>10.20.0.0/16</code>, up to <code>10.20.255.255</code></td><td>Yes</td><td>ARPs for <code>10.20.1.10</code> directly in VLAN 10</td></tr><tr><td><code>/24</code> (correct)</td><td><code>10.20.0.0/24</code>, up to <code>10.20.0.255</code></td><td>No</td><td>Sends to the gateway <code>10.20.0.1</code></td></tr></tbody></table>
+<p><img src="../../../../fields/system-administration/networking/images/net-one-node-two-beliefs.svg" alt="The same node with two masks. With /16 its range covers 10.20.0.x up to 10.20.255.x, stor01 included, so it shouts for stor01 in VLAN 10 where nobody has that address. With /24 the range covers only 10.20.0.x, so it hands the packet to the router" loading="lazy"></p>
+<p>With <code>/16</code> the node broadcast &quot;who has 10.20.1.10?&quot; into the compute VLAN. <code>stor01</code> lives in VLAN 20, so the broadcast never reached it, nobody answered, and ARP failed. The controller, the login node and <code>gpu-116</code> share VLAN 10 and the same <code>/24</code> network, so they worked, which is exactly why every check passed.</p>
+<p>The fix was one number in the prefix, <code>/16</code> to <code>/24</code>, then a fresh neighbour table:</p>
+<pre><code class="language-bash"># Remove the address that has the wrong mask (/16).
+ip addr del 10.20.0.57/16 dev eth0
+# Add it back with the right mask (/24).
+ip addr add 10.20.0.57/24 dev eth0
+# Set the default gateway (replace = add it, or overwrite the old one).
+ip route replace default via 10.20.0.1
+# Clear the cached neighbour (ARP) entries on eth0.
+ip neigh flush dev eth0
+# Check which route is used now.
+ip route get 10.20.1.10</code></pre>
+<pre><code class="language-text">10.20.1.10 via 10.20.0.1 dev eth0 src 10.20.0.57 uid 0
+    cache</code></pre>
+<p><code>via 10.20.0.1</code>: the node now asks the router, and the router knows the way to VLAN 20. The <code>ip</code> commands change the live address only; the same prefix has to go into the node&#x27;s persistent network config, or the next reboot brings <code>/16</code> back.</p>
+<blockquote><p>[!WARNING] Changing the address or prefix of the interface you are logged in through can cut your own session. Do it from the console (BMC or serial), not over ssh on that interface.</p></blockquote>
+<hr>
+<h2>Every word, in its place</h2>
+<p>That is the whole story, so let&#x27;s put all of it on one picture. This is Tariq&#x27;s cluster after the fix, with a number on each word:</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-every-word.svg" alt="The cluster with numbered parts: 1 the address of gpu-117, 2 the subnet 10.20.0.0/24, 3 the switch, 4 VLAN 20 on that switch, 5 the shout who has, 6 the router with an address on each side, 7 the way from the node to its gateway" loading="lazy"></p>
+<table><thead><tr><th></th><th>Word</th><th>What it means</th><th>In the picture</th></tr></thead><tbody><tr><td>1</td><td><strong>IP address</strong></td><td>which machine</td><td><code>10.20.0.57</code> is <code>gpu-117</code></td></tr><tr><td>2</td><td><strong>Subnet</strong></td><td>a group of addresses; the <strong>mask</strong> says how big it is</td><td><code>/24</code> holds <code>10.20.0.0</code> to <code>10.20.0.255</code></td></tr><tr><td>3</td><td><strong>Switch</strong></td><td>carries messages between machines in the same VLAN, by MAC</td><td>one box, both groups plugged into it</td></tr><tr><td>4</td><td><strong>VLAN</strong></td><td>a wall inside the switch; shouts don&#x27;t cross it</td><td>VLAN 10 and VLAN 20</td></tr><tr><td>5</td><td><strong>ARP</strong></td><td>the shout that turns an IP into a MAC</td><td>&quot;who has...?&quot;</td></tr><tr><td>6</td><td><strong>Router</strong></td><td>joins subnets, and forwards by IP</td><td>one leg in each VLAN</td></tr><tr><td>7</td><td><strong>Gateway</strong></td><td>the router&#x27;s address on your side</td><td><code>10.20.0.1</code> for <code>gpu-117</code></td></tr></tbody></table>
+<p>And a <strong>network</strong> is all of it together: groups of machines that talk directly, and routers that join the groups.</p>
+<h3>Six questions a packet has to pass</h3>
+<p>Routing is a short list of questions. The machines ask the first five, in this order; the sixth is yours to ask. A packet that fails at one of them leaves a different trace, so the error message tells you which question to look at.</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-sc-six-questions.svg" alt="Six questions in order: is the target in my subnet, do I have a route, does anyone answer my ARP, can the router deliver it, can the target find the way back, and is that IP used only once. Each has the message you see when the answer is no" loading="lazy"></p>
+<ol><li><strong>Is the target in my subnet?</strong> The mask answers. Yes: I look for its MAC. No: I look for my gateway&#x27;s MAC.</li><li><strong>Do I have a route to it?</strong> No gateway means no way out, and the node says so at once: <code>Network is unreachable</code>.</li><li><strong>Does anyone answer my ARP?</strong> Silence here is <code>Destination Host Unreachable</code>, sent by my own address.</li><li><strong>Can the router deliver it?</strong> It needs a route, and a target that answers its shout. If not, the complaint comes from the <em>router&#x27;s</em> address.</li><li><strong>Can the target find the way back?</strong> The ping arrives, the answer can&#x27;t get home, and you see nothing at all.</li><li><strong>Is that IP used only once?</strong> If two machines have it, you may get a perfect reply from the wrong one.</li></ol>
+<p>If you keep one habit from this list, keep this one: <strong>read the address after `From`. It is the machine that gave up.</strong> My own address means the trouble is on my side of the router; the router&#x27;s address means the packet got that far.</p>
+<h3>What did ping print?</h3>
+<p>You rarely start from the cause. You start from what <code>ping</code> printed. So let&#x27;s walk the packet along the road, one step further each time, and see what it prints when it dies there:</p>
+<p><img src="../../../../fields/system-administration/networking/images/net-sc-ping-cases.svg" alt="Seven cases along the road from gpu-117 through the switch and the router to the target, each with the line ping prints, its causes and the fixes: Network is unreachable, Host Unreachable from my own address, Net Unreachable from the router, Host Unreachable from the router, silence, Redirect Host, and a healthy reply" loading="lazy"></p>
+<ol><li><strong>`Network is unreachable`.</strong> The packet never leaves. The node has no gateway, so give it one.</li><li><strong>`Host Unreachable`, from my own address.</strong> Run <code>ip route get 10.20.1.10</code>. No <code>via</code>: the mask is too wide. A <code>via</code> with the wrong address: wrong gateway. If even <code>gpu-116</code> doesn&#x27;t answer, the port is in the wrong VLAN.</li><li><strong>`Net Unreachable`, from the router.</strong> The packet got that far, and the router has no route to that network. Add one there.</li><li><strong>`Host Unreachable`, from the router.</strong> The router shouted in VLAN 20 and nobody answered. The target is off, or nobody has that IP.</li><li><strong>Silence.</strong> Run <code>tcpdump -ni eth0 icmp</code> on the target. The ping shows up: check the target&#x27;s gateway and its firewall. It doesn&#x27;t: check forwarding on the router (<code>net.ipv4.ip_forward=1</code> on a Linux one).</li><li><strong>`Redirect Host`.</strong> It works, with a detour: the router says the target was next to you. The mask is too narrow, or two subnets share one VLAN, which is fine.</li><li><strong>A reply.</strong> <code>ttl=63</code> means one router on the way, <code>ttl=64</code> means none. Both are healthy.</li></ol>
+<p>Want all of them on one card, for the day you need it? It is in the <a href="../../../../fields/system-administration/networking/quick-guide/">quick guide</a>.</p>
+<p>I built this cluster out of Linux network namespaces (small isolated networks inside one machine), with one VLAN-aware switch and one router, and broke it in each of these ways. The lines are what <code>ping</code> printed on Ubuntu 26.04 (Linux 7.0).</p>
+<h3>What if I want to force the gateway?</h3>
+<p>Say the mask is still wrong and you can&#x27;t touch it today. You don&#x27;t tell <code>ping</code> about the gateway. You tell the routing table, and <code>ping</code> follows it:</p>
+<pre><code class="language-bash"># For this one address (/32), go through the router.
+ip route add 10.20.1.10/32 via 10.20.0.1</code></pre>
+<p>The node now has two routes that fit <code>10.20.1.10</code>: the wide <code>/16</code> and the exact <code>/32</code>. <strong>The most specific one wins</strong>, so the ping goes through the router and arrives. It is a patch for one address. The next storage server needs another one, which is why Tariq fixed the mask.</p>
+<h3>And if the same IP exists on both sides?</h3>
+<p>Suppose someone gives a machine in VLAN 10 the address <code>10.20.1.10</code>, the same as <code>stor01</code>. With the wide mask, <code>gpu-117</code> gets a reply, and it comes from the wrong machine. With the <code>/32</code> route above, the packet reaches the real <code>stor01</code>. So forcing the gateway works, because the router knows only one place for <code>10.20.1.x</code>: VLAN 20.</p>
+<p>It stops working when the <strong>whole subnet</strong> exists twice, <code>10.20.0.0/24</code> in both VLANs. The packet carries only the final IP. &quot;Use the gateway&quot; is written nowhere in it; it only chose the first MAC. The router finds two equal routes, takes one, and in my test it sent the packet straight back to VLAN 10.</p>
+<table><thead><tr><th>Way out</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Renumber one side</strong></td><td>every address is unique again; the clean fix</td></tr><tr><td><strong>Translate (NAT) on both sides</strong></td><td>each side sees the other under addresses that are free, for example <code>10.99.0.56</code> for the far <code>10.20.0.56</code></td></tr></tbody></table>
+<p>Translation needs a routing table of its own for each side, and it has to rewrite both the sender and the target. That setup is called <em>twice NAT</em> (<a href="https://www.rfc-editor.org/rfc/rfc2663#section-4.3">RFC 2663, section 4.3</a>). I ran it with one router per side and it works. It is also something you will be explaining to people for years, so plan the addresses first.</p>
+<p>If the two sides never need to talk, they can share the same addresses in peace. The wall between them is doing its job.</p>
+<hr>
+<h2>Never again...</h2>
+<ul><li><strong>Template per subnet, not per cluster.</strong> A network config copied from another node carries its mask, gateway and VLAN with it. Generate it from the subnet the node lives in.</li><li><strong>Check reachability of what jobs need, not of the controller.</strong> A node that reaches <code>slurmctld</code> has only proved it can reach its own subnet. Test the storage server and the gateway from every new node before it takes work.</li><li><strong>Read `ip route get &lt;target&gt;` before blaming hardware.</strong> No <code>via</code> for an address in another VLAN means the mask is too wide.</li><li><strong>`Destination Host Unreachable` from your own address</strong> means ARP failed on the local link; it is not the remote host refusing you.</li><li><strong>It happens at the top, too.</strong> Meta&#x27;s published account of its 4 October 2021 outage describes a routine command that disconnected its whole backbone, after which its DNS servers withdrew their BGP route advertisements by design and became unreachable while still running (<a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">Meta engineering, 5 Oct 2021</a>). Different scale, same lesson: a host you have no route to does not exist.</li></ul>
+<p><strong>Next:</strong> the node can reach storage now; how do you keep it from being the next one to fail silently? <a href="../../../../fields/system-administration/node-health-check/">Node Health Check</a> runs exactly these checks before a node takes a job.</p>
+<p><strong>Just the steps:</strong> <a href="../../../../fields/system-administration/networking/quick-guide/">quick guide</a>.</p>
+<hr>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">IPv4 = 4 octets, 8 bits each, 0-255.
+Private: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 (RFC 1918).
+/N = first N bits fixed. /8 255.0.0.0, /16 255.255.0.0, /24 255.255.255.0, /32 one host.
+Network address = IP AND mask. Same result = same subnet = talk directly.
+Different result = send to the gateway (router).
+Switch: same L2 domain, MAC addresses, ARP finds the MAC.
+VLAN: separate L2 domains on one switch; broadcasts stay inside.
+&quot;From &lt;my own IP&gt; ... Destination Host Unreachable&quot; = ARP failed locally.
+&quot;Network is unreachable&quot; = I have no route. &quot;Net Unreachable&quot; from the router = it has none.
+The address after &quot;From&quot; = the machine that gave up.
+Silence = look at the other end: its way back, or its firewall.
+VLAN = who hears my shout. Subnet = who I believe is near.
+Most specific route wins: /32 beats /24 beats /16 beats default.
+ip route get &lt;ip&gt;: no &quot;via&quot; = on-link; &quot;via &lt;gw&gt;&quot; = through the router.</code></pre>
+<h2>References</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918: Address Allocation for Private Internets</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826: An Ethernet Address Resolution Protocol</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632: Classless Inter-domain Routing (CIDR)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc2663">RFC 2663: NAT Terminology and Considerations</a> (twice NAT, for networks with the same addresses)</li><li><a href="https://man7.org/linux/man-pages/man8/ip-route.8.html"><code>ip-route(8)</code></a> and <a href="https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"><code>ip-neighbour(8)</code></a> man pages</li><li><a href="https://standards.ieee.org/ieee/802.1Q/10323/">IEEE 802.1Q: Bridges and Bridged Networks (VLAN tagging)</a></li><li><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">More details about the October 4 outage, Meta engineering (5 Oct 2021)</a></li></ul>
+<p><a href="../../../../#/fields/system-administration/networking/network">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

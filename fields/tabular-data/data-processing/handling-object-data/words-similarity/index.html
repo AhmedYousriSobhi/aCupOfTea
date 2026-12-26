@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Four Spellings of Air Conditioner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-object-data/words-similarity/">
+<meta name="description" content="How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Four Spellings of Air Conditioner">
+<meta property="og:description" content="How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-object-data/words-similarity/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/tabular-data/data-processing/handling-object-data/words-similarity/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/tabular-data/data-processing/handling-object-data/words-similarity"></script>
+<main>
+<h1>Four Spellings of Air Conditioner</h1>
+<p><em>How to measure how similar two text values are with Levenshtein distance, and how to do it in Python with fuzzywuzzy.</em></p>
+<blockquote><p><strong>Part of [handling object data](/fields/tabular-data/data-processing/handling-object-data/README.md).</strong> The same idea can be typed in several ways, and a model counts each way as a different feature. By the end you will know how to measure how different two spellings are, by hand and in Python. Lina and her listing keywords are invented. The numbers are real, from a script on this page (Python 3.14.4, numpy 2.5.5, no other library).</p></blockquote>
+<h2>Lina&#x27;s keyword column</h2>
+<p>Lina has a column of feature keywords for rental listings. It holds <code>air-conditioner</code>, <code>airconditioner</code>, <code>conditioner</code> and more spellings of the same thing, so a model sees three features where there is one. She needs a number for &quot;how different are two words&quot;, and a cut-off below which she merges them.</p>
+<p>Inserting a letter, deleting a letter, or replacing one letter by another. The Levenshtein distance is the smallest number of such steps that turns one word into the other.</p>
+<pre><code class="language-python">def lev(a, b):                                  # edit distance, row by row
+    prev = list(range(len(b) + 1))              # distances from &quot;&quot; to b[:j]
+    for i in range(1, len(a) + 1):              # walk through string a
+        cur = [i]                               # turning a[:i] into &quot;&quot; costs i
+        for j in range(1, len(b) + 1):          # walk through string b
+            same = 0 if a[i - 1] == b[j - 1] else 1   # equal letters: free
+            cur.append(min(prev[j] + 1,         # delete a letter from a
+                           cur[j - 1] + 1,      # insert a letter into a
+                           prev[j - 1] + same))   # keep or swap a letter
+        prev = cur                              # keep the row for the next i
+    return prev[-1]                             # the corner is the answer
+
+
+def lcs(a, b):                                  # longest common subsequence
+    prev = [0] * (len(b) + 1)                   # best length so far per column
+    for x in a:                                 # walk through string a
+        cur = [0]                               # empty prefix of b: length 0
+        for j, y in enumerate(b, 1):            # walk through string b
+            cur.append(prev[j - 1] + 1 if x == y   # a match extends the run
+                       else max(prev[j], cur[j - 1]))  # else take the best
+        prev = cur                              # next row
+    return prev[-1]                             # length of the common part
+
+
+pairs = [(&quot;cat&quot;, &quot;cap&quot;), (&quot;kitten&quot;, &quot;sitting&quot;),
+         (&quot;air-conditioner&quot;, &quot;airconditioner&quot;),
+         (&quot;air-conditioner&quot;, &quot;conditioner&quot;),
+         (&quot;airconditioner&quot;, &quot;conditioner&quot;)]     # the page&#x27;s own examples
+print(f&quot;{&#x27;word 1&#x27;:&lt;16} {&#x27;word 2&#x27;:&lt;15} {&#x27;edits&#x27;:&gt;5} {&#x27;similarity&#x27;:&gt;10}&quot;)
+for a, b in pairs:                              # one row per pair
+    ratio = 100 * 2 * lcs(a, b) / (len(a) + len(b))   # 0-100, insert/delete
+    print(f&quot;{a:&lt;16} {b:&lt;15} {lev(a, b):5d} {ratio:10.0f}&quot;)   # the numbers</code></pre>
+<pre><code class="language-text">word 1           word 2          edits similarity
+cat              cap                 1         67
+kitten           sitting             3         62
+air-conditioner  airconditioner      1         97
+air-conditioner  conditioner         4         85
+airconditioner   conditioner         3         88</code></pre>
+<p><code>cat</code> to <code>cap</code> is one swap (<code>1</code>). <code>kitten</code> to <code>sitting</code> is <code>3</code>: swap <code>k</code> for <code>s</code>, swap <code>e</code> for <code>i</code>, add <code>g</code>. For Lina&#x27;s words: <code>air-conditioner</code> is one letter away from <code>airconditioner</code> (<code>1</code>), but <code>4</code> away from <code>conditioner</code>, which is just the word with <code>air-</code> cut off. The last column is a 0 to 100 similarity (built from insertions and deletions only), where more is more alike: <code>97</code>, <code>85</code> and <code>88</code>.</p>
+<blockquote><p><strong>Takeaway:</strong> the distance says how many edits apart two words are. A cut-off (a few edits, or a similarity above 85) turns it into a rule for merging spellings. Choose the cut-off by looking at pairs on both sides of it.</p></blockquote>
+<p>List the pairs just below and just above your threshold and read them. A threshold you never looked at will merge the wrong words.</p>
+<h2>Abstract</h2>
+<p>We come into a case, where have a dataset containing a object column which are keywords of item&#x27;s features.</p>
+<p>Each feature in this column, describe how this item is special from the other items.</p>
+<p>But the case here, some of the featurs are duplicated because of different syntax like extra-word added or removed.</p>
+<ul><li>For exmaple: air-conditioner, airconditioner, conditioner. So all these features could be replaced by a single keyword &#x27;conditioner&#x27;.</li></ul>
+<p>So we need to do something like normalizing the features in that column, and re-assign the normalized keywords for all the features.</p>
+<p>In Lina&#x27;s table: <code>air-conditioner</code> is <code>1</code> edit from <code>airconditioner</code> and <code>4</code> from <code>conditioner</code>; <code>airconditioner</code> is <code>3</code> from <code>conditioner</code>. A cut-off of about <code>4</code> edits would merge all three.</p>
+<h2>Methodology: Levenshtein Distance</h2>
+<p>A required here, is to measure the similarity between words, so the matched words should be reduced into a single words.</p>
+<p>This problem is converted to the number of edits to convert from word to the other, a solution for this is Levenshtein Distance.</p>
+<p>This problem is a Dynamic programming problem.</p>
+<p>Informally, the Levenshtein distance between two words is the minimum number of single-character edits (insertions, deletions or substitutions) required to change one word into the other.</p>
+<p>So this distance calculate how different two strings are, So the higher the number, the more different the strings are.</p>
+<p>It is named after the Soviet mathematician Vladimir Levenshtein, who considered this distance in 1965</p>
+<h2>Diving Deep</h2>
+<p><img src="https://miro.medium.com/v2/resize:fit:720/format:webp/1*o9k-pcrM-4NUrMNAqQbH9A.png" alt="Lavenshtein distance equation" loading="lazy"></p>
+<p>Let&#x27;s understand what a, b, i, and j stand for:</p>
+<ul><li>a = string #1</li><li>b = string #2</li><li>i = the terminal character position of string #1</li><li>j = the terminal character position of string #2.</li></ul>
+<p>The positions are 1-indexed. Consider the below example where we compare string“cat” with string “cap”:</p>
+<p><img src="https://miro.medium.com/v2/resize:fit:720/format:webp/1*qJB_N3hI1JZfORX3dh8XPg.jpeg" alt="Example" loading="lazy"></p>
+<p>From the equation: The conditional (aᵢ ≠bⱼ)</p>
+<ul><li>aᵢ refers to the character of string a at position i</li><li>bⱼ refers to the character of string b at position j</li></ul>
+<p>We want to check that these are not equal, because if they are equal, no edit is needed, so we should not add 1. Conversely, if they are not equal, we want to add 1 to account for a necessary edit.</p>
+<h3>Example</h3>
+<ul><li>Let&#x27;s take an example between &#x27;sitting&#x27; &amp; &#x27;kitten&#x27;.</li></ul>
+<p><img src="https://miro.medium.com/v2/resize:fit:720/format:webp/1*st1J8w7x_TurdmsLN7dk5w.jpeg" alt="Example-p1" loading="lazy"> <img src="https://miro.medium.com/v2/resize:fit:720/format:webp/1*Gh7uOddcEo5f7-p6MToK5Q.jpeg" alt="Example-p2" loading="lazy"></p>
+<p>So following up, The calculated metrix</p>
+<p><img src="https://miro.medium.com/v2/resize:fit:640/format:webp/1*xyoq20suqByW8wzlKe9O-A.png" alt="calculated matrix" loading="lazy"></p>
+<p>In Lina&#x27;s table (the script at the top): <code>kitten</code> and <code>sitting</code> need <code>3</code> edits, and <code>cat</code> and <code>cap</code> need <code>1</code>.</p>
+<h2>Implementation: fuzzywuzzy</h2>
+<p>In Python, there is a developed package designed to do that similatity calculation called <strong>fuzzywuzzy</strong>, which in deep calculate the Levenshtein distance.</p>
+<pre><code class="language-python">from fuzzywuzzy import fuzz</code></pre>
+<blockquote><p>[!NOTE] <code>fuzz.ratio</code> returns a similarity from 0 to 100, not the distance. A similarity built only from insertions and deletions gives <code>62</code> for <code>kitten</code> and <code>sitting</code> (the script computes it that way, from the longest common part), while the edit distance is <code>3</code>. Which numbers a given <code>fuzzywuzzy</code> install returns depends on which of its backends is present, and I did not install it, so run <code>fuzz.ratio</code> yourself before choosing a threshold.</p></blockquote>
+<h2>Resources</h2>
+<ul><li><a href="https://medium.com/@ethannam/understanding-the-levenshtein-distance-equation-for-beginners-c4285a5604f0">medium</a></li></ul>
+<h2>Never again</h2>
+<ul><li>Never merge keywords by a distance cut-off you have not read through: short words are one or two edits from many different words.</li><li>Never use edit distance where the meaning matters (<code>hot</code> and <code>cold</code> are also close in letters).</li><li>Never normalise only one column and leave the same words spelled differently in another.</li></ul>
+<p><strong>Next:</strong> more on cleaning a text column is on the <a href="../../../../../fields/tabular-data/data-processing/handling-object-data/">handling object data</a> index.</p>
+<h2>📜 The Scroll (keep this)</h2>
+<pre><code class="language-text">distance    fewest insertions, deletions and substitutions between two words
+cat/cap      1;  kitten/sitting  3
+lina         air-conditioner vs airconditioner 1; vs conditioner 4
+similarity   0-100 score; more = more alike (not the same as the distance)
+method       dynamic programming: one table of prefixes, filled row by row</code></pre>
+<p><strong>Takeaway:</strong> count the edits, then decide where to cut.</p>
+<p><a href="../../../../../#/fields/tabular-data/data-processing/handling-object-data/words-similarity">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

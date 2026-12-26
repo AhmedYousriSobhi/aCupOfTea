@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 9: Configuring and Securing OpenSSH Service</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/ssh/">
+<meta name="description" content="Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshdconfig.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 9: Configuring and Securing OpenSSH Service">
+<meta property="og:description" content="Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshdconfig.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/ssh/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/ssh/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/ssh"></script>
+<main>
+<h1>Chapter 9: Configuring and Securing OpenSSH Service</h1>
+<p><em>Reach a server with OpenSSH, log in with keys instead of passwords in four steps, and restrict who may connect in sshdconfig.</em></p>
+<p>Most servers are never touched by hand. Here is how you work on one from somewhere else, and how you keep others from doing the same.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-38.png" alt="Section title card with the prompt line configuring_and_securing_openssh_service" loading="lazy"></p>
+<p>Tuesday, 22:10. Sam is on a train, and the server he has to fix is in a rack three cities away. Between the two sits the one door every Linux machine leaves open on purpose: SSH. It is also the door strangers try first, so the question is not whether to open it, but how to lock it properly.</p>
+<p>OpenSSH is the critical component of remote access and management. This chapter covers four things: reaching a remote command line with SSH, logging in with keys instead of passwords, customizing the SSH service, and restricting who may log in.</p>
+<h2>The pieces</h2>
+<table><thead><tr><th>Name</th><th>What it is</th></tr></thead><tbody><tr><td><code>ssh</code></td><td>the command that connects to a remote system using SSH</td></tr><tr><td><code>ssh-keygen</code></td><td>the tool that generates SSH key pairs</td></tr><tr><td><code>sshd</code></td><td>the OpenSSH server daemon</td></tr><tr><td><code>sshd_config</code></td><td>the main configuration file of the OpenSSH server (<code>/etc/ssh/sshd_config</code>)</td></tr><tr><td><code>authorized_keys</code></td><td>the file that stores the public keys allowed to log in (<code>~/.ssh/authorized_keys</code>)</td></tr></tbody></table>
+<h2>Four steps to key-based login</h2>
+<p>Key-based authentication is the common security practice. It is more secure than a password: it relies on cryptographic keys, which are hard to guess and resistant to brute-force attacks, and you can protect a key with a passphrase for another layer. You get rid of the passwords altogether. Four steps:</p>
+<p><strong>1. Generate the key pair.</strong> <code>ssh-keygen</code> makes a private key (which stays with you) and a public key (which you give away):</p>
+<pre><code class="language-bash"># ssh-keygen creates a key pair; -t is the key type, -b the size in bits
+ssh-keygen -t rsa -b 2048
+# This command generates an RSA key pair with a key length of 2048 bits.</code></pre>
+<p>(Ed25519, with <code>-t ed25519</code>, is the modern alternative to RSA.)</p>
+<p><strong>2. Copy the public key to the server.</strong> Use <code>ssh-copy-id</code>, or copy the contents of the public key file into <code>~/.ssh/authorized_keys</code> on the remote server yourself.</p>
+<p><strong>3. Turn passwords off.</strong> So far the key is only a second way in: the password still works, for you and for anyone who guesses it. First check, in a new terminal, that the key logs you in. Then set these two lines in <code>/etc/ssh/sshd_config</code>:</p>
+<pre><code class="language-text">PasswordAuthentication no
+KbdInteractiveAuthentication no</code></pre>
+<p>Keep the session you have open until you have logged in once more. If something is wrong, it is your way back. (The same file is where you change the port and other security settings.)</p>
+<p><strong>4. Restart the service</strong>, to apply the change: <code>systemctl restart sshd</code>. (The service is <code>sshd</code> on Red Hat systems and <code>ssh</code> on Debian and Ubuntu.)</p>
+<p>After these four steps a password no longer opens the door, so nobody can guess one. Someone without a key gets <code>Permission denied (publickey)</code>.</p>
+<h2>Locking the door further</h2>
+<p>The same <code>sshd_config</code> is where you adapt the service to your organization&#x27;s security policies:</p>
+<ul><li><strong>Restrict who may log in.</strong> The <code>AllowUsers</code> and <code>AllowGroups</code> directives name the users or groups that are allowed. Everyone else is refused, even with the right password. They are still asked for it, and see an ordinary <code>Permission denied</code>; only the server&#x27;s log says why: <code>not allowed because not listed in AllowUsers</code>.</li><li><strong>Change the default port (22).</strong> It makes your SSH service harder to find for unauthorized users, which minimizes exposure to common attacks. It is a basic measure, not a replacement for keys.</li><li><strong>Customizing the service</strong> also lets you control access, enforce security settings and improve the service&#x27;s performance.</li></ul>
+<p>Sam&#x27;s train is nearly at the station, and the door now opens for exactly one person. Next chapter: when something does go wrong in the night, the machine keeps a diary, and it is worth knowing how to read it.</p>
+<h2>Questions about SSH</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Why is key-based authentication more secure than passwords?</td><td>It relies on cryptographic keys, which are difficult to guess and resistant to brute-force attacks. Keys can also be protected with passphrases.</td></tr><tr><td>Why customize the SSH service configuration?</td><td>To adapt it to your organization&#x27;s security policies and requirements: control access, enforce security settings, improve performance.</td></tr><tr><td>How do you restrict SSH logins to certain users or groups?</td><td>In <code>sshd_config</code>, with the <code>AllowUsers</code> or <code>AllowGroups</code> directives.</td></tr><tr><td>Why change the default port?</td><td>Port 22 is where everyone looks first. Moving it makes the service harder to find, a basic practice to minimize exposure to common attacks.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/ssh">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Compiler That Was Installed All Along: What module load Really Does</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/environment-modules/">
+<meta name="description" content="The admins say the new compiler is installed, the shell says it isn&#x27;t, and both are right. What a module changes, why the last one loaded wins, and why a program can be found and still not start.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="The Compiler That Was Installed All Along: What module load Really Does">
+<meta property="og:description" content="The admins say the new compiler is installed, the shell says it isn&#x27;t, and both are right. What a module changes, why the last one loaded wins, and why a program can be found and still not start.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/environment-modules/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/environment-modules/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/first-week-on-a-cluster/environment-modules"></script>
+<main>
+<h1>The Compiler That Was Installed All Along: What module load Really Does</h1>
+<p><em>The admins say the new compiler is installed, the shell says it isn&#x27;t, and both are right. What a module changes, why the last one loaded wins, and why a program can be found and still not start.</em></p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-modules-opening.svg" alt="A terminal. gcc refuses the option -std=c23. One line, module load gcc/15.2, and the same command works." loading="lazy"></p>
+<p>Amal has a week. On Friday at ten she shows her group what happens to a wave when you change its settings, two hundred settings in all. Her laptop could do it, if it did nothing else for a whole day and she got everything right the first time. So on Monday morning she gets an account on the cluster, a folder of code from Idris, who left in the summer, and a one-line mail from Rafi, who runs the machines: <em>GCC 15 is installed, you&#x27;re good to go.</em></p>
+<p>She isn&#x27;t.</p>
+<pre><code class="language-text"># build wave.c with the 2023 version of the C language
+$ gcc -std=c23 wave.c -o wave
+gcc: error: unrecognized command-line option &#x27;-std=c23&#x27;; did you mean &#x27;-std=c2x&#x27;?</code></pre>
+<p>She reads the mail again. She checks the spelling of an option that&#x27;s eight characters long. Then she writes the mail everybody writes on their first day: <em>Hi Rafi, I think GCC 15 is missing.</em></p>
+<p>Rafi&#x27;s answer takes a minute. It&#x27;s a listing of the file. GCC 15, installed on Thursday, right where he said.</p>
+<p>So the compiler is there, and it can&#x27;t be found. They&#x27;re both telling the truth, and that&#x27;s the thing to understand today.</p>
+<blockquote><p>Day 1 of <a href="../../../../fields/system-administration/first-week-on-a-cluster/">Amal&#x27;s first week</a>. By the end you&#x27;ll know why a program you can see won&#x27;t run, why one that ran before lunch won&#x27;t start after it, and how a picture viewer can steal a compiler. The people are invented. Every command and message is real.</p></blockquote>
+<h2>Two people, one machine, two different answers</h2>
+<p>It feels as if a computer knows what&#x27;s installed on it. It doesn&#x27;t, and nobody ever told it. When you type <code>gcc</code>, your shell has never heard the word. All it has is a list of folders to look in, called <strong>PATH</strong>. It starts at the left end, opens one folder after another, and runs the first thing named <code>gcc</code> that it meets. Then it stops looking, very pleased with itself.</p>
+<p>So &quot;is GCC 15 installed?&quot; was the wrong question. Rafi answered it, correctly, and it didn&#x27;t help. The useful one is smaller: <em>which `gcc` do I get?</em></p>
+<pre><code class="language-text"># which file would run, if I typed gcc now?
+$ which gcc
+/usr/bin/gcc
+# and how old is that one?
+$ gcc --version | head -1
+gcc (Ubuntu 13.4.0-10ubuntu1.1) 13.4.0</code></pre>
+<p>Version 13. The option she wants arrived in 14. This compiler isn&#x27;t broken and it isn&#x27;t being difficult. It&#x27;s being asked about something that happened after its time.</p>
+<p>And GCC 15? Sitting in a folder of its own, on nobody&#x27;s list.</p>
+<p>You might ask why Rafi doesn&#x27;t simply put the new one where the old one is. He did that once, on another machine, in his first year. By the afternoon he&#x27;d met a person whose thesis only builds with the old one, and who had eleven days left. Forty people share this cluster, and between them they need every version at the same time. So all of them stay, side by side, and each person says which one is theirs today.</p>
+<p>There&#x27;s a word for saying it.</p>
+<h2>The command that installs nothing</h2>
+<p><code>module load</code>. It&#x27;s on the first page of every cluster&#x27;s welcome guide, and most people type it for years without knowing what it does, because it works. Amal has just been burned by something that was supposed to work, so she looks before she loads. Two commands let you do that, and neither changes anything:</p>
+<pre><code class="language-text"># what is there to load? (D) marks the default version
+$ module avail
+   gcc/14.3    gcc/15.2 (D)    viewer/1.4    wavelib/1.0
+
+# and what would this one do to me?
+$ module show gcc/15.2
+family(&quot;compiler&quot;)
+prepend_path(&quot;PATH&quot;,&quot;/shared/apps/gcc/15.2/bin&quot;)</code></pre>
+<p>She expected something bigger. An installer, a download, at least a progress bar. It&#x27;s one line that matters, and it says: take this folder and <em>prepend</em> it to <code>PATH</code>, which is a long word for &quot;put it in front&quot;.</p>
+<p>That&#x27;s a <strong>module</strong>. A small file with an edit to your list. The compiler was already there, and after loading it&#x27;s exactly as much there as before. What changed is who gets asked first:</p>
+<p><img src="../../../../fields/system-administration/first-week-on-a-cluster/images/fw-sc-path.svg" alt="The shell walks PATH from left to right. Before: /usr/local/bin has no gcc, /usr/bin has gcc 13.4 and it runs. After module load gcc/15.2 a new folder stands in front, its gcc 15.2 is found first, and the old one is still there but never reached." loading="lazy"></p>
+<ol><li>You type <code>gcc</code>. The shell starts at the left end of the list.</li><li>No <code>gcc</code> in the first folder. There is one in <code>/usr/bin</code>: version 13.4. It runs, and the search is over.</li><li><code>module load gcc/15.2</code> puts one folder in front of all the others.</li><li>Same word, new search: 15.2 is met first. The old one is still installed, just never reached.</li></ol>
+<pre><code class="language-text"># put GCC 15.2 in front
+$ module load gcc/15.2
+# the same question as this morning
+$ which gcc
+/shared/apps/gcc/15.2/bin/gcc</code></pre>
+<p>Same machine, same word, another answer. She deletes the second mail to Rafi, the one she hadn&#x27;t sent yet.</p>
+<p>&quot;It isn&#x27;t installed&quot; and &quot;it isn&#x27;t first on my list&quot; look the same from the keyboard. <code>which gcc</code> tells them apart in one second, and <code>type -a gcc</code> lists every copy the shell can see, in the order it would pick them.</p>
+<p>It builds now. By noon she has a program that runs, and she goes to lunch thinking that Monday is done.</p>
+<h2>It ran before lunch</h2>
+<p>Here&#x27;s what she left behind. Idris&#x27;s code borrows one function from a library called <code>wavelib</code>. That has a module too, so she loaded it, built the program, and saw the first number of her week:</p>
+<pre><code class="language-text"># the library&#x27;s module, then the build, then the program
+$ module load wavelib
+$ gcc -std=c23 wave.c -lwave -o wave
+$ ./wave
+wave(0.5) = 0.4792</code></pre>
+<p>After lunch she opens a fresh terminal to show it to the person at the next desk. Same program. Nobody has touched it.</p>
+<pre><code class="language-text">$ ./wave
+./wave: error while loading shared libraries: libwave.so:
+cannot open shared object file: No such file or directory</code></pre>
+<p>There&#x27;s a special silence for programs that worked an hour ago.</p>
+<p>The tempting move is to build it again, and it&#x27;s worth resisting, because the message is more helpful than it looks. It doesn&#x27;t say that <code>wave</code> is missing. <code>wave</code> was found, and it started. Then it asked for <code>libwave.so</code>, the file with the borrowed function in it, and nobody could tell it where that lives.</p>
+<p>So starting a program takes <em>two</em> searches. First your shell looks for the program, in <code>PATH</code>. Then the system looks for the libraries the program needs, and one of the places it checks is a second list, with a much worse name: <strong>LD_LIBRARY_PATH</strong>. Loading <code>wavelib</code> had quietly filled in that one as well. The old terminal still has it. The new one has never heard of Monday morning.</p>
+<p>You can watch the second search without running anything. <code>ldd</code> asks a program what it needs, and where each piece would come from:</p>
+<pre><code class="language-text"># in the new terminal: what does it need, and is it there?
+$ ldd ./wave
+	libwave.so =&gt; not found
+	libc.so.6 =&gt; /usr/lib/x86_64-linux-gnu/libc.so.6
+# load the library&#x27;s module, and ask again
+$ module load wavelib
+$ ldd ./wave | grep libwave
+	libwave.so =&gt; /shared/apps/wavelib/1.0/lib/libwave.so</code></pre>
+<p><em>(Memory addresses cut.)</em> Two confusing messages in one day, and neither is confusing any more: each one says which search went wrong. There&#x27;s a third in the family that she&#x27;ll meet sooner or later. No need to learn the table, it&#x27;ll be here:</p>
+<table><thead><tr><th>The message</th><th>What was missing</th><th>Where to look</th></tr></thead><tbody><tr><td><code>command not found</code></td><td>the program</td><td><code>PATH</code>: is its module loaded?</td></tr><tr><td><code>cannot open shared object file</code></td><td>a library it needs</td><td><code>ldd</code>: load the module that has it</td></tr><tr><td><code>unrecognized command-line option</code></td><td>nothing, you met the wrong version</td><td><code>which</code>: who is first?</td></tr></tbody></table>
+<p>The neighbour is impressed, or polite. &quot;Can I see what the wave looks like?&quot;</p>
+<h2>How a picture viewer stole a compiler</h2>
+<p>Of course. There&#x27;s a viewer, and it has a module like everything else here. Amal has <code>gcc/15.2</code> and <code>wavelib/1.0</code> loaded, she knows how this works now, and she types it without looking:</p>
+<pre><code class="language-text">$ module load viewer
+
+The following have been reloaded with a version change:
+  1) gcc/15.2 =&gt; gcc/14.3</code></pre>
+<p>Most people read that line the way you read the terms of a coffee-shop Wi-Fi. The picture opens, the neighbour nods, everybody is happy.</p>
+<p>But look at what it says. She asked for a viewer, and her <em>compiler</em> changed. The viewer was built with GCC 14, so its module brings GCC 14 along. And only one compiler can be loaded at a time: that was the other line in the file this morning, <code>family(&quot;compiler&quot;)</code>, the one it was easy to skip. Two can&#x27;t sit in the same chair. Hers got up.</p>
+<p>Fine, she thinks, I&#x27;ll close it when I&#x27;m done. So she does:</p>
+<pre><code class="language-text">$ module unload viewer
+$ module list
+Currently Loaded Modules:
+  1) wavelib/1.0
+$ which gcc
+/usr/bin/gcc</code></pre>
+<p>Read that last line again. It isn&#x27;t 15. It isn&#x27;t 14 either. The viewer took its own compiler home, and nobody gave hers back. She&#x27;s on version 13, exactly where she stood at ten past nine, and this time the screen didn&#x27;t say a word.</p>
+<p>If she builds now, she gets this morning&#x27;s error, in the afternoon, after it was fixed. That&#x27;s how a person starts to suspect the cluster of having moods.</p>
+<p>☕ Before you scroll: what could she have typed <em>before</em> loading the viewer to see this coming?</p>
+<p>The same thing she typed this morning, with another name in it: <code>module show viewer</code>. It would have shown a <code>load(&quot;gcc/14.3&quot;)</code> line, in plain sight. And for afterwards there&#x27;s <code>module list</code>, the shortest answer to &quot;what am I standing on?&quot;. Whenever a cluster seems to have moods, ask that first. It&#x27;s nearly always you, an hour ago.</p>
+<blockquote><p>[!NOTE] This is Lmod, one of two programs that provide the <code>module</code> command. The other, Environment Modules, can refuse with a conflict error where Lmod swaps. <code>module --version</code> tells you which one you have.</p></blockquote>
+<h2>The mail she doesn&#x27;t have to write</h2>
+<p>It&#x27;s five o&#x27;clock, and she adds up the day. Three surprises, and one cause. Every time, something she&#x27;d loaded was only true in one window, for a while. <code>module load</code> changes <em>this shell</em>. Close it, and it was never there.</p>
+<p>On a Monday that&#x27;s a small annoyance. But on Thursday night she wants to start two hundred runs and go home. Those runs won&#x27;t have a person next to them who remembers what to load. If the answer lives in her head, it goes home with her.</p>
+<p>So she writes it down, in the one place that will be there at night, the script itself:</p>
+<pre><code class="language-bash">#!/bin/bash
+module purge                       # start from nothing
+module load gcc/15.2 wavelib/1.0   # exactly these, versions included
+module list                        # leave a note in the output file
+./wave                             # the actual work</code></pre>
+<p>Each line is there because of something that happened today. <code>purge</code> throws out whatever a viewer may have left behind. The version numbers are for the morning when Rafi makes GCC 16 the default and doesn&#x27;t think to tell her. And <code>module list</code> looks useless, until March, when somebody asks which compiler made the picture on slide 12.</p>
+<blockquote><p><strong>If you keep one thing:</strong> a module installs nothing. It moves a folder to the front of a list, for this shell only.</p></blockquote>
+<p>She sends Rafi a mail after all. <em>It was there. Sorry. Thanks!</em> He gets about one of those a week, and he keeps them.</p>
+<p>There&#x27;s one thing left on her list. The program is slow, and she has read that this cluster has a great many cores. Tomorrow she asks for eight of them. She&#x27;ll <a href="../../../../fields/system-administration/first-week-on-a-cluster/first-job-script/">get eight of something</a>, too.</p>
+<h3>Try it: which gcc runs?</h3>
+<blockquote><p><strong>What it shows:</strong> the list your shell walks, and who wins after every load and unload. <strong>Start with:</strong> <em>The viewer trap</em>. Amal is on 13.4 and doesn&#x27;t know it. Get her back to 15.2 in one move.</p></blockquote>
+<p><a href="../../../../fields/system-administration/first-week-on-a-cluster/labs/which-gcc.html">Which gcc runs? lab</a></p>
+<h2>Run it yourself</h2>
+<pre><code class="language-c">// wave.c: needs C23 (constexpr) and one function from wavelib
+#include &lt;stdio.h&gt;
+#include &lt;wavelib.h&gt;
+
+int main(void) {
+    constexpr double x = 0.5;                  // constexpr: new in C23
+    printf(&quot;wave(%.1f) = %.4f\n&quot;, x, wave(x)); // wave() lives in libwave.so
+}</code></pre>
+<pre><code class="language-lua">-- gcc/15.2.lua: the whole compiler module
+family(&quot;compiler&quot;)                                 -- one compiler at a time
+prepend_path(&quot;PATH&quot;, &quot;/shared/apps/gcc/15.2/bin&quot;)  -- in front of the list</code></pre>
+<pre><code class="language-lua">-- wavelib/1.0.lua: three lists for three moments
+prepend_path(&quot;LD_LIBRARY_PATH&quot;, &quot;/shared/apps/wavelib/1.0/lib&quot;)  -- running
+prepend_path(&quot;LIBRARY_PATH&quot;, &quot;/shared/apps/wavelib/1.0/lib&quot;)     -- linking
+prepend_path(&quot;CPATH&quot;, &quot;/shared/apps/wavelib/1.0/include&quot;)        -- compiling</code></pre>
+<pre><code class="language-lua">-- viewer/1.4.lua: the line that swapped the compiler
+load(&quot;gcc/14.3&quot;)                                   -- brings its own GCC
+prepend_path(&quot;PATH&quot;, &quot;/shared/apps/viewer/1.4/bin&quot;)</code></pre>
+<p>Run on Ubuntu 26.04 in a container, with Lmod 8.7.60 and the real GCC 13.4, 14.3 and 15.2. GCC 13 was made the system compiler for this page, <code>wavelib</code> is a one-line library, and the viewer is a stand-in that only prints its name. Environment Modules was not run here; its behaviour is from its manual.</p>
+<h2>References</h2>
+<ul><li><a href="https://lmod.readthedocs.io/en/latest/010_user.html">Lmod user guide</a>: <code>avail</code>, <code>spider</code>, <code>purge</code>, <code>save</code> and <code>restore</code>.</li><li><a href="https://lmod.readthedocs.io/en/latest/050_lua_modulefiles.html">Lmod: the family directive</a>: one compiler at a time.</li><li><a href="https://modules.readthedocs.io/en/latest/module.html">Environment Modules: module(1)</a>: the other <code>module</code> command, and its conflicts.</li><li><a href="https://gcc.gnu.org/gcc-14/changes.html">GCC 14 changes</a>: the release that added <code>-std=c23</code>.</li><li><a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">ld.so(8)</a>: where the system looks for libraries, in order.</li></ul>
+<p><a href="../../../../#/fields/system-administration/first-week-on-a-cluster/environment-modules">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

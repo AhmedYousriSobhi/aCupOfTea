@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/102-pytorch-ddp/">
+<meta name="description" content="Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You">
+<meta property="og:description" content="Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/102-pytorch-ddp/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/libraries-frameworks-containers/102-pytorch-ddp/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/libraries-frameworks-containers/102-pytorch-ddp"></script>
+<main>
+<h1>Two Workers, One Job, Done Twice: What PyTorch DDP Leaves to You</h1>
+<p><em>Omar adds a second training process and gets a slower epoch: 6.0 seconds instead of 4.9. What DistributedDataParallel does, what it never said it would do, and the one line he forgot.</em></p>
+<p><img src="../../../fields/libraries-frameworks-containers/images/ddp-same-rows.svg" alt="Two training processes, rank 0 and rank 1, read rows 0 to 7. The same row lights up in both at the same moment. Below: one process 4.9 seconds an epoch, two processes 6.0 seconds." loading="lazy"></p>
+<p>Omar&#x27;s training job took 4.9 seconds an epoch. He added a second process, to halve it. Now it takes 6.0.</p>
+<p>Both processes are busy. The loss goes down. PyTorch has no complaints. He has hired a second worker, and somehow they are slower as a team.</p>
+<p>Look at the picture again, at which rows light up.</p>
+<blockquote><p>Omar is invented. The programs and the numbers are real, from one laptop. You don&#x27;t need a GPU to follow along.</p></blockquote>
+<h2>They really are a team</h2>
+<p>Before we blame anybody, let&#x27;s be fair to <code>DistributedDataParallel</code>, <strong>DDP</strong> for short. It has one job, and it does it perfectly.</p>
+<p>Training goes: guess, see how wrong you were, work out which way to push each weight (that push is the <strong>gradient</strong>), push. With two processes, each has its own full copy of the model. If each copy pushed its own way, you&#x27;d soon have two different models and no idea which one to keep.</p>
+<p>DDP keeps them the same. Here it is on the smallest model there is: one weight, learning to multiply by 3, with four rows of data.</p>
+<p><img src="../../../fields/libraries-frameworks-containers/images/ddp-sc-average.svg" alt="Two copies of a one-weight model. They start different and DDP gives both rank 0&#x27;s weight. Each computes a gradient from its own half of the rows, minus 30.1 and minus 60.1. DDP averages them, so both hold minus 45.1, the same as one process with all four rows." loading="lazy"></p>
+<ol><li>The two copies start different. Wrapping them in <code>DDP()</code> gives both rank 0&#x27;s weight, −0.0075.</li><li>Each works on its own two rows, and wants its own push: −30.1 and −60.1.</li><li>DDP averages the two. Now both copies hold −45.1 and take the same step.</li><li>One process with all four rows gets −45.1 as well. Same step, half the work each.</li></ol>
+<p>That last one is why this whole idea works. Two halves and an average <strong>are</strong> the full batch. (When the halves are the same size and the loss is a mean, as here.)</p>
+<p>So the team is fine. Did you spot the words &quot;its own two rows&quot;? Somebody has to hand those out.</p>
+<h2>Nobody handed out the rows</h2>
+<p>DDP doesn&#x27;t. It averages gradients, and has no opinion about where they came from.</p>
+<p>Here is what each process read from eight rows, in batches of two:</p>
+<pre><code class="language-text"># what Omar had
+rank 0   [0, 1] [2, 3] [4, 5] [6, 7]
+rank 1   [0, 1] [2, 3] [4, 5] [6, 7]</code></pre>
+<p>Everything. Both of them. They compute the same gradient, average it with an identical one, and get back exactly what they already had. Then they pay for the meeting.</p>
+<p>The missing piece is <code>DistributedSampler</code>, which deals the rows out like cards:</p>
+<pre><code class="language-python">split = DistributedSampler(rows)            # deal the rows out by rank
+loader = DataLoader(rows, batch_size=2, sampler=split)</code></pre>
+<pre><code class="language-text"># with the sampler
+rank 0   [4, 7] [2, 1]
+rank 1   [0, 3] [5, 6]</code></pre>
+<p>Four rows each, none read twice. (If they don&#x27;t divide evenly, it repeats a few so that everybody gets the same number.)</p>
+<p>A falling loss looks the same whether the work is shared or repeated. The number of rows each process reads doesn&#x27;t. Add processes, and it has to shrink.</p>
+<p>One line, then. What does it buy?</p>
+<h2>Back to the stopwatch</h2>
+<p>16,384 rows, one CPU thread per process, middle value of three epochs:</p>
+<table><thead><tr><th>Processes</th><th>Sampler</th><th>Rows each one reads</th><th>One epoch</th></tr></thead><tbody><tr><td>1</td><td>yes</td><td>16,384</td><td>4.9 s</td></tr><tr><td>2</td><td><strong>forgotten</strong></td><td>16,384</td><td><strong>6.0 s</strong></td></tr><tr><td>2</td><td>yes</td><td>8,192</td><td>2.9 s</td></tr><tr><td>4</td><td>yes</td><td>4,096</td><td>2.0 s</td></tr></tbody></table>
+<p>There is Omar&#x27;s afternoon in row two, and what he was hoping for in row three.</p>
+<p>Row four is the honest one. Four processes, and only 2.5 times faster. After every step they all exchange a full set of gradients, and hiring more people doesn&#x27;t make that meeting shorter. They also share one laptop&#x27;s memory. I didn&#x27;t measure how much each of the two costs.</p>
+<h2>Two workers, one GPU</h2>
+<p>The laptop also has a graphics card. One. So what happens if both processes move in?</p>
+<p><code>nccl</code>, the backend made for NVIDIA cards, won&#x27;t have it:</p>
+<pre><code class="language-text">Multiple Ranks are using the same GPU/Partition.
+Set NCCL_MULTI_RANK_GPU_ENABLE=1 to enable this configuration.</code></pre>
+<p>It does tell you how to insist. So I insisted. Same model, same 16,384 rows:</p>
+<table><thead><tr><th>Processes on the one card</th><th>Sampler</th><th>One epoch</th></tr></thead><tbody><tr><td>1</td><td>yes</td><td>0.17 s</td></tr><tr><td>2</td><td>forgotten</td><td>2.1 s</td></tr><tr><td>2</td><td>yes</td><td>1.05 s</td></tr></tbody></table>
+<p>The sampler still halves the time. It halves a bad idea. Even with the rows dealt out properly, two processes on this card are six times slower than one.</p>
+<p>The gradients were fine, by the way: −45.1 on both, as on the CPU. DDP kept its promise. There just wasn&#x27;t a second GPU to give the second worker.</p>
+<p>So: one process per GPU. With real neighbours the exchange runs over NVLink or the network, and what it costs there has <a href="../../../fields/benchmarks/nccl/">its own page</a>.</p>
+<h2>Three smaller surprises, in the order you&#x27;ll meet them</h2>
+<p><strong>The shuffle that never shuffles.</strong> The sampler deals the same cards every epoch unless you tell it a new one has begun. One line at the top of the loop, and it&#x27;s the line everybody forgets second:</p>
+<pre><code class="language-python">split.set_epoch(epoch)      # new epoch, new deal</code></pre>
+<p><strong>The batch that quietly grew.</strong> <code>batch_size=256</code> means 256 <em>per process</em>. Four processes learn from 1,024 rows at each step and take a quarter as many steps, so the learning rate you tuned for one may not suit four.</p>
+<p><strong>The names that don&#x27;t match.</strong> DDP wraps your model, and every weight&#x27;s name gets a <code>module.</code> in front. Save <code>model.module.state_dict()</code>, and a plain model can load it later. And save it from rank 0 only, or every process will write the same file.</p>
+<blockquote><p><strong>If you keep one thing:</strong> DDP makes the copies agree. It never splits the work. That line is yours.</p></blockquote>
+<p>A last one, for the bus: your epoch takes as long on 8 GPUs as it did on 1, and the loss looks lovely. What do you print first?</p>
+<p>When one machine isn&#x27;t enough, <a href="../../../fields/schedulers/slurm-ai-clusters/launching-distributed-training/">Launching Distributed Training on Slurm</a> puts a process on every node with the right rank.</p>
+<h2>Run it yourself</h2>
+<p>Save either file and start it with two processes:</p>
+<pre><code class="language-bash"># one machine, two processes, no GPU needed
+torchrun --standalone --nproc_per_node=2 grads.py</code></pre>
+<pre><code class="language-python"># grads.py: one weight, two processes, one averaged gradient
+import torch, torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+
+dist.init_process_group(&quot;gloo&quot;)          # gloo works on plain CPUs
+rank = dist.get_rank()                   # 0 or 1: which process am I?
+
+X = torch.tensor([[1.], [2.], [3.], [4.]])   # all four inputs
+Y = 3 * X                                    # the answers: times 3
+x, y = X[rank::2], Y[rank::2]            # my half: every second row
+
+torch.manual_seed(rank)                  # start different on purpose
+net = torch.nn.Linear(1, 1, bias=False)  # a model with one weight
+before = net.weight.item()               # my own random start
+model = DDP(net)                         # wrap it
+after = net.weight.item()                # what the wrapping did to it
+
+
+def grad(module, a, b):                  # the gradient of the mean error
+    plain = torch.nn.Linear(1, 1, bias=False)      # a copy without DDP
+    plain.load_state_dict(module.state_dict())     # same weight
+    ((plain(a) - b) ** 2).mean().backward()        # error, then gradient
+    return plain.weight.grad.item()
+
+
+alone = grad(net, x, y)                  # my half only, no DDP
+whole = grad(net, X, Y)                  # all four rows in one process
+((model(x) - y) ** 2).mean().backward()  # my half, through DDP
+
+for r in range(2):                       # take turns printing
+    if r == rank:
+        print(f&quot;rank {rank}&quot;)
+        print(f&quot;  start weight   {before:+.4f}, after DDP() {after:+.4f}&quot;)
+        print(f&quot;  my half alone  {alone:.4f}&quot;)
+        print(f&quot;  through DDP    {net.weight.grad.item():.4f}&quot;)
+        print(f&quot;  one process    {whole:.4f}&quot;, flush=True)
+    dist.barrier()                       # wait for the other one
+dist.destroy_process_group()             # leave the group</code></pre>
+<pre><code class="language-text">rank 0
+  start weight   -0.0075, after DDP() -0.0075
+  my half alone  -30.0749
+  through DDP    -45.1123
+  one process    -45.1123
+rank 1
+  start weight   +0.5153, after DDP() -0.0075
+  my half alone  -60.1497
+  through DDP    -45.1123
+  one process    -45.1123</code></pre>
+<pre><code class="language-python"># sampler.py: who reads which rows?
+import torch.distributed as dist
+from torch.utils.data import DataLoader, DistributedSampler
+
+dist.init_process_group(&quot;gloo&quot;)          # join the other process
+rank = dist.get_rank()                   # which one am I?
+rows = list(range(8))                    # the &quot;dataset&quot;: rows 0 to 7
+
+
+def show(name, loader, epoch):           # print what this rank reads
+    batches = [b.tolist() for b in loader]         # one pass
+    for r in range(2):                             # take turns
+        if r == rank:
+            print(f&quot;{name} epoch {epoch} rank {rank} {batches}&quot;, flush=True)
+        dist.barrier()
+
+
+show(&quot;no sampler&quot;, DataLoader(rows, batch_size=2), 0)   # Omar&#x27;s loader
+
+split = DistributedSampler(rows)         # deals the rows out by rank
+loader = DataLoader(rows, batch_size=2, sampler=split)
+for epoch in range(2):                   # sampler, epoch never told
+    show(&quot;sampler   &quot;, loader, epoch)
+for epoch in range(2):
+    split.set_epoch(epoch)               # tell it which epoch this is
+    show(&quot;set_epoch &quot;, loader, epoch)
+dist.destroy_process_group()             # leave the group</code></pre>
+<pre><code class="language-text">no sampler epoch 0 rank 0 [[0, 1], [2, 3], [4, 5], [6, 7]]
+no sampler epoch 0 rank 1 [[0, 1], [2, 3], [4, 5], [6, 7]]
+sampler    epoch 0 rank 0 [[4, 7], [2, 1]]
+sampler    epoch 0 rank 1 [[0, 3], [5, 6]]
+sampler    epoch 1 rank 0 [[4, 7], [2, 1]]
+sampler    epoch 1 rank 1 [[0, 3], [5, 6]]
+set_epoch  epoch 0 rank 0 [[4, 7], [2, 1]]
+set_epoch  epoch 0 rank 1 [[0, 3], [5, 6]]
+set_epoch  epoch 1 rank 0 [[5, 2], [7, 1]]
+set_epoch  epoch 1 rank 1 [[4, 6], [3, 0]]</code></pre>
+<p>The two <code>sampler</code> epochs are identical. The two <code>set_epoch</code> ones aren&#x27;t.</p>
+<pre><code class="language-python">dist.init_process_group(&quot;nccl&quot;)               # the backend for NVIDIA GPUs
+gpu = int(os.environ[&quot;LOCAL_RANK&quot;])           # torchrun sets it: one GPU each (import os)
+X = X.to(gpu)                                 # the rows go to that GPU (before Y = 3 * X)
+net = torch.nn.Linear(1, 1, bias=False).to(gpu)      # so does the model
+model = DDP(net, device_ids=[gpu])            # and DDP is told which one</code></pre>
+<p>The <code>plain</code> copy inside <code>grad()</code> needs <code>.to(gpu)</code> too. With one card, use <code>--nproc_per_node=1</code>: it prints −30.0749 through DDP, because <code>X[rank::2]</code> still takes half the rows and nobody brings the other half. To repeat my crowded experiment, set <code>gpu = 0</code> for both processes and <code>NCCL_MULTI_RANK_GPU_ENABLE=1</code>.</p>
+<p>The CPU numbers: PyTorch 2.0.1 on an Intel i7-11800H, <code>gloo</code> backend. The stopwatch script isn&#x27;t here: it is a plain training loop around these pieces, with two hidden layers of 2,048 and batches of 256. The laptop was doing other things too, so trust the pattern and not the second digit.</p>
+<p>The GPU numbers: PyTorch 2.15.0 with NCCL 2.30.7 on a GeForce RTX 3050 Laptop (4 GB), middle value of epochs 2 to 8, and a second run agreed to about 1%. (One earlier single-process run took 0.24 s, with the laptop busy.) Don&#x27;t compare them with the CPU table: the PyTorch version differs too. Training on two or more GPUs is the part I haven&#x27;t run, because I have one.</p>
+<h2>References</h2>
+<ul><li><a href="https://docs.pytorch.org/docs/stable/notes/ddp.html">PyTorch notes: Distributed Data Parallel</a>, what happens at construction, in the backward pass and in the optimizer step.</li><li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> and <a href="https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.distributed.DistributedSampler">DistributedSampler</a> in the API docs.</li><li><a href="https://lightning.ai/pages/community/tutorial/distributed-training-guide/">Distributed training guide</a> by Lightning AI, an illustrated introduction.</li><li><a href="https://realpython.com/python-gil/">What is the Python GIL?</a> by Real Python: why this uses processes and not threads.</li></ul>
+<p><a href="../../../#/fields/libraries-frameworks-containers/102-pytorch-ddp">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>First Week on a Cluster</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/">
+<meta name="description" content="Five short pages for someone who just got a cluster account. Find the right compiler, write a job script, make Python work in a job, use eight cores properly, and question 200 logs at once.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="First Week on a Cluster">
+<meta property="og:description" content="Five short pages for someone who just got a cluster account. Find the right compiler, write a job script, make Python work in a job, use eight cores properly, and question 200 logs at once.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/first-week-on-a-cluster/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../.docs/prerender-redirect.js" data-target="../../../#/fields/system-administration/first-week-on-a-cluster/"></script>
+<main>
+<h1>First Week on a Cluster</h1>
+<p><em>Five short pages for someone who just got a cluster account. Find the right compiler, write a job script, make Python work in a job, use eight cores properly, and question 200 logs at once.</em></p>
+<blockquote><p>You have an account, a prompt and a deadline. Nobody has told you why <code>gcc</code> is the wrong one, why your job ran eight times, or where the output went. This is that week, from the user&#x27;s side of the login prompt.</p></blockquote>
+<p>Amal has one, too. On Friday at ten she shows her group two hundred results, and on Monday morning she can&#x27;t get a single one. She has some code from Idris, who left in the summer. She has Rafi, who runs the machines and answers mails faster than you&#x27;d like. She has Noura at the next desk, who has made all of these mistakes already and remembers them fondly.</p>
+<p>Every day something breaks that looked finished. Every day she learns to ask one better question. By Friday the questions are worth more than the answers, and that&#x27;s what the five pages are about.</p>
+<h2>The plan</h2>
+<p><img src="../../../fields/system-administration/first-week-on-a-cluster/images/fw-week.svg" alt="Five days, five questions. Monday, which one runs, about modules. Tuesday, copies or threads, about the job script. Wednesday, whose Python, about environments. Thursday, who waits for whom, about threads and processes. Friday, who said nothing, about 200 logs. Each takes nine to eleven minutes." loading="lazy"></p>
+<p>About fifty minutes for all five, and nobody expects you to do them in one sitting. One a day is how Amal did it. The site keeps your place: the bar at the top of each page shows which day you&#x27;re on, and &quot;Continue&quot; in the menu brings you back to the line where you stopped.</p>
+<p>You don&#x27;t need to learn anything by heart on the way. Whatever a page leans on is shown again where it&#x27;s used, and when the week is over the <a href="../../../fields/system-administration/first-week-on-a-cluster/quick-guide/">quick guide</a> holds all of it on one page. That&#x27;s the one to bookmark.</p>
+<p><strong>Already past Monday?</strong> Each day stands on its own. If a job of yours prints everything eight times, start on Tuesday. If it only works from one window, that&#x27;s Wednesday.</p>
+<h2>Contents</h2>
+<table><thead><tr><th>File</th><th>Description</th></tr></thead><tbody><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/environment-modules/">environment-modules</a></td><td>Monday: the compiler that was installed all along, and what <code>module load</code> really changes</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/first-job-script/">first-job-script</a></td><td>Tuesday: eight tasks or eight CPUs, what happens when you ask for too little, and the line Slurm ignores</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/python-in-a-job/">python-in-a-job</a></td><td>Wednesday: the job that only worked from one terminal, and what a virtual environment is made of</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/threads-or-processes/">threads-or-processes</a></td><td>Thursday: eight threads that saved nothing, and a pool slower than a loop, both measured</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/two-hundred-logs/">two-hundred-logs</a></td><td>Friday: 14 errors, 23 missing runs, and how to search for what isn&#x27;t there</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/quick-guide/">quick-guide</a></td><td>No story: the whole week as commands, tables and one job script to copy</td></tr></tbody></table>
+<h2>Interactive labs</h2>
+<table><thead><tr><th>Lab</th><th>What you can do</th></tr></thead><tbody><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/environment-modules.md%3Fid%3Dtry-it-which-gcc-runs">Which gcc runs?</a></td><td>Load and unload modules, watch the list your shell walks, and get out of the viewer trap</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/first-job-script.md%3Fid%3Dtry-it-copies-or-threads">Copies or threads?</a></td><td>Change the request of 13 real Slurm jobs and count the answers</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/threads-or-processes.md%3Fid%3Dtry-it-pool-or-loop">Pool or loop?</a></td><td>Race threads and processes against a plain loop, with recorded times</td></tr><tr><td><a href="../../../fields/system-administration/first-week-on-a-cluster/two-hundred-logs.md%3Fid%3Dtry-it-find-the-nine">Find the nine</a></td><td>Build a pipe one command at a time over 200 logs</td></tr></tbody></table>
+<h2>How the pages were tested</h2>
+<p>Everything ran on one laptop, in one Ubuntu 26.04 container that played login node and compute node at once: Slurm 25.11.2 with eight CPUs, Lmod 8.7.60, GCC 13.4 to 15.2 and Python 3.14.4. The programs, scripts and logs are in <a href="../../../fields/system-administration/first-week-on-a-cluster/code/make-logs.py">the code folder</a>. The people are invented, and so is their cluster. What broke is real.</p>
+<h2>Where to go next</h2>
+<table><thead><tr><th>You want to</th><th>Read</th></tr></thead><tbody><tr><td>know who decides when your job starts</td><td><a href="../../../fields/schedulers/slurm-intro/">Slurm intro</a> and <a href="../../../fields/schedulers/slurm-pending-jobs/why-is-my-job-pending/">Why is my job pending?</a></td></tr><tr><td>know how a finished job really ended</td><td><a href="../../../fields/schedulers/slurm-sacct-job-forensics/">Job forensics with sacct</a></td></tr><tr><td>see what a core does with all those threads</td><td><a href="../../../programming/parallel-programming/where-parallelism-lives/">Where parallelism lives</a></td></tr><tr><td>use more than one machine</td><td><a href="../../../programming/parallel-programming/mpi/">Your first MPI exchange</a></td></tr><tr><td>take the software with you</td><td><a href="../../../fields/libraries-frameworks-containers/101-singularity/">Singularity</a></td></tr></tbody></table>
+<p><a href="../../../#/fields/system-administration/first-week-on-a-cluster/">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

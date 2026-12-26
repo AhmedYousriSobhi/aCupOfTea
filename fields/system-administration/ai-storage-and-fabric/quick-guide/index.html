@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Find Out Why Storage Hangs, and Set Up a Folder That Won&#x27;t</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/quick-guide/">
+<meta name="description" content="Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Find Out Why Storage Hangs, and Set Up a Folder That Won&#x27;t">
+<meta property="og:description" content="Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/quick-guide/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/ai-storage-and-fabric/quick-guide/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../.docs/prerender-redirect.js" data-target="../../../../#/fields/system-administration/ai-storage-and-fabric/quick-guide"></script>
+<main>
+<h1>Find Out Why Storage Hangs, and Set Up a Folder That Won&#x27;t</h1>
+<p><em>Quick guide: tell a dead NFS server from a missing Lustre target, find a full OST, stripe a new project folder and work out checkpoint bandwidth.</em></p>
+<blockquote><p><strong>Quick guide for</strong> <a href="../../../../fields/system-administration/ai-storage-and-fabric/nfs-for-ai-clusters/">NFS</a>, <a href="../../../../fields/system-administration/ai-storage-and-fabric/lustre-under-the-hood/">Lustre under the hood</a> and <a href="../../../../fields/system-administration/ai-storage-and-fabric/storage-tiers-and-sizing/">Tiers and sizing</a>.</p></blockquote>
+<h2>Before you start</h2>
+<ul><li>Run the checks from a node that has the problem, in a second session. The first one may be stuck.</li><li><code>lfs</code> commands need a node with the Lustre client. Reading layouts needs no root; mounting does.</li><li>A Lustre <em>target</em> is one of its disks: an <strong>OST</strong> holds the contents of files, an <strong>MDT</strong> holds their names.</li></ul>
+<h2>Part 1: something hangs</h2>
+<ol><li>Find out which file system it is.</li></ol>
+<pre><code class="language-bash">   # reads a local kernel list, so it cannot hang on a dead mount
+   grep -E &#x27; (nfs4?|lustre) &#x27; /proc/mounts</code></pre>
+<p><strong>Expect:</strong> the mount point and its type. <strong>If not:</strong> the problem is not a network mount.</p>
+<ol><li>Look at the stuck processes.</li></ol>
+<pre><code class="language-bash">   # state, kernel wait function and command of every process
+   ps -eo pid,stat,wchan:32,cmd | grep -E &#x27; [DI] .*(/nfs|/lustre)&#x27;</code></pre>
+<p><strong>Expect:</strong> <code>D</code> for NFS, <code>I</code> for Lustre. Use your own mount paths in the pattern.</p>
+<ol><li><strong>NFS:</strong> ask the kernel log, then go to the server.</li></ol>
+<pre><code class="language-bash">   # the client names the server it is waiting for
+   dmesg -T | grep &#x27;not responding&#x27;</code></pre>
+<p><strong>Expect:</strong> <code>nfs: server NAME not responding, still trying</code>. Fix the <em>server</em>; with a <code>hard</code> mount the clients continue by themselves.</p>
+<ol><li><strong>Lustre:</strong> find the target.</li></ol>
+<pre><code class="language-bash">   # which targets answer (in the background: it may hang too)
+   lfs check osts &amp;
+   # the OST that holds the first piece of the stuck file
+   lfs getstripe -i FILE</code></pre>
+<p><strong>Expect:</strong> one target that is not <code>active</code>, and the same number from <code>getstripe</code>. <strong>If not:</strong> check <code>lfs check mds</code>.</p>
+<ol><li>When the target is back, read the server&#x27;s log.</li></ol>
+<pre><code class="language-bash">   # recovered = jobs continued, evicted = jobs got I/O errors
+   dmesg -T | grep -E &#x27;recovered|evicted&#x27;</code></pre>
+<h2>Part 2: &quot;No space left&quot; on a Lustre with space</h2>
+<pre><code class="language-bash"># one line per target; look for the one at 100%
+lfs df -h /lustre</code></pre>
+<p>Free that target by deleting or moving its biggest files. New large files belong in a folder with a wider layout, which is part 3.</p>
+<h2>Part 3: a new project folder</h2>
+<pre><code class="language-bash"># narrow while small, wider as the file grows
+lfs setstripe -E 4M -c 1 -E 64M -c 2 -E -1 -c 4 DIR
+# check what new files will get
+lfs getstripe -d DIR</code></pre>
+<p><strong>Expect:</strong> three components. Only <em>new</em> files use the layout. On a large system choose larger sizes: the Lustre wiki&#x27;s example widens at 256 MiB and 4 GiB.</p>
+<p><strong>Undo:</strong> <code>lfs setstripe -d DIR</code> removes the folder&#x27;s own layout. (From the Lustre docs; not run for this page.)</p>
+<h2>Part 4: how much write speed</h2>
+<pre><code class="language-text">write speed = checkpoint size / seconds of pause you accept
+15 TB / 60 s   = 250 GB/s
+15 TB / 242 s  =  62 GB/s</code></pre>
+<h2>Symptoms</h2>
+<table><thead><tr><th>You see</th><th>It is probably</th><th>Do</th></tr></thead><tbody><tr><td>High load, idle CPU, <code>D</code> processes</td><td>a dead NFS server</td><td>restart the server, not the node</td></tr><tr><td><code>ls</code> works, <code>cat</code> and <code>ls -l</code> hang</td><td>a missing Lustre target</td><td><code>lfs check osts</code></td></tr><tr><td><code>No space left</code>, <code>df</code> says 32%</td><td>one full OST</td><td><code>lfs df -h</code></td></tr><tr><td>Slow, but bandwidth is nowhere near the limit</td><td>too many small files</td><td>pack them into shards</td></tr><tr><td>Another node doesn&#x27;t see a new file yet</td><td>NFS attribute cache</td><td>open it, or wait a few seconds</td></tr></tbody></table>
+<p><a href="../../../../#/fields/system-administration/ai-storage-and-fabric/quick-guide">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

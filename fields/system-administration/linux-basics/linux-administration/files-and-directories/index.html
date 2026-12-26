@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 2: Managing Files From the Command Line</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/files-and-directories/">
+<meta name="description" content="What lives in /etc, /var, /usr and the rest of the tree, then find, cp, mv, rm and wildcards to work with it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="aCupOfTea">
+<meta property="og:title" content="Chapter 2: Managing Files From the Command Line">
+<meta property="og:description" content="What lives in /etc, /var, /usr and the rest of the tree, then find, cp, mv, rm and wildcards to work with it.">
+<meta property="og:url" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/files-and-directories/">
+<meta property="og:image" content="https://ahmedyousrisobhi.github.io/aCupOfTea/fields/system-administration/linux-basics/linux-administration/files-and-directories/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<script src="../../../../../.docs/prerender-redirect.js" data-target="../../../../../#/fields/system-administration/linux-basics/linux-administration/files-and-directories"></script>
+<main>
+<h1>Chapter 2: Managing Files From the Command Line</h1>
+<p><em>What lives in /etc, /var, /usr and the rest of the tree, then find, cp, mv, rm and wildcards to work with it.</em></p>
+<p>You have a prompt. This page is about where things are on a Linux machine, and how to move them without losing them.</p>
+<p><img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-06.png" alt="Section title card with the prompt line managing_files_from_command_line" loading="lazy"></p>
+<p>Monday, 09:00. The ticket says: &quot;where does this server keep its logs?&quot; There is no search box to ask. There is a map, though, and once you have it you stop guessing: everything on a Linux system hangs off one tree that starts at <code>/</code>, and every branch has a job. Logs live in <code>/var</code>, settings in <code>/etc</code>, your files in <code>/home</code>.</p>
+<p>This chapter is the map, then three tools to work with it: <code>find</code> to locate things, <code>cp</code>, <code>mv</code> and <code>rm</code> to move them around, and wildcards to say &quot;all of those&quot; in one go.</p>
+<h2>The map: the file system hierarchy</h2>
+<p>The Linux file system is one hierarchy, organized logically to be friendly and safe: system-level protection on one side, each user&#x27;s privacy on the other. Every directory serves one purpose. It starts at the root directory <code>/</code>.</p>
+<p><img src="https://www.linuxfoundation.org/hs-fs/hubfs/Imported_Blog_Media/standard-unix-filesystem-hierarchy-1.png?width=1817&amp;height=1001&amp;name=standard-unix-filesystem-hierarchy-1.png" alt="filesystem" loading="lazy"></p>
+<p>Open a terminal, as you learned in Chapter 1, and look at the top of the tree. It is easier to remember by job than as one long list, so here it is in five groups.</p>
+<h3>The root</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/</code> (root directory)</td><td>The root of the file system. Everything on a Linux system, every file and directory, stems from this directory.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-07.png" alt="Terminal output of ls / listing the top-level root directories" loading="lazy"></td></tr></tbody></table>
+<h3>Programs and libraries</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/bin</code> (binary programs)</td><td>Essential binaries needed to boot and repair the system: the fundamental commands such as <code>ls</code> (list files), <code>cp</code> (copy) and <code>mv</code> (move).&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-08.png" alt="Terminal output of ls /bin listing executable programs in columns" loading="lazy"></td></tr><tr><td><code>/sbin</code> (system binaries)</td><td>Essential system administration binaries, required for maintenance and recovery.</td></tr><tr><td><code>/lib</code> (libraries)</td><td>Essential shared libraries, including the C programming library, and the kernel modules used by various programs. They are needed to boot and to run commands on the root file system. Shared libraries end in <code>.so</code>; the Windows equivalent is the Dynamic Link Library (<code>.DLL</code>).&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-13.png" alt="Terminal output of ls /lib listing library directories and files" loading="lazy"></td></tr><tr><td><code>/usr</code> (user binaries and libraries)</td><td>User binaries, libraries and data files. It can be shared by several systems over a network, and its contents are usually read-only.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-18.png" alt="Terminal output of ls /usr listing bin, lib, share, src and other subdirectories" loading="lazy"></td></tr><tr><td><code>/opt</code> (optional software)</td><td>A home for optional, add-on software packages, often from third parties.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-15.png" alt="Terminal output of ls /opt listing installed application folders such as docker-desktop and google" loading="lazy"></td></tr></tbody></table>
+<p><code>/usr</code> has a lot inside, and the rule of thumb is simple: if you cannot find a binary under <code>/bin</code> or <code>/sbin</code>, look in the <code>/usr</code> twin.</p>
+<table><thead><tr><th>Inside <code>/usr</code></th><th>What it holds</th></tr></thead><tbody><tr><td><code>/usr/bin</code></td><td>non-essential binaries for user programs (not under <code>/bin</code>? look here)</td></tr><tr><td><code>/usr/sbin</code></td><td>non-essential binaries for the system administrator (not under <code>/sbin</code>? look here)</td></tr><tr><td><code>/usr/lib</code></td><td>shared libraries used by <code>/usr/bin</code> and <code>/usr/sbin</code></td></tr><tr><td><code>/usr/include</code></td><td>header files for C and C++ development</td></tr><tr><td><code>/usr/local</code></td><td>programs you install from source (Apache from source goes under <code>/usr/local/apache2</code>)</td></tr><tr><td><code>/usr/src</code></td><td>Linux kernel sources, header files and documentation</td></tr><tr><td><code>/usr/share</code></td><td>architecture-independent data shared by applications</td></tr></tbody></table>
+<h3>Boot, hardware and settings</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/boot</code> (boot files)</td><td>The boot loader and kernel files needed for system startup.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-09.png" alt="Terminal output of ls /boot listing kernel, initrd and grub files" loading="lazy"></td></tr><tr><td><code>/dev</code> (device files)</td><td>Special files that represent the devices connected to the system: hard drives, partitions, peripherals. Disks are block devices in Linux, shown as device files such as <code>/dev/sda</code> (with <code>1</code>, <code>2</code>, <code>3</code>... for partitions; NVMe disks look like <code>/dev/nvme0n1p1</code>), and USB devices appear under <code>/dev/bus/usb</code>.</td></tr><tr><td><code>/etc</code> (system configuration)</td><td>System-wide configuration files and scripts: network settings, authentication, services, hardware, software.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-11.png" alt="Terminal output of ls /etc listing configuration files and directories" loading="lazy"></td></tr></tbody></table>
+<p>The <code>b</code> at the start of each line below marks a block device, here an NVMe disk and its first partition:</p>
+<pre><code class="language-text">$ ls -l /dev/nvme0n1 /dev/nvme0n1p1
+brw-rw---- 1 root disk 259, 0 Dec 18 10:43 /dev/nvme0n1
+brw-rw---- 1 root disk 259, 1 Dec 18 10:56 /dev/nvme0n1p1</code></pre>
+<p>Four files in <code>/etc</code> that you will meet again and again:</p>
+<table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><code>passwd</code></td><td>user account information</td></tr><tr><td><code>hosts</code></td><td>a local table that maps host names to IP addresses, without asking DNS</td></tr><tr><td><code>fstab</code></td><td>file system mount information</td></tr><tr><td><code>sudoers</code></td><td>who may use <code>sudo</code></td></tr></tbody></table>
+<h3>People and their data</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/home</code> (home directories)</td><td>One subdirectory per user, for personal files and settings.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-12.png" alt="Terminal output of ls /home showing the single user directory yousri" loading="lazy"></td></tr><tr><td><code>/root</code> (the root user&#x27;s home)</td><td>The home directory of the root user, typically used for system administration tasks.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-16.png" alt="Terminal output of sudo ls /root with a password prompt, listing the snap directory" loading="lazy"></td></tr><tr><td><code>/srv</code> (service data)</td><td>Data for services the system provides, such as web server content.</td></tr></tbody></table>
+<h3>The moving parts</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/proc</code> (kernel and process information)</td><td>A pseudo-file system with information about running processes and kernel parameters. You use it to inspect and monitor them.</td></tr><tr><td><code>/var</code> (variable data)</td><td>Files that change while the system runs: log files, mail spools, other frequently changing data.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-19.png" alt="Terminal output of ls /var listing backups, cache, log, spool and other directories" loading="lazy"></td></tr><tr><td><code>/tmp</code> (temporary files)</td><td>Scratch space for applications and users. Contents are typically volatile and often deleted on reboot. Programs can share temporary data there without cluttering other directories, which helps keep the system stable.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-17.png" alt="Terminal output of ls /tmp listing temporary files and directories" loading="lazy"></td></tr></tbody></table>
+<p><code>/var</code> has its own sub-areas: <code>/var/spool</code> for data waiting to be processed (print queues, mail queues), <code>/var/tmp</code> for temporary files that should survive a reboot (systemd&#x27;s default is to clean out what nobody touched for 30 days, against 10 days in <code>/tmp</code>), and <code>/var/cache</code> for cached application data. That is where the ticket&#x27;s answer lives: logs are in <code>/var</code>.</p>
+<h3>Plugging things in</h3>
+<table><thead><tr><th>Directory</th><th>What lives there</th></tr></thead><tbody><tr><td><code>/media</code> (removable media)</td><td>Where removable devices such as USB drives and optical discs are typically mounted, in a subdirectory.&lt;br&gt;<img src="../../../../../fields/system-administration/linux-basics/linux-administration/images/linux-administration-i-14.png" alt="Terminal output of ls /media showing the yousri mount directory" loading="lazy"></td></tr><tr><td><code>/mnt</code> (mount points)</td><td>A directory often used for temporary file systems or network shares. An administrator can mount resources in subdirectories under it.</td></tr></tbody></table>
+<p>Two habits for this map: keep your own projects in clear, well-organized directories, and use Tab completion when you navigate, which saves time and typos.</p>
+<p>The map says where things should be. Next: what to do when you cannot remember.</p>
+<h2>Finding a file: <code>find</code></h2>
+<p><code>find</code> looks for files by name, starting from a directory you choose and going through every subdirectory below it.</p>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>find</code></td><td>locates files by name (and, as you will see, by other criteria too)</td></tr></tbody></table>
+<pre><code class="language-bash"># find looks through a folder tree; -name matches the file name
+find /path/to/search -name &#x27;filename&#x27;</code></pre>
+<p>Replace <code>/path/to/search/</code> with the directory where the search should start, and <code>filename</code> with the name you want. A wildcard works too: to find every file with a <code>.txt</code> extension, use <code>&quot;*.txt&quot;</code>. For example, <code>find / -name myfile.txt</code> starts from the root directory <code>/</code> and looks for a file called <code>myfile.txt</code>. Here is every text file in a user&#x27;s home directory:</p>
+<pre><code class="language-bash"># every file ending in .txt under /home/user (quotes stop the shell expanding
+# *)
+find /home/user -name &quot;*.txt&quot;</code></pre>
+<p>It searches <code>/home/user</code> and everything below it for names that end in <code>.txt</code>. <code>find</code> is a flexible tool: you can refine a search by directory, file type and more, and for more complex patterns you can use regular expressions. One warning from the book: starting from <code>/</code> can take a while to finish.</p>
+<p>You can find things. Now you can move them, and, with one wrong flag, lose them.</p>
+<h2>Copy, move, remove: <code>cp</code>, <code>mv</code>, <code>rm</code></h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>cp</code></td><td>Copies files or directories from one location to another. The source stays; the destination gets a duplicate.</td></tr><tr><td><code>mv</code></td><td>Moves or renames files or directories: it changes the location or the name of the source.</td></tr><tr><td><code>rm</code></td><td>Removes (deletes) files or directories. Deleted files are typically not recoverable.</td></tr></tbody></table>
+<p>In one line each: <code>cp file1.txt /path/to/destination</code> copies a file, <code>mv file1.txt newname.txt</code> renames one, and <code>rm file1.txt</code> deletes one. The full set:</p>
+<pre><code class="language-bash"># Copy a file from the current directory to another directory
+cp file.txt /path/to/destination/
+
+# Copy a directory and its contents to another directory (use -r for recursive)
+cp -r source_directory/ /path/to/destination/
+
+# Move a file to another directory
+mv file.txt /path/to/destination/
+
+# Rename a file (move it to the same directory with a different name)
+mv oldname.txt newname.txt
+
+# Move a directory and its contents to another directory
+mv source_directory/ /path/to/destination/
+
+# Remove a file
+rm file.txt
+
+# Remove a file forcefully without asking for confirmation
+rm -f file.txt
+
+# Remove a directory and its contents (use -r for recursive)
+rm -r directory/</code></pre>
+<p>Use <code>-r</code> with <code>cp</code> to work on a directory and everything in it.</p>
+<blockquote><p>[!WARNING] <code>rm</code>, and <code>rm -r</code> most of all, deletes permanently: there is no trash can on the command line. Check the path twice before you press Enter, and consider <code>-i</code> (interactive), which asks before each deletion.</p></blockquote>
+<p>Typing one file name at a time gets old fast. There is a shortcut.</p>
+<h2>Wildcards: saying &quot;all of those&quot;</h2>
+<p>Before the command runs, the shell expands patterns such as <code>*.txt</code> into the matching file names. That is path name expansion, also known as <strong>wildcards</strong> or glob patterns, and it works with <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code> and more. For example, <code>cp *.txt /path/to/destination</code> copies every file with a <code>.txt</code> extension.</p>
+<table><thead><tr><th>Wildcard</th><th>Matches</th><th>Example</th></tr></thead><tbody><tr><td><code>*</code></td><td>any sequence of characters</td><td><code>*.txt</code> matches every file with a <code>.txt</code> extension</td></tr><tr><td><code>?</code></td><td>any single character</td><td><code>file?.txt</code> matches <code>file1.txt</code> and <code>fileA.txt</code></td></tr><tr><td><code>[ ]</code></td><td>a single character from a range or set</td><td><code>[0-9]</code> matches any single digit</td></tr><tr><td><code>[! ]</code></td><td>any single character <em>not</em> in the range or set</td><td><code>[!aeiou]</code> matches any character that is not a vowel</td></tr><tr><td><code>{ }</code></td><td>several patterns or options</td><td><code>{file1,file2}.txt</code> matches <code>file1.txt</code> or <code>file2.txt</code></td></tr><tr><td><code>**</code></td><td>recursive: directories and their contents</td><td><code>**/*.txt</code> matches all <code>.txt</code> files in subdirectories</td></tr></tbody></table>
+<p>Five patterns in action, each built on the one before.</p>
+<p>List everything in the current directory with <code>*</code>, which matches any run of characters:</p>
+<pre><code class="language-bash"># * matches any run of characters: lists every name here
+ls *</code></pre>
+<p>List only the files with one extension, with <code>*</code> and the extension:</p>
+<pre><code class="language-bash"># *.txt matches every name that ends in .txt
+ls *.txt</code></pre>
+<p>Match names like <code>file1.txt</code> and <code>file2.txt</code> with <code>?</code>, which stands for one character:</p>
+<pre><code class="language-bash"># ? matches exactly one character: file1.txt, fileA.txt, ...
+ls file?.txt</code></pre>
+<p>Match <code>fileA.txt</code> and <code>fileB.txt</code> with a character class in square brackets:</p>
+<pre><code class="language-bash"># [A-B] matches one character from the range A to B
+ls file[A-B].txt</code></pre>
+<p>And combine them: every file with a single-digit number just before the <code>.txt</code>:</p>
+<pre><code class="language-bash"># any name that ends with a digit before .txt
+ls *[0-9].txt</code></pre>
+<p>One catch: in Bash, <code>**</code> only recurses after <code>shopt -s globstar</code>. Without it, <code>**</code> is just two <code>*</code> and only reaches one directory down.</p>
+<p>The rule that saves careers: a wildcard is only as careful as you are. <strong>Preview with `ls` before you destroy.</strong> <code>ls *.txt</code> shows exactly the files that <code>rm *.txt</code> would take, so look first.</p>
+<p>Sam&#x27;s ticket is closed: logs are in <code>/var</code>, and the lesson is that the map, plus <code>find</code>, plus a careful wildcard, gets you anywhere. But where do you read about a command you have never seen? That is Chapter 3.</p>
+<h2>Quick-fire round</h2>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>What is the default directory structure of the Linux file system?</td><td>A hierarchy that begins with the root directory. Every other directory stems from it.</td></tr><tr><td>What is an inode?</td><td>An index node: the unique identifier for the metadata that describes what we think of as a file, on a given file system.</td></tr><tr><td>How do you manage disk space?</td><td>With a file manager in the GUI, or in the terminal with <code>du</code> (disk usage) and <code>df</code> (disk free).</td></tr><tr><td>How is data organized?</td><td>Linux uses devices to receive, send and store data. Devices usually map to hardware (disks, USB sticks, keyboards); where none exists, the kernel offers pseudodevices you use as if they were physical. Formatting a partition writes a file system onto it, which organizes the data inside the Linux hierarchy.</td></tr><tr><td>Root directory versus home directory?</td><td>The root directory is the top of everything, and the home directory sits under it. A home directory holds one user&#x27;s data; every registered user gets their own under <code>/home</code>.</td></tr><tr><td>How do you create and delete files and directories?</td><td>In the GUI (right-click, new folder) or the terminal: <code>mkdir</code> creates a directory, <code>touch</code> creates a file, <code>rm</code> deletes.</td></tr><tr><td>How do you locate files by name?</td><td><code>find</code>: for all <code>.txt</code> files in <code>/home/user</code>, <code>find /home/user -name &quot;*.txt&quot;</code>.</td></tr><tr><td>What is path name expansion?</td><td>Wildcards such as <code>*</code>, <code>?</code>, <code>[ ]</code> and <code>{ }</code> match file names by pattern. <code>*.txt</code> matches every file with a <code>.txt</code> extension.</td></tr><tr><td>What are file permissions for, and how do you change them?</td><td>They control who can access and modify files. With <code>chmod</code>: <code>chmod 644 file.txt</code> gives the owner read and write, everyone else read-only.</td></tr></tbody></table>
+<p><a href="../../../../../#/fields/system-administration/linux-basics/linux-administration/files-and-directories">Open the interactive version of this page</a></p>
+</main>
+</body>
+</html>

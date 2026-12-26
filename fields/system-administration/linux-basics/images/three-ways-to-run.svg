@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540" role="img" aria-label="One script, feat.sh, with the shebang #!/bin/bash and bash features, run three ways. ./feat.sh reads the shebang and runs /bin/bash: bash test ok, array: b. bash feat.sh ignores the shebang but runs bash anyway, with the same output. sh feat.sh ignores the shebang and runs /bin/sh, which on Ubuntu is dash: [[: not found and Syntax error: &quot;(&quot; unexpected. Real output, bash 5.3 on Ubuntu 26.04.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--muted:#5d6577;--edge:#d6dae3;--card:#ffffff;
+--prot:#cdebdc;--protd:#23865a;--prot2:#e4f4eb;--free:#eceff5;--thr:#fbe3a6;--thrd:#a87000;
+--wall:#f6cfcf;--walld:#c03636;--needle:#3b5bdb;--lit:#ffcf4d;--win:#dfe4ee;
+--anon:#ee8a2e;--anond:#b35c0c;--cache:#4f8fe0;--cached:#2a64b0;--ok:#23865a;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161920;--fg:#e8ebf1;--muted:#a3acbe;--edge:#3a4152;--card:#1f2430;
+--prot:#1d4634;--protd:#5fd29b;--prot2:#183a2b;--free:#262b38;--thr:#4f3e12;--thrd:#ffcf57;
+--wall:#4f2323;--walld:#ff7676;--needle:#8aa2ff;--lit:#e6b93c;--win:#2d3342;
+--anon:#ff9f4a;--anond:#ffbf85;--cache:#6eaaff;--cached:#a6c8ff;--ok:#5fd29b;--chip:#262b38}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.title{font-size:21px;font-weight:750}
+.sub{font-size:15px;fill:var(--muted)}
+.big{font-size:17px;font-weight:650}
+.txt{font-size:16px}
+.hint{font-size:14px;fill:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:650}
+@keyframes c0{0%,32%{opacity:1}33%,100%{opacity:0}}.c0{animation:c0 15s infinite}@keyframes c1{0%,32%{opacity:0}33%,66%{opacity:1}67%,100%{opacity:0}}.c1{animation:c1 15s infinite}@keyframes c2{0%,66%{opacity:0}67%,100%{opacity:1}}.c2{animation:c2 15s infinite}@media (prefers-reduced-motion:reduce){.c0,.c1{animation:none;opacity:0}.c2{animation:none;opacity:1}}</style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".16"/></filter></defs><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<rect width="480" height="100%" fill="var(--bg)"/>
+<text x="24" y="38" class="title">Three ways to run one script</text>
+<text x="24" y="66" class="txt c0" style="font-weight:600">1. ./feat.sh: the shebang picks bash</text>
+<text x="24" y="66" class="txt c1" style="font-weight:600">2. bash feat.sh: you pick bash</text>
+<text x="24" y="66" class="txt c2" style="font-weight:600">3. sh feat.sh: you pick sh, which is dash</text>
+<circle cx="412" cy="32" r="6" fill="var(--edge)"/><circle cx="412" cy="32" r="6" fill="var(--needle)" class="c0"/><circle cx="434" cy="32" r="6" fill="var(--edge)"/><circle cx="434" cy="32" r="6" fill="var(--needle)" class="c1"/><circle cx="456" cy="32" r="6" fill="var(--edge)"/><circle cx="456" cy="32" r="6" fill="var(--needle)" class="c2"/>
+<g filter="url(#sh)"><rect x="16" y="88" width="448" height="74" rx="10" fill="var(--card)"/></g><text x="32" y="114" class="mono" style="font-size:13.5px;fill:var(--protd)">#!/bin/bash</text><text x="32" y="136" class="mono" style="font-size:12.5px">if [[ -d /tmp ]]; then ...; n=(a b)</text><text x="300" y="114" class="hint">feat.sh</text>
+<rect x="16" y="184" width="448" height="78" rx="10" fill="var(--chip)"/><rect class="c0" x="14" y="182" width="452" height="82" rx="11" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<text x="32" y="212" class="mono" style="font-size:14px">$ ./feat.sh</text><text x="32" y="238" class="hint">reads the shebang</text>
+<path d="M190 222 H226" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="232" y="212" class="mono" style="font-size:13px;fill:var(--ok)">/bin/bash</text>
+<text x="232" y="234" class="mono" style="font-size:11.5px;fill:var(--ok)">bash test ok</text><text x="232" y="250" class="mono" style="font-size:11.5px;fill:var(--ok)">array: b</text>
+<rect x="16" y="272" width="448" height="78" rx="10" fill="var(--chip)"/><rect class="c1" x="14" y="270" width="452" height="82" rx="11" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<text x="32" y="300" class="mono" style="font-size:14px">$ bash feat.sh</text><text x="32" y="326" class="hint">ignores the shebang</text>
+<path d="M190 310 H226" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="232" y="300" class="mono" style="font-size:13px;fill:var(--ok)">bash</text>
+<text x="232" y="322" class="mono" style="font-size:11.5px;fill:var(--ok)">bash test ok</text><text x="232" y="338" class="mono" style="font-size:11.5px;fill:var(--ok)">array: b</text>
+<rect x="16" y="360" width="448" height="78" rx="10" fill="var(--chip)"/><rect class="c2" x="14" y="358" width="452" height="82" rx="11" fill="none" stroke="var(--needle)" stroke-width="3"/>
+<text x="32" y="388" class="mono" style="font-size:14px">$ sh feat.sh</text><text x="32" y="414" class="hint">ignores the shebang</text>
+<path d="M190 398 H226" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ar)"/><text x="232" y="388" class="mono" style="font-size:13px;fill:var(--walld)">/bin/sh -> dash</text>
+<text x="232" y="410" class="mono" style="font-size:11.5px;fill:var(--walld)">[[: not found</text><text x="232" y="426" class="mono" style="font-size:11.5px;fill:var(--walld)">Syntax error: "(" unexpected</text>
+<text x="24" y="470" class="txt">Only <tspan class="mono" style="font-size:14px">./script</tspan> obeys the shebang.</text><text x="24" y="494" class="txt">On Ubuntu, <tspan class="mono" style="font-size:14px">readlink -f /bin/sh</tspan> is dash.</text>
+<text x="24" y="524" class="hint">real output, bash 5.3, Ubuntu 26.04</text>
+</svg>
