@@ -634,12 +634,12 @@
           "title": "The Compiler That Was Installed All Along: What module load Really Does"
         },
         {
-          "min": 7,
+          "min": 8,
           "path": "fields/system-administration/first-week-on-a-cluster/first-job-script",
           "title": "She Asked for Eight Cores and Got Eight Copies: Your First Job Script"
         },
         {
-          "min": 5,
+          "min": 6,
           "path": "fields/system-administration/first-week-on-a-cluster/python-in-a-job",
           "title": "The Job That Only Worked From One Terminal: Python in a Job"
         },

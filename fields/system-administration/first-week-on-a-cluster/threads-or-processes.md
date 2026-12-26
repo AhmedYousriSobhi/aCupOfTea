@@ -142,7 +142,7 @@ One thing left, and it only bites on a shared machine.
 
 ## How many workers? Ask the job, not the machine
 
-A common line is `Pool(os.cpu_count())`. Inside a job that asked for four CPUs, on a machine with sixteen:
+On her laptop Amal always starts one worker per core, and lets Python count them: `os.cpu_count()`. On a laptop that's right, because the whole machine is hers. In a job it isn't. She asked Slurm for four CPUs, on a machine with sixteen, and Python counted all of them:
 
 ```text
 # os.cpu_count(), then os.process_cpu_count()
@@ -168,7 +168,9 @@ And don't drop the `if __name__ == "__main__":` line. On Python 3.14 a new proce
 
 ## And without the lock?
 
-You may have heard that the GIL is going away. It's going *optional*. Since Python 3.14 there is an officially supported build without it, the free-threaded one, and it does what Amal wanted this morning:
+At lunch somebody leans over: "Why bother with processes? The GIL is gone." Amal goes back and checks, because it would have saved her a morning.
+
+It isn't gone, it's *optional*. Since Python 3.14 there is an officially supported build without it, the free-threaded one, and it does what Amal wanted this morning:
 
 | `chains.py` | Standard 3.14 | Free-threaded 3.14 |
 |---|---|---|

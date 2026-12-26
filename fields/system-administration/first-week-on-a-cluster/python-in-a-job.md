@@ -71,14 +71,14 @@ So what is that `.venv`?
 
 ## A folder with its own Python
 
-The system's Python belongs to the system. On Amal's cluster it doesn't even come with a way to add packages:
+On her laptop Amal types `pip install` and thinks no more about it. It's her laptop. Here, the first thing she tried on her new account was the same line, and the cluster wasn't having it:
 
 ```text
 $ python3 -m pip install numpy
 /usr/bin/python3: No module named pip
 ```
 
-That's a kindness. One shared pile of packages means that your upgrade breaks somebody's thesis. So each project gets its own pile, a **virtual environment**:
+That's a kindness. The system's Python belongs to the system, and to everybody on it. One shared pile of packages means that your upgrade breaks somebody's thesis. So each project gets its own pile, a **virtual environment**:
 
 ```bash
 # make an environment in the folder .venv
@@ -125,6 +125,8 @@ The script never asked for an environment. It borrowed one, from whoever happene
 
 ## Say which Python you mean
 
+Amal's first repair is the obvious one: she copies `source .venv/bin/activate` into the script. It works, and plenty of good scripts do it. But activating is a comfort for people who type. It saves you from writing a long path twenty times a day, and a script only writes it once. So she writes it:
+
 ```bash
 #!/bin/bash
 #SBATCH --time=00:02:00
@@ -151,7 +153,9 @@ A job may start at 3 AM, sent by a colleague, from a window that has never heard
 
 ## The folder is disposable, the list isn't
 
-An environment looks like something to back up. It's 79 MB and 2,470 files here, for one package. Don't. Don't commit it, and don't move it either:
+The next mail from the admins is about her quota. Too many files. Amal has written two short scripts since Monday, so she goes looking, and finds them: `.venv` holds 2,470 files and 79 MB, for one package.
+
+It looks like something precious, so she puts it aside instead of deleting it. That's how she finds out that it can't be moved:
 
 ```text
 # rename the environment, then use its pip
@@ -161,7 +165,7 @@ old/bin/pip: /home/amal/plot/.venv/bin/python3: bad interpreter:
 No such file or directory
 ```
 
-The scripts inside remember their old address. Keep the *list* instead, and rebuild the folder whenever you like:
+The scripts inside remember their old address. So don't back an environment up, don't commit it to Git, and don't carry it to another machine. Keep the *list* of what was in it, and rebuild the folder whenever you like:
 
 ```bash
 # write down what is installed, with versions

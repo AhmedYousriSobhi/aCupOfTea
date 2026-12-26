@@ -115,9 +115,9 @@ So she knows what to ask for. How much is the next question, and Slurm takes the
 
 ## Too little, and too much
 
-Slurm holds you to what you wrote. Three ways to find out:
+Amal has the right options now, and no idea what numbers to put behind them. "Just ask for plenty", says the desk next to hers. She'd rather know what happens when she gets it wrong, so she gets it wrong on purpose, with small jobs, on a quiet afternoon. It's a good hour to spend: the same mistakes cost a night when the job is a real one.
 
-**Too little memory.** This job asks for 200 MB, and then its program takes 400:
+**Too little memory.** 200 MB sounds like a lot for a small script. This one needs 400:
 
 ```text
 slurm_script: line 4:  1072 Killed        python3 eat.py 400
@@ -127,7 +127,7 @@ Some of the step tasks have been OOM Killed.
 
 `Killed`, and no error from the program itself: it never got the chance to write one. OOM is *out of memory*. The second line is Slurm telling you who did it, so read to the end of the file. (With 500 MB the same program finished, and it had used 408.)
 
-**Too little time.** `--time=00:01:00`, and the job needs five minutes:
+**Too little time.** Next, the clock. She gives a job one minute, lets it sleep for five, and watches to see who's serious:
 
 ```text
 step 1 done
@@ -137,7 +137,7 @@ DUE TO TIME LIMIT ***
 
 No warning, no "nearly there". What wasn't saved is gone.
 
-**Too much of anything.** Ask for more than any machine has, and Slurm says no on the spot:
+**Too much of anything.** So a little is dangerous. Why not ask for everything, every time? Because if no machine has that much, Slurm says no on the spot:
 
 ```text
 $ sbatch --mem=64G big.sh
@@ -150,7 +150,9 @@ And threads? Eight threads on two CPUs took 6.2 seconds, the same as two threads
 
 ## The line Slurm ignores
 
-Last one, and it's a quiet one. Spot the problem:
+Nobody writes a job script from scratch. You copy the last one that worked and add to it, and that's what Amal does. She adds an `echo`, to see that the job has started. Then she remembers that she wanted eight CPUs, and adds that too, underneath.
+
+Slurm accepts the job. It runs, and it's slow. Spot the problem:
 
 ```bash
 #!/bin/bash
@@ -187,9 +189,28 @@ srun ./chains
 
 Copy that one. Change the numbers. It's the only script on this page you need to keep, and you don't have to remember it: it's in the [quick guide](/fields/system-administration/first-week-on-a-cluster/quick-guide.md) too.
 
+## The other side of the desk
+
+Amal's script is about a dozen lines long, and she wrote them from her side of the desk. On the other side somebody runs the scheduler, and for that person every one of these lines is a promise to keep. This site has a whole room about that side: [Schedulers](/fields/schedulers/README.md).
+
+You don't need any of it to run a job. But one day a line of yours will do something strange, and then it helps to know which door to knock on:
+
+![A job script with six numbered marks: 1 sbatch hands the script over, 2 cpus-per-task and mem, 3 time, 4 waiting in the queue, 5 srun starts the program, 6 the job has ended.](images/fw-desk.svg)
+
+| | Your side | What happens behind the desk |
+|---|---|---|
+| 1 | You run `sbatch` | Slurm takes a copy, and editing the file afterwards changes nothing: [the tale of a job script](/fields/schedulers/slurm-inside-a-job/slurm-job-script-tale.md) |
+| 2 | You ask for CPUs and memory | The node fences the job in with cgroups: [what each fence stops](/fields/schedulers/slurm-inside-a-job/slurm-cgroups-in-practice.md) |
+| 3 | You write `--time` | A short, honest limit can slip into a gap in the queue: [backfill](/fields/schedulers/slurm-backfill-tuning.md) |
+| 4 | You wait | The queue gives its reason in brackets: [why is my job still pending?](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md) |
+| 5 | `srun` starts your program | A small process on the node looks after it: [slurmstepd](/fields/schedulers/slurm-inside-a-job/slurm-slurmstepd.md) |
+| 6 | It ends, well or badly | Slurm keeps a record of how: [reading `sacct`](/fields/schedulers/slurm-sacct-job-forensics.md) |
+
+And if you'd like to see the whole room first, start with [the traffic controller nobody thanks](/fields/schedulers/slurm-intro.md).
+
 > **If you keep one thing:** tasks are copies, CPUs are hands. Eight copies of you don't finish one letter faster.
 
-Waiting is another story: [why is my job still pending?](/fields/schedulers/slurm-pending-jobs/why-is-my-job-pending.md) reads the queue's excuses one by one. And tomorrow Amal submits a job that works, changes nothing, submits it again, and [it fails](/fields/system-administration/first-week-on-a-cluster/python-in-a-job.md).
+Tomorrow Amal submits a job that works, changes nothing, submits it again, and [it fails](/fields/system-administration/first-week-on-a-cluster/python-in-a-job.md).
 
 ### Try it: copies or threads?
 

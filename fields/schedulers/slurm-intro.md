@@ -207,7 +207,8 @@ Pick the line that matches your problem, and ignore the rest for now.
 
 | If you are... | Go here |
 | --- | --- |
-| New to Slurm entirely | The [official Slurm quickstart](https://slurm.schedmd.com/quickstart.html) for the user-facing side (`sbatch`, `srun`, `squeue`), before the admin-focused posts here |
+| New to Slurm, and you want to run something today | [Your first job script](/fields/system-administration/first-week-on-a-cluster/first-job-script.md): the user's side of the desk, from the first `sbatch` to a script you can copy. It's day 2 of [First Week on a Cluster](/fields/system-administration/first-week-on-a-cluster/README.md) |
+| Looking for the official version of the same | The [official Slurm quickstart](https://slurm.schedmd.com/quickstart.html) for the user-facing side (`sbatch`, `srun`, `squeue`), before the admin-focused posts here |
 | Sharing a cluster between teams | [Slurm multi-tenancy](/fields/schedulers/slurm-accounting-multi-tenancy.md): associations, limits, QOS and fairshare, and the one missing `slurm.conf` line that makes limits do nothing |
 | Running more than one GPU generation | [Mixing GPU types in Slurm](/fields/schedulers/slurm-mixed-gpus/README.md): heterogeneous jobs, the bare-pipe constraint trap, and why mixed training disappoints |
 | Answering users who ask why their job won't start | [Why Is My Job Still Pending?](/fields/schedulers/slurm-pending-jobs/README.md): the reason column, the priority number, and the limits that make jobs wait forever |

@@ -8,7 +8,7 @@ sidebar_group: Inside a Slurm Job
 
 You type `sbatch job.sh` and walk away. This series follows what happens next on the node: what Slurm froze from your script, which small daemon starts your processes, what actually fences them in, and how they land on the hardware.
 
-Read the parts in order. Each one answers a question the one before it leaves open.
+Read the parts in order. Each one answers a question the one before it leaves open. Never written a job script? [Your first one](/fields/system-administration/first-week-on-a-cluster/first-job-script.md) takes eight minutes, and this series picks up where it ends.
 
 ---
 

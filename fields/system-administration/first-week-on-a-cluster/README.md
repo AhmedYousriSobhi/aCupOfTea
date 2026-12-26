@@ -20,7 +20,7 @@ It follows one person, Amal, and one small program, from Monday's compiler to Fr
 
 ## The plan
 
-![Five days, five questions. Monday, which one runs, about modules, 6 minutes. Tuesday, copies or threads, about the job script, 7 minutes. Wednesday, whose Python, about environments, 5 minutes. Thursday, who waits for whom, about threads and processes, 7 minutes. Friday, who said nothing, about 200 logs, 6 minutes.](images/fw-week.svg)
+![Five days, five questions. Monday, which one runs, about modules, 6 minutes. Tuesday, copies or threads, about the job script, 8 minutes. Wednesday, whose Python, about environments, 6 minutes. Thursday, who waits for whom, about threads and processes, 7 minutes. Friday, who said nothing, about 200 logs, 6 minutes.](images/fw-week.svg)
 
 About half an hour for all five, in any number of sittings. The site keeps your place: the bar at the top of each page shows which day you're on, and "Continue" in the menu brings you back to the line where you stopped.
 
